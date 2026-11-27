@@ -869,10 +869,12 @@ function armExpRememberFolder(){
 }
 function armExpFolderChoices(){
   const m = armExpMod(), rows = new Map();
+  // a mesh goes in a model folder, never its textures or the unit's sprites
+  const meshFolder = f => !/(^|\/)(textures|unit_sprites)(\/|$)/i.test(String(f).replace(/\\/g, '/'));
   if(m.choice !== 'skip') for(const row of m.folders || []) for(const folder of row.folders || []){
-    if(!rows.has(folder)) rows.set(folder, row.name + ' · ' + folder);
+    if(meshFolder(folder) && !rows.has(folder)) rows.set(folder, row.name + ' · ' + folder);
   }
-  for(const folder of armExpRecentFolders()) if(!rows.has(folder)) rows.set(folder, tt('armory.recent_folder', {folder}));
+  for(const folder of armExpRecentFolders()) if(meshFolder(folder) && !rows.has(folder)) rows.set(folder, tt('armory.recent_folder', {folder}));
   return [...rows].map(([folder,label]) => `<option value="${esc(folder)}"${m.folder === folder ? ' selected' : ''}>${esc(label)}</option>`).join('');
 }
 async function armExpUnitFolders(){
