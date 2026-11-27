@@ -14016,5 +14016,14 @@
  "eng.cardpreset.no_name": "Ön ayara bir ad verin",
  "eng.cardpreset.no_settings": "Ön ayar hiçbir ayar içermiyor",
  "eng.cardpreset.too_big": "Ön ayar çok büyük (zemin görseli mi?)",
- "eng.cardpreset.no_such_preset": "{name} adlı bir ön ayar yok"
+ "eng.cardpreset.no_such_preset": "{name} adlı bir ön ayar yok",
+ "cards.gal_install": "Moda ekle ({n})",
+ "cards.gal_install_title": "Burada gösterilen kartları moda ekleyin: her kartı, biriminin ait olduğu her fraksiyonun klasörüne ve ayrıca paralı askerler klasörüne yerleştirin; çünkü “Kaydet” her seferinde yalnızca bir kart oluşturur. Her kart önce denetlenir ve yalnızca “Yaz” düğmesine bastığınızda yazılır. Her birim, değişiklik günlüğünde kendi “Geri Al” düğmesi bulunan ayrı bir değişikliktir.",
+ "cards.gal_install_checking": "Denetleniyor: {i} / {n}",
+ "cards.gal_install_writing": "Yazılıyor: {i} / {n}",
+ "cards.gal_install_ready": "{n} kart moda eklenmeye hazır.",
+ "cards.gal_install_write": "{n} kartı yaz",
+ "cards.gal_install_done": "{n} kart moda eklendi. Her birini değişiklik günlüğündeki “Geri Al” düğmesiyle geri alın.",
+ "cards.gal_install_unsaved": "Bu kart henüz kaydedilmedi. Önce açıp kaydedin.",
+ "cards.gal_install_close": "Kapat"
 }

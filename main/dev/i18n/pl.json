@@ -15287,5 +15287,14 @@
  "eng.cardpreset.no_name": "Nadaj zestawowi ustawień nazwę",
  "eng.cardpreset.no_settings": "Zestaw ustawień nie zawiera żadnych parametrów",
  "eng.cardpreset.too_big": "Zestaw ustawień jest za duży (jego obraz podłoża?)",
- "eng.cardpreset.no_such_preset": "Nie ma zestawu ustawień o nazwie {name}"
+ "eng.cardpreset.no_such_preset": "Nie ma zestawu ustawień o nazwie {name}",
+ "cards.gal_install": "Dodaj do moda ({n})",
+ "cards.gal_install_title": "Dodaj widoczne tutaj karty do moda: każdą do folderu każdej frakcji, do której należy jej jednostka, oraz do folderu najemników, ponieważ polecenie „Zapisz” tworzy tylko jedną kartę naraz. Każda karta jest najpierw sprawdzana, a zapis następuje dopiero po kliknięciu „Zapisz karty”. Każda jednostka to osobny wpis w dzienniku zmian z własnym przyciskiem „Cofnij”.",
+ "cards.gal_install_checking": "Sprawdzanie {i} z {n}",
+ "cards.gal_install_writing": "Zapisywanie {i} z {n}",
+ "cards.gal_install_ready": "{n} kart jest gotowych do dodania do moda.",
+ "cards.gal_install_write": "Zapisz {n} kart",
+ "cards.gal_install_done": "{n} kart dodano do moda. Każdą zmianę możesz cofnąć przyciskiem „Cofnij” w dzienniku zmian.",
+ "cards.gal_install_unsaved": "Ta karta nie została jeszcze zapisana. Najpierw ją otwórz i zapisz.",
+ "cards.gal_install_close": "Zamknij"
 }

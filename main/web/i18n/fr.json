@@ -14678,5 +14678,14 @@
  "eng.cardpreset.no_name": "Donnez un nom au préréglage",
  "eng.cardpreset.no_settings": "Le préréglage ne contient aucun réglage",
  "eng.cardpreset.too_big": "Le préréglage est trop volumineux (son image de terrain ?)",
- "eng.cardpreset.no_such_preset": "Aucun préréglage nommé {name}"
+ "eng.cardpreset.no_such_preset": "Aucun préréglage nommé {name}",
+ "cards.gal_install": "Ajouter au mod ({n})",
+ "cards.gal_install_title": "Ajoutez les cartes affichées ici au mod : placez chacune dans le dossier de chaque faction à laquelle son unité appartient, ainsi que dans le dossier des mercenaires, car « Enregistrer » ne crée qu'une carte à la fois. Chaque carte est d'abord vérifiée et n'est écrite qu'après avoir cliqué sur « Écrire ». Chaque unité crée une entrée distincte dans le journal des modifications, avec son propre bouton « Annuler ».",
+ "cards.gal_install_checking": "Vérification : {i} sur {n}",
+ "cards.gal_install_writing": "Écriture : {i} sur {n}",
+ "cards.gal_install_ready": "{n} cartes sont prêtes à être ajoutées au mod.",
+ "cards.gal_install_write": "Écrire {n} cartes",
+ "cards.gal_install_done": "{n} cartes ont été ajoutées au mod. Annulez chaque modification avec le bouton « Annuler » dans le journal des modifications.",
+ "cards.gal_install_unsaved": "Cette carte n'a pas encore été enregistrée. Ouvrez-la et enregistrez-la d'abord.",
+ "cards.gal_install_close": "Fermer"
 }

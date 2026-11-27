@@ -13877,5 +13877,14 @@
  "eng.cardpreset.no_name": "请为预设命名",
  "eng.cardpreset.no_settings": "预设没有任何设置",
  "eng.cardpreset.too_big": "预设太大了（是它的地面图像吗？）",
- "eng.cardpreset.no_such_preset": "没有名为 {name} 的预设"
+ "eng.cardpreset.no_such_preset": "没有名为 {name} 的预设",
+ "cards.gal_install": "放入模组 ({n})",
+ "cards.gal_install_title": "将此处显示的卡片放入模组：每张卡片都会放入其部队所属的每个派系文件夹以及雇佣兵文件夹，因为“保存”一次只会生成一张卡片。每张卡片都会先经过检查，只有点击“写入”后才会写入。每支部队会在更改日志中生成一条独立记录，并配有自己的“撤销”按钮。",
+ "cards.gal_install_checking": "正在检查 {i}/{n}",
+ "cards.gal_install_writing": "正在写入 {i}/{n}",
+ "cards.gal_install_ready": "{n} 张卡片已准备好放入模组。",
+ "cards.gal_install_write": "写入 {n} 张卡片",
+ "cards.gal_install_done": "已将 {n} 张卡片放入模组。可在更改日志中逐项点击“撤销”。",
+ "cards.gal_install_unsaved": "此卡片尚未保存。请先打开并保存。",
+ "cards.gal_install_close": "关闭"
 }

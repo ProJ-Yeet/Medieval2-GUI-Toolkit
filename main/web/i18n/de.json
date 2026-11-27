@@ -14569,5 +14569,14 @@
  "eng.cardpreset.no_name": "Gib der Voreinstellung einen Namen",
  "eng.cardpreset.no_settings": "Die Voreinstellung enthält keine Einstellungen",
  "eng.cardpreset.too_big": "Die Voreinstellung ist zu groß (ihr Bodenbild?)",
- "eng.cardpreset.no_such_preset": "Keine Voreinstellung namens {name}"
+ "eng.cardpreset.no_such_preset": "Keine Voreinstellung namens {name}",
+ "cards.gal_install": "In die Mod ({n})",
+ "cards.gal_install_title": "Übernimm die hier angezeigten Karten in die Mod: jede in den Ordner jeder Fraktion, der ihre Einheit gehört, sowie in den Söldnerordner, da „Speichern“ jeweils eine Karte erstellt. Jede Karte wird zuerst geprüft und erst geschrieben, wenn du auf „Schreiben“ klickst. Jede Einheit erzeugt einen eigenen Eintrag im Änderungsprotokoll mit einer eigenen Schaltfläche „Rückgängig“.",
+ "cards.gal_install_checking": "Prüfe {i} von {n}",
+ "cards.gal_install_writing": "Schreibe {i} von {n}",
+ "cards.gal_install_ready": "{n} Karten können jetzt in die Mod übernommen werden.",
+ "cards.gal_install_write": "Schreibe {n} Karten",
+ "cards.gal_install_done": "{n} Karten wurden in die Mod übernommen. Du kannst jede Änderung im Änderungsprotokoll mit „Rückgängig“ zurücknehmen.",
+ "cards.gal_install_unsaved": "Diese Karte wurde noch nicht gespeichert. Öffne sie und speichere sie zuerst.",
+ "cards.gal_install_close": "Schließen"
 }

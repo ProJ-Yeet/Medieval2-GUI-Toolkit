@@ -144,6 +144,8 @@ buf = io.BytesIO(); Image.new("RGBA", (48, 64), (9, 9, 9, 255)).save(buf, "PNG")
 armory.save_card("Spears A", "card", "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode())
 got = cardpreset.saved_card("Spears A")
 check(f"found under the name Save gives it ({got and got.name})", got is not None and got.name == "#Spears_A.png")
+tga = cardpreset.saved_card("Spears A", "card", ".tga")
+check(f"and the .tga beside it, the one the edit door copies into the mod ({tga and tga.name})", tga is not None and tga.name == "#Spears_A.tga")
 check("none for a card never saved, nor an info card not made", cardpreset.saved_card("Bows") is None
       and cardpreset.saved_card("Spears A", "info") is None and cardpreset.saved_card("../..") is None)
 

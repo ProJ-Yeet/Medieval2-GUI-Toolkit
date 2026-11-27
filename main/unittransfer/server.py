@@ -3608,6 +3608,14 @@ class Handler(BaseHTTPRequestHandler):
                         shuffle=bool(body.get("random")))})
                 except cardpreset.PresetError as e:
                     return self._err(400, str(e))
+            if u.path == "/api/armory/cards/paths":
+                # 129d: the .tga each gallery card was saved as, for the edit door
+                from .cardpreset import saved_card
+                got = []
+                for c in body.get("cards") or []:
+                    f = saved_card(str((c or {}).get("name") or ""), str((c or {}).get("kind") or "card"), ".tga")
+                    got.append(str(f) if f else None)
+                return self._json({"paths": got})
             if u.path == "/api/armory/cards/save":
                 # 95m: a card the maker drew, as the game reads it
                 try:

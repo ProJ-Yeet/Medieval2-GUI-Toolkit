@@ -15035,5 +15035,14 @@
  "eng.cardpreset.no_name": "Dale un nombre al preajuste",
  "eng.cardpreset.no_settings": "El preajuste no tiene ajustes",
  "eng.cardpreset.too_big": "El preajuste es demasiado grande (¿su imagen del terreno?)",
- "eng.cardpreset.no_such_preset": "No hay ningún preajuste llamado {name}"
+ "eng.cardpreset.no_such_preset": "No hay ningún preajuste llamado {name}",
+ "cards.gal_install": "Añadir al mod ({n})",
+ "cards.gal_install_title": "Añade las cartas que se muestran aquí al mod: coloca cada una en la carpeta de cada facción a la que pertenece su unidad y en la carpeta de mercenarios, ya que «Guardar» crea una sola carta cada vez. Cada carta se comprueba primero y solo se escribe al pulsar «Escribir». Cada unidad genera una entrada independiente en el registro de cambios, con su propio botón «Deshacer».",
+ "cards.gal_install_checking": "Comprobando {i} de {n}",
+ "cards.gal_install_writing": "Escribiendo {i} de {n}",
+ "cards.gal_install_ready": "{n} cartas están listas para añadirse al mod.",
+ "cards.gal_install_write": "Escribir {n} cartas",
+ "cards.gal_install_done": "Se han añadido {n} cartas al mod. Deshaz cada cambio desde el registro de cambios con el botón «Deshacer».",
+ "cards.gal_install_unsaved": "Esta carta aún no se ha guardado. Ábrela y guárdala primero.",
+ "cards.gal_install_close": "Cerrar"
 }

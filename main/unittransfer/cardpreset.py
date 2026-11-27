@@ -188,12 +188,13 @@ def plan(mod, presets: list, target: dict, preset: str = "", same_skeleton: bool
     return rows
 
 
-def saved_card(name: str, kind: str = "card"):
-    """The PNG ``armory.save_card`` wrote for a card or an info card, or None."""
+def saved_card(name: str, kind: str = "card", ext: str = ".png"):
+    """The PNG ``armory.save_card`` wrote for a card or an info card (with
+    ``ext=".tga"`` the TGA beside it, the one the game reads), or None."""
     import re
     safe = re.sub(r"[^A-Za-z0-9_\-]", "_", (name or "").strip())
     if not safe:
         return None
     stem = f"{safe}_info" if kind == "info" else f"#{safe}"
-    f = armory.ARMORY_DIR / "cards" / safe / f"{stem}.png"
+    f = armory.ARMORY_DIR / "cards" / safe / f"{stem}{ext if ext in ('.png', '.tga') else '.png'}"
     return f if f.is_file() else None

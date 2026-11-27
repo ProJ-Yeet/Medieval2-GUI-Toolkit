@@ -161,7 +161,7 @@ finishes; the schedule holds only what is left.
 | 120-127 | Major VI: Lua scripts over the toolkit's data, from a command line and the Scripts screen's Lua tab | uncut (beta) |
 | 118 | Armory Studio: pre-render lighting, a lit colour texture per PBR colour texture | uncut |
 | 119 | Keyforce Tools (the user's Blender add-on) ported: its Cycles bake of a TpacTool export, run from the toolkit in a hidden Blender | done 2026-11-14, in v2.4.14 (119a-d) |
-| 129 | Card maker presets per skeleton, faction and culture, made for many units at once, and a gallery of the cards | 129a-c built 2026-11-27, uncut; 129d left |
+| 129 | Card maker presets per skeleton, faction and culture, made for many units at once, and a gallery of the cards | 129a-d built 2026-11-27, uncut |
 
 Nothing below Phase 16 gates anything still to be built - the dependency rules
 that mattered while V2 was being built are recorded in the archive. What *does*
@@ -1090,9 +1090,14 @@ type and bulk cards in a gallery".
 * **129c - the gallery. Built 2026-11-27.** The card maker's Gallery view, the saved card
   served by `/api/armory/cards/png`, a tile opening the unit's session, Back
   to gallery saving it.
-* **129d - into the mod (planned).** Install the gallery's cards into each
-  unit's owners' folders in one go, through the edit door with one Undo per
-  unit, as the Save menu gives one card today.
+* **129d - into the mod. Built 2026-11-27.** The gallery's *Into the mod (n)*:
+  the cards it shows (its filter applies), each sent through the edit door as
+  the Save menu's default (`card_src` or `info_src` only: every owner's folder
+  and the mercenaries'), checked first with `/api/edit/plan`, written on
+  *Write n cards*, one Log entry and one Undo per unit. A card never saved is
+  named and left out. `POST /api/armory/cards/paths` gives each card's .tga
+  (`cardpreset.saved_card(ext=".tga")`). Looked at in the app on DaC: two
+  cards checked; Write not pressed.
 
 Not yet decided: one unit's card made for two factions with different
 textures (one card file per unit today).
@@ -1156,9 +1161,18 @@ Built 2026-11-24, on master since then:
 
 Still to do:
 
-* **128d, .dae input** to the converter. Needs from the modder: one
-  animation exported to .dae by their tool (with the skeleton it was made on),
-  to fix the axes (Y or Z up, and which X mirror).
+* **128d, animations in from other tools: glb first.** Decided 2026-11-27
+  (the user): an animation comes in as a **.glb** (glTF 2.0, a skin and its
+  TRS channels, as Blender and the Armory export write), the main door;
+  **.dae** and **.ms3d** are kept for compatibility with older tools only.
+  All three go through one reader to the same bone tracks `animslot.from_ms3d`
+  takes today, so *Load .ms3d* becomes *Load animation* (.glb, .dae, .ms3d).
+  Samples in hand 2026-11-27: `MTW2_Mace_stand_A_idle.dae` (COLLADA 1.4.1,
+  Z up, metres, 20 bones as one pose matrix per bone per frame at 20 fps,
+  42 frames) to fix the .dae axes against DaC's own MTW2_Mace stand idle,
+  and a KOTOR-style vibrosword idle .ms3d (`mandalorian_beskade_lod0`) for
+  the existing .ms3d path. A .glb sample is still wanted; one can be made
+  from the Armory's own export to test the round trip.
 * **128e, in the game.** Needs the game run by the user: a unit whose weapon
   idle has `bone_weapon01` hidden (the *Hide* button) and a unit on a
   kitbashed skeleton, played in a battle. Vanilla's crossbow moves weapon bones

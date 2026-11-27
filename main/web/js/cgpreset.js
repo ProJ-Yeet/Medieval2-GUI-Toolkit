@@ -18,7 +18,7 @@ async function cgPreLoad(mod){
     const r = await api.get('/api/armory/card_presets?mod=' + enc(mod));
     CG_PRE.list = r.presets || []; CG_PRE.skels = r.skeletons || [];
   }catch(e){ CG_PRE.list = []; CG_PRE.skels = []; }
-  CG_PRE.mod = mod;
+  CG_PRE.mod = mod; CG_PRE.inst = null;
 }
 const cgPreUnits = () => ((CG_UNIT.units || {}).list || []);
 const cgPreUnit = type => cgPreUnits().find(u => u.type === type);
@@ -232,10 +232,81 @@ function cgGalleryHtml(){
       <select class="mini" onchange="CG_PRE.fac=this.value;cgGalleryRepaint()">${cgPreOpts(facs, CG_PRE.fac, tt('cards.pre_any_faction'))}</select>
       <span style="flex:1"></span>${CG_UNIT.unit && CG_UNIT.objects.length ? `<button class="mini" onclick="cgGalleryToggle()">${tt('cards.gal_back', {unit: esc(CG_UNIT.unit)})}</button>` : ''}</div>
     <p class="count">${tt('cards.gal_note')}</p>
+    <div id="cgGalInst">${cgGalInstHtml()}</div>
     <div class="cggalgrid" id="cgGalGrid">${cgGalleryTiles()}</div></div>`;
+}
+/* 129d: the cards the gallery shows put into the mod, each into every
+   faction folder of its unit's owners and the mercenaries' (the Save menu's
+   default), one edit and so one Undo per unit. Checked first, then written. */
+function cgGalInstHtml(){
+  const j = CG_PRE.inst, n = cgGalleryRows().length;
+  if(!j) return n ? `<div class="armexprow"><button class="mini" title="${ttA('cards.gal_install_title')}" onclick="cgGalInstPlan()">${tt('cards.gal_install', {n})}</button></div>` : '';
+  if(j.busy) return `<div class="cgprejob"><span class="count">${tt(j.writing ? 'cards.gal_install_writing' : 'cards.gal_install_checking', {i: j.i, n: j.rows.length})}</span>
+    <button class="mini" onclick="CG_PRE.inst.stop=true">${tt('cards.pre_stop')}</button></div>`;
+  const ok = j.rows.filter(r => r.ok && !r.done), bad = j.rows.filter(r => !r.ok), done = j.rows.filter(r => r.done);
+  const q = v => esc(JSON.stringify(v));
+  return `<div class="cgprejob">
+    ${done.length ? `<p class="ok">${tt('cards.gal_install_done', {n: done.length})}</p>` : ''}
+    ${ok.length ? `<p>${tt('cards.gal_install_ready', {n: ok.length})}</p>` : ''}
+    ${bad.map(r => `<div class="cggiveplan"><b>${esc(r.type)}</b>${(r.errors || []).map(e => `<div class="armissue">${esc(e)}</div>`).join('')}</div>`).join('')}
+    ${j.rows.filter(r => r.ok && (r.warnings || []).length).map(r => `<div class="cggiveplan"><b>${esc(r.type)}</b>${r.warnings.map(e => `<div class="w-warn">${esc(e)}</div>`).join('')}</div>`).join('')}
+    <div class="armexprow">${ok.length ? `<button class="primary" onclick="cgGalInstApply()">${tt('cards.gal_install_write', {n: ok.length})}</button>` : ''}
+      ${done.map(r => `<button class="mini" title="${ttA('cards.gen_give_open_title')}" onclick="cgOpenUnit(${q(r.type)})">${tt('cards.gen_give_open', {unit: esc(r.type)})}</button>`).join('')}
+      <button class="mini" onclick="CG_PRE.inst=null;cgGalInstRepaint()">${tt('cards.gal_install_close')}</button></div></div>`;
+}
+function cgGalInstRepaint(){ const el = document.getElementById('cgGalInst'); if(el) el.innerHTML = cgGalInstHtml(); }
+function cgGalInstBody(r){ return {mod: state.src, unit: r.type, [r.kind + '_src']: r.path}; }
+async function cgGalInstPlan(){
+  const mod = state.src;
+  const rows = cgGalleryRows().map(x => {
+    const c = (cgSessGet(mod, x.type) || {}).c || {};
+    return {type: x.type, name: c.name || x.type, kind: ['info', 'modinfo'].includes(c.size) ? 'info' : 'card'};
+  });
+  const j = CG_PRE.inst = {rows, i: 0, busy: true, stop: false};
+  cgGalInstRepaint();
+  try{
+    const r = await api.post('/api/armory/cards/paths', {cards: rows.map(x => ({name: x.name, kind: x.kind}))});
+    rows.forEach((x, i) => { x.path = (r.paths || [])[i] || ''; });
+  }catch(e){ rows.forEach(x => { x.path = ''; }); }
+  for(const x of rows){
+    if(j.stop || state.src !== mod) break;
+    j.i++; cgGalInstRepaint();
+    if(!x.path){ x.ok = false; x.errors = [tt('cards.gal_install_unsaved')]; continue; }
+    try{
+      const p = await api.post('/api/edit/plan', cgGalInstBody(x));
+      x.errors = p.error ? [p.error] : p.errors || []; x.warnings = p.warnings || [];
+    }catch(e){ x.errors = [errText(e)]; }
+    x.ok = !x.errors.length;
+  }
+  j.rows = rows.filter(x => x.ok !== undefined);
+  j.busy = false;
+  if(CG_PRE.inst === j) cgGalInstRepaint();
+}
+async function cgGalInstApply(){
+  const j = CG_PRE.inst, mod = state.src;
+  if(!j || j.busy) return;
+  const todo = j.rows.filter(r => r.ok && !r.done);
+  j.busy = true; j.writing = true; j.i = 0; j.stop = false;
+  const rows = j.rows; j.rows = todo; cgGalInstRepaint();
+  for(const x of todo){
+    if(j.stop || state.src !== mod) break;
+    j.i++; cgGalInstRepaint();
+    try{
+      const r = await api.post('/api/edit/apply', cgGalInstBody(x));
+      const errs = r.error ? [r.error] : r.errors || [];
+      if(errs.length){ x.ok = false; x.errors = errs; } else x.done = true;
+    }catch(e){ x.ok = false; x.errors = [errText(e)]; }
+  }
+  j.rows = rows; j.busy = false; j.writing = false;
+  // the pictures now in the mod: fetched afresh
+  if(todo.some(x => x.done)) state.iconV = Date.now();
+  if(CG_PRE.inst === j) cgGalInstRepaint();
+  const n = todo.filter(x => x.done).length;
+  toast(tt('cards.gal_install_done', {n}));
 }
 /* the filter box is never repainted while it is typed in: only the tiles */
 function cgGalleryRepaint(){
+  if(CG_PRE.inst && !CG_PRE.inst.busy && !CG_PRE.inst.rows.some(r => r.done)){ CG_PRE.inst = null; cgGalInstRepaint(); }
   const g = document.getElementById('cgGalGrid'); if(g) g.innerHTML = cgGalleryTiles();
   const n = document.getElementById('cgGalCount'); if(n) n.textContent = tt('cards.gal_n', {n: cgGalleryRows().length});
 }
