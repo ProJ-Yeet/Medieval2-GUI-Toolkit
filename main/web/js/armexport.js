@@ -1261,6 +1261,8 @@ function armExpBodyScale(){
   if(ARM_BODY_SCALES[k]) return {scale: ARM_BODY_SCALES[k], scale_tag: k};
   const a = ARM.anim;
   if(k === 'anim' && a && a.scale && a.scale.some(v => +v !== 1)) return {scale: a.scale.map(Number), scale_tag: a.scalePreset || ''};
+  const xyz = armExpMod().bodyXYZ;
+  if(k === 'custom' && Array.isArray(xyz) && xyz.every(v => +v > 0) && xyz.some(v => +v !== 1)) return {scale: xyz.map(Number), scale_tag: ''};
   return {};
 }
 function armExpBodyScaleHtml(){
@@ -1269,7 +1271,16 @@ function armExpBodyScaleHtml(){
   return `<div class="armexprow"><label title="${ttA('armory.exp_body_scale_title')}">${tt('armory.exp_body_scale')}<select onchange="armExpModSet('bodyScale', this.value)">
     ${opt('', tt('armory.exp_body_scale_none'))}
     ${Object.keys(ARM_BODY_SCALES).map(k => opt(k, `${armBodyLabel(k)} (${ARM_BODY_SCALES[k].join(' / ')})`)).join('')}
-    ${own ? opt('anim', tt('armory.exp_body_scale_anim', {scale: a.scale.join(' / ')})) : ''}</select></label></div>`;
+    ${own ? opt('anim', tt('armory.exp_body_scale_anim', {scale: a.scale.join(' / ')})) : ''}
+    ${opt('custom', tt('armory.exp_body_scale_custom'))}</select></label>
+    ${m.bodyScale === 'custom' ? ['X', 'Y', 'Z'].map((axis, i) => `<label>${axis}<input type="number" class="armnum" min="0.01" step="0.01" value="${esc((m.bodyXYZ || [1, 1, 1])[i])}"
+      onchange="armExpBodyAxis(${i}, this.value)"></label>`).join('') : ''}</div>`;
+}
+function armExpBodyAxis(i, value){
+  const m = armExpMod(), n = Number(value), xyz = (m.bodyXYZ || [1, 1, 1]).slice();
+  if(!Number.isFinite(n) || n <= 0){ toast(tt('armory.anim_scale_invalid')); armExportPaint(); return; }
+  xyz[i] = n;
+  armExpModSet('bodyXYZ', xyz);
 }
 function armExpModSet(k, v, live){
   const m = armExpMod();

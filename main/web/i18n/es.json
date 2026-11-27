@@ -15027,5 +15027,13 @@
  "cards.pre_save_title": "Conserva el tamaño, la pose, la cámara, el giro del modelo, las luces, el suelo, el acabado y el equipo, pero no las partes, las copias ni la textura de la unidad. Se reemplazará cualquier preajuste con el mismo nombre.",
  "cards.pre_skel_more": "{n} esqueletos más",
  "cards.pre_random": "Aleatorio entre los preajustes que encajan igual de bien con una unidad",
- "cards.pre_random_title": "Si varios preajustes encajan igual de bien con una unidad (dos para su esqueleto, por ejemplo), cada tarjeta usa uno al azar. Sin marcar: el primero guardado."
+ "cards.pre_random_title": "Si varios preajustes encajan igual de bien con una unidad (dos para su esqueleto, por ejemplo), cada tarjeta usa uno al azar. Sin marcar: el primero guardado.",
+ "armory.anim_scale_reset": "Restablecer",
+ "armory.anim_scale_reset_title": "Volver al tamaño original del esqueleto (1 / 1 / 1). Ctrl+Z deshace un cambio de escala.",
+ "armory.exp_body_scale_custom": "Personalizado (X / Y / Z)",
+ "eng.cardpreset.not_a_preset": "No es un preajuste",
+ "eng.cardpreset.no_name": "Dale un nombre al preajuste",
+ "eng.cardpreset.no_settings": "El preajuste no tiene ajustes",
+ "eng.cardpreset.too_big": "El preajuste es demasiado grande (¿su imagen del terreno?)",
+ "eng.cardpreset.no_such_preset": "No hay ningún preajuste llamado {name}"
 }

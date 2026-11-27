@@ -272,6 +272,8 @@ function armUndoApply(next){
     if(was){ a.open = was.open; a.show = was.show; }
   }
   state.armProj = next;
+  // the animation scale a step brings back is previewed again
+  if(ARM.anim && typeof armAnimScaleFrom === 'function') armAnimScaleFrom(next.animScale);
   // an asset a step brings back is read again
   for(const a of next.assets || []) armLoadAsset(a);
   ARM.sel = new Set([...ARM.sel].filter(id => next.objects.some(o => o.id === id)));

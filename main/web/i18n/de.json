@@ -14561,5 +14561,13 @@
  "cards.pre_save_title": "Speichert Größe, Pose, Kamera, Modellrotation, Licht, Boden, Finish und Ausrüstung, aber nicht die Teile, Kopien oder Textur der Einheit. Eine Vorlage mit demselben Namen wird ersetzt.",
  "cards.pre_skel_more": "{n} weitere Skelette",
  "cards.pre_random": "Zufällig unter den gleich gut passenden Voreinstellungen einer Einheit",
- "cards.pre_random_title": "Passen mehrere Voreinstellungen gleich gut zu einer Einheit (zum Beispiel zwei für ihr Skelett), erhält jede Karte zufällig eine davon. Nicht aktiviert: die zuerst gespeicherte."
+ "cards.pre_random_title": "Passen mehrere Voreinstellungen gleich gut zu einer Einheit (zum Beispiel zwei für ihr Skelett), erhält jede Karte zufällig eine davon. Nicht aktiviert: die zuerst gespeicherte.",
+ "armory.anim_scale_reset": "Zurücksetzen",
+ "armory.anim_scale_reset_title": "Zurück zur Ausgangsgröße des Skeletts (1 / 1 / 1). Mit Ctrl+Z lässt sich eine Skalierungsänderung rückgängig machen.",
+ "armory.exp_body_scale_custom": "Benutzerdefiniert (X / Y / Z)",
+ "eng.cardpreset.not_a_preset": "Das ist keine Voreinstellung",
+ "eng.cardpreset.no_name": "Gib der Voreinstellung einen Namen",
+ "eng.cardpreset.no_settings": "Die Voreinstellung enthält keine Einstellungen",
+ "eng.cardpreset.too_big": "Die Voreinstellung ist zu groß (ihr Bodenbild?)",
+ "eng.cardpreset.no_such_preset": "Keine Voreinstellung namens {name}"
 }

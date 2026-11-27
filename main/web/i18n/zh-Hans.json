@@ -13869,5 +13869,13 @@
  "cards.pre_save_title": "会保存尺寸、姿势、摄像机、模型旋转、灯光、地面、最终效果和装备，不会保存部队的部件、复制品或贴图。同名预设会被替换。",
  "cards.pre_skel_more": "还有 {n} 个骨架",
  "cards.pre_random": "在同样适用于某部队的预设中随机选择",
- "cards.pre_random_title": "当多个预设同样适用于某个部队时（例如两个预设都适用于该部队的骨架），每张卡片会随机使用其中一个。未勾选：使用最先保存的预设。"
+ "cards.pre_random_title": "当多个预设同样适用于某个部队时（例如两个预设都适用于该部队的骨架），每张卡片会随机使用其中一个。未勾选：使用最先保存的预设。",
+ "armory.anim_scale_reset": "重置",
+ "armory.anim_scale_reset_title": "恢复到骨架本身的尺寸 (1 / 1 / 1)。Ctrl+Z 可撤销缩放更改。",
+ "armory.exp_body_scale_custom": "自定义 (X / Y / Z)",
+ "eng.cardpreset.not_a_preset": "这不是预设",
+ "eng.cardpreset.no_name": "请为预设命名",
+ "eng.cardpreset.no_settings": "预设没有任何设置",
+ "eng.cardpreset.too_big": "预设太大了（是它的地面图像吗？）",
+ "eng.cardpreset.no_such_preset": "没有名为 {name} 的预设"
 }

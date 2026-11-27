@@ -14670,5 +14670,13 @@
  "cards.pre_save_title": "Le préréglage conserve la taille, la pose, la caméra, la rotation du modèle, l'éclairage, le sol, la finition et l'équipement, mais pas les pièces, les copies ni la texture de l'unité. Un préréglage portant le même nom sera remplacé.",
  "cards.pre_skel_more": "{n} squelettes de plus",
  "cards.pre_random": "Au hasard parmi les préréglages convenant tout aussi bien à une unité",
- "cards.pre_random_title": "Quand plusieurs préréglages conviennent tout aussi bien à une unité (deux pour son squelette, par exemple), chaque carte en choisit un au hasard. Option décochée : le premier enregistré."
+ "cards.pre_random_title": "Quand plusieurs préréglages conviennent tout aussi bien à une unité (deux pour son squelette, par exemple), chaque carte en choisit un au hasard. Option décochée : le premier enregistré.",
+ "armory.anim_scale_reset": "Réinitialiser",
+ "armory.anim_scale_reset_title": "Revenir à la taille d’origine du squelette (1 / 1 / 1). Ctrl+Z annule une modification d’échelle.",
+ "armory.exp_body_scale_custom": "Personnalisé (X / Y / Z)",
+ "eng.cardpreset.not_a_preset": "Ce n’est pas un préréglage",
+ "eng.cardpreset.no_name": "Donnez un nom au préréglage",
+ "eng.cardpreset.no_settings": "Le préréglage ne contient aucun réglage",
+ "eng.cardpreset.too_big": "Le préréglage est trop volumineux (son image de terrain ?)",
+ "eng.cardpreset.no_such_preset": "Aucun préréglage nommé {name}"
 }

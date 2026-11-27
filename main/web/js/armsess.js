@@ -174,7 +174,14 @@ function armSessLoad(project){
   const p = armProj();
   p.objects = p.objects || []; p.assets = p.assets || []; p.collections = p.collections || [];
   ARM.sel.clear(); ARM.detail = null; ARM.unclean = null;
-  if(ARM.anim) ARM.anim.autoPicked = false;        // the new one lends its own skeleton
+  // the new one lends its own skeleton: the old one's skeleton, action and
+  // scale go, only the window's fold is kept
+  if(ARM.anim){
+    const open = ARM.anim.open;
+    armAnimRest();
+    ARM.anim = null;
+    armAnim().open = open;
+  }
   armExtrasFrom(p);
   ARM.loading = Promise.all(p.assets.map(a => armLoadAsset(a)));
   armUndoReset();

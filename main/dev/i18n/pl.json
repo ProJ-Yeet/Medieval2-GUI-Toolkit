@@ -15279,5 +15279,13 @@
  "cards.pre_why_skeleton": "zestaw jest przeznaczony dla innego szkieletu",
  "cards.pre_skel_more": "{n} kolejnych szkieletów",
  "cards.pre_random": "Losowo spośród presetów pasujących do jednostki równie dobrze",
- "cards.pre_random_title": "Jeśli kilka presetów pasuje do jednostki równie dobrze (na przykład dwa do jej szkieletu), każda karta wylosuje jeden z nich. Niezaznaczone: pierwszy zapisany."
+ "cards.pre_random_title": "Jeśli kilka presetów pasuje do jednostki równie dobrze (na przykład dwa do jej szkieletu), każda karta wylosuje jeden z nich. Niezaznaczone: pierwszy zapisany.",
+ "armory.anim_scale_reset": "Resetuj",
+ "armory.anim_scale_reset_title": "Przywróć oryginalny rozmiar szkieletu (1 / 1 / 1). Ctrl+Z cofa zmianę skali.",
+ "armory.exp_body_scale_custom": "Niestandardowe (X / Y / Z)",
+ "eng.cardpreset.not_a_preset": "To nie jest zestaw ustawień",
+ "eng.cardpreset.no_name": "Nadaj zestawowi ustawień nazwę",
+ "eng.cardpreset.no_settings": "Zestaw ustawień nie zawiera żadnych parametrów",
+ "eng.cardpreset.too_big": "Zestaw ustawień jest za duży (jego obraz podłoża?)",
+ "eng.cardpreset.no_such_preset": "Nie ma zestawu ustawień o nazwie {name}"
 }

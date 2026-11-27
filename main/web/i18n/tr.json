@@ -14008,5 +14008,13 @@
  "cards.pre_save_title": "Boyut, poz, kamera, modelin dönüşü, ışıklar, zemin, son rötuşlar ve ekipman ayarlarını saklar; birimin parçalarını, kopyalarını veya dokusunu saklamaz. Aynı adlı bir ön ayar varsa üzerine yazılır.",
  "cards.pre_skel_more": "{n} iskelet daha",
  "cards.pre_random": "Birime eşit derecede uyan ön ayarlar arasından rastgele seçim",
- "cards.pre_random_title": "Birime birden fazla ön ayarın uyduğu durumlarda da (örneğin iskeletine uyan iki ön ayar), her kart bunlardan birini rastgele seçer. İşaretli değilse: ilk kaydedilen ön ayar."
+ "cards.pre_random_title": "Birime birden fazla ön ayarın uyduğu durumlarda da (örneğin iskeletine uyan iki ön ayar), her kart bunlardan birini rastgele seçer. İşaretli değilse: ilk kaydedilen ön ayar.",
+ "armory.anim_scale_reset": "Sıfırla",
+ "armory.anim_scale_reset_title": "İskeletin kendi boyutuna dön (1 / 1 / 1). Ctrl+Z ölçek değişikliğini geri alır.",
+ "armory.exp_body_scale_custom": "Özel (X / Y / Z)",
+ "eng.cardpreset.not_a_preset": "Bu bir ön ayar değil",
+ "eng.cardpreset.no_name": "Ön ayara bir ad verin",
+ "eng.cardpreset.no_settings": "Ön ayar hiçbir ayar içermiyor",
+ "eng.cardpreset.too_big": "Ön ayar çok büyük (zemin görseli mi?)",
+ "eng.cardpreset.no_such_preset": "{name} adlı bir ön ayar yok"
 }

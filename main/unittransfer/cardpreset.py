@@ -13,6 +13,7 @@ from collections import Counter
 from typing import Iterable, List, Optional
 
 from . import armory
+from . import i18n as _i18n
 
 # what a unit owns, never kept in a preset: its parts, copies, texture, crew,
 # and the card maker's own working notes
@@ -63,13 +64,13 @@ def _key(v) -> str:
 def save(preset: dict) -> list:
     """Keeps a preset under its name, replacing one of the same name."""
     if not isinstance(preset, dict):
-        raise PresetError("not a preset")
+        raise PresetError(_i18n.msg("eng.cardpreset.not_a_preset", "not a preset"))
     name = str(preset.get("name") or "").strip()[:80]
     c = preset.get("c")
     if not name:
-        raise PresetError("give the preset a name")
+        raise PresetError(_i18n.msg("eng.cardpreset.no_name", "give the preset a name"))
     if not isinstance(c, dict):
-        raise PresetError("the preset has no settings")
+        raise PresetError(_i18n.msg("eng.cardpreset.no_settings", "the preset has no settings"))
     keep = {k: v for k, v in c.items() if isinstance(k, str) and k not in UNIT_KEYS}
     rec = {"name": name, "skeletons": _skels(preset), "culture": _key(preset.get("culture")),
            "faction": _key(preset.get("faction")), "c": keep}
@@ -77,7 +78,7 @@ def save(preset: dict) -> list:
     if isinstance(act, dict) and isinstance(act.get("action"), str):
         rec["act"] = {"action": act["action"][:120], "t": max(0.0, min(1.0, float(act.get("t") or 0)))}
     if len(json.dumps(rec)) > MAX_BYTES:
-        raise PresetError("the preset is too big (its ground picture?)")
+        raise PresetError(_i18n.msg("eng.cardpreset.too_big", "the preset is too big (its ground picture?)"))
     return _write([p for p in load() if p["name"] != name] + [rec])
 
 
@@ -151,7 +152,7 @@ def plan(mod, presets: list, target: dict, preset: str = "", same_skeleton: bool
     skip = set(skip or ())
     named = next((p for p in presets if p["name"] == preset), None) if preset else None
     if preset and named is None:
-        raise PresetError(f"no preset named {preset}")
+        raise PresetError(_i18n.msg("eng.cardpreset.no_such_preset", "no preset named {name}", name=preset))
     rows = []
     for u in mod.edu.units:
         owners = [f.lower() for f in u.ownership]

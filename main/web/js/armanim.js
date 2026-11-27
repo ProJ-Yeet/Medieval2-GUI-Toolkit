@@ -228,7 +228,8 @@ async function armAnimPick(key){
   a.orig = data;
   a.source = {mod:from, rel:row.rel || '', skeleton:a.skel, slot:row.slot, weapons:w};
   // the scale stays from one action to the next: it is the man's, not the action's
-  a.scale = a.scale || [1,1,1]; a.scalePlan = null; a.scaleBusy = false; a.scaleMsg = '';
+  if(!a.scale){ const kept = armProj().animScale; a.scale = kept && Array.isArray(kept.scale) ? kept.scale.map(Number) : [1,1,1]; a.scalePreset = (kept && kept.preset) || ''; }
+  a.scalePlan = null; a.scaleBusy = false; a.scaleMsg = '';
   a.saveAs = (row.rel || 'animations/action.cas').replace(/\.cas$/i,'') + '_scaled.cas';
   a.packName = '';
   a.saveTarget = sk.packed && row.slot != null && a.list.packs && a.list.packs !== 'vanilla' ? 'pack' : 'loose';
@@ -269,14 +270,14 @@ function armAnimScaleHtml(){
   if(!a.source) return '';
   const scale=a.scale || [1,1,1];
   // min is a whole step (0.01), so the arrows walk 0.99, 1, 1.01 and never 1.001
-  const input=(i,value)=>`<input type="number" min="0.01" step="0.01" value="${esc(value)}" style="width:64px" onchange="armAnimScaleSet(${i},this.value)"${a.scaleBusy ? ' disabled' : ''}>`;
+  const input=(i,value)=>`<input type="number" min="0.01" step="0.01" value="${esc(value)}" style="width:64px" onchange="armAnimScaleSet(${i},this.value)" onkeydown="armAnimScaleKey(event)"${a.scaleBusy ? ' disabled' : ''}>`;
   return `<details class="armanimscale"${a.scaleOpen ? ' open' : ''} ontoggle="armAnim().scaleOpen=this.open"><summary title="${esc(tt('armory.anim_scale_note'))}">${tt('armory.anim_scale')}</summary>
     <label>${tt('armory.anim_scale_preset')}<select onchange="armAnimScalePreset(this.value)"${a.scaleBusy ? ' disabled' : ''}>
       <option value="">${tt('armory.anim_scale_custom')}</option>
       ${Object.keys(ARM_BODY_SCALES).map(k => `<option value="${k}"${a.scalePreset === k ? ' selected' : ''}>${armBodyLabel(k)} (${ARM_BODY_SCALES[k].join(' / ')})</option>`).join('')}</select></label>
     <label>${tt('armory.anim_scale')}${input(-1,scale.every(v=>v===scale[0]) ? scale[0] : '')}</label>
-    <details${a.scaleAxes ? ' open' : ''} ontoggle="armAnim().scaleAxes=this.open"><summary>${tt('armory.anim_scale_axes')}</summary>
-      ${['X','Y','Z'].map((axis,i)=>`<label>${axis}${input(i,scale[i])}</label>`).join('')}</details>
+    <div class="armexprow">${['X','Y','Z'].map((axis,i)=>`<label>${axis}${input(i,scale[i])}</label>`).join('')}
+      <button class="mini" onclick="armAnimScaleReset()" title="${esc(tt('armory.anim_scale_reset_title'))}"${a.scaleBusy || !armAnimScaleEdits().scale ? ' disabled' : ''}>${tt('armory.anim_scale_reset')}</button></div>
     <label>${tt('armory.anim_scale_target')}<select onchange="armAnimScaleOption('saveTarget',this.value)">
       ${a.source.slot != null ? `<option value="pack"${a.saveTarget === 'pack' ? ' selected' : ''}>${tt('armory.anim_scale_pack')}</option>` : ''}
       ${a.source.rel ? `<option value="loose"${a.saveTarget === 'loose' ? ' selected' : ''}>${tt('armory.anim_scale_loose')}</option>` : ''}</select></label>
@@ -287,14 +288,40 @@ function armAnimScaleHtml(){
     ${a.scalePlan ? `<pre class="count">${esc(a.scalePlan.target || a.scalePlan.name || '')}\n${esc((a.scalePlan.notes || []).join('\n'))}</pre>` : ''}
     ${a.scaleMsg ? `<div class="count">${esc(a.scaleMsg)}</div>` : ''}</details>`;
 }
+// Ctrl+Z and Ctrl+Y in a scale box step the project's history, the scale with it
+function armAnimScaleKey(ev){
+  const k=(ev.key || '').toLowerCase();
+  if(!(ev.ctrlKey || ev.metaKey) || (k !== 'z' && k !== 'y')) return;
+  ev.preventDefault();
+  if(ev.target.value !== ev.target.defaultValue) ev.target.dispatchEvent(new Event('change'));
+  armUndo(k === 'y' || ev.shiftKey);
+}
 function armAnimScaleOption(key,value){
   const a=armAnim(); a[key]=value; a.scalePlan=null; a.scaleMsg=''; armAnimPaint();
 }
 function armAnimScalePreset(key){
   const a=armAnim();
   a.scalePreset=key || '';
-  if(key && ARM_BODY_SCALES[key]){ a.scale=ARM_BODY_SCALES[key].slice(); a.scalePlan=null; a.scaleMsg=''; armAnimScalePreview(); }
+  if(key && ARM_BODY_SCALES[key]){ a.scale=ARM_BODY_SCALES[key].slice(); a.scalePlan=null; a.scaleMsg=''; armAnimScaleKeep(); armAnimScalePreview(); }
   else armAnimPaint();
+}
+/* The scale is kept in the project too (animScale), so a change is a step
+   Ctrl+Z takes back (armUndoApply puts it back through armAnimScaleFrom). */
+function armAnimScaleKeep(){
+  const a=armAnim(), scale=(a.scale || [1,1,1]).map(Number);
+  armProj().animScale = scale.some(v => v !== 1) ? {scale, preset: a.scalePreset || ''} : undefined;
+  armSave();
+}
+function armAnimScaleFrom(kept){
+  const a=armAnim(), scale=kept && Array.isArray(kept.scale) ? kept.scale.map(Number) : [1,1,1];
+  if(a.scale && scale.every((v,i)=>v === +a.scale[i])) return;
+  a.scale=scale; a.scalePreset=(kept && kept.preset) || ''; a.scalePlan=null; a.scaleMsg='';
+  armAnimScalePreview();
+}
+function armAnimScaleReset(){
+  const a=armAnim();
+  a.scale=[1,1,1]; a.scalePreset=''; a.scalePlan=null; a.scaleMsg='';
+  armAnimScaleKeep(); armAnimScalePreview();
 }
 async function armAnimScaleSet(axis,value){
   const a=armAnim(), n=Number(value);
@@ -302,6 +329,7 @@ async function armAnimScaleSet(axis,value){
   const scale=(a.scale || [1,1,1]).slice();
   if(axis<0) scale.fill(n); else scale[axis]=n;
   a.scale=scale; a.scalePlan=null; a.scaleMsg=''; a.scalePreset='';
+  armAnimScaleKeep();
   return armAnimScalePreview();
 }
 async function armAnimScalePreview(){
