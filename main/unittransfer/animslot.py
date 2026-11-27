@@ -282,13 +282,15 @@ def _finish(p: SlotPlan, packs: animpack.Packs, sk_entry: animpack.PackEntry,
     return p
 
 
-def from_ms3d(data: bytes, template: casanim.Animation, name: str = "") -> Tuple[casanim.Animation, List[str]]:
-    """A MilkShape animation (128f) as a .cas on ``template``'s bones, the
-    slot's own action as the pack plays it: weapon and shield bones kept, as
-    GOAT does not (:mod:`unittransfer.animconvert`). Returns it and the
-    template's bones the .ms3d has no joint for, which hold their bind pose."""
-    from . import animconvert
-    m = animconvert.read_ms3d(data, name or "animation.ms3d")
+def from_ms3d(data: bytes, template: casanim.Animation, name: str = "") -> Tuple[casanim.Animation, List[str], List[str]]:
+    """An animation from another tool as a .cas on ``template``'s bones, the
+    slot's own action as the pack plays it: a .glb, or a .dae or MilkShape
+    .ms3d for older tools (128d, :mod:`unittransfer.animimport`; 128f), weapon
+    and shield bones kept, as GOAT does not (:mod:`unittransfer.animconvert`).
+    Returns it, the template's bones the file has no joint for, which hold
+    their bind pose, and what reading it did (a rest frame left out, a scale)."""
+    from . import animconvert, animimport
+    m, notes = animimport.read_any(data, name or "animation.ms3d", template)
     joints = {j.name.lower() for j in m.joints}
     bones = [t.name for t in template.tracks[1:] if t.name.lower() in joints]
     missing = [t.name for t in template.tracks[1:] if t.name.lower() not in joints]
@@ -296,7 +298,7 @@ def from_ms3d(data: bytes, template: casanim.Animation, name: str = "") -> Tuple
         raise SlotError(_i18n.msg("eng.animslot.ms3d_no_bone_of_skeleton",
                                   "{name} has none of this skeleton's bones ({bones}): it was made for another skeleton",
                                   name=name or "the .ms3d", bones=", ".join(t.name for t in template.tracks[1:4])))
-    return animconvert.ms3d_to_anim(m, template, bones=bones, source=name or "animation.cas"), missing
+    return animconvert.ms3d_to_anim(m, template, bones=bones, source=name or "animation.cas"), missing, notes
 
 
 def plan_edit(mod, skeleton: str, slot: int, edits: Optional[Dict], name: str = "",
@@ -343,7 +345,8 @@ def plan_edit(mod, skeleton: str, slot: int, edits: Optional[Dict], name: str = 
                                     bone_scale=sk.scale)
             p.source = cur.path
             if ms3d:
-                conv, missing = from_ms3d(ms3d, base, ms3d_name)
+                conv, missing, read_notes = from_ms3d(ms3d, base, ms3d_name)
+                p.notes += read_notes
                 base, _gone = onto(conv, sk, nq)
                 if missing:
                     p.notes.append(_i18n.msg("eng.animslot.ms3d_bones_held", "{missing_n} of {name}'s bones are not in {name2} and hold their bind pose: {missing}{x}", missing_n=len(missing), name=sk_entry.name, name2=ms3d_name or ".ms3d", missing=", ".join(missing[:6]), x="..." if len(missing) > 6 else ""))

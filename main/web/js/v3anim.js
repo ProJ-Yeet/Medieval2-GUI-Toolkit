@@ -510,7 +510,7 @@ function v3AnimPanelBody(){
         <button onclick="v3AnimSeqAdd()" ${a.key ? '' : 'disabled'} title="${ttA('v3anim.add_this_action_to_the_end')}">${tt('v3anim.sequence')}</button>
         <button onclick="document.getElementById('v3ams3d').click()" ${v3AnimPackable(v3AnimRow(a.key)) ? '' : 'disabled'}
           title="${ttA('v3ms3d.load_title')}">${tt('v3ms3d.load')}</button>
-        <input type="file" id="v3ams3d" accept=".ms3d" style="display:none" onchange="v3AnimMs3dFile(this.files[0]); this.value=''"></div>`
+        <input type="file" id="v3ams3d" accept=".glb,.dae,.ms3d" style="display:none" onchange="v3AnimMs3dFile(this.files[0]); this.value=''"></div>`
       + v3AnimSeqHtml()
       + (a.data ? v3AnimPlayHtml() : '')
       + `<div class="count">${sk.packed
@@ -577,7 +577,8 @@ function v3AnimWeaponsHtml(set){
       a.weapons ? 'checked' : ''} onchange="v3AnimWeaponsOn(this.checked)"> ${tt('v3anim.weapon_skeletons')}</label>
     <div class="count">${said}.</div>`;
 }
-/* 128f: a MilkShape .ms3d animation put into a slot, converted to .cas with
+/* 128d: a .glb, or a .dae or .ms3d from older tools (animimport.py), takes
+   the same road. 128f: a MilkShape .ms3d animation put into a slot, converted to .cas with
    its weapon and shield bones kept (GOAT 1.1 drops them). Dropped on the slot
    list it plays in the slot picked and opens in the editor, and Save puts it
    into the pack; dropped on a weapon skeleton it is saved into the action that
@@ -610,7 +611,7 @@ function v3AnimMs3dDrop(ev, skeleton, slot){
 async function v3AnimMs3dFile(f){
   const a = v3 && v3.anim;
   if(!a || !f) return;
-  if(!/\.ms3d$/i.test(f.name)){ a.err = tt('v3ms3d.not_ms3d',{name:f.name}); return v3AnimPanel(); }
+  if(!/\.(glb|dae|ms3d)$/i.test(f.name)){ a.err = tt('v3ms3d.not_ms3d',{name:f.name}); return v3AnimPanel(); }
   const row = v3AnimRow(a.key);
   if(!v3AnimPackable(row)){ a.err = tt('v3ms3d.pick_slot'); return v3AnimPanel(); }
   const mine = v3, key = a.key;
@@ -625,7 +626,7 @@ async function v3AnimMs3dFile(f){
   a.ms3d = ms3d;
   a.data = a.orig = data;
   a.edit = v3AnimEditNew(data, row);
-  a.edit.packName = f.name.replace(/\.ms3d$/i, '');
+  a.edit.packName = f.name.replace(/\.(glb|dae|ms3d)$/i, '');
   a.edit.open = true;
   a.bind = v3aBind(data);
   a.travel = v3aTravel(data);
@@ -637,7 +638,7 @@ async function v3AnimMs3dFile(f){
 async function v3AnimWeaponMs3d(f, skeleton, slot){
   const a = v3 && v3.anim;
   if(!a) return;
-  if(!/\.ms3d$/i.test(f.name)){ a.err = tt('v3ms3d.not_ms3d',{name:f.name}); return v3AnimPanel(); }
+  if(!/\.(glb|dae|ms3d)$/i.test(f.name)){ a.err = tt('v3ms3d.not_ms3d',{name:f.name}); return v3AnimPanel(); }
   const body = {mod: v3AnimMod(), skeleton, slot, edits: {}, keep_rebuildable: true,
                 ms3d: await v3AnimMs3dRead(f), ms3d_name: f.name};
   await v3AnimPackDirect(body, p => tt('v3ms3d.weapon_confirm',{name:f.name,skeleton,action:p.action,mod:v3AnimMod(),

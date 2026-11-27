@@ -1161,18 +1161,26 @@ Built 2026-11-24, on master since then:
 
 Still to do:
 
-* **128d, animations in from other tools: glb first.** Decided 2026-11-27
-  (the user): an animation comes in as a **.glb** (glTF 2.0, a skin and its
-  TRS channels, as Blender and the Armory export write), the main door;
-  **.dae** and **.ms3d** are kept for compatibility with older tools only.
-  All three go through one reader to the same bone tracks `animslot.from_ms3d`
-  takes today, so *Load .ms3d* becomes *Load animation* (.glb, .dae, .ms3d).
-  Samples in hand 2026-11-27: `MTW2_Mace_stand_A_idle.dae` (COLLADA 1.4.1,
-  Z up, metres, 20 bones as one pose matrix per bone per frame at 20 fps,
-  42 frames) to fix the .dae axes against DaC's own MTW2_Mace stand idle,
-  and a KOTOR-style vibrosword idle .ms3d (`mandalorian_beskade_lod0`) for
-  the existing .ms3d path. A .glb sample is still wanted; one can be made
-  from the Armory's own export to test the round trip.
+* **128d, animations in from other tools: glb first. Built 2026-11-27.**
+  Decided by the user: an animation comes in as a **.glb** (glTF 2.0, a
+  skin's joints and their translation and rotation channels, as Blender and
+  the toolkit's export write them), the main door; **.dae** (COLLADA 1.4,
+  whole-matrix channels or translate, rotate and scale nodes) and **.ms3d**
+  are kept for older tools. `unittransfer/animimport.py` reads the first two
+  into MilkShape joints on the slot's own action, so all three go through
+  `animslot.from_ms3d` and `ms3d_to_anim` as 128f did; the page's *Load
+  animation* and the drops on the list and the weapon lines take any of them.
+  The axes are measured, never assumed: every signed permutation of X, Y, Z is
+  tried and the one that puts the file's rest pivots on the skeleton's wins,
+  with one scale for other units (an Armature node's own scale taken out
+  first). A first frame that is the rest pose for every bone is an exporter's
+  rest frame and is left out; the plan says so. Checked against DaC's
+  MTW2_Mace stand_a_idle: the modder's sample .dae (Z up, Y and Z swapped, a
+  rest frame, 42 frames) comes back on every key (rotation 6e-8, position
+  2e-7); a toolkit-style .glb and one in centimetres under a scaled Armature
+  the same. `tests/test_animimport.py` 11/11. The modder's sample .dae and
+  .ms3d previewed and planned on DaC's MTW2_Mace through the routes; Write
+  not pressed.
 * **128e, in the game.** Needs the game run by the user: a unit whose weapon
   idle has `bone_weapon01` hidden (the *Hide* button) and a unit on a
   kitbashed skeleton, played in a battle. Vanilla's crossbow moves weapon bones
