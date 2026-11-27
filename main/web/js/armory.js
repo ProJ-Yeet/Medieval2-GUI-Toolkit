@@ -739,7 +739,7 @@ async function armLoadAsset(a){
       live.geo = v3Parse(await r.arrayBuffer());
       live.err = '';
       armUpload(live);
-      armLoadSkin(a, live);
+      live.skinP = armLoadSkin(a, live);   // 129: a run of cards waits for it
       break;
     }catch(e){
       live.err = errText(e);

@@ -377,7 +377,7 @@ function cgSessSave(){
 }
 /* 2026-11-25: a new card can start from another unit's settings (camera,
    lights, pose, finish, size), not its model's own parts, copies or texture. */
-const CG_COPY_SKIP = new Set([...CG_SESS_SKIP, 'unit', 'name', 'off', 'pick', 'oxf', 'gxf', 'dups', 'texFaction', 'crouch', 'mountAct']);
+const CG_COPY_SKIP = new Set([...CG_SESS_SKIP, 'unit', 'name', 'off', 'pick', 'oxf', 'gxf', 'dups', 'texFaction', 'crouch', 'mountAct', 'preset', 'animAct']);
 function cgSessOthers(mod){
   const pre = cgSessKey(mod, ''), out = [];
   for(let i = 0; i < localStorage.length; i++){
@@ -417,6 +417,8 @@ async function cgUnitLoad(type, model, how){
     for(const [k, v] of Object.entries(copy.c || {})) if(!CG_COPY_SKIP.has(k)) c[k] = JSON.parse(JSON.stringify(v));
     c.rig.autoFor = ''; cg(); CG_WORK.fit = null;
   }
+  // 129: a run of cards gives each unit its preset (cgpreset.js)
+  if(!resume && CG_UNIT.preset){ cgPreOnto(c, CG_UNIT.preset); CG_WORK.fit = null; }
   CG_UNIT.copyFrom = '';
   CG_WORK.boneSel = ''; CG_WORK.objSel = 0;
   cgPaint();
@@ -427,7 +429,8 @@ async function cgUnitLoad(type, model, how){
   CG_UNIT.skins = live.view.skins || [];
   // 2026-11-24: the unit's owner wears his own sheet: a model's first one may be
   // another faction's (Mumakil's Elephant_Crew2 lists a generic sheet before Harad's)
-  if(!c.texFaction) c.texFaction = cgOwnerSkin(u);
+  // 129: a run for a faction draws its units in that faction's sheet, where they have one
+  if(!c.texFaction) c.texFaction = cgOwnerSkin(CG_UNIT.texFor ? {...u, factions: [CG_UNIT.texFor, ...(u.factions || [])]} : u);
   const objects = live.view.objects.map((ob, i) => ({id: -1 - i, src: [{asset: key, group: ob.index}], name: ob.name, mesh: ob.mesh,
     flag: ob.flag, t: [0, 0, 0], r: [0, 0, 0], s: [1, 1, 1]}));
   const extras = await cgExtras(u, mod, -5000);
@@ -955,6 +958,7 @@ async function renderCardGen(){
       reads.push(api.get('/api/armory/card_sizes?mod=' + enc(mod)).then(r => { if(CG_WORK.mod === mod) CG_WORK.sizes = r; }).catch(() => {}));
     }
     if(!CG_WORK.library) reads.push(api.get('/api/armory/poses').then(r => { CG_WORK.library = r; }).catch(() => {}));
+    if(CG_PRE.mod !== mod) reads.push(cgPreLoad(mod));
     if(!CG_WORK.saved) reads.push(api.get('/api/armory/poses/saved').then(r => { CG_WORK.saved = r.poses || []; }).catch(() => {}));
     await Promise.all(reads);
     if(serial !== CG_WORK.serial || !cgHere() || state.src !== mod) return;
@@ -1115,9 +1119,10 @@ function cgPaint(){
   const c = cg(), objects = cgObjects(), picking = cgPicking(), keep = cgScrollKeep();
   const nav = bmdbTabsHtml(tt('cards.data_ui_units_data_ui_unit')) + cardsSubTabsHtml();
   if(!picking && !cgAllObjects().length){
-    main.innerHTML = nav + `<div class="cggrid"><div class="cgctl">${cgSourceHtml()}<div class="armexperr" id="cgError">${esc(c.err || '')}</div></div>
-      <div class="armempty">${cgSrc() === 'unit' ? (CG_UNIT.unit ? (c.err ? `<button class="btn" onclick="cgRetry(${esc(JSON.stringify(CG_UNIT.unit))},${esc(JSON.stringify(CG_UNIT.entry))})">${tt('cards.gen_retry')}</button>` : tt('armory.reading')) : tt('cards.gen_pick_unit_first'))
-        : `${tt('cards.gen_no_model')}<br><button class="btn" onclick="setAppMode('armory')">${tt('core.armory_studio')}</button>`}</div></div>`;
+    const pre = cgSrc() === 'unit' ? cgPreHtml() : '';
+    main.innerHTML = nav + `<div class="cggrid"><div class="cgctl">${cgSourceHtml()}${pre}<div class="armexperr" id="cgError">${esc(c.err || '')}</div></div>
+      ${pre && CG_PRE.gallery ? cgGalleryHtml() : `<div class="armempty">${cgSrc() === 'unit' ? (CG_UNIT.unit ? (c.err ? `<button class="btn" onclick="cgRetry(${esc(JSON.stringify(CG_UNIT.unit))},${esc(JSON.stringify(CG_UNIT.entry))})">${tt('cards.gen_retry')}</button>` : tt('armory.reading')) : tt('cards.gen_pick_unit_first'))
+        : `${tt('cards.gen_no_model')}<br><button class="btn" onclick="setAppMode('armory')">${tt('core.armory_studio')}</button>`}</div>`}</div>`;
     cgLayout(); keep();
     return;
   }
@@ -1126,16 +1131,19 @@ function cgPaint(){
   const controls = picking ? '' : `<div class="count">${cgSrc() === 'unit' ? ttN('cards.gen_source_unit',objects.length,{entry:esc(CG_UNIT.entry)}) : ttN('cards.gen_source',objects.length)}</div>
     <div class="armexprow">${cgCheckHtml('','oneEach','cards.gen_one_each')}<button class="mini" title="${ttA('cards.gen_random_title')}" onclick="cgRandom()">${tt('cards.gen_random')}</button></div>
     ${cgGearHtml()}
+    ${cgSrc() === 'unit' ? cgPreHtml() : ''}
     ${cgSizeHtml()}${cgPoseHtml()}${cgCameraHtml()}${cgGroundHtml()}${cgLightHtml()}${cgFinishHtml()}
     ${cgSec('save', tt('cards.gen_save_legend'), `${cgSrc() === 'unit' ? '' : `<input value="${esc(c.name)}" placeholder="${ttA('cards.gen_name_hint')}" oninput="cg().name=this.value">`}
     <div class="armexprow"><button class="primary" onclick="cgSave(false)">${tt('cards.gen_save')}</button><button onclick="cgSave(true)">${tt('cards.gen_save_hd')}</button></div>
     <div id="cgSaveResult">${cgSavedHtml()}</div>`)}`;
-  const right = picking ? cgPeekHtml() : `<div class="cgout"><div class="cghd"><div class="armexprow cgviewbar" id="cgViewBar">${cgViewBarHtml(hw,hh)}</div><div class="cghdview" id="cgHdView"><canvas id="cgHd" tabindex="0" width="${hw}" height="${hh}"></canvas><canvas id="cgHdUi"></canvas>${cgKeysHtml()}</div></div>
+  const gallery = !picking && CG_PRE.gallery && cgSrc() === 'unit';
+  const right = picking ? cgPeekHtml() : gallery ? cgGalleryHtml() : `<div class="cgout"><div class="cghd"><div class="armexprow cgviewbar" id="cgViewBar">${cgViewBarHtml(hw,hh)}</div><div class="cghdview" id="cgHdView"><canvas id="cgHd" tabindex="0" width="${hw}" height="${hh}"></canvas><canvas id="cgHdUi"></canvas>${cgKeysHtml()}</div></div>
     <div class="cgcard"><span class="count">${tt('cards.gen_card',{w,h})}</span><canvas id="cgCard" width="${w}" height="${h}" style="image-rendering:pixelated;width:${w*3}px;max-width:100%;height:auto"></canvas>
     <div id="cgObjs">${cgObjListHtml()}</div></div></div>`;
   main.innerHTML = nav + `<div class="cggrid"><div class="cgctl">${cgSourceHtml()}${controls}<div class="armexperr" id="cgError">${esc(c.err || '')}</div></div>${right}</div>`;
   cgLayout(); keep();
   if(picking){ cgPeekPaint(); return; }
+  if(gallery){ if(cgPeekLive()){ v3Stop(); v3 = null; } return; }
   // the picker's docked viewer gone with it: stopped
   if(cgPeekLive()){ v3Stop(); v3 = null; }
   cgWire(); cgDraw(); cgPoseThumbs();
@@ -1311,7 +1319,9 @@ async function cgPoseAnim(){
   for(const sk of names){
     const actions = (skels[sk].actions || []).filter(x => x.playable);
     if(presets[c.pose]) for(const name of presets[c.pose][0]){ selected = actions.find(x => x.action.toLowerCase() === name); if(selected) break; }
-    else selected = actions.find(x => String(x.slot != null ? x.slot : 'a:' + x.action) === a.key) || actions[0];
+    // 129: a preset's action, by its name, on a unit whose list is its own
+    else selected = actions.find(x => String(x.slot != null ? x.slot : 'a:' + x.action) === a.key)
+      || (c.animAct && actions.find(x => x.action.toLowerCase() === String(c.animAct.action).toLowerCase())) || actions[0];
     if(selected){ skeleton = sk; break; }
   }
   if(!selected){ armAnimRest(); c.poseNote = tt('cards.gen_pose_missing',{pose:tt(CG_POSE_KEYS[c.pose])}); return; }
@@ -1320,6 +1330,7 @@ async function cgPoseAnim(){
   if(a.key !== key || !a.data) await armAnimPick(key);
   a.playing = false; a.tpose = false;
   if(presets[c.pose]) a.t = armAnimLength()*presets[c.pose][1];
+  else if(c.animAct && selected.action.toLowerCase() === String(c.animAct.action).toLowerCase()){ a.t = armAnimLength()*(c.animAct.t || 0); c.animAct = null; }
   c.poseNote = tt('cards.gen_pose_from',{action:selected.action,skeleton});
   await cgSeat();
   // seated on the unit's mount all the same (cgSeat): nothing to say
@@ -1388,6 +1399,8 @@ function cgPoseFolder(){
 function cgPoseAuto(){
   const c = cg(), r = c.rig, skel = (armAnim().skel || '').toLowerCase();
   if(c.pose !== 'rig' || !skel || r.autoFor === skel || !CG_WORK.library) return;
+  // 129: a preset's own bones, not the folder's first pose
+  if(r.autoFor === '~keep'){ r.autoFor = skel; return; }
   const folder = cgPoseFolder();
   if(!folder) return;
   r.autoFor = skel; r.cat = folder;

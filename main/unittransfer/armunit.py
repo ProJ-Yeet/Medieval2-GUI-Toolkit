@@ -89,11 +89,15 @@ def card_units(mod) -> List[dict]:
     """Every unit as the card maker's unit picker lists it: its soldier model,
     its armour upgrade models, and (2026-11-24) what it is drawn beside: its
     mount's descr_mount.txt model and its descr_engines.txt engine."""
+    fc = {k.lower(): v for k, v in (mod.faction_cultures or {}).items()}
     return [{"type": u.type, "category": u.category, "class": u.class_type,
              "soldier": u.soldier_model, "factions": list(u.ownership),
              "ug": list(u.armour_ug_models or []),
              "mount": (mod.mount_model(u.mount) or "") if u.mount else "",
-             "engine": u.engine or ""}
+             "engine": u.engine or "",
+             # 129: the skeleton a preset is for, and the owners' cultures
+             "skeleton": _skeleton(mod, u.soldier_model)[0],
+             "cultures": sorted({fc[f.lower()] for f in u.ownership if f.lower() in fc})}
             for u in mod.edu.units]
 
 

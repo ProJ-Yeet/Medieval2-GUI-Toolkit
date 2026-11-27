@@ -161,6 +161,7 @@ finishes; the schedule holds only what is left.
 | 120-127 | Major VI: Lua scripts over the toolkit's data, from a command line and the Scripts screen's Lua tab | uncut (beta) |
 | 118 | Armory Studio: pre-render lighting, a lit colour texture per PBR colour texture | uncut |
 | 119 | Keyforce Tools (the user's Blender add-on) ported: its Cycles bake of a TpacTool export, run from the toolkit in a hidden Blender | done 2026-11-14, in v2.4.14 (119a-d) |
+| 129 | Card maker presets per skeleton, faction and culture, made for many units at once, and a gallery of the cards | 129a-c built 2026-11-27, uncut; 129d left |
 
 Nothing below Phase 16 gates anything still to be built - the dependency rules
 that mattered while V2 was being built are recorded in the archive. What *does*
@@ -440,6 +441,8 @@ and their lettered pieces are commits. Build the majors in this order.
 | Major | Phase | Feature | Pieces | Line |
 |---|---|---|---|---|
 | **V. Translations** | 88 | The remaining catalogues through 88d's workflow: 88h Portuguese (Brazil), 88i Polish, 88m Russian, 88p Traditional Chinese, 88q Japanese, 88r Korean. French (88e), Simplified Chinese (88o) and Turkish (88l) are complete drafts | six catalogues | both |
+
+**Phase 129 put first on 2026-11-27** (the user: "i want to be able to create presets based on the most common skeletons ... Draft this into the roadmap and start working on it"), ahead of major V. Its write-up is under *What else is open*.
 
 **Majors I to IV and VI done.** I to IV were taken out of this table on 2026-11-14: 99p on 2026-10-20, and major II's 97, 96b-96d and 96e4 by 2026-11-02. Major VI, Lua scripts (120-127), was scoped and put first on 2026-11-15 and finished the same day; one item of 127 is left, the release zip checked with `lupa` in it at the next release. Only major V is left.
 
@@ -1031,6 +1034,68 @@ those).
   `Keyforce\Scripts\keyforce_tools.py` since 2026-11-15; the test looked at
   the old path and skipped until 2026-11-20, when the vendored v1.16.0 was
   brought up to v1.17.1 (only the UV tools changed; the bake is the same).
+
+## Phase 129 - card maker presets, many cards at once, and their gallery
+
+Asked 2026-11-27 (the user: "create presets based on the most common
+skeletons that will reuse pose, lighting, camera position and all for the unit
+card maker as well as ability to make multiple based on faction/culture as
+required and ability to apply them on multiple units or entire factions at
+once. It will then show in gallery view all the unit cards and i can then
+manually do edits on them"). Left for it on 2026-11-25: "setups per skeleton
+type and bulk cards in a gallery".
+
+**Locked:**
+
+* A **preset** is the card's settings a unit does not own: size, pose (the IK
+  rig's bones, or the action and its time), camera, model rotation, lights,
+  ground, finish, gear, framing. The same set "start from another unit's
+  session" copies (`CG_COPY_SKIP` leaves out the parts, copies, texture and
+  crew). Presets are kept by the server in `config/armory/card_presets.json`
+  (`unittransfer/cardpreset.py`), not the browser, so there can be many and
+  they survive a cleared browser.
+* A preset is **for** one or more skeletons (the soldier line's first modeldb
+  row's primary skeleton, as the game plays it; none ticked is "any"), and
+  optionally a culture or a faction. The skeletons offered are the mod's own,
+  most units first. A skeleton may have **several presets** (the user, the
+  same day: "add multiple presets per skeleton and have it randomize among
+  them if user enables that setting ... also ability to use the same presets
+  on multiple skeletons too").
+* **Which preset a unit gets**, automatically: of the presets whose skeleton,
+  culture and faction each match or are "any", the one with its skeleton set
+  wins, then its faction, then its culture (`cardpreset.fitting`); of
+  equals the first saved, or one at random with the run's *Random* ticked.
+  Any preset can still be applied to one card by hand. A unit's
+  faction is the one the cards are being made for, else its owners.
+* **Many at once**: all units, a faction's, a culture's, or units picked in
+  the unit picker; with one named preset (only units on its skeleton, unless
+  unticked) or each unit's best. Units that have a card session already are
+  left alone unless asked. Each unit is loaded, given the preset, drawn,
+  saved as its card (`config/armory/cards/<unit>/`, as Save does) and kept as
+  its session, one after another in the page, with progress and Stop.
+* The **gallery** shows every unit of the mod with a card session, its saved
+  card, its skeleton and preset. A click opens it in the card maker on its
+  session for edits by hand; back to the gallery saves the card again.
+
+**Pieces:**
+
+* **129a - presets. Built 2026-11-27.** `cardpreset.py` (load, save, delete, `best`, the mod's
+  skeletons by count), `/api/armory/card_presets` and `/save`, `/delete`; the
+  unit list carries each unit's skeleton and culture; the card maker's
+  Presets section: save the card's settings as a preset for a skeleton,
+  culture and faction, apply one to the card shown, delete.
+* **129b - many cards at once. Built 2026-11-27.** `/api/armory/card_presets/plan` (the units of
+  a target and each one's preset), the Make cards panel, the run with
+  progress and Stop.
+* **129c - the gallery. Built 2026-11-27.** The card maker's Gallery view, the saved card
+  served by `/api/armory/cards/png`, a tile opening the unit's session, Back
+  to gallery saving it.
+* **129d - into the mod (planned).** Install the gallery's cards into each
+  unit's owners' folders in one go, through the edit door with one Undo per
+  unit, as the Save menu gives one card today.
+
+Not yet decided: one unit's card made for two factions with different
+textures (one card file per unit today).
 
 ## Phase 128 - weapon-bone animations and skeleton kitbashing, what is left
 

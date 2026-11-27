@@ -3590,6 +3590,24 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"poses": armory.save_user_pose(body.get("name") or "", body.get("b") or {})})
             if u.path == "/api/armory/poses/delete":
                 return self._json({"poses": armory.delete_user_pose(body.get("name") or "")})
+            if u.path in ("/api/armory/card_presets/save", "/api/armory/card_presets/delete",
+                          "/api/armory/card_presets/plan"):
+                # 129a/b: a preset kept or dropped, and the units a run makes cards for
+                from . import cardpreset
+                try:
+                    if u.path.endswith("/save"):
+                        return self._json({"presets": cardpreset.save(body.get("preset"))})
+                    if u.path.endswith("/delete"):
+                        return self._json({"presets": cardpreset.delete(str(body.get("name") or ""))})
+                    name = body.get("mod") or ""
+                    if name not in self.registry.names():
+                        return self._err(404, "unknown mod")
+                    return self._json({"rows": cardpreset.plan(self.registry.get(name), cardpreset.load(),
+                        body.get("target") or {}, str(body.get("preset") or ""),
+                        body.get("same_skeleton", True) is not False, [str(t) for t in body.get("skip") or []],
+                        shuffle=bool(body.get("random")))})
+                except cardpreset.PresetError as e:
+                    return self._err(400, str(e))
             if u.path == "/api/armory/cards/save":
                 # 95m: a card the maker drew, as the game reads it
                 try:
@@ -6853,6 +6871,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(view)
         if path == "/api/armory/poses/saved":
             return self._json({"poses": armory.user_poses()})
+        if path == "/api/armory/cards/png":
+            # 129c: a card the maker saved, for its gallery
+            from .cardpreset import saved_card
+            got = saved_card(arg("name"), arg("kind") or "card")
+            if got is None:
+                return self._err(404, "no such card")
+            return self._file(got, "image/png")
         if path == "/api/armory/poses":
             # 99n: the Blender kit's IK rigs and pose library, read out of it
             return self._file(Path(__file__).resolve().parent / "data" / "m2_poses.json",
@@ -6919,6 +6944,10 @@ class Handler(BaseHTTPRequestHandler):
                                "characters": armunit.character_targets(mod),
                                "units": armunit.card_units(mod),
                                "entries": sorted(mod.modeldb.by_name())})
+        if path == "/api/armory/card_presets":
+            # 129a: the card maker's presets, and this mod's skeletons by how many units play them
+            from . import cardpreset
+            return self._json({"presets": cardpreset.load(), "skeletons": cardpreset.skeletons(mod)})
         if path == "/api/armory/card_sizes":
             # the size the mod's own unit cards and info pictures are
             from . import cardart
