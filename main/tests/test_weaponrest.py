@@ -48,7 +48,7 @@ check(f"the sword part found, on the hand ({sword})", len(sword) == 1)
 e = mod.modeldb.by_name()[ENTRY]
 packs = animslot._own(mod.data)
 _b, body = animslot._skeleton(packs, e.animations[0].primary_skeleton)
-show = [i for i, _s in body.filled() if skelslots.family(skelslots.label(i)) == "attack"]
+show = weaponrest.show_slots(mod, ENTRY)
 hidden = next(i for i, _s in body.filled() if skelslots.label(i).startswith("walk"))
 p = weaponrest.plan(mod, ENTRY, WEAPON, sword, show, name="ut_test_rest")
 check(f"planned ({p.payload()['errors'][:3]})", p.ok)
@@ -73,15 +73,17 @@ print("\n2. The skeleton copy")
 sk = animpack.PackedSkeleton(p.skeleton_bytes)
 _o, orig = animslot._skeleton(packs, WEAPON)
 bi = next(i for i, b in enumerate(sk.bones) if b.name.lower() == "bone_weapon01")
-check(f"the pivot moved by d ({[round(v, 3) for v in sk.bones[bi].pos]})",
-      all(abs(sk.bones[bi].pos[c] - orig.bones[bi].pos[c] - D[c]) < 1e-5 for c in range(3)))
-check("its inverse rest matrix by -d", all(abs(sk.bones[bi].matrix[r * 4 + 3] - orig.bones[bi].matrix[r * 4 + 3] + D[r]) < 1e-5 for r in range(3)))
+# the sword followed the hand: the bone now rests on the hand itself, moved by d
+check(f"the pivot is the hand's own place moved by d ({[round(v, 3) for v in sk.bones[bi].pos]})",
+      all(abs(sk.bones[bi].pos[c] - D[c]) < 1e-5 for c in range(3)))
+check("its inverse rest matrix: minus the hand's rest place, less d",
+      all(abs(sk.bones[bi].matrix[r * 4 + 3] - orig.bones[0].matrix[r * 4 + 3] + D[r]) < 1e-5 for r in range(3)))
 check("the hand as it was", sk.bones[0].pos == orig.bones[0].pos and sk.bones[0].matrix == orig.bones[0].matrix)
 # a skinned vertex follows the bone relative to its rest place: that offset is unchanged
-w_old = [-orig.bones[bi].matrix[r * 4 + 3] for r in range(3)]
+w_old = [-orig.bones[0].matrix[r * 4 + 3] for r in range(3)]      # the hand it followed
 w_new = [-sk.bones[bi].matrix[r * 4 + 3] for r in range(3)]
 v = next(iter(mine))
-check("each sword vertex keeps its place relative to the bone's rest",
+check("each sword vertex keeps its place relative to the hand it followed",
       all(abs((new.positions[v * 3 + c] - w_new[c]) - (old.positions[v * 3 + c] - w_old[c])) < 1e-3 for c in range(3)))
 
 print("\n3. An action that shows it")
@@ -91,10 +93,10 @@ pa = animpack.PackedAnimation(row.data)
 check(f"{skelslots.label(show[0])}: the bone keyed", bi in pa.moving)
 k = pa.moving.index(bi)
 pos = [tuple(pa.positions[(f * pa.pos_bones + k) * 3:(f * pa.pos_bones + k) * 3 + 3]) for f in range(pa.frames)]
-check(f"at the old rest place every frame ({[round(x, 3) for x in pos[0]]})",
-      all(abs(q[c] - orig.bones[bi].pos[c]) < 1e-4 for q in pos for c in range(3)))
+check(f"on the hand every frame ({[round(x, 3) for x in pos[0]]})",
+      all(abs(q[c]) < 1e-4 for q in pos for c in range(3)))
 check("the slot plays it", sk.slots[show[0]].path == row.new_path)
-check(f"the {len(show)} attacks share one entry", len({by_slot[s].new_path for s in show}) == 1)
+check(f"the {len(show)} attack, defend, charge and brace actions share one entry", len({by_slot[s].new_path for s in show}) == 1)
 
 print("\n4. An action that does not")
 check(f"{skelslots.label(hidden)}: no weapon animation, so default: not keyed",

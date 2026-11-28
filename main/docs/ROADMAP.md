@@ -1207,7 +1207,13 @@ Still to do:
   `tests/test_weaponrest.py` 19/19, planned on DaC's `castamir`. Written into
   DaC: `rohan_royal_swordsmen` on `ut128h_golden_hall_sword`, its
   `primaryactive0` on `bone_weapon01`, 36 attack and defend actions showing
-  it. Left: the game's verdict; a route and a panel (beside the model
+  it. Seen in the game 2026-11-28: hidden at rest and shown in a fight as
+  meant, but the swords sat a little off the fist, and bare in a charge or a
+  brace. So a part that followed the hand now has the bone rest on the hand
+  itself (pivot 0 + d): the game evidently does not turn a weapon bone's
+  8.5 cm pivot with the hand. And charge and brace show it too
+  (`SHOW_FAMILIES`, `show_slots`); written again, 40 actions. Left: the
+  game's verdict on that; a route and a panel (beside the model
   viewer's weapon skeleton lines: the parts, the actions to show it in by
   family, d).
 * **128e, in the game. Written into DaC 2026-11-28, waiting on the user's

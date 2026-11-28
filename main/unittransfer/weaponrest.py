@@ -40,6 +40,19 @@ from . import i18n as _i18n
 
 OFFSET = (0.0, -50.0, -50.0)
 BONE = "bone_weapon01"
+#: the action families that show the weapon unless told otherwise: in a
+#: fight, charging and braced it is in the hand (128h, seen in the game)
+SHOW_FAMILIES = ("attack", "defend", "charge", "brace")
+
+
+def show_slots(mod, entry: str, families: Sequence[str] = SHOW_FAMILIES) -> List[int]:
+    """The slots of the entry's body skeleton in ``families``, filled."""
+    from . import skelslots
+    e = mod.modeldb.by_name().get((entry or "").lower())
+    if e is None or not e.animations:
+        return []
+    _e, sk = animslot._skeleton(animslot._own(mod.data), e.animations[0].primary_skeleton)
+    return [i for i, _s in sk.filled() if skelslots.family(skelslots.label(i)) in families]
 
 
 class RestError(ValueError):
@@ -100,18 +113,25 @@ def rebind(m: mesh.MeshFile, groups: Iterable[int], bone: str, offset: Sequence[
 # ---------------------------------------------------------------------------
 # the skeleton
 
-def _shift(sk: animpack.PackedSkeleton, bone: str, d: Sequence[float]) -> Tuple[int, tuple]:
+def _shift(sk: animpack.PackedSkeleton, bone: str, d: Sequence[float], on_parent: bool) -> Tuple[int, tuple]:
+    """The bone's rest place moved by ``d``: from where it was, or with
+    ``on_parent`` from its parent's own place (a part that followed the hand
+    then follows it exactly: the game does not turn a weapon bone's pivot
+    with the hand, so a sword 8.5 cm out sat off the fist, 128h)."""
     bi = next((i for i, b in enumerate(sk.bones) if b.name.lower() == bone.lower()), -1)
     if bi < 0:
         raise RestError(_i18n.msg("eng.weaponrest.skeleton_no_bone", "the weapon skeleton has no bone {bone}", bone=bone))
     b = sk.bones[bi]
-    old = tuple(b.pos)
-    b.pos = tuple(p + o for p, o in zip(b.pos, d))
+    target = (0.0, 0.0, 0.0) if on_parent and 0 <= b.parent < len(sk.bones) else tuple(b.pos)
+    par = sk.bones[b.parent].matrix if 0 <= b.parent < len(sk.bones) else (0.0,) * 12
     m = list(b.matrix)
     for r in range(3):
-        m[r * 4 + 3] -= d[r]
+        # the inverse rest matrix's translation is minus the world rest place
+        world = -par[r * 4 + 3] + target[r] + d[r]
+        m[r * 4 + 3] = -world
+    b.pos = tuple(t + o for t, o in zip(target, d))
     b.matrix = tuple(m)
-    return bi, old
+    return bi, target
 
 
 def _deltas_of(packs, sk, slot: int, raw: bytes, anim: casanim.Animation) -> bool:
@@ -125,7 +145,8 @@ def _deltas_of(packs, sk, slot: int, raw: bytes, anim: casanim.Animation) -> boo
 
 
 def plan(mod, entry: str, weapon_skeleton: str, part_names: Sequence[str], show: Iterable[int],
-         name: str = "", offset: Sequence[float] = OFFSET, bone: str = BONE) -> animkit.KitPlan:
+         name: str = "", offset: Sequence[float] = OFFSET, bone: str = BONE,
+         on_parent: Optional[bool] = None) -> animkit.KitPlan:
     """The whole change for one model entry, as a kit plan that
     :func:`animkit.apply_kit` writes as one job. Writes nothing."""
     d = tuple(float(v) for v in offset)
@@ -160,6 +181,11 @@ def plan(mod, entry: str, weapon_skeleton: str, part_names: Sequence[str], show:
             p.errors.append(f"{rel}: {exc}")
             continue
         groups = [gi for gi, g in enumerate(m.groups) if (getattr(g, "name", "") or "").lower() in want]
+        if li == 0 and on_parent is None:
+            # the part followed the weapon bone's parent (the hand): it keeps following it exactly
+            follows = {m.bones[m.bone_ids[v * 4 + 2]].lower() for gi in groups for v in m.groups[gi].indices
+                       if m.bone_ids[v * 4 + 2] < len(m.bones)}
+            on_parent = follows <= {"bone_rhand", "bone_lhand"}
         if not groups:
             (p.errors if li == 0 else p.notes).append(_i18n.msg("eng.weaponrest.lod_no_part", "{rel} has none of the parts {parts}",
                                                                  rel=rel, parts=", ".join(sorted(want))))
@@ -184,7 +210,7 @@ def plan(mod, entry: str, weapon_skeleton: str, part_names: Sequence[str], show:
     original = animkit._base(packs, weapon_skeleton)
     sk = animpack.PackedSkeleton(p.skeleton_bytes)
     try:
-        bi, old_pivot = _shift(sk, bone, d)
+        bi, _target = _shift(sk, bone, d, bool(on_parent))
     except RestError as exc:
         p.errors.append(str(exc))
         return p
