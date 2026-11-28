@@ -569,13 +569,91 @@ function v3AnimWeaponsHtml(set){
     const act = r ? (r.slot === 686 ? tt('v3anim.slot_default') : r.action) : '';
     const hide = own ? r.bones.map(b => ` <button class="v3ahide" onclick="v3AnimHideBone(${esc(JSON.stringify(n))}, ${r.slot}, ${esc(JSON.stringify(b))}, ${esc(JSON.stringify((r.path || '').replace(/^.*[\\/]/, '').replace(/\.cas$/i, '')))})"
       title="${ttA('v3ms3d.hide_title',{skeleton:n,action:act})}">${tt('v3ms3d.hide',{bone:esc(b)})}</button>`).join('') : '';
+    // 128h: the weapon hidden at rest, shown in the fight
+    const rest = own && (v3.animEntry || v3.entry) ? ` <button class="v3ahide${a.rest && a.rest.skeleton === n ? ' on' : ''}" onclick="v3RestOpen(${esc(JSON.stringify(n))})"
+      title="${ttA('v3rest.open_title')}">${tt('v3rest.open')}</button>` : '';
     const open = own ? `<span ondragover="v3AnimMs3dOver(event)" ondrop="v3AnimMs3dDrop(event, ${esc(JSON.stringify(n))}, ${r.slot})"
       title="${ttA('v3ms3d.weapon_drop_title',{skeleton:n,action:act})}">` : '<span>';
-    return `${open}<code>${esc(n)}</code>${what}${hide}</span>`;
+    return `${open}<code>${esc(n)}</code>${what}${hide}${rest}</span>`;
   }).join('; ');
   return `<label class="count" title="${ttA('v3anim.the_weapon_skeletons_move_the_weapon')}"><input type="checkbox" ${
       a.weapons ? 'checked' : ''} onchange="v3AnimWeaponsOn(this.checked)"> ${tt('v3anim.weapon_skeletons')}</label>
-    <div class="count">${said}.</div>`;
+    <div class="count">${said}.</div>${a.rest ? v3RestHtml() : ''}`;
+}
+/* 128h: a weapon hidden at rest (weaponrest.py). The parts picked are put on
+   bone_weapon01 and moved far off with that bone's rest place, in copies of
+   the model and of the weapon skeleton; the actions ticked bring it back.
+   Check plans, Write is one job in the Log with one Undo. */
+const V3REST_FAMS = ['attack', 'defend', 'charge', 'brace'];
+const V3REST_FAM_IDS = {attack: 'v3anim.rest_fam_attack', defend: 'v3anim.rest_fam_defend', charge: 'v3anim.rest_fam_charge', brace: 'v3anim.rest_fam_brace'};
+async function v3RestOpen(skeleton){
+  const a = v3.anim;
+  if(a.rest && a.rest.skeleton === skeleton){ a.rest = null; return v3AnimPanel(); }
+  const entry = v3.animEntry || v3.entry;
+  a.rest = {skeleton, entry, info: null, picked: new Set(), fams: new Set(V3REST_FAMS), engaged: true,
+            d: [0, -50, -50], name: '', plan: null, busy: true, err: '', done: null};
+  v3AnimPanel();
+  const r = a.rest;
+  try{ r.info = await api.get(`/api/model/weapon_rest/parts?mod=${enc(v3AnimMod())}&entry=${enc(entry)}`); }
+  catch(err){ r.info = {error: '' + err}; }
+  if(r.info && r.info.parts) for(const p of r.info.parts) if(/(primary|secondary)active/i.test(p.name)) r.picked.add(p.name);
+  r.busy = false;
+  if(v3.anim === a && a.rest === r) v3AnimPanel();
+}
+function v3RestBody(){
+  const r = v3.anim.rest;
+  return {mod: v3AnimMod(), entry: r.entry, weapon_skeleton: r.skeleton, parts: [...r.picked],
+          families: [...r.fams], engaged: r.engaged, offset: r.d.map(Number), name: r.name.trim()};
+}
+function v3RestSet(k, v){
+  const r = v3.anim.rest;
+  if(k === 'part' || k === 'fam'){ const set = k === 'part' ? r.picked : r.fams; if(set.has(v)) set.delete(v); else set.add(v); }
+  else if(k === 'd'){ const [i, n] = v; r.d[i] = Number(n) || 0; }
+  else r[k] = v;
+  r.plan = null; r.done = null; r.err = '';
+  v3AnimPanel();
+}
+async function v3RestGo(write){
+  const a = v3.anim, r = a.rest;
+  if(!r || r.busy) return;
+  if(write && !(r.plan && r.plan.ok)) return;
+  if(write && !confirm(tt('v3rest.confirm', {entry: r.entry, skeleton: r.skeleton}))) return;
+  r.busy = true; r.err = ''; v3AnimPanel();
+  let w;
+  try{ w = await api.post('/api/model/weapon_rest/' + (write ? 'apply' : 'plan'), v3RestBody()); }
+  catch(err){ w = {error: '' + err}; }
+  if(v3.anim !== a || a.rest !== r) return;
+  r.busy = false;
+  r.plan = w.plan || null; r.shown = w.shown;
+  if(w.error) r.err = w.error;
+  else if(write){ r.done = w.summary; r.plan = null; if(typeof activity === 'function') activity(tt('v3rest.done_head'), w.summary); }
+  v3AnimPanel();
+}
+function v3RestHtml(){
+  const r = v3.anim.rest, q = v => esc(JSON.stringify(v));
+  if(!r.info) return `<div class="v3rest count">${tt('armory.reading')}</div>`;
+  if(r.info.error) return `<div class="v3rest"><div class="armissue">${esc(r.info.error)}</div></div>`;
+  const parts = r.info.parts.map(p => `<label class="armcheck"><input type="checkbox"${r.picked.has(p.name) ? ' checked' : ''}
+      onchange="v3RestSet('part', ${q(p.name)})"> ${esc(p.name)} <span class="count">${tt('v3rest.part_follows', {n: p.vertices, bone: esc(p.bone || '-')})}</span></label>`).join('');
+  const fams = V3REST_FAMS.map(f => `<label class="armcheck"><input type="checkbox"${r.fams.has(f) ? ' checked' : ''}
+      onchange="v3RestSet('fam', ${q(f)})"> ${tt(V3REST_FAM_IDS[f])}</label>`).join('');
+  const p = r.plan;
+  return `<div class="v3rest"><div class="armexprow"><b>${tt('v3rest.head', {skeleton: esc(r.skeleton)})}</b><span style="flex:1"></span>
+      <button class="mini" onclick="v3RestOpen(${q(r.skeleton)})">✕</button></div>
+    <p class="count">${tt('v3rest.note')}</p>
+    <div><b class="count">${tt('v3rest.parts')}</b>${parts}</div>
+    <div><b class="count">${tt('v3rest.shown_in')}</b>${fams}
+      <label class="armcheck" title="${ttA('v3rest.engaged_title')}"><input type="checkbox"${r.engaged ? ' checked' : ''}
+        onchange="v3RestSet('engaged', this.checked)"> ${tt('v3rest.engaged')}</label></div>
+    <div class="armexprow"><span class="count" title="${ttA('v3rest.distance_title')}">${tt('v3rest.distance')}</span>
+      ${['X', 'Y', 'Z'].map((ax, i) => `<label>${ax}<input type="number" class="armnum" step="1" value="${esc(r.d[i])}" onchange="v3RestSet('d', [${i}, this.value])"></label>`).join('')}</div>
+    <label>${tt('v3rest.name')}<input value="${esc(r.name)}" placeholder="${ttA('v3rest.name_auto')}" onchange="v3RestSet('name', this.value)"></label>
+    <div class="armexprow"><button onclick="v3RestGo(false)"${r.busy || !r.picked.size ? ' disabled' : ''}>${tt('v3rest.check')}</button>
+      <button class="primary" onclick="v3RestGo(true)"${r.busy || !(p && p.ok) ? ' disabled' : ''}>${tt('v3rest.write')}</button>
+      ${r.busy ? `<span class="count">${tt('armory.reading')}</span>` : ''}</div>
+    ${r.err ? `<div class="armissue">${esc(r.err)}</div>` : ''}
+    ${p && p.ok ? `<div class="count">${tt('v3rest.planned', {n: r.shown || 0, files: p.rows ? p.appends : 0})}</div>${(p.notes || []).map(n => `<div class="count">${esc(n)}</div>`).join('')}` : ''}
+    ${r.done ? `<p class="ok">${esc(r.done)}</p><p class="count">${tt('v3rest.done_note')}</p>` : ''}</div>`;
 }
 /* 128d: a .glb, or a .dae or .ms3d from older tools (animimport.py), takes
    the same road. 128f: a MilkShape .ms3d animation put into a slot, converted to .cas with

@@ -3028,6 +3028,14 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"set": None, "skeletons": {}})
                 return self._json(dict(animview.sets_view(data, [{"mount": "none", "primary": foot, "secondary": ""}]),
                                        set={"mount": "none", "primary": foot, "secondary": "", "foot": True}))
+            if u.path == "/api/model/weapon_rest/parts":
+                # 128h: a model entry's parts, the bone each follows, its weapon skeletons
+                from . import weaponrest
+                try:
+                    mod = self.registry.get((q.get("mod") or [""])[0])
+                    return self._json(weaponrest.parts(mod, (q.get("entry") or [""])[0]))
+                except (KeyError, OSError, weaponrest.RestError, ValueError) as e:
+                    return self._json({"error": str(e)})
             if u.path == "/api/model/skeleton_bones":
                 # 128g: a skeleton's bones, for the kitbash panel's bone map
                 packs, whose = animpack.packs_for(self.registry.get((q.get("mod") or [""])[0]).data)
@@ -3841,6 +3849,9 @@ class Handler(BaseHTTPRequestHandler):
                 # 86: an edit saved into the pack, another mod's animation put
                 # in a slot, and a skeleton ported on its own
                 return self._json(self._anim_pack(u.path.rsplit("/", 1)[-1], body))
+            if u.path in ("/api/model/weapon_rest/plan", "/api/model/weapon_rest/apply"):
+                # 128h: a weapon part hidden at rest, shown where its actions bring it back
+                return self._json(self._weapon_rest(u.path.rsplit("/", 1)[-1], body))
             if u.path in ("/api/model/skeleton/kit_plan", "/api/model/skeleton/kit_preview",
                           "/api/model/skeleton/kit_apply"):
                 # a new skeleton kitbashed from a base, other skeletons' slots and cleared slots
@@ -4909,6 +4920,38 @@ class Handler(BaseHTTPRequestHandler):
         try:
             out.update(animslot.apply(plan))
         except (animslot.SlotError, animpack.PackError, OSError) as e:
+            return {"error": str(e), "plan": plan.payload()}
+        self.registry.invalidate(body["mod"])
+        return out
+
+    def _weapon_rest(self, action, body):
+        """:mod:`unittransfer.weaponrest`: ``{mod, entry, weapon_skeleton,
+        parts, families, engaged, offset, name}``; ``plan`` writes nothing,
+        ``apply`` is one logged, undoable job."""
+        from . import weaponrest
+        try:
+            mod = self.registry.get(body["mod"])
+        except (KeyError, OSError) as e:
+            return {"error": str(e)}
+        entry = str(body.get("entry") or "")
+        fams = [str(f) for f in (body.get("families") or []) if f in weaponrest.SHOW_FAMILIES]
+        try:
+            show = weaponrest.show_slots(mod, entry, fams, weaponrest.SHOW_NAMES if body.get("engaged", True) else "")
+            off = body.get("offset") or weaponrest.OFFSET
+            plan = weaponrest.plan(mod, entry, str(body.get("weapon_skeleton") or ""),
+                                   [str(x) for x in body.get("parts") or []], show,
+                                   name=str(body.get("name") or ""), offset=[float(v) for v in off][:3])
+        except (weaponrest.RestError, animkit.KitError, animslot.SlotError, animpack.PackError,
+                casanim.AnimError, ValueError, TypeError) as e:
+            return {"error": str(e)}
+        out = {"plan": plan.payload(), "shown": len(show)}
+        if not plan.ok:
+            out["error"] = "; ".join(plan.payload()["errors"]) or "nothing planned"
+        if action == "plan" or not plan.ok:
+            return out
+        try:
+            out.update(animkit.apply_kit(plan))
+        except (animkit.KitError, animpack.PackError, OSError) as e:
             return {"error": str(e), "plan": plan.payload()}
         self.registry.invalidate(body["mod"])
         return out

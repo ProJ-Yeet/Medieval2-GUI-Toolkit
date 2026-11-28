@@ -1181,7 +1181,7 @@ Still to do:
   the same. `tests/test_animimport.py` 11/11. The modder's sample .dae and
   .ms3d previewed and planned on DaC's MTW2_Mace through the routes; Write
   not pressed.
-* **128h, a weapon hidden at rest (asked 2026-11-28; engine built the same day, written into DaC for a look, no panel yet).** Seen in the game
+* **128h, a weapon hidden at rest (asked 2026-11-28; built 2026-11-28/29, the user's verdict in the game: "perfect").** Seen in the game
   on 128e's test: *Hide* moved `bone_weapon01`, but the unit's sword was
   weighted to `bone_rhand`, so nothing vanished. A modder's working method
   (shared by the user, from Makanyane): the weapon part weighted to
@@ -1215,10 +1215,15 @@ Still to do:
   (`SHOW_FAMILIES`, `show_slots`); written again, 40 actions. Then the
   engaged stance between strikes (`ready` and its idles and turns), the
   steps in a melee and the moves into and out of one (`SHOW_NAMES`):
-  80 actions. Left: the
-  game's verdict on that; a route and a panel (beside the model
-  viewer's weapon skeleton lines: the parts, the actions to show it in by
-  family, d).
+  80 actions. The user: "perfect". The panel, 2026-11-29: *Hide at
+  rest...* beside each weapon skeleton the model viewer plays (`v3Rest*` in
+  `v3anim.js`): the model's parts with the bone each follows (the
+  `primaryactive`/`secondaryactive` ones ticked), the actions to show it in
+  (attacking, defending, charging, braced, the ready stance and melee
+  steps), the distance, the new skeleton's name; Check, then Write as one
+  job. Routes `GET /api/model/weapon_rest/parts`, `POST
+  /api/model/weapon_rest/plan | apply`. Tried in the app on DaC's
+  `castamir`: planned, 80 actions; Write not pressed.
 * **128e, in the game. Written into DaC 2026-11-28, waiting on the user's
   look.** Golden Hall Swordsmen (`rohan_royal_swordsmen`, Rohan) now plays
   two kits: `ut128e_golden_hall_body` (MTW2_Swordsman, its stand_a_idle the
