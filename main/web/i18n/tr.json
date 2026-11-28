@@ -14037,5 +14037,16 @@
  "eng.animimport.no_bone": "{name}, bu iskeletin hiçbir kemiğini ({bones}) içermiyor: başka bir iskelet için oluşturulmuş.",
  "eng.animimport.scaled": "Dosyadaki uzunluklar, iskeletin uzunluklarına uyacak şekilde {scale:.3g} katsayısıyla ölçeklenmiş.",
  "eng.animimport.no_keys": "{name}, iskeletin hiçbir kemiğini hareket ettirmiyor.",
- "eng.animimport.rest_frame": "İlk karesi dinlenme pozudur ve atlanır."
+ "eng.animimport.rest_frame": "İlk karesi dinlenme pozudur ve atlanır.",
+ "eng.weaponrest.no_entry": "Model için {entry} girdisi bulunamadı.",
+ "eng.weaponrest.no_bone": "Modelde, parçanın ağırlıklandırılacağı {bone} kemiği yok.",
+ "eng.weaponrest.not_skinned": "Modelde kemik ağırlıkları tanımlanmamış.",
+ "eng.weaponrest.shared": "Parçanın {n} köşe noktası başka bir parçayla ortak kullanılıyor; bu noktalar o parçayla birlikte hareket eder.",
+ "eng.weaponrest.skeleton_no_bone": "Silah iskeletinde {bone} kemiği yok.",
+ "eng.weaponrest.not_its_weapon": "{entry}, {skeleton} silah iskeletini kullanmıyor.",
+ "eng.weaponrest.no_parts": "Silahı oluşturan parçaları seç.",
+ "eng.weaponrest.lod_no_part": "{rel}, {parts} parçalarının hiçbirini içermiyor.",
+ "eng.weaponrest.shown": "silahı gösterir",
+ "eng.weaponrest.kept_hidden": "kemik için anahtar kareler ayarlanır; kemik hareket ettirildiği için silah gizli kalır",
+ "eng.weaponrest.summary": "{parts}, {bone} kemiğine bağlandı; {n} model dosyasında {d} m taşındı. {name} içinde {bone} bu konumda dinlenme hâlindedir ve {shown} eylem silahı geri getirir"
 }

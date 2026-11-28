@@ -13898,5 +13898,16 @@
  "eng.animimport.no_bone": "{name} 中没有此骨架的任何骨骼（{bones}）：该文件是为其他骨架制作的",
  "eng.animimport.scaled": "文件中的长度已按 {scale:.3g} 的比例缩放，以匹配骨架的长度",
  "eng.animimport.no_keys": "{name} 不会移动骨架的任何骨骼",
- "eng.animimport.rest_frame": "它的第一帧是静止姿势，因此已省略"
+ "eng.animimport.rest_frame": "它的第一帧是静止姿势，因此已省略",
+ "eng.weaponrest.no_entry": "找不到模型条目 {entry}。",
+ "eng.weaponrest.no_bone": "模型中没有可供部件绑定权重的骨骼 {bone}。",
+ "eng.weaponrest.not_skinned": "模型尚未绑定骨骼权重。",
+ "eng.weaponrest.shared": "部件有 {n} 个顶点与另一部件共用，移动时也会随之移动。",
+ "eng.weaponrest.skeleton_no_bone": "武器骨架中没有骨骼 {bone}。",
+ "eng.weaponrest.not_its_weapon": "{entry} 未使用武器骨架 {skeleton}。",
+ "eng.weaponrest.no_parts": "选择构成武器的部件。",
+ "eng.weaponrest.lod_no_part": "{rel} 不包含部件 {parts} 中的任何一个。",
+ "eng.weaponrest.shown": "显示武器",
+ "eng.weaponrest.kept_hidden": "为骨骼设置动画关键帧；骨骼移动后，武器仍保持隐藏",
+ "eng.weaponrest.summary": "{parts} 绑定到 {bone}，在 {n} 个模型文件中移动了 {d} 米；在 {name} 中，{bone} 的静止位置就在那里，{shown} 个动作会将武器带回"
 }

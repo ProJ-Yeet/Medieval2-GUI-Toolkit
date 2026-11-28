@@ -15308,5 +15308,16 @@
  "eng.animimport.no_bone": "{name} nie zawiera żadnej kości tego szkieletu ({bones}): plik utworzono dla innego szkieletu.",
  "eng.animimport.scaled": "Długości w pliku są przeskalowane współczynnikiem {scale:.3g} względem długości szkieletu.",
  "eng.animimport.no_keys": "{name} nie porusza żadną kością szkieletu.",
- "eng.animimport.rest_frame": "Pierwsza klatka przedstawia pozycję spoczynkową i jest pomijana."
+ "eng.animimport.rest_frame": "Pierwsza klatka przedstawia pozycję spoczynkową i jest pomijana.",
+ "eng.weaponrest.no_entry": "Brak wpisu modelu {entry}.",
+ "eng.weaponrest.no_bone": "Model nie ma kości {bone}, do której można przypisać wagę części.",
+ "eng.weaponrest.not_skinned": "Model nie ma wag przypisanych do kości.",
+ "eng.weaponrest.shared": "{n} wierzchołków części jest współdzielonych z inną częścią, która poruszałaby się razem z nimi.",
+ "eng.weaponrest.skeleton_no_bone": "Szkielet broni nie ma kości {bone}.",
+ "eng.weaponrest.not_its_weapon": "Wpis {entry} nie używa szkieletu broni {skeleton}.",
+ "eng.weaponrest.no_parts": "Wybierz części składające się na broń.",
+ "eng.weaponrest.lod_no_part": "{rel} nie zawiera żadnej z części {parts}.",
+ "eng.weaponrest.shown": "pokazuje broń",
+ "eng.weaponrest.kept_hidden": "ustawia klatki kluczowe dla kości; po jej przesunięciu broń pozostaje ukryta",
+ "eng.weaponrest.summary": "{parts} na {bone}, przesunięte o {d} m w {n} plikach modelu; w {name} {bone} spoczywa w tym miejscu, a {shown} akcje przywracają broń"
 }

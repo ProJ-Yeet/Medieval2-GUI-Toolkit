@@ -1181,6 +1181,35 @@ Still to do:
   the same. `tests/test_animimport.py` 11/11. The modder's sample .dae and
   .ms3d previewed and planned on DaC's MTW2_Mace through the routes; Write
   not pressed.
+* **128h, a weapon hidden at rest (asked 2026-11-28; engine built the same day, written into DaC for a look, no panel yet).** Seen in the game
+  on 128e's test: *Hide* moved `bone_weapon01`, but the unit's sword was
+  weighted to `bone_rhand`, so nothing vanished. A modder's working method
+  (shared by the user, from Makanyane): the weapon part weighted to
+  `bone_weapon01`, the bone's rest place and the part both moved far away
+  (-50, -50 m), so the weapon is hidden wherever no weapon animation brings
+  it back, death included (death actions do not take weapon animations
+  well); the actions that show it move the bone back by +50, +50. Found in
+  the packs: a weapon skeleton's first bone is the hand at its world rest
+  place, `bone_weapon01` its child; each packed bone carries its pivot and a
+  3x4 inverse rest matrix (translation = minus the world rest place); packed
+  position keys are absolute. So, one job and one Undo per unit: a copy of
+  each LOD with the chosen parts weighted wholly to `bone_weapon01` and moved
+  by d; a copy of the weapon skeleton with that bone's pivot moved by d and
+  its matrix by -d, every action that keys the bone's position shifted with
+  it, and the chosen actions (default: the attacks) given a weapon animation
+  that brings it back by -d; the model entry pointed at both copies. Test
+  unit: 128e's Golden Hall Swordsmen, sword shown only when they fight.
+  Built: `unittransfer/weaponrest.py` (`parts`, `rebind`, `plan`), riding
+  `animkit.plan_kit(allow_none=True)` and a kit's new `extra_files` (the
+  model copies, `<lod>_wbone.mesh`), so `apply_kit` writes it all as one job.
+  Each action is packed again the way its own entry was (with or without
+  root deltas: a weapon skeleton's stand idle often shares its default's).
+  `tests/test_weaponrest.py` 19/19, planned on DaC's `castamir`. Written into
+  DaC: `rohan_royal_swordsmen` on `ut128h_golden_hall_sword`, its
+  `primaryactive0` on `bone_weapon01`, 36 attack and defend actions showing
+  it. Left: the game's verdict; a route and a panel (beside the model
+  viewer's weapon skeleton lines: the parts, the actions to show it in by
+  family, d).
 * **128e, in the game. Written into DaC 2026-11-28, waiting on the user's
   look.** Golden Hall Swordsmen (`rohan_royal_swordsmen`, Rohan) now plays
   two kits: `ut128e_golden_hall_body` (MTW2_Swordsman, its stand_a_idle the

@@ -14590,5 +14590,16 @@
  "eng.animimport.no_bone": "{name} enthält keinen der Knochen dieses Skeletts ({bones}): Die Datei wurde für ein anderes Skelett erstellt.",
  "eng.animimport.scaled": "Die Längen der Datei werden mit {scale:.3g} an die Längen des Skeletts angepasst.",
  "eng.animimport.no_keys": "{name} bewegt keinen der Knochen des Skeletts.",
- "eng.animimport.rest_frame": "Der erste Frame ist die Ruhepose und wird ausgelassen."
+ "eng.animimport.rest_frame": "Der erste Frame ist die Ruhepose und wird ausgelassen.",
+ "eng.weaponrest.no_entry": "Kein Eintrag im Modell {entry}.",
+ "eng.weaponrest.no_bone": "Das Modell hat keinen Knochen {bone}, an den das Teil gewichtet werden kann.",
+ "eng.weaponrest.not_skinned": "Das Modell ist nicht geskinnt.",
+ "eng.weaponrest.shared": "{n} Vertices des Teils werden mit einem anderen Teil geteilt, das sich dadurch mitbewegen würde.",
+ "eng.weaponrest.skeleton_no_bone": "Das Waffenskelett hat keinen Knochen {bone}.",
+ "eng.weaponrest.not_its_weapon": "Der Eintrag {entry} verwendet nicht das Waffenskelett {skeleton}.",
+ "eng.weaponrest.no_parts": "Wähle die Teile aus, aus denen die Waffe besteht.",
+ "eng.weaponrest.lod_no_part": "{rel} enthält keines der Teile {parts}.",
+ "eng.weaponrest.shown": "zeigt die Waffe",
+ "eng.weaponrest.kept_hidden": "legt einen Animationsschlüssel für den Knochen an; er wird mitbewegt, sodass die Waffe verborgen bleibt",
+ "eng.weaponrest.summary": "{parts} an {bone}, um {d} m in {n} Modelldateien verschoben; in {name} befindet sich {bone} dort in Ruhestellung, und {shown} Aktionen bringen die Waffe zurück"
 }

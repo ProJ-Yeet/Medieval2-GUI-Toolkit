@@ -15426,5 +15426,16 @@
  "eng.animimport.no_bone": "В {name} нет ни одной кости этого скелета ({bones}): файл создан для другого скелета.",
  "eng.animimport.scaled": "Длины в файле масштабированы с коэффициентом {scale:.3g} под длины скелета.",
  "eng.animimport.no_keys": "{name} не перемещает ни одну кость скелета.",
- "eng.animimport.rest_frame": "Первый кадр является позой покоя и пропускается."
+ "eng.animimport.rest_frame": "Первый кадр является позой покоя и пропускается.",
+ "eng.weaponrest.no_entry": "В модели нет элемента {entry}.",
+ "eng.weaponrest.no_bone": "В модели нет кости {bone}, к которой можно привязать веса части.",
+ "eng.weaponrest.not_skinned": "У модели нет привязки вершин к костям.",
+ "eng.weaponrest.shared": "{n} вершин части используются совместно с другой частью, поэтому она будет двигаться вместе с ними.",
+ "eng.weaponrest.skeleton_no_bone": "В скелете оружия нет кости {bone}.",
+ "eng.weaponrest.not_its_weapon": "Элемент {entry} не использует скелет оружия {skeleton}.",
+ "eng.weaponrest.no_parts": "Выберите части, составляющие оружие.",
+ "eng.weaponrest.lod_no_part": "В {rel} нет ни одной из частей {parts}.",
+ "eng.weaponrest.shown": "показывает оружие",
+ "eng.weaponrest.kept_hidden": "Для кости заданы ключи анимации; при её смещении оружие остаётся скрытым",
+ "eng.weaponrest.summary": "{parts} на {bone}, смещено на {d} м в {n} файлах модели; в {name} {bone} находится там в состоянии покоя, а {shown} действия возвращают оружие на место"
 }

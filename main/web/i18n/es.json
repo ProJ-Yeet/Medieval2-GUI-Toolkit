@@ -15056,5 +15056,16 @@
  "eng.animimport.no_bone": "{name} no contiene ninguno de los huesos de este esqueleto ({bones}): se creó para otro esqueleto.",
  "eng.animimport.scaled": "Las longitudes del archivo se ajustan por un factor de {scale:.3g} a las del esqueleto.",
  "eng.animimport.no_keys": "{name} no mueve ninguno de los huesos del esqueleto.",
- "eng.animimport.rest_frame": "Su primer fotograma es la pose de reposo y se omite."
+ "eng.animimport.rest_frame": "Su primer fotograma es la pose de reposo y se omite.",
+ "eng.weaponrest.no_entry": "No hay ninguna entrada de modelo {entry}.",
+ "eng.weaponrest.no_bone": "Al modelo le falta el hueso {bone} al que asignar el peso de la pieza.",
+ "eng.weaponrest.not_skinned": "El modelo no tiene datos de skinning.",
+ "eng.weaponrest.shared": "Se comparten {n} vértices de la pieza con otra pieza, que se movería con ella.",
+ "eng.weaponrest.skeleton_no_bone": "Al esqueleto del arma le falta el hueso {bone}.",
+ "eng.weaponrest.not_its_weapon": "La entrada {entry} no usa el esqueleto del arma {skeleton}.",
+ "eng.weaponrest.no_parts": "Elige las partes que forman el arma.",
+ "eng.weaponrest.lod_no_part": "{rel} no contiene ninguna de las partes {parts}.",
+ "eng.weaponrest.shown": "muestra el arma",
+ "eng.weaponrest.kept_hidden": "se establecen claves para el hueso; al moverlo, el arma permanece oculta",
+ "eng.weaponrest.summary": "{parts} sobre {bone}, desplazadas {d} m en {n} archivo(s) de modelo; en {name}, {bone} queda allí en reposo y {shown} acción(es) devuelven el arma a su sitio"
 }

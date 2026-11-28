@@ -14699,5 +14699,16 @@
  "eng.animimport.no_bone": "{name} ne contient aucun des os de ce squelette ({bones}) : ce fichier a été créé pour un autre squelette.",
  "eng.animimport.scaled": "Les longueurs du fichier sont ajustées d’un facteur {scale:.3g} à celles du squelette.",
  "eng.animimport.no_keys": "{name} ne déplace aucun des os du squelette.",
- "eng.animimport.rest_frame": "Sa première frame est la pose de repos et elle est ignorée."
+ "eng.animimport.rest_frame": "Sa première frame est la pose de repos et elle est ignorée.",
+ "eng.weaponrest.no_entry": "Aucune entrée de modèle {entry}.",
+ "eng.weaponrest.no_bone": "Le modèle n'a pas d'os {bone} auquel attribuer le poids de la pièce.",
+ "eng.weaponrest.not_skinned": "Le modèle n'a pas de skinning.",
+ "eng.weaponrest.shared": "{n} sommets de la pièce sont partagés avec une autre pièce, qui se déplacerait avec elle.",
+ "eng.weaponrest.skeleton_no_bone": "Le squelette de l'arme n'a pas d'os {bone}.",
+ "eng.weaponrest.not_its_weapon": "L'entrée {entry} n'utilise pas le squelette de l'arme {skeleton}.",
+ "eng.weaponrest.no_parts": "Choisissez les pièces qui forment l'arme.",
+ "eng.weaponrest.lod_no_part": "{rel} ne contient aucune des pièces {parts}.",
+ "eng.weaponrest.shown": "affiche l'arme",
+ "eng.weaponrest.kept_hidden": "des clés d'animation sont posées sur l'os ; la pièce se déplace avec lui, donc l'arme reste cachée",
+ "eng.weaponrest.summary": "{parts} sur {bone}, déplacées de {d} m dans {n} fichier(s) de modèle ; au repos, {bone} se trouve là dans {name}, et {shown} action(s) ramènent l'arme à sa place"
 }

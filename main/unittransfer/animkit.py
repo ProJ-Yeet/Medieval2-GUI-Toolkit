@@ -131,6 +131,8 @@ class KitPlan:
     entry: str = ""
     entry_skeleton: str = ""
     modeldb_text: str = ""
+    #: 128h: other files the job writes under data/ (a model's copies), (rel, bytes)
+    extra_files: List[Tuple[str, bytes]] = field(default_factory=list)
     notes: List[str] = field(default_factory=list)
     errors: List[str] = field(default_factory=list)
 
@@ -247,7 +249,7 @@ def _turn(deg: float) -> int:
 
 def plan_kit(mod, base: str, name: str, changes: List[Change], sources: Optional[Dict[str, object]] = None,
              keep_rebuildable: bool = True, extend: bool = False, entry: str = "",
-             entry_skeleton: str = "", scale=None) -> KitPlan:
+             entry_skeleton: str = "", scale=None, allow_none: bool = False) -> KitPlan:
     """The new skeleton ``name``: ``base`` with ``changes`` made, in order.
     With ``extend`` (128g), ``name`` is a skeleton of the mod's own pack
     already, a kit made earlier, and the changes are made to it in place:
@@ -293,7 +295,7 @@ def plan_kit(mod, base: str, name: str, changes: List[Change], sources: Optional
         p.errors.append(_i18n.msg("eng.animkit.name_the_skeleton", "{name}: name the new skeleton with letters, digits, _ and -", name=repr(name)))
     elif packs.skels.first(name) is not None or name.lower() in casanim.skeleton_types(mod.data):
         p.errors.append(_i18n.msg("eng.animkit.already_a_skeleton", "{name} is a skeleton in this mod already: pick a new name", name=name))
-    if not changes:
+    if not changes and not allow_none:
         p.errors.append(_i18n.msg("eng.animkit.no_changes", "no slot is changed: the copy would be the base itself"))
     if p.errors:
         return p
@@ -522,6 +524,10 @@ def apply_kit(p: KitPlan) -> dict:
                    else animloose.append_blocks(old, built.blocks, why))
             keep(built.text_rel).write_bytes(new.encode("latin-1"))
             files.append(built.text_rel)
+    for rel, blob in p.extra_files:
+        keep(rel).write_bytes(blob)
+        file_op("WRITE", data / rel, f"{len(blob)} bytes (skeleton kit {p.name})")
+        files.append(rel)
     if p.modeldb_text:
         rel = animslot.write_modeldb(p.mod, keep, p.modeldb_text)
         file_op("WRITE", data / rel, f"{p.entry}: {p.entry_skeleton} -> {p.name}")
