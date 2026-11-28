@@ -1181,7 +1181,14 @@ Still to do:
   the same. `tests/test_animimport.py` 11/11. The modder's sample .dae and
   .ms3d previewed and planned on DaC's MTW2_Mace through the routes; Write
   not pressed.
-* **128e, in the game.** Needs the game run by the user: a unit whose weapon
+* **128e, in the game. Written into DaC 2026-11-28, waiting on the user's
+  look.** Golden Hall Swordsmen (`rohan_royal_swordsmen`, Rohan) now plays
+  two kits: `ut128e_golden_hall_body` (MTW2_Swordsman, its stand_a_idle the
+  modder's vibrosword ready-idle .ms3d through 128d) and
+  `ut128e_golden_hall_sword` (MTW2_Sword_Primary, `bone_weapon01` hidden in
+  its stand_a_idle). Four Log jobs, Undo in reverse order takes them out.
+  Read back: the entry names both kits, the idles are the new ones. Was:
+  Needs the game run by the user: a unit whose weapon
   idle has `bone_weapon01` hidden (the *Hide* button) and a unit on a
   kitbashed skeleton, played in a battle. Vanilla's crossbow moves weapon bones
   by position keys, so they should play; not yet seen. Undo in the log puts
