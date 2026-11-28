@@ -96,7 +96,10 @@ pos = [tuple(pa.positions[(f * pa.pos_bones + k) * 3:(f * pa.pos_bones + k) * 3 
 check(f"on the hand every frame ({[round(x, 3) for x in pos[0]]})",
       all(abs(q[c]) < 1e-4 for q in pos for c in range(3)))
 check("the slot plays it", sk.slots[show[0]].path == row.new_path)
-check(f"the {len(show)} attack, defend, charge and brace actions share one entry", len({by_slot[s].new_path for s in show}) == 1)
+labels = {skelslots.label(i) for i in show}
+check(f"the engaged stance shows it too ({sorted(x for x in labels if x.startswith('ready'))[:4]})",
+      {"ready", "shuffle_left", "step_forward"} <= labels and "stand_a_idle" not in labels and "walk" not in labels)
+check(f"the {len(show)} fight actions share one entry", len({by_slot[s].new_path for s in show}) == 1)
 
 print("\n4. An action that does not")
 check(f"{skelslots.label(hidden)}: no weapon animation, so default: not keyed",

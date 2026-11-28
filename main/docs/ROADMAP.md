@@ -1212,7 +1212,10 @@ Still to do:
   brace. So a part that followed the hand now has the bone rest on the hand
   itself (pivot 0 + d): the game evidently does not turn a weapon bone's
   8.5 cm pivot with the hand. And charge and brace show it too
-  (`SHOW_FAMILIES`, `show_slots`); written again, 40 actions. Left: the
+  (`SHOW_FAMILIES`, `show_slots`); written again, 40 actions. Then the
+  engaged stance between strikes (`ready` and its idles and turns), the
+  steps in a melee and the moves into and out of one (`SHOW_NAMES`):
+  80 actions. Left: the
   game's verdict on that; a route and a panel (beside the model
   viewer's weapon skeleton lines: the parts, the actions to show it in by
   family, d).

@@ -43,16 +43,22 @@ BONE = "bone_weapon01"
 #: the action families that show the weapon unless told otherwise: in a
 #: fight, charging and braced it is in the hand (128h, seen in the game)
 SHOW_FAMILIES = ("attack", "defend", "charge", "brace")
+#: and the engaged stance between strikes, its steps, and the moves into and
+#: out of a fight (the families count them as standing and moving)
+SHOW_NAMES = r"^(ready|shuffle_|step_|advance|retreat|combat_jog)|_to_ready$"
 
 
-def show_slots(mod, entry: str, families: Sequence[str] = SHOW_FAMILIES) -> List[int]:
-    """The slots of the entry's body skeleton in ``families``, filled."""
+def show_slots(mod, entry: str, families: Sequence[str] = SHOW_FAMILIES, names: str = SHOW_NAMES) -> List[int]:
+    """The slots of the entry's body skeleton in ``families`` or whose action
+    name matches ``names``, filled."""
+    import re
     from . import skelslots
     e = mod.modeldb.by_name().get((entry or "").lower())
     if e is None or not e.animations:
         return []
     _e, sk = animslot._skeleton(animslot._own(mod.data), e.animations[0].primary_skeleton)
-    return [i for i, _s in sk.filled() if skelslots.family(skelslots.label(i)) in families]
+    return [i for i, _s in sk.filled() if skelslots.family(skelslots.label(i)) in families
+            or (names and re.search(names, skelslots.label(i)))]
 
 
 class RestError(ValueError):
