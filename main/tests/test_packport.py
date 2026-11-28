@@ -139,6 +139,17 @@ check("three slot paths rewritten, and the totals say so",
       s.rewrites == 3 and plan.totals()["slot paths rewritten"] == 3
       and plan.totals()["anim bytes appended"] == len(vb[0]) + len(vb[11]) + len(ob))
 check("planning wrote nothing", shas(dst_data / "animations") == before)
+# 2026-11-28 (reports R-20261128-*): a modeldb spelling the name in another case
+# than the source's pack. Added, it kept the asked spelling, a rename the second
+# plan (made with the pack's spelling, as apply_transfer does) did not have.
+free_data = built / "mods" / "Free" / "data"
+write_pack(free_data / "animations", "skeletons", animpack.SKEL_MAGIC, [("MTW2_Mace", None, mace)], 14, 24)
+write_pack(free_data / "animations", "pack", animpack.ANIM_MAGIC, [(p[686], tmpl(p[686]), vb[686])], 9, 0)
+lower = animpack.plan_port(src_data, free_data, [NAME.lower()], tag="src")
+again = animpack.plan_port(src_data, free_data, [s.name for s in lower.skeletons], tag="src")
+check("a name asked for in another case: added under the pack's own, and planned again the same",
+      lower.ok and lower.skeletons[0].action == "add" and lower.skeletons[0].dest_name == NAME
+      and lower.renames == {} and again.renames == lower.renames)
 
 # ---- 2) written, and read back ------------------------------------------------------
 print("\n2) written")

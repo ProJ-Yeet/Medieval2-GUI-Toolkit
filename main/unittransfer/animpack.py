@@ -841,7 +841,9 @@ def plan_port(source_dir, dest_dir, skeletons: Iterable[str], tag: str = "") -> 
                 plan.errors.append(_i18n.msg("eng.animpack.the_sources_skeleton_pack_has_no", "the source's skeleton pack has no {name}", name=repr(name)))
                 continue
             sk = PackedSkeleton(src.skels.read_entry(sent), sent.name)
-            row.name = sent.name
+            # the pack's spelling, not the one asked for: added, it lands under
+            # this name, so planning it again from these rows renames nothing
+            row.name = row.dest_name = sent.name
             for _i, slot in sk.filled():
                 row.slots += 1
                 k = _key(slot.path)
