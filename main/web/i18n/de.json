@@ -14670,5 +14670,31 @@
  "texconv.to_png": ".texture zu .png",
  "texconv.to_texture": "Bilder zu .texture",
  "texconv.to_tga": ".texture zu .tga",
- "texconv.busy": "Konvertierung läuft…"
+ "texconv.busy": "Konvertierung läuft…",
+ "editor.normals": "Normal-Maps",
+ "editor.normals_title": "Normal-Maps für diesen Eintrag erneut aus seinen Farbtexturen erstellen (die Helligkeit jeder Textur als Höhenwert, wie beim Export von Armory Studio). Zuerst wird angezeigt, was geschrieben würde; im 🕑-Protokoll kannst du den Vorgang rückgängig machen.",
+ "editor.normals_none": "{entry} verweist auf keine Normal-Map, die aus einer Farbtextur erstellt wurde und vom Toolkit gelesen werden kann.",
+ "editor.normals_confirm_shared": "Möchtest du {n} Normal-Maps für {entry} erneut erstellen?\n\n{lines}\n\n+ kennzeichnet eine Datei, die im Mod noch nicht vorhanden ist. {shared} weitere Einträge verwenden diese Normal-Maps ebenfalls und zeigen die neuen an: {names}\n\nJede ersetzte Datei wird vorher gesichert, und im 🕑-Protokoll kannst du den Vorgang rückgängig machen.",
+ "editor.normals_done": "{n} Normal-Maps für {entry} erneut erstellt.",
+ "eng.normalregen.no_entry": "{name} ist kein Modell-Eintrag dieses Mods",
+ "eng.normalregen.nothing": "Es wurde kein Modell-Eintrag angegeben",
+ "eng.normalregen.summary": "{n} Normal-Maps für {what} erneut erstellt",
+ "cards.gen_bone_rings": "Ringe",
+ "editor.normals_confirm": "Für {entry} erneut {n} Normalmaps erstellen?\n\n{lines}\n\n+ ist eine Datei, die der Mod noch nicht enthält. Jede ersetzte Datei wird zuerst gesichert, und 🕑 Log kann den Vorgang rückgängig machen.",
+ "eng.bmdbdedupe.kept_named": "{rel} bleibt erhalten: Eine andere Datei des Mods nennt diesen Pfad",
+ "eng.bmdbdedupe.nothing": "modeldb verweist auf keine zwei identischen Texturdateien",
+ "eng.bmdbdedupe.summary": "{lines} Texturzeilen verweisen jeweils auf eine Kopie; {n} identische Dateien gelöscht, {mb} MB freigegeben",
+ "packs.dedupe_busy": "Vergleiche aller Texturen, die in den Schlachtmodellen aufgeführt sind. Bei einem großen Mod dauert das etwa eine Minute…",
+ "packs.dedupe_confirm": "modeldb auf je eine Kopie jeder der {groups} Dateien verweisen lassen und {files} identische Kopien aus {mod} löschen (etwa {mb} MB)?\n\nEine Kopie, die in einer anderen Textdatei des Mods genannt wird, bleibt erhalten. Jede geänderte oder gelöschte Datei wird zuerst gesichert, und 🕑 Log kann den Vorgang rückgängig machen.",
+ "packs.dedupe_find": "Identische Texturen finden",
+ "packs.dedupe_found": "{files} Kopien von {groups} Dateien sind bytegenau identisch ({mb} MB). In jeder Gruppe bleibt die Kopie erhalten, auf die die meisten Zeilen verweisen:",
+ "packs.dedupe_go": "Auf eine Kopie verweisen und die übrigen löschen",
+ "packs.dedupe_head": "Identische Texturen",
+ "packs.dedupe_lines": {
+  "one": "{count} Zeile",
+  "other": "{count} Zeilen"
+ },
+ "packs.dedupe_none": "Keine zwei Texturen, die in den Schlachtmodellen aufgeführt sind, sind dieselbe Datei.",
+ "packs.dedupe_note": "Texturen und Normalmaps dieses Mods, die unter verschiedenen Namen bytegenau dieselbe Datei sind. Jede Gruppe wird auf eine Kopie umgestellt, die übrigen werden gelöscht. Verglichen werden nur Dateien des Mods; bis zur Bestätigung wird nichts geschrieben.",
+ "cards.gen_bone_rings_title": "Drehringe an diesem Knochen, einer pro Achse wie in Blender (X rot, Y grün, Z blau). Ziehe an einem Ring, um den Knochen um diese Achse zu drehen. Lass los, um die Drehung zu übernehmen, oder klicke mit rechts, um sie zurückzusetzen."
 }

@@ -15162,5 +15162,32 @@
  "texconv.to_png": ".texture a .png",
  "texconv.to_texture": "Imágenes a .texture",
  "texconv.to_tga": ".texture a .tga",
- "texconv.busy": "Convirtiendo…"
+ "texconv.busy": "Convirtiendo…",
+ "editor.normals": "Mapas normales",
+ "editor.normals_title": "Vuelve a generar los mapas normales de esta entrada a partir de sus hojas de color (la luminosidad de cada hoja se usa como altura, igual que en la exportación de Armory Studio). Primero muestra lo que escribiría; el registro 🕑 permite deshacerlo.",
+ "editor.normals_none": "{entry} no indica ningún mapa normal creado a partir de una hoja de color que la herramienta pueda leer.",
+ "editor.normals_confirm_shared": "¿Volver a generar {n} mapas normales para {entry}?\n\n{lines}\n\n+ indica un archivo que el mod todavía no tiene. Otras {shared} entradas también usan estos mapas normales y mostrarán los nuevos: {names}\n\nCada archivo reemplazado se guarda primero como copia de seguridad, y el registro 🕑 permite deshacerlo.",
+ "editor.normals_done": "Se volvieron a generar {n} mapas normales para {entry}.",
+ "eng.normalregen.no_entry": "{name} no es una entrada de modelo de este mod",
+ "eng.normalregen.nothing": "No se indicó ninguna entrada de modelo",
+ "eng.normalregen.summary": "Se volvieron a generar {n} mapas normales para {what}",
+ "cards.gen_bone_rings": "Anillos",
+ "editor.normals_confirm": "¿Volver a crear {n} mapas normales de {entry}?\n\n{lines}\n\n+ es un archivo que el mod aún no tiene. Primero se guarda una copia de seguridad de cada archivo reemplazado, y 🕑 Log permite deshacerlo.",
+ "eng.bmdbdedupe.kept_named": "{rel} se conserva: otro archivo del mod lo menciona",
+ "eng.bmdbdedupe.nothing": "modeldb no hace referencia a dos archivos de textura idénticos",
+ "eng.bmdbdedupe.summary": "{lines} líneas de textura apuntan, cada una, a una sola copia; se eliminaron {n} archivos idénticos y se liberaron {mb} MB",
+ "packs.dedupe_busy": "Comparando todas las texturas que aparecen en los modelos de batalla. En un mod grande, esto tarda aproximadamente un minuto…",
+ "packs.dedupe_confirm": "¿Hacer que modeldb apunte a una copia de cada uno de los {groups} archivos y eliminar del {mod} las {files} copias idénticas (unos {mb} MB)?\n\nSe conserva una copia mencionada en otro archivo de texto del mod. Primero se guarda una copia de seguridad de cada archivo modificado o eliminado, y 🕑 Log permite deshacerlo.",
+ "packs.dedupe_find": "Buscar texturas idénticas",
+ "packs.dedupe_found": "{files} copias de {groups} archivos son idénticas byte por byte ({mb} MB). En cada grupo se conserva la copia a la que apuntan más líneas:",
+ "packs.dedupe_go": "Apuntar a una copia y eliminar las demás",
+ "packs.dedupe_head": "Texturas idénticas",
+ "packs.dedupe_lines": {
+  "one": "{count} línea",
+  "many": "{count} líneas",
+  "other": "{count} líneas"
+ },
+ "packs.dedupe_none": "Ninguna pareja de texturas mencionadas en los modelos de batalla corresponde al mismo archivo.",
+ "packs.dedupe_note": "Texturas y mapas normales de este mod que, aunque tienen nombres distintos, son exactamente el mismo archivo byte por byte. Cada grupo se redirige a una copia y se eliminan las demás. Solo se comparan los archivos del mod; no se escribe nada hasta que confirmes.",
+ "cards.gen_bone_rings_title": "Anillos de rotación en este hueso, uno por eje como en Blender (X rojo, Y verde, Z azul). Arrastra por un anillo para girar el hueso alrededor de ese eje; suelta para conservar la rotación o haz clic derecho para restablecerla."
 }

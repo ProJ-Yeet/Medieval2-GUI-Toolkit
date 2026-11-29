@@ -13991,5 +13991,30 @@
  "texconv.to_png": ".texture 转换为 .png",
  "texconv.to_texture": "图片转换为 .texture",
  "texconv.to_tga": ".texture 转换为 .tga",
- "texconv.busy": "正在转换…"
+ "texconv.busy": "正在转换…",
+ "editor.normals": "法线贴图",
+ "editor.normals_title": "根据此条目的颜色贴图重新生成法线贴图（将每张贴图的亮度作为高度值，与 Armory Studio 的导出方式一致）。先显示将写入的内容；可通过 🕑 日志撤销操作。",
+ "editor.normals_none": "{entry} 未指定工具包可读取的、由颜色贴图生成的法线贴图。",
+ "editor.normals_confirm_shared": "要为{entry}重新生成{n}张法线贴图吗？\n\n{lines}\n\n+ 表示模组中尚不存在的文件。另有{shared}个条目也在使用这些法线贴图，并会显示新贴图：{names}\n\n每个替换文件都会先备份，可通过 🕑 日志撤销操作。",
+ "editor.normals_done": "已为{entry}重新生成{n}张法线贴图。",
+ "eng.normalregen.no_entry": "{name}不是此模组的模型条目",
+ "eng.normalregen.nothing": "未指定模型条目",
+ "eng.normalregen.summary": "已为{what}重新生成{n}张法线贴图",
+ "cards.gen_bone_rings": "旋转环",
+ "editor.normals_confirm": "要为 {entry} 重新生成 {n} 张法线贴图吗？\n\n{lines}\n\n+ 表示模组中尚不存在的文件。每个被替换的文件都会先备份；可在 🕑 Log 中撤销。",
+ "eng.bmdbdedupe.kept_named": "保留 {rel}：模组中的另一个文件引用了它",
+ "packs.dedupe_confirm": "让 modeldb 为 {groups} 个文件各自指向一份副本，并从 {mod} 中删除 {files} 份重复副本（约 {mb} MB）吗？\n\n如果模组中的其他文本文件引用了某份副本，则会保留该副本。每个被修改或删除的文件都会先备份；可在 🕑 Log 中撤销。",
+ "packs.dedupe_found": "{groups} 个文件共有 {files} 份副本，逐字节完全相同（{mb} MB）。每组将保留被最多记录引用的副本：",
+ "packs.dedupe_go": "指向一份副本并删除其余副本",
+ "packs.dedupe_lines": {
+  "other": "{count} 条记录"
+ },
+ "packs.dedupe_note": "此模组中名称不同但逐字节完全相同的贴图和法线贴图文件。每组会改为指向一份副本，并删除其余副本。只比较模组自身的文件；确认前不会写入任何内容。",
+ "cards.gen_bone_rings_title": "此骨骼上的旋转环，每个轴一个，和 Blender 中一样（X 红色，Y 绿色，Z 蓝色）。沿旋转环拖动可绕该轴旋转骨骼；松开以保留旋转，右键单击可恢复原状。",
+ "packs.dedupe_busy": "正在比较战斗模型引用的所有贴图。大型模组可能需要约一分钟…",
+ "packs.dedupe_find": "查找重复贴图",
+ "packs.dedupe_head": "重复贴图",
+ "packs.dedupe_none": "战斗模型引用的贴图中，没有两份指向同一个文件。",
+ "eng.bmdbdedupe.nothing": "modeldb 未引用任何两份相同的贴图文件",
+ "eng.bmdbdedupe.summary": "{lines} 条贴图记录各自指向一份副本；已删除 {n} 个重复文件，释放 {mb} MB"
 }

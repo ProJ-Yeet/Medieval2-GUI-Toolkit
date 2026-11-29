@@ -628,5 +628,13 @@ check("the rings are a toggle, drawn on the selected bone only, and a ring drag 
       "gizmo:false" in cardgen_js and "CG_WORK.handles.find(x => x.name === CG_WORK.boneSel)" in cardgen_js
       and "kind:'r',bone:CG_WORK.boneSel,axis:cgGizmoHit(e)" in cardgen_js)
 
+print("\n== normals made again, identical textures made one (130g, 130h) ==")
+packs_js = (JS / "packs.js").read_text(encoding="utf-8")
+check("each model entry has Normals, planned and confirmed before it writes",
+      "edNormals(" in editor_js and "'/api/normals/plan'" in editor_js and "if(!confirm(ask)) return;" in editor_js)
+check("the Clean up dialog finds identical textures, and writes only on a confirm",
+      "<div id=\"clDedupe\">" in packs_js and "'/api/bmdb/texture_dupes_plan'" in packs_js
+      and "if(!confirm(tt('packs.dedupe_confirm'" in packs_js)
+
 print(f"\n{sum(ok)}/{len(ok)} checks - " + ("ALL PASSED" if all(ok) else "SOME FAILED"))
 sys.exit(0 if all(ok) else 1)

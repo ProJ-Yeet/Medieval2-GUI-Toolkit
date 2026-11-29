@@ -1070,21 +1070,21 @@ mapped the same day: the file:line notes below are from that sweep.
   The Unit Sounds screen plays through `/api/voices/play` (`vxPlay`); the
   picker of a unit to copy from gets a play button per unit that plays its
   accent's lines.
-* **130g - one button to regenerate a unit's normal maps** in the unit editor
+* **130g - one button to regenerate a unit's normal maps** Built 2026-11-29: *Normals* on each model entry (unit editor and BMDB editor), `normalregen.py`, `/api/normals/plan` and `/apply`, Generic setting, from each line's colour sheet (the first where factions share one normal), other entries sharing it named in the confirm; `tests/test_normalregen` (13). in the unit editor
   and the BMDB editor. The height-to-normal step exists only in Armory's bake
   (`armbake.normal_pixels`, settings in `armnormal.js`); the button runs it on
   each of the entry's diffuse sheets and writes the normal sheet the entry
   names, with Undo.
-* **130h - clean up the BMDB.** Two parts: (1) byte-identical texture files
+* **130h - clean up the BMDB.** Part (1) built 2026-11-29: the Clean up BMDB dialog's *Identical textures* box, `bmdbdedupe.py`, `/api/bmdb/texture_dupes_plan` and `_apply` (sizes then SHA-1; the copy most lines name kept; a copy a mod text file names never deleted); DaC: 126 copies, 216 MB; `tests/test_bmdbdedupe` (10). Part (2) waits on the question below. Two parts: (1) byte-identical texture files
   are found (sha1, as `sprites.py` dedups faction sheets) and every entry is
   repointed to one copy, the rest offered for deletion; (2) *unify*: an
   entry's per-faction texture lines collapsed by culture or by faction, as
   the user chooses. Planned and shown before it writes, one Undo.
-* **130i - shoulder controllers in the card maker's IK rig.** `CG_BONES`
+* **130i - shoulder controllers in the card maker's IK rig.** Built 2026-11-29: a synthetic `IK shoulder <side>` bone at the clavicle's rest under the torso (`crRig`); turned or moved it carries both clavicle spellings and the arm chain's root (`crSolve`'s `pre`); the kit's poses unchanged (rig truth test). `CG_BONES`
   (cardgen.js) has pelvis, torso, head, hands, elbows, feet and knees; a
   shoulder (clavicle) controller per side is added to the rig and the solver
   (`crSolve`, cgrig.js), so a raised arm lifts its shoulder.
-* **130j - a rotation gizmo** for the selected bone in the card maker, three
+* **130j - a rotation gizmo** Built 2026-11-29: the bone panel's *Rings* toggle (`cgGizmoDraw`, `cgGizmoHit`); a ring drag is the R op on that Blender axis, let go keeps it. for the selected bone in the card maker, three
   rings, one per axis, as Blender's: a toggle on the bone panel, drawn only on
   the selected bone. The page has none to reuse (Armory's gizmo turns the
   camera).
@@ -1093,10 +1093,12 @@ mapped the same day: the file:line notes below are from that sweep.
   mipmaps), and .texture to PNG, TGA or DDS (the DDS only unwrapped).
   `texconv.py`, `tests/test_texconv`.
 
-**Not yet decided:** for 130h, what "unify by faction or culture" keeps when
-two factions of one culture have different sheets (the first owner's, the
-most used, or ask per entry); for 130g, whether the regenerated normal comes
-from the diffuse's brightness alone (Armory's way) or from the mesh too.
+**Not yet decided:** for 130h part (2), what "unify by faction or culture"
+keeps when two factions of one culture have different sheets (the first
+owner's, the most used, or ask per entry); for 130b, which screen's right
+panel grows (the unit editor's preview would not go full screen in the
+browser pane, and four screens have a 3D full screen). 130g took Armory's
+way (the colour sheet's lightness) as the default.
 
 ## Phase 129 - card maker presets, many cards at once, and their gallery
 

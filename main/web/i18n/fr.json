@@ -14784,5 +14784,32 @@
  "texconv.to_png": ".texture vers .png",
  "texconv.to_texture": "Images vers .texture",
  "texconv.to_tga": ".texture vers .tga",
- "texconv.busy": "Conversion en cours…"
+ "texconv.busy": "Conversion en cours…",
+ "editor.normals": "Cartes normales",
+ "editor.normals_title": "Régénérer les cartes normales de cette entrée à partir de ses textures couleur (en prenant la luminosité de chaque texture comme hauteur, comme lors de l’exportation depuis Armory Studio). L’aperçu montre d’abord ce qui serait écrit ; le journal 🕑 permet d’annuler l’opération.",
+ "editor.normals_confirm_shared": "Régénérer {n} cartes normales pour l’entrée {entry} ?\n\n{lines}\n\n+ indique un fichier que le mod ne possède pas encore. Ces cartes normales sont également utilisées par {shared} autres entrées, qui afficheront aussi les nouvelles : {names}\n\nChaque fichier remplacé est d’abord sauvegardé, et le journal 🕑 permet d’annuler l’opération.",
+ "editor.normals_done": "{n} cartes normales régénérées pour l’entrée {entry}.",
+ "eng.normalregen.no_entry": "{name} n’est pas une entrée de modèle de ce mod",
+ "eng.normalregen.nothing": "Aucune entrée de modèle n’a été nommée",
+ "eng.normalregen.summary": "{n} cartes normales régénérées pour {what}",
+ "cards.gen_bone_rings": "Anneaux",
+ "cards.gen_bone_rings_title": "Anneaux de rotation sur cet os, un par axe comme dans Blender (X rouge, Y vert, Z bleu). Faites glisser le long d'un anneau pour faire tourner l'os autour de cet axe ; relâchez pour garder la rotation, ou faites un clic droit pour la réinitialiser.",
+ "editor.normals_none": "{entry} ne référence aucune carte normale créée à partir d'une texture couleur lisible par le Toolkit.",
+ "editor.normals_confirm": "Recréer les {n} cartes normales de {entry} ?\n\n{lines}\n\n+ est un fichier que le mod ne possède pas encore. Chaque fichier remplacé est d'abord sauvegardé, et 🕑 Log permet d'annuler l'opération.",
+ "eng.bmdbdedupe.kept_named": "{rel} est conservé : un autre fichier du mod le référence",
+ "eng.bmdbdedupe.nothing": "modeldb ne référence pas deux fichiers de texture identiques",
+ "eng.bmdbdedupe.summary": "{lines} lignes de texture pointent chacune vers une seule copie ; {n} fichiers identiques supprimés, {mb} Mo libérés",
+ "packs.dedupe_busy": "Comparaison de toutes les textures référencées par les modèles de bataille. Sur un gros mod, cela prend environ une minute…",
+ "packs.dedupe_confirm": "Faire pointer modeldb vers une copie de chacun des {groups} fichiers et supprimer du {mod} les {files} copies identiques (environ {mb} Mo) ?\n\nUne copie référencée dans un autre fichier texte du mod est conservée. Chaque fichier modifié ou supprimé est d'abord sauvegardé, et 🕑 Log permet d'annuler l'opération.",
+ "packs.dedupe_find": "Rechercher les textures identiques",
+ "packs.dedupe_found": "{files} copies de {groups} fichiers sont identiques octet par octet ({mb} Mo). Dans chaque groupe, la copie référencée par le plus de lignes est conservée :",
+ "packs.dedupe_go": "Pointer vers une copie et supprimer les autres",
+ "packs.dedupe_head": "Textures identiques",
+ "packs.dedupe_lines": {
+  "one": "{count} ligne",
+  "many": "{count} lignes",
+  "other": "{count} lignes"
+ },
+ "packs.dedupe_none": "Aucune paire de textures référencées par les modèles de bataille ne correspond au même fichier.",
+ "packs.dedupe_note": "Textures et cartes normales de ce mod qui sont exactement le même fichier octet par octet, malgré des noms différents. Chaque groupe est redirigé vers une copie et les autres sont supprimées. Seuls les fichiers du mod sont comparés ; rien n'est écrit avant confirmation."
 }

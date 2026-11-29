@@ -1673,6 +1673,26 @@ function edModels(){
     <div class="count" style="margin-bottom:8px">${tt('editor.paths_are_relative_to_the_mods')}</div>
     ${entries}`;
 }
+/* 130g: one entry's normal maps made again from its colour sheets (Armory's
+   height-to-normal step), planned and confirmed first; Log's Undo takes it back. */
+async function edNormals(entry){
+  const mod=state.ed.mod||state.src;
+  let p;
+  try{ p=await api.post('/api/normals/plan',{mod,entries:[entry]}); }catch(e){ return toast(errText(e),4000); }
+  const rows=(p.rows||[]).filter(r=>r.readable);
+  if(!rows.length) return toast(tt('editor.normals_none',{entry}),4000);
+  const shared=[...new Set(rows.flatMap(r=>r.shared_with||[]))];
+  // a + marks a normal the mod does not have yet (written new, not over one)
+  const lines=rows.slice(0,12).map(r=>`${r.in_mod?'':'+ '}${r.normal}  ←  ${r.texture}`).join('\n');
+  const ask=shared.length?tt('editor.normals_confirm_shared',{n:rows.length,entry,lines,shared:shared.length,names:shared.slice(0,8).join(', ')})
+    :tt('editor.normals_confirm',{n:rows.length,entry,lines});
+  if(!confirm(ask)) return;
+  try{
+    const r=await api.post('/api/normals/apply',{mod,entries:[entry]});
+    state.iconV=Date.now();
+    toast(tt('editor.normals_done',{n:(r.done||[]).length,entry}),3500);
+  }catch(e){ toast(errText(e),5000); }
+}
 function edModelCard(m,idx){
   const e=state.ed;
   if(m.missing) return `<div class="mentry"><div class="mhead">
@@ -1700,6 +1720,8 @@ function edModelCard(m,idx){
       <button title="${ttA('editor.draw_this_model_its_parts_its')}"
         onclick="event.stopPropagation();v3Open('${q1(esc(e.mod||state.src))}','${q1(esc(m.name))}')"
         >${tt('editor.view_model')}</button>
+      <button title="${ttA('editor.normals_title')}"
+        onclick="event.stopPropagation();edNormals('${q1(esc(m.name))}')">${tt('editor.normals')}</button>
       ${open&&!e.bmdb?`<button class="${cvOn?'on':''}" title="${ttA('editor.show_this_entry_exactly_as_battle')}"
         onclick="event.stopPropagation();edModelCv('${q1(esc(m.name))}')">&lt;/&gt;</button>`:''}
       ${edSharedDrop(m)}

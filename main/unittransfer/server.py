@@ -123,6 +123,8 @@ Sprites mode (far-LOD unit sprites, see :mod:`unittransfer.sprites`)
   POST /api/sprites/revert_cfg   -> comment the bypass flag back out
   POST /api/sprites/mark         -> mark models as sprited by hand (or unmark)
   POST /api/texconv/plan, /apply -> a folder of pictures to .texture or back (130k)
+  POST /api/normals/plan, /apply -> a model entry's normal maps made again (130g)
+  POST /api/bmdb/texture_dupes_plan, _apply -> identical textures made one (130h)
   POST /api/sprites/convert_plan -> what the TGA -> .texture run would do
   POST /api/sprites/convert_apply-> run it, dedup, install into the mod
   POST /api/sprites/wire         -> point the modeldb's sprite lines at the
@@ -3136,6 +3138,34 @@ class Handler(BaseHTTPRequestHandler):
                     chosen = browse_for_folder(_i18n.msg("eng.server.pick_data_folder", "Choose a folder under data"), initial_dir=str(mod.data))
                     return self._json({"path": armunit.data_folder(mod.data, chosen) if chosen else None})
                 except (KeyError, armunit.InstallError, OSError) as e:
+                    return self._err(400, str(e))
+            if u.path in ("/api/bmdb/texture_dupes_plan", "/api/bmdb/texture_dupes_apply"):
+                # 130h: the modeldb's byte-identical textures made one
+                from . import bmdbdedupe
+                name = body.get("mod") or ""
+                if name not in self.registry.names():
+                    return self._err(404, "unknown mod")
+                mod = self.registry.get(name)
+                try:
+                    if u.path.endswith("_plan"):
+                        return self._json(bmdbdedupe.plan(mod))
+                    out = bmdbdedupe.apply(mod, delete=body.get("delete", True) is not False)
+                    self.registry.invalidate(name)
+                    return self._json(out)
+                except (ValueError, OSError) as e:
+                    return self._err(400, str(e))
+            if u.path in ("/api/normals/plan", "/api/normals/apply"):
+                # 130g: an entry's normal maps made again from its colour sheets
+                from . import normalregen
+                name = body.get("mod") or ""
+                if name not in self.registry.names():
+                    return self._err(404, "unknown mod")
+                mod = self.registry.get(name)
+                try:
+                    if u.path.endswith("/plan"):
+                        return self._json(normalregen.plan(mod, body.get("entries") or []))
+                    return self._json(normalregen.apply(mod, body.get("entries") or [], body.get("setting") or {}))
+                except normalregen.NormalError as e:
                     return self._err(400, str(e))
             if u.path in ("/api/texconv/plan", "/api/texconv/apply"):
                 # 130k: a folder of pictures to .texture, or .texture back

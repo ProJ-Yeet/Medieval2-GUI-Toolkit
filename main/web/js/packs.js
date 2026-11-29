@@ -168,6 +168,36 @@ async function openCleanup(){
   renderCleanup();
 }
 const MB=n=>(n/1048576).toFixed(1)+' MB';
+/* 130h: the textures the modeldb names that are byte for byte the same file,
+   each group pointed at one copy and the rest deleted (bmdbdedupe.py). Its own
+   box: it moves nothing out, so it needs no target folder. */
+function clDedupeHtml(){
+  const d=(state.clean||{}).dd||{};
+  if(d.busy)return `<div class="count">${tt('packs.dedupe_busy')}</div>`;
+  if(d.err)return `<div class="w-bad">${esc(d.err)}</div><button onclick="clDedupeFind()">${tt('packs.dedupe_find')}</button>`;
+  if(d.done)return `<div class="w-good">${esc(d.done.summary)}</div>${(d.done.warnings||[]).map(w=>`<div class="count">${esc(w)}</div>`).join('')}`;
+  const p=d.plan;
+  if(!p)return `<div class="count">${tt('packs.dedupe_note')}</div><button onclick="clDedupeFind()">${tt('packs.dedupe_find')}</button>`;
+  if(!p.groups.length)return `<div class="count">${tt('packs.dedupe_none')}</div>`;
+  return `<div>${tt('packs.dedupe_found',{files:p.files,groups:p.groups.length,mb:(p.bytes/1e6).toFixed(1)})}</div>
+    <div class="treebox" style="max-height:220px;overflow:auto">${p.groups.slice(0,40).map(g=>`<div><b>${esc(g.keep)}</b>${g.copies.map(c=>
+      `<div class="count">  ← ${esc(c.rel)} (${ttN('packs.dedupe_lines',c.lines)})</div>`).join('')}</div>`).join('')}</div>
+    <button class="primary" onclick="clDedupeApply()">${tt('packs.dedupe_go')}</button>`;
+}
+function clDedupePaint(){ const el=document.getElementById('clDedupe'); if(el)el.innerHTML=clDedupeHtml(); }
+async function clDedupeFind(){
+  const c=state.clean; c.dd={busy:true}; clDedupePaint();
+  try{ c.dd={plan:await api.post('/api/bmdb/texture_dupes_plan',{mod:c.a.mod})}; }catch(e){ c.dd={err:errText(e)}; }
+  if(state.clean===c)clDedupePaint();
+}
+async function clDedupeApply(){
+  const c=state.clean, p=c.dd&&c.dd.plan; if(!p)return;
+  if(!confirm(tt('packs.dedupe_confirm',{files:p.files,groups:p.groups.length,mb:(p.bytes/1e6).toFixed(1),mod:c.a.mod})))return;
+  c.dd={busy:true}; clDedupePaint();
+  try{ c.dd={done:await api.post('/api/bmdb/texture_dupes_apply',{mod:c.a.mod})}; state.bmdb=null; state.destData=null; }
+  catch(e){ c.dd={err:errText(e)}; }
+  if(state.clean===c)clDedupePaint();
+}
 function renderCleanup(){
   const c=state.clean,a=c.a;
   // The counts get their own node: ticking a row must not re-render the lists
@@ -195,6 +225,9 @@ function renderCleanup(){
       ${sec('merges',tt('packs.soldier_only_entries_with_an_identical'),()=>clMergeBody())}
       ${sec('mounts',tt('packs.mounts_no_unit_rides'),()=>clMountBody())}
       ${sec('orphans',tt('packs.files_under_unit_models_no_entry'),()=>clOrphanBody())}
+
+      <fieldset style="margin-top:10px"><legend>${tt('packs.dedupe_head')}</legend>
+        <div id="clDedupe">${clDedupeHtml()}</div></fieldset>
 
       ${clLuaBox(a)}
       ${a.mentioned.length?`<div class="count">${ttN('packs.more_entr_used_by_no_unit',a.mentioned.length,{x:[...new Set(a.mentioned.map(m=>m.file))].slice(0,4).map(esc).join('</code>, <code>')})}</div>`:''}

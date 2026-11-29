@@ -14138,5 +14138,31 @@
  "texconv.to_png": ".texture biçiminden .png biçimine",
  "texconv.to_texture": "Görsellerden .texture biçimine",
  "texconv.to_tga": ".texture biçiminden .tga biçimine",
- "texconv.busy": "Dönüştürülüyor…"
+ "texconv.busy": "Dönüştürülüyor…",
+ "editor.normals": "Normal haritaları",
+ "editor.normals_title": "Bu girdinin normal haritalarını renk dokularından yeniden oluştur (Armory Studio dışa aktarımındaki gibi, her dokunun parlaklığını yükseklik olarak kullan). Önce yazılacakları gösterir; 🕑 Günlüğü bu işlemi geri alabilir.",
+ "editor.normals_none": "{entry}, araç takımının okuyabildiği bir renk dokusundan oluşturulmuş normal haritası belirtmiyor.",
+ "editor.normals_confirm_shared": "{entry} için {n} normal haritası yeniden oluşturulsun mu?\n\n{lines}\n\n+ modda henüz bulunmayan bir dosyayı belirtir. {shared} başka girdi daha bu normal haritalarını kullanıyor ve yenilerini gösterecek: {names}\n\nHer değiştirilen dosya önce yedeklenir ve işlem 🕑 Günlüğü'nden geri alınabilir.",
+ "editor.normals_done": "{entry} için {n} normal haritası yeniden oluşturuldu.",
+ "eng.normalregen.no_entry": "{name}, bu modun model girdisi değil",
+ "eng.normalregen.nothing": "model girdisi belirtilmedi",
+ "eng.normalregen.summary": "{what} için {n} normal haritası yeniden oluşturuldu",
+ "cards.gen_bone_rings": "Döndürme halkaları",
+ "editor.normals_confirm": "{entry} için {n} normal harita yeniden oluşturulsun mu?\n\n{lines}\n\n+ modda henüz bulunmayan bir dosyadır. Değiştirilen her dosya önce yedeklenir; 🕑 Log işlemi geri alabilir.",
+ "eng.bmdbdedupe.kept_named": "{rel} korunuyor: modun başka bir dosyası buna başvuruyor",
+ "eng.bmdbdedupe.nothing": "modeldb iki özdeş doku dosyasına başvurmuyor",
+ "eng.bmdbdedupe.summary": "{lines} doku satırının her biri artık tek bir kopyaya başvuruyor; {n} özdeş dosya silindi, {mb} MB boşaltıldı",
+ "packs.dedupe_busy": "Savaş modellerinin başvurduğu tüm dokular karşılaştırılıyor. Büyük bir modda bu yaklaşık bir dakika sürer…",
+ "packs.dedupe_confirm": "modeldb her {groups} dosyanın bir kopyasına yönlendirilsin ve {mod} içindeki {files} özdeş kopya (yaklaşık {mb} MB) silinsin mi?\n\nModun başka bir metin dosyasının adını verdiği bir kopya korunur. Değiştirilen veya silinen her dosya önce yedeklenir; 🕑 Log işlemi geri alabilir.",
+ "packs.dedupe_find": "Özdeş dokuları bul",
+ "packs.dedupe_found": "{groups} dosyanın {files} kopyası bayt bayt aynı ({mb} MB). Her grupta en çok satırın başvurduğu kopya korunur:",
+ "packs.dedupe_go": "Bir kopyaya yönlendir ve kalanları sil",
+ "packs.dedupe_head": "Özdeş dokular",
+ "packs.dedupe_lines": {
+  "one": "{count} satır",
+  "other": "{count} satır"
+ },
+ "packs.dedupe_none": "Savaş modellerinin başvurduğu hiçbir iki doku aynı dosya değil.",
+ "packs.dedupe_note": "Bu modda farklı adlar altında bulunan, bayt bayt aynı doku ve normal harita dosyaları. Her grup tek bir kopyaya yönlendirilir ve diğerleri silinir. Yalnızca modun kendi dosyaları karşılaştırılır; onay verene kadar hiçbir şey yazılmaz.",
+ "cards.gen_bone_rings_title": "Bu kemik üzerinde, Blender'daki gibi eksen başına bir döndürme halkası (X kırmızı, Y yeşil, Z mavi). Kemiği o eksende döndürmek için halka boyunca sürükle; dönüşü korumak için bırak, başlangıç konumuna döndürmek için sağ tıkla."
 }
