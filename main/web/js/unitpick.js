@@ -12,6 +12,7 @@
      model(u)       the model line shown under a unit (its soldier by default)
      skip           types left out of the list
      mod            the mod the tiles' cards come from (the FROM mod by default)
+     facName(code)  a faction's shown name in the filter (facLabel: "Name (code)")
    Its filters are kept per id while the page lives. */
 const UPK = new Map();
 const upkQ = id => UPK.get(id) || {f: {q: '', faction: '', category: '', cls: ''}};
@@ -20,11 +21,12 @@ function upkHtml(id, units, opts){
   UPK.set(id, st);
   const f = st.f, L = st.units, k = esc(JSON.stringify(id));
   const uniq = list => [...new Set(list.filter(Boolean))].sort((x, y) => x.localeCompare(y));
-  const sel = (key, label, list) => `<select onchange="upkSet(${k},'${key}',this.value)"><option value="">${label}</option>
-    ${list.map(v => `<option${f[key] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
+  const sel = (key, label, list, name = v => v) => `<select onchange="upkSet(${k},'${key}',this.value)"><option value="">${label}</option>
+    ${list.map(v => `<option value="${esc(v)}"${f[key] === v ? ' selected' : ''}>${esc(name(v))}</option>`).join('')}</select>`;
+  const facName = st.opts.facName || (typeof facLabel === 'function' ? facLabel : v => v);
   setTimeout(() => upkRows(id), 0);
   return `<div class="upk"><div class="armexprow"><input placeholder="${ttA('armory.find')}" value="${esc(f.q)}" oninput="upkSet(${k},'q',this.value)">
-      ${sel('faction', tt('armory.exp_all_factions'), uniq(L.flatMap(u => u.factions || [])))}
+      ${sel('faction', tt('armory.exp_all_factions'), uniq(L.flatMap(u => u.factions || [])).sort((x, y) => facName(x).localeCompare(facName(y))), facName)}
       ${sel('category', tt('armory.exp_all_categories'), uniq(L.map(u => u.category)))}
       ${sel('cls', tt('armory.exp_all_classes'), uniq(L.map(u => u['class'])))}</div>
     <div class="${st.opts.tiles ? 'grid upktiles' : 'armexplist'}" id="upk_${esc(id)}"></div></div>`;

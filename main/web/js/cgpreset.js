@@ -83,7 +83,7 @@ function cgPreBody(){
     : r.kind === 'culture' ? `<select class="mini" onchange="CG_PRE.run.value=this.value">${cgPreOpts(cults, r.value, tt('cards.pre_choose'))}</select>` : '';
   const picked = r.kind === 'units' ? `<div class="armexprow">${r.units.map(t => `<span class="chip">${esc(t)} <button class="mini" onclick="cgPreUnitDrop(${q(t)})">✕</button></span>`).join('')}
       <button class="mini${r.adding ? ' on' : ''}" onclick="CG_PRE.run.adding=!CG_PRE.run.adding;cgPreRepaint()">${tt('cards.pre_add_units')}</button></div>
-    ${r.adding ? upkHtml('cgPreUnits', cgPreUnits(), {tiles: true, skip: r.units, model: cgUnitModel, onPick: cgPreUnitAdd}) : ''}` : '';
+    ${r.adding ? upkHtml('cgPreUnits', cgPreUnits(), {tiles: true, skip: r.units, model: cgUnitModel, facName: cgFac, onPick: cgPreUnitAdd}) : ''}` : '';
   const presets = cgPreOpts(CG_PRE.list.map(p => [p.name, p.name]), r.preset, tt('cards.pre_auto'));
   const running = job && job.now !== undefined && !job.over;
   const progress = job ? `<div class="cgprejob">${running ? `<span>${tt('cards.pre_making', {n: job.done, total: job.total, unit: esc(job.now || '')})}</span>

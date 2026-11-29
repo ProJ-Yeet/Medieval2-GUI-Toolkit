@@ -551,7 +551,7 @@ function cgBeside(objects, extras){
 /* The unit picker: the shared one (unitpick.js), as the unit editor's cards;
    a click shows the unit, a double click takes it. */
 function cgUnitPickHtml(){
-  return upkHtml('cgUnit', (CG_UNIT.units || {}).list || [], {tiles: true, model: cgUnitModel, current: (CG_UNIT.peek || {}).type,
+  return upkHtml('cgUnit', (CG_UNIT.units || {}).list || [], {tiles: true, model: cgUnitModel, facName: cgFac, current: (CG_UNIT.peek || {}).type,
     onPeek: type => cgUnitPeek(type), onPick: type => cgUnitLoad(type)});
 }
 function cgUnitRows(){ const st = UPK.get('cgUnit'); if(st) st.opts.current = (CG_UNIT.peek || {}).type; upkRows('cgUnit'); }
@@ -1902,7 +1902,7 @@ function cgSavedHtml(){
     ${cgGiveSuggestHtml()}
     <div class="armexprow"><button class="mini${g.adding ? ' on' : ''}" onclick="cgGiveSet('adding',!cg().give.adding)">${tt('cards.gen_give_add')}</button>
       <button class="mini" title="${ttA('cards.gen_give_all_title')}" onclick="cgGiveAll()">${tt('cards.gen_give_all')}</button></div>
-    ${g.adding ? upkHtml('cgGive', cgGiveUnits(), {tiles: true, skip: g.order, model: cgUnitModel, onPick: cgGiveAdd}) : ''}
+    ${g.adding ? upkHtml('cgGive', cgGiveUnits(), {tiles: true, skip: g.order, model: cgUnitModel, facName: cgFac, onPick: cgGiveAdd}) : ''}
     <label class="armcheck" title="${ttA('cards.gen_give_mercs_title')}"><input type="checkbox"${g.mercs ? ' checked' : ''} onchange="cgGiveSet('mercs',this.checked)">${tt('cards.gen_give_mercs')}</label>
     ${g.mercs ? `<label class="armcheck cggivesub"><input type="checkbox"${g.only ? ' checked' : ''} onchange="cgGiveSet('only',this.checked)">${tt('cards.gen_give_mercs_only')}</label>` : ''}
     <div class="armexprow"><button onclick="cgGive(false)">${tt('cards.gen_give')}</button>
