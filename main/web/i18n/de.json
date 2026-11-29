@@ -11364,6 +11364,8 @@
  "voices.orders": "Befehle in",
  "voices.no_orders": "Keine Befehle für {accent} in dieser Klasse.",
  "voices.not_found_title": "In der Sprachausgabe-Datei genannt, aber in keinem Paket und keiner losen Datei: Das Spiel spielt hier nichts",
+ "voices.sample_none": "{unit} hat keine abspielbare Zeile: Sein Stimmeintrag nennt keine Datei, die in den Soundpaketen oder lose gefunden wurde.",
+ "voices.sample_title": "Eine Zeile dieser Einheit anhören und oben alle auflisten",
  "voices.own_head": "Ein eigener Namensruf",
  "voices.own_go": "Als Namensruf verwenden",
  "voices.wavs_picked": {

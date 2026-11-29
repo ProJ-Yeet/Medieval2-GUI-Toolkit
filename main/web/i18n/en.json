@@ -11027,6 +11027,8 @@
 "voices.own_compiled": "The mod's compiled data/sounds/events.dat and events.idx are removed (backed up); the game builds them again on its next start.",
 "voices.own_confirm": "Write this name call?\n\n{changes}{warnings}{compiled}\n\nThe Log's Undo takes it back.",
 "voices.own_go": "Use as name call",
+"voices.sample_none": "{unit} has no line to play: its voice entry names no file found in the sound packs or loose.",
+"voices.sample_title": "Hear one of this unit's lines and list them all above",
 "voices.own_head": "A name call of your own",
 "voices.own_note": "Pick the accent and class it is for and one or more .wav files (the game's own are 22050 Hz, 16-bit, mono). They go in as loose files under new names, the unit gets its own line for that accent and class, and the compiled events.dat and events.idx are removed so the game rebuilds them.",
 "voices.shared": "(a line it shares with other units)",

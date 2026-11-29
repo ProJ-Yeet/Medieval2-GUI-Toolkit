@@ -11824,6 +11824,8 @@
  "voices.orders": "Órdenes en",
  "voices.no_orders": "No hay órdenes para {accent} en esta clase.",
  "voices.not_found_title": "Nombrado en el archivo de voces pero en ningún paquete ni archivo suelto: el juego no reproduce nada aquí",
+ "voices.sample_none": "{unit} no tiene ninguna frase que reproducir: su entrada de voz no nombra ningún archivo encontrado en los paquetes de sonido ni suelto.",
+ "voices.sample_title": "Escuchar una de las frases de esta unidad y listarlas todas arriba",
  "voices.own_head": "Una llamada propia",
  "voices.own_go": "Usar como llamada",
  "voices.wavs_picked": {

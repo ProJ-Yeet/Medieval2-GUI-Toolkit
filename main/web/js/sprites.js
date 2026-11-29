@@ -336,10 +336,12 @@ function renderSounds(){
         onchange="sndFilter('onlyBad',this.checked)"> ${s.tab==='existing'?tt('sprites.only_ones_the_edu_disagrees_with'):tt('sprites.only_ones_with_no_usable_accent')}</label>`}
       <span class="grow"></span>
       ${s.tab==='orphans'?'':`<span class="count">${tt('sprites.set_all_shown_to_copy',{view_n:s.view.length})}</span>
-      <select onchange="sndFilter('bulkDonor',this.value)" style="max-width:230px">
+      <select onchange="sndFilter('bulkDonor',this.value);vxSample(this.value)" style="max-width:230px">
         <option value="">${tt('sprites.pick_a_unit')}</option>
         ${s.donors.map(d=>`<option value="${esc(d.name)}" ${d.name===s.bulkDonor?'selected':''}>${esc(d.name)} (${esc(d.accent)}/${esc(d['class'])})</option>`).join('')}
       </select>
+      <button class="mini" ${s.bulkDonor?'':'disabled'} title="${ttA('voices.sample_title')}"
+        onclick="vxSample(state.snd.bulkDonor,true)">🔊</button>
       <button onclick="sndBulk()">${tt('sprites.apply_to_shown')}</button>`}
       ${staged?`<button class="danger" onclick="sndReset()">${tt('sprites.clear_staged',{staged})}</button>`:''}
       <button class="${s.cv?'on':''}" title="${ttA('sprites.show_a_units_block_exactly_as')}"
@@ -398,11 +400,12 @@ function sndRowHtml(u,i){
     <span class="now">${now}</span>
     ${sel(a,s.accents,'accent',tt('sprites.pick_an_accent'))}
     ${sel(c,s.classes,'class',tt('sprites.pick_a_class'))}
-    <select onchange="sndPick(${i},'donor',this.value)" ${dropping?'disabled':''}
+    <span class="sndonor"><select onchange="sndPick(${i},'donor',this.value);vxSample(this.value)" ${dropping?'disabled':''}
       title="${a&&c?tt('sprites.units_with_their_own_barks_in',{x:esc(a),x2:esc(c)}):tt('sprites.pick_an_accent_and_a_class')}">
       <option value="">${a&&c?(has?tt('sprites.keep_its_own_sounds'):tt('sprites.pick_a_unit_2',{donors_n:donors.length})):tt('sprites.pick_an_accent_and_a_class_2')}</option>
       ${donors.map(d=>`<option value="${esc(d.name)}" ${d.name===(op.donor||'')?'selected':''}>${esc(d.name)}</option>`).join('')}
-    </select>
+    </select>${op.donor?`<button class="mini" title="${ttA('voices.sample_title')}"
+      onclick="vxSample('${q1(esc(op.donor))}',true)">🔊</button>`:''}</span>
     <span class="rm">${has?`<input type="checkbox" ${dropping?'checked':''}
       title="${ttA('sprites.remove_this_units_voice_entry_from')}" onchange="sndToggleRemove(${i},this.checked)">`:''}</span>
   </div>`;

@@ -10845,6 +10845,8 @@
  "voices.own_compiled": "将移除模组编译后的 data/sounds/events.dat 和 events.idx（会备份），游戏下次启动时会重新生成。",
  "voices.own_confirm": "写入此名称喊声？\n\n{changes}{warnings}{compiled}\n\n可通过日志的撤消功能还原。",
  "voices.own_go": "用作名称喊声",
+ "voices.sample_none": "{unit} 没有可播放的语音：其语音条目所列的文件在声音包和散文件中都找不到。",
+ "voices.sample_title": "试听此部队的一句语音，并在上方列出全部",
  "voices.own_head": "自己的名称喊声",
  "voices.own_note": "选择适用口音和类别，以及一个或多个 .wav 文件（游戏原文件为 22050 Hz、16 位、单声道）。文件将以新名称作为散装文件写入，部队会获得此口音和类别的专属行，并移除编译后的 events.dat 与 events.idx，让游戏重新生成。",
  "voices.shared": "（与其他部队共用的语音行）",

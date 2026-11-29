@@ -11518,6 +11518,8 @@
  "voices.own_compiled": "Les fichiers compilés data/sounds/events.dat et events.idx du mod sont retirés après sauvegarde ; le jeu les recrée au prochain démarrage.",
  "voices.own_confirm": "Écrire cette annonce de nom ?\n\n{changes}{warnings}{compiled}\n\nAnnuler dans le journal rétablit l’état précédent.",
  "voices.own_go": "Utiliser comme annonce de nom",
+ "voices.sample_none": "{unit} n'a aucune réplique à lire : son entrée de voix ne nomme aucun fichier trouvé dans les paquets de sons ni en fichier libre.",
+ "voices.sample_title": "Écouter une réplique de cette unité et les lister toutes ci-dessus",
  "voices.own_head": "Votre propre annonce de nom",
  "voices.own_note": "Choisissez l’accent et la classe concernés, puis un ou plusieurs fichiers .wav (ceux du jeu sont en 22050 Hz, 16 bits, mono). Ils sont ajoutés hors archive sous de nouveaux noms ; l’unité reçoit sa propre ligne pour cet accent et cette classe. Les fichiers compilés events.dat et events.idx sont retirés pour que le jeu les reconstruise.",
  "voices.shared": "(ligne partagée avec d’autres unités)",

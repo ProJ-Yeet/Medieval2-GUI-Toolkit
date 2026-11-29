@@ -56,6 +56,25 @@ async function vxPlay(rel){
   a.src = `/api/voices/play?mod=${enc(h.mod)}&rel=${enc(rel)}`;
   try{ await a.play(); }catch(e){ toast(errText(e)); }
 }
+/* 130f: a donor heard while it is chosen. One of its lines, a name call first,
+   else an order, picked at random so a second press is another line; the full
+   list opens in the panel above (vxOpen). Its own player, so the panel's can
+   be closed. */
+let VX_SAMPLE = null;
+async function vxSample(unit, open){
+  if(!unit) return;
+  if(open && state.snd) vxOpen(unit);
+  let r;
+  try{ r = await api.get(`/api/voices?mod=${enc(state.src)}&unit=${enc(unit)}&accent=`); }
+  catch(e){ return toast(errText(e)); }
+  const pool = f => (f || []).flatMap(x => x.files || []).filter(x => x.found);
+  const files = pool(r.calls).length ? pool(r.calls) : pool(r.orders);
+  if(!files.length) return toast(tt('voices.sample_none', {unit}));
+  const f = files[Math.floor(Math.random() * files.length)];
+  if(VX_SAMPLE) VX_SAMPLE.pause();
+  VX_SAMPLE = new Audio(`/api/voices/play?mod=${enc(state.src)}&rel=${enc(f.rel)}`);
+  try{ await VX_SAMPLE.play(); }catch(e){ toast(errText(e)); }
+}
 async function vxPick(files){
   const s = state.snd, h = s.hear, token = h.pick = {};
   h.files = []; h.reading = true;

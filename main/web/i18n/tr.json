@@ -10934,6 +10934,8 @@
  "voices.own_compiled": "Modun derlenmiş verileri/sesleri/events.dat ve events.idx'i kaldırılır (yedeklenir); oyun onları bir sonraki başlangıcında yeniden oluşturur.",
  "voices.own_confirm": "Bu ad çağrısı yazılsın mı?\n\n {changes} {warnings} {compiled} \n\nGünlüğün Geri Al işlemi onu geri alır.",
  "voices.own_go": "İsim çağrısı olarak kullan",
+ "voices.sample_none": "{unit} için çalınacak replik yok: ses girdisi, ses paketlerinde ya da serbest olarak bulunan hiçbir dosyayı adlandırmıyor.",
+ "voices.sample_title": "Bu birimin repliklerinden birini dinle ve hepsini yukarıda listele",
  "voices.own_head": "Kendinize ait bir isim çağrısı",
  "voices.own_note": "Aksanı ve sınıfını ve bir veya daha fazla .wav dosyasını seçin (oyununki 22050 Hz, 16 bit, mono). Bunlar yeni isimler altında gevşek dosyalar olarak giriyor, birim bu aksan ve sınıf için kendi çizgisini alıyor ve derlenmiş events.dat ve events.idx kaldırılıyor, böylece oyun onları yeniden oluşturuyor.",
  "voices.shared": "(diğer birimlerle paylaştığı bir hat)",

@@ -607,5 +607,11 @@ check("the unit editor's card slots, the unit picker's tiles and the card maker'
       "imgZoom(" in editor_js and "imgZoom(" in (JS / "unitpick.js").read_text(encoding="utf-8")
       and "imgZoom(this,event)" in (JS / "cardgen.js").read_text(encoding="utf-8"))
 
+print("\n== a donor's voice heard while it is chosen (130f) ==")
+sprites_js = (JS / "sprites.js").read_text(encoding="utf-8")
+check("both donor drop-downs play a line on a pick, with a button to hear another",
+      sprites_js.count("vxSample(this.value)") == 2 and sprites_js.count("vxSample(") >= 4
+      and "async function vxSample(" in (JS / "voices.js").read_text(encoding="utf-8"))
+
 print(f"\n{sum(ok)}/{len(ok)} checks - " + ("ALL PASSED" if all(ok) else "SOME FAILED"))
 sys.exit(0 if all(ok) else 1)
