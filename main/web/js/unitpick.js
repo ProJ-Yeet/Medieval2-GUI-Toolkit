@@ -44,6 +44,7 @@ function upkRows(id){
   el.innerHTML = rows.slice(0, 400).map(u => o.tiles
     ? `<div class="card${u.type === o.current ? ' sel' : ''}" onclick="upkClick(${k},${t(u)},${take})" ondblclick="upkClick(${k},${t(u)},true)" title="${esc(u.type)}">
         <img loading="lazy" onerror="iconRetry(this)" src="${iconUrl(o.mod || state.src, u.type, 'card')}" alt="">
+        <button class="icozoom" title="${ttA('core.img_zoom')}" onclick="imgZoom(this.previousElementSibling.src,event)" ondblclick="event.stopPropagation()">⤢</button>
         <div class="meta"><div class="nm">${esc(u.type)}</div><div class="sub">${esc(u.category)} · ${esc(u['class'])}</div><div class="sub">${esc(model(u))}</div></div></div>`
     : `<button class="armexprowbtn${u.type === o.current ? ' on' : ''}" onclick="upkClick(${k},${t(u)},${take})" ondblclick="upkClick(${k},${t(u)},true)">
         <b>${esc(u.type)}</b> <span class="count">${esc(u.category)} · ${esc(u['class'])} · ${esc(model(u))}</span></button>`).join('')

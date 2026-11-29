@@ -3675,6 +3675,8 @@
  "core.destination_was": "hedef: {x} (önceki: {dst})",
  "core.developed_by": "Geliştiren",
  "core.dictionary": "Sözlük",
+ "core.img_zoom": "Büyük göster",
+ "core.img_zoom_close": "Kapatmak için tıklayın veya Esc'ye basın",
  "core.drag_to_resize_the_3d_panel": "3D panelini boyutlandırmak için sürükleyin · varsayılan genişlik için çift tıklayın",
  "core.drag_to_resize_this_panel_double": "Bu paneli boyutlandırmak için sürükleyin · varsayılan genişlik için çift tıklayın",
  "core.each_factions_culture_religion_colours_and": "Her fraksiyonun kültürü, dini, renkleri ve orda bilgisi",

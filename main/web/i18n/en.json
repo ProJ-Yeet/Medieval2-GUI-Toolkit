@@ -3362,6 +3362,8 @@
 "core.destination_was": "destination: {x} (was {dst})",
 "core.developed_by": "Developed by",
 "core.dictionary": "Dictionary",
+"core.img_zoom": "Show it big",
+"core.img_zoom_close": "Click or press Esc to close",
 "core.drag_to_resize_the_3d_panel": "Drag to resize the 3D panel · double-click for the default width",
 "core.drag_to_resize_this_panel_double": "Drag to resize this panel · double-click for the default width",
 "core.each_factions_culture_religion_colours_and": "Each faction’s culture, religion, colours and horde",

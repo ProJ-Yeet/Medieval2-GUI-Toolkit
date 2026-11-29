@@ -1138,7 +1138,7 @@ function cgPaint(){
     <div id="cgSaveResult">${cgSavedHtml()}</div>`)}`;
   const gallery = !picking && CG_PRE.gallery && cgSrc() === 'unit';
   const right = picking ? cgPeekHtml() : gallery ? cgGalleryHtml() : `<div class="cgout"><div class="cghd"><div class="armexprow cgviewbar" id="cgViewBar">${cgViewBarHtml(hw,hh)}</div><div class="cghdview" id="cgHdView"><canvas id="cgHd" tabindex="0" width="${hw}" height="${hh}"></canvas><canvas id="cgHdUi"></canvas>${cgKeysHtml()}</div></div>
-    <div class="cgcard"><span class="count">${tt('cards.gen_card',{w,h})}</span><canvas id="cgCard" width="${w}" height="${h}" style="image-rendering:pixelated;width:${w*3}px;max-width:100%;height:auto"></canvas>
+    <div class="cgcard"><span class="count">${tt('cards.gen_card',{w,h})}</span><canvas id="cgCard" width="${w}" height="${h}" title="${ttA('core.img_zoom')}" onclick="imgZoom(this,event)" style="image-rendering:pixelated;width:${w*3}px;max-width:100%;height:auto;cursor:zoom-in"></canvas>
     <div id="cgObjs">${cgObjListHtml()}</div></div></div>`;
   main.innerHTML = nav + `<div class="cggrid"><div class="cgctl">${cgSourceHtml()}${controls}<div class="armexperr" id="cgError">${esc(c.err || '')}</div></div>${right}</div>`;
   cgLayout(); keep();

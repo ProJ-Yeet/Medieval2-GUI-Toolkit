@@ -4043,6 +4043,8 @@
  "core.destination_was": "destination : {x} (auparavant {dst})",
  "core.developed_by": "Développé par",
  "core.dictionary": "Dictionnaire",
+ "core.img_zoom": "Afficher en grand",
+ "core.img_zoom_close": "Cliquez ou appuyez sur Échap pour fermer",
  "core.drag_to_resize_the_3d_panel": "Faites glisser pour redimensionner le panneau 3D · double-cliquez pour rétablir la largeur par défaut",
  "core.drag_to_resize_this_panel_double": "Faites glisser pour redimensionner ce panneau · double-cliquez pour rétablir la largeur par défaut",
  "core.each_factions_culture_religion_colours_and": "Culture, religion, couleurs et horde de chaque faction",

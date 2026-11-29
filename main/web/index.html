@@ -569,6 +569,17 @@
     line-height:1.4;background:var(--panel);border:1px solid var(--edge);
     border-radius:5px;color:var(--dim);opacity:.85}
   .icoedit:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
+  /* 130d: the same button, top-right, that shows the card big (imgZoom) */
+  .icozoom{position:absolute;top:5px;right:5px;padding:1px 6px;font-size:12px;
+    line-height:1.4;background:var(--panel);border:1px solid var(--edge);
+    border-radius:5px;color:var(--dim);opacity:.85;cursor:zoom-in}
+  .icozoom:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
+  .upktiles .card{position:relative}
+  .upktiles .card .icozoom{opacity:0}
+  .upktiles .card:hover .icozoom{opacity:.85}
+  .imgzoom{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.82);display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:zoom-out}
+  .imgzoom img{image-rendering:pixelated;box-shadow:0 6px 30px rgba(0,0,0,.6)}
   /* ---- replacing a picture (js/images.js) ----
      The menu is the same two items everywhere, so it is styled once here rather
      than per screen. It is appended to <body> and positioned in script, because

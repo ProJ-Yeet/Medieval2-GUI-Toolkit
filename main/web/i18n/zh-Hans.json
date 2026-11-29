@@ -3816,6 +3816,8 @@
  "core.destination_was": "目标：{x}（原为 {dst}）",
  "core.developed_by": "开发者",
  "core.dictionary": "字典",
+ "core.img_zoom": "放大查看",
+ "core.img_zoom_close": "点击或按 Esc 关闭",
  "core.drag_to_resize_the_3d_panel": "拖动调整 3D 面板大小 · 双击恢复默认宽度",
  "core.drag_to_resize_this_panel_double": "拖动调整此面板大小 · 双击恢复默认宽度",
  "core.each_factions_culture_religion_colours_and": "各派系的文化、宗教、颜色与游牧部落设置",

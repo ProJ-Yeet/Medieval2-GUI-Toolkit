@@ -432,6 +432,33 @@ const docPoints=(lead,points)=>{const ps=points.filter(Boolean);
    failure is red; the mouse over it holds it; ✕ closes it; the text can be
    selected and copied. */
 const TOAST_BAD=/(^\s*[✗✕]|\b(failed|could not|couldn't|cannot|can't|error|refused|not found|went wrong)\b)/i;
+/* 130d: a unit card or info card shown big, over everything (the unit editor
+   is itself in #modal, so this is its own layer). Scaled to fit the window in
+   whole steps where it can, pixels kept square; a click or Esc closes it. */
+function imgZoom(src,ev){
+  if(ev){ev.stopPropagation();ev.preventDefault();}
+  if(!src)return;
+  imgZoomShut();
+  const box=document.createElement('div');
+  box.id='imgZoom'; box.className='imgzoom'; box.title=tt('core.img_zoom_close');
+  const img=new Image(), cap=document.createElement('div');
+  cap.className='count';
+  const fit=()=>{
+    const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height; if(!w||!h)return;
+    const k=Math.min((innerWidth||screen.width)*0.9/w, (innerHeight||screen.height)*0.85/h), s=k>=1?Math.max(1,Math.floor(k)):k;
+    img.style.width=Math.round(w*s)+'px'; img.style.height=Math.round(h*s)+'px';
+    cap.textContent=`${w}×${h} · ×${+s.toFixed(2)}`;
+  };
+  img.onload=fit; img.src=typeof src==='string'?src:src.toDataURL();
+  box.append(img,cap); box.onclick=imgZoomShut;
+  document.body.appendChild(box);
+  document.addEventListener('keydown',imgZoomKey,true);
+}
+function imgZoomKey(e){ if(e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); imgZoomShut(); } }
+function imgZoomShut(){
+  const el=document.getElementById('imgZoom'); if(el)el.remove();
+  document.removeEventListener('keydown',imgZoomKey,true);
+}
 function toast(m,ms=2800){
   const t=document.getElementById('toast'); if(!t)return;
   const text=String(m==null?'':m);

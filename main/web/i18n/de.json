@@ -3509,6 +3509,8 @@
  "core.destination_was": "Ziel: {x} (war {dst})",
  "core.developed_by": "Entwickelt von",
  "core.dictionary": "Wörterbuch",
+ "core.img_zoom": "Groß anzeigen",
+ "core.img_zoom_close": "Klicken oder Esc drücken zum Schließen",
  "core.drag_to_resize_the_3d_panel": "Ziehen, um die Größe des 3D-Bereichs zu ändern · Doppelklick für die Standardbreite",
  "core.drag_to_resize_this_panel_double": "Ziehen, um die Größe dieses Bereichs zu ändern · Doppelklick für die Standardbreite",
  "core.each_factions_culture_religion_colours_and": "Kultur, Religion, Farben und Horde jeder Fraktion",

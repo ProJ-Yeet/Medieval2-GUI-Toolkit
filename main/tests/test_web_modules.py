@@ -600,5 +600,12 @@ check("?go=cards&name= opens the card maker on that unit",
 check("the unit editor's card dialog links there, in a new tab",
       "navUrl({mode:'cards',name:state.ed.unit},state.ed.mod),'_blank'" in editor_js)
 
+print("\n== a card shown big (130d) ==")
+check("core.js has imgZoom, on its own layer over the editor's #modal",
+      "function imgZoom(" in core_js and "box.id='imgZoom'" in core_js)
+check("the unit editor's card slots, the unit picker's tiles and the card maker's card offer it",
+      "imgZoom(" in editor_js and "imgZoom(" in (JS / "unitpick.js").read_text(encoding="utf-8")
+      and "imgZoom(this,event)" in (JS / "cardgen.js").read_text(encoding="utf-8"))
+
 print(f"\n{sum(ok)}/{len(ok)} checks - " + ("ALL PASSED" if all(ok) else "SOME FAILED"))
 sys.exit(0 if all(ok) else 1)

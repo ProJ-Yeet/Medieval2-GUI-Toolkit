@@ -718,6 +718,8 @@ function edIconSlot(kind){
         src="${src?edSrcUrl(src):iconUrl(e.mod,e.unit,card?'':'info')}">
       <button class="icoedit" title="${ttA('editor.replace_the',{what})}"
         onclick="edPickIcon('${key}')">✎</button>
+      <button class="icozoom" title="${ttA('core.img_zoom')}"
+        onclick="imgZoom(this.parentNode.querySelector('img').src,event)">⤢</button>
     </div>`:''}
     <div class="k">${card?tt('editor.unit_card_2'):tt('editor.info_card')}</div>
     <div class="fn">${src?esc(src.split(/[\\/]/).pop())
