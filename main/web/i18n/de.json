@@ -1254,7 +1254,7 @@
  "app.recruits_units_only": "Nur rekrutierende Einheiten",
  "app.religion": "Religion",
  "app.search": "Suchen…",
- "app.choose_files": "Dateien wählen…",
+ "app.choose_files": "Dateien auswählen…",
  "app.select": "☑ Auswählen",
  "app.select_multiple_units": "Mehrere Einheiten auswählen",
  "app.settings": "⚙ Einstellungen",
@@ -3510,7 +3510,7 @@
  "core.developed_by": "Entwickelt von",
  "core.dictionary": "Wörterbuch",
  "core.img_zoom": "Groß anzeigen",
- "core.img_zoom_close": "Klicken oder Esc drücken zum Schließen",
+ "core.img_zoom_close": "Zum Schließen klicken oder Esc drücken",
  "core.drag_to_resize_the_3d_panel": "Ziehen, um die Größe des 3D-Bereichs zu ändern · Doppelklick für die Standardbreite",
  "core.drag_to_resize_this_panel_double": "Ziehen, um die Größe dieses Bereichs zu ändern · Doppelklick für die Standardbreite",
  "core.each_factions_culture_religion_colours_and": "Kultur, Religion, Farben und Horde jeder Fraktion",
@@ -3768,7 +3768,7 @@
  "editor.change_folder": "Ordner ändern…",
  "editor.choose": "Wählen…",
  "editor.create_card": "Im Karteneditor erstellen…",
- "editor.create_card_tip": "Öffnet den Karteneditor in einem neuen Tab mit dieser Einheit. Speichere deine Änderungen hier zuerst, wenn die Karte sie zeigen soll.",
+ "editor.create_card_tip": "Öffnet den Karteneditor in einem neuen Tab mit dieser Einheit. Speichere deine Änderungen hier zuerst, wenn die Karte sie anzeigen soll.",
  "editor.choose_a_file_from_disk": "Datei von der Festplatte wählen…",
  "editor.choose_factions_selected": "▾ Fraktionen wählen: {list_n} ausgewählt",
  "editor.choose_how_the_new_tier_should": "Wählen Sie, wie die neue Ausbaustufe erstellt werden soll.",
@@ -10701,6 +10701,8 @@
  "eng.armory.sheet_unreadable": "{name} lässt sich nicht dekodieren",
  "eng.armory.no_such_program": "{path} ist kein Programm",
  "eng.armory.no_dds_writer": "dieses Python kann kein DDS schreiben: {e}",
+ "eng.texconv.bad_target": "in .texture, .png, .tga oder .dds konvertieren, nicht {to}",
+ "eng.texconv.no_folder": "{folder} ist kein Ordner",
  "eng.armory.sheet_format": "{name}: .png, .tga, .jpg, .bmp, .dds oder .texture schreiben",
  "armory.uv_edit": "UV bearbeiten",
  "armory.uv_edit_title": "Die UVs des ausgewählten Objekts über seiner Textur bearbeiten, wie im UV-Editor von Blender",
@@ -11364,7 +11366,7 @@
  "voices.orders": "Befehle in",
  "voices.no_orders": "Keine Befehle für {accent} in dieser Klasse.",
  "voices.not_found_title": "In der Sprachausgabe-Datei genannt, aber in keinem Paket und keiner losen Datei: Das Spiel spielt hier nichts",
- "voices.sample_none": "{unit} hat keine abspielbare Zeile: Sein Stimmeintrag nennt keine Datei, die in den Soundpaketen oder lose gefunden wurde.",
+ "voices.sample_none": "{unit} hat keine Zeile zum Abspielen: Der Eintrag der Sprachausgabe nennt keine Datei, die in den Soundpaketen oder als lose Datei gefunden wurde.",
  "voices.sample_title": "Eine Zeile dieser Einheit anhören und oben alle auflisten",
  "voices.own_head": "Ein eigener Namensruf",
  "voices.own_go": "Als Namensruf verwenden",
@@ -14631,5 +14633,42 @@
  "v3rest.planned": "{n} Aktionen zeigen die Waffe; {files} neue Animationseinträge.",
  "v3rest.done_head": "Waffe im Ruhezustand verborgen",
  "v3rest.done_note": "In einer Schlacht ansehen. Mit „Rückgängig“ im Protokoll wird alles entfernt.",
- "v3rest.engaged_title": "Die Kampfhaltung zwischen den Schlägen (Bereitschaft, Leerlaufanimationen und Drehungen auf der Stelle), die Schritte im Nahkampf sowie die Bewegungen in einen Kampf hinein und wieder heraus (Vorrücken, Rückzug, Kampflauf)."
+ "v3rest.engaged_title": "Die Kampfhaltung zwischen den Schlägen (Bereitschaft, Leerlaufanimationen und Drehungen auf der Stelle), die Schritte im Nahkampf sowie die Bewegungen in einen Kampf hinein und wieder heraus (Vorrücken, Rückzug, Kampflauf).",
+ "texconv.exists": "bereits vorhanden",
+ "texconv.folder": "Ordner mit Dateien",
+ "texconv.go": "Konvertieren",
+ "texconv.hint": "Bilder in das Spielformat .texture und zurück, Ordner für Ordner",
+ "texconv.n_done": {
+  "one": "{count} Datei geschrieben",
+  "other": "{count} Dateien geschrieben"
+ },
+ "texconv.n_files": {
+  "one": "{count} Datei zum Konvertieren",
+  "other": "{count} Dateien zum Konvertieren"
+ },
+ "texconv.n_kept": {
+  "one": "{count} bereits konvertiert, unverändert belassen",
+  "other": "{count} bereits konvertiert, unverändert belassen"
+ },
+ "texconv.n_overwritten": {
+  "one": "{count} bereits konvertiert, überschrieben",
+  "other": "{count} bereits konvertiert, überschrieben"
+ },
+ "texconv.n_skipped": {
+  "one": "{count} unverändert gelassen",
+  "other": "{count} unverändert gelassen"
+ },
+ "texconv.no_folder_yet": "Noch kein Ordner ausgewählt",
+ "texconv.note": "Jede Datei im Ordner, die von der gewählten Richtung eingelesen wird, wird konvertiert. Für .texture: PNG, TGA, JPG, BMP und DDS-Bilder, komprimiert nach den Exportvorgaben von Armory Studio für Texturblätter (DXT5 mit Mipmaps). Aus .texture: PNG, TGA oder DDS, wobei nur der Header des Spiels entfernt wird. Es wird nichts geschrieben, bis du auf Konvertieren klickst, und eine Quelldatei wird nie verändert.",
+ "texconv.out": "Ausgabe nach",
+ "texconv.out_beside": "Neben jeder Quelldatei",
+ "texconv.overwrite": "Bereits konvertierte Dateien überschreiben",
+ "texconv.sub": "Unterordner einschließen",
+ "texconv.title": "Texturkonverter",
+ "texconv.to": "Konvertieren nach",
+ "texconv.to_dds": ".texture zu .dds",
+ "texconv.to_png": ".texture zu .png",
+ "texconv.to_texture": "Bilder zu .texture",
+ "texconv.to_tga": ".texture zu .tga",
+ "texconv.busy": "Konvertierung läuft…"
 }

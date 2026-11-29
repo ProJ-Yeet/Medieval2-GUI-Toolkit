@@ -4332,8 +4332,8 @@
  "editor.card_png_converted_engine_reads_nothing_else": "Un fichier <code>.png</code>/<code>.jpg</code> est converti en <code>.tga</code> ; le moteur ne lit aucun autre format.",
  "editor.change_folder": "Changer de dossier…",
  "editor.choose": "Choisir…",
- "editor.create_card": "Créer dans le créateur de cartes…",
- "editor.create_card_tip": "Ouvre le créateur de cartes dans un nouvel onglet avec cette unité chargée. Enregistrez d'abord vos modifications ici si la carte doit les montrer.",
+ "editor.create_card": "Créer avec le créateur de cartes…",
+ "editor.create_card_tip": "Ouvre le créateur de cartes dans un nouvel onglet avec cette unité chargée. Enregistrez d'abord vos modifications ici si vous voulez qu'elles apparaissent sur la carte.",
  "editor.choose_a_file_from_disk": "Choisir un fichier sur le disque…",
  "editor.choose_factions_selected": "▾ Choisir les factions : {list_n} sélectionnées",
  "editor.choose_how_the_new_tier_should": "Choisissez comment créer le nouveau palier.",
@@ -4926,6 +4926,8 @@
  "eng.armory.not_a_model_file": "{name} n’est pas un .obj, .glb, .gltf, .dae ou maillage .mesh",
  "eng.armory.pick_a_bone": "choisissez un os auquel lier les sommets",
  "eng.armory.session_needs_name": "une session nécessite un nom",
+ "eng.texconv.bad_target": "convertir en .texture, .png, .tga ou .dds, pas en {to}",
+ "eng.texconv.no_folder": "{folder} n'est pas un dossier",
  "eng.armory.sheet_format": "{name} : utilisez .png, .tga, .jpg, .bmp, .dds ou .texture",
  "eng.armory.sheet_unreadable": "décodage de {name} impossible",
  "eng.armory.too_many_vertices": "{n:,} sommets : un maillage .mesh en indexe au maximum 65 536",
@@ -11518,8 +11520,8 @@
  "voices.own_compiled": "Les fichiers compilés data/sounds/events.dat et events.idx du mod sont retirés après sauvegarde ; le jeu les recrée au prochain démarrage.",
  "voices.own_confirm": "Écrire cette annonce de nom ?\n\n{changes}{warnings}{compiled}\n\nAnnuler dans le journal rétablit l’état précédent.",
  "voices.own_go": "Utiliser comme annonce de nom",
- "voices.sample_none": "{unit} n'a aucune réplique à lire : son entrée de voix ne nomme aucun fichier trouvé dans les paquets de sons ni en fichier libre.",
- "voices.sample_title": "Écouter une réplique de cette unité et les lister toutes ci-dessus",
+ "voices.sample_none": "{unit} n'a aucune réplique à lire : son entrée de voix ne désigne aucun fichier trouvé dans les packs de sons ni parmi les fichiers isolés.",
+ "voices.sample_title": "Écouter une réplique de cette unité et les répertorier toutes ci-dessus",
  "voices.own_head": "Votre propre annonce de nom",
  "voices.own_note": "Choisissez l’accent et la classe concernés, puis un ou plusieurs fichiers .wav (ceux du jeu sont en 22050 Hz, 16 bits, mono). Ils sont ajoutés hors archive sous de nouveaux noms ; l’unité reçoit sa propre ligne pour cet accent et cette classe. Les fichiers compilés events.dat et events.idx sont retirés pour que le jeu les reconstruise.",
  "voices.shared": "(ligne partagée avec d’autres unités)",
@@ -14740,5 +14742,47 @@
  "v3rest.planned": "{n} actions affichent l'arme ; {files} nouvelles entrées d'animation.",
  "v3rest.done_head": "Arme masquée au repos",
  "v3rest.done_note": "Vérifiez le résultat dans une bataille. Annuler dans le journal annule l'opération.",
- "v3rest.engaged_title": "La posture de combat entre les coups (position d’attente, animations d’inactivité et pivots sur place), les pas en mêlée, ainsi que les mouvements pour entrer dans le combat et en sortir (avancée, retraite, course de combat)."
+ "v3rest.engaged_title": "La posture de combat entre les coups (position d’attente, animations d’inactivité et pivots sur place), les pas en mêlée, ainsi que les mouvements pour entrer dans le combat et en sortir (avancée, retraite, course de combat).",
+ "texconv.exists": "déjà présent",
+ "texconv.folder": "Dossier contenant des fichiers",
+ "texconv.go": "Convertir",
+ "texconv.hint": "Images vers le format .texture du jeu et inversement, un dossier à la fois",
+ "texconv.n_done": {
+  "one": "{count} fichier écrit",
+  "many": "{count} fichiers écrits",
+  "other": "{count} fichiers écrits"
+ },
+ "texconv.n_files": {
+  "one": "{count} fichier à convertir",
+  "many": "{count} fichiers à convertir",
+  "other": "{count} fichiers à convertir"
+ },
+ "texconv.n_kept": {
+  "one": "{count} fichier déjà converti, laissé tel quel",
+  "many": "{count} fichiers déjà convertis, laissés tels quels",
+  "other": "{count} fichiers déjà convertis, laissés tels quels"
+ },
+ "texconv.n_overwritten": {
+  "one": "{count} fichier déjà converti, écrasé",
+  "many": "{count} fichiers déjà convertis, écrasés",
+  "other": "{count} fichiers déjà convertis, écrasés"
+ },
+ "texconv.n_skipped": {
+  "one": "{count} fichier laissé de côté",
+  "many": "{count} fichiers laissés de côté",
+  "other": "{count} fichiers laissés de côté"
+ },
+ "texconv.no_folder_yet": "Aucun dossier sélectionné pour l'instant",
+ "texconv.note": "Tous les fichiers du dossier concernés par le sens de conversion choisi sont convertis. Vers .texture : images PNG, TGA, JPG, BMP et DDS, compressées comme les feuilles produites par l'export d'Armory Studio (DXT5 avec mipmaps). Depuis .texture : en PNG, TGA ou DDS, ce qui ne fait que retirer l'en-tête du jeu. Rien n'est écrit avant que vous appuyiez sur Convertir, et le fichier source n'est jamais modifié.",
+ "texconv.out": "Écrire dans",
+ "texconv.out_beside": "À côté de chaque fichier source",
+ "texconv.overwrite": "Écraser les fichiers déjà convertis",
+ "texconv.sub": "Inclure les sous-dossiers",
+ "texconv.title": "Convertisseur de textures",
+ "texconv.to": "Convertir en",
+ "texconv.to_dds": ".texture vers .dds",
+ "texconv.to_png": ".texture vers .png",
+ "texconv.to_texture": "Images vers .texture",
+ "texconv.to_tga": ".texture vers .tga",
+ "texconv.busy": "Conversion en cours…"
 }

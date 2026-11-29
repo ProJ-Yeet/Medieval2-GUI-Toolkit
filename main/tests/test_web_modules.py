@@ -613,5 +613,12 @@ check("both donor drop-downs play a line on a pick, with a button to hear anothe
       sprites_js.count("vxSample(this.value)") == 2 and sprites_js.count("vxSample(") >= 4
       and "async function vxSample(" in (JS / "voices.js").read_text(encoding="utf-8"))
 
+print("\n== the Texture converter, a Models editor tab (130k) ==")
+check("a sub mode hosted by the Models editor, its tab and its render",
+      "{id:'texconv'," in core_js and "{mode:'texconv',label:" in core_js
+      and "texconv:'bmdb'" in core_js and "return renderTexConv();" in core_js)
+check("it asks the server for a plan before it writes",
+      "'/api/texconv/plan'" in (JS / "texconv.js").read_text(encoding="utf-8"))
+
 print(f"\n{sum(ok)}/{len(ok)} checks - " + ("ALL PASSED" if all(ok) else "SOME FAILED"))
 sys.exit(0 if all(ok) else 1)

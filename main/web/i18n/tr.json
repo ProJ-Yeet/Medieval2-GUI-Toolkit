@@ -582,6 +582,27 @@
   ],
   "eng.animkit.turn_outside": [
    "turn"
+  ],
+  "eng.texconv.bad_target": [
+   "texture"
+  ],
+  "texconv.hint": [
+   "texture"
+  ],
+  "texconv.note": [
+   "texture"
+  ],
+  "texconv.to_dds": [
+   "texture"
+  ],
+  "texconv.to_png": [
+   "texture"
+  ],
+  "texconv.to_texture": [
+   "texture"
+  ],
+  "texconv.to_tga": [
+   "texture"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Bir karakter'de tür başına bir ancillary bulunur; dolayısıyla yenisi bunun yerini alır",
@@ -3676,7 +3697,7 @@
  "core.developed_by": "Geliştiren",
  "core.dictionary": "Sözlük",
  "core.img_zoom": "Büyük göster",
- "core.img_zoom_close": "Kapatmak için tıklayın veya Esc'ye basın",
+ "core.img_zoom_close": "Kapatmak için tıklayın veya Esc tuşuna basın",
  "core.drag_to_resize_the_3d_panel": "3D panelini boyutlandırmak için sürükleyin · varsayılan genişlik için çift tıklayın",
  "core.drag_to_resize_this_panel_double": "Bu paneli boyutlandırmak için sürükleyin · varsayılan genişlik için çift tıklayın",
  "core.each_factions_culture_religion_colours_and": "Her fraksiyonun kültürü, dini, renkleri ve orda bilgisi",
@@ -3954,7 +3975,7 @@
  "editor.change_folder": "Klasörü değiştir…",
  "editor.choose": "Seç…",
  "editor.create_card": "Kart oluşturucuda oluştur…",
- "editor.create_card_tip": "Kart oluşturucuyu bu birim yüklü olarak yeni bir sekmede açar. Kart bunları göstermeliyse önce buradaki düzenlemelerinizi kaydedin.",
+ "editor.create_card_tip": "Bu birim yüklü olarak kart oluşturucuyu yeni bir sekmede açar. Kartta bu değişikliklerin görünmesini istiyorsanız önce buradaki düzenlemelerinizi kaydedin.",
  "editor.choose_a_file_from_disk": "Diskten bir dosya seçin…",
  "editor.choose_factions_selected": "▾ fraksiyon'yi seçin: {list_n} seçildi",
  "editor.choose_how_the_new_tier_should": "Yeni kademenin nasıl yapılması gerektiğini seçin.",
@@ -4535,6 +4556,8 @@
  "eng.armory.not_a_model_file": "{name} bir .obj, .glb, .gltf, .dae veya .mesh değildir",
  "eng.armory.pick_a_bone": "donatmak için bir kemik seç",
  "eng.armory.session_needs_name": "oturumun bir isme ihtiyacı var",
+ "eng.texconv.bad_target": "{to} biçimine değil, .texture, .png, .tga veya .dds biçimine dönüştürün",
+ "eng.texconv.no_folder": "{folder} bir klasör değil",
  "eng.armory.sheet_format": "{name}: .png, .tga, .jpg, .bmp, .dds veya .doku yazın",
  "eng.armory.sheet_unreadable": "{name} kodu çözmeyecek",
  "eng.armory.too_many_vertices": "{n:,} köşeleri: a .mesh dizinleri en fazla 65.536",
@@ -10934,7 +10957,7 @@
  "voices.own_compiled": "Modun derlenmiş verileri/sesleri/events.dat ve events.idx'i kaldırılır (yedeklenir); oyun onları bir sonraki başlangıcında yeniden oluşturur.",
  "voices.own_confirm": "Bu ad çağrısı yazılsın mı?\n\n {changes} {warnings} {compiled} \n\nGünlüğün Geri Al işlemi onu geri alır.",
  "voices.own_go": "İsim çağrısı olarak kullan",
- "voices.sample_none": "{unit} için çalınacak replik yok: ses girdisi, ses paketlerinde ya da serbest olarak bulunan hiçbir dosyayı adlandırmıyor.",
+ "voices.sample_none": "{unit} için çalınacak replik yok: seslendirme girdisinde adı geçen dosya ses paketlerinde veya bağımsız dosyalar arasında bulunamadı.",
  "voices.sample_title": "Bu birimin repliklerinden birini dinle ve hepsini yukarıda listele",
  "voices.own_head": "Kendinize ait bir isim çağrısı",
  "voices.own_note": "Aksanı ve sınıfını ve bir veya daha fazla .wav dosyasını seçin (oyununki 22050 Hz, 16 bit, mono). Bunlar yeni isimler altında gevşek dosyalar olarak giriyor, birim bu aksan ve sınıf için kendi çizgisini alıyor ve derlenmiş events.dat ve events.idx kaldırılıyor, böylece oyun onları yeniden oluşturuyor.",
@@ -14078,5 +14101,42 @@
  "v3rest.planned": "{n} eylem silahı gösteriyor; {files} yeni animasyon girdisi.",
  "v3rest.done_head": "Silah dinlenme halinde gizlendi",
  "v3rest.done_note": "Bir savaşta kontrol edin. Günlük bölümünden Geri Al seçeneği tüm işlemi geri alır.",
- "v3rest.engaged_title": "Darbeler arasındaki çatışma duruşu (hazır bekleme, boşta animasyonlar ve yerinde dönerek yönelme), yakın dövüşteki adımlar ve çatışmaya girip çıkma hareketleri (ilerleme, geri çekilme, savaş koşusu)."
+ "v3rest.engaged_title": "Darbeler arasındaki çatışma duruşu (hazır bekleme, boşta animasyonlar ve yerinde dönerek yönelme), yakın dövüşteki adımlar ve çatışmaya girip çıkma hareketleri (ilerleme, geri çekilme, savaş koşusu).",
+ "texconv.exists": "zaten var",
+ "texconv.folder": "Dosyaların bulunduğu klasör",
+ "texconv.go": "Dönüştür",
+ "texconv.n_done": {
+  "one": "{count} dosya yazıldı",
+  "other": "{count} dosya yazıldı"
+ },
+ "texconv.n_files": {
+  "one": "{count} dönüştürülecek dosya",
+  "other": "{count} dönüştürülecek dosya"
+ },
+ "texconv.n_kept": {
+  "one": "{count} dosya zaten dönüştürülmüş, olduğu gibi bırakıldı",
+  "other": "{count} dosya zaten dönüştürülmüş, olduğu gibi bırakıldı"
+ },
+ "texconv.n_overwritten": {
+  "one": "{count} zaten dönüştürülmüş dosyanın üzerine yazıldı",
+  "other": "{count} zaten dönüştürülmüş dosyanın üzerine yazıldı"
+ },
+ "texconv.n_skipped": {
+  "one": "{count} dosya olduğu gibi bırakıldı",
+  "other": "{count} dosya olduğu gibi bırakıldı"
+ },
+ "texconv.no_folder_yet": "Henüz klasör seçilmedi",
+ "texconv.out": "Şuraya yaz",
+ "texconv.out_beside": "Her kaynak dosyanın yanına",
+ "texconv.overwrite": "Zaten dönüştürülmüş dosyaların üzerine yaz",
+ "texconv.sub": "Alt klasörleri dahil et",
+ "texconv.title": "Doku dönüştürücü",
+ "texconv.to": "Dönüştürme hedefi",
+ "texconv.hint": "Görselleri oyunun .texture biçimine ve bu biçimden dönüştürün, her seferinde bir klasör",
+ "texconv.note": "Seçilen yönün okuduğu klasördeki her dosya dönüştürülür. .texture biçimine: PNG, TGA, JPG, BMP ve DDS görselleri, Armory Studio'nun atlas dışa aktarımında kullandığı şekilde sıkıştırılır (mip haritalarıyla DXT5). .texture biçiminden: PNG, TGA veya DDS, yalnızca oyunun başlığı kaldırılarak. Dönüştür düğmesine basana kadar, hiçbir şey yazılmaz ve bir kaynak dosya asla değiştirilmez.",
+ "texconv.to_dds": ".texture biçiminden .dds biçimine",
+ "texconv.to_png": ".texture biçiminden .png biçimine",
+ "texconv.to_texture": "Görsellerden .texture biçimine",
+ "texconv.to_tga": ".texture biçiminden .tga biçimine",
+ "texconv.busy": "Dönüştürülüyor…"
 }

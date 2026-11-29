@@ -874,6 +874,24 @@
   ],
   "v3kit.turn_title": [
    "turn"
+  ],
+  "eng.texconv.bad_target": [
+   "texture"
+  ],
+  "texconv.note": [
+   "texture"
+  ],
+  "texconv.to_dds": [
+   "texture"
+  ],
+  "texconv.to_png": [
+   "texture"
+  ],
+  "texconv.to_texture": [
+   "texture"
+  ],
+  "texconv.to_tga": [
+   "texture"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "人物每种类型只能持有一个随从，因此此项决定新随从会替换哪个随从",
@@ -4084,7 +4102,7 @@
  "editor.change_folder": "更改文件夹…",
  "editor.choose": "选择…",
  "editor.create_card": "在卡片制作器中创建…",
- "editor.create_card_tip": "在新标签页中打开卡片制作器并载入此部队。如果卡牌需要显示这些修改，请先在此保存。",
+ "editor.create_card_tip": "在新标签页中打开卡片制作器并载入此部队. 若卡片需要显示这些编辑内容请先在此处保存.",
  "editor.choose_a_file_from_disk": "从磁盘选择文件…",
  "editor.choose_factions_selected": "▾ 选择派系：已选 {list_n} 个",
  "editor.choose_how_the_new_tier_should": "选择新层级的创建方式。",
@@ -4650,6 +4668,8 @@
  "eng.armory.not_a_model_file": "{name} 不是 .obj、.glb、.gltf、.dae 或 .mesh 网格文件",
  "eng.armory.pick_a_bone": "选择要绑定到的骨骼",
  "eng.armory.session_needs_name": "会话需要名称",
+ "eng.texconv.bad_target": "转换为 .texture, .png, .tga 或 .dds, 而不是 {to}",
+ "eng.texconv.no_folder": "{folder} 不是文件夹",
  "eng.armory.sheet_format": "{name}：请写为 .png、.tga、.jpg、.bmp、.dds 或 .texture 贴图",
  "eng.armory.sheet_unreadable": "无法解码 {name}",
  "eng.armory.too_many_vertices": "{n:,} 个顶点：.mesh 网格最多可索引 65,536 个顶点",
@@ -10845,8 +10865,8 @@
  "voices.own_compiled": "将移除模组编译后的 data/sounds/events.dat 和 events.idx（会备份），游戏下次启动时会重新生成。",
  "voices.own_confirm": "写入此名称喊声？\n\n{changes}{warnings}{compiled}\n\n可通过日志的撤消功能还原。",
  "voices.own_go": "用作名称喊声",
- "voices.sample_none": "{unit} 没有可播放的语音：其语音条目所列的文件在声音包和散文件中都找不到。",
- "voices.sample_title": "试听此部队的一句语音，并在上方列出全部",
+ "voices.sample_none": "{unit} 没有可播放的语音: 其语音条目所列文件在声音包或散装文件中均未找到.",
+ "voices.sample_title": "试听此部队's 一句语音并在上方列出全部语音",
  "voices.own_head": "自己的名称喊声",
  "voices.own_note": "选择适用口音和类别，以及一个或多个 .wav 文件（游戏原文件为 22050 Hz、16 位、单声道）。文件将以新名称作为散装文件写入，部队会获得此口音和类别的专属行，并移除编译后的 events.dat 与 events.idx，让游戏重新生成。",
  "voices.shared": "（与其他部队共用的语音行）",
@@ -13939,5 +13959,37 @@
  "v3rest.planned": "{n} 个动作会显示武器；新增 {files} 个动画条目。",
  "v3rest.done_head": "已隐藏待机武器",
  "v3rest.done_note": "请在战斗中查看效果。在日志中撤销即可移除更改。",
- "v3rest.engaged_title": "攻击间隔中的交战姿态（准备、待机动画和原地转向），近战中的步伐，以及进入和退出战斗的动作（前进、撤退、战斗跑步）。"
+ "v3rest.engaged_title": "攻击间隔中的交战姿态（准备、待机动画和原地转向），近战中的步伐，以及进入和退出战斗的动作（前进、撤退、战斗跑步）。",
+ "texconv.exists": "已存在",
+ "texconv.folder": "文件所在文件夹",
+ "texconv.go": "转换",
+ "texconv.hint": "将图片转换为 game's .texture 贴图并转回, 每次处理一个文件夹",
+ "texconv.n_done": {
+  "other": "已写入 {count} 个文件"
+ },
+ "texconv.n_files": {
+  "other": "{count} 个待转换文件"
+ },
+ "texconv.n_kept": {
+  "other": "{count} 个已转换文件, 仍保持原样"
+ },
+ "texconv.n_overwritten": {
+  "other": "{count} 个已转换文件, 已覆盖"
+ },
+ "texconv.n_skipped": {
+  "other": "{count} 个文件未处理"
+ },
+ "texconv.no_folder_yet": "尚未选择文件夹",
+ "texconv.out": "写入到",
+ "texconv.out_beside": "写入各源文件旁边",
+ "texconv.overwrite": "覆盖已转换的文件",
+ "texconv.sub": "包含子文件夹",
+ "texconv.title": "贴图转换器",
+ "texconv.to": "转换为",
+ "texconv.note": "所选方向会转换该方向读取的文件夹中的每个文件. 转为 .texture: PNG, TGA, JPG, BMP 和 DDS 图像, 并按 Armory Studio's 导出格式压缩为图集 (DXT5 带 mipmap). 从 .texture: PNG, TGA, 或 DDS, 仅移除 game's 文件头. 按下转换之前不会写入任何内容, 源文件绝不会更改.",
+ "texconv.to_dds": ".texture 转换为 .dds",
+ "texconv.to_png": ".texture 转换为 .png",
+ "texconv.to_texture": "图片转换为 .texture",
+ "texconv.to_tga": ".texture 转换为 .tga",
+ "texconv.busy": "正在转换…"
 }

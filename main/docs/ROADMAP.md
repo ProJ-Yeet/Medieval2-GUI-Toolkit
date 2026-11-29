@@ -1043,7 +1043,7 @@ mapped the same day: the file:line notes below are from that sweep.
 
 **Pieces, quick fixes first:**
 
-* **130a - the "Select files" button in French on an English page.** The
+* **130a - the "Select files" button in French on an English page.** Built 2026-11-29. The
   browser draws a visible `<input type=file>`'s button in its own language.
   Seven were on show (builder, card maker ground, family portrait and library,
   settlement models, unit sheets import, voices); each is now hidden behind a
@@ -1055,18 +1055,18 @@ mapped the same day: the file:line notes below are from that sweep.
   changes; `edPrevFull` (editor.js) and `bmPrevFull` (bmdb.js) fullscreen
   the panel itself. Reproduce first, then clamp on resize and fullscreen
   change, never write a measured width back.
-* **130c - the card maker's faction filter in real names.** `upkHtml`
+* **130c - the card maker's faction filter in real names.** Built 2026-11-29. `upkHtml`
   (unitpick.js) lists the raw codes; it uses `facLabel` (core.js), which shows
   "Name (code)" per Settings' faction sort, as every other faction list does.
-* **130d - a unit card or info card enlarged.** A click (or a magnifier on the
+* **130d - a unit card or info card enlarged.** Built 2026-11-29. A click (or a magnifier on the
   small picture) opens the card at its own size, scaled up crisp, in the unit
   editor, the unit picker and the card maker's tiles. No viewer of this kind
   exists in the page yet.
-* **130e - Create unit card from the unit editor.** Beside the unit editor's
+* **130e - Create unit card from the unit editor.** Built 2026-11-29. Beside the unit editor's
   card slot's choose-from-disk button, *Create unit card* opens the card
   maker with that unit loaded (`cgUnitLoad`); there is no route into the card
   maker with a unit today.
-* **130f - hear a unit's voices while choosing a unit to copy them from.**
+* **130f - hear a unit's voices while choosing a unit to copy them from.** Built 2026-11-29.
   The Unit Sounds screen plays through `/api/voices/play` (`vxPlay`); the
   picker of a unit to copy from gets a play button per unit that plays its
   accent's lines.
@@ -1088,9 +1088,10 @@ mapped the same day: the file:line notes below are from that sweep.
   rings, one per axis, as Blender's: a toggle on the bone panel, drawn only on
   the selected bone. The page has none to reuse (Armory's gizmo turns the
   camera).
-* **130k - bulk picture to .texture and back**, in a new *Misc tools* screen:
-  many PNG/TGA/DDS in, .texture out (`sprites.dds_to_texture`, nvcompress as
-  the sprite converter uses it), and .texture to DDS, PNG or TGA.
+* **130k - bulk picture to .texture and back.** Built 2026-11-29, as the Models editor's *Texture converter* tab (a folder at a time; the OS dialog picks one file):
+  PNG/TGA/JPG/BMP/DDS in, .texture out (`armory.export_sheet`: DXT5 with
+  mipmaps), and .texture to PNG, TGA or DDS (the DDS only unwrapped).
+  `texconv.py`, `tests/test_texconv`.
 
 **Not yet decided:** for 130h, what "unify by faction or culture" keeps when
 two factions of one culture have different sheets (the first owner's, the

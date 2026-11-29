@@ -1220,6 +1220,27 @@
   ],
   "eng.animkit.turn_outside": [
    "turn"
+  ],
+  "eng.texconv.bad_target": [
+   "texture"
+  ],
+  "texconv.hint": [
+   "texture"
+  ],
+  "texconv.note": [
+   "texture"
+  ],
+  "texconv.to_dds": [
+   "texture"
+  ],
+  "texconv.to_png": [
+   "texture"
+  ],
+  "texconv.to_texture": [
+   "texture"
+  ],
+  "texconv.to_tga": [
+   "texture"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personaje solo puede tener un séquito de cada tipo, así que este es el que sustituiría uno nuevo",
@@ -3989,7 +4010,7 @@
  "editor.change_folder": "Cambiar carpeta…",
  "editor.choose": "Elegir…",
  "editor.create_card": "Crear en el creador de tarjetas…",
- "editor.create_card_tip": "Abre el creador de tarjetas en una pestaña nueva con esta unidad cargada. Guarda antes tus cambios aquí si la tarjeta debe mostrarlos.",
+ "editor.create_card_tip": "Abre el creador de tarjetas en una pestaña nueva con esta unidad cargada. Guarda aquí tus cambios primero si quieres que aparezcan en la tarjeta.",
  "editor.choose_a_file_from_disk": "Elegir un archivo del disco…",
  "editor.choose_factions_selected": "▾ Elegir facciones: {list_n} seleccionadas",
  "editor.choose_how_the_new_tier_should": "Elegir cómo se debe crear el grado nuevo.",
@@ -11143,6 +11164,8 @@
  "eng.armory.sheet_unreadable": "{name} no se puede decodificar",
  "eng.armory.no_such_program": "{path} no es un programa",
  "eng.armory.no_dds_writer": "este Python no puede escribir DDS: {e}",
+ "eng.texconv.bad_target": "convertir a .texture, .png, .tga o .dds, no {to}",
+ "eng.texconv.no_folder": "{folder} no es una carpeta",
  "eng.armory.sheet_format": "{name}: escribe la textura como .png, .tga, .jpg, .bmp, .dds o .texture",
  "armory.uv_edit": "Editar UV",
  "armory.uv_edit_title": "Editar las UV del objeto seleccionado sobre su textura, como el editor UV de Blender",
@@ -11824,8 +11847,8 @@
  "voices.orders": "Órdenes en",
  "voices.no_orders": "No hay órdenes para {accent} en esta clase.",
  "voices.not_found_title": "Nombrado en el archivo de voces pero en ningún paquete ni archivo suelto: el juego no reproduce nada aquí",
- "voices.sample_none": "{unit} no tiene ninguna frase que reproducir: su entrada de voz no nombra ningún archivo encontrado en los paquetes de sonido ni suelto.",
- "voices.sample_title": "Escuchar una de las frases de esta unidad y listarlas todas arriba",
+ "voices.sample_none": "{unit} no tiene ninguna línea que reproducir: su entrada de voz no indica ningún archivo encontrado en los paquetes de sonido ni entre los archivos sueltos.",
+ "voices.sample_title": "Escucha una de las líneas de esta unidad y muestra arriba la lista completa",
  "voices.own_head": "Una llamada propia",
  "voices.own_go": "Usar como llamada",
  "voices.wavs_picked": {
@@ -15097,5 +15120,47 @@
  "v3rest.planned": "{n} acciones muestran el arma; {files} nuevas entradas de animación.",
  "v3rest.done_head": "Arma oculta en reposo",
  "v3rest.done_note": "Compruébala en una batalla. Deshacer en el registro lo revierte todo.",
- "v3rest.engaged_title": "La postura de combate entre golpes (preparación, animaciones de espera y giros sobre el sitio), los pasos en el cuerpo a cuerpo y los movimientos para entrar y salir del combate (avance, retirada, trote de combate)."
+ "v3rest.engaged_title": "La postura de combate entre golpes (preparación, animaciones de espera y giros sobre el sitio), los pasos en el cuerpo a cuerpo y los movimientos para entrar y salir del combate (avance, retirada, trote de combate).",
+ "texconv.exists": "ya existe",
+ "texconv.folder": "Carpeta de archivos",
+ "texconv.go": "Convertir",
+ "texconv.no_folder_yet": "Aún no se ha seleccionado ninguna carpeta",
+ "texconv.out": "Escribir en",
+ "texconv.out_beside": "Junto a cada archivo de origen",
+ "texconv.overwrite": "Sobrescribir archivos ya convertidos",
+ "texconv.sub": "Incluir subcarpetas",
+ "texconv.title": "Convertidor de texturas",
+ "texconv.to": "Convertir a",
+ "texconv.hint": "Imágenes a .texture del juego y viceversa, una carpeta a la vez",
+ "texconv.n_done": {
+  "one": "{count} archivo escrito",
+  "other": "{count} archivos escritos",
+  "many": "{count} archivos escritos"
+ },
+ "texconv.n_files": {
+  "one": "{count} archivo para convertir",
+  "other": "{count} archivos para convertir",
+  "many": "{count} archivos para convertir"
+ },
+ "texconv.n_kept": {
+  "one": "{count} archivo ya convertido, se deja tal cual",
+  "other": "{count} archivos ya convertidos, se dejan tal cual",
+  "many": "{count} archivos ya convertidos, se dejan tal cual"
+ },
+ "texconv.n_overwritten": {
+  "one": "{count} archivo ya convertido, sobrescrito",
+  "other": "{count} archivos ya convertidos, sobrescritos",
+  "many": "{count} archivos ya convertidos, sobrescritos"
+ },
+ "texconv.n_skipped": {
+  "one": "{count} archivo sin modificar",
+  "other": "{count} archivos sin modificar",
+  "many": "{count} archivos sin modificar"
+ },
+ "texconv.note": "Todos los archivos de la carpeta que lee la dirección elegida se convierten. Para .texture: imágenes PNG, TGA, JPG, BMP y DDS, comprimidas como una hoja según la exportación de Armory Studio (DXT5 con mipmaps). Desde .texture: PNG, TGA o DDS, a los que solo se les quita la cabecera del juego. No se escribe nada hasta que pulses Convertir, y el archivo de origen nunca se modifica.",
+ "texconv.to_dds": ".texture a .dds",
+ "texconv.to_png": ".texture a .png",
+ "texconv.to_texture": "Imágenes a .texture",
+ "texconv.to_tga": ".texture a .tga",
+ "texconv.busy": "Convirtiendo…"
 }

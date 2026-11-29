@@ -1003,6 +1003,27 @@
   ],
   "eng.animkit.turn_outside": [
    "turn"
+  ],
+  "eng.texconv.bad_target": [
+   "texture"
+  ],
+  "texconv.hint": [
+   "texture"
+  ],
+  "texconv.note": [
+   "texture"
+  ],
+  "texconv.to_dds": [
+   "texture"
+  ],
+  "texconv.to_png": [
+   "texture"
+  ],
+  "texconv.to_texture": [
+   "texture"
+  ],
+  "texconv.to_tga": [
+   "texture"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Postać może mieć po jednym akcesorium każdego typu. Nowe akcesorium zastąpi więc właśnie to.",
@@ -15342,5 +15363,61 @@
  "v3rest.planned": "{n} działań pokaże broń; {files} nowych wpisów animacji.",
  "v3rest.done_head": "Broń ukryta w spoczynku",
  "v3rest.done_note": "Sprawdź w bitwie. Cofnij w Dzienniku, aby usunąć całą operację.",
- "v3rest.engaged_title": "Postawa bojowa między ciosami (gotowość, animacje bezczynności i obroty w miejscu), kroki w walce wręcz oraz ruchy wejścia do walki i wyjścia z niej (natarcie, odwrót, bieg bojowy)."
+ "v3rest.engaged_title": "Postawa bojowa między ciosami (gotowość, animacje bezczynności i obroty w miejscu), kroki w walce wręcz oraz ruchy wejścia do walki i wyjścia z niej (natarcie, odwrót, bieg bojowy).",
+ "app.choose_files": "Wybierz pliki…",
+ "core.img_zoom": "Powiększ",
+ "core.img_zoom_close": "Kliknij lub naciśnij Esc, aby zamknąć",
+ "editor.create_card": "Utwórz w kreatorze kart…",
+ "editor.create_card_tip": "Otwiera kreator kart w nowej karcie z wczytaną tą jednostką. Najpierw zapisz tutaj swoje zmiany, jeśli mają być widoczne na karcie.",
+ "eng.texconv.no_folder": "{folder} nie jest folderem",
+ "texconv.exists": "już istnieje",
+ "texconv.folder": "Folder z plikami",
+ "texconv.go": "Konwertuj",
+ "texconv.n_done": {
+  "one": "{count} plik zapisany",
+  "few": "{count} pliki zapisane",
+  "many": "{count} plików zapisanych",
+  "other": "Zapisano {count} pliku"
+ },
+ "texconv.n_files": {
+  "one": "{count} plik do konwersji",
+  "few": "{count} pliki do konwersji",
+  "many": "{count} plików do konwersji",
+  "other": "{count} pliku do konwersji"
+ },
+ "texconv.n_kept": {
+  "one": "{count} plik już przekonwertowany, pozostawiony bez zmian",
+  "few": "{count} pliki już przekonwertowane, pozostawione bez zmian",
+  "many": "{count} plików już przekonwertowanych, pozostawionych bez zmian",
+  "other": "{count} pliku już przekonwertowano, pozostawiono bez zmian"
+ },
+ "texconv.n_overwritten": {
+  "one": "{count} plik już przekonwertowany, nadpisany",
+  "few": "{count} pliki już przekonwertowane, nadpisane",
+  "many": "{count} plików już przekonwertowanych, nadpisanych",
+  "other": "{count} pliku już przekonwertowano, nadpisano"
+ },
+ "texconv.n_skipped": {
+  "one": "{count} plik pominięty",
+  "few": "{count} pliki pominięte",
+  "many": "{count} plików pominiętych",
+  "other": "{count} pliku pominięto"
+ },
+ "texconv.no_folder_yet": "Nie wybrano jeszcze folderu",
+ "texconv.out": "Zapisz w",
+ "texconv.out_beside": "Obok każdego pliku źródłowego",
+ "texconv.overwrite": "Nadpisuj już przekonwertowane pliki",
+ "texconv.sub": "Uwzględnij podfoldery",
+ "texconv.title": "Konwerter tekstur",
+ "texconv.to": "Konwertuj do",
+ "voices.sample_none": "{unit} nie ma żadnej kwestii do odtworzenia: jego wpis głosu nie wskazuje pliku znalezionego w paczkach dźwiękowych ani wśród luźnych plików.",
+ "voices.sample_title": "Odtwórz jedną z kwestii tej jednostki i wyświetl wszystkie powyżej",
+ "eng.texconv.bad_target": "konwertuj do .texture, .png, .tga lub .dds, a nie {to}",
+ "texconv.hint": "Konwersja obrazów do plików .texture używanych w grze i z powrotem, po jednym folderze naraz",
+ "texconv.note": "Konwertowany jest każdy plik w folderze obsługiwany przez wybrany kierunek. Do .texture: obrazy PNG, TGA, JPG, BMP i DDS są kompresowane do atlasu tak jak przy eksporcie z Armory Studio (DXT5 z mipmapami). Z .texture: formaty PNG, TGA lub DDS, z których usuwany jest tylko nagłówek gry. Nic nie zostanie zapisane, dopóki nie naciśniesz Konwertuj, a plik źródłowy nigdy nie jest zmieniany.",
+ "texconv.to_dds": ".texture do .dds",
+ "texconv.to_png": ".texture do .png",
+ "texconv.to_texture": "Obrazy do .texture",
+ "texconv.to_tga": ".texture do .tga",
+ "texconv.busy": "Konwertowanie…"
 }

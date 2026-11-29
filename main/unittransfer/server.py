@@ -122,6 +122,7 @@ Sprites mode (far-LOD unit sprites, see :mod:`unittransfer.sprites`)
                                     M2TWEOP console snippet, which writes nothing)
   POST /api/sprites/revert_cfg   -> comment the bypass flag back out
   POST /api/sprites/mark         -> mark models as sprited by hand (or unmark)
+  POST /api/texconv/plan, /apply -> a folder of pictures to .texture or back (130k)
   POST /api/sprites/convert_plan -> what the TGA -> .texture run would do
   POST /api/sprites/convert_apply-> run it, dedup, install into the mod
   POST /api/sprites/wire         -> point the modeldb's sprite lines at the
@@ -3135,6 +3136,17 @@ class Handler(BaseHTTPRequestHandler):
                     chosen = browse_for_folder(_i18n.msg("eng.server.pick_data_folder", "Choose a folder under data"), initial_dir=str(mod.data))
                     return self._json({"path": armunit.data_folder(mod.data, chosen) if chosen else None})
                 except (KeyError, armunit.InstallError, OSError) as e:
+                    return self._err(400, str(e))
+            if u.path in ("/api/texconv/plan", "/api/texconv/apply"):
+                # 130k: a folder of pictures to .texture, or .texture back
+                from . import texconv
+                args = (body.get("folder") or "", body.get("to") or "",
+                        bool(body.get("sub")), body.get("out") or "")
+                try:
+                    if u.path.endswith("/plan"):
+                        return self._json(texconv.plan(*args))
+                    return self._json(texconv.apply(*args, overwrite=bool(body.get("overwrite"))))
+                except texconv.TexConvError as e:
                     return self._err(400, str(e))
             if u.path == "/api/browse_folder":
                 # a browser page can't hand back a real filesystem path from its
