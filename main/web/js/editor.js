@@ -930,6 +930,8 @@ function edIcoRender(key){
     </div>
     <div class="foot">
       <button onclick="edIconCancel()">${tt('common.cancel')}</button>
+      ${typeof cardGenOn==='function'&&cardGenOn()?`<button title="${ttA('editor.create_card_tip')}"
+        onclick="window.open(navUrl({mode:'cards',name:state.ed.unit},state.ed.mod),'_blank')">${tt('editor.create_card')}</button>`:''}
       <button class="primary" ${n?'':'disabled'}
         onclick="edBrowseIcon('${key}')">${tt('editor.choose_a_file_from_disk')}</button>
     </div>`;

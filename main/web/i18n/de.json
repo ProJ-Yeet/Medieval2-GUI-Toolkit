@@ -3765,6 +3765,8 @@
  "editor.card_png_converted_engine_reads_nothing_else": "Eine <code>.png</code>/<code>.jpg</code> wird in <code>.tga</code> umgewandelt; die Engine liest nichts anderes.",
  "editor.change_folder": "Ordner ändern…",
  "editor.choose": "Wählen…",
+ "editor.create_card": "Im Karteneditor erstellen…",
+ "editor.create_card_tip": "Öffnet den Karteneditor in einem neuen Tab mit dieser Einheit. Speichere deine Änderungen hier zuerst, wenn die Karte sie zeigen soll.",
  "editor.choose_a_file_from_disk": "Datei von der Festplatte wählen…",
  "editor.choose_factions_selected": "▾ Fraktionen wählen: {list_n} ausgewählt",
  "editor.choose_how_the_new_tier_should": "Wählen Sie, wie die neue Ausbaustufe erstellt werden soll.",

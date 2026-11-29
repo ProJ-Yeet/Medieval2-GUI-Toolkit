@@ -4330,6 +4330,8 @@
  "editor.card_png_converted_engine_reads_nothing_else": "Un fichier <code>.png</code>/<code>.jpg</code> est converti en <code>.tga</code> ; le moteur ne lit aucun autre format.",
  "editor.change_folder": "Changer de dossier…",
  "editor.choose": "Choisir…",
+ "editor.create_card": "Créer dans le créateur de cartes…",
+ "editor.create_card_tip": "Ouvre le créateur de cartes dans un nouvel onglet avec cette unité chargée. Enregistrez d'abord vos modifications ici si la carte doit les montrer.",
  "editor.choose_a_file_from_disk": "Choisir un fichier sur le disque…",
  "editor.choose_factions_selected": "▾ Choisir les factions : {list_n} sélectionnées",
  "editor.choose_how_the_new_tier_should": "Choisissez comment créer le nouveau palier.",

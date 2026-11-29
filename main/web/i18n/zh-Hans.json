@@ -4081,6 +4081,8 @@
  "editor.card_png_converted_engine_reads_nothing_else": "<code>.png</code>/<code>.jpg</code> 会转换为 <code>.tga</code>，引擎只能读取后者。",
  "editor.change_folder": "更改文件夹…",
  "editor.choose": "选择…",
+ "editor.create_card": "在卡片制作器中创建…",
+ "editor.create_card_tip": "在新标签页中打开卡片制作器并载入此部队。如果卡牌需要显示这些修改，请先在此保存。",
  "editor.choose_a_file_from_disk": "从磁盘选择文件…",
  "editor.choose_factions_selected": "▾ 选择派系：已选 {list_n} 个",
  "editor.choose_how_the_new_tier_should": "选择新层级的创建方式。",

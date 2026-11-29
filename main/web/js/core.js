@@ -1641,6 +1641,11 @@ function navGo(r){
     // a file with no editor of its own opens as text, at the line
     if(o.mode==='rawtext'&&o.rel)return void rtOpen(o.rel,+o.line||0);
     setAppMode(o.mode);
+    // 130e: a unit's card made in the card maker, the unit loaded
+    if(o.mode==='cards'&&name){
+      state.cgSrc='unit'; cardsSub('generate');
+      return void navWhen(()=>CG_UNIT.units&&CG_UNIT.units.mod===state.src,()=>cgUnitLoad(name));
+    }
     if(o.mode==='buildings'&&name)
       return void navWhen(()=>state.bld&&state.bld.mod===state.src&&state.bld.ov,
                           ()=>openBuilding(name));

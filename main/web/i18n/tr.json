@@ -3951,6 +3951,8 @@
  "editor.card_png_converted_engine_reads_nothing_else": "Bir <code>.png</code>/<code>.jpg</code>, <code>.tga</code>'ya dönüştürülür; motor başka hiçbir şey okumuyor.",
  "editor.change_folder": "Klasörü değiştir…",
  "editor.choose": "Seç…",
+ "editor.create_card": "Kart oluşturucuda oluştur…",
+ "editor.create_card_tip": "Kart oluşturucuyu bu birim yüklü olarak yeni bir sekmede açar. Kart bunları göstermeliyse önce buradaki düzenlemelerinizi kaydedin.",
  "editor.choose_a_file_from_disk": "Diskten bir dosya seçin…",
  "editor.choose_factions_selected": "▾ fraksiyon'yi seçin: {list_n} seçildi",
  "editor.choose_how_the_new_tier_should": "Yeni kademenin nasıl yapılması gerektiğini seçin.",
