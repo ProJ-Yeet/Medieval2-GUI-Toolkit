@@ -637,9 +637,12 @@ function v3GripStage(){
 
 /* v3Render rebuilds the panel's markup, so the dragged height is re-applied
    from settings each time rather than living on the element. */
+/* 130b: its own setting. It shared `v3_dock_px` with the unit editor's and
+   the composer's panel WIDTH (splitInstall), so a stage made taller in full
+   screen came back as a wider right panel, every time. */
 function v3GripInstall(){
   const stage = v3GripStage();
-  const saved = +(state.settings && state.settings.v3_dock_px) || 0;
+  const saved = +(state.settings && state.settings.v3_stage_px) || 0;
   if(stage && saved > 0) v3GripSet(stage, v3GripRoom(), saved);
 }
 
@@ -664,7 +667,7 @@ function v3GripDown(ev){
     grip.removeEventListener('pointercancel', up);
     grip.classList.remove('drag');
     document.body.classList.remove('vsplitting');
-    splitSave('v3_dock_px', Math.round(stage.getBoundingClientRect().height));
+    splitSave('v3_stage_px', Math.round(stage.getBoundingClientRect().height));
   };
   grip.addEventListener('pointermove', move);
   grip.addEventListener('pointerup', up);
@@ -677,8 +680,8 @@ function v3GripDown(ev){
 function v3GripReset(){
   const stage = v3GripStage();
   if(stage){ stage.style.flex = ''; stage.style.minHeight = ''; }
-  state.settings.v3_dock_px = 0;
-  api.post('/api/settings', {v3_dock_px: 0});
+  state.settings.v3_stage_px = 0;
+  api.post('/api/settings', {v3_stage_px: 0});
 }
 
 /* --- parts ----------------------------------------------------------------

@@ -1049,7 +1049,7 @@ mapped the same day: the file:line notes below are from that sweep.
   settlement models, unit sheets import, voices); each is now hidden behind a
   translated button (`app.choose_files`, `bmdb.imp_pick_file`), and
   `test_web_modules` fails on any file input left visible.
-* **130b - the right panel grows in full screen with the 3D preview.**
+* **130b - the right panel grows in full screen with the 3D preview.** Built 2026-11-29: the cause was one saved number for two sizes. The viewer's grip saved the 3D stage's height as `v3_dock_px`, which `splitInstall` reads as the unit editor's and the composer's right panel width, so a stage dragged taller in full screen came back as a wider panel. The grip now has `v3_stage_px`. A width already grown stays until the bar is double-clicked.
   `splitInstall` (core.js) writes the panel's width as an inline
   `flex: 0 0 Npx` and nothing clamps it when the window or full screen size
   changes; `edPrevFull` (editor.js) and `bmPrevFull` (bmdb.js) fullscreen
@@ -1095,10 +1095,9 @@ mapped the same day: the file:line notes below are from that sweep.
 
 **Not yet decided:** for 130h part (2), what "unify by faction or culture"
 keeps when two factions of one culture have different sheets (the first
-owner's, the most used, or ask per entry); for 130b, which screen's right
-panel grows (the unit editor's preview would not go full screen in the
-browser pane, and four screens have a 3D full screen). 130g took Armory's
-way (the colour sheet's lightness) as the default.
+owner's, the most used, or ask per entry); the user's answer 2026-11-29:
+ask per entry. 130g took Armory's way (the colour sheet's lightness) as the
+default.
 
 ## Phase 129 - card maker presets, many cards at once, and their gallery
 

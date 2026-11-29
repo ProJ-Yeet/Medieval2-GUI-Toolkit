@@ -636,5 +636,13 @@ check("the Clean up dialog finds identical textures, and writes only on a confir
       "<div id=\"clDedupe\">" in packs_js and "'/api/bmdb/texture_dupes_plan'" in packs_js
       and "if(!confirm(tt('packs.dedupe_confirm'" in packs_js)
 
+print("\n== the 3D stage's height and the right panel's width are two settings (130b) ==")
+# They shared v3_dock_px: a stage dragged taller in full screen came back as a
+# wider right panel in the unit editor and the transfer composer.
+v3_js = (JS / "viewer3d.js").read_text(encoding="utf-8")
+check("the grip saves and reads v3_stage_px, never the panel's v3_dock_px",
+      "splitSave('v3_stage_px'" in v3_js and "state.settings.v3_stage_px" in v3_js
+      and "splitSave('v3_dock_px'" not in v3_js and "settings.v3_dock_px)" not in v3_js)
+
 print(f"\n{sum(ok)}/{len(ok)} checks - " + ("ALL PASSED" if all(ok) else "SOME FAILED"))
 sys.exit(0 if all(ok) else 1)
