@@ -142,7 +142,7 @@ function smiHtml(culture, tail){
         <option value="disk"${k.from === 'disk' ? ' selected' : ''}>${tt('settlemodel.a_model_on_disk')}</option>
       </select>
       ${k.from === 'disk' ? `<label class="lbl">${tt('settlemodel.files')}</label>
-        <input type="file" multiple accept=".cas,.tga,.dds" onchange="smiFiles(this)">`
+        <label class="btn">${tt('app.choose_files')}<input type="file" multiple accept=".cas,.tga,.dds" style="display:none" onchange="smiFiles(this)"></label>`
       : k.from ? `<label class="lbl">${tt('settlemodel.model')}</label>
         <input list="smiList" value="${esc(k.model)}" placeholder="${k.models
           ? tt('settlemodel.settlement_models',{models_n:k.models.length}) : tt('settlemodel.listing')}"

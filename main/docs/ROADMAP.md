@@ -1035,6 +1035,68 @@ those).
   the old path and skipped until 2026-11-20, when the vendored v1.16.0 was
   brought up to v1.17.1 (only the UV tools changed; the bake is the same).
 
+## Phase 130 - the user's eleven-item list of 2026-11-29
+
+Asked 2026-11-29, eleven items, "add all these into our roadmap and start
+working on them". Each lettered piece is one commit. Where they live was
+mapped the same day: the file:line notes below are from that sweep.
+
+**Pieces, quick fixes first:**
+
+* **130a - the "Select files" button in French on an English page.** The
+  browser draws a visible `<input type=file>`'s button in its own language.
+  Seven were on show (builder, card maker ground, family portrait and library,
+  settlement models, unit sheets import, voices); each is now hidden behind a
+  translated button (`app.choose_files`, `bmdb.imp_pick_file`), and
+  `test_web_modules` fails on any file input left visible.
+* **130b - the right panel grows in full screen with the 3D preview.**
+  `splitInstall` (core.js) writes the panel's width as an inline
+  `flex: 0 0 Npx` and nothing clamps it when the window or full screen size
+  changes; `edPrevFull` (editor.js) and `bmPrevFull` (bmdb.js) fullscreen
+  the panel itself. Reproduce first, then clamp on resize and fullscreen
+  change, never write a measured width back.
+* **130c - the card maker's faction filter in real names.** `upkHtml`
+  (unitpick.js) lists the raw codes; it uses `facLabel` (core.js), which shows
+  "Name (code)" per Settings' faction sort, as every other faction list does.
+* **130d - a unit card or info card enlarged.** A click (or a magnifier on the
+  small picture) opens the card at its own size, scaled up crisp, in the unit
+  editor, the unit picker and the card maker's tiles. No viewer of this kind
+  exists in the page yet.
+* **130e - Create unit card from the unit editor.** Beside the unit editor's
+  card slot's choose-from-disk button, *Create unit card* opens the card
+  maker with that unit loaded (`cgUnitLoad`); there is no route into the card
+  maker with a unit today.
+* **130f - hear a unit's voices while choosing a unit to copy them from.**
+  The Unit Sounds screen plays through `/api/voices/play` (`vxPlay`); the
+  picker of a unit to copy from gets a play button per unit that plays its
+  accent's lines.
+* **130g - one button to regenerate a unit's normal maps** in the unit editor
+  and the BMDB editor. The height-to-normal step exists only in Armory's bake
+  (`armbake.normal_pixels`, settings in `armnormal.js`); the button runs it on
+  each of the entry's diffuse sheets and writes the normal sheet the entry
+  names, with Undo.
+* **130h - clean up the BMDB.** Two parts: (1) byte-identical texture files
+  are found (sha1, as `sprites.py` dedups faction sheets) and every entry is
+  repointed to one copy, the rest offered for deletion; (2) *unify*: an
+  entry's per-faction texture lines collapsed by culture or by faction, as
+  the user chooses. Planned and shown before it writes, one Undo.
+* **130i - shoulder controllers in the card maker's IK rig.** `CG_BONES`
+  (cardgen.js) has pelvis, torso, head, hands, elbows, feet and knees; a
+  shoulder (clavicle) controller per side is added to the rig and the solver
+  (`crSolve`, cgrig.js), so a raised arm lifts its shoulder.
+* **130j - a rotation gizmo** for the selected bone in the card maker, three
+  rings, one per axis, as Blender's: a toggle on the bone panel, drawn only on
+  the selected bone. The page has none to reuse (Armory's gizmo turns the
+  camera).
+* **130k - bulk picture to .texture and back**, in a new *Misc tools* screen:
+  many PNG/TGA/DDS in, .texture out (`sprites.dds_to_texture`, nvcompress as
+  the sprite converter uses it), and .texture to DDS, PNG or TGA.
+
+**Not yet decided:** for 130h, what "unify by faction or culture" keeps when
+two factions of one culture have different sheets (the first owner's, the
+most used, or ask per entry); for 130g, whether the regenerated normal comes
+from the diffuse's brightness alone (Armory's way) or from the mesh too.
+
 ## Phase 129 - card maker presets, many cards at once, and their gallery
 
 Asked 2026-11-27 (the user: "create presets based on the most common

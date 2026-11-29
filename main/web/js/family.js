@@ -80,7 +80,7 @@ function fmSelectedHtml(view, f){
     <div class="fmacts">${male ? action('son','family.add_son') + action('daughter','family.add_daughter') + action('wife','family.add_wife') : ''}
     ${action('father','family.add_father')}<select onchange="state.cx.fam.form.sex=this.value"><option value="male"${w.sex === 'male' ? ' selected' : ''}>${tt('family.brother')}</option><option value="female"${w.sex === 'female' ? ' selected' : ''}>${tt('family.sister')}</option></select>${action('sibling','family.add_sibling')}
     ${male && view.tree.has(f.selected) ? action('drop_family','family.drop_line') : ''}${p.source === 'record' ? action('drop_record','family.drop_record') : ''}</div>
-    ${p.source === 'map' ? `<div class="fmport"><p>${p.portrait ? tt('family.portrait_has',{folder: esc(p.portrait)}) : tt('family.portrait_none')}</p><label class="btn">${tt('family.portrait')}<input type="file" accept="image/*,.tga" onchange="fmPortrait(this.files[0])"></label></div>` : ''}</div>`;
+    ${p.source === 'map' ? `<div class="fmport"><p>${p.portrait ? tt('family.portrait_has',{folder: esc(p.portrait)}) : tt('family.portrait_none')}</p><label class="btn">${tt('family.portrait')}<input type="file" accept="image/*,.tga" style="display:none" onchange="fmPortrait(this.files[0])"></label></div>` : ''}</div>`;
 }
 function fmRelative(action){
   const f = state.cx.fam, v = fmView(f), p = v.people.get(f.selected);
@@ -147,7 +147,7 @@ function fmLibraryHtml(lib){
   return `<div class="fmlib"><h4>${tt('family.library',{culture: esc(lib.culture)})}</h4>
     <p class="count">${tt('family.library_note',{w: lib.size[0], h: lib.size[1]})}</p>
     ${Object.entries(lib.groups || {}).map(([group, counts]) => `<div class="fmlibrow"><b>${esc(group)}</b> ${Object.entries(counts).map(([age,n]) => `${esc(age)}: ${esc(n)}`).join(' · ')}
-      <label class="btn">${tt('family.library_add')}<input type="file" accept="image/*,.tga" multiple onchange="fmLibraryAdd('${q1(esc(group))}',this.files)"></label></div>`).join('')}</div>`;
+      <label class="btn">${tt('family.library_add')}<input type="file" accept="image/*,.tga" multiple style="display:none" onchange="fmLibraryAdd('${q1(esc(group))}',this.files)"></label></div>`).join('')}</div>`;
 }
 async function fmLibraryAdd(group, files){
   const chosen = Array.from(files); if(!chosen.length) return;

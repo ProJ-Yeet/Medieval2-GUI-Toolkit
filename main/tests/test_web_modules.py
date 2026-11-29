@@ -581,5 +581,16 @@ check("and no /api route is either", not bait_api)
 if bait_js or bait_api:
     print("     ", bait_js + bait_api)
 
+print("\n== no native file button on show (130a) ==")
+# The browser draws an <input type=file>'s button in the browser's own
+# language, not the page's: a French Chrome said "Choisir des fichiers" on an
+# English page. Every one is hidden behind a translated button.
+bare = [f"{p.name}:{n}" for p in sorted(JS.glob("*.js"))
+        for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+        for tag in re.findall(r'<input[^>]*type="file"[^>]*>', line)
+        if "display:none" not in tag]
+check("every <input type=\"file\"> is display:none" + (": " + ", ".join(bare) if bare else ""),
+      not bare)
+
 print(f"\n{sum(ok)}/{len(ok)} checks - " + ("ALL PASSED" if all(ok) else "SOME FAILED"))
 sys.exit(0 if all(ok) else 1)

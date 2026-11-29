@@ -1089,7 +1089,7 @@ function cgGroundHtml(){
   const choices = ['none','colour','pic',...(cgIsInfo() ? ['scroll'] : ['strat','battle'])];
   return cgSec('ground', tt('cards.gen_ground'), `${cgSelectHtml('ground','kind',choices.map(x => [x,tt(CG_GROUND_KEYS[x])]))}
     ${c.ground.kind === 'colour' ? `<input type="color" value="${esc(c.ground.colour)}" oninput="cgSet('ground','colour',this.value,false)">` : ''}
-    ${c.ground.kind === 'pic' ? `<label class="btn">${tt('cards.gen_ground_pick')}<input type="file" accept="image/*" onchange="cgPickGround(this.files[0])"></label>` : ''}
+    ${c.ground.kind === 'pic' ? `<label class="btn">${tt('cards.gen_ground_pick')}<input type="file" accept="image/*" style="display:none" onchange="cgPickGround(this.files[0])"></label>` : ''}
     <p class="count">${tt('cards.gen_ground_none_note')}</p>${cgIsInfo() ? cgCheckHtml('','gframe','cards.gen_game_frame') : ''}`);
 }
 function cgLightHtml(){

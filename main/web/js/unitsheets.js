@@ -128,7 +128,7 @@ function unitSheetsPaint(){
  <div class="count">${tt('sheets.refresh_summary',{added:d.refresh.added.length,removed:d.refresh.removed.length,missing:d.refresh.missing_classifications.length})}</div>
  ${d.refresh.rename_candidates.length?`<details><summary>${tt('sheets.renames')}</summary>${d.refresh.rename_candidates.map((r,i)=>`<div>${esc(r.from)} → ${esc(r.to)} <button onclick="unitSheetsRename(${i})">${tt('sheets.transfer_notes')}</button></div>`).join('')}</details>`:''}
  <details${u.interchange?' open':''}><summary>${tt('sheets.import_export')}</summary><div class="barrow"><select id="usImportKind"><option value="sheet">${tt('sheets.interchange_file')}</option><option value="edu_json">${tt('sheets.import_edu_json')}</option><option value="edb_json">${tt('sheets.import_edb_json')}</option><option value="project">${tt('sheets.import_project')}</option></select>
- <input type="file" accept=".csv,.xlsx,.json" onchange="unitSheetsImport(this)">
+ <label class="btn">${tt('bmdb.imp_pick_file')}<input type="file" accept=".csv,.xlsx,.json" style="display:none" onchange="unitSheetsImport(this)"></label>
  <button onclick="unitSheetsExport('project')">${tt('sheets.export_project')}</button><button onclick="unitSheetsExport('reference')">${tt('sheets.export_reference')}</button></div>
  <div class="barrow"><select id="usExportFormat"><option value="csv">${tt('sheets.interchange_csv')}</option><option value="xlsx">${tt('sheets.interchange_xlsx')}</option></select>
  <select id="usExportFormulas"><option value="values">${tt('sheets.interchange_values')}</option><option value="supported">${tt('sheets.interchange_formulas')}</option></select>

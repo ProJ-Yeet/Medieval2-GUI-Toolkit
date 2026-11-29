@@ -46,7 +46,7 @@ function vxPanelHtml(){
     <h4>${tt('voices.own_head')}</h4><p class="count">${tt('voices.own_note')}</p>
     <div class="vxrow"><select title="${esc(h.accent)}" onchange="state.snd.hear.accent=this.value">${vxOptions(r.accents, h.accent)}</select>
     <select title="${esc(h.class)}" onchange="state.snd.hear.class=this.value">${vxOptions(r.classes, h.class)}</select>
-    <input type="file" accept=".wav,audio/wav" multiple onchange="vxPick(this.files)" ${h.busy ? 'disabled' : ''}>
+    <label class="btn">${tt('app.choose_files')}<input type="file" accept=".wav,audio/wav" multiple style="display:none" onchange="vxPick(this.files)" ${h.busy ? 'disabled' : ''}></label>
     <span class="count">${ttN('voices.wavs_picked', h.files.length)}</span>
     <button class="primary" ${!h.files.length || h.reading || h.busy ? 'disabled' : ''} onclick="vxApply()">${tt('voices.own_go')}</button></div></section>`;
 }

@@ -48,7 +48,7 @@ function bdRender(){
   document.getElementById('modal').innerHTML=`<h2>${tt('builder.title')}</h2><div class="mbody">
     <p class="count">${tt('builder.preview_only')}</p>
     <details><summary>${tt('builder.portable')}</summary><p class="count">${tt('builder.portable_help')}</p>
-      <label>${tt('builder.import_project')}<input type="file" accept=".json,application/json" onchange="bdImportFile(this)"></label>
+      <label>${tt('builder.import_project')}<span class="btn">${tt('bmdb.imp_pick_file')}</span><input type="file" accept=".json,application/json" style="display:none" onchange="bdImportFile(this)"></label>
       ${d?`<div>${['project','presets','upstream','edu','csv'].filter(f=>f!=='upstream'||d.profile.id==='combat-reforged').map(f=>
         `<button onclick="bdExport('${f}',false)">${tt(BD_EXPORTS[f][0])}</button><button onclick="bdExport('${f}',true)">${tt(BD_EXPORTS[f][1])}</button>`).join('')}</div>`:''}</details>
     ${!d?`<p>${tt('builder.choose_profile')}</p><pre>${esc(JSON.stringify(b.native,null,2))}</pre>
