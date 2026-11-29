@@ -17,7 +17,7 @@ function cg(src){
   // 2026-11-24: the IK rig is the pose a card starts on; gear, the weapon set drawn
   const defaults = {size:'card',mult:1,w:48,h:64,ss:10,oneEach:true,gear:'primary',guide:true,pose:'rig',name:'',unit:'',
     cam:{yaw:20,pitch:4,scale:1.2,height:0,pan:0,persp:false},xf:{t:[0,0,0],r:[0,0,0],s:1},overlay:true,lights:[],
-    rig:{type:'auto',basis:{},handles:true,cat:'',pick:'',part:'whole',camReset:true,autoFor:''},
+    rig:{type:'auto',basis:{},handles:true,gizmo:false,cat:'',pick:'',part:'whole',camReset:true,autoFor:''},
     light:{type:'sun',azimuth:35,elevation:40,amount:0.95,level:1,ambient:0.38,flat:false},
     post:{blur:0.5,exposure:0,brightness:0,contrast:1,gamma:1,saturation:1,hue:0,sharpen:0.2,outline:0.3},
     fit:{part:'thighs',auto:true},ground:{kind:'none',colour:'#5d4d36',pic:''},gframe:false,paint:{on:false,strength:1}};
@@ -2062,7 +2062,42 @@ function cgOverlay(){
     else ctx.arc(x,y,r,0,Math.PI*2);
     ctx.fill(); ctx.stroke();
   }
+  cgGizmoDraw(ctx);
 }
+/* 130j: Blender's rotation rings on the selected controller, one per axis
+   (X red, Y green, Z blue, Blender's axes: Z up), with the rig's Rings toggle
+   on. A drag along a ring turns the bone about that axis (the R op with the
+   axis set: cgOpBone), let go to keep it, a right click puts it back. */
+const CG_GIZMO = [['x','#e8505a'],['y','#7cc24a'],['z','#4f8fe8']];
+function cgGizmoDraw(ctx){
+  CG_WORK.gizmo = [];
+  const h = cg().rig.gizmo && CG_WORK.handles.find(x => x.name === CG_WORK.boneSel), hd = document.getElementById('cgHd');
+  if(!h || !hd) return;
+  // a ring about a twelfth of the view across, whatever the zoom
+  const up = cgScreenPoint(h.game.map((v,j) => v+(j === 1 ? 0.1 : 0))), per = Math.hypot(up[0]-h.point[0],up[1]-h.point[1]) || 1;
+  const R = 0.1*(hd.width/12)/per, active = CG_WORK.op && CG_WORK.op.gizmo ? CG_WORK.op.axis : '';
+  ctx.save(); ctx.globalAlpha = 0.95;
+  CG_GIZMO.forEach(([axis,colour],k) => {
+    const u = cgBlenderAxis((k+1)%3), v = cgBlenderAxis((k+2)%3), pts = [];
+    for(let i = 0; i <= 64; i++){ const t = i/64*Math.PI*2; pts.push(cgScreenPoint(h.game.map((g,j) => g+R*(Math.cos(t)*u[j]+Math.sin(t)*v[j])))); }
+    ctx.lineWidth = Math.max(1.5,hd.width/(axis === active ? 260 : 420)); ctx.strokeStyle = colour;
+    ctx.beginPath(); pts.forEach((q,i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.stroke();
+    CG_WORK.gizmo.push({axis,pts});
+  });
+  ctx.restore();
+}
+/* the ring under the pointer, if any: its axis */
+function cgGizmoHit(event){
+  const p = cgPointerPoint(event), hd = document.getElementById('cgHd'), tol = Math.max(6,hd.width/150);
+  let best = null, bd = tol;
+  for(const g of CG_WORK.gizmo || []) for(let i = 1; i < g.pts.length; i++){
+    const a = g.pts[i-1], b = g.pts[i], dx = b[0]-a[0], dy = b[1]-a[1], L = dx*dx+dy*dy || 1;
+    const t = Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L)), d = Math.hypot(a[0]+t*dx-p[0],a[1]+t*dy-p[1]);
+    if(d < bd){ bd = d; best = g.axis; }
+  }
+  return best;
+}
+function cgGizmoToggle(){ const r = cg().rig; r.gizmo = !r.gizmo; cgBoneRefresh(); cgOverlay(); }
 /* 2026-11-24: the Blender kit's camera preview (Medieval-2-Toolkit,
    assets/Camera Preview.png): the game's experience chevrons, soldier count and
    weapon and shield icons, 48x66 at 10x for a 48x64 card, its top on the card's
@@ -2134,6 +2169,13 @@ function cgWire(){
     const simple = armNav() === 'simple';
     if(e.button === 1 || e.altKey && e.button === 0){ e.preventDefault(); drag = {kind:'camera'}; }
     else if(simple && e.button === 2){ e.preventDefault(); drag = {kind:'camera',pan:true}; }
+    else if(e.button === 0 && cgGizmoHit(e)){
+      // 130j: a drag on a ring turns the selected bone about its axis
+      e.preventDefault();
+      const h = CG_WORK.handles.find(x => x.name === CG_WORK.boneSel);
+      CG_WORK.op = {kind:'r',bone:CG_WORK.boneSel,axis:cgGizmoHit(e),start:JSON.parse(JSON.stringify(cg().rig.basis)),pivot:h ? h.point : null,gizmo:true};
+      drag = {kind:'gizmo'};
+    }
     else if(e.button === 0){
       const hits = cgHits(e), hit = hits.find(h => h.name === CG_WORK.boneSel) || hits[0];
       if(hit){ drag = {kind:'rig',handle:hit,click:[e.clientX,e.clientY],cycle:hits.length > 1 && hit.name === CG_WORK.boneSel ? hits : null}; cgBoneSelect(hit.name); }
@@ -2205,6 +2247,7 @@ function cgWire(){
   hd.addEventListener('pointerup',e => {
     const d = drag; drag = null;
     if(hd.hasPointerCapture(e.pointerId)) hd.releasePointerCapture(e.pointerId);
+    if(d && d.kind === 'gizmo'){ cgOpAccept(); cgOverlay(); return; }
     if(d && d.kind === 'rig'){ if(d.cycle && !d.moved){ const i = d.cycle.findIndex(h => h.name === CG_WORK.boneSel); cgBoneSelect(d.cycle[(i+1) % d.cycle.length].name); cgOverlay(); } return; }
     if(d && d.click && !d.moved){ if(cgMode() === 'object') cgObjClick(cgPointerPoint(e)); else cgBoneSelect(''); }
   });
@@ -2235,7 +2278,7 @@ function cgViewKey(e,outside){
    the line of sight, or with X, Y or Z about Blender's axis: Z up), a click or
    Enter keeps it, Esc or a right click puts it back. With no bone selected G
    and R move and turn the whole model, as before. */
-const CG_BONES = ['IK Pelvis','IK Torso Controller','IK Head','IK frist right','IK frist  left','IK angle right','IK angle left','IK elbow right','IK elbow left','IK knee right','IK knee left'];
+const CG_BONES = ['IK Pelvis','IK Torso Controller','IK Head','IK shoulder right','IK shoulder left','IK frist right','IK frist  left','IK angle right','IK angle left','IK elbow right','IK elbow left','IK knee right','IK knee left'];
 function cgBoneSelect(name){
   if(CG_WORK.boneSel === name) return;
   CG_WORK.boneSel = name; cgBoneRefresh(); cgOverlay();
@@ -2249,7 +2292,8 @@ function cgBoneHtml(){
     ${name ? `<div class="cgbonegrid"><span>${tt('cards.gen_bone_loc')}</span>${l.map((v,i) => num('l',i,v,0.01)).join('')}<span>${tt('cards.gen_bone_rot')}</span>${e.map((v,i) => num('e',i,v*180/Math.PI,1)).join('')}</div>
     <div class="armexprow"><button class="mini${op && op.bone && op.kind === 'g' ? ' on' : ''}" title="${ttA('cards.gen_bone_move_title')}" onclick="cgOpStart('g',true)">${tt('cards.gen_bone_move')}</button>
       <button class="mini${op && op.bone && op.kind === 'r' ? ' on' : ''}" title="${ttA('cards.gen_bone_turn_title')}" onclick="cgOpStart('r',true)">${tt('cards.gen_bone_turn')}</button>
-      <button class="mini" onclick="cgBoneClear()">${tt('cards.gen_bone_reset')}</button></div>` : ''}`;
+      <button class="mini" onclick="cgBoneClear()">${tt('cards.gen_bone_reset')}</button>
+      <button class="mini${cg().rig.gizmo ? ' on' : ''}" title="${ttA('cards.gen_bone_rings_title')}" onclick="cgGizmoToggle()">${tt('cards.gen_bone_rings')}</button></div>` : ''}`;
 }
 function cgBoneSet(k,i,v){
   const name = CG_WORK.boneSel; if(!name || !isFinite(v)) return;

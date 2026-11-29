@@ -13135,6 +13135,8 @@
 "cards.gen_bone_move_title": "Move the selected bone with the mouse. X, Y or Z holds it to Blender's axis (Z up), a click or Enter keeps it, Esc or a right click puts it back.",
 "cards.gen_bone_turn": "Rotate (R)",
 "cards.gen_bone_turn_title": "Rotate the selected bone round its handle with the mouse, about the line of sight, or with X, Y or Z about that axis. A click or Enter keeps it, Esc or a right click puts it back.",
+"cards.gen_bone_rings": "Rings",
+"cards.gen_bone_rings_title": "Rotation rings on this bone, one per axis as in Blender (X red, Y green, Z blue). Drag along a ring to turn the bone about that axis; let go to keep it, right click to put it back.",
 "cards.gen_bone_reset": "Reset bone",
 "cards.gen_ug": "Armour upgrade",
 "cards.gen_ug_base": "Soldier model",

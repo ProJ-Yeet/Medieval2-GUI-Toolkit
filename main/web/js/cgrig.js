@@ -129,7 +129,17 @@ function crToQuat(r){
 
 /* A rig layout from the data: by name, each bone's rest relative to its
    parent, and the bones under each. */
-function crRig(bones){
+function crRig(data){
+  // 130i: a shoulder controller per side, which the kit has not: a bone under
+  // the torso at the clavicle's rest. Turned or moved, it carries the clavicles
+  // and the arm's root with it (crSolve); left alone it changes nothing, so
+  // the kit's own poses solve as Blender solves them.
+  const bones = data.slice(), at0 = new Map(bones.map((b, i) => [b.n, i]));
+  for(const [side, clav] of [['right', 'bone_rclavical'], ['left', 'bone_lclavical']]){
+    const c = at0.get(clav), t = at0.get('IK Torso');
+    if(c !== undefined && t !== undefined && !at0.has('IK shoulder ' + side))
+      bones.push({n: 'IK shoulder ' + side, p: t, m: bones[c].m.slice(), l: Math.max(bones[c].l, 0.05), c: 'c'});
+  }
   const byName = new Map(bones.map((b, i) => [b.n, i]));
   const rel = bones.map(b => b.p < 0 ? b.m.slice() : crMul(crInv(bones[b.p].m), b.m));
   const kids = bones.map(() => []);
@@ -171,10 +181,10 @@ function crSolve(rig, basis, type){
   const head = n => crPos(W[at(n)]);
   const tail = n => { const i = at(n); return crAdd(crPos(W[i]), crR3(crRot(W[i]), [0, B[i].l, 0])); };
 
-  const chain = (a, b, target, pole, angle) => {
+  const chain = (a, b, target, pole, angle, pre) => {
     const A = at(a), Bi = at(b);
     if(A === undefined || Bi === undefined) return;
-    crIk(rig, W, A, Bi, target, pole, angle);
+    crIk(rig, W, A, Bi, target, pole, angle, pre);
     fixed.add(A); fixed.add(Bi);
     under(A);
   };
@@ -192,6 +202,16 @@ function crSolve(rig, basis, type){
     W[T] = crAff(crR3Mul(crSwing(yOf(cr), yOf(crRot(W[T]))), cr), crPos(W[T]));
     under(T);
   }
+  // 130i: a shoulder turned or moved takes its clavicles (both spellings)
+  // with it, and the arm's root: the turn it made about its own rest
+  const pre = {};
+  for(const [side, clavs] of [['right', ['bone_rclavical', 'bone_Rclavical']], ['left', ['bone_lclavical', 'bone_Lclavical']]]){
+    const Sh = at('IK shoulder ' + side), ch = basis['IK shoulder ' + side];
+    if(Sh === undefined || !ch || (!ch.q && !ch.e && !ch.l)) continue;
+    const d = crMul(W[Sh], crInv(crMul(W[B[Sh].p], rig.rel[Sh])));
+    pre[side] = d;
+    for(const n of clavs){ const k = at(n); if(k !== undefined){ W[k] = crMul(d, W[k]); fixed.add(k); under(k); } }
+  }
   // the Switch bone pushed forward: two hands on one weapon
   const sw = ((basis.Switch || {}).l || [0, 0, 0])[1] > 0;
   if(sw && type === 'archer'){
@@ -202,8 +222,8 @@ function crSolve(rig, basis, type){
     if(L !== undefined && P !== undefined){ W[L] = crAff(crPure(crRot(W[P])), tail('Pole')); fixed.add(L); under(L); }
   }
   // the arms onto the fists
-  chain('IK upper arm right', 'IK lower arm right', head('IK frist right'), head('IK elbow right'), 0);
-  chain('IK upper arm left', 'IK lower arm left', head('IK frist  left'), head('IK elbow left'), Math.PI);
+  chain('IK upper arm right', 'IK lower arm right', head('IK frist right'), head('IK elbow right'), 0, pre.right);
+  chain('IK upper arm left', 'IK lower arm left', head('IK frist  left'), head('IK elbow left'), Math.PI, pre.left);
   return W;
 }
 
@@ -213,16 +233,18 @@ function crSolve(rig, basis, type){
    turned by the pole angle about its Y, faces the pole. Over every pose of
    the kit on its three rigs, Blender's own solve and this one put the Med2
    bones within 1.1 cm of each other at the median, 9 cm at the 90th centile. */
-function crIk(rig, W, a, b, target, pole, angle){
-  crIkRest(rig, W, a, b, target, pole, angle);
+function crIk(rig, W, a, b, target, pole, angle, pre){
+  crIkRest(rig, W, a, b, target, pole, angle, pre);
   if(!pole) return;
   const S = crPos(W[a]), E = crPos(W[b]), dir = crNorm(crSub(target, S));
   const flat = v => crSub(v, crScl(dir, crDot(v, dir)));
-  if(crDot(flat(crSub(E, S)), flat(crSub(pole, S))) < 0) crIkPlane(rig, W, a, b, target, pole, angle);
+  if(crDot(flat(crSub(E, S)), flat(crSub(pole, S))) < 0) crIkPlane(rig, W, a, b, target, pole, angle, pre);
 }
-function crIkRest(rig, W, a, b, target, pole, angle){
+/* `pre`: a turn put on the chain's root before it is solved (130i's shoulder) */
+const crIkBase = (rig, W, a, pre) => { const A = rig.bones[a], m = A.p < 0 ? A.m : crMul(W[A.p], rig.rel[a]); return pre ? crMul(pre, m) : m; };
+function crIkRest(rig, W, a, b, target, pole, angle, pre){
   const A = rig.bones[a], Bb = rig.bones[b];
-  const base = A.p < 0 ? A.m : crMul(W[A.p], rig.rel[a]);
+  const base = crIkBase(rig, W, a, pre);
   const S = crPos(base), FA0 = crRot(base);
   const LA = A.l, LB = Bb.l, MAB = crRot(rig.rel[b]), offB = crPos(rig.rel[b]);
   const Y = [0, 1, 0], dB = crR3(MAB, Y);
@@ -256,9 +278,9 @@ function crIkRest(rig, W, a, b, target, pole, angle){
    elbow in the plane of the shoulder, the target and the pole, on the
    pole's side; the root twisted about its own line by the pole rule; the
    second bone the least turn onto the target. */
-function crIkPlane(rig, W, a, b, target, pole, angle){
+function crIkPlane(rig, W, a, b, target, pole, angle, pre){
   const A = rig.bones[a], Bb = rig.bones[b];
-  const base = A.p < 0 ? A.m : crMul(W[A.p], rig.rel[a]);
+  const base = crIkBase(rig, W, a, pre);
   const S = crPos(base), FA0 = crRot(base);
   const LA = A.l, LB = Bb.l, MAB = crRot(rig.rel[b]), offB = crPos(rig.rel[b]);
   const to = crSub(target, S);
@@ -336,7 +358,7 @@ function crPoseOn(rig, W, anim){
 /* --- body parts, for a pose applied in part ------------------------------------- */
 
 const CR_PARTS = {
-  arms: /frist|pole|switch|elbow|arm|clavical|hand|bow string|sling|weapon|shield/i,
+  arms: /frist|pole|switch|elbow|arm|clavical|shoulder|hand|bow string|sling|weapon|shield/i,
   legs: /angle|knee|thigh|calf|lowerleg|foot/i,
   head: /head|jaw|eyebrow/i,
   posture: /pelvis|torso|abs/i,

@@ -1323,7 +1323,17 @@ const still = rest.every((b, i) => Math.abs(b.m[0] - 1) + Math.abs(b.m[4] - 1) +
 // a pose applied to the arms leaves the legs as they were
 const legs = {'IK angle right': {l: [0.1, 0, 0]}};
 const armsOnly = crApply(legs, byName.get('IK 2H Full 1'), 'arms');
-console.log(JSON.stringify({errs, still, legsKept: !!armsOnly['IK angle right'] && !armsOnly['IK Pelvis'],
+// 130i: the right shoulder turned 30 degrees forward carries its clavicle and
+// the upper arm's root; the left side and the fist (an IK target) stay put
+const at = n => rig.byName.get(n), pos = m => [m[3], m[7], m[11]], dist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+const W0 = crSolve(rig, {}, 'infantry'), W1 = crSolve(rig, {'IK shoulder right': {e: [0.5236, 0, 0]}}, 'infantry');
+const shoulder = {has: at('IK shoulder right') !== undefined && at('IK shoulder left') !== undefined,
+  clav: dist(pos(W0[at('bone_Rclavical')]), pos(W1[at('bone_Rclavical')])) + Math.abs(W0[at('bone_Rclavical')][0] - W1[at('bone_Rclavical')][0]) + Math.abs(W0[at('bone_Rclavical')][5] - W1[at('bone_Rclavical')][5]),
+  root: dist(pos(W0[at('IK upper arm right')]), pos(W1[at('IK upper arm right')])),
+  left: dist(pos(W0[at('IK upper arm left')]), pos(W1[at('IK upper arm left')])),
+  fist: dist(pos(W0[at('IK frist right')]), pos(W1[at('IK frist right')])),
+  part: crPartOf('IK shoulder left')};
+console.log(JSON.stringify({errs, still, shoulder, legsKept: !!armsOnly['IK angle right'] && !armsOnly['IK Pelvis'],
   armsTaken: !!armsOnly['IK frist right']}));
 """)
     (tmp / "probe6.js").write_text(probe, encoding="utf-8")
@@ -1340,6 +1350,11 @@ console.log(JSON.stringify({errs, still, legsKept: !!armsOnly['IK angle right'] 
     check("the rig at rest leaves the model's skeleton as it is bound", got.get("still") is True)
     check("a pose applied to the arms takes the arms and keeps the legs",
           got.get("legsKept") is True and got.get("armsTaken") is True)
+    sh = got.get("shoulder") or {}
+    check(f"130i: a shoulder controller per side; turned, it carries the clavicle and the arm's root "
+          f"({sh.get('root', 0):.3f} m), not the other arm nor the fist it reaches for",
+          sh.get("has") is True and sh.get("clav", 0) > 0.01 and sh.get("root", 0) > 0.005
+          and sh.get("left", 1) < 1e-6 and sh.get("fist", 1) < 1e-6 and sh.get("part") == "arms")
 
 # ---------------------------------------------------------------------------
 print("\nThe project")

@@ -1672,7 +1672,8 @@ function navGo(r){
     // 130e: a unit's card made in the card maker, the unit loaded
     if(o.mode==='cards'&&name){
       state.cgSrc='unit'; cardsSub('generate');
-      return void navWhen(()=>CG_UNIT.units&&CG_UNIT.units.mod===state.src,()=>cgUnitLoad(name));
+      // the mod's unit list can take most of a minute on a cold start
+      return void navWhen(()=>CG_UNIT.units&&CG_UNIT.units.mod===state.src,()=>cgUnitLoad(name),400);
     }
     if(o.mode==='buildings'&&name)
       return void navWhen(()=>state.bld&&state.bld.mod===state.src&&state.bld.ov,

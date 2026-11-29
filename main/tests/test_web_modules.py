@@ -620,5 +620,13 @@ check("a sub mode hosted by the Models editor, its tab and its render",
 check("it asks the server for a plan before it writes",
       "'/api/texconv/plan'" in (JS / "texconv.js").read_text(encoding="utf-8"))
 
+print("\n== the card maker's shoulders and rotation rings (130i, 130j) ==")
+cardgen_js = (JS / "cardgen.js").read_text(encoding="utf-8")
+check("the shoulders are controllers the bone list offers",
+      "'IK shoulder right','IK shoulder left'" in cardgen_js)
+check("the rings are a toggle, drawn on the selected bone only, and a ring drag is the R op on its axis",
+      "gizmo:false" in cardgen_js and "CG_WORK.handles.find(x => x.name === CG_WORK.boneSel)" in cardgen_js
+      and "kind:'r',bone:CG_WORK.boneSel,axis:cgGizmoHit(e)" in cardgen_js)
+
 print(f"\n{sum(ok)}/{len(ok)} checks - " + ("ALL PASSED" if all(ok) else "SOME FAILED"))
 sys.exit(0 if all(ok) else 1)
