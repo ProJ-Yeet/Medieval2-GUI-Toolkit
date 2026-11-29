@@ -592,5 +592,13 @@ bare = [f"{p.name}:{n}" for p in sorted(JS.glob("*.js"))
 check("every <input type=\"file\"> is display:none" + (": " + ", ".join(bare) if bare else ""),
       not bare)
 
+print("\n== a unit's card made from the unit editor (130e) ==")
+core_js = (JS / "core.js").read_text(encoding="utf-8")
+editor_js = (JS / "editor.js").read_text(encoding="utf-8")
+check("?go=cards&name= opens the card maker on that unit",
+      "o.mode==='cards'&&name" in core_js and "cgUnitLoad(name)" in core_js)
+check("the unit editor's card dialog links there, in a new tab",
+      "navUrl({mode:'cards',name:state.ed.unit},state.ed.mod),'_blank'" in editor_js)
+
 print(f"\n{sum(ok)}/{len(ok)} checks - " + ("ALL PASSED" if all(ok) else "SOME FAILED"))
 sys.exit(0 if all(ok) else 1)
