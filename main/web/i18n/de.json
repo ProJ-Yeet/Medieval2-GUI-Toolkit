@@ -14696,5 +14696,35 @@
  },
  "packs.dedupe_none": "Keine zwei Texturen, die in den Schlachtmodellen aufgeführt sind, sind dieselbe Datei.",
  "packs.dedupe_note": "Texturen und Normalmaps dieses Mods, die unter verschiedenen Namen bytegenau dieselbe Datei sind. Jede Gruppe wird auf eine Kopie umgestellt, die übrigen werden gelöscht. Verglichen werden nur Dateien des Mods; bis zur Bestätigung wird nichts geschrieben.",
- "cards.gen_bone_rings_title": "Drehringe an diesem Knochen, einer pro Achse wie in Blender (X rot, Y grün, Z blau). Ziehe an einem Ring, um den Knochen um diese Achse zu drehen. Lass los, um die Drehung zu übernehmen, oder klicke mit rechts, um sie zurückzusetzen."
+ "cards.gen_bone_rings_title": "Drehringe an diesem Knochen, einer pro Achse wie in Blender (X rot, Y grün, Z blau). Ziehe an einem Ring, um den Knochen um diese Achse zu drehen. Lass los, um die Drehung zu übernehmen, oder klicke mit rechts, um sie zurückzusetzen.",
+ "eng.bmdborganise.bad_folder": "{folder} ist kein Ordner im Datenordner des Mods",
+ "eng.bmdborganise.no_unit": "{unit} ist keine Einheit dieses Mods",
+ "eng.bmdborganise.nothing": "Alle Dateien liegen bereits in ihrem Ordner oder müssen dort bleiben",
+ "eng.bmdborganise.summary": "{moved} Dateien in {groups} Ordner verschoben, {same} bereits dort vorhandene Kopien übernommen, {kept} am bisherigen Ort belassen",
+ "packs.org_add_units": "Einheiten hinzufügen…",
+ "packs.org_busy": "Schlachtmodelle und die darin genannten Dateien werden gelesen. Bei einem großen Mod dauert das etwa eine Minute…",
+ "packs.org_confirm": "{moves} Dateien des Mods {mod} in {folders} Ordner verschieben und {same} bereits dort vorhandene Kopien übernehmen?\n\n{kept} Dateien bleiben aus den aufgeführten Gründen am bisherigen Ort. Die modeldb wird zuerst gesichert, und über 🕑 Protokoll kannst du alles rückgängig machen: Jede Datei wird an ihren vorherigen Ort zurückgelegt.",
+ "packs.org_entries": {
+  "one": "{count} Eintrag",
+  "other": "{count} Einträge"
+ },
+ "packs.org_folder_ph": "unit_models/_Units/my_folder/subfolder",
+ "packs.org_found": "{moves} Dateien werden verschoben, {same} sind bereits als identische Kopien vorhanden, {kept} bleiben am bisherigen Ort:",
+ "packs.org_go": "Dateien verschieben",
+ "packs.org_head": "In Ordner sortieren",
+ "packs.org_new": "Neuer Ordner",
+ "packs.org_none": "Es würde nichts verschoben.",
+ "packs.org_note": "Lege Mesh und Texturen jedes Modells in einem Ordner ab: einen pro Fraktion (nur deren Einheiten verwenden das Modell) oder eigene Ordner und Unterordner für die Einheiten, die du hinzufügst. Meshes kommen in den Ordner, Texturen in den zugehörigen Texturen-Ordner. Eine Datei bleibt an ihrem bisherigen Ort, wenn sie auch von einem anderen Modell verwendet wird. Es wird erst nach deiner Bestätigung etwas verschoben.",
+ "packs.org_plan": "Verschiebeübersicht anzeigen",
+ "packs.org_remove": "Diesen Ordner aus der Liste entfernen",
+ "packs.org_suggest": "Ein Ordner pro Fraktion",
+ "packs.org_units": {
+  "one": "{count} Einheit",
+  "other": "{count} Einheiten"
+ },
+ "packs.org_why_clash": "Eine andere Datei im Ordner hat bereits diesen Namen",
+ "packs.org_why_folders": "Modelle in verschiedenen Ordnern verwenden sie",
+ "packs.org_why_named": "Eine andere Datei des Mods verweist darauf",
+ "packs.org_why_not_mod": "Keine eigene Datei des Mods (Datei des Spiels oder eines Packs)",
+ "packs.org_why_shared": "Ein Modell, das am bisherigen Ort bleibt, verwendet sie ebenfalls"
 }

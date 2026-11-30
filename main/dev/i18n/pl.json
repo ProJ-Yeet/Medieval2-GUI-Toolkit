@@ -15447,5 +15447,39 @@
  },
  "packs.dedupe_none": "Żadne dwie tekstury wskazywane przez modele bitewne nie są tym samym plikiem.",
  "packs.dedupe_note": "Tekstury i mapy normalne w tym modzie, które pod różnymi nazwami są identyczne bajt po bajcie. Każda grupa zostaje skierowana do jednej kopii, a pozostałe są usuwane. Porównywane są tylko pliki samego moda; przed potwierdzeniem nic nie jest zapisywane.",
- "cards.gen_bone_rings_title": "Pierścienie obrotu na tej kości, po jednym na każdą oś, jak w Blenderze (X czerwony, Y zielony, Z niebieski). Przeciągnij wzdłuż pierścienia, aby obrócić kość wokół tej osi; puść, aby zachować obrót, albo kliknij prawym przyciskiem, aby go cofnąć."
+ "cards.gen_bone_rings_title": "Pierścienie obrotu na tej kości, po jednym na każdą oś, jak w Blenderze (X czerwony, Y zielony, Z niebieski). Przeciągnij wzdłuż pierścienia, aby obrócić kość wokół tej osi; puść, aby zachować obrót, albo kliknij prawym przyciskiem, aby go cofnąć.",
+ "eng.bmdborganise.bad_folder": "{folder} nie jest folderem w folderze danych moda",
+ "eng.bmdborganise.no_unit": "{unit} nie jest jednostką tego moda",
+ "eng.bmdborganise.nothing": "wszystkie pliki są już w swoich folderach albo muszą tam pozostać",
+ "eng.bmdborganise.summary": "{moved} plików przeniesiono do {groups} folderów, {same} już istniejące identyczne kopie zachowano, {kept} pozostawiono na miejscu",
+ "packs.org_add_units": "Dodaj jednostki…",
+ "packs.org_busy": "Odczytywanie modeli bitewnych i wskazanych przez nie plików. W dużym modzie może to potrwać około minuty…",
+ "packs.org_confirm": "Przenieść {moves} plików moda {mod} do {folders} folderów i zachować {same} identyczne kopie, które już tam są?\n\n{kept} plików pozostanie na miejscu z podanych powodów. Najpierw zostanie utworzona kopia zapasowa modeldb, a 🕑 Dziennik pozwala cofnąć operację: każdy plik wróci na swoje poprzednie miejsce.",
+ "packs.org_entries": {
+  "one": "{count} wpis",
+  "few": "{count} wpisy",
+  "many": "{count} wpisów",
+  "other": "{count} wpisu"
+ },
+ "packs.org_folder_ph": "unit_models/_Units/my_folder/subfolder",
+ "packs.org_found": "{moves} plików do przeniesienia, {same} już znajduje się na miejscu jako identyczne kopie, {kept} pozostanie na miejscu:",
+ "packs.org_go": "Przenieś pliki",
+ "packs.org_head": "Rozmieść w folderach",
+ "packs.org_new": "Nowy folder",
+ "packs.org_none": "Nie ma nic do przeniesienia.",
+ "packs.org_note": "Umieść siatkę i tekstury każdego modelu w folderze: po jednym na frakcję (modelu używają wyłącznie jej jednostki) albo we własnych folderach i podfolderach dla dodawanych jednostek. Siatki trafiają do folderu, a tekstury do jego folderu tekstur. Plik pozostaje na miejscu, jeśli korzysta z niego także inny model. Nic nie zostanie przeniesione przed potwierdzeniem.",
+ "packs.org_plan": "Pokaż, co zostanie przeniesione",
+ "packs.org_remove": "Usuń ten folder z listy",
+ "packs.org_suggest": "Jeden folder na frakcję",
+ "packs.org_units": {
+  "one": "{count} jednostka",
+  "few": "{count} jednostki",
+  "many": "{count} jednostek",
+  "other": "{count} jednostki"
+ },
+ "packs.org_why_clash": "inny plik w folderze ma już tę nazwę",
+ "packs.org_why_folders": "korzystają z niego modele trafiające do różnych folderów",
+ "packs.org_why_named": "odwołuje się do niego inny plik moda",
+ "packs.org_why_not_mod": "to nie jest plik należący do moda (plik gry lub paczki)",
+ "packs.org_why_shared": "korzysta z niego także model pozostający na miejscu"
 }

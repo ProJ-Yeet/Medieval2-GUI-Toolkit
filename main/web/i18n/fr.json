@@ -14811,5 +14811,37 @@
   "other": "{count} lignes"
  },
  "packs.dedupe_none": "Aucune paire de textures référencées par les modèles de bataille ne correspond au même fichier.",
- "packs.dedupe_note": "Textures et cartes normales de ce mod qui sont exactement le même fichier octet par octet, malgré des noms différents. Chaque groupe est redirigé vers une copie et les autres sont supprimées. Seuls les fichiers du mod sont comparés ; rien n'est écrit avant confirmation."
+ "packs.dedupe_note": "Textures et cartes normales de ce mod qui sont exactement le même fichier octet par octet, malgré des noms différents. Chaque groupe est redirigé vers une copie et les autres sont supprimées. Seuls les fichiers du mod sont comparés ; rien n'est écrit avant confirmation.",
+ "eng.bmdborganise.bad_folder": "{folder} n’est pas un dossier dans le dossier de données du mod",
+ "eng.bmdborganise.no_unit": "{unit} n’est pas une unité de ce mod",
+ "eng.bmdborganise.nothing": "tous les fichiers sont déjà dans leur dossier ou doivent y rester",
+ "eng.bmdborganise.summary": "{moved} fichiers déplacés dans {groups} dossiers, {same} copies identiques déjà présentes prises en compte, {kept} laissés à leur place",
+ "packs.org_add_units": "Ajouter des unités…",
+ "packs.org_busy": "Lecture des modèles de bataille et des fichiers qu’ils référencent. Pour un gros mod, cela prend environ une minute…",
+ "packs.org_confirm": "Déplacer {moves} fichiers du mod {mod} dans {folders} dossiers et prendre en compte {same} copies déjà présentes ?\n\nLes {kept} fichiers restent à leur place pour les raisons indiquées. modeldb est d’abord sauvegardé, et 🕑 Journal permet d’annuler : chaque fichier retourne à son emplacement d’origine.",
+ "packs.org_entries": {
+  "one": "{count} entrée",
+  "many": "{count} entrées",
+  "other": "{count} entrées"
+ },
+ "packs.org_folder_ph": "unit_models/_Units/my_folder/subfolder",
+ "packs.org_found": "{moves} fichiers à déplacer, {same} déjà présents sous forme de copies identiques, {kept} laissés à leur place :",
+ "packs.org_go": "Déplacer les fichiers",
+ "packs.org_head": "Organiser en dossiers",
+ "packs.org_new": "Nouveau dossier",
+ "packs.org_none": "Aucun déplacement.",
+ "packs.org_note": "Placez le maillage et les textures de chaque modèle dans un dossier : un par faction (seules ses unités utilisent le modèle), ou dans vos propres dossiers et sous-dossiers pour les unités que vous ajoutez. Les maillages vont dans le dossier et les textures dans son sous-dossier de textures. Un fichier reste à sa place si un autre modèle l’utilise aussi. Rien ne bouge avant votre confirmation.",
+ "packs.org_plan": "Afficher les déplacements",
+ "packs.org_remove": "Retirer ce dossier de la liste",
+ "packs.org_suggest": "Un dossier par faction",
+ "packs.org_units": {
+  "one": "{count} unité",
+  "many": "{count} unités",
+  "other": "{count} unités"
+ },
+ "packs.org_why_clash": "un autre fichier du dossier porte déjà ce nom",
+ "packs.org_why_folders": "des modèles destinés à des dossiers différents l’utilisent",
+ "packs.org_why_named": "un autre fichier du mod le référence",
+ "packs.org_why_not_mod": "ne fait pas partie des fichiers du mod (fichier du jeu ou d’un pack)",
+ "packs.org_why_shared": "un modèle qui reste à sa place l’utilise aussi"
 }

@@ -125,6 +125,7 @@ Sprites mode (far-LOD unit sprites, see :mod:`unittransfer.sprites`)
   POST /api/texconv/plan, /apply -> a folder of pictures to .texture or back (130k)
   POST /api/normals/plan, /apply -> a model entry's normal maps made again (130g)
   POST /api/bmdb/texture_dupes_plan, _apply -> identical textures made one (130h)
+  POST /api/bmdb/organise_suggest, _plan, _apply -> model files into folders (130h)
   POST /api/sprites/convert_plan -> what the TGA -> .texture run would do
   POST /api/sprites/convert_apply-> run it, dedup, install into the mod
   POST /api/sprites/wire         -> point the modeldb's sprite lines at the
@@ -3138,6 +3139,23 @@ class Handler(BaseHTTPRequestHandler):
                     chosen = browse_for_folder(_i18n.msg("eng.server.pick_data_folder", "Choose a folder under data"), initial_dir=str(mod.data))
                     return self._json({"path": armunit.data_folder(mod.data, chosen) if chosen else None})
                 except (KeyError, armunit.InstallError, OSError) as e:
+                    return self._err(400, str(e))
+            if u.path in ("/api/bmdb/organise_suggest", "/api/bmdb/organise_plan", "/api/bmdb/organise_apply"):
+                # 130h part two: battle model files put into folders, by faction or by hand
+                from . import bmdborganise
+                name = body.get("mod") or ""
+                if name not in self.registry.names():
+                    return self._err(404, "unknown mod")
+                mod = self.registry.get(name)
+                try:
+                    if u.path.endswith("_suggest"):
+                        return self._json(bmdborganise.suggest(mod))
+                    if u.path.endswith("_plan"):
+                        return self._json(bmdborganise.plan(mod, body.get("groups") or []))
+                    out = bmdborganise.apply(mod, body.get("groups") or [])
+                    self.registry.invalidate(name)
+                    return self._json(out)
+                except (bmdborganise.OrganiseError, OSError) as e:
                     return self._err(400, str(e))
             if u.path in ("/api/bmdb/texture_dupes_plan", "/api/bmdb/texture_dupes_apply"):
                 # 130h: the modeldb's byte-identical textures made one

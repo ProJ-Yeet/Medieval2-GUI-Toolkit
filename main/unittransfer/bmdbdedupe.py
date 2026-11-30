@@ -93,14 +93,11 @@ def plan(mod) -> dict:
 def _mentioned_elsewhere(mod, rels: List[str]) -> set:
     """The paths among ``rels`` that one of the mod's text files in ``data/``
     names: never deleted, since something other than the modeldb reads them."""
-    # the bare file name is enough to keep it: a cautious reading
-    texts = []
-    for f in Path(mod.data).glob("*.txt"):
-        try:
-            texts.append(f.read_text(encoding="utf-8", errors="replace").lower())
-        except OSError:
-            continue
-    return {r for r in rels if any(Path(r).name.lower() in t for t in texts)}
+    # the bare file name is enough to keep it: a cautious reading. M2EX's
+    # descr_model_battle.txt is the modeldb itself, not another reader.
+    from .bmdborganise import is_named, named_files
+    named = named_files(mod)
+    return {r for r in rels if is_named(r, named)}
 
 
 def apply(mod, delete: bool = True) -> dict:

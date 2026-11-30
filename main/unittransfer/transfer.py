@@ -4249,6 +4249,23 @@ def _put_back(data: Path, backup_root: Path, manifest: Dict) -> None:
         from . import packhouse
         packhouse.undo(dest_root, manifest["compacted"])
 
+    # 130h: files moved inside the mod go back where they were, newest first,
+    # and the folders the moves made are taken away again once empty
+    made = set()
+    for old, new in reversed(manifest.get("moved", [])):
+        src, dst = data / new, data / old
+        if src.is_file() and not dst.exists():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(src, dst)
+            made.add(src.parent)
+    for d in sorted(made, key=lambda p: len(p.parts), reverse=True):
+        while d != data and data in d.parents:
+            try:
+                d.rmdir()
+            except OSError:
+                break
+            d = d.parent
+
     # restore overwritten files
     for rel in manifest.get("backed_up", []):
         bpath = backup_root / "data" / rel

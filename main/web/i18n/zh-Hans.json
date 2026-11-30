@@ -14016,5 +14016,33 @@
  "packs.dedupe_head": "重复贴图",
  "packs.dedupe_none": "战斗模型引用的贴图中，没有两份指向同一个文件。",
  "eng.bmdbdedupe.nothing": "modeldb 未引用任何两份相同的贴图文件",
- "eng.bmdbdedupe.summary": "{lines} 条贴图记录各自指向一份副本；已删除 {n} 个重复文件，释放 {mb} MB"
+ "eng.bmdbdedupe.summary": "{lines} 条贴图记录各自指向一份副本；已删除 {n} 个重复文件，释放 {mb} MB",
+ "eng.bmdborganise.bad_folder": "{folder} 不是模组数据文件夹中的文件夹",
+ "eng.bmdborganise.no_unit": "{unit} 不是此模组中的部队",
+ "eng.bmdborganise.nothing": "所有文件都已位于各自的文件夹中，或必须保留在原处",
+ "eng.bmdborganise.summary": "已将 {moved} 个文件移入 {groups} 个文件夹，采用了 {same} 个已存在的副本，{kept} 个文件保留原位",
+ "packs.org_add_units": "添加部队…",
+ "packs.org_busy": "正在读取战斗模型及其引用的文件。大型模组可能需要约一分钟…",
+ "packs.org_confirm": "将模组 {mod} 的 {moves} 个文件移入 {folders} 个文件夹，并采用已存在的 {same} 个副本吗？\n\n{kept} 个文件因所列原因保留原位。首先会备份 modeldb，之后可通过 🕑 日志撤销操作：每个文件都会恢复到原来的位置。",
+ "packs.org_entries": {
+  "other": "{count} 个条目"
+ },
+ "packs.org_folder_ph": "unit_models/_Units/my_folder/subfolder",
+ "packs.org_found": "{moves} 个文件待移动，{same} 个已作为相同副本存在，{kept} 个将保留原位：",
+ "packs.org_go": "移动文件",
+ "packs.org_head": "整理到文件夹",
+ "packs.org_new": "新建文件夹",
+ "packs.org_none": "没有文件需要移动。",
+ "packs.org_note": "将每个模型的网格和贴图放入一个文件夹：可以按派系分别建文件夹（只有该派系的部队使用该模型），也可以为新增部队创建自己的文件夹和子文件夹。网格放在文件夹中，贴图放在其中的贴图文件夹中。如果其他模型仍在使用某个文件，该文件会保留原位。确认前不会移动任何内容。",
+ "packs.org_plan": "查看移动内容",
+ "packs.org_remove": "将此文件夹从列表中移除",
+ "packs.org_suggest": "每个派系一个文件夹",
+ "packs.org_units": {
+  "other": "{count} 个部队"
+ },
+ "packs.org_why_clash": "该文件夹中已有另一个同名文件",
+ "packs.org_why_folders": "不同目标文件夹中的模型也在使用它",
+ "packs.org_why_named": "模组的另一个文件引用了它",
+ "packs.org_why_not_mod": "不是模组自己的文件（属于游戏或某个资源包）",
+ "packs.org_why_shared": "保留原位的模型也在使用它"
 }

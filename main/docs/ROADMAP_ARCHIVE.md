@@ -15294,3 +15294,65 @@ those would reuse `rawtext`'s save path and 125's editor.
 3. **The CLI first, the app tab (125) after** 120-124 have proved the API.
 4. **Major VI before major V**: the translations stay last, so every string
    VI adds is translated once.
+
+## Phase 130 - the user's eleven-item list of 2026-11-29
+
+Asked 2026-11-29, eleven items, "add all these into our roadmap and start
+working on them". Each lettered piece is one commit. Where they live was
+mapped the same day: the file:line notes below are from that sweep.
+
+**Pieces, quick fixes first:**
+
+* **130a - the "Select files" button in French on an English page.** Built 2026-11-29. The
+  browser draws a visible `<input type=file>`'s button in its own language.
+  Seven were on show (builder, card maker ground, family portrait and library,
+  settlement models, unit sheets import, voices); each is now hidden behind a
+  translated button (`app.choose_files`, `bmdb.imp_pick_file`), and
+  `test_web_modules` fails on any file input left visible.
+* **130b - the right panel grows in full screen with the 3D preview.** Built 2026-11-29: the cause was one saved number for two sizes. The viewer's grip saved the 3D stage's height as `v3_dock_px`, which `splitInstall` reads as the unit editor's and the composer's right panel width, so a stage dragged taller in full screen came back as a wider panel. The grip now has `v3_stage_px`. A width already grown stays until the bar is double-clicked.
+  `splitInstall` (core.js) writes the panel's width as an inline
+  `flex: 0 0 Npx` and nothing clamps it when the window or full screen size
+  changes; `edPrevFull` (editor.js) and `bmPrevFull` (bmdb.js) fullscreen
+  the panel itself. Reproduce first, then clamp on resize and fullscreen
+  change, never write a measured width back.
+* **130c - the card maker's faction filter in real names.** Built 2026-11-29. `upkHtml`
+  (unitpick.js) lists the raw codes; it uses `facLabel` (core.js), which shows
+  "Name (code)" per Settings' faction sort, as every other faction list does.
+* **130d - a unit card or info card enlarged.** Built 2026-11-29. A click (or a magnifier on the
+  small picture) opens the card at its own size, scaled up crisp, in the unit
+  editor, the unit picker and the card maker's tiles. No viewer of this kind
+  exists in the page yet.
+* **130e - Create unit card from the unit editor.** Built 2026-11-29. Beside the unit editor's
+  card slot's choose-from-disk button, *Create unit card* opens the card
+  maker with that unit loaded (`cgUnitLoad`); there is no route into the card
+  maker with a unit today.
+* **130f - hear a unit's voices while choosing a unit to copy them from.** Built 2026-11-29.
+  The Unit Sounds screen plays through `/api/voices/play` (`vxPlay`); the
+  picker of a unit to copy from gets a play button per unit that plays its
+  accent's lines.
+* **130g - one button to regenerate a unit's normal maps** Built 2026-11-29: *Normals* on each model entry (unit editor and BMDB editor), `normalregen.py`, `/api/normals/plan` and `/apply`, Generic setting, from each line's colour sheet (the first where factions share one normal), other entries sharing it named in the confirm; `tests/test_normalregen` (13). in the unit editor
+  and the BMDB editor. The height-to-normal step exists only in Armory's bake
+  (`armbake.normal_pixels`, settings in `armnormal.js`); the button runs it on
+  each of the entry's diffuse sheets and writes the normal sheet the entry
+  names, with Undo.
+* **130h - clean up the BMDB.** Part (1) built 2026-11-29: the Clean up BMDB dialog's *Identical textures* box, `bmdbdedupe.py`, `/api/bmdb/texture_dupes_plan` and `_apply` (sizes then SHA-1; the copy most lines name kept; a copy a mod text file names never deleted); DaC: 126 copies, 216 MB; `tests/test_bmdbdedupe` (10). Part (2) built 2026-11-30, as the user settled it ("do faction wise not culture wise", and "group units together into custom folders or subfolders"): the dialog's *Organise into folders* box, `bmdborganise.py`, `/api/bmdb/organise_suggest`, `_plan`, `_apply`. A folder per faction (the entries its units alone wear, named for the faction: `unit_models/_Units/noldor_of_eregion`), or folders of the user's own, any depth, filled with units from the unit picker; each entry laid out as the unit editor's folder move does. A file another model still uses, a file another text file names, one not the mod's own, or a name clash stays where it is, listed with why. Files renamed in place (no copies on a nearly full drive); Undo moves each back (`transfer._put_back` reads `moved`). DaC: 27 faction folders, 575 files; `tests/test_bmdborganise` (14). Two parts: (1) byte-identical texture files
+  are found (sha1, as `sprites.py` dedups faction sheets) and every entry is
+  repointed to one copy, the rest offered for deletion; (2) *unify*: an
+  entry's per-faction texture lines collapsed by culture or by faction, as
+  the user chooses. Planned and shown before it writes, one Undo.
+* **130i - shoulder controllers in the card maker's IK rig.** Built 2026-11-29: a synthetic `IK shoulder <side>` bone at the clavicle's rest under the torso (`crRig`); turned or moved it carries both clavicle spellings and the arm chain's root (`crSolve`'s `pre`); the kit's poses unchanged (rig truth test). `CG_BONES`
+  (cardgen.js) has pelvis, torso, head, hands, elbows, feet and knees; a
+  shoulder (clavicle) controller per side is added to the rig and the solver
+  (`crSolve`, cgrig.js), so a raised arm lifts its shoulder.
+* **130j - a rotation gizmo** Built 2026-11-29: the bone panel's *Rings* toggle (`cgGizmoDraw`, `cgGizmoHit`); a ring drag is the R op on that Blender axis, let go keeps it. for the selected bone in the card maker, three
+  rings, one per axis, as Blender's: a toggle on the bone panel, drawn only on
+  the selected bone. The page has none to reuse (Armory's gizmo turns the
+  camera).
+* **130k - bulk picture to .texture and back.** Built 2026-11-29, as the Models editor's *Texture converter* tab (a folder at a time; the OS dialog picks one file):
+  PNG/TGA/JPG/BMP/DDS in, .texture out (`armory.export_sheet`: DXT5 with
+  mipmaps), and .texture to PNG, TGA or DDS (the DDS only unwrapped).
+  `texconv.py`, `tests/test_texconv`.
+
+**Settled:** 130h part (2) is folders, by faction or the user's own, not
+one sheet per culture (2026-11-30). 130g took Armory's way (the colour
+sheet's lightness) as the default. Phase 130 is finished.

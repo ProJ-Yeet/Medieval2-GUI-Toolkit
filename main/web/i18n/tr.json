@@ -14164,5 +14164,35 @@
  },
  "packs.dedupe_none": "Savaş modellerinin başvurduğu hiçbir iki doku aynı dosya değil.",
  "packs.dedupe_note": "Bu modda farklı adlar altında bulunan, bayt bayt aynı doku ve normal harita dosyaları. Her grup tek bir kopyaya yönlendirilir ve diğerleri silinir. Yalnızca modun kendi dosyaları karşılaştırılır; onay verene kadar hiçbir şey yazılmaz.",
- "cards.gen_bone_rings_title": "Bu kemik üzerinde, Blender'daki gibi eksen başına bir döndürme halkası (X kırmızı, Y yeşil, Z mavi). Kemiği o eksende döndürmek için halka boyunca sürükle; dönüşü korumak için bırak, başlangıç konumuna döndürmek için sağ tıkla."
+ "cards.gen_bone_rings_title": "Bu kemik üzerinde, Blender'daki gibi eksen başına bir döndürme halkası (X kırmızı, Y yeşil, Z mavi). Kemiği o eksende döndürmek için halka boyunca sürükle; dönüşü korumak için bırak, başlangıç konumuna döndürmek için sağ tıkla.",
+ "eng.bmdborganise.bad_folder": "{folder}, modun veri klasörünün içinde bulunan bir klasör değil",
+ "eng.bmdborganise.no_unit": "{unit}, bu modun bir birimi değil",
+ "eng.bmdborganise.nothing": "tüm dosyalar ya kendi klasörlerinde olmalı ya da bulundukları yerde kalmalı",
+ "eng.bmdborganise.summary": "{moved} dosya {groups} klasöre taşındı, zaten orada bulunan {same} kopya hesaba katıldı, {kept} bulunduğu yerde bırakıldı",
+ "packs.org_add_units": "Birim ekle…",
+ "packs.org_busy": "Savaş modelleri ve işaret ettikleri dosyalar okunuyor. Büyük bir modda bu işlem yaklaşık bir dakika sürer…",
+ "packs.org_confirm": "{mod} moduna ait {moves} dosya {folders} klasöre taşınsın ve zaten orada olan {same} kopya hesaba katılsın mı?\n\nListelenen nedenlerle {kept} dosya bulunduğu yerde kalacak. Önce modeldb yedeklenir; 🕑 Günlük üzerinden işlemi geri alabilirsiniz: her dosya eski konumuna döner.",
+ "packs.org_entries": {
+  "one": "{count} girdi",
+  "other": "{count} girdi"
+ },
+ "packs.org_folder_ph": "unit_models/_Units/my_folder/subfolder",
+ "packs.org_found": "{moves} dosya taşınacak, {same} dosya zaten aynı kopya olarak yerinde, {kept} dosya bulunduğu yerde kalacak:",
+ "packs.org_go": "Dosyaları taşı",
+ "packs.org_head": "Klasörlere düzenle",
+ "packs.org_new": "Yeni klasör",
+ "packs.org_none": "Taşınacak bir şey yok.",
+ "packs.org_note": "Her modelin mesh'ini ve dokularını bir klasöre koyun: fraksiyon başına bir klasör (modeli yalnızca o fraksiyonun birimleri kullanır) ya da eklediğiniz birimler için kendi klasör ve alt klasörleriniz. Mesh'ler klasöre, dokular ise içindeki dokular klasörüne gider. Başka bir model de kullanıyorsa dosya bulunduğu yerde kalır. Onay verene kadar hiçbir şey taşınmaz.",
+ "packs.org_plan": "Taşınacakları göster",
+ "packs.org_remove": "Bu klasörü listeden çıkar",
+ "packs.org_suggest": "Fraksiyon başına bir klasör",
+ "packs.org_units": {
+  "one": "{count} birim",
+  "other": "{count} birim"
+ },
+ "packs.org_why_clash": "klasörde aynı adı taşıyan başka bir dosya zaten var",
+ "packs.org_why_folders": "farklı klasörlere giden modeller de kullanıyor",
+ "packs.org_why_named": "modun başka bir dosyası buna başvuruyor",
+ "packs.org_why_not_mod": "modun kendi dosyalarından biri değil (oyuna ya da bir pakete ait)",
+ "packs.org_why_shared": "bulunduğu yerde kalan bir model de kullanıyor"
 }

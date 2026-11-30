@@ -171,6 +171,73 @@ const MB=n=>(n/1048576).toFixed(1)+' MB';
 /* 130h: the textures the modeldb names that are byte for byte the same file,
    each group pointed at one copy and the rest deleted (bmdbdedupe.py). Its own
    box: it moves nothing out, so it needs no target folder. */
+/* 130h part two: battle model files put into folders (bmdborganise.py). A
+   group is a folder under data/ (any depth) and the entries or units going in;
+   Suggest makes one per faction, New folder one of the user's own, Add units
+   fills it from the unit picker. Plan shows every move and every file left
+   where it is; Move writes, with Undo. A folder box being typed in is never
+   repainted (it only marks the plan stale). */
+const CL_ORG_WHY = () => ({shared: tt('packs.org_why_shared'), folders: tt('packs.org_why_folders'),
+  not_mod: tt('packs.org_why_not_mod'), named: tt('packs.org_why_named'), clash: tt('packs.org_why_clash')});
+function clOrg(){ const c=state.clean; return c.org||(c.org={groups:[],plan:null,busy:false,err:'',done:null,adding:-1}); }
+function clOrgUnits(){
+  return ((state.data&&state.data.units)||[]).map(u=>({...u,factions:u.ownership||[],soldier:u.soldier_model||''}));
+}
+function clOrgHtml(){
+  const o=clOrg();
+  if(o.busy)return `<div class="count">${tt('packs.org_busy')}</div>`;
+  if(o.done)return `<div class="w-good">${esc(o.done.summary)}</div>`;
+  const groups=o.groups.map((g,i)=>`<div class="clorg">
+      <div class="barrow"><input class="grow" value="${esc(g.folder)}" placeholder="${ttA('packs.org_folder_ph')}" oninput="clOrgFolder(${i},this.value)">
+        <span class="count">${ttN('packs.org_entries',g.entries.length)} · ${ttN('packs.org_units',g.units.length)}</span>
+        <button class="mini" onclick="clOrgAdding(${i})">${tt('packs.org_add_units')}</button>
+        <button class="mini" title="${ttA('packs.org_remove')}" onclick="clOrgDrop(${i})">✕</button></div>
+      ${g.name?`<div class="count">${esc(g.name)} (${esc(g.faction)})</div>`:''}
+      <div class="count">${[...g.units.map(t=>`<span class="badge">${esc(t)} <a onclick="clOrgDropItem(${i},'units','${q1(esc(t))}')">✕</a></span>`),
+        ...g.entries.slice(0,30).map(n=>`<span class="badge">${esc(n)} <a onclick="clOrgDropItem(${i},'entries','${q1(esc(n))}')">✕</a></span>`)].join(' ')}${g.entries.length>30?' …':''}</div>
+      ${o.adding===i?upkHtml('clOrgPick',clOrgUnits(),{skip:g.units,onPick:t=>clOrgAddUnit(i,t)}):''}
+    </div>`).join('');
+  const p=o.plan, why=CL_ORG_WHY();
+  const counts=p?Object.entries(p.kept.reduce((a,k)=>(a[k.why]=(a[k.why]||0)+1,a),{})):[];
+  return `<div class="count">${tt('packs.org_note')}</div>
+    <div class="barrow"><button onclick="clOrgSuggest()">${tt('packs.org_suggest')}</button>
+      <button onclick="clOrgNew()">${tt('packs.org_new')}</button>
+      ${o.groups.length?`<button onclick="clOrgPlan()">${tt('packs.org_plan')}</button>`:''}</div>
+    ${o.err?`<div class="w-bad">${esc(o.err)}</div>`:''}
+    ${groups}
+    ${p?`<div>${tt('packs.org_found',{moves:p.moves.length,same:p.same.length,kept:p.kept.length})}</div>
+      ${counts.map(([k,n])=>`<div class="count">${esc(why[k]||k)}: ${n}</div>`).join('')}
+      <div class="treebox" style="max-height:200px;overflow:auto">${p.moves.slice(0,60).map(m=>`<div class="count">${esc(m.old)} → ${esc(m.new)}</div>`).join('')}
+        ${p.kept.slice(0,40).map(k=>`<div class="count w-warn">${esc(k.rel)}: ${esc(why[k.why]||k.why)}</div>`).join('')}</div>
+      ${p.moves.length||p.same.length?`<button class="primary" onclick="clOrgApply()">${tt('packs.org_go')}</button>`:`<div class="count">${tt('packs.org_none')}</div>`}`:''}`;
+}
+function clOrgPaint(){ const el=document.getElementById('clOrg'); if(el)el.innerHTML=clOrgHtml(); }
+function clOrgFolder(i,v){ const o=clOrg(); o.groups[i].folder=v; o.plan=null; o.done=null; }
+function clOrgNew(){ const o=clOrg(); o.groups.push({folder:'unit_models/_Units/',entries:[],units:[]}); o.plan=null; o.adding=o.groups.length-1; clOrgPaint(); }
+function clOrgDrop(i){ const o=clOrg(); o.groups.splice(i,1); o.plan=null; o.adding=-1; clOrgPaint(); }
+function clOrgDropItem(i,key,v){ const o=clOrg(); o.groups[i][key]=o.groups[i][key].filter(x=>x!==v); o.plan=null; clOrgPaint(); }
+function clOrgAdding(i){ const o=clOrg(); o.adding=o.adding===i?-1:i; clOrgPaint(); }
+function clOrgAddUnit(i,t){ const o=clOrg(), g=o.groups[i]; if(g&&!g.units.includes(t))g.units.push(t); o.plan=null; clOrgPaint(); }
+async function clOrgSuggest(){
+  const c=state.clean, o=clOrg(); o.busy=true; o.err=''; clOrgPaint();
+  try{ const r=await api.post('/api/bmdb/organise_suggest',{mod:c.a.mod}); o.groups=r.groups.map(g=>({...g,units:[]})); o.plan=null; }
+  catch(e){ o.err=errText(e); }
+  o.busy=false; if(state.clean===c)clOrgPaint();
+}
+const clOrgBody=()=>({mod:state.clean.a.mod,groups:clOrg().groups.map(g=>({folder:g.folder,entries:g.entries,units:g.units}))});
+async function clOrgPlan(){
+  const c=state.clean, o=clOrg(); o.busy=true; o.err=''; clOrgPaint();
+  try{ o.plan=await api.post('/api/bmdb/organise_plan',clOrgBody()); }catch(e){ o.err=errText(e); o.plan=null; }
+  o.busy=false; if(state.clean===c)clOrgPaint();
+}
+async function clOrgApply(){
+  const c=state.clean, o=clOrg(), p=o.plan; if(!p)return;
+  if(!confirm(tt('packs.org_confirm',{moves:p.moves.length,same:p.same.length,folders:o.groups.length,kept:p.kept.length,mod:c.a.mod})))return;
+  o.busy=true; clOrgPaint();
+  try{ o.done=await api.post('/api/bmdb/organise_apply',clOrgBody()); state.bmdb=null; state.destData=null; }
+  catch(e){ o.err=errText(e); }
+  o.busy=false; if(state.clean===c)clOrgPaint();
+}
 function clDedupeHtml(){
   const d=(state.clean||{}).dd||{};
   if(d.busy)return `<div class="count">${tt('packs.dedupe_busy')}</div>`;
@@ -225,6 +292,9 @@ function renderCleanup(){
       ${sec('merges',tt('packs.soldier_only_entries_with_an_identical'),()=>clMergeBody())}
       ${sec('mounts',tt('packs.mounts_no_unit_rides'),()=>clMountBody())}
       ${sec('orphans',tt('packs.files_under_unit_models_no_entry'),()=>clOrphanBody())}
+
+      <fieldset style="margin-top:10px"><legend>${tt('packs.org_head')}</legend>
+        <div id="clOrg">${clOrgHtml()}</div></fieldset>
 
       <fieldset style="margin-top:10px"><legend>${tt('packs.dedupe_head')}</legend>
         <div id="clDedupe">${clDedupeHtml()}</div></fieldset>

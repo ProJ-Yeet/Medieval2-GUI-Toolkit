@@ -15189,5 +15189,37 @@
  },
  "packs.dedupe_none": "Ninguna pareja de texturas mencionadas en los modelos de batalla corresponde al mismo archivo.",
  "packs.dedupe_note": "Texturas y mapas normales de este mod que, aunque tienen nombres distintos, son exactamente el mismo archivo byte por byte. Cada grupo se redirige a una copia y se eliminan las demás. Solo se comparan los archivos del mod; no se escribe nada hasta que confirmes.",
- "cards.gen_bone_rings_title": "Anillos de rotación en este hueso, uno por eje como en Blender (X rojo, Y verde, Z azul). Arrastra por un anillo para girar el hueso alrededor de ese eje; suelta para conservar la rotación o haz clic derecho para restablecerla."
+ "cards.gen_bone_rings_title": "Anillos de rotación en este hueso, uno por eje como en Blender (X rojo, Y verde, Z azul). Arrastra por un anillo para girar el hueso alrededor de ese eje; suelta para conservar la rotación o haz clic derecho para restablecerla.",
+ "eng.bmdborganise.bad_folder": "{folder} no es una carpeta dentro de la carpeta de datos del mod",
+ "eng.bmdborganise.no_unit": "{unit} no es una unidad de este mod",
+ "eng.bmdborganise.nothing": "todos los archivos ya están en su carpeta o deben quedarse donde están",
+ "eng.bmdborganise.summary": "{moved} archivos trasladados a {groups} carpetas, {same} copias idénticas ya existentes conservadas, {kept} dejados donde estaban",
+ "packs.org_add_units": "Añadir unidades…",
+ "packs.org_busy": "Leyendo los modelos de batalla y los archivos que indican. En un mod grande esto tarda aproximadamente un minuto…",
+ "packs.org_confirm": "¿Mover {moves} archivos del mod {mod} a {folders} carpetas y conservar {same} copias idénticas que ya están allí?\n\n{kept} archivos se quedan donde están por los motivos indicados. Primero se hace una copia de seguridad de modeldb, y el 🕑 registro permite deshacerlo: cada archivo vuelve a donde estaba.",
+ "packs.org_entries": {
+  "one": "{count} entrada",
+  "many": "{count} entradas",
+  "other": "{count} entradas"
+ },
+ "packs.org_folder_ph": "unit_models/_Units/my_folder/subfolder",
+ "packs.org_found": "{moves} archivos por mover, {same} ya están allí como copias idénticas, {kept} se quedarán donde están:",
+ "packs.org_go": "Mover los archivos",
+ "packs.org_head": "Organizar en carpetas",
+ "packs.org_new": "Nueva carpeta",
+ "packs.org_none": "No se movería nada.",
+ "packs.org_note": "Coloca la malla y las texturas de cada modelo en una carpeta: una por facción (solo sus unidades usan el modelo) o en carpetas y subcarpetas propias para las unidades que añadas. Las mallas van en la carpeta y las texturas en su carpeta de texturas. Un archivo se queda donde está si otro modelo también lo usa. No se mueve nada hasta que lo confirmes.",
+ "packs.org_plan": "Mostrar qué se moverá",
+ "packs.org_remove": "Quitar esta carpeta de la lista",
+ "packs.org_suggest": "Una carpeta por facción",
+ "packs.org_units": {
+  "one": "{count} unidad",
+  "many": "{count} unidades",
+  "other": "{count} unidades"
+ },
+ "packs.org_why_clash": "otro archivo de la carpeta ya tiene ese nombre",
+ "packs.org_why_folders": "lo usan modelos que van a carpetas distintas",
+ "packs.org_why_named": "otro archivo del mod lo menciona",
+ "packs.org_why_not_mod": "no es un archivo propio del mod (pertenece al juego o a un paquete)",
+ "packs.org_why_shared": "también lo usa un modelo que se queda donde está"
 }

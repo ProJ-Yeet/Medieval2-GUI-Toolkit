@@ -636,6 +636,13 @@ check("the Clean up dialog finds identical textures, and writes only on a confir
       "<div id=\"clDedupe\">" in packs_js and "'/api/bmdb/texture_dupes_plan'" in packs_js
       and "if(!confirm(tt('packs.dedupe_confirm'" in packs_js)
 
+print("\n== model files organised into folders (130h part two) ==")
+check("the Clean up dialog suggests a folder per faction, takes folders of the user's own with units, "
+      "plans first and moves only on a confirm",
+      "<div id=\"clOrg\">" in packs_js and "'/api/bmdb/organise_suggest'" in packs_js
+      and "upkHtml('clOrgPick'" in packs_js and "if(!confirm(tt('packs.org_confirm'" in packs_js)
+check("typing a folder name never repaints its box", "function clOrgFolder(i,v){ const o=clOrg(); o.groups[i].folder=v; o.plan=null; o.done=null; }" in packs_js)
+
 print("\n== the 3D stage's height and the right panel's width are two settings (130b) ==")
 # They shared v3_dock_px: a stage dragged taller in full screen came back as a
 # wider right panel in the unit editor and the transfer composer.
