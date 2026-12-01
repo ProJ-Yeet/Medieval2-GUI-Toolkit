@@ -98,11 +98,12 @@ groups = [{"folder": "unit_models/_Units/my_picks/elite", "entries": [pick_entry
           {"folder": "data/unit_models/_Units/my_picks/by_unit", "units": [pick_unit.type]}]
 print("\n== the plan ==")
 p = bo.plan(mod, groups)
-try:
-    bo.plan(mod, [{"folder": "C:/elsewhere", "entries": [pick_entry.name]}])
-    check("a folder outside data/ is refused", False)
-except bo.OrganiseError:
-    check("a folder outside data/ is refused", True)
+for bad in ("C:/elsewhere", "../../elsewhere", "unit_models/../../../elsewhere", "data/../.."):
+    try:
+        bo.plan(mod, [{"folder": bad, "entries": [pick_entry.name]}])
+        check(f"a folder outside data/ is refused ({bad})", False)
+    except bo.OrganiseError:
+        check(f"a folder outside data/ is refused ({bad})", True)
 check("a unit brings its own entry", p["groups"][1]["entries"] == pick_unit.model_names()[:1] or
       [x.lower() for x in p["groups"][1]["entries"]] == [n.lower() for n in pick_unit.model_names()])
 shared = [k for k in p["kept"] if k["why"] == "shared"]
@@ -127,8 +128,11 @@ check("the partner entry is untouched", mod2.modeldb.by_name()[partner].raw == b
 check("the modeldb still reads, every entry there", len(mod2.modeldb.entries) == len(real.modeldb.entries))
 check("one Log record listing every rename", len(r["manifest"]["moved"]) == len(r["moves"])
       and [x["action"] for x in config.load_log()] == ["organise"])
-transfer._put_back(data, Path(r["backup_root"]), r["manifest"])
+# the Log's own Undo, as the page's button calls it, not only its inner step
+u = transfer.undo(r["id"])
 after = tree(data)
+check("the Log's Undo takes it back and marks it undone",
+      u.get("undone") is True and [x.get("undone") for x in config.load_log()] == [True])
 check("Undo puts every file back where it was, byte for byte, and the new folders are gone",
       after == before and not (data / "unit_models/_Units/my_picks").exists())
 

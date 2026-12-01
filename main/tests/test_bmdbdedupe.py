@@ -82,7 +82,7 @@ check("the copies are deleted, but the one a text file names is kept",
 check(f"the bytes freed are counted ({r['freed']})", r["freed"] > 0)
 check("one Log record", [x["action"] for x in config.load_log()] == ["texture_dedupe"])
 
-transfer._put_back(data, Path(r["backup_root"]), r["manifest"])
+check("the Log's Undo runs and marks it undone", transfer.undo(r["id"]).get("undone") is True)
 after = {p.relative_to(data).as_posix(): sha(p) for p in data.rglob("*") if p.is_file()}
 check("Undo puts every byte back: the modeldb and the deleted copies", after == before)
 

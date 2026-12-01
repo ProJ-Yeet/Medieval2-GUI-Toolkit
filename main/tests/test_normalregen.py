@@ -107,7 +107,7 @@ check("the one it replaced is backed up, the rest are new",
       rec["manifest"]["backed_up"] == [rows[0]["normal"]] and len(rec["manifest"]["created"]) == len(rec["done"]) - 1)
 log = [r for r in config.load_log() if r.get("id") == rec["id"]]
 check("one Log record", len(log) == 1 and log[0]["action"] == "normals")
-transfer._put_back(Path(mod.data), Path(rec["backup_root"]), rec["manifest"])
+check("the Log's Undo runs and marks it undone", transfer.undo(rec["id"]).get("undone") is True)
 check("Undo puts the old normal back and takes the new ones away",
       first.read_bytes() == b"the old normal" and not any(f.is_file() for f in written[1:]))
 
