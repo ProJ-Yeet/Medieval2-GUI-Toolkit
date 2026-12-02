@@ -14246,5 +14246,10 @@
  "builder.tip_move_speed": "MUG Unit Builder：只有在此处设置数字时才会写入 move_speed_mod。坐骑根据马匹、品种和马铠决定的速度属于设计元数据（由 descr_mount 管理）。",
  "builder.tip_mount_effect": "MUG Unit Builder：骑兵的 mount_effect，例如 \"horse +2, camel +1\"。",
  "builder.wattr_spear": "对骑兵攻击 +8，对步兵攻击 -4。准备就绪时，会将全部骑兵冲锋加成反弹给马匹。",
- "builder.wattr_light_spear": "对骑兵防御 +8，对步兵防御 -4。准备就绪时，会反弹一半的骑兵冲锋。"
+ "builder.wattr_light_spear": "对骑兵防御 +8，对步兵防御 -4。准备就绪时，会反弹一半的骑兵冲锋。",
+ "edrecruit.keep_all": "↺ 全部保留",
+ "edrecruit.keep_all_title": "恢复所有已勾选待移除的池。更改尚未写入。",
+ "edrecruit.remove_all": "🗑 全部移除",
+ "edrecruit.remove_all_title": "将此部队的所有招募池标记为待移除。“保存更改”会写入更改；在此之前，“全部保留”可以将它们恢复。",
+ "edrecruit.remove_all_drops_new": "这也会移除此处暂存的 {n} 个新池，且无法恢复。全部移除？"
 }

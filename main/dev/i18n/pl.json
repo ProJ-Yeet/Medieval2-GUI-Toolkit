@@ -15698,5 +15698,10 @@
  "builder.tip_move_speed": "MUG Unit Builder: move_speed_mod jest zapisywane tylko wtedy, gdy podano tu liczbę. Wierzchowiec: jego prędkość zależy od konia, rasy i pancerza, a dane te należą do projektu (odpowiada za nie descr_mount).",
  "builder.tip_mount_effect": "MUG Unit Builder: Kawaleria używa mount_effect, np. dla wierzchowca: \"horse +2, camel +1\".",
  "builder.wattr_spear": "Kawaleria: atak +8, piechota: -4. Szarża: w gotowości odbija pełny bonus kawalerii na konie.",
- "builder.wattr_light_spear": "Kawaleria: obrona +8, piechota: -4. Szarża: w gotowości odbija połowę jej bonusu."
+ "builder.wattr_light_spear": "Kawaleria: obrona +8, piechota: -4. Szarża: w gotowości odbija połowę jej bonusu.",
+ "edrecruit.keep_all": "↺ Zachowaj wszystkie",
+ "edrecruit.keep_all_title": "Przywróć wszystkie pule oznaczone do usunięcia. Nie zapisano jeszcze żadnych zmian.",
+ "edrecruit.remove_all": "🗑 Usuń wszystkie",
+ "edrecruit.remove_all_title": "Oznacz wszystkie pule rekrutacyjne tej jednostki do usunięcia. „Zapisz zmiany” zapisuje wybór; do tego czasu „Zachowaj wszystkie” je przywróci.",
+ "edrecruit.remove_all_drops_new": "Spowoduje to również usunięcie {n} nowych pul przygotowanych tutaj, których nie da się przywrócić. Usuń wszystkie?"
 }

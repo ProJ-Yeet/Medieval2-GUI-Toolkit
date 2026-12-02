@@ -107,6 +107,22 @@ function edRecDropAdd(i){
   edRecOn().adds.splice(i,1);
   edRenderTab();
 }
+/* Remove all / Keep all: every pool in the file ticked for removal at once, or
+   all of them back. Nothing is written until Save, so the file's pools come
+   back with Keep all; staged new pools are dropped too, which cannot be undone,
+   so that part asks first. */
+function edRecAllGone(){
+  const r=edRecOn();
+  return !r.adds.length&&edRecRows().every(x=>r.dels.includes(edRecKey(x)));
+}
+function edRecRemoveAll(){
+  const r=edRecOn();
+  if(edRecAllGone()){ r.dels=[]; edRenderTab(); return; }
+  if(r.adds.length&&!confirm(tt('edrecruit.remove_all_drops_new',{n:r.adds.length})))return;
+  r.adds.splice(0);
+  r.dels=edRecRows().map(edRecKey);
+  edRenderTab();
+}
 
 /* ---- is there anything to write ---- */
 function edRecRowDirty(row){
@@ -225,7 +241,12 @@ function edRecTab(){
         ? ` <span class="badge good">${tt('edrecruit.staged',{adds_n:r.adds.length})}</span>`:'',rows2:rows.length
         ? tt('edrecruit.every_building_line_in_this_mod')
         : tt('edrecruit.no_building_line_in_this_mod')})}
-      <button class="primary" style="margin-left:auto"
+      ${rows.length+r.adds.length>1?(edRecAllGone()
+        ?`<button style="margin-left:auto" title="${ttA('edrecruit.keep_all_title')}"
+            onclick="edRecRemoveAll()">${tt('edrecruit.keep_all')}</button>`
+        :`<button class="danger" style="margin-left:auto" title="${ttA('edrecruit.remove_all_title')}"
+            onclick="edRecRemoveAll()">${tt('edrecruit.remove_all')}</button>`):''}
+      <button class="primary" style="margin-left:${rows.length+r.adds.length>1?'6px':'auto'}"
         onclick="edRecAddOpen()">${tt('edrecruit.add_a_building')}</button>
     </div>
     ${e.newType&&e.newType!==e.d.type?`<div class="ownwarn" style="margin:10px 0 0">

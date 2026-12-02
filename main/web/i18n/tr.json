@@ -14399,5 +14399,10 @@
  "builder.tip_move_speed": "MUG Unit Builder: move_speed_mod yalnızca buraya bir sayı girildiğinde yazılır. At, ırk ve zırha bağlı binek hızı tasarım üst verisidir (descr_mount bunu yönetir).",
  "builder.tip_mount_effect": "MUG Unit Builder: süvari bineği için mount_effect, örneğin \"horse +2, camel +1\".",
  "builder.wattr_spear": "Süvariye karşı +8 saldırı ve piyadeye karşı -4. Hazır beklerken tam süvari hücum bonusunu atlara geri yansıtır.",
- "builder.wattr_light_spear": "Süvariye karşı +8 savunma ve piyadeye karşı -4. Hazır beklerken süvari hücumunun yarısını geri yansıtır."
+ "builder.wattr_light_spear": "Süvariye karşı +8 savunma ve piyadeye karşı -4. Hazır beklerken süvari hücumunun yarısını geri yansıtır.",
+ "edrecruit.keep_all": "↺ Tümünü koru",
+ "edrecruit.keep_all_title": "Silinmek üzere işaretlenmiş tüm havuzları geri getirin. Henüz hiçbir şey yazılmadı.",
+ "edrecruit.remove_all": "🗑 Tümünü kaldır",
+ "edrecruit.remove_all_title": "Bu birimin tüm devşirme havuzlarını silinmek üzere işaretleyin. “Değişiklikleri kaydet” seçimi kaydeder; o zamana kadar “Tümünü koru” hepsini geri getirir.",
+ "edrecruit.remove_all_drops_new": "Burada hazırlanan {n} yeni havuz da kaldırılır ve geri getirilemez. Tümünü kaldır?"
 }

@@ -15432,5 +15432,10 @@
  "builder.tip_move_speed": "MUG Unit Builder: move_speed_mod solo se escribe cuando se establece un número aquí. La velocidad de la montura según el caballo, la raza y la barda es metadato de diseño (descr_mount la controla).",
  "builder.tip_mount_effect": "MUG Unit Builder: mount_effect de montura para caballería, como \"horse +2, camel +1\".",
  "builder.wattr_spear": "+8 de ataque contra caballería y -4 contra infantería. Si está preparada, devuelve a los caballos toda la carga de caballería.",
- "builder.wattr_light_spear": "+8 de defensa contra caballería y -4 contra infantería. Si está preparada, devuelve la mitad de la carga de caballería."
+ "builder.wattr_light_spear": "+8 de defensa contra caballería y -4 contra infantería. Si está preparada, devuelve la mitad de la carga de caballería.",
+ "edrecruit.keep_all": "↺ Conservar todo",
+ "edrecruit.keep_all_title": "Restablece todas las reservas marcadas para eliminar. Aún no se ha guardado nada.",
+ "edrecruit.remove_all": "🗑 Eliminar todo",
+ "edrecruit.remove_all_title": "Marca todas las reservas de reclutamiento de esta unidad para eliminarlas. «Guardar cambios» guarda la selección; hasta entonces, «Conservar todo» las restaura.",
+ "edrecruit.remove_all_drops_new": "Esto también elimina las {n} reservas nuevas preparadas aquí, que no se pueden recuperar. ¿Eliminar todo?"
 }

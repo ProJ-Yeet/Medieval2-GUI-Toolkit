@@ -15051,5 +15051,10 @@
  "builder.tip_move_speed": "MUG Unit Builder : move_speed_mod n'est écrit que si un nombre est saisi ici. La vitesse de la monture, selon le cheval, la race et le caparaçon, relève des métadonnées de conception (descr_mount la gère).",
  "builder.tip_mount_effect": "MUG Unit Builder : mount_effect de monture pour la cavalerie, par exemple \"horse +2, camel +1\".",
  "builder.wattr_spear": "+8 en attaque contre la cavalerie et -4 contre l'infanterie. En position, renvoie toute la charge de cavalerie sur les chevaux.",
- "builder.wattr_light_spear": "+8 en défense contre la cavalerie et -4 contre l'infanterie. En position, renvoie la moitié de la charge de cavalerie."
+ "builder.wattr_light_spear": "+8 en défense contre la cavalerie et -4 contre l'infanterie. En position, renvoie la moitié de la charge de cavalerie.",
+ "edrecruit.keep_all": "↺ Tout conserver",
+ "edrecruit.keep_all_title": "Rétablit toutes les réserves cochées pour suppression. Rien n’a encore été enregistré.",
+ "edrecruit.remove_all": "🗑 Tout supprimer",
+ "edrecruit.remove_all_title": "Coche toutes les réserves de recrutement de cette unité pour les supprimer. «Enregistrer les modifications» enregistre la sélection ; d’ici là, «Tout conserver» les rétablit.",
+ "edrecruit.remove_all_drops_new": "Cela supprime aussi les {n} nouvelles réserves préparées ici, qui ne pourront pas être rétablies. Tout supprimer ?"
 }

@@ -14931,5 +14931,10 @@
  "builder.tip_move_speed": "MUG Unit Builder: move_speed_mod wird nur geschrieben, wenn hier eine Zahl gesetzt ist. Die Geschwindigkeit des Reittiers durch Pferd, Rasse und Rossharnisch ist Designmetadatum (descr_mount ist dafür zuständig).",
  "builder.tip_mount_effect": "MUG Unit Builder: mount_effect für Kavallerie, etwa \"horse +2, camel +1\".",
  "builder.wattr_spear": "+8 Angriff gegen Kavallerie und -4 gegen Infanterie. In Stellung wirft es den vollen Kavallerieansturm auf die Pferde zurück.",
- "builder.wattr_light_spear": "+8 Verteidigung gegen Kavallerie und -4 gegen Infanterie. In Stellung wirft es die Hälfte des Kavallerieansturms zurück."
+ "builder.wattr_light_spear": "+8 Verteidigung gegen Kavallerie und -4 gegen Infanterie. In Stellung wirft es die Hälfte des Kavallerieansturms zurück.",
+ "edrecruit.keep_all": "↺ Alle behalten",
+ "edrecruit.keep_all_title": "Alle Pools, die zum Entfernen markiert sind, wiederherstellen. Es wurde noch nichts gespeichert.",
+ "edrecruit.remove_all": "🗑 Alle entfernen",
+ "edrecruit.remove_all_title": "Alle Rekrutierungspools dieser Einheit zum Entfernen markieren. „Änderungen speichern“ speichert die Auswahl; bis dahin stellt „Alle behalten“ sie wieder her.",
+ "edrecruit.remove_all_drops_new": "Dadurch werden auch die {n} hier vorgemerkten neuen Pools entfernt, die nicht wiederhergestellt werden können. Alle entfernen?"
 }
