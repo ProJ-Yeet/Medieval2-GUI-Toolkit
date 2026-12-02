@@ -14755,5 +14755,9 @@
  "buildings.copied_pools_open_another_building": {
   "one": "{count} Pool kopiert. Öffne ein anderes Gebäude und drücke 📋 Einfügen im Header seiner Rekrutierung.",
   "other": "{count} Pools kopiert. Öffne ein anderes Gebäude und drücke 📋 Einfügen im Header seiner Rekrutierung."
- }
+ },
+ "eng.animedit.cut_keys_leaves_too_few": "Keys {lo} bis {hi} ausschneiden: Diese Animation hat Keys von 0 bis {x}, mindestens zwei müssen bleiben.",
+ "v3anim.cut_out_keys": "Keys ausschneiden",
+ "v3anim.cut_keys_to": "{num} bis {num2}",
+ "v3anim.cut_title": "Nimmt diesen Abschnitt aus der Mitte der Animation. Die Keys danach rücken nach, einen Key-Schritt auseinander. Die Keys sind nummeriert wie in der Datei, wie bei Keys behalten."
 }

@@ -14878,5 +14878,9 @@
   "other": "{count} choix sont mémorisés pour {src} vers {dst} et servent pour chaque unité transférée."
  },
  "transfer.fac_saved_none": "Une faction choisie ici est mémorisée pour {src} vers {dst} et sert ensuite pour chaque unité transférée.",
- "eng.edit.skeleton_case_differs": "{name} : le pack d'animations écrit le squelette '{spelled}', et non '{skeleton}'. Le jeu cherche le nom exact, l'unité apparaîtra donc sans son squelette."
+ "eng.edit.skeleton_case_differs": "{name} : le pack d'animations écrit le squelette '{spelled}', et non '{skeleton}'. Le jeu cherche le nom exact, l'unité apparaîtra donc sans son squelette.",
+ "eng.animedit.cut_keys_leaves_too_few": "Supprimer les clés {lo} à {hi} : cette animation comporte des clés de 0 à {x}, et au moins deux doivent rester.",
+ "v3anim.cut_out_keys": "Supprimer les clés",
+ "v3anim.cut_keys_to": "{num} à {num2}",
+ "v3anim.cut_title": "Supprime cette portion au milieu de l'animation. Les clés suivantes se rapprochent, avec l'intervalle d'une clé entre elles. Les clés sont numérotées comme dans le fichier, comme pour \"Conserver les clés\"."
 }

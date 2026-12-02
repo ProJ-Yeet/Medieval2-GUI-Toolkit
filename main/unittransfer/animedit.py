@@ -12,6 +12,10 @@ The edits, applied in this order whatever order they are given in::
     keys      [{bone, key, euler}]    set a bone's rotation at one key outright,
                                       the key numbered as the file has it
     trim      [first key, last key]   keep that stretch; its times start at 0
+    cut       [first key, last key]   take that stretch out of the middle; the
+                                      keys after it close up, one key's step
+                                      apart (keys numbered as the file has them,
+                                      as trim's are)
     speed     2.0                     play in half the time (times / speed)
     in_place  true                    take a cycle's travel out of the pelvis
     scale     [sx, sy, sz]            every pivot and position key, per axis
@@ -148,13 +152,24 @@ def apply_edits(anim: casanim.Animation, edits: Optional[Dict]) -> casanim.Anima
             _full(t, keys, "rot")
         t.rot[k * 4:k * 4 + 4] = array("f", quat_from_euler(kv.get("euler") or (0, 0, 0)))
 
-    trim = e.get("trim")
-    if trim:
-        lo, hi = int(trim[0]), int(trim[1])
+    trim, cut = e.get("trim"), e.get("cut")
+    if trim or cut:
+        lo, hi = (int(trim[0]), int(trim[1])) if trim else (0, keys - 1)
         if not 0 <= lo < hi < keys:
             raise EditError(_i18n.msg("eng.animedit.keep_keys_to_this_animation_has", "keep keys {lo} to {hi}: this animation has keys 0 to {x}", lo=lo, hi=hi, x=keys - 1))
-        t0 = a.key_times[lo]
-        a.key_times = array("f", [t - t0 for t in a.key_times[lo:hi + 1]])
+        keep = list(range(lo, hi + 1))
+        if cut:
+            c0, c1 = int(cut[0]), int(cut[1])
+            keep = [k for k in keep if not c0 <= k <= c1]
+            if not (0 <= c0 <= c1 < keys) or len(keep) < 2:
+                raise EditError(_i18n.msg("eng.animedit.cut_keys_leaves_too_few", "cut keys {lo} to {hi}: this animation has keys 0 to {x}, and at least two must stay", lo=c0, hi=c1, x=keys - 1))
+        # the kept keys close up: across the cut, one key's step (the step
+        # into the key after it), so the motion does not pause or jump in time
+        old = a.key_times
+        times = [0.0]
+        for i, j in zip(keep, keep[1:]):
+            times.append(times[-1] + (old[j] - old[j - 1]))
+        a.key_times = array("f", times)
         for t in a.tracks:
             for what, width in (("rot", 4), ("pos", 3)):
                 arr = getattr(t, what)
@@ -163,8 +178,11 @@ def apply_edits(anim: casanim.Animation, edits: Optional[Dict]) -> casanim.Anima
                     # a short track (the 3.02 engines) holds its last key past its end
                     _full(t, keys, what)
                     arr = getattr(t, what)
-                    setattr(t, what, array("f", arr[lo * width:(hi + 1) * width]))
-        keys = hi - lo + 1
+                    out = array("f")
+                    for k in keep:
+                        out.extend(arr[k * width:(k + 1) * width])
+                    setattr(t, what, out)
+        keys = len(keep)
         a.length = a.key_times[-1]
 
     speed = e.get("speed")

@@ -15256,5 +15256,9 @@
  },
  "transfer.fac_saved_none": "La facción elegida aquí se recuerda para {src} a {dst} y se usa después con cada unidad que se traiga.",
  "transfer.fac_forget": "Olvidarlas",
- "eng.edit.skeleton_case_differs": "{name}: el paquete de animaciones escribe el esqueleto '{spelled}', no '{skeleton}'. El juego busca el nombre exacto, así que la unidad aparecerá sin su esqueleto."
+ "eng.edit.skeleton_case_differs": "{name}: el paquete de animaciones escribe el esqueleto '{spelled}', no '{skeleton}'. El juego busca el nombre exacto, así que la unidad aparecerá sin su esqueleto.",
+ "eng.animedit.cut_keys_leaves_too_few": "Recorta las claves {lo} a {hi}: esta animación tiene claves de 0 a {x}, y deben quedar al menos dos.",
+ "v3anim.cut_out_keys": "Eliminar claves",
+ "v3anim.cut_keys_to": "{num} a {num2}",
+ "v3anim.cut_title": "Elimina este tramo del centro de la animación. Las claves posteriores se acercan, separadas por el intervalo de una clave. Las claves se numeran como en el archivo, igual que en \"Conservar claves\"."
 }

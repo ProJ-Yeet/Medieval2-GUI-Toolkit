@@ -111,6 +111,19 @@ else:
           and all(tr.rot_keys in (0, 1, 9) for tr in t.tracks))
     check("and the trimmed pelvis is the original's keys 2 to 10",
           list(t.tracks[1].rot) == list(walk.tracks[1].rot[8:44]))
+    c = ae.apply_edits(walk, {"cut": [4, 6]})
+    step = walk.key_times[7] - walk.key_times[6]
+    check(f"cut takes keys 4 to 6 out of the middle: {keys - 3} keys ({len(c.key_times)})",
+          len(c.key_times) == keys - 3 and c.key_times[0] == 0
+          and all(tr.rot_keys in (0, 1, keys - 3) for tr in c.tracks))
+    check("and the keys either side meet, one key's step apart, the rest closed up",
+          list(c.tracks[1].rot[:16]) == list(walk.tracks[1].rot[:16])
+          and list(c.tracks[1].rot[16:20]) == list(walk.tracks[1].rot[28:32])
+          and abs((c.key_times[4] - c.key_times[3]) - step) < 1e-6
+          and abs(c.length - (walk.key_times[-1] - (walk.key_times[6] - walk.key_times[3]))) < 1e-5)
+    tc = ae.apply_edits(walk, {"trim": [2, 10], "cut": [5, 6]})
+    check("trim and cut together, both numbered as the file has them: keys 2-4 and 7-10",
+          len(tc.key_times) == 7 and list(tc.tracks[1].rot[12:16]) == list(walk.tracks[1].rot[28:32]))
     s = ae.apply_edits(walk, {"speed": 2})
     check(f"speed 2 halves the length ({walk.length:g} s to {s.length:g} s)",
           abs(s.length - walk.length / 2) < 1e-6 and abs(s.key_times[-1] - walk.key_times[-1] / 2) < 1e-6)
@@ -144,6 +157,8 @@ else:
           g.rot_keys == 3 and list(g.rot[0:4]) == [0, 0, 0, 1] and list(g.rot[4:8]) == [0, 0, 0, 1]
           and ae.euler_from_quat(g.rot[8:12]) == [0.0, 90.0, 0.0])
     for bad, why in (({"trim": [5, 99]}, "trim past the end"), ({"speed": 0}, "a speed of zero"),
+                     ({"cut": [0, keys - 2]}, "a cut that leaves one key"),
+                     ({"cut": [3, 99]}, "a cut past the end"),
                      ({"offsets": [{"bone": "bone_tail", "euler": [1, 0, 0]}]}, "a bone it does not have")):
         try:
             ae.apply_edits(walk, bad)

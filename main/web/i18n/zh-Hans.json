@@ -14070,5 +14070,9 @@
  "eng.edit.skeleton_case_differs": "{name}：动画包中骨架的拼写是 '{spelled}'，而不是 '{skeleton}'。游戏会严格匹配名称，因此该部队会显示为缺少骨架。",
  "buildings.copied_pools_open_another_building": {
   "other": "已复制 {count} 个招募池。打开另一座建筑，在其招募标题中按“📋 粘贴”。"
- }
+ },
+ "eng.animedit.cut_keys_leaves_too_few": "剪切第 {lo} 至 {hi} 个关键帧：此动画有 0 至 {x} 个关键帧，至少必须保留两个。",
+ "v3anim.cut_out_keys": "剪切关键帧",
+ "v3anim.cut_keys_to": "{num} 至 {num2}",
+ "v3anim.cut_title": "从动画中间移除此段。后续关键帧会向前靠拢，每个关键帧间隔一个关键帧的步长。关键帧编号与文件中的编号相同，也与“保留关键帧”中的编号相同。"
 }

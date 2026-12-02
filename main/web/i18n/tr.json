@@ -14223,5 +14223,9 @@
   "one": "{count} havuz kopyalandı. Başka bir bina açın ve devşirme başlığındaki 📋 Yapıştır'a basın.",
   "other": "{count} havuz kopyalandı. Başka bir bina açın ve devşirme başlığındaki 📋 Yapıştır'a basın."
  },
- "buildings.copy_ticked_pools_title": "İşaretli her devşirme havuzunu (birim, sayılar ve gereksinimler) başka bir binaya yapıştırmak için kopyalayın"
+ "buildings.copy_ticked_pools_title": "İşaretli her devşirme havuzunu (birim, sayılar ve gereksinimler) başka bir binaya yapıştırmak için kopyalayın",
+ "eng.animedit.cut_keys_leaves_too_few": "{lo} ile {hi} arasındaki anahtar kareleri kes: bu animasyonda 0 ile {x} arasında anahtar kareler var ve en az ikisi kalmalı.",
+ "v3anim.cut_out_keys": "Anahtar kareleri kes",
+ "v3anim.cut_keys_to": "{num} ile {num2} arası",
+ "v3anim.cut_title": "Bu bölümü animasyonun ortasından çıkarır. Sonraki anahtar kareler, bir anahtar karelik aralıkla birbirine yaklaşır. Anahtar kareler, \"Anahtar kareleri koru\" seçeneğindeki gibi dosyadaki sıraya göre numaralandırılır."
 }

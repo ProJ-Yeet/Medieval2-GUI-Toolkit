@@ -15522,5 +15522,9 @@
   "few": "Skopiowano {count} pule. Otwórz inny budynek i naciśnij 📋 Wklej w nagłówku jego rekrutacji.",
   "many": "Skopiowano {count} pul. Otwórz inny budynek i naciśnij 📋 Wklej w nagłówku jego rekrutacji.",
   "other": "Skopiowano {count} puli. Otwórz inny budynek i naciśnij 📋 Wklej w nagłówku jego rekrutacji."
- }
+ },
+ "eng.animedit.cut_keys_leaves_too_few": "Usuń klatki kluczowe od {lo} do {hi}: ta animacja ma klatki kluczowe od 0 do {x}, a co najmniej dwie muszą pozostać.",
+ "v3anim.cut_out_keys": "Usuń klatki kluczowe",
+ "v3anim.cut_keys_to": "{num} do {num2}",
+ "v3anim.cut_title": "Usuń ten fragment ze środka animacji. Klatki kluczowe po nim zbliżą się do siebie o odstęp jednej klatki. Klatki kluczowe są numerowane tak jak w pliku, tak samo jak przy opcji \"Zachowaj klatki kluczowe\"."
 }

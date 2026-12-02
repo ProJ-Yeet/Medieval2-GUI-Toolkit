@@ -1384,6 +1384,7 @@ function v3AnimEditNew(data, row){
   const packable = v3AnimPackable(row);
   const base = (row.path || row.rel || 'action').replace(/^.*[\\/]/, '').replace(/\.cas$/i, '');
   return {open: false, speed: 1, trim: [0, Math.max(0, keys - 1)], in_place: false,
+          cutOn: false, cut: [Math.min(1, keys - 1), Math.min(2, keys - 1)],
           scale: [1, 1, 1], offsets: {}, keys: [], bone: '', turn: [0, 0, 0],
           saveAs: name + '_edited.cas', packName: base + '_edited', packable,
           target: packable ? 'pack' : 'loose', keep: true,
@@ -1394,6 +1395,7 @@ function v3AnimEditNew(data, row){
 function v3AnimEdits(){
   const e = v3.anim.edit, keys = (v3.anim.orig.times || []).length, out = {};
   if(e.trim[0] > 0 || e.trim[1] < keys - 1) out.trim = e.trim.slice();
+  if(e.cutOn) out.cut = e.cut.slice();
   if(+e.speed !== 1) out.speed = +e.speed;
   if(e.in_place) out.in_place = true;
   if(e.scale.some(v => +v !== 1)) out.scale = e.scale.map(Number);
@@ -1438,6 +1440,9 @@ function v3AnimEditHtml(){
     <button onclick="v3AnimPick(v3.anim.key)">${tt('v3ms3d.discard')}</button></div>` : ''}
   <div class="v3aed">
     <div class="v3aedrow">${tt('v3anim.keep_keys_to_of_0_to',{num:num(e.trim[0], 'v3AnimEditSet(\'trim0\', this.value)', 1),num2:num(e.trim[1], 'v3AnimEditSet(\'trim1\', this.value)', 1),x:keys - 1})}</div>
+    <div class="v3aedrow" title="${ttA('v3anim.cut_title')}"><label><input type="checkbox" ${e.cutOn ? 'checked' : ''}
+        onchange="v3AnimEditSet('cutOn', this.checked)">${tt('v3anim.cut_out_keys')}</label>${
+        tt('v3anim.cut_keys_to',{num:num(e.cut[0], 'v3AnimEditSet(\'cut0\', this.value)', 1),num2:num(e.cut[1], 'v3AnimEditSet(\'cut1\', this.value)', 1)})}</div>
     <div class="v3aedrow">${tt('v3anim.speed',{x:num(e.speed, 'v3AnimEditSet(\'speed\', this.value)', 0.05)})}
       <label><input type="checkbox" ${e.in_place ? 'checked' : ''} onchange="v3AnimEditSet('in_place', this.checked)">
         ${tt('v3anim.in_place')}</label></div>
@@ -1482,6 +1487,8 @@ function v3AnimEditSet(key, value){
   const keys = (v3.anim.orig.times || []).length;
   if(key === 'trim0') e.trim[0] = Math.max(0, Math.min(+value | 0, e.trim[1] - 1));
   else if(key === 'trim1') e.trim[1] = Math.max(e.trim[0] + 1, Math.min(+value | 0, keys - 1));
+  else if(key === 'cut0'){ e.cut[0] = Math.max(0, Math.min(+value | 0, keys - 1)); e.cut[1] = Math.max(e.cut[0], e.cut[1]); e.cutOn = true; }
+  else if(key === 'cut1'){ e.cut[1] = Math.max(0, Math.min(+value | 0, keys - 1)); e.cut[0] = Math.min(e.cut[0], e.cut[1]); e.cutOn = true; }
   else if(key.startsWith('scale')) e.scale[+key.slice(5)] = +value || 1;
   else if(key === 'speed') e.speed = Math.max(0.05, Math.min(20, +value || 1));
   else e[key] = value;
@@ -1505,10 +1512,19 @@ function v3AnimEditTurn(i, value){
 function v3AnimEditKey(){
   const a = v3.anim, e = a.edit;
   const bone = e.bone || a.orig.bones.map(b => b.name).find(x => !/^scene root$/i.test(x));
-  const k = v3AnimKeyNow() + (e.trim[0] || 0);
+  const k = v3AnimFileKey(v3AnimKeyNow());
   const euler = [0, 1, 2].map(i => +(document.getElementById('v3aek' + i) || {}).value || 0);
   e.keys = e.keys.filter(x => !(x.bone === bone && x.key === k)).concat([{bone, key: k, euler}]);
   v3AnimEditPreview();
+}
+
+/* The file's own number for a key of the edited animation: the trim takes
+   the start off, a cut takes a stretch out of the middle. */
+function v3AnimFileKey(k){
+  const e = v3.anim.edit, keep = [];
+  for(let i = e.trim[0]; i <= e.trim[1]; i++)
+    if(!(e.cutOn && i >= e.cut[0] && i <= e.cut[1])) keep.push(i);
+  return keep[Math.max(0, Math.min(k, keep.length - 1))];
 }
 
 async function v3AnimEditPreview(){
