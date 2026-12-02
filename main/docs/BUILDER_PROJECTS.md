@@ -99,6 +99,22 @@ rule changes. Use the native file for an exact toolkit round trip.
   status updates never rebuild the active input. Export responses for changed
   designs are refused, preventing a stale download.
 
+Phase 131 added the original MUG builder's own exports, each from the
+designer's Portable fold:
+
+- **SS6.4 CSV row** (`ss64`) and **SS6.4 CSV header** (`ss64_header`): the
+  original's `SS64_HEADERS`, 98 columns in its order, one row read back from
+  the EDU block the designer shows (`builder_projects.ss64_row`). Commas inside
+  a value become semicolons, as the original's `toCsv` does. Detached designs
+  take `builder_preview` as the type.
+- **Runtime design JSON** (`runtime`) and **mercenary pool snippets**
+  (`mercs`): the original's `downloadRuntimeMetadata` and
+  `downloadMercenaries`. Both are notes for a modder; neither is written to the
+  mod (the designer's own pool writer is Phase 107's). The snippets say
+  `EXPORT BLOCKED` with the reasons when the pool settings are not valid.
+- The art direction notes (`visual_*` inputs) are appended to the EDU text as
+  `;` comment lines when ticked; they never reach a field.
+
 Automated coverage is fixture-only Python service/HTTP and Node VM tests in
 `tests/test_builder_projects.py` and `tests/test_builder_projects_ui.js`.
 Human browser checks remain: file picker, actual clipboard permissions,

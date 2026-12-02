@@ -52,6 +52,33 @@ async function main(){
   assert.equal(calls.at(-1).body.design.inputs.pri_preset,preset);
   assert(els.bdResults.innerHTML.includes('stat_pri'));
  }
+ // Phase 131a-c: climate and bow culture as choices, the missing overrides, the summary.
+ change('climate_heat','-2');change('bow_culture','welsh');await tick();
+ assert.equal(calls.at(-1).body.design.inputs.climate_heat,'-2');
+ assert.equal(calls.at(-1).body.design.inputs.bow_culture,'welsh');
+ assert(modal.innerHTML.match(/value="-2" selected>Middle East/),'climate choice survives redraw');
+ assert(modal.innerHTML.includes('title="Combat Reforged'),'new controls name their rule');
+ for(const k of ['cost_turns','cost_wpn','cost_arm','proficiency_def','mount_heat'])assert(modal.innerHTML.includes('id="bd_'+k+'"'),'override '+k);
+ change('cost_wpn','80','input');await tick();assert.equal(calls.at(-1).body.design.overrides.inputs.cost_wpn,'80');
+ assert(els.bdResults.innerHTML.includes('class="bdsum"')&&els.bdResults.innerHTML.includes('Armour / defence skill / shield'),'stats summary');
+ c.bdInherit('cost_wpn');change('climate_heat','0');change('bow_culture','');await tick();
+ // 131h-j and 131g: weapon ticks, unit groups, new/delete items, refusals in words.
+ change('pri_tag_ap',true);change('pri_tag_spear_bonus',true);change('pri_spear_bonus','8');
+ const attr=()=>c.state.builder.design.overrides.inputs.pri_attr.split(', ');
+ assert(attr().includes('ap')&&attr().includes('spear_bonus_8'),'ticks add to the preset attributes');
+ change('pri_tag_ap',false);assert(!attr().includes('ap')&&attr().includes('spear_bonus_8'));
+ c.bdInherit('pri_attr');
+ change('utag_stakes',true);assert.equal(c.bdValue('extra_attrs'),'stakes');
+ assert(modal.innerHTML.match(/id="bd_utag_stakes"[^>]*checked/)&&modal.innerHTML.includes('title="Plants wooden stakes'));
+ change('utag_stakes',false);assert.equal(c.bdValue('extra_attrs'),'');
+ c.bdFamily('horse');els.bd_new_id={value:'my_horse'};c.bdPresetNew('horse');
+ assert(c.state.builder.design.presets.horse.my_horse,'new item copied');
+ c.state.builder.design.inputs.horse_type='my_horse';c.bdPresetDelete('horse');
+ assert(!c.state.builder.design.presets.horse.my_horse&&!('horse_type' in c.state.builder.design.inputs),'delete clears its choice');
+ els.bd_new_id={value:'destrier'};c.bdPresetNew('horse');assert(c.state.builder.error.includes('not taken'));c.state.builder.error='';
+ c.bdFamily('pri');
+ assert.equal(c.bdReason({reason:'duel_alias:pri'}),'Primary weapon has both duel and duelist: keep one of the two.'.replace('Primary weapon',c.bdLabel('pri')));
+ assert.equal(c.bdReason({reason:'what'}),strings['builder.invalid']);
  assert(c.bdEligible('pri','self_bow')===false);
  assert(c.bdPresetOptions('pri').includes('disabled'));
  // Inherited grips and automatic formation must display the effective defaults.

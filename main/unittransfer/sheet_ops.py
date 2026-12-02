@@ -10,7 +10,7 @@ from . import unit_sheets as sheets
 # id -> (EDU field, tuple member or None, type, view). Metadata stays outside EDU.
 FIELDS={
  'category':('category',None,'text','base'),'class':('class',None,'text','base'),
- 'unit_size':('soldier',1,'int','base'),'movement':('move_speed_mod',None,'number','base'),
+ 'unit_size':('soldier',1,'int','base'),'soldier_mass':('soldier',3,'number','base'),'movement':('move_speed_mod',None,'number','base'),
  'attack':('stat_pri',0,'int','base'),'charge':('stat_pri',1,'int','base'),
  'missile':('stat_pri',2,'text','base'),'range':('stat_pri',3,'number','base'),
  'ammo':('stat_pri',4,'number','base'),'attack_delay':('stat_pri',9,'number','base'),
@@ -31,6 +31,7 @@ FIELDS={
  'scrub':('stat_ground',0,'int','soft'),'sand':('stat_ground',1,'int','soft'),
  'forest':('stat_ground',2,'int','soft'),'snow':('stat_ground',3,'int','soft'),
  'mount_effect':('mount_effect',None,'list','soft'),
+ 'health':('stat_health',0,'int','soft'),'mount_health':('stat_health',1,'int','soft'),
  'recruit_priority':('recruit_priority_offset',None,'number','soft')}
 META={'Unit Race','Tier','Main Faction','AOR','Category override'}
 CONTEXT={'id','Name','ownership','model','mount','projectile','needs_classification','changed',
@@ -116,6 +117,8 @@ def field_changes(unit,columns):
         if index is None:changed[key]=text;continue
         parts=(changed.get(key,fields.get(key,''))).split(',')
         index=member_index(key,index,parts)
+        # stat_health's mount member is optional: "stat_health 1" takes a second.
+        if key=='stat_health' and index==len(parts) and parts[0].strip():parts.append(' ')
         if index>=len(parts):sheets.fail(_i18n.msg('eng.sheets.the_original_field_has_no_requested_tuple_member_value1','the original field has no requested tuple member: {value1}',value1=column))
         old=parts[index];lead=old[:len(old)-len(old.lstrip())];tail=old[len(old.rstrip()):]
         parts[index]=lead+text+tail;changed[key]=','.join(parts)

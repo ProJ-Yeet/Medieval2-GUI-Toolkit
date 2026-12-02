@@ -5,7 +5,9 @@ const BD_FAMILIES={archetypes:'unit_category',foot_quality:'quality',mounted_qua
   weapon_categories:'pri_category',armour:'armour_base',loadouts:'armour_preset',layers:'armour_layer1',offhands:'offhand',horse:'horse_type',breed:'horse_origin',barding:'horse_barding',shield_type:'shield_type',shield_mat:'shield_material',terrain:'origin'};
 const BD_SUBTYPES=['guards','hybrid','aggressive','reckless','fanatic','bloc','raider','mounted','engineer','mercenary','garrison','command'];
 const BD_EXPORTS={project:['builder.download_project','builder.copy_project'],presets:['builder.download_presets','builder.copy_presets'],
-  upstream:['builder.download_upstream','builder.copy_upstream'],edu:['builder.download_edu','builder.copy_edu'],csv:['builder.download_csv','builder.copy_csv']};
+  upstream:['builder.download_upstream','builder.copy_upstream'],edu:['builder.download_edu','builder.copy_edu'],csv:['builder.download_csv','builder.copy_csv'],
+  ss64:['builder.download_ss64','builder.copy_ss64'],runtime:['builder.download_runtime','builder.copy_runtime'],mercs:['builder.download_mercs','builder.copy_mercs']};
+const BD_REFORGED_ONLY=['upstream','runtime','mercs'];
 function bdCurrent(){return state.builder;}
 function bdValue(key,fallback){
   const d=bdCurrent().design;
@@ -49,8 +51,10 @@ function bdRender(){
     <p class="count">${tt('builder.preview_only')}</p>
     <details><summary>${tt('builder.portable')}</summary><p class="count">${tt('builder.portable_help')}</p>
       <label>${tt('builder.import_project')}<span class="btn">${tt('bmdb.imp_pick_file')}</span><input type="file" accept=".json,application/json" style="display:none" onchange="bdImportFile(this)"></label>
-      ${d?`<div>${['project','presets','upstream','edu','csv'].filter(f=>f!=='upstream'||d.profile.id==='combat-reforged').map(f=>
-        `<button onclick="bdExport('${f}',false)">${tt(BD_EXPORTS[f][0])}</button><button onclick="bdExport('${f}',true)">${tt(BD_EXPORTS[f][1])}</button>`).join('')}</div>`:''}</details>
+      ${d?`<div>${Object.keys(BD_EXPORTS).filter(f=>!BD_REFORGED_ONLY.includes(f)||d.profile.id==='combat-reforged').map(f=>
+        `<button onclick="bdExport('${f}',false)">${tt(BD_EXPORTS[f][0])}</button><button onclick="bdExport('${f}',true)">${tt(BD_EXPORTS[f][1])}</button>`).join('')}
+        <button onclick="bdExport('ss64_header',true)">${tt('builder.copy_ss64_header')}</button></div>
+        <p class="count">${tt('builder.export_help')}</p>`:''}</details>
     ${!d?`<p>${tt('builder.choose_profile')}</p><pre>${esc(JSON.stringify(b.native,null,2))}</pre>
       <button onclick="bdStart('native')">${tt('builder.native_profile')}</button>
       <button onclick="bdStart('combat-reforged')">${tt('builder.reforged_profile')}</button>`:
@@ -63,12 +67,86 @@ function bdRender(){
       <button class="primary" onclick="bdSave()">${tt('builder.save_draft')}</button>`:''}</div>`;
   bdEligibilityPaint();bdResultsPaint();bdMercPaint();bdStatus();
 }
-function bdSelectControl(key,values,fallback){
-  return `<label class="gfrow">${esc(bdLabel(key))}<select id="bd_${key}" onchange="bdSelect('${key}',this.value)">${values.map(v=>`<option value="${esc(v)}"${String(bdValue(key,fallback))===v?' selected':''}>${esc(v===''?tt('builder.inherited'):bdLabel(v))}</option>`).join('')}</select></label>`;
+/* Phase 131: controls for inputs the calculator always read but only a project
+   file could set. Each tooltip names the original MUG / Combat Reforged rule. */
+const BD_TIPS={climate_heat:'builder.tip_climate_heat',bow_culture:'builder.tip_bow_culture',cost_turns:'builder.tip_cost_turns',
+  cost_wpn:'builder.tip_cost_wpn',cost_arm:'builder.tip_cost_arm',proficiency_def:'builder.tip_proficiency_def',mount_heat:'builder.tip_mount_heat',
+  can_sap:'builder.uattr_can_sap',hide_forest_override:'builder.uattr_hide_forest',unit_tag_desert_raider:'builder.uattr_desert_raider',
+  unit_tag_forest_ambusher:'builder.uattr_forest_ambusher',project_profile:'builder.tip_project_profile',visual_enabled:'builder.art_help',
+  armor_mean_mass:'builder.tip_armor_mean_mass',soldier_mass:'builder.tip_soldier_mass',health_man:'builder.tip_health',
+  health_mount:'builder.tip_health',move_speed_mod:'builder.tip_move_speed',mount_effect:'builder.tip_mount_effect'};
+const BD_LEVELS=[['low','builder.level_low'],['medium','builder.level_medium'],['high','builder.level_high']];
+const BD_LIVERY=[['none','builder.livery_none'],['possible','builder.livery_possible'],['likely','builder.livery_likely']];
+/* 131h: the native weapon attributes as ticks (weapon_controls.js); sp is never
+   written (102), custom effects stay in the free text as metadata. */
+const BD_WATTRS=['ap','spear','light_spear','long_pike','short_pike','prec','thrown','launching','area','bp','spear_bonus','fire','anti_horse'];
+/* 131i: unit-wide attributes in the original's six groups (unit_attribute_controls.js). */
+const BD_UGROUPS=[['management',['troublemaker','police','client_kingdom_only_units','infinite_ammo','no_scale','single_entity','no_custom','is_peasant']],
+  ['deployment',['hide_forest','hide_improved_forest','hide_anywhere','stakes']],
+  ['morale',['frighten_foot','frighten_mounted','can_run_amok','general_unit','expendable','elitist','steadfast','intimidate','immune_to_psychology']],
+  ['movement',['sea_faring','can_withdraw','cannot_skirmish','free_upkeep_unit','hardy','very_hardy','relentless','disciplined_missile','inexhaustible']],
+  ['combat',['can_sap','druid','gunpowder_unit','brace_for_charge','aggressive_push','power_charge','disciplined_charge']],
+  ['terrain',['desert_raider','forest_ambusher']]];
+const BD_WATTR_TIPS={ap:'builder.wattr_ap',spear:'builder.wattr_spear',light_spear:'builder.wattr_light_spear',long_pike:'builder.wattr_long_pike',short_pike:'builder.wattr_short_pike',prec:'builder.wattr_prec',thrown:'builder.wattr_thrown',launching:'builder.wattr_launching',area:'builder.wattr_area',bp:'builder.wattr_bp',spear_bonus:'builder.wattr_spear_bonus',fire:'builder.wattr_fire',anti_horse:'builder.wattr_anti_horse'};
+const BD_UGROUP_NAMES={management:'builder.ugroup_management',deployment:'builder.ugroup_deployment',morale:'builder.ugroup_morale',movement:'builder.ugroup_movement',combat:'builder.ugroup_combat',terrain:'builder.ugroup_terrain'};
+const BD_UATTR_TIPS={troublemaker:'builder.uattr_troublemaker',police:'builder.uattr_police',client_kingdom_only_units:'builder.uattr_client_kingdom_only_units',infinite_ammo:'builder.uattr_infinite_ammo',no_scale:'builder.uattr_no_scale',single_entity:'builder.uattr_single_entity',no_custom:'builder.uattr_no_custom',is_peasant:'builder.uattr_is_peasant',hide_improved_forest:'builder.uattr_hide_improved_forest',hide_anywhere:'builder.uattr_hide_anywhere',stakes:'builder.uattr_stakes',frighten_foot:'builder.uattr_frighten_foot',frighten_mounted:'builder.uattr_frighten_mounted',can_run_amok:'builder.uattr_can_run_amok',general_unit:'builder.uattr_general_unit',expendable:'builder.uattr_expendable',elitist:'builder.uattr_elitist',steadfast:'builder.uattr_steadfast',intimidate:'builder.uattr_intimidate',immune_to_psychology:'builder.uattr_immune_to_psychology',sea_faring:'builder.uattr_sea_faring',can_withdraw:'builder.uattr_can_withdraw',cannot_skirmish:'builder.uattr_cannot_skirmish',free_upkeep_unit:'builder.uattr_free_upkeep_unit',hardy:'builder.uattr_hardy',very_hardy:'builder.uattr_very_hardy',relentless:'builder.uattr_relentless',disciplined_missile:'builder.uattr_disciplined_missile',inexhaustible:'builder.uattr_inexhaustible',druid:'builder.uattr_druid',gunpowder_unit:'builder.uattr_gunpowder_unit',brace_for_charge:'builder.uattr_brace_for_charge',aggressive_push:'builder.uattr_aggressive_push',power_charge:'builder.uattr_power_charge',disciplined_charge:'builder.uattr_disciplined_charge'};
+/* 131j: the families the original's Item Editor adds to and deletes from. */
+const BD_NEWABLE=['pri','sec','armour','layers','horse','breed','barding','shield_type','shield_mat'];
+const BD_USES={pri:['pri_preset'],sec:['sec_preset'],armour:['armour_base','armour_preset'],layers:['armour_layer1','armour_layer2','armour_layer3'],
+  horse:['horse_type'],breed:['horse_origin'],barding:['horse_barding'],shield_type:['shield_type'],shield_mat:['shield_material']};
+/* 131g: the calculator's refusal codes, said in words. */
+const BD_REASONS={mounted_eligibility:'builder.mounted_ineligible',engineer_eligibility:'builder.engineer_ineligible',hybrid_eligibility:'builder.hybrid_help',
+  garrison_eligibility:'builder.why_garrison',royal_guards:'builder.why_royal_guards',pavise_eligibility:'builder.why_pavise',
+  weapon_role_eligibility:'builder.role_ineligible',duel_alias:'builder.why_duel',spear_bonus:'builder.why_spear_bonus',
+  stagger_chance:'builder.why_stagger',input_number:'builder.why_number',input_range:'builder.why_number',input_choice:'builder.why_choice'};
+function bdReason(e){
+  const [code,arg]=String(e?.reason||'').split(':'),id=BD_REASONS[code];
+  return id?tt(id,{slot:bdLabel(arg||''),field:bdLabel(arg||'')}):tt('builder.invalid');
 }
+function bdTags(v){return (Array.isArray(v)?v:String(v??'').split(',')).map(x=>String(x).trim()).filter(Boolean);}
+function bdAttrNow(slot){
+  const b=bdCurrent(),d=b.design,k=slot+'_attr';
+  if(Object.hasOwn(d.overrides.inputs,k))return d.overrides.inputs[k];
+  if(Object.hasOwn(d.inputs,k))return d.inputs[k];
+  const pid=bdValue(slot+'_preset'),p={...(b.tables[slot][pid]||{}),...(d.presets[slot]?.[pid]||{})};
+  const cid=bdValue(slot+'_category',p.weapon_category||''),c={...(b.tables.weapon_categories[cid]||{}),...(d.presets.weapon_categories?.[cid]||{})};
+  return p.attr??c.attr??'';
+}
+function bdWeaponTicks(slot){
+  const now=bdTags(bdAttrNow(slot)),sb=now.find(t=>/^spear_bonus_\d+$/.test(t));
+  return `<div class="bdticks">${BD_WATTRS.map(k=>`<label class="chk" title="${ttA(BD_WATTR_TIPS[k])}"><input id="bd_${slot}_tag_${k}" type="checkbox"${(k==='spear_bonus'?sb:now.includes(k))?' checked':''} onchange="bdWeaponTag('${slot}','${k}',this.checked)"> ${esc(k==='spear_bonus'?'spear_bonus_X':k)}</label>`).join('')}
+    ${sb?`<label class="gfrow">${tt('builder.spear_bonus_x')}<select id="bd_${slot}_spear_bonus" onchange="bdWeaponTag('${slot}','spear_bonus',true,this.value)">${[2,4,6,8,10,12].map(n=>`<option value="${n}"${sb==='spear_bonus_'+n?' selected':''}>${n}</option>`).join('')}</select></label>`:''}</div>`;
+}
+function bdWeaponTag(slot,key,on,x){
+  const t=bdTags(bdAttrNow(slot)).filter(v=>key==='spear_bonus'?!/^spear_bonus_\d+$/.test(v):v!==key);
+  if(on)t.push(key==='spear_bonus'?'spear_bonus_'+(x||4):key);
+  bdCurrent().design.overrides.inputs[slot+'_attr']=t.join(', ');bdRender();bdCalculate();
+}
+function bdUnitTicks(){
+  const b=bdCurrent(),extra=bdTags(bdValue('extra_attrs')),arch=bdTags((b.tables.archetypes[bdValue('unit_category')]||{}).attrs);
+  return BD_UGROUPS.map(([g,keys])=>`<details><summary>${tt(BD_UGROUP_NAMES[g])}</summary><div class="bdticks">${keys.map(k=>{
+    if(k==='hide_forest')return bdSelectControl('hide_forest_override',['inherit','true','false'],'inherit');
+    if(k==='can_sap')return bdCheck('can_sap');
+    if(k==='desert_raider'||k==='forest_ambusher')return bdCheck('unit_tag_'+k);
+    const from=arch.includes(k);
+    return `<label class="chk" title="${ttA(BD_UATTR_TIPS[k])}"><input id="bd_utag_${k}" type="checkbox"${from||extra.includes(k)?' checked':''}${from?' disabled':''} onchange="bdUnitTag('${k}',this.checked)"> ${esc(k)}${from?` <span class="count">${tt('builder.from_archetype')}</span>`:''}</label>`;
+  }).join('')}</div></details>`).join('');
+}
+function bdUnitTag(k,on){
+  const t=bdTags(bdValue('extra_attrs')).filter(v=>v!==k);if(on)t.push(k);
+  bdCurrent().design.overrides.inputs.extra_attrs=t.join(', ');bdRender();bdCalculate();
+}
+const BD_CLIMATES=[['0','builder.climate_none'],['3','builder.climate_far_north'],['2','builder.climate_north'],
+  ['1','builder.climate_italy'],['-1','builder.climate_anatolia'],['-2','builder.climate_middle_east']];
+const BD_CULTURES=[['','builder.culture_none'],['anatolian','builder.culture_anatolian'],['mongolian','builder.culture_mongolian'],['welsh','builder.culture_welsh']];
+function bdTip(key){return BD_TIPS[key]?` title="${ttA(BD_TIPS[key])}"`:'';}
+function bdSelectControl(key,values,fallback,labels){
+  return `<label class="gfrow"${bdTip(key)}>${esc(bdLabel(key))}<select id="bd_${key}" onchange="bdSelect('${key}',this.value)">${values.map(v=>`<option value="${esc(v)}"${String(bdValue(key,fallback))===v?' selected':''}>${esc(labels?labels[v]:v===''?tt('builder.inherited'):bdLabel(v))}</option>`).join('')}</select></label>`;
+}
+function bdPairsSelect(key,pairs,fallback){return bdSelectControl(key,pairs.map(p=>p[0]),fallback,Object.fromEntries(pairs.map(([v,id])=>[v,tt(id)])));}
 function bdNumber(key){
   const d=bdCurrent().design,own=Object.hasOwn(d.overrides.inputs,key),value=own?d.overrides.inputs[key]:'';
-  return `<label class="gfrow">${esc(bdLabel(key))}<input id="bd_${key}" type="text" inputmode="decimal" value="${esc(value)}" placeholder="${ttA('builder.inherited')}" oninput="bdInput('${key}',this.value)">
+  return `<label class="gfrow"${bdTip(key)}>${esc(bdLabel(key))}<input id="bd_${key}" type="text" inputmode="decimal" value="${esc(value)}" placeholder="${ttA('builder.inherited')}" oninput="bdInput('${key}',this.value)">
     <button type="button" onclick="bdInherit('${key}')">${tt('builder.inherit')}</button></label>`;
 }
 function bdText(key){
@@ -79,7 +157,7 @@ function bdCheck(key){
   const b=bdCurrent(),slot=key.startsWith('sec_')?'sec':'pri';
   const preset={...b.tables[slot][bdValue(slot+'_preset')],...b.design.presets[slot]?.[bdValue(slot+'_preset')]};
   const fallback=key.endsWith('_twohand')?!!preset.twohand:key==='bible_formation_auto';
-  return `<label class="chk"><input id="bd_${key}" type="checkbox"${bdValue(key,fallback)?' checked':''} onchange="bdInput('${key}',this.checked,true)"> ${esc(bdLabel(key))}</label>
+  return `<label class="chk"${bdTip(key)}><input id="bd_${key}" type="checkbox"${bdValue(key,fallback)?' checked':''} onchange="bdInput('${key}',this.checked,true)"> ${esc(bdLabel(key))}</label>
     <button type="button" onclick="bdInherit('${key}')">${tt('builder.inherit')}</button>`;
 }
 function bdTableIds(family){const b=bdCurrent();return [...new Set([...Object.keys(b.tables[family]),...Object.keys(b.design.presets[family]||{})])];}
@@ -94,13 +172,14 @@ function bdForm(){
     ${bdTableSelect('archetypes','unit_category',b.defaults.unit_category)}${bdTableSelect('foot_quality','quality',b.defaults.quality)}
     ${bdSelectControl('category',['infantry','cavalry','siege'],'infantry')}${bdSelectControl('class',['heavy','light','spearmen','missile','skirmish'],'heavy')}
     ${bdTableSelect('grades','equipment_grade','common')}
+    ${bdPairsSelect('project_profile',[['','builder.profile_default'],['SSR','builder.profile_ssr']],'')}
     <p class="count">${tt('builder.grade_help')}</p>${BD_SUBTYPES.map(k=>bdCheck('trait_'+k)).join('')}
     <p class="count">${tt('builder.subtype_help')}</p></fieldset>
     <fieldset><legend>${tt('builder.weapons')}</legend>
     ${['pri','sec'].map(s=>`${bdWeaponSelect(s)}${bdSelectControl(s+'_category',['',...bdTableIds('weapon_categories'),'bow','crossbow','firearm','thrown','none'],'')}
       ${bdCheck(s+'_twohand')}<details><summary>${esc(bdLabel(s))}</summary>
       ${['base_atk','base_charge','handling','range','ammo','delay','heat'].map(k=>bdNumber(s+'_'+k)).join('')}
-      ${bdText(s+'_attr')}${bdText(s+'_missile')}</details>`).join('')}
+      ${bdWeaponTicks(s)}${bdText(s+'_attr')}${bdText(s+'_missile')}</details>`).join('')}
     <p class="count">${tt('builder.weapon_help')}</p></fieldset>
     <fieldset><legend>${tt('builder.equipment')}</legend>
       ${bdTableSelect('loadouts','armour_preset','unarmored')}${bdSelectControl('armour_base',['',...bdTableIds('armour')],'')}${bdSelectControl('armour_weight',['light','medium','heavy'],'medium')}
@@ -110,16 +189,20 @@ function bdForm(){
       <p class="count">${tt('builder.layer_help')}</p></fieldset>
     <fieldset><legend>${tt('builder.mounted')}</legend>
       ${bdTableSelect('horse','horse_type','stallion')}${bdTableSelect('breed','horse_origin','western_europe')}${bdTableSelect('barding','horse_barding','none')}
-      ${bdSelectControl('cav_style',['lancer','charger','brawler'],'lancer')}<p class="count">${tt('builder.mount_help')}</p></fieldset>
+      ${bdSelectControl('cav_style',['lancer','charger','brawler'],'lancer')}${bdText('mount_effect')}<p class="count">${tt('builder.mount_help')}</p>
+      ${bdValue('category','infantry')!=='cavalry'?`<p class="w-warn">${tt('builder.mount_off')}</p>`:''}</fieldset>
     <fieldset><legend>${tt('builder.attributes')}</legend>
-      ${bdText('extra_attrs')}${bdText('unit_custom_attrs')}${bdCheck('can_sap')}
-      ${bdSelectControl('hide_forest_override',['inherit','true','false'],'inherit')}
+      <p class="count">${tt('builder.uattr_help')}</p>${bdUnitTicks()}
+      ${bdText('extra_attrs')}<p class="count">${tt('builder.knight_hint')}</p>${bdText('unit_custom_attrs')}
       ${bdTableSelect('terrain','origin',b.defaults.origin)}${bdSelectControl('terrain_specialty',['','scrub','sand','forest','snow'],'')}
-      ${bdCheck('unit_tag_desert_raider')}${bdCheck('unit_tag_forest_ambusher')}
+      ${bdPairsSelect('climate_heat',BD_CLIMATES,'0')}${bdPairsSelect('bow_culture',BD_CULTURES,'')}
       ${bdCheck('bible_formation_auto')}${['f_cs','f_cf','f_ls','f_lf','f_ranks'].map(bdNumber).join('')}${bdText('f_types')}
       <p class="count">${tt('builder.attribute_help')}</p></fieldset>
+    <fieldset><legend>${tt('builder.art_title')}</legend>${bdCheck('visual_enabled')}
+      ${bdPairsSelect('visual_uniformity',BD_LEVELS,'medium')}${bdPairsSelect('visual_livery',BD_LIVERY,'possible')}${bdPairsSelect('visual_variation',BD_LEVELS,'medium')}
+      <label class="gfrow">${esc(bdLabel('visual_notes'))}<textarea id="bd_visual_notes" rows="2" oninput="bdInput('visual_notes',this.value)">${esc(bdValue('visual_notes'))}</textarea></label></fieldset>
     <details><summary>${tt('builder.overrides')}</summary>
-      ${['cost_construct','cost_upkeep','cost_custom','soldier_count','armour','arm_agi','arm_heat','core_defense_skill','morale_baseline','weapon_upgrade_level','armour_upgrade_level'].map(bdNumber).join('')}
+      ${['cost_construct','cost_upkeep','cost_custom','soldier_count','armour','arm_agi','arm_heat','core_defense_skill','morale_baseline','proficiency_def','mount_heat','cost_turns','cost_wpn','cost_arm','armor_mean_mass','soldier_mass','health_man','health_mount','move_speed_mod','weapon_upgrade_level','armour_upgrade_level'].map(bdNumber).join('')}
     </details>
     <details><summary>${tt('builder.edit_presets')}</summary>
       <label>${tt('builder.preset_family')}<select id="bd_family" onchange="bdFamily(this.value)">${Object.keys(BD_FAMILIES).map(f=>`<option value="${f}"${f===b.family?' selected':''}>${esc(bdLabel(f))}</option>`).join('')}</select></label>
@@ -146,6 +229,8 @@ function bdEligibilityPaint(){
     if(bdValue('trait_engineer',false)&&bdValue('category')!=='siege')issues.push(tt('builder.engineer_ineligible'));
     if(bdValue('trait_hybrid',false))issues.push(tt('builder.hybrid_help'));
     if(bdValue('unit_category')==='Royal Retinue')issues.push(tt('builder.royal_help'));
+    if(bdValue('unit_category')==='Royal Retinue'&&bdValue('trait_guards',false))issues.push(tt('builder.why_royal_guards'));
+    if(bdValue('trait_garrison',false)&&bdValue('project_profile','')==='SSR')issues.push(tt('builder.why_garrison'));
   }
   el.innerHTML=issues.map(s=>`<p>${esc(s)}</p>`).join('');
 }
@@ -199,14 +284,32 @@ function bdPresetFields(){
       :`<input id="bd_preset_${k}" value="${esc(Array.isArray(v)?v.join(', '):v??'')}" oninput="bdPresetEdit('${f}','${k}',this.value)">`;
     return `<label class="gfrow">${esc(bdLabel(k))}${control}</label>`;
   }).join('')}
-    <button onclick="bdPresetReset('${f}')">${tt('builder.reset_preset')}</button><p class="count">${tt('builder.reset_help')}</p>`;
+    ${Object.hasOwn(b.tables[f],id)?`<button onclick="bdPresetReset('${f}')">${tt('builder.reset_preset')}</button><p class="count">${tt('builder.reset_help')}</p>`
+      :`<button onclick="bdPresetDelete('${f}')">${tt('builder.delete_preset')}</button>`}
+    ${BD_NEWABLE.includes(f)?`<label class="gfrow">${tt('builder.new_preset_id')}<input id="bd_new_id"></label><button onclick="bdPresetNew('${f}')">${tt('builder.new_preset')}</button><p class="count">${tt('builder.new_preset_help')}</p>`
+      :f==='weapon_categories'?`<p class="count">${tt('builder.categories_fixed')}</p>`:''}`;
 }
 function bdPresetEdit(family,key,value){
-  const b=bdCurrent(),id=bdEditKey(),original=b.tables[family][id][key];
+  const b=bdCurrent(),id=bdEditKey(),original=(b.tables[family][id]||b.design.presets[family]?.[id]||{})[key];
   if(Array.isArray(original))value=String(value).split(',').map(x=>typeof original[0]==='number'?Number(x.trim()):x.trim()).filter(x=>x!=='');
   const f=b.design.presets[family]||(b.design.presets[family]={});
   (f[id]||(f[id]={}))[key]=value;
   bdEligibilityPaint();bdCalculate();
+}
+function bdPresetNew(family){
+  const b=bdCurrent(),id=(document.getElementById('bd_new_id')?.value||'').trim(),src=bdEditKey();
+  if(!/^[A-Za-z0-9_ -]+$/.test(id)||bdTableIds(family).includes(id)){b.error=tt('builder.new_preset_bad');bdStatus();return;}
+  const row={...(b.tables[family][src]||{}),...(b.design.presets[family]?.[src]||{})};
+  (b.design.presets[family]||(b.design.presets[family]={}))[id]=JSON.parse(JSON.stringify(row));
+  b.editId=id;b.error='';bdRender();bdCalculate();
+}
+function bdPresetDelete(family){
+  const b=bdCurrent(),d=b.design,id=bdEditKey();
+  if(!id||Object.hasOwn(b.tables[family],id))return;
+  delete d.presets[family][id];b.editId='';
+  // A choice that named the deleted item goes back to inheriting.
+  for(const k of BD_USES[family]||[]){if(d.inputs[k]===id)delete d.inputs[k];if(d.overrides.inputs[k]===id)delete d.overrides.inputs[k];}
+  bdRender();bdCalculate();
 }
 function bdPresetReset(family){const b=bdCurrent();if(b.design.presets[family])delete b.design.presets[family][bdEditKey()];bdRender();bdCalculate();}
 async function bdCalculate(){
@@ -217,14 +320,14 @@ async function bdCalculate(){
     if(b!==bdCurrent()||seq!==b.seq||!b.active)return;
     if(r.error)throw r;
     b.result=r;
-  }catch(e){if(b!==bdCurrent()||seq!==b.seq||!b.active)return;b.error=tt('builder.invalid');}
+  }catch(e){if(b!==bdCurrent()||seq!==b.seq||!b.active)return;b.error=bdReason(e);}
   bdResultsPaint();bdStatus();
 }
 function bdResultsPaint(){
   const b=bdCurrent(),el=document.getElementById('bdResults');if(!el)return;
   const r=b.result;if(!r){el.innerHTML=b.error?`<p class="w-bad">${esc(b.error)}</p>`:`<p>${tt('common.reading')}</p>`;return;}
   const rules=r.metadata.engine_rules;
-  el.innerHTML=`<h3>${tt('builder.calculated')}</h3><table>${Object.entries(r.native).map(([k,v])=>`<tr><th>${esc(bdLabel(k))}</th><td>${esc(Array.isArray(v)?v.join(', '):v)}</td></tr>`).join('')}</table>
+  el.innerHTML=`<h3>${tt('builder.calculated')}</h3>${bdSummary(r)}<table>${Object.entries(r.native).map(([k,v])=>`<tr><th>${esc(bdLabel(k))}</th><td>${esc(Array.isArray(v)?v.join(', '):v)}</td></tr>`).join('')}</table>
     <details><summary>${tt('builder.contributions')}</summary>${Object.entries(r.explanations).map(([k,e])=>`<p><b>${esc(bdLabel(k))}</b></p><ul>${Object.entries(e.terms).map(([term,v])=>`<li>${esc(bdLabel(term))}: ${esc(typeof v==='object'?JSON.stringify(v):v)}</li>`).join('')}</ul>
     ${Object.hasOwn(e,'native_pin')?`<p>${tt('builder.pinned_result',{value:esc(e.result),before:esc(e.before_pin)})}</p>`:''}`).join('')}</details>
     <details open><summary>${tt('builder.upgrades')}</summary>
@@ -234,6 +337,14 @@ function bdResultsPaint(){
     <details><summary>${tt('builder.design_metadata')}</summary><p>${tt('builder.attribute_help')}</p><pre>${esc(JSON.stringify(r.metadata,null,2))}</pre></details>
     <details open><summary>${tt('builder.edu_view')}</summary><p class="count">${tt('builder.edu_help')}</p><pre>${esc(r.edu)}</pre></details>`;
   bdApplyPaint();
+}
+/* Phase 131c: the result at a glance, the original's renderSummary cards. */
+function bdSummary(r){
+  const n=r.native,v=k=>n[k]??'-',cards=[['morale',v('morale')],['discipline',v('discipline')],['training',v('training')],
+    ['attack',v('attack')],['charge',v('charge')],['attack_delay',v('attack_delay')],
+    ['builder.summary_armour',`${v('armor')} / ${v('defense')} / ${v('shield')}`],['heat',r.explanations.heat?.result??'-'],
+    ['unit_size',v('unit_size')],['upkeep',v('upkeep')],['recruit_cost',v('recruit_cost')]];
+  return `<div class="bdsum">${cards.map(([k,x])=>`<div>${esc(k.startsWith('builder.')?tt(k):bdLabel(k))}<b>${esc(x)}</b></div>`).join('')}</div>`;
 }
 /* Phase 106: the ticked fields of a design, staged by the server against the
    unit being edited or a donor unit, then handed to the Unit Editor's own edits
@@ -450,6 +561,7 @@ function bdLabels(){
     "arming_doublet":tt('builder.label_arming_doublet'),
     "arming_sword":tt('builder.label_arming_sword'),
     "armor":tt('builder.label_armor'),
+    "armor_mean_mass":tt('builder.label_armor_mean_mass'),
     "armor_upgrade_cost":tt('builder.label_armor_upgrade_cost'),
     "armour_preset":tt('builder.label_armour_preset'),
     "armour":tt('builder.label_armour'),
@@ -481,6 +593,7 @@ function bdLabels(){
     "bill":tt('builder.label_bill'),
     "bonus":tt('builder.label_bonus'),
     "bow":tt('builder.label_bow'),
+    "bow_culture":tt('builder.label_bow_culture'),
     "brawler":tt('builder.label_brawler'),
     "breast_plate":tt('builder.label_breast_plate'),
     "breed":tt('builder.label_breed'),
@@ -501,6 +614,7 @@ function bdLabels(){
     "charger":tt('builder.label_charger'),
     "class":tt('builder.label_class'),
     "climate":tt('builder.label_climate'),
+    "climate_heat":tt('builder.label_climate_heat'),
     "close_front":tt('builder.label_close_front'),
     "close_side":tt('builder.label_close_side'),
     "coat_cloth":tt('builder.label_coat_cloth'),
@@ -509,9 +623,12 @@ function bdLabels(){
     "composite_bow":tt('builder.label_composite_bow'),
     "core":tt('builder.label_core'),
     "core_defense_skill":tt('builder.label_core_defense_skill'),
+    "cost_arm":tt('builder.label_cost_arm'),
     "cost_construct":tt('builder.label_cost_construct'),
     "cost_custom":tt('builder.label_cost_custom'),
+    "cost_turns":tt('builder.label_cost_turns'),
     "cost_upkeep":tt('builder.label_cost_upkeep'),
+    "cost_wpn":tt('builder.label_cost_wpn'),
     "couched_lance":tt('builder.label_couched_lance'),
     "courser":tt('builder.label_courser'),
     "crossbow":tt('builder.label_crossbow'),
@@ -569,6 +686,9 @@ function bdLabels(){
     "half_mail":tt('builder.label_half_mail'),
     "half_plate":tt('builder.label_half_plate'),
     "handling":tt('builder.label_handling'),
+    "health":tt('builder.label_health'),
+    "health_man":tt('builder.label_health_man'),
+    "health_mount":tt('builder.label_health_mount'),
     "heat":tt('builder.label_heat'),
     "heat_mounted":tt('builder.label_heat_mounted'),
     "heater":tt('builder.label_heater'),
@@ -788,6 +908,12 @@ function bdLabels(){
     "merc_replenish_max":tt('builder.label_merc_replenish_max'),
     "merc_maximum":tt('builder.label_merc_maximum'),
     "merc_initial":tt('builder.label_merc_initial'),
+    "mount_health":tt('builder.label_mount_health'),
+    "mount_heat":tt('builder.label_mount_heat'),
+    "move_speed_mod":tt('builder.label_move_speed_mod'),
+    "proficiency_def":tt('builder.label_proficiency_def'),
+    "project_profile":tt('builder.label_project_profile'),
+    "soldier_mass":tt('builder.label_soldier_mass'),
     "trait_mounted":tt('builder.label_trait_mounted'),
     "trait_raider":tt('builder.label_trait_raider'),
     "trait_reckless":tt('builder.label_trait_reckless'),
@@ -803,6 +929,11 @@ function bdLabels(){
     "upkeep":tt('builder.label_upkeep'),
     "value":tt('builder.label_value'),
     "verified":tt('builder.label_verified'),
+    "visual_enabled":tt('builder.label_visual_enabled'),
+    "visual_livery":tt('builder.label_visual_livery'),
+    "visual_notes":tt('builder.label_visual_notes'),
+    "visual_uniformity":tt('builder.label_visual_uniformity'),
+    "visual_variation":tt('builder.label_visual_variation'),
     "war_bow":tt('builder.label_war_bow'),
     "war_knife":tt('builder.label_war_knife'),
     "weapon":tt('builder.label_weapon'),

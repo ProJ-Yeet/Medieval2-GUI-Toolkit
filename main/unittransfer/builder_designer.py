@@ -11,11 +11,36 @@ soldier builder_preview, 1, 0, 1
 stat_pri 0, 0, no, 0, 0, melee, simple, piercing, sword, 0, 1
 stat_sec 0, 0, no, 0, 0, melee, simple, piercing, sword, 0, 1
 stat_pri_armour 0, 0, 0, flesh
+stat_health 1, 0
 stat_mental 0, normal, trained
 stat_cost 1, 0, 0, 0, 0, 0, 1, 1
 formation 1, 1, 2, 2, 4, square
 stat_ground 0, 0, 0, 0
 """
+
+
+_ART = (('visual_uniformity', 'Equipment uniformity', ('medium','low','high')),
+        ('visual_livery', 'Livery tendency', ('possible','none','likely')),
+        ('visual_variation', 'Equipment variation', ('medium','low','high')))
+
+
+def _art_notes(packet):
+    """131e: reforged.js's art direction commentary, appended to the EDU block.
+    Every line is a ``;`` comment, so the game never reads it as a field."""
+    inputs = contract.effective_inputs(packet)
+    if packet['profile']['id'] != 'combat-reforged' or inputs.get('visual_enabled') is not True:
+        return ''
+    lines = ['', '; Art direction commentary']
+    for key, label, allowed in _ART:
+        value = inputs.get(key, allowed[0])
+        if value not in allowed:
+            raise contract.ContractError('input_choice:' + key)
+        lines.append('; %s: %s' % (label, value))
+    notes = inputs.get('visual_notes', '')
+    if not isinstance(notes, str):
+        raise contract.ContractError('input_text:visual_notes')
+    lines += ['; Modeling notes: ' + n.strip() for n in notes.splitlines() if n.strip()]
+    return '\n'.join(lines) + '\n'
 
 
 def _stage(mod, body):
@@ -94,11 +119,19 @@ def service(mod, action, body=None):
         fmt = body.get('format')
         if fmt in ('project', 'presets', 'upstream'):
             return builder_projects.json_export(body.get('design'), fmt)
-        if fmt not in ('edu', 'csv'):
+        if fmt == 'ss64_header':
+            return builder_projects.ss64_export(None, None, header=True)
+        if fmt == 'mercs':
+            return builder_projects.merc_snippets(body.get('design'), body.get('unit', ''))
+        if fmt not in ('edu', 'csv', 'ss64', 'runtime'):
             raise contract.ContractError('project_format')
         result = service(mod, 'preview', body)
         if fmt == 'csv':
             return builder_projects.csv_export(result, body.get('unit', ''))
+        if fmt == 'ss64':
+            return builder_projects.ss64_export(result, result['design'], body.get('unit', ''))
+        if fmt == 'runtime':
+            return builder_projects.runtime_json(result, result['design'], body.get('unit', ''))
         return {'name':'builder.edu.txt','mime':'text/plain','text':result['edu']}
     if action == 'stage':
         return _stage(mod, body)
@@ -126,7 +159,7 @@ def service(mod, action, body=None):
                 raw = edu.set_field(raw, key, value)
         unit = edu.parse_text(raw).units[0]
         changes, removals = sheet_ops.field_changes(unit, result['native'])
-        result['edu'] = edu.apply_field_edits(raw, changes, removals)
+        result['edu'] = edu.apply_field_edits(raw, changes, removals) + _art_notes(packet)
         result['design'] = packet
         return result
     with sheets._LOCK:
@@ -155,7 +188,9 @@ def service(mod, action, body=None):
                                     'pri_preset':'arming_sword','sec_preset':'none',
                                     'armour_preset':'unarmored','armour_weight':'medium',
                                     'offhand':'empty','origin':'Western European',
-                                    'bible_formation_auto':True},
+                                    'bible_formation_auto':True,
+                                    # The original's own boxes start at 75 and 100 (131b).
+                                    'cost_wpn':75,'cost_arm':100},
                           native={k:v for k,d in sheet_ops.FIELDS.items()
                                   if (v := sheet_ops.value_of(fields,d)) is not None})
         return result

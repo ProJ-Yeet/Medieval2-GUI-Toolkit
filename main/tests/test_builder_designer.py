@@ -115,6 +115,26 @@ class DesignerTests(unittest.TestCase):
   self.assertNotIn('sp',r['native']['pri_attributes']);self.assertNotIn('sp',r['edu'].split('stat_pri_attr')[1].splitlines()[0])
   self.mod.m2ex=True
   self.assertEqual(self.call('preview',design=d)['metadata']['engine_rules']['profile'],'M2EX')
+ def test_phase131_exports_and_art_notes(self):
+  from unittransfer import builder_projects as bp
+  d=design(pri_base_atk=6,visual_enabled=True,visual_livery='likely',visual_notes='Shared badges\nstat_pri 999')
+  r=self.call('preview',design=d)
+  tail=r['edu'][r['edu'].index('; Art direction commentary'):]
+  self.assertIn('; Livery tendency: likely',tail);self.assertIn('; Modeling notes: stat_pri 999',tail)
+  self.assertTrue(all(l.startswith(';') for l in tail.strip().splitlines()))
+  self.assertNotIn('Art direction',self.call('preview',design=design(pri_base_atk=6))['edu'])
+  head=self.call('export',design=d,format='ss64_header')['text'].strip().split(',')
+  row=self.call('export',design=d,format='ss64')['text'].strip().split(',')
+  self.assertEqual(head,bp.SS64_HEADERS);self.assertEqual(len(row),len(head))
+  cells=dict(zip(head,row))
+  self.assertEqual(cells['pri_attack'],str(r['native']['attack']));self.assertEqual(cells['category'],'infantry')
+  self.assertEqual(cells['cost_weapon_upg'],str(r['native']['weapon_upgrade_cost']))
+  runtime=json.loads(self.call('export',design=design(trait_bloc=True,pri_attr='rend_2'),format='runtime')['text'])
+  self.assertEqual(runtime['automation']['runtime_tags'],['Bloc']);self.assertEqual(runtime['weapons']['pri']['custom_effects'],['rend_2'])
+  self.assertIn('EXPORT BLOCKED',self.call('export',design=design(trait_mercenary=True),format='mercs')['text'])
+  ok=self.call('export',design=design(trait_mercenary=True,merc_pools=['Italy']),format='mercs',unit='Guard')['text']
+  self.assertIn('pool Italy\n  unit Guard exp 0 cost 500 replenish 0.1 - 0.2 max 2 initial 1',ok)
+  self.assertEqual(self.file.read_text(),TEXT)
  def test_http_routes_and_errors(self):
   from unittransfer.server import Handler,_Server
   class H(Handler):pass

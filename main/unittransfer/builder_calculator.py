@@ -32,6 +32,10 @@ _SUBTYPES = ('guards','hybrid','aggressive','reckless','fanatic','bloc','raider'
              'mounted','engineer','mercenary','garrison','command')
 
 
+_SPEAR_BONUS = tuple('spear_bonus_%d' % n for n in (2, 4, 6, 8, 10, 12))
+_POLE_CATEGORIES = ('fighting_spear', 'pike', 'glaive', 'bill', 'halberd', 'poleaxe')
+
+
 def js_round(value):
     """JavaScript Math.round tie direction, including negative halves."""
     return math.floor(value + 0.5)
@@ -179,6 +183,10 @@ def calculate(design, *, engine_rules=None):
             raise contract.ContractError('preset_id:'+family)
         return dict(copy.deepcopy(original or {}), **patch)
 
+    def ids(family):
+        # A family the preset editor can add to (131j): its own rows count too.
+        return (*_TABLES[family], *packet['presets'].get(family, {}))
+
     def pn(preset, key, default=0, *, minimum=None, integer=False):
         return _number(preset.get(key, default), 'preset.'+key, minimum=minimum, integer=integer)
 
@@ -211,8 +219,10 @@ def calculate(design, *, engine_rules=None):
             raise contract.ContractError('mounted_eligibility')
         if flags['engineer'] and category != 'siege':
             raise contract.ContractError('engineer_eligibility')
-        if flags['garrison'] and inputs.get('project_profile') == 'SSR':
+        if flags['garrison'] and choice('project_profile', ('','SSR'), '') == 'SSR':
             raise contract.ContractError('garrison_eligibility')
+        if flags['guards'] and archetype == 'Royal Retinue':
+            raise contract.ContractError('royal_guards')  # validateReforged (131g)
 
         weapons = {}
         for slot in ('pri','sec'):
@@ -255,6 +265,14 @@ def calculate(design, *, engine_rules=None):
             w['present'] = slot == 'pri' or (inputs.get('sec_base_atk', preset.get('atk')) not in (None, '')) or bool(cat_id and cat_id != 'none')
             if slot == 'sec' and inputs.get('sec_base_atk') == '':
                 w['present'] = False
+            # validateReforged's weapon checks (131g), each with its own reason.
+            if any(t.startswith('duel_') for t in w['attr']) and any(t.startswith('duelist_') for t in w['attr']):
+                raise contract.ContractError('duel_alias:'+slot)
+            if any(t.startswith('spear_bonus_') and t not in _SPEAR_BONUS for t in w['attr']):
+                raise contract.ContractError('spear_bonus:'+slot)
+            if not 0 <= num(slot+'_stagger_chance', 100) <= 100:
+                raise contract.ContractError('stagger_chance:'+slot)
+            num(slot+'_stagger_lockout', 1, minimum=0)
         pri, sec = weapons['pri'], weapons['sec']
         if flags['hybrid'] and pri['type'] != 'missile':
             raise contract.ContractError('hybrid_eligibility')
@@ -305,9 +323,9 @@ def calculate(design, *, engine_rules=None):
             raise contract.ContractError('armour_sound')
 
         offhand_id = choice('offhand', (*_TABLES['offhands'], 'legacy'), 'empty')
-        shield_id = choice('shield_type', _TABLES['shield_type'], 'none')
+        shield_id = choice('shield_type', ids('shield_type'), 'none')
         shield_type = table('shield_type', shield_id)
-        material = table('shield_mat', choice('shield_material', _TABLES['shield_mat'], 'wooden'))
+        material = table('shield_mat', choice('shield_material', ids('shield_mat'), 'wooden'))
         if mounted and offhand_id == 'legacy' and shield_id == 'pavise':
             raise contract.ContractError('pavise_eligibility')
 
@@ -360,9 +378,9 @@ def calculate(design, *, engine_rules=None):
         record('defense', skill_terms, max(0,sum(skill_terms.values())))
         held = offhands[defending]['shield']
         record('shield', {'held':held,'grade':grade_stat if held > 0 else 0,'floor':0}, max(0,held+grade_stat) if held > 0 else 0)
-        horse = table('horse', choice('horse_type', _TABLES['horse'], 'stallion'))
-        breed = table('breed', choice('horse_origin', _TABLES['breed'], 'western_europe'))
-        bard = table('barding', choice('horse_barding', _TABLES['barding'], 'none'))
+        horse = table('horse', choice('horse_type', ids('horse'), 'stallion'))
+        breed = table('breed', choice('horse_origin', ids('breed'), 'western_europe'))
+        bard = table('barding', choice('horse_barding', ids('barding'), 'none'))
         horse_only = mounted and inputs.get('horse_type','stallion') not in ('camel','elephant')
         bard_armor = pn(bard,'armour',minimum=0,integer=True) if horse_only else 0
         back = pn(shield_type,'armourBonus',integer=True) if offhand_id == 'legacy' and any(w['present'] and not w['twohand'] for w in weapons.values()) else 0
@@ -394,6 +412,32 @@ def calculate(design, *, engine_rules=None):
         size = num('soldier_count', base['size_cav'] if mounted else 100 if pri['category']=='pike' else 80 if cls in ('spear','spearmen') else base['size_inf'],minimum=1,integer=True)
         if archetype == 'Royal Retinue': size = num('soldier_count',base['size_cav'] if mounted else base['size_inf'],minimum=1,integer=True)
         record('unit_size', {'archetype':archetype,'override':inputs.get('soldier_count',''),'pike':pri['category']=='pike'}, size)
+        # 131k: audit_rules.js soldier mass, from the armour preset's mean mass.
+        mass_key = inputs.get('armour_preset', armor_id)
+        mass_row = table('armour', mass_key) if isinstance(mass_key, str) and (mass_key in _TABLES['armour'] or mass_key in packet['presets'].get('armour', {})) else armor
+        shield_key = shield_id if offhand_id == 'legacy' else {'large':'kite','medium':'heater','small':'round','buckler':'buckler'}.get(offhand_id, 'none')
+        mass_terms = {'base':0.7, 'armour':min(5, max(0, math.floor(num('armor_mean_mass', pn(mass_row,'mass'), minimum=0))))*0.1,
+                      'class':-0.1 if cls == 'missile' else -0.05 if cls == 'skirmish' else 0,
+                      'guards':0.05 if flags['guards'] else 0,
+                      'shield':pn(table('shield_type', shield_key),'mass') if offhands[defending]['applicable'] else 0}
+        mass_terms['polearm'] = 1.5 if pri['category'] in _POLE_CATEGORIES else 1.25 if pri['twohand'] else 1
+        mass = (sum(mass_terms.values())-mass_terms['polearm'])*mass_terms['polearm']
+        record('soldier_mass', mass_terms, num('soldier_mass', js_round(mass*10000)/10000, minimum=0))
+        # 131l: stat_health as the original writes it, then movement and mount effect only when given.
+        record('health', {'input':'health_man','default':1}, num('health_man', 1, minimum=1, integer=True))
+        record('mount_health', {'input':'health_mount','default':3 if mounted else 0}, num('health_mount', 3 if mounted else 0, minimum=0, integer=True))
+        if inputs.get('move_speed_mod') not in (None, ''):
+            record('movement', {'input':'move_speed_mod'}, num('move_speed_mod'))
+        if mounted and inputs.get('mount_effect') not in (None, ''):
+            record('mount_effect', {'input':'mount_effect'}, tags(inputs['mount_effect']))
+        if mounted:
+            style_speed, style_mass = (0.1, -0.5) if ranged else {'lancer':(0.05,0.25),'brawler':(-0.05,-0.25)}.get(style_id, (0, 0))
+            ranks = {'Very Good':2, 'Good':1}
+            metadata['mount_design'] = {
+                'speed':round(pn(horse,'speed')+pn(breed,'speed')+pn(bard,'speed')+style_speed, 4),
+                'mass':round(pn(horse,'mass')+pn(bard,'mass')+style_mass, 4),
+                'stamina':ranks.get(horse.get('stamina'), 0)+pn(breed,'stamina')+pn(bard,'stamina'),
+                'barding_armour':pn(bard,'armour')}
         heat_terms = {'armor':num('arm_heat',armor_heat),'primary':pri['heat'],
                       'secondary':sec['heat'] if sec['present'] else 0,
                       'mount':num('mount_heat',pn(horse,'heat')+pn(breed,'heat')+pn(bard,'heat')) if mounted else 0,

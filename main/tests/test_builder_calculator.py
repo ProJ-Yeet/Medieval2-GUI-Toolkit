@@ -285,6 +285,8 @@ class CalculatorTests(unittest.TestCase):
         self.assertEqual(r['native']['sand'], -2)
         self.assertEqual(r['native']['close_side'], 1.5)
         self.assertEqual(r['explanations']['heat']['result'], 3)
+        d['inputs']['climate_heat'] = '-2'  # the Designer's choice sends a string
+        self.assertEqual(self.calc.calculate(d)['explanations']['heat']['result'], 3)
         self.assertEqual(sum(r['explanations']['armor']['terms'].values()), r['native']['armor'])
 
     def test_ambiguous_eop_calls_and_long_strings_use_defaults(self):
@@ -390,6 +392,34 @@ class CalculatorTests(unittest.TestCase):
         self.assertEqual(r['metadata']['equipment_grade'], 'artisan')
         self.assertEqual(self.calc.calculate(design(armour=0, equipment_grade='artisan',
                                                   offhand='empty'))['native']['armor'], 0)
+
+
+    def test_phase131_mass_health_mount_and_checks(self):
+        # audit_rules.js soldier mass: mail_med 2 -> 0.2, medium offhand = heater 0.05.
+        r = self.calc.calculate(design(armour_preset='mail_med', offhand='medium'))
+        self.assertEqual(r['native']['soldier_mass'], 0.95)
+        r = self.calc.calculate(design(armour_preset='mail_med', offhand='medium', **{'class':'missile'}, trait_guards=True))
+        self.assertEqual(r['native']['soldier_mass'], 0.9)  # 0.7+0.2+0.05-0.1+0.05
+        r = self.calc.calculate(design(pri_category='halberd', pri_twohand=True, armour_preset='full_plate'))
+        self.assertEqual(r['native']['soldier_mass'], 1.8)  # (0.7+0.5) x 1.5, no shield two-handed
+        self.assertEqual(self.calc.calculate(design(armor_mean_mass=9))['native']['soldier_mass'], 1.2)
+        self.assertEqual([r['native'][k] for k in ('health','mount_health')], [1, 0])
+        self.assertNotIn('movement', r['native'])
+        cav = self.calc.calculate(design(category='cavalry', pri_preset='horseman_sword', mount_effect='horse +2', move_speed_mod=1.1))
+        self.assertEqual([cav['native'][k] for k in ('mount_health','mount_effect','movement')], [3, ['horse +2'], 1.1])
+        self.assertEqual(cav['metadata']['mount_design'], {'speed':1.05, 'mass':2.5, 'stamina':1, 'barding_armour':0})
+        for bad, reason in [(dict(pri_attr='duel_2, duelist_2'), 'duel_alias:pri'),
+                            (dict(pri_attr='spear_bonus_5'), 'spear_bonus:pri'),
+                            (dict(pri_stagger_chance=101), 'stagger_chance:pri'),
+                            (dict(unit_category='Royal Retinue', trait_guards=True), 'royal_guards'),
+                            (dict(trait_garrison=True, project_profile='SSR'), 'garrison_eligibility')]:
+            with self.subTest(reason=reason), self.assertRaises(contract.ContractError) as e:
+                self.calc.calculate(design(**bad))
+            self.assertEqual(str(e.exception), reason)
+        # A horse made in the preset editor (131j) can be ridden.
+        d = design(category='cavalry', pri_preset='horseman_sword', horse_type='my_horse')
+        d['presets']['horse'] = {'my_horse':dict(self.calc._TABLES['horse']['destrier'], speed=1.2)}
+        self.assertEqual(self.calc.calculate(d)['metadata']['mount_design']['speed'], 1.25)
 
 
 if __name__ == '__main__':

@@ -15356,3 +15356,74 @@ mapped the same day: the file:line notes below are from that sweep.
 **Settled:** 130h part (2) is folders, by faction or the user's own, not
 one sheet per culture (2026-11-30). 130g took Armory's way (the colour
 sheet's lightness) as the default. Phase 130 is finished.
+
+## Phase 131 - the designer against the original MUG builder
+
+Asked 2026-12-02 (the user picked "Gaps vs original MUG" for the unit builder
+port, phases 102-108; then "start 131", then "finish all of 131"). A read of
+`.tmp/phase102-sources/` (base_v1.5.html and the Combat Reforged `src/`
+modules) against `web/js/builder.js` and `unittransfer/builder_*.py` gave the
+twelve pieces. **All built 2026-12-02, uncut.**
+
+**Locked (kept):** the exclusions of 102 (no iframe, no second EDU parser, no
+build step, no battle runtime, presets in project files; never written: custom
+weapon or unit effects, `sp`, campaign automation for Mounted/Bloc/Raider/
+Engineer/Garrison, mount geometry, M2EX merc levels); Guards +2 Defense Skill;
+the Identity block is the Unit Editor's; every new control's tooltip names its
+rule in the original with the MUG attribution; every string in all seven
+languages.
+
+* **131a** Climate heat (six climates) and bow culture (Anatolian, Mongolian,
+  Welsh) as choices (`BD_CLIMATES`, `BD_CULTURES`). In the app on DaC a self
+  bow went 5 to 6 attack and 125 to 135 range as Mongolian; Middle East -2 heat.
+* **131b** The overrides gain recruit turns, weapon and armour upgrade costs,
+  the quality skill bonus and mount heat (secondary heat was already in the
+  weapon fold). A new design starts the upgrade costs at the original's 75 and
+  100 (`builder_designer` defaults); saved designs keep theirs.
+* **131c** The stats summary (`bdSummary`, `.bdsum`), the original's
+  `renderSummary` cards.
+* **131d** SS6.4 CSV row and header exports (`builder_projects.ss64_row`, 98
+  columns in `SS64_HEADERS` order, read from the EDU block shown). Ours had
+  only native columns; that CSV stays as it was.
+* **131e** Art direction notes: uniformity, livery, variation and modeling
+  notes, appended to the EDU text as `;` lines when ticked
+  (`builder_designer._art_notes`).
+* **131f** Runtime design JSON and mercenary pool snippets as exports
+  (`runtime_json`, `merc_snippets`); ours already wrote pools for real (107).
+* **131g** Refusals in words (`BD_REASONS`, `bdReason`: the server's `reason`
+  code). New refusals: Royal Retinue with Guards, Garrison in the SSR profile
+  (a *Project profile* choice now), `duel_` with `duelist_`, `spear_bonus_X`
+  outside 2-12, stagger chance outside 0-100. Hints: the mount fieldset says
+  when the unit is not cavalry; the knight line under the attributes. Not
+  done, by design: the unit-type character check (the type is the Identity
+  block's) and the Sergeants-at-Arms Guards rule (no such archetype in the
+  final rules). Merc pool ids and ranges were already checked by 107.
+* **131h** Weapon attributes as ticks over the free text (`BD_WATTRS`: ap,
+  spear, light_spear, long_pike, short_pike, prec, thrown, launching, area,
+  bp, spear_bonus with its X, fire, anti_horse), each with its definition; a
+  tick adds to the preset's own attributes.
+* **131i** Unit attributes in the original's six groups (`BD_UGROUPS`, 39
+  tags) with definitions; tags the archetype adds show ticked and fixed; the
+  forest-hiding choice, Can sap and the two terrain tags sit in their groups.
+* **131j** The preset editor makes a new item (a copy of the one shown) and
+  deletes one it made, in the original's nine families (`BD_NEWABLE`); a choice
+  that named a deleted item inherits again. Weapon categories edit only, as in
+  the original. The calculator's horse, breed, barding and shield choices take
+  such items (`ids()`).
+* **131k** Soldier mass (`soldier_mass`, the `soldier` line's fourth member),
+  `audit_rules.js`'s formula; `armor_mean_mass` and `soldier_mass` overrides.
+* **131l** Hit points per man and mount (`health`, `mount_health`, on
+  `stat_health`; a one-number line takes the second), move speed and mount
+  effect when typed, and the mount's speed, mass and stamina as `mount_design`
+  metadata. `sheet_ops.FIELDS` gained the three columns, so Unit Sheets show
+  them too.
+
+Left as it was: the original's reset to the Knights of Jerusalem example (ours
+has three example projects).
+
+Tests: `test_builder_calculator` (25, `test_phase131_mass_health_mount_and_checks`),
+`test_builder_designer` (9, `test_phase131_exports_and_art_notes`),
+`test_builder_designer_ui.js`; `test_builder_projects`, `_apply`, `_examples`,
+`_contract`, `_mercs`, the sheet suites green (`test_sheet_pipeline` stops on
+this machine's refused socket). Tried in the app on DaC: every piece above,
+including a new horse ridden and deleted. Not tried: the game.

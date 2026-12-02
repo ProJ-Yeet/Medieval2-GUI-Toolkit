@@ -131,6 +131,27 @@ It adds 1 morale only when final discipline is disciplined, matching upstream
 Guards does not change discipline; Reckless still makes it impetuous and prevents
 that morale bonus. The Guards selection stop has been removed.
 
+Phase 131 (from the original's `audit_rules.js` and `reforged.js`):
+
+- **Soldier mass** (`soldier_mass`, the `soldier` line's fourth member):
+  0.7 + 0.1 x min(5, floor(mean armour mass)), the mean mass being
+  `armor_mean_mass` or the armour preset's own; -0.1 missile, -0.05 skirmish,
+  +0.05 Guards, + the shield's mass when the defending slot holds one (an
+  offhand preset counts as kite, heater, round or buckler); then x1.5 for a
+  polearm category (fighting spear, pike, glaive, bill, halberd, poleaxe) or
+  x1.25 for another two-handed weapon; rounded to four places.
+- **Hit points** (`health`, `mount_health`, `stat_health`): 1 per man, 3 per
+  cavalry mount, 0 otherwise. A one-number `stat_health` takes the second.
+- **Move speed** (`movement`) and **mount effect** are written only when
+  typed. The mount's speed, mass and stamina from horse, breed, barding and
+  riding style are metadata (`mount_design`): descr_mount owns them.
+- **Refused, with the reason in words:** Royal Retinue with Guards,
+  Garrison in the SSR profile, `duel_` with `duelist_` on one weapon,
+  `spear_bonus_X` other than 2 to 12 in steps of 2, a stagger chance outside
+  0 to 100 or a negative lockout.
+- Horse, breed, barding, shield type and shield material accept items the
+  design's preset editor made.
+
 Not verified: battle execution, actual execution of EOP settings, the M2EX
 missile-switch configuration key, upstream browser parity, imported-project
 migration, Phase 104 controls or Phase

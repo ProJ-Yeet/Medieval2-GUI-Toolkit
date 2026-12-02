@@ -163,7 +163,7 @@ finishes; the schedule holds only what is left.
 | 119 | Keyforce Tools (the user's Blender add-on) ported: its Cycles bake of a TpacTool export, run from the toolkit in a hidden Blender | done 2026-11-14, in v2.4.14 (119a-d) |
 | 129 | Card maker presets per skeleton, faction and culture, made for many units at once, and a gallery of the cards | 129a-d built 2026-11-27, uncut |
 | 130 | The user's eleven-item list: file buttons, faction names, big cards, card from the editor, voices heard, the panel width, normals, identical textures and folders, shoulders, rotation rings, the texture converter | built 2026-11-29 to 30, uncut |
-| 131 | The designer against the original MUG Unit Builder v1.5 / Combat Reforged: what it lacks, 131a-131l | planned 2026-12-02 |
+| 131 | The designer against the original MUG Unit Builder v1.5 / Combat Reforged: what it lacks, 131a-131l | built 2026-12-02, uncut |
 
 Nothing below Phase 16 gates anything still to be built - the dependency rules
 that mattered while V2 was being built are recorded in the archive. What *does*
@@ -1036,75 +1036,6 @@ those).
   `Keyforce\Scripts\keyforce_tools.py` since 2026-11-15; the test looked at
   the old path and skipped until 2026-11-20, when the vendored v1.16.0 was
   brought up to v1.17.1 (only the UV tools changed; the bake is the same).
-
-## Phase 131 - the designer against the original MUG builder
-
-Asked 2026-12-02 (the user picked "Gaps vs original MUG" for the unit builder
-port, phases 102-108). Nobody had compared the Designer with the original
-feature by feature; a read of `.tmp/phase102-sources/` (base_v1.5.html and the
-Combat Reforged `src/` modules) against `web/js/builder.js`,
-`unittransfer/builder_*.py` and the four builder docs gave this list. Nothing
-of it is built yet.
-
-**Locked:**
-
-* The exclusions of 102 stand: no iframe of the hosted tool, no second EDU
-  parser, no build step, no battle-runtime port, presets in project files;
-  never written: custom weapon or unit effects, `sp`, campaign automation for
-  Mounted/Bloc/Raider/Engineer/Garrison, mount geometry, M2EX merc levels.
-* Guards stays +2 Defense Skill (the help text), against the original's final
-  rules +1; settled by the user in 103.
-* The Identity block (type, name, dictionary, ownership, models, voice, eras)
-  stays the Unit Editor's.
-* Every new control names its rule from the original in its tooltip, with the
-  MUG attribution kept, and every string in all seven languages.
-
-**Smallest first:**
-
-* **131a** Climate heat and bow culture controls (Anatolian, Mongolian,
-  Welsh). The calculator reads both already (`builder_calculator.py` ~271,
-  ~401); the page has no control, so only a project file can set them. S.
-* **131b** The overrides panel gains `cost_turns`, `cost_wpn` (75), `cost_arm`
-  (100), `proficiency_def` and the secondary heat field; the calculator takes
-  them already (builder.js ~122 leaves them out). S.
-* **131c** A stats summary of the result at a glance (morale, discipline,
-  training, attack, charge, delay, armour/defence/shield, heat, men, upkeep,
-  construct), as the original's `renderSummary` (base_v1.5.html ~1806). S.
-* **131d** Copy the CSV header, and the CSV export in SS6.4's column order
-  (`SS64_HEADERS`, `copyCsvHeader`); check ours against it first. S.
-* **131e** Art direction notes: semicolon comments for uniformity, livery and
-  variation appended to the EDU block (`reforged.js` ~74). S.
-* **131f** Runtime metadata and mercenary snippet downloads
-  (`downloadRuntimeMetadata`, `downloadMercenaries`, reforged.js ~223); check
-  what our `upstream` export already gives. S.
-* **131g** Readable validation for what ours lacks: Royal Retinue with Guards,
-  garrison off in the SSR profile, the unit-type character, `duel` with its
-  `duelist` alias, stagger chance 0 to 100, merc pool ids and ranges
-  (`validateReforged`, reforged.js ~154); and the original's small hints (the
-  mount banner for infantry, Guards off for Sergeants-at-Arms, the `knight`
-  hint). M.
-* **131h** Weapon attributes as ticks with their X pickers (ap, spear,
-  light_spear, long_pike, short_pike, prec, thrown, launching, area, bp,
-  spear_bonus 2 to 12, the legacy fire and anti_horse), each with its
-  definition (`ATTRIBUTE_CONTROLS`, weapon_controls.js), over today's free
-  text, which stays for anything else. M.
-* **131i** Unit-wide attributes as six groups of ticks (about 40: stakes,
-  hardy, hide_*, frighten_* ...) with each one's definition
-  (`UNIT_ATTRIBUTE_GROUPS`, attribute_reference.js), over `extra_attrs`. M.
-* **131j** The preset editor can make a new item and delete one, in all nine
-  families, and edit the weapon categories (the original's Item Editor tab,
-  base_v1.5.html ~856); ours edits and resets existing rows only. M.
-* **131k** Soldier mass from the armour's mean mass and the mount style
-  (`soldier_mass`, `armor_mean_mass`, audit_rules.js). M.
-* **131l** Move speed, health per man and per mount, and the mount effect
-  (`move_speed_mod`, `health_man`, `health_mount`, `mount_effect`); the
-  quality tables' speed is unused today. M.
-* Also not in ours: the original's reset to the Knights of Jerusalem example
-  (ours has three example projects instead; left unless asked).
-
-**Done when:** each item is in the Designer, its numbers checked against the
-original's for at least one unit of each archetype, and the strings in all
-seven languages.
 
 ## Phase 129 - card maker presets, many cards at once, and their gallery
 
