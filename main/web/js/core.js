@@ -904,6 +904,7 @@ const MODES=[
   {id:'campmap',  icon:'🌍', name:tt('core.campaign_map'), hint:tt('core.the_ten_map_layers_the_regions')},
   {id:'bmdb',     icon:'🗄', name:tt('core.models_editor'),  hint:tt('core.every_model_a_mod_ships_the')},
   {id:'sounds',   icon:'🔊', name:tt('core.unit_sounds'),   hint:tt('core.pick_which_voice_entry_each_unit')},
+  {id:'sheets',   icon:'📊', name:tt('sheets.title'),       hint:tt('sheets.mode_hint')},
   {id:'minor',    icon:'🗺', name:tt('core.minor_files'),   hint:tt('core.rebels_religions_cultures_traits_factions_and')},
   {id:'rawtext',  icon:'📝', name:tt('core.raw_text'),      hint:tt('core.any_file_the_toolkit_reads_as')},
   {id:'health',   icon:'🩺', name:tt('core.health'),        hint:tt('core.every_check_the_toolkit_has_over')},
@@ -1922,7 +1923,7 @@ function applyMode(persist){
         fac=state.mode==='factions',
         raw=state.mode==='rawtext',
         // whole-mod screens with no unit list: My changes (52) and Health (54)
-        own=state.mode==='changes'||state.mode==='health',
+        own=state.mode==='changes'||state.mode==='health'||state.mode==='sheets',
         home=state.mode==='home';
   // Home is the one screen that is ABOUT the mods, so it does not sit under a
   // mod picker: every card carries its own.
@@ -2057,6 +2058,7 @@ function render(){
   if(state.mode==='home')return renderHome();
   if(state.mode==='bmdb')return renderBmdb();
   if(state.mode==='sounds')return renderSounds();
+  if(state.mode==='sheets')return (typeof USHEET!=='undefined'&&USHEET&&USHEET.mod===state.src)?unitSheetsPaint():unitSheetsOpen();
   if(state.mode==='soundbanks'||state.mode==='soundscripts')return renderSoundBanks();
   if(state.mode==='sprites')return renderSprites();
   if(state.mode==='texconv')return renderTexConv();

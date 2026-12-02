@@ -14,13 +14,22 @@ function unitSheetsDesign(){
 }
 async function unitSheetsReturn(cells){
  const u=USHEET;if(!u){unitSheetsOpen();return;}
- modal.className='modal wide';overlay.classList.add('open');u.review=null;
+ unitSheetsFrame();u.review=null;
  await unitSheetsRequest('load');
  if(!cells||!cells.length||USHEET!==u)return;
  // The review lives in the Mass edit section: open it and bring the review on screen.
  u.controls.usMassDetails=true;
  await unitSheetsPreview('paste',{cells,mode:'selected'});
  document.getElementById('usReview')?.scrollIntoView({block:'center'});
+}
+/* The sheets are a mode of their own (user request 2026-12-02) and still a
+   dialog from the Unit Editor's and Buildings' button: whichever is on screen
+   is where they draw. */
+const unitSheetsInMode=()=>state.mode==='sheets';
+const usHost=()=>unitSheetsInMode()?main:modal;
+function unitSheetsFrame(){
+ if(unitSheetsInMode()){if(overlay.classList.contains('open'))closeModal();return;}
+ modal.className='modal wide';overlay.classList.add('open');
 }
 async function unitSheetsOpen(){
  const mod=state.src || state.dst;
@@ -31,7 +40,7 @@ async function unitSheetsOpen(){
   usMassValue:'',usMassOther:'',usMassMode:'selected',usRecipeName:'',usRecipePicker:'',
   usProfileRecipe:'',usProfileRecipeName:'',usProfileRecipeColumn:'',
   usProfileRecipeOp:'set',usProfileRecipeValue:''};
- modal.className='modal wide';modal.innerHTML=`<div class="count">${tt('sheets.loading')}</div>`;overlay.classList.add('open');
+ unitSheetsFrame();usHost().innerHTML=`<div class="count">${tt('sheets.loading')}</div>`;
  await unitSheetsRequest('load');
 }
 function unitSheetsBody(extra={}){
@@ -99,7 +108,7 @@ function unitSheetsRememberControl(control){
  USHEET.controls[control.id]=control.tagName==='DETAILS'?control.open:control.value;
 }
 function unitSheetsPaint(){
- const u=USHEET;if(!u || !u.data){if(u&&u.err)modal.innerHTML=`<div class="w-bad">${esc(u.err)}</div>`;return;}
+ const u=USHEET;if(!u || !u.data){if(u&&u.err)usHost().innerHTML=`<div class="w-bad">${esc(u.err)}</div>`;return;}
  const d=u.data,cols=unitSheetsColumns(),table=d.table;
  const controls=u.controls;
  const massColumns=unitSheetsRuleKind()?d.columns:[...USHEET_META,...d.columns];
@@ -112,7 +121,7 @@ function unitSheetsPaint(){
  const tabs=[['classification',tt('sheets.classification')],['base',tt('sheets.base')],['attributes',tt('sheets.attributes')],['soft',tt('sheets.soft')],['rules:replenish',tt('sheets.rules')],['recruitment',tt('sheets.recruitment')]];
  const option=col=>`<option value="${esc(col)}">${esc(col)}</option>`;
  const filterCols=Object.keys(d.filter_info||{});
- modal.innerHTML=`<div class="unit-sheets" onkeydown="unitSheetsKey(event)">
+ usHost().innerHTML=`<div class="unit-sheets" onkeydown="unitSheetsKey(event)">
  <h3>${tt('sheets.title')} · ${esc(u.mod)}</h3>
  <div class="count">${tt('sheets.staged_note')}</div>
  <div class="count">${tt('sheets.formulas')}</div>
@@ -160,7 +169,7 @@ function unitSheetsPaint(){
  ${u.recruit?`<details open><summary>${ttN('sheets.recruit_review',u.recruit.rows)}</summary><pre style="max-height:240px;overflow:auto">${esc(u.recruit.diff)}</pre><button onclick="unitSheetsRecruitApply()">${tt('sheets.recruit_apply')}</button></details>`:''}
  ${u.native?`<details open><summary>${tt('sheets.native_review',{count:u.native.units})}</summary><pre style="max-height:240px;overflow:auto">${esc(u.native.files.map(f=>f.diff).join('\n\n'))}</pre><button onclick="unitSheetsNativeApply()">${tt('sheets.native_apply')}</button></details>`:''}
  <div class="foot">${u.view==='recruitment'?`<button onclick="unitSheetsRecruitPreview()">${tt('sheets.recruit_preview')}</button><button onclick="unitSheetsSave(p=>{delete p.recruit_draft;});USHEET.recruit=null">${tt('sheets.discard_recruit')}</button>`
- :`<button onclick="unitSheetsNativePreview()">${tt('sheets.native_preview')}</button><button onclick="unitSheetsDiscard()">${tt('sheets.discard_native')}</button>`}<button onclick="closeModal()">${tt('common.close')}</button></div></div>`;
+ :`<button onclick="unitSheetsNativePreview()">${tt('sheets.native_preview')}</button><button onclick="unitSheetsDiscard()">${tt('sheets.discard_native')}</button>`}${unitSheetsInMode()?'':`<button onclick="closeModal()">${tt('common.close')}</button>`}</div></div>`;
  unitSheetsRectPaint();
 }
 function unitSheetsClearRect(){
@@ -373,7 +382,7 @@ function unitSheetsCellKey(ev){
  const inp=ev.currentTarget,r=+inp.dataset.r,c=+inp.dataset.c;
  if(['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(ev.key)||ev.key==='Enter'){
   const nr=r+(ev.key==='ArrowDown'||ev.key==='Enter'?1:ev.key==='ArrowUp'?-1:0),nc=c+(ev.key==='ArrowRight'?1:ev.key==='ArrowLeft'?-1:0);
-  const next=modal.querySelector(`input[data-r="${nr}"][data-c="${nc}"]`);if(next){ev.preventDefault();next.focus();next.select();}
+  const next=usHost().querySelector(`input[data-r="${nr}"][data-c="${nc}"]`);if(next){ev.preventDefault();next.focus();next.select();}
  }
 }
 async function unitSheetsPaste(ev){
@@ -723,7 +732,7 @@ function unitSheetsRect(ev,r,c){
 }
 function unitSheetsRectPaint(){
  const u=USHEET,cols=unitSheetsColumns(),rows=u.data.table.rows;
- for(const cell of modal.querySelectorAll('td[data-r]')){
+ for(const cell of usHost().querySelectorAll('td[data-r]')){
   const row=rows[+cell.dataset.r],column=cols[+cell.dataset.c];
   const selected=!!(u.rect&&row&&u.rect.ids.includes(row.id)&&u.rect.columns.includes(column));
   cell.classList.toggle('us-cell-selected',selected);
@@ -789,7 +798,7 @@ function unitSheetsBalanceHtml(){
  <details><summary>${tt('sheets.balance_groups')}</summary><div>${esc((b.pipeline_order||[]).join(' → '))}</div>${(b.groups||[]).map(g=>`<details><summary>${esc([g.status,g.unit,g.building,g.level,g.field].join(' / '))} (${g.entries.length})</summary><pre style="max-height:320px;overflow:auto">${esc(JSON.stringify(g.entries,null,2))}</pre></details>`).join('')}</details>
  <details><summary>${tt('sheets.structure')}</summary><pre style="max-height:240px;overflow:auto">${esc(JSON.stringify(b.structure,null,2))}</pre></details>`:''}</details>`;
 }
-function unitSheetsStages(){USHEET.balanceStages=[...modal.querySelectorAll('.us-stage:checked')].map(x=>x.value);return USHEET.balanceStages;}
+function unitSheetsStages(){USHEET.balanceStages=[...usHost().querySelectorAll('.us-stage:checked')].map(x=>x.value);return USHEET.balanceStages;}
 async function unitSheetsBalanceCancel(){
  const u=USHEET,job=u.balanceJob;if(!job)return;
  job.cancelled=true;

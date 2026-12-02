@@ -31,6 +31,7 @@ MODULES: Dict[str, str] = {
     "edit": _i18n.msg("eng.modfiles.unit_editor", "Unit Editor"),
     "bmdb": _i18n.msg("eng.modfiles.bmdb_sprites_editor", "BMDB + Sprites Editor"),
     "sounds": _i18n.msg("eng.modfiles.unit_sounds", "Unit Sounds"),
+    "sheets": _i18n.msg("eng.modfiles.unit_sheets", "Unit sheets"),
     "sprites": _i18n.msg("eng.modfiles.sprites", "Sprites"),
     "buildings": _i18n.msg("eng.modfiles.buildings", "Buildings"),
     "traits": _i18n.msg("eng.modfiles.traits", "Traits"),
@@ -79,7 +80,7 @@ _CAMP = "world/maps/campaign/imperial_campaign"
 #: Every game file the toolkit reads today. Ordered as a person would look for
 #: them: the roster first, then what a unit points at, then the rest.
 KNOWN: List[Known] = [
-    Known("export_descr_unit.txt", _i18n.msg("eng.modfiles.unit_roster_edu", "Unit roster (EDU)"), ("transfer", "edit", "sprites")),
+    Known("export_descr_unit.txt", _i18n.msg("eng.modfiles.unit_roster_edu", "Unit roster (EDU)"), ("transfer", "edit", "sprites", "sheets")),
     Known("text/export_units.txt", _i18n.msg("eng.modfiles.unit_names_and_descriptions", "Unit names and descriptions"),
           ("transfer", "edit"), required=False),
     Known("unit_models/battle_models.modeldb", _i18n.msg("eng.modfiles.battle_models_bmdb", "Battle models (BMDB)"),

@@ -14882,5 +14882,7 @@
  "eng.animedit.cut_keys_leaves_too_few": "Supprimer les clés {lo} à {hi} : cette animation comporte des clés de 0 à {x}, et au moins deux doivent rester.",
  "v3anim.cut_out_keys": "Supprimer les clés",
  "v3anim.cut_keys_to": "{num} à {num2}",
- "v3anim.cut_title": "Supprime cette portion au milieu de l'animation. Les clés suivantes se rapprochent, avec l'intervalle d'une clé entre elles. Les clés sont numérotées comme dans le fichier, comme pour \"Conserver les clés\"."
+ "v3anim.cut_title": "Supprime cette portion au milieu de l'animation. Les clés suivantes se rapprochent, avec l'intervalle d'une clé entre elles. Les clés sont numérotées comme dans le fichier, comme pour \"Conserver les clés\".",
+ "sheets.mode_hint": "Toutes les unités d'un mod dans un tableau modifiable : filtrez-les, modifiez les statistiques de plusieurs à la fois (définir, ajouter, multiplier, appliquer un pourcentage), équilibrez les réserves, vérifiez et appliquez le tout avec une seule annulation",
+ "eng.modfiles.unit_sheets": "Feuilles d'unités"
 }
