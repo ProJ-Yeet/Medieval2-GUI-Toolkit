@@ -243,17 +243,19 @@ MOUNT_TYPES = ("none", "horse", "camel", "elephant")
 
 
 def _clean_anims(v) -> Optional[List[Dict[str, str]]]:
-    """The browser's animation records, names trimmed and lower-cased (the
-    game reads skeleton names case-blind; :func:`modeldb.rewrite_animations`
-    leaves a name that only differs in case alone). None stays None."""
+    """The browser's animation records, names trimmed; the mount type is
+    lower-cased, the skeletons keep the case typed (the game finds a skeleton
+    by its exact name: a lower-cased one crashed a battle as missing, user
+    report 2026-12-02). None stays None."""
     if v is None:
         return None
     out: List[Dict[str, str]] = []
     for a in v or []:
         if not isinstance(a, dict):
             continue
-        out.append({k: str(a.get(k) or "").strip().lower()
-                    for k in ("mount_type", "primary", "secondary")})
+        out.append({"mount_type": str(a.get("mount_type") or "").strip().lower(),
+                    "primary": str(a.get("primary") or "").strip(),
+                    "secondary": str(a.get("secondary") or "").strip()})
     return out
 
 
@@ -1391,14 +1393,18 @@ def _plan_animations(plan: EditPlan, mod: Mod, entry, me: ModelEdit) -> None:
             name=entry.name, have=len(entry.animations), got=len(me.animations)))
         return
     named = {s.lower() for s in mod.modeldb.all_skeletons()}
+    spelled: Dict[str, str] = {}   # lower-cased -> the pack's own spelling
     try:
         from . import animpack
         ks = animpack.known_skeletons(mod.data, mod.modeldb)
+        packs, _whose = animpack.packs_for(mod.data)
+        if packs is not None and packs.skels is not None:
+            spelled = {x.name.lower(): x.name for x in packs.skels.entries if x.name}
     except Exception:  # noqa: BLE001 - the pack list is a nicety, not a gate
         ks = ()
 
     def known(sk: str) -> bool:
-        return sk in named or sk in ks
+        return sk.lower() in named or sk in ks
     for a in me.animations:
         if a["mount_type"] not in MOUNT_TYPES:
             plan.errors.append(_i18n.msg(
@@ -1418,6 +1424,13 @@ def _plan_animations(plan: EditPlan, mod: Mod, entry, me: ModelEdit) -> None:
                     "not found in its animation packs - check the spelling, or the unit "
                     "will crash the game when it is drawn",
                     name=entry.name, skeleton=sk))
+            elif sk and spelled.get(sk.lower(), sk) != sk:
+                plan.warnings.append(_i18n.msg(
+                    "eng.edit.skeleton_case_differs",
+                    "{name}: the animation pack spells the skeleton '{spelled}', not "
+                    "'{skeleton}' - the game matches the exact name, so the unit will "
+                    "show as missing its skeleton",
+                    name=entry.name, skeleton=sk, spelled=spelled[sk.lower()]))
 
 
 def _plan_model_edit(plan: EditPlan, mod: Mod, me: ModelEdit,
@@ -1513,7 +1526,7 @@ def _plan_model_edit(plan: EditPlan, mod: Mod, me: ModelEdit,
             raw = new_raw
             for i, (a, old) in enumerate(zip(anims, entry.animations)):
                 if (a.mount_type, a.primary_skeleton, a.secondary_skeleton) != \
-                        (old.mount_type, old.primary_skeleton.lower(), old.secondary_skeleton.lower()):
+                        (old.mount_type, old.primary_skeleton, old.secondary_skeleton):
                     plan.changes.append(
                         f"{entry.name}: animation #{i + 1} -> {a.mount_type}: "
                         f"{a.primary_skeleton or '-'} / {a.secondary_skeleton or '-'}")

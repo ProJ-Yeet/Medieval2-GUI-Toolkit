@@ -892,6 +892,9 @@
   ],
   "texconv.to_tga": [
    "texture"
+  ],
+  "buildings.copied_pools_open_another_building": [
+   "header"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "人物每种类型只能持有一个随从，因此此项决定新随从会替换哪个随从",
@@ -14044,5 +14047,28 @@
  "packs.org_why_folders": "不同目标文件夹中的模型也在使用它",
  "packs.org_why_named": "模组的另一个文件引用了它",
  "packs.org_why_not_mod": "不是模组自己的文件（属于游戏或某个资源包）",
- "packs.org_why_shared": "保留原位的模型也在使用它"
+ "packs.org_why_shared": "保留原位的模型也在使用它",
+ "buildings.copy_pools": "📋 复制 {x}",
+ "buildings.paste_pools": {
+  "other": "📋 粘贴 {count} 个招募池"
+ },
+ "buildings.pasted_pools_into": {
+  "other": "已将 {count} 个招募池粘贴到 {level}。保存建筑时才会写入。"
+ },
+ "buildings.pasted_pools_into_skipped": {
+  "other": "已将 {count} 个招募池粘贴到 {level}。已在此处训练，已跳过：{units}。保存建筑时才会写入。"
+ },
+ "transfer.fac_need_a_look": {
+  "other": "{count} 项需要检查"
+ },
+ "transfer.fac_forget": "忘记它们",
+ "buildings.copy_ticked_pools_title": "复制所有已勾选的招募池（部队、数量和要求），以便粘贴到另一座建筑中",
+ "transfer.fac_saved": {
+  "other": "已记住 {count} 个用于 {src} 到 {dst} 的选择，并应用于每个转移的部队。"
+ },
+ "transfer.fac_saved_none": "此处选择的派系会记住用于 {src} 到 {dst}，并在之后应用于每个转移的部队。",
+ "eng.edit.skeleton_case_differs": "{name}：动画包中骨架的拼写是 '{spelled}'，而不是 '{skeleton}'。游戏会严格匹配名称，因此该部队会显示为缺少骨架。",
+ "buildings.copied_pools_open_another_building": {
+  "other": "已复制 {count} 个招募池。打开另一座建筑，在其招募标题中按“📋 粘贴”。"
+ }
 }

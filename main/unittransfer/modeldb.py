@@ -1063,9 +1063,10 @@ def rewrite_animations(raw: str, anims: List["Animation"],
     borrowing another entry's animation set. When ``raw`` has more records than
     ``anims``, the last of ``anims`` is reused for the rest - a mount with two
     records and a donor with one still ends up driven entirely by the donor.
-    A name that only differs in case is left alone: the game does not care, and
-    rewriting it would churn bytes for nothing (a parsed ``mount_type`` is
-    lower-cased, so writing one back would otherwise never be a no-op).
+    A mount type that only differs in case is left alone (a parsed
+    ``mount_type`` is lower-cased, so writing one back would otherwise never be
+    a no-op). A skeleton name is compared exactly: the game looks it up by its
+    exact name, so a case-only change is a real one.
     ``pad`` - see :func:`entry_path_spans`.
     """
     if not anims:
@@ -1078,7 +1079,7 @@ def rewrite_animations(raw: str, anims: List["Animation"],
                            ("primary", a.primary_skeleton),
                            ("secondary", a.secondary_skeleton)):
             start, end, old = rec[key]
-            if (old or "").lower() == (value or "").lower():
+            if (old or "") == (value or "") or                     (key == "mount_type" and (old or "").lower() == (value or "").lower()):
                 continue
             # an empty string is the bare "0" token - no trailing space, or the
             # next read would start one byte later than the writer meant

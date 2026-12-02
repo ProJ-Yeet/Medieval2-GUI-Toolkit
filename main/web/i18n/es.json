@@ -15221,5 +15221,40 @@
  "packs.org_why_folders": "lo usan modelos que van a carpetas distintas",
  "packs.org_why_named": "otro archivo del mod lo menciona",
  "packs.org_why_not_mod": "no es un archivo propio del mod (pertenece al juego o a un paquete)",
- "packs.org_why_shared": "también lo usa un modelo que se queda donde está"
+ "packs.org_why_shared": "también lo usa un modelo que se queda donde está",
+ "buildings.copied_pools_open_another_building": {
+  "one": "Se copió {count} reserva. Abre otro edificio y pulsa 📋 Pegar en la cabecera de su reclutamiento.",
+  "many": "Se copiaron {count} reservas. Abre otro edificio y pulsa 📋 Pegar en la cabecera de su reclutamiento.",
+  "other": "Se copiaron {count} reservas. Abre otro edificio y pulsa 📋 Pegar en la cabecera de su reclutamiento."
+ },
+ "buildings.copy_pools": "📋 Copiar {x}",
+ "buildings.copy_ticked_pools_title": "Copiar cada reserva de reclutamiento marcada (unidad, cantidades y requisitos) para pegarla en otro edificio",
+ "buildings.paste_pools": {
+  "one": "📋 Pegar {count} reserva",
+  "many": "📋 Pegar {count} reservas",
+  "other": "📋 Pegar {count} reservas"
+ },
+ "buildings.pasted_pools_into": {
+  "one": "Se pegó {count} reserva en {level}. Se escribe al guardar el edificio.",
+  "many": "Se pegaron {count} reservas en {level}. Se escriben al guardar el edificio.",
+  "other": "Se pegaron {count} reservas en {level}. Se escriben al guardar el edificio."
+ },
+ "buildings.pasted_pools_into_skipped": {
+  "one": "Se pegó {count} reserva en {level}. Ya se entrenaban aquí, omitidas: {units}. Se escribe al guardar el edificio.",
+  "many": "Se pegaron {count} reservas en {level}. Ya se entrenaban aquí, omitidas: {units}. Se escriben al guardar el edificio.",
+  "other": "Se pegaron {count} reservas en {level}. Ya se entrenaban aquí, omitidas: {units}. Se escriben al guardar el edificio."
+ },
+ "transfer.fac_need_a_look": {
+  "one": "{count} por revisar",
+  "many": "{count} por revisar",
+  "other": "{count} por revisar"
+ },
+ "transfer.fac_saved": {
+  "one": "Se recuerda {count} elección para {src} a {dst} y se usa con cada unidad que se traiga.",
+  "many": "Se recuerdan {count} elecciones para {src} a {dst} y se usan con cada unidad que se traiga.",
+  "other": "Se recuerdan {count} elecciones para {src} a {dst} y se usan con cada unidad que se traiga."
+ },
+ "transfer.fac_saved_none": "La facción elegida aquí se recuerda para {src} a {dst} y se usa después con cada unidad que se traiga.",
+ "transfer.fac_forget": "Olvidarlas",
+ "eng.edit.skeleton_case_differs": "{name}: el paquete de animaciones escribe el esqueleto '{spelled}', no '{skeleton}'. El juego busca el nombre exacto, así que la unidad aparecerá sin su esqueleto."
 }

@@ -14726,5 +14726,34 @@
  "packs.org_why_folders": "Modelle in verschiedenen Ordnern verwenden sie",
  "packs.org_why_named": "Eine andere Datei des Mods verweist darauf",
  "packs.org_why_not_mod": "Keine eigene Datei des Mods (Datei des Spiels oder eines Packs)",
- "packs.org_why_shared": "Ein Modell, das am bisherigen Ort bleibt, verwendet sie ebenfalls"
+ "packs.org_why_shared": "Ein Modell, das am bisherigen Ort bleibt, verwendet sie ebenfalls",
+ "buildings.copy_pools": "📋 {x} kopieren",
+ "buildings.paste_pools": {
+  "one": "📋 {count} Pool einfügen",
+  "other": "📋 {count} Pools einfügen"
+ },
+ "transfer.fac_need_a_look": {
+  "one": "{count} muss geprüft werden",
+  "other": "{count} müssen geprüft werden"
+ },
+ "transfer.fac_saved": {
+  "one": "{count} Auswahl ist für {src} nach {dst} gespeichert und gilt für jede übertragene Einheit.",
+  "other": "{count} Auswahlen sind für {src} nach {dst} gespeichert und gelten für jede übertragene Einheit."
+ },
+ "transfer.fac_saved_none": "Eine hier gewählte Fraktion wird für {src} nach {dst} gespeichert und danach für jede übertragene Einheit verwendet.",
+ "transfer.fac_forget": "Vergessen",
+ "eng.edit.skeleton_case_differs": "{name}: Das Animationspaket schreibt das Skelett '{spelled}', nicht '{skeleton}'. Das Spiel sucht den genauen Namen, daher fehlt der Einheit ihr Skelett.",
+ "buildings.copy_ticked_pools_title": "Jeden angekreuzten Rekrutierungspool kopieren (Einheit, Zahlen und Voraussetzungen), um ihn in ein anderes Gebäude einzufügen",
+ "buildings.pasted_pools_into": {
+  "one": "{count} Pool in {level} eingefügt. Er wird beim Speichern des Gebäudes geschrieben.",
+  "other": "{count} Pools in {level} eingefügt. Sie werden beim Speichern des Gebäudes geschrieben."
+ },
+ "buildings.pasted_pools_into_skipped": {
+  "one": "{count} Pool in {level} eingefügt. Hier schon ausgebildet, übersprungen: {units}. Er wird beim Speichern des Gebäudes geschrieben.",
+  "other": "{count} Pools in {level} eingefügt. Hier schon ausgebildet, übersprungen: {units}. Sie werden beim Speichern des Gebäudes geschrieben."
+ },
+ "buildings.copied_pools_open_another_building": {
+  "one": "{count} Pool kopiert. Öffne ein anderes Gebäude und drücke 📋 Einfügen im Header seiner Rekrutierung.",
+  "other": "{count} Pools kopiert. Öffne ein anderes Gebäude und drücke 📋 Einfügen im Header seiner Rekrutierung."
+ }
 }

@@ -1965,7 +1965,7 @@ function edAnimBox(m){
   return `<div class="psec">${tt('editor.animations_head')}</div>
     <datalist id="${dl}">${names.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
     ${rows.map((a,i)=>{const o=orig[i]||{};
-      const ch=k=>((a[k]||'').toLowerCase()!==((o[k]||'')+'').toLowerCase())?' changed':'';
+      const ch=k=>edAnimSame(k,a[k],o[k])?'':' changed';
       return `<div class="prow edanim" style="grid-template-columns:var(--plw) 110px 1fr 1fr">
         <span class="pl">${tt('editor.animation_n',{n:i+1})}</span>
         <select class="${ch('mount_type').trim()}" onchange="edAnimSet('${n}',${i},'mount_type',this.value)" title="${ttA('editor.animation_mount_title')}">${
@@ -1977,13 +1977,17 @@ function edAnimBox(m){
       </div>`;}).join('')}
     <div class="count">${tt('editor.animations_note')}</div>`;
 }
+function edAnimSame(k,a,b){a=(a||'')+'';b=(b||'')+'';
+  return k==='mount_type'?a.toLowerCase()===b.toLowerCase():a===b;}
 function edAnimSet(name,i,key,val){
   const m=state.ed.d.models.find(x=>x.name===name); if(!m)return;
   const rows=edAnimRows(m).map(r=>Object.assign({},r));
   if(!rows[i])return;
-  rows[i][key]=(val||'').trim().toLowerCase();
+  // the mount type is lower-cased; a skeleton keeps the case typed, since the
+  // game finds it by its exact name (a lower-cased one crashed as missing)
+  rows[i][key]=key==='mount_type'?(val||'').trim().toLowerCase():(val||'').trim();
   const same=rows.every((r,j)=>{const o=(m.animations||[])[j]||{};
-    return ['mount_type','primary','secondary'].every(k=>(r[k]||'')===((o[k]||'')+'').toLowerCase());});
+    return ['mount_type','primary','secondary'].every(k=>edAnimSame(k,r[k],o[k]));});
   const me=edTouch(name);
   me.animations=same?null:rows;
   edRenderTab();

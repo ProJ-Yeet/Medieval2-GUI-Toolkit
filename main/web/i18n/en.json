@@ -1267,6 +1267,24 @@
 "buildings.converts_to_name": "· converts to <code>{name}</code>",
 "buildings.converts_to_the_twin_line": "Converts to (the twin line)",
 "buildings.copied_pool_open_another_building": "Copied {unit}'s pool. Open another building and press 📋 Paste in its Recruitment header",
+"buildings.copied_pools_open_another_building": {
+"one": "Copied {count} pool. Open another building and press 📋 Paste in its Recruitment header",
+"other": "Copied {count} pools. Open another building and press 📋 Paste in its Recruitment header"
+},
+"buildings.copy_pools": "📋 Copy {x}",
+"buildings.copy_ticked_pools_title": "Copy every ticked recruit pool (unit, numbers and requirements) to paste into another building",
+"buildings.paste_pools": {
+"one": "📋 Paste {count} pool",
+"other": "📋 Paste {count} pools"
+},
+"buildings.pasted_pools_into": {
+"one": "Pasted {count} pool into {level}. It is written when you save the building.",
+"other": "Pasted {count} pools into {level}. It is written when you save the building."
+},
+"buildings.pasted_pools_into_skipped": {
+"one": "Pasted {count} pool into {level}. Already trained here, skipped: {units}. It is written when you save the building.",
+"other": "Pasted {count} pools into {level}. Already trained here, skipped: {units}. It is written when you save the building."
+},
 "buildings.copied_s_requirements_tick_the_units": "Copied {name}’s requirements{x}. Tick the units to paste onto.",
 "buildings.copy": "Copy {src} → {dst}",
 "buildings.copy_a_clause_off_one_unit": "Copy a clause off one unit with ⧉ on its row, then paste it onto the ticked ones.",
@@ -10522,6 +10540,16 @@
 "transfer.own_skins_legend": "Skins",
 "transfer.own_skins_saved": "{dropped} texture record(s) left out, {files} file(s) and {mb} MB not copied. Kept: {kept}.",
 "transfer.fac_legend": "Factions: {src} to {dst}",
+"transfer.fac_need_a_look": {
+"one": "{count} needs a look",
+"other": "{count} need a look"
+},
+"transfer.fac_saved": {
+"one": "{count} pick is remembered for {src} to {dst} and used for every unit brought across.",
+"other": "{count} picks are remembered for {src} to {dst} and used for every unit brought across."
+},
+"transfer.fac_saved_none": "A faction picked here is remembered for {src} to {dst} and used for every unit brought across after.",
+"transfer.fac_forget": "Forget them",
 "transfer.fac_lead": "Each faction the unit has a skin or a card for, and the faction of the destination it is written under. Ownership, era lines, skins and cards all follow this. Check the in-game names: the same code can be another faction there.",
 "transfer.fac_left_out": "Leave out",
 "transfer.fac_pick_title": "The faction of {dst} this skin and card are written under",
@@ -11563,6 +11591,7 @@
 "eng.edit.unknown_mount_type": "{name}: '{mount}' is not a mount type (none, horse, camel or elephant)",
 "eng.edit.animation_needs_a_primary_skeleton": "{name}: every animation record needs a primary skeleton",
 "eng.edit.skeleton_not_in_this_mod": "{name}: no entry in this mod uses the skeleton '{skeleton}' and it was not found in its animation packs - check the spelling, or the unit will crash the game when it is drawn",
+"eng.edit.skeleton_case_differs": "{name}: the animation pack spells the skeleton '{spelled}', not '{skeleton}' - the game matches the exact name, so the unit will show as missing its skeleton",
 "editor.animations_head": "Animations",
 "editor.animation_n": "Record {n}",
 "editor.animation_mount_title": "What the soldier rides when this record is used: none (on foot), horse, camel or elephant",

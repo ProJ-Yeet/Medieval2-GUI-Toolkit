@@ -14194,5 +14194,34 @@
  "packs.org_why_folders": "farklı klasörlere giden modeller de kullanıyor",
  "packs.org_why_named": "modun başka bir dosyası buna başvuruyor",
  "packs.org_why_not_mod": "modun kendi dosyalarından biri değil (oyuna ya da bir pakete ait)",
- "packs.org_why_shared": "bulunduğu yerde kalan bir model de kullanıyor"
+ "packs.org_why_shared": "bulunduğu yerde kalan bir model de kullanıyor",
+ "buildings.copy_pools": "📋 {x} kopyala",
+ "buildings.paste_pools": {
+  "one": "📋 {count} havuzu yapıştır",
+  "other": "📋 {count} havuzu yapıştır"
+ },
+ "buildings.pasted_pools_into": {
+  "one": "{count} havuz {level} seviyesine yapıştırıldı. Bina kaydedildiğinde yazılır.",
+  "other": "{count} havuz {level} seviyesine yapıştırıldı. Bina kaydedildiğinde yazılır."
+ },
+ "buildings.pasted_pools_into_skipped": {
+  "one": "{count} havuz {level} seviyesine yapıştırıldı. Burada zaten eğitiliyor, atlandı: {units}. Bina kaydedildiğinde yazılır.",
+  "other": "{count} havuz {level} seviyesine yapıştırıldı. Burada zaten eğitiliyor, atlandı: {units}. Bina kaydedildiğinde yazılır."
+ },
+ "transfer.fac_need_a_look": {
+  "one": "{count} gözden geçirilmeli",
+  "other": "{count} gözden geçirilmeli"
+ },
+ "transfer.fac_saved": {
+  "one": "{src} -> {dst} için {count} seçim hatırlanır ve aktarılan her birimde kullanılır.",
+  "other": "{src} -> {dst} için {count} seçim hatırlanır ve aktarılan her birimde kullanılır."
+ },
+ "transfer.fac_saved_none": "Burada seçilen bir fraksiyon {src} -> {dst} için hatırlanır ve sonra aktarılan her birimde kullanılır.",
+ "transfer.fac_forget": "Unut",
+ "eng.edit.skeleton_case_differs": "{name}: animasyon paketi iskeleti '{spelled}' olarak yazıyor, '{skeleton}' olarak değil. Oyun tam adı arar, bu yüzden birim iskeletsiz görünür.",
+ "buildings.copied_pools_open_another_building": {
+  "one": "{count} havuz kopyalandı. Başka bir bina açın ve devşirme başlığındaki 📋 Yapıştır'a basın.",
+  "other": "{count} havuz kopyalandı. Başka bir bina açın ve devşirme başlığındaki 📋 Yapıştır'a basın."
+ },
+ "buildings.copy_ticked_pools_title": "İşaretli her devşirme havuzunu (birim, sayılar ve gereksinimler) başka bir binaya yapıştırmak için kopyalayın"
 }

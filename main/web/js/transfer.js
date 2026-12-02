@@ -1150,7 +1150,8 @@ function optsPayload(type){const c=cfgFor(type);
     eop_target:c.eop_target||'auto',
     banner_mode:c.banner_mode==='swap'?'swap':'port',
     own_skins_only:!!c.own_skins_only,
-    faction_map:c.faction_map||{},
+    // the picks saved for this pair of mods first, then this unit's own
+    faction_map:Object.assign({},trFacSaved(),c.faction_map||{}),
     import_effects:!!c.import_effects,
     set_recruitment:!!c.set_recruitment,
     asset_conflict:c.asset_conflict||'mod_folder',
@@ -1719,14 +1720,46 @@ function factionsUI(type,r){
     <td><button class="trFacView" data-fac="${esc(x.src)}" title="${ttA('transfer.fac_view_title')}">3D</button></td>
     <td class="count">${x.flags.map(f=>tt(say[f],{src:esc(facTwoNames(x.src,x.src_name)),
       dest:esc(x.dest?facTwoNames(x.dest,x.dest_name):'')})).join(' ')}</td></tr>`).join('');
-  return `<fieldset class="assetconf" style="margin-top:10px">
-    <legend>${tt('transfer.fac_legend',{src:esc(state.src),dst:esc(state.dst)})}</legend>
+  // folds like the editors' sections (user request 2026-12-02); the heading
+  // counts the rows that want a look, so a folded one still says so
+  const warn=rows.filter(x=>x.flags.length).length,saved=Object.keys(trFacSaved()).length;
+  return `<fieldset class="assetconf ${foldCls('tr.factions')}" data-fold="tr.factions" style="margin-top:10px">
+    <h4>${tt('transfer.fac_legend',{src:esc(state.src),dst:esc(state.dst)})}
+      ${warn?`<span class="w-warn">${ttN('transfer.fac_need_a_look',warn)}</span>`:''}</h4>
     <div class="count">${tt('transfer.fac_lead')}</div>
-    <table class="trfactable">${body}</table></fieldset>`;
+    <table class="trfactable">${body}</table>
+    <div class="count">${saved?`${ttN('transfer.fac_saved',saved,{src:esc(state.src),dst:esc(state.dst)})}
+      <button class="mini" onclick="trFacForget()">${tt('transfer.fac_forget')}</button>`
+      :tt('transfer.fac_saved_none',{src:esc(state.src),dst:esc(state.dst)})}</div></fieldset>`;
+}
+/* The picks are remembered per source and destination pair (user request
+   2026-12-02: "setup default configuration for xy mod link ... remember what we
+   do once"): a faction mapped once is mapped the same way for every later unit
+   from that mod into that one, until picked again or forgotten. */
+const trFacKey=()=>`${state.src}>${state.dst}`;
+function trFacSaved(){
+  return Object.assign({},((state.settings||{}).faction_maps||{})[trFacKey()]||{});
+}
+function trFacRemember(fac,to){
+  const all=Object.assign({},(state.settings||{}).faction_maps||{});
+  all[trFacKey()]=Object.assign({},all[trFacKey()]||{},{[fac]:to});
+  state.settings.faction_maps=all;
+  api.post('/api/settings',{faction_maps:all});
+}
+function trFacForget(){
+  const all=Object.assign({},(state.settings||{}).faction_maps||{});
+  delete all[trFacKey()];
+  state.settings.faction_maps=all;
+  api.post('/api/settings',{faction_maps:all});
+  // this session's picks were the saved ones too: drop them so the plan
+  // proposes afresh
+  Object.values(state.cfg||{}).forEach(c=>{c.faction_map={};});
+  doPreview();
 }
 function wireFactions(type){const c=cfgFor(type);
   document.querySelectorAll('.trFacPick').forEach(s=>s.onchange=()=>{
-    c.faction_map=Object.assign({},c.faction_map,{[s.dataset.fac]:s.value});doPreview();});
+    c.faction_map=Object.assign({},c.faction_map,{[s.dataset.fac]:s.value});
+    trFacRemember(s.dataset.fac,s.value);doPreview();});
   document.querySelectorAll('.trFacView').forEach(b=>b.onclick=()=>trFacView(b.dataset.fac));
 }
 /* The docked 3D column, opened on the source unit's model wearing that

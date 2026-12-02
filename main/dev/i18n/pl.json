@@ -15481,5 +15481,46 @@
  "packs.org_why_folders": "korzystają z niego modele trafiające do różnych folderów",
  "packs.org_why_named": "odwołuje się do niego inny plik moda",
  "packs.org_why_not_mod": "to nie jest plik należący do moda (plik gry lub paczki)",
- "packs.org_why_shared": "korzysta z niego także model pozostający na miejscu"
+ "packs.org_why_shared": "korzysta z niego także model pozostający na miejscu",
+ "buildings.copy_pools": "📋 Kopiuj {x}",
+ "buildings.copy_ticked_pools_title": "Skopiuj każdą zaznaczoną pulę rekrutacji (jednostkę, liczby i wymagania), aby wkleić ją do innego budynku",
+ "buildings.paste_pools": {
+  "one": "📋 Wklej {count} pulę",
+  "few": "📋 Wklej {count} pule",
+  "many": "📋 Wklej {count} pul",
+  "other": "📋 Wklej {count} puli"
+ },
+ "buildings.pasted_pools_into": {
+  "one": "Wklejono {count} pulę do {level}. Zostanie zapisana przy zapisie budynku.",
+  "few": "Wklejono {count} pule do {level}. Zostaną zapisane przy zapisie budynku.",
+  "many": "Wklejono {count} pul do {level}. Zostaną zapisane przy zapisie budynku.",
+  "other": "Wklejono {count} puli do {level}. Zostaną zapisane przy zapisie budynku."
+ },
+ "buildings.pasted_pools_into_skipped": {
+  "one": "Wklejono {count} pulę do {level}. Już tu szkolone, pominięto: {units}. Zostanie zapisana przy zapisie budynku.",
+  "few": "Wklejono {count} pule do {level}. Już tu szkolone, pominięto: {units}. Zostaną zapisane przy zapisie budynku.",
+  "many": "Wklejono {count} pul do {level}. Już tu szkolone, pominięto: {units}. Zostaną zapisane przy zapisie budynku.",
+  "other": "Wklejono {count} puli do {level}. Już tu szkolone, pominięto: {units}. Zostaną zapisane przy zapisie budynku."
+ },
+ "transfer.fac_need_a_look": {
+  "one": "{count} do sprawdzenia",
+  "few": "{count} do sprawdzenia",
+  "many": "{count} do sprawdzenia",
+  "other": "{count} do sprawdzenia"
+ },
+ "transfer.fac_saved": {
+  "one": "Zapamiętano {count} wybór dla {src} do {dst}; dotyczy każdej przenoszonej jednostki.",
+  "few": "Zapamiętano {count} wybory dla {src} do {dst}; dotyczą każdej przenoszonej jednostki.",
+  "many": "Zapamiętano {count} wyborów dla {src} do {dst}; dotyczą każdej przenoszonej jednostki.",
+  "other": "Zapamiętano {count} wyboru dla {src} do {dst}; dotyczą każdej przenoszonej jednostki."
+ },
+ "transfer.fac_saved_none": "Frakcja wybrana tutaj jest zapamiętywana dla {src} do {dst} i stosowana potem do każdej przenoszonej jednostki.",
+ "transfer.fac_forget": "Zapomnij je",
+ "eng.edit.skeleton_case_differs": "{name}: pakiet animacji zapisuje szkielet jako '{spelled}', a nie '{skeleton}'. Gra szuka dokładnej nazwy, więc jednostka pojawi się bez szkieletu.",
+ "buildings.copied_pools_open_another_building": {
+  "one": "Skopiowano {count} pulę. Otwórz inny budynek i naciśnij 📋 Wklej w nagłówku jego rekrutacji.",
+  "few": "Skopiowano {count} pule. Otwórz inny budynek i naciśnij 📋 Wklej w nagłówku jego rekrutacji.",
+  "many": "Skopiowano {count} pul. Otwórz inny budynek i naciśnij 📋 Wklej w nagłówku jego rekrutacji.",
+  "other": "Skopiowano {count} puli. Otwórz inny budynek i naciśnij 📋 Wklej w nagłówku jego rekrutacji."
+ }
 }

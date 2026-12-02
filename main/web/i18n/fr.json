@@ -14843,5 +14843,40 @@
  "packs.org_why_folders": "des modèles destinés à des dossiers différents l’utilisent",
  "packs.org_why_named": "un autre fichier du mod le référence",
  "packs.org_why_not_mod": "ne fait pas partie des fichiers du mod (fichier du jeu ou d’un pack)",
- "packs.org_why_shared": "un modèle qui reste à sa place l’utilise aussi"
+ "packs.org_why_shared": "un modèle qui reste à sa place l’utilise aussi",
+ "buildings.copy_pools": "📋 Copier {x}",
+ "transfer.fac_need_a_look": {
+  "one": "{count} à vérifier",
+  "many": "{count} à vérifier",
+  "other": "{count} à vérifier"
+ },
+ "transfer.fac_forget": "Les oublier",
+ "buildings.copied_pools_open_another_building": {
+  "one": "{count} réserve copiée. Ouvrez un autre bâtiment et appuyez sur 📋 Coller dans l'en-tête de son recrutement.",
+  "many": "{count} réserves copiées. Ouvrez un autre bâtiment et appuyez sur 📋 Coller dans l'en-tête de son recrutement.",
+  "other": "{count} réserves copiées. Ouvrez un autre bâtiment et appuyez sur 📋 Coller dans l'en-tête de son recrutement."
+ },
+ "buildings.copy_ticked_pools_title": "Copier chaque réserve de recrutement cochée (unité, nombres et conditions) pour la coller dans un autre bâtiment",
+ "buildings.paste_pools": {
+  "one": "📋 Coller {count} réserve",
+  "many": "📋 Coller {count} réserves",
+  "other": "📋 Coller {count} réserves"
+ },
+ "buildings.pasted_pools_into": {
+  "one": "{count} réserve collée dans {level}. Elle est écrite à l'enregistrement du bâtiment.",
+  "many": "{count} réserves collées dans {level}. Elles sont écrites à l'enregistrement du bâtiment.",
+  "other": "{count} réserves collées dans {level}. Elles sont écrites à l'enregistrement du bâtiment."
+ },
+ "buildings.pasted_pools_into_skipped": {
+  "one": "{count} réserve collée dans {level}. Déjà recrutées ici, ignorées : {units}. Elle est écrite à l'enregistrement du bâtiment.",
+  "many": "{count} réserves collées dans {level}. Déjà recrutées ici, ignorées : {units}. Elles sont écrites à l'enregistrement du bâtiment.",
+  "other": "{count} réserves collées dans {level}. Déjà recrutées ici, ignorées : {units}. Elles sont écrites à l'enregistrement du bâtiment."
+ },
+ "transfer.fac_saved": {
+  "one": "{count} choix est mémorisé pour {src} vers {dst} et sert pour chaque unité transférée.",
+  "many": "{count} choix sont mémorisés pour {src} vers {dst} et servent pour chaque unité transférée.",
+  "other": "{count} choix sont mémorisés pour {src} vers {dst} et servent pour chaque unité transférée."
+ },
+ "transfer.fac_saved_none": "Une faction choisie ici est mémorisée pour {src} vers {dst} et sert ensuite pour chaque unité transférée.",
+ "eng.edit.skeleton_case_differs": "{name} : le pack d'animations écrit le squelette '{spelled}', et non '{skeleton}'. Le jeu cherche le nom exact, l'unité apparaîtra donc sans son squelette."
 }

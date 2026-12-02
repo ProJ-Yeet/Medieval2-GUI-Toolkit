@@ -1290,36 +1290,60 @@ function bldPoolClipBtn(i){
   return `<button title="${ttA('buildings.copy_this_whole_recruit_pool')}" onclick="bldPoolClip(${i})">📋</button>`;
 }
 function bldPoolClip(i){
-  const b=state.bld,c=bldCapList()[+i]; if(!c||!c.pool)return;
-  const info=b.d.units[(c.pool.unit||'').toLowerCase()];
-  state.capClip={unit:c.pool.unit, from:(b.d.label||b.d.name)+' · '+bldLevelLabel(b.lvl),
-    // the clause as it would be written now: retyped, or the file's own text
-    pool:Object.assign({},c.pool,{requires:c.condEdited?bldClauseText(c.conds):(c.requires||'')}),
-    conds:JSON.parse(JSON.stringify(c.conds||[])),
-    info:info&&!info.missing?JSON.parse(JSON.stringify(info)):null};
-  bldRenderBodyNow();
+  const c=bldCapList()[+i]; if(!c||!c.pool)return;
+  bldPoolsClip([c]);
   toast(tt('buildings.copied_pool_open_another_building',{unit:c.pool.unit}),4200);
 }
+// The clipboard holds a list of pools (user request 2026-12-02: copy every
+// ticked pool at once and paste them all into another building); one row's 📋
+// is a list of one.
+function bldPoolsClip(caps){
+  const b=state.bld;
+  state.capClip={from:(b.d.label||b.d.name)+' · '+bldLevelLabel(b.lvl),
+    items:caps.filter(c=>c.pool).map(c=>{
+      const info=b.d.units[(c.pool.unit||'').toLowerCase()];
+      return {unit:c.pool.unit,
+        // the clause as it would be written now: retyped, or the file's own text
+        pool:Object.assign({},c.pool,{requires:c.condEdited?bldClauseText(c.conds):(c.requires||'')}),
+        conds:JSON.parse(JSON.stringify(c.conds||[])),
+        info:info&&!info.missing?JSON.parse(JSON.stringify(info)):null};})};
+  bldRenderBodyNow();
+}
+function bldBulkCopy(){
+  const sel=bldBulkSel(); if(!sel.length)return;
+  bldPoolsClip(sel);
+  toast(ttN('buildings.copied_pools_open_another_building',sel.length),4200);
+}
 function bldCapPasteHtml(){
-  const k=state.capClip; if(!k)return '';
+  const k=state.capClip; if(!k||!k.items||!k.items.length)return '';
+  const one=k.items.length===1;
   return `<span class="cappaste"><button onclick="bldCapPaste()"
-      title="${ttA('buildings.paste_the_copied_pool_from',{from:esc(k.from)})}">${tt('buildings.paste_unit',{unit:esc(k.unit)})}</button
+      title="${ttA('buildings.paste_the_copied_pool_from',{from:esc(k.from)})}">${one
+        ?tt('buildings.paste_unit',{unit:esc(k.items[0].unit)})
+        :ttN('buildings.paste_pools',k.items.length)}</button
     ><button title="${ttA('buildings.forget_the_copied_pool')}" onclick="state.capClip=null;bldRenderBodyNow()">✕</button></span>`;
 }
 function bldCapPaste(){
-  const b=state.bld,k=state.capClip; if(!b||!k)return;
-  if(bldHasUnit(b.lvl,k.unit))
-    return toast(tt('buildings.this_tier_already_trains',{unit:k.unit}));
-  // the line's own unit index only knows what it already trains (see bldAddPoolRow)
-  const key=k.unit.toLowerCase();
-  if(k.info&&b.d.units&&!b.d.units[key])b.d.units[key]=JSON.parse(JSON.stringify(k.info));
-  const conds=JSON.parse(JSON.stringify(k.conds||[]));
-  const row=bldAddPoolRow(k.unit,b.lvl,Object.assign({},k.pool),null);
-  // the clause goes in as text, written as it stands, but the row still has to
-  // SHOW its terms - without them the summary said "Always"
-  if(row)row.conds=conds;
-  bldTouched(); renderBuildingEditor();
-  toast(tt('buildings.pasted_pool_into',{unit:k.unit,level:bldLevelLabel(b.lvl)}),3500);
+  const b=state.bld,k=state.capClip; if(!b||!k||!k.items)return;
+  const done=[],had=[];
+  k.items.forEach(it=>{
+    if(bldHasUnit(b.lvl,it.unit)){had.push(it.unit);return;}
+    // the line's own unit index only knows what it already trains (see bldAddPoolRow)
+    const key=it.unit.toLowerCase();
+    if(it.info&&b.d.units&&!b.d.units[key])b.d.units[key]=JSON.parse(JSON.stringify(it.info));
+    const row=bldAddPoolRow(it.unit,b.lvl,Object.assign({},it.pool),null);
+    // the clause goes in as text, written as it stands, but the row still has to
+    // SHOW its terms - without them the summary said "Always"
+    if(row){row.conds=JSON.parse(JSON.stringify(it.conds||[]));done.push(it.unit);}
+  });
+  if(done.length){bldTouched(); renderBuildingEditor();}
+  if(!done.length)
+    return toast(tt('buildings.this_tier_already_trains',{unit:had.join(', ')}));
+  if(k.items.length===1)
+    return toast(tt('buildings.pasted_pool_into',{unit:done[0],level:bldLevelLabel(b.lvl)}),3500);
+  toast(had.length
+    ?ttN('buildings.pasted_pools_into_skipped',done.length,{level:bldLevelLabel(b.lvl),units:had.join(', ')})
+    :ttN('buildings.pasted_pools_into',done.length,{level:bldLevelLabel(b.lvl)}),5000);
 }
 /* Put a clause onto one row. `replace` swaps it outright; `add` joins the new
    terms onto what is already there. M2TW evaluates a clause left to right with
@@ -1429,6 +1453,8 @@ function bldBulkBar(shown){
       <option value="replace" ${bldPasteMode()==='replace'?'selected':''}>${tt('buildings.replace_theirs')}</option>
       <option value="add" ${bldPasteMode()==='add'?'selected':''}>${tt('buildings.add_to_theirs')}</option>
     </select>
+    <button ${n?'':'disabled'} onclick="bldBulkCopy()"
+      title="${ttA('buildings.copy_ticked_pools_title')}">${tt('buildings.copy_pools',{x:n})}</button>
     <button class="danger" ${n?'':'disabled'} onclick="bldBulkDelete()">${tt('buildings.remove',{x:n})}</button>
     <div class="bnote" style="flex:1 1 100%;margin:0">${clip
       ? `${tt('buildings.clipboard',{unit:esc(clip.unit)})} <code>${esc(clip.text||'always')}</code>`
@@ -1509,14 +1535,16 @@ function bldUpgradesSection(lv,orig){
   const here=lv.upgrades.map(bldUpgName);
   const forward=b.d.levels.map((l,i)=>l.name)
     .filter((n,i)=>i>b.lvl&&!here.includes(n));
-  return `<div class="bsec"><h4>${tt('buildings.upgrade_path')}
+  // the path folds on its own (user request 2026-12-02: space is precious);
+  // what this level upgrades into stays open below it
+  return `<div class="bsec ${foldCls('bld.path')}" data-fold="bld.path"><h4>${tt('buildings.upgrade_path')}
       <span class="count">${g.tiers.length>1?g.tiers.length+' tiers':tt('buildings.one_tier')}</span></h4>
     <div class="pathwrap">${g.tiers.map((names,d)=>`
       <div class="prow">${d?'<span class="parrow">↳</span>':''}
         ${names.map(node).join(d?`<span class="pbranch">${tt('buildings.or')}</span>`:'<span class="parrow">·</span>')}
       </div>`).join('')}</div>
-    <div class="bnote">${tt('buildings.click_any_building_to_open_it')}</div>
-    <h4 style="margin-top:12px">${tt('buildings.upgrades_into',{x:esc(bldLevelLabel(b.lvl))})}
+    <div class="bnote">${tt('buildings.click_any_building_to_open_it')}</div></div>
+    <div class="bsec"><h4>${tt('buildings.upgrades_into',{x:esc(bldLevelLabel(b.lvl))})}
       <span class="n">${here.length}</span></h4>
     <div class="upglist" id="bldUpg">${here.length?lv.upgrades.map((u,i)=>{
         const name=bldUpgName(u);
