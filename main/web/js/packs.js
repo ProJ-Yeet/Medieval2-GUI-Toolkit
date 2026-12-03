@@ -293,11 +293,11 @@ function renderCleanup(){
       ${sec('mounts',tt('packs.mounts_no_unit_rides'),()=>clMountBody())}
       ${sec('orphans',tt('packs.files_under_unit_models_no_entry'),()=>clOrphanBody())}
 
-      <fieldset style="margin-top:10px"><legend>${tt('packs.org_head')}</legend>
+      ${betaOn()?`<fieldset style="margin-top:10px"><legend>${tt('packs.org_head')}</legend>
         <div id="clOrg">${clOrgHtml()}</div></fieldset>
 
       <fieldset style="margin-top:10px"><legend>${tt('packs.dedupe_head')}</legend>
-        <div id="clDedupe">${clDedupeHtml()}</div></fieldset>
+        <div id="clDedupe">${clDedupeHtml()}</div></fieldset>`:''}
 
       ${clLuaBox(a)}
       ${a.mentioned.length?`<div class="count">${ttN('packs.more_entr_used_by_no_unit',a.mentioned.length,{x:[...new Set(a.mentioned.map(m=>m.file))].slice(0,4).map(esc).join('</code>, <code>')})}</div>`:''}

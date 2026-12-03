@@ -240,7 +240,7 @@ function cgGalleryHtml(){
    default), one edit and so one Undo per unit. Checked first, then written. */
 function cgGalInstHtml(){
   const j = CG_PRE.inst, n = cgGalleryRows().length;
-  if(!j) return n ? `<div class="armexprow"><button class="mini" title="${ttA('cards.gal_install_title')}" onclick="cgGalInstPlan()">${tt('cards.gal_install', {n})}</button></div>` : '';
+  if(!j) return n && betaOn() ? `<div class="armexprow"><button class="mini" title="${ttA('cards.gal_install_title')}" onclick="cgGalInstPlan()">${tt('cards.gal_install', {n})}</button></div>` : '';
   if(j.busy) return `<div class="cgprejob"><span class="count">${tt(j.writing ? 'cards.gal_install_writing' : 'cards.gal_install_checking', {i: j.i, n: j.rows.length})}</span>
     <button class="mini" onclick="CG_PRE.inst.stop=true">${tt('cards.pre_stop')}</button></div>`;
   const ok = j.rows.filter(r => r.ok && !r.done), bad = j.rows.filter(r => !r.ok), done = j.rows.filter(r => r.done);
