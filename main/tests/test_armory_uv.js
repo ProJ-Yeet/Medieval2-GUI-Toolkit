@@ -63,7 +63,7 @@ console.log('Armory UV gestures, live slider, undo/redo and session persistence 
   let installLoads=0;
   c.armExpModLoad=()=>{installLoads++;};
   c.api={get:async url=>url.startsWith('/api/unit_models') ? {models:[{name:'guard',folders:['unit_models/guard','unit_models/shared']}]} : {found:true,stem:'older_name',folder:'D:/exports',files:['older_name.mesh'],vertices:3,triangles:1,groups:1}};
-  const restored=c.armExp();restored.step='check';restored.check=null;
+  const restored=c.armExp();restored.step='check';restored.check=null;restored.stemAuto=restored.stem; // the default name, not a typed one
   await c.armExportStep('mod');
   assert.equal(restored.step,'mod','existing export unlocks step 4 independently of a fresh bake or current checks');
   assert.equal(installLoads,1);assert.equal(restored.stem,'older_name');

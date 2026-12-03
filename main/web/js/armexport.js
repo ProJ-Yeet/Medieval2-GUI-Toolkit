@@ -33,9 +33,11 @@ async function armExpFindExisting(){
   try{
     const r = await api.get('/api/armory/export_exists?folder=' + enc(folder) + '&stem=' + enc(stem));
     if(e.folder !== folder || e.stem !== stem) return false;
-    e.done = r.found ? r : null;
+    // the folder's only export replaces the default name, never a typed one
+    const typed = stem && stem !== e.stemAuto;
+    e.done = r.found && !(typed && r.stem !== stem) ? r : null;
     e.exportCandidates = r.candidates || [];
-    if(r.found){ e.stem = r.stem; armSave(); }
+    if(e.done){ e.stem = r.stem; armSave(); }
     if(e.step === 'bake') armExportPaint();
     return !!e.done;
   }catch(err){ e.err = errText(err); e.done = null; return false; }
