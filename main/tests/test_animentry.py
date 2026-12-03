@@ -86,13 +86,18 @@ try:
     new = modeldb.parse_entry(pl.entry_updates["elf"])
     a = new.animations[0]
     check("mount type, primary and secondary written",
-          (a.mount_type, a.primary_skeleton, a.secondary_skeleton) == ("horse", "mtw2_spearman", ""))
+          (a.mount_type, a.primary_skeleton, a.secondary_skeleton) == ("horse", "MTW2_Spearman", ""))
     check("the weapon skeletons are left alone",
           a.pri_weapons == ["MTW2_Swordsman_Primary"] and a.sec_weapons == ["MTW2_Swordsman_Primary"])
     check("only the edited entry changes", set(pl.entry_updates) == {"elf"})
     check("a known skeleton is not warned about", not any("MTW2_Spearman".lower() in w.lower() for w in pl.warnings))
-    check("the same names again (case aside) are no change at all",
-          not plan([{"mount_type": "none", "primary": "mtw2_swordsman", "secondary": "MTW2_SWORDSMAN"}]).entry_updates)
+    # 2026-12-02: a skeleton keeps the case typed (the game looks it up as
+    # spelled), so only the mount type is compared case-blind now.
+    check("the same names again, mount type in another case, are no change at all",
+          not plan([{"mount_type": "NONE", "primary": "MTW2_Swordsman", "secondary": "MTW2_Swordsman"}]).entry_updates)
+    check("a skeleton retyped in another case is a change, written as typed",
+          modeldb.parse_entry(plan([{"mount_type": "none", "primary": "mtw2_swordsman", "secondary": "MTW2_Swordsman"}])
+                              .entry_updates["elf"]).animations[0].primary_skeleton == "mtw2_swordsman")
 
     print("3) what is refused or warned about")
     pw = plan([{"mount_type": "none", "primary": "no_such_skeleton", "secondary": ""}])
