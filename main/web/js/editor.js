@@ -1720,8 +1720,8 @@ function edModelCard(m,idx){
       <button title="${ttA('editor.draw_this_model_its_parts_its')}"
         onclick="event.stopPropagation();v3Open('${q1(esc(e.mod||state.src))}','${q1(esc(m.name))}')"
         >${tt('editor.view_model')}</button>
-      ${betaOn()?`<button title="${ttA('editor.normals_title')}"
-        onclick="event.stopPropagation();edNormals('${q1(esc(m.name))}')">${tt('editor.normals')}</button>`:''}
+      <button title="${ttA('editor.normals_title')}"
+        onclick="event.stopPropagation();edNormals('${q1(esc(m.name))}')">${tt('editor.normals')}</button>
       ${open&&!e.bmdb?`<button class="${cvOn?'on':''}" title="${ttA('editor.show_this_entry_exactly_as_battle')}"
         onclick="event.stopPropagation();edModelCv('${q1(esc(m.name))}')">&lt;/&gt;</button>`:''}
       ${edSharedDrop(m)}

@@ -2,7 +2,7 @@
 v2.5.0: each entry point is drawn only when betaOn() is true.
 
 Organise into folders and Identical textures (Clean up BMDB), the card
-gallery's Into the mod, the model entry's Normals, and .glb / .dae animation
+gallery's Into the mod, and .glb / .dae animation
 import (.ms3d shipped in v2.5.0 and stays open)."""
 import os
 import re
@@ -27,8 +27,9 @@ def main():
     good = True
     good &= check("Clean up: Organise into folders and Identical textures behind betaOn()",
                   re.search(r"\$\{betaOn\(\)\?`<fieldset[^`]*packs\.org_head[^`]*packs\.dedupe_head[^`]*`:''\}", packs) is not None)
-    good &= check("Model entry: Normals behind betaOn()",
-                  re.search(r"\$\{betaOn\(\)\?`<button title=\"\$\{ttA\('editor\.normals_title'\)\}\"", editor) is not None)
+    good &= check("Model entry: Normals open to everyone (the user, 2026-12-03)",
+                  "<button title=\"${ttA('editor.normals_title')}\"" in editor
+                  and "betaOn()?`<button title=\"${ttA('editor.normals_title')}" not in editor)
     good &= check("Card gallery: Into the mod behind betaOn()",
                   "if(!j) return n && betaOn() ? `" in cg and "cgGalInstPlan()" in cg)
     good &= check("Load animation: picker offers .glb/.dae only in beta",
