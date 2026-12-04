@@ -3,7 +3,8 @@
     python -m tests.test_sidefiles
 
 1. Both installed mods, as measured: ROCSS's Princess carries `animal wardogs`
-   and the file declares `wardog`, a warning; DaC's two animals point at models
+   and the file declares `wardog`, the record the game reads for it (2026-12-04:
+   no longer a warning, nor expanded_americas' Mercenary Wardogs); DaC's two animals point at models
    its modeldb lacks and nothing uses them, notes; both standards files read as
    six rectangles and their symbol sheets, all on disk; ROCSS's one advice
    thread and its trigger clean, DaC's advice file empty and clean.
@@ -20,6 +21,7 @@
 import shutil
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -61,9 +63,8 @@ if (ROC / "data" / sf.ANIMALS_REL).is_file():
     bad = [f for f in ov["findings"] if f["severity"] != "note"]
     check("ROCSS: one animal, wardog, with a model its modeldb has",
           [a["name"] for a in ov["animals"]] == ["wardog"] and ov["animals"][0]["model_known"])
-    check("ROCSS: its one finding is the Princess's `animal wardogs`, a warning",
-          len(bad) == 1 and bad[0]["code"] == "undeclared" and "Princess" in bad[0]["message"]
-          and bad[0]["severity"] == "warn")
+    check("ROCSS: the Princess's `animal wardogs` is the wardog record, nothing above a note",
+          not bad)
     rects = [r["key"] for r in ov["standards"] if r["kind"] == "rect"]
     sheets = [r for r in ov["standards"] if r["kind"] == "symbols"]
     check(f"ROCSS: six rectangles, {len(sheets)} symbol sheets (8 + 2), all on disk",
@@ -86,6 +87,12 @@ if (DAC / "data" / sf.ANIMALS_REL).is_file():
     check("DaC: an advice file with no thread and nothing to say about it",
           ov["advice"]["threads"] == [] and not any(f["key"].startswith("advice/") for f in ov["findings"]))
 
+EA = MODS / "expanded_americas3.3"
+if (EA / "data" / sf.ANIMALS_REL).is_file():
+    ov = sf.overview(Mod(EA))
+    check("expanded_americas: Mercenary Wardogs' `animal wardogs` is declared (type wardog)",
+          not any(f["code"] == "undeclared" for f in ov["findings"]))
+
 print("\n2) the rules")
 _, an = sf.parse_animals("type dog\nclass horse\nmodel m\nradius x\nheight 1\nmass 1\nwings 2\n"
                          "type dog\nclass pig\nmodel n\nradius 1\n")
@@ -96,6 +103,16 @@ check("a class the header does not list, a key it does not know, a name twice: w
 check("a missing model for an animal a unit uses is a warning; an undeclared animal too",
       ("model", "warn") in got and ("undeclared", "warn") in got)
 check("a record with no height or mass is warned", ("missing", "warn") in got)
+# 2026-12-04: the game reads the EDU's `animal wardogs` / `animal pigs` as a class and
+# takes the file's `type wardog` / `type pig` record; another word stays as written
+_u = lambda t, a: SimpleNamespace(type=t, animal=a)
+uses = sf._edu_animals(SimpleNamespace(edu=SimpleNamespace(units=[
+    _u("Dogs", "wardogs"), _u("Hogs", "Pigs"), _u("Cats", "cat"), _u("Men", "")])))
+check("`animal wardogs` and `animal pigs` are the wardog and pig records",
+      uses == {"wardog": ["Dogs"], "pig": ["Hogs"], "cat": ["Cats"]})
+_, an = sf.parse_animals("type wardog\nclass wardog\nmodel m\nradius 1\nheight 1\nmass 1\n")
+check("so a file declaring wardog says nothing about Dogs",
+      not any("Dogs" in f["message"] for f in sf.check_animals(an, {"m"}, uses)))
 _, st = sf.parse_standards("file_scale 1.0x\nbanner_star 0, 0.5, 0.4\nbanner_flag 0.5, 0.5, 0.2, 0.9\n"
                            "banner_sail 0, 0, 1.5, 1\nsymbols a.tga\n")
 got = codes(sf.check_standards(st, Path(".")))

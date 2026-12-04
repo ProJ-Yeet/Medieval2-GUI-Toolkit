@@ -28,8 +28,9 @@ campaign script is started.
 **Measured on both installed mods before any rule was written.**
 
 * ROCSS declares one animal, ``wardog``, and its EDU's ``Princess`` carries
-  ``animal wardogs`` - a name the file does not declare. A warning, not a
-  fatal: ROCSS plays, and a princess seldom stands in a battle line.
+  ``animal wardogs``. That is not a mismatch (2026-12-04): the game reads the
+  EDU word ``wardogs`` as the wardog class and takes the ``type wardog``
+  record, ``pigs`` likewise ``type pig`` (animal_type).
 * DaC declares ``pig`` and ``wardog`` with models (``pig``, ``wardogs``) its
   battle modeldb does not have - and no unit of DaC's has an ``animal`` line,
   so those are notes. A model missing for an animal a unit uses is a warning.
@@ -200,8 +201,21 @@ def parse_animals(text: str) -> Tuple[List[str], List[Animal]]:
     return lines, out
 
 
+#: an EDU ``animal`` word as the game reads it (2026-12-04): "wardogs" is the
+#: wardog class and "pigs" the pig class, and each class takes this file's record
+#: of that type ("type wardog"). Any other word the game refuses outright.
+EDU_ANIMAL = {"wardogs": "wardog", "pigs": "pig"}
+
+
+def animal_type(word: str) -> str:
+    """The descr_animals.txt type (lower-case) an EDU ``animal`` word brings to battle."""
+    low = (word or "").strip().lower()
+    return EDU_ANIMAL.get(low, low)
+
+
 def _edu_animals(mod) -> Dict[str, List[str]]:
-    """``animal`` name (lower-case) -> the units whose EDU line names it."""
+    """descr_animals.txt type (lower-case) -> the units whose EDU ``animal``
+    line brings it to battle, read as the game reads that line (animal_type)."""
     out: Dict[str, List[str]] = {}
     try:
         units = mod.edu.units
@@ -209,7 +223,7 @@ def _edu_animals(mod) -> Dict[str, List[str]]:
         return out
     for u in units:
         if u.animal:
-            out.setdefault(u.animal.strip().lower(), []).append(u.type)
+            out.setdefault(animal_type(u.animal), []).append(u.type)
     return out
 
 
