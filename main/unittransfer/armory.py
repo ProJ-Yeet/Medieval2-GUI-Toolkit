@@ -45,6 +45,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import config, gamepack, mesh
+from .logutil import log
 from . import i18n as _i18n
 
 #: The image types an external model's textures may be in.
@@ -1285,12 +1286,32 @@ def rotation(rx: float, ry: float, rz: float) -> List[List[float]]:
     return mul(Z, mul(Y, X))
 
 
+def piece_group(m: mesh.MeshFile, piece: dict) -> Optional[mesh.MeshGroup]:
+    """The model group a piece was taken from, or None once the model lost it.
+
+    A saved project outlives the mod's files: when a model is re-exported with
+    fewer groups, a piece can name one past the end. That piece is left out
+    rather than stopping every draw and Check of the project
+    (report R-20261204-C80C27)."""
+    try:
+        i = int(piece.get("group", 0))
+    except (TypeError, ValueError):
+        i = -1
+    if 0 <= i < len(m.groups):
+        return m.groups[i]
+    log.warning("ARMORY piece %s group %s: %s has %d group(s); the piece is left out",
+                piece.get("asset"), piece.get("group"), m.source or "the model", len(m.groups))
+    return None
+
+
 def piece_indices(m: mesh.MeshFile, piece: dict) -> List[int]:
     """A piece's triangles as vertex indices into its source model.
 
     Optimize (100n) leaves a piece ``weld`` ({vertex: the one it merged
     into}) and ``flip`` (triangles turned to face outward), honoured here."""
-    g = m.groups[int(piece.get("group", 0))]
+    g = piece_group(m, piece)
+    if g is None:
+        return []
     tris = piece.get("tris")
     weld, flip = piece.get("weld") or {}, piece.get("flip") or ()
     ix = g.indices
@@ -1714,7 +1735,9 @@ OPTIMIZE_STEPS = ("merge", "degenerate", "outside", "reset_normals", "checks")
 
 def _optimize_piece(m: mesh.MeshFile, piece: dict, opts: dict) -> Tuple[dict, dict]:
     """``(changes, counts)`` for one piece, from its asset as it stands."""
-    g = m.groups[int(piece.get("group", 0))]
+    g = piece_group(m, piece)
+    if g is None:
+        return {}, {"merged": 0, "degenerate": 0, "flipped": 0, "normals": 0, "loose": 0}
     ix = g.indices
     tris = list(range(len(ix) // 3)) if piece.get("tris") is None else list(piece["tris"])
     P, U = m.positions, m.uvs
