@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 from types import SimpleNamespace
 
-from unittransfer import armunit, config, edu, modeldb, campstrat, stratchar
+from unittransfer import armory, armtargets, armunit, config, edu, modeldb, campstrat, stratchar
 from unittransfer.mod import Mod
 from unittransfer.transfer import undo
 
@@ -276,6 +276,97 @@ class InstallTests(unittest.TestCase):
         self.assertIn('baked', Mod(self.root).modeldb.by_name())
         undo(result['records'][0]['id'])
         self.assertNotIn('baked', Mod(self.root).modeldb.by_name())
+
+    # 2026-12-04: models that are not in the EDU - a faction's generals and
+    # captains (descr_character.txt) and mounts (descr_mount.txt)
+    def descr_character(self):
+        path = self.root / "data/descr_character.txt"
+        path.write_bytes((
+            "type named character\r\nactions moving_normal\r\n"
+            "faction england\r\nstrat_model default\r\nbattle_model old ; keep me\r\n"
+            "type general\r\nactions moving_normal\r\n"
+            "faction scotland, england\r\nstrat_model captain\r\nbattle_model old\r\n").encode("latin-1"))
+        return path
+
+    def mounts(self):
+        path = self.root / "data/descr_mount.txt"
+        path.write_bytes(b"type             test horse\r\nclass            horse\r\nmodel            Fresh ; note\r\n"
+                         b"radius 1\r\n\r\ntype             other\r\nclass            horse\r\nmodel            old\r\n")
+        with open(self.root / "data/export_descr_unit.txt", "a", encoding="latin-1") as f:
+            f.write("\ntype Riders\ndictionary riders\ncategory cavalry\nclass light\n"
+                    "soldier old, 20, 0, 1\nmount test horse\nownership england\n")
+        return path
+
+    def test_rows_list_characters_and_mounts(self):
+        self.descr_character(); self.characters(); self.mounts()
+        mod = Mod(self.root)
+        rows = armtargets.character_rows(mod)
+        kinds = {(r["faction"], r["kind"], r["who"]): r for r in rows}
+        self.assertEqual(kinds[("england", "general", "")]["entry"], "old")
+        self.assertEqual(kinds[("england", "captain", "")]["shared"], ["scotland"])
+        self.assertEqual(kinds[("england", "leader", "William")]["entry"], "old")
+        self.assertEqual(armtargets.mount_rows(mod)[0], {"mount": "test horse", "class": "horse", "entry": "fresh"})
+        cat = armory.catalogue(mod)
+        self.assertTrue(any(r["kind"] == "captain" for r in cat["characters"]))
+        self.assertEqual([m["mount"] for m in cat["mounts"]], ["test horse", "other"])
+
+    def test_faction_general_and_captain_targets_plan_apply_undo(self):
+        path = self.descr_character()
+        before = path.read_bytes()
+        for kind, warned in (("general", False), ("captain", True)):
+            with self.subTest(kind=kind):
+                req = self.request(faction_character_target=dict(faction="england", kind=kind))
+                planned = armunit.plan_install(Mod(self.root), req)
+                shown = armunit.payload(planned)
+                self.assertTrue(shown["ok"], shown)
+                self.assertEqual(shown["steps"][-1]["kind"], "faction_character")
+                self.assertEqual(bool(shown["steps"][-1]["warnings"]), warned)
+                result = armunit.apply_install(lambda _: Mod(self.root), "mod", req)
+                text = path.read_bytes().decode("latin-1")
+                if kind == "general":
+                    self.assertIn("battle_model fresh ; keep me\r\n", text)
+                else:
+                    self.assertTrue(text.endswith("battle_model fresh\r\n"))
+                for rec in reversed(result["records"]):
+                    undo(rec["id"])
+                self.assertEqual(path.read_bytes(), before)
+
+    def test_faction_character_target_without_a_line_is_an_error(self):
+        self.descr_character()
+        planned = armunit.plan_install(Mod(self.root), self.request(
+            faction_character_target=dict(faction="france", kind="general")))
+        self.assertFalse(armunit.payload(planned)["ok"])
+
+    def test_mount_repoint_and_new_plan_apply_undo(self):
+        path = self.mounts()
+        before = path.read_bytes()
+        req = dict(self.request(), entry="old_t1", mount_target=dict(mount="test horse", action="repoint"))
+        planned = armunit.plan_install(Mod(self.root), req)
+        shown = armunit.payload(planned)
+        self.assertTrue(shown["ok"], shown)
+        self.assertIn("Riders", shown["steps"][-1]["warnings"][0])
+        result = armunit.apply_install(lambda _: Mod(self.root), "mod", req)
+        self.assertEqual(Mod(self.root).mounts["test horse"], "old_t1")
+        self.assertIn(b"model            old_t1 ; note\r\nradius 1", path.read_bytes())
+        self.assertEqual(Mod(self.root).mounts["other"], "old")
+        for rec in reversed(result["records"]):
+            undo(rec["id"])
+        self.assertEqual(path.read_bytes(), before)
+
+        req = dict(self.request(), entry="old_t1", mount_target=dict(mount="test horse", action="new", new_name="war horse"))
+        result = armunit.apply_install(lambda _: Mod(self.root), "mod", req)
+        mounts = Mod(self.root).mounts
+        self.assertEqual((mounts["test horse"], mounts["war horse"]), ("fresh", "old_t1"))
+        for rec in reversed(result["records"]):
+            undo(rec["id"])
+        self.assertEqual(path.read_bytes(), before)
+
+        for bad in (dict(mount="nope", action="repoint"),
+                    dict(mount="test horse", action="new", new_name="Other"),
+                    dict(mount="test horse", action="new", new_name="")):
+            with self.subTest(bad=bad):
+                self.assertFalse(armunit.payload(armunit.plan_install(
+                    Mod(self.root), dict(self.request(), entry="old_t1", mount_target=bad)))["ok"])
 
 
 if __name__ == "__main__":

@@ -1669,9 +1669,22 @@ function edModels(){
           :n.apply_to_attach?tt('editor.attachments_follow_the_main_texture'):''}
         <button style="padding:1px 7px;font-size:11px;margin-left:6px" onclick="edEditNew(${i})">${tt('editor.edit')}</button></div></div>`).join('');
   const entries=d.models.map((m,i)=>edModelCard(m,i)).join('');
-  return `${pending}${e.form?edNewModelForm():''}
+  return `${pending}${e.form?edNewModelForm():''}${edGeneralModelsHtml()}
     <div class="count" style="margin-bottom:8px">${tt('editor.paths_are_relative_to_the_mods')}</div>
     ${entries}`;
+}
+/* 2026-12-04: a bodyguard unit's general wears his character model, which the
+   EDU does not name: list it per faction, with the way to change it (the
+   faction's character models) and to edit the model itself (the Armory). */
+function edGeneralModelsHtml(){
+  const rows=state.ed.d.general_models;
+  if(!rows||!rows.length)return '';
+  const kind=k=>typeof armCharKindLabel==='function'?armCharKindLabel(k):k;
+  return `<div class="pending" style="margin-bottom:10px"><b>${tt('editor.general_models')}</b>
+    <div class="count">${tt('editor.general_models_note')}</div>
+    ${rows.map(r=>`<div class="count">${esc(typeof facLabel==='function'?facLabel(r.faction):r.faction)} · ${esc(kind(r.kind))}${r.who?' · '+esc(r.who):''}:
+      <code>${esc(r.entry)}</code>
+      <button style="padding:1px 7px;font-size:11px;margin-left:6px" onclick="openFactionModels('${q1(esc(r.faction))}')">${tt('editor.general_models_change')}</button></div>`).join('')}</div>`;
 }
 /* 130g: one entry's normal maps made again from its colour sheets (Armory's
    height-to-normal step), planned and confirmed first; Log's Undo takes it back. */

@@ -46,12 +46,13 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import config, gamepack, mesh
 from .logutil import log
+from .cas import CasError as _CasError
 from . import i18n as _i18n
 
 #: The image types an external model's textures may be in.
 IMAGE_SUFFIXES = (".png", ".tga", ".dds", ".jpg", ".jpeg", ".texture", ".bmp")
 #: The model files an external asset may be.
-EXTERNAL_SUFFIXES = (".obj", ".glb", ".gltf", ".dae", ".mesh")
+EXTERNAL_SUFFIXES = (".obj", ".glb", ".gltf", ".dae", ".mesh", ".cas")
 
 #: Where the workbench keeps its project and what it unpacks out of a .glb.
 ARMORY_DIR = config.CONFIG_DIR / "armory"
@@ -169,7 +170,22 @@ def catalogue(mod) -> dict:
                       "mount": u.mount or "", "models": models,
                       "factions": list(u.ownership),
                       "cultures": sorted({cultures[f] for f in u.ownership if cultures.get(f)})})
-    return {"mod": mod.name, "entries": entries, "units": units}
+    # models no unit names in the EDU: what characters wear and what units ride
+    from . import armtargets
+    try:
+        chars = armtargets.character_rows(mod)
+    except Exception as exc:                 # a broken descr_strat must not hide the units
+        log.warning("ARMORY character models of %s not listed: %s", mod.name, exc)
+        chars = []
+    try:
+        mounts = armtargets.mount_rows(mod)
+    except Exception as exc:
+        log.warning("ARMORY mounts of %s not listed: %s", mod.name, exc)
+        mounts = []
+    for row in chars + mounts:
+        row["missing"] = row["entry"] not in known
+    return {"mod": mod.name, "entries": entries, "units": units,
+            "characters": chars, "mounts": mounts}
 
 
 def _read_entry_mesh(mod, entry, lod: int = 0) -> Tuple[mesh.MeshFile, str]:
@@ -668,7 +684,7 @@ def read_external(path_text: str) -> Tuple[str, mesh.MeshFile, dict]:
         raise ArmoryError(_i18n.msg("eng.armory.no_such_file", "{path} is not a file", path=str(path)))
     suffix = path.suffix.lower()
     if suffix not in EXTERNAL_SUFFIXES:
-        raise ArmoryError(_i18n.msg("eng.armory.not_a_model_file", "{name} is not a .obj, .glb, .gltf, .dae or .mesh", name=path.name))
+        raise ArmoryError(_i18n.msg("eng.armory.not_a_model_file", "{name} is not a .obj, .glb, .gltf, .dae, .mesh or .cas", name=path.name))
     st = path.stat()
     stamp = (st.st_size, st.st_mtime_ns)
     key = str(path).lower()
@@ -680,13 +696,21 @@ def read_external(path_text: str) -> Tuple[str, mesh.MeshFile, dict]:
         if suffix == ".mesh":
             # a loose battle model, a Blender export's say, read as the game does
             m, packed = mesh.read_mesh(path, layout=True), {}
+        elif suffix == ".cas":
+            # 2026-12-04: a strat model, posed on its skeleton as the strat
+            # viewer draws it, its bones the strat skeleton's own names, so it
+            # can be changed here and built again as a strat model
+            from . import cas as _cas
+            scene = _cas.read_cas(path)
+            skel, _why = _cas.pose_of(path, scene)
+            m, packed = _cas.as_mesh(scene, skel), {}
         elif suffix == ".obj":
             m, packed = _read_obj(path), {}
         elif suffix in (".glb", ".gltf"):
             m, packed = _read_gltf(path)
         else:
             m, packed = _read_dae(path), {}
-    except (ValueError, KeyError, IndexError, struct.error, ET.ParseError, mesh.MeshError) as e:
+    except (ValueError, KeyError, IndexError, struct.error, ET.ParseError, mesh.MeshError, _CasError) as e:
         raise ArmoryError(_i18n.msg("eng.armory.could_not_read_model", "{name} could not be read: {e}", name=path.name, e=e)) from e
     unpacked = ARMORY_DIR / "external" / external_id(path)[4:]
     if packed:
@@ -705,6 +729,9 @@ def read_external(path_text: str) -> Tuple[str, mesh.MeshFile, dict]:
             found = pick
         if g.texture and packed and (unpacked / Path(g.texture).name).is_file():
             found = unpacked / Path(g.texture).name
+        if found is None and suffix == ".cas" and g.texture:
+            from . import cas as _cas
+            found = _cas.texture_path(path, g.texture)
         if found is None:
             found = _find_texture(path.parent, g.texture, (g.texture_group, g.name, path.stem))
         textures[i] = str(found) if found else ""

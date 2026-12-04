@@ -909,6 +909,8 @@ const armRoleLabel = r => ({heavy_infantry: tt('armory.role_heavy_infantry'), sp
 
 function armExpModStepTitle(st, m){
   if(st.kind === 'character') return tt('armory.exp_step_character');
+  if(st.kind === 'faction_character') return tt('armory.exp_step_faction_character');
+  if(st.kind === 'mount') return tt('armory.exp_step_mount');
   if(st.kind === 'transfer') return tt('armory.exp_step_duplicate');
   if(st.kind === 'bmdb') return tt('armory.exp_step_entry');
   if(st.kind === 'skeleton') return tt('armory.exp_step_skeleton');
@@ -940,6 +942,96 @@ function armExpAssignDefault(){
   return tiers.length ? `armour_ug_models#${tiers.length + 1}` : 'soldier';
 }
 
+/* 2026-12-04: a faction's generals or captains (descr_character.txt) - every
+   general without a model of his own, not one named character */
+function armExpFactionCharHtml(){
+  const m=armExpMod(), t=m.factionCharTarget || {}, rows=(m.data || {}).faction_characters || [];
+  const kinds={general:tt('armory.kind_general'),captain:tt('armory.kind_captain')};
+  const facs=rows.filter(r=>r.kind === t.kind);
+  const fac=facs.find(r=>r.faction === t.faction);
+  return `<div class="armexprow"><label>${tt('armory.faction_character_target')}<select onchange="armExpModSet('factionCharTarget',this.value ? {kind:this.value,faction:''} : null)">
+      <option value="">${tt('armory.character_none')}</option>${['general','captain'].map(k=>
+        `<option value="${k}"${k === t.kind ? ' selected' : ''}>${kinds[k]}</option>`).join('')}</select></label>
+    ${t.kind ? `<label>${tt('armory.target_faction')}<select onchange="armExpModSet('factionCharTarget',{kind:'${t.kind}',faction:this.value})">
+      <option value="">${tt('armory.choose_target')}</option>${facs.map(r=>
+        `<option value="${esc(r.faction)}"${r.faction === t.faction ? ' selected' : ''}>${esc(typeof facLabel === 'function' ? facLabel(r.faction) : r.faction)} (${esc(r.entry)})</option>`).join('')}</select></label>` : ''}</div>
+    ${fac && fac.shared.length ? `<div class="armexpwarn">${tt('armory.faction_character_shared',{factions:fac.shared.join(', ')})}</div>` : ''}
+    <div class="count">${tt('armory.faction_character_note')}</div>`;
+}
+/* 2026-12-04: the same model as a campaign map model (stratbuild.py, the
+   Blender kit's strat pipeline): a .cas on the strat skeleton, its texture
+   and a descr_model_strat entry copied from one the mod has, and optionally
+   worn by a faction's generals or captains. Uses the bake, like Write. */
+function armExpStrat(){ const m=armExpMod(); return m.strat || (m.strat={name:'',template:'',factions:[],assign:null,plan:null,written:''}); }
+function armExpStratSet(k,v){ const s=armExpStrat(); s[k]=v; s.plan=null; s.written=''; armSave(); armExportPaint(); }
+function armExpStratFac(f,on){ const s=armExpStrat(); s.factions=on?[...new Set([...s.factions,f])]:s.factions.filter(x=>x!==f); s.plan=null; armSave(); }
+function armExpStratHtml(){
+  const m=armExpMod(), s=armExpStrat(), d=m.data || {}, temps=d.strat_templates || [], facs=d.factions || [];
+  if(!s.template && temps.length) s.template=(temps.find(t=>t.skeleton==='strat_named_with_army') || temps[0]).name;
+  if(!s.name && armExp().stem) s.name=(armExp().stem + '_strat').replace(/[^A-Za-z0-9_\-]/g,'_');
+  const fl=f=>typeof facLabel==='function'?facLabel(f):f;
+  const a=s.assign || {};
+  let h=`<div class="armexprow"><label>${tt('armory.strat_name')}<input value="${esc(s.name)}" onchange="armExpStratSet('name',this.value.trim())"></label>
+    <label>${tt('armory.strat_template')}<select onchange="armExpStratSet('template',this.value)">${temps.map(t=>
+      `<option value="${esc(t.name)}"${t.name===s.template?' selected':''}>${esc(t.name)} (${esc(t.skeleton)})</option>`).join('')}</select></label></div>
+    <div class="armexprow armchips"><span class="count">${tt('armory.strat_factions')}</span>${facs.map(f=>
+      `<label class="armchip${s.factions.includes(f)?' on':''}"><input type="checkbox"${s.factions.includes(f)?' checked':''}
+        onchange="armExpStratFac('${q1(esc(f))}',this.checked);this.parentElement.classList.toggle('on',this.checked)"> ${esc(fl(f))}</label>`).join('')}</div>
+    <div class="armexprow"><label>${tt('armory.strat_assign')}<select onchange="armExpStratSet('assign',this.value?{kind:this.value,faction:''}:null)">
+      <option value="">${tt('armory.character_none')}</option>
+      <option value="general"${a.kind==='general'?' selected':''}>${tt('armory.kind_general')}</option>
+      <option value="captain"${a.kind==='captain'?' selected':''}>${tt('armory.kind_captain')}</option></select></label>
+      ${a.kind?`<label>${tt('armory.target_faction')}<select onchange="armExpStratSet('assign',{kind:'${a.kind}',faction:this.value})">
+        <option value="">${tt('armory.choose_target')}</option>${facs.map(f=>`<option value="${esc(f)}"${f===a.faction?' selected':''}>${esc(fl(f))}</option>`).join('')}</select></label>`:''}</div>
+    <div class="count">${tt('armory.strat_note')}</div>
+    <div class="armexprow"><button onclick="armExpStratGo(false)">${tt('armory.exp_plan')}</button>
+      <button class="primary" onclick="armExpStratGo(true)"${armExp().busy?' disabled':''}>${tt('armory.strat_write')}</button></div>`;
+  const p=s.plan;
+  if(p){
+    const st=p.strat, as=p.assign;
+    h+=`<div class="armissue ${st.ok?'ok':'error'}"><b>${esc(st.name)}.cas</b>
+      ${st.changes.map(l=>`<div class="count">${esc(l)}</div>`).join('')}
+      ${st.warnings.map(w=>`<div class="armexpwarn">${esc(w)}</div>`).join('')}
+      ${st.errors.map(w=>`<div class="armexperr">${esc(w)}</div>`).join('')}</div>`;
+    if(as) h+=as.error?`<div class="armissue error"><div class="armexperr">${esc(as.error)}</div></div>`
+      :`<div class="armissue ok">${esc(tt('armory.strat_assign_line',{faction:fl(as.faction),now:as.now,name:st.name}))}
+        ${as.shared&&as.shared.length?`<div class="armexpwarn">${esc(tt('armory.faction_character_shared',{factions:as.shared.join(', ')}))}</div>`:''}</div>`;
+  }
+  if(s.written) h+=`<div class="armissue ok">${esc(tt('armory.strat_written',{name:s.written,mod:m.target}))}</div>`;
+  return h;
+}
+async function armExpStratGo(write){
+  const m=armExpMod(), e=armExp(), s=armExpStrat();
+  if(!await armExpEnsureBaked()) return;
+  const body={mod:m.target, bake_folder:e.done?e.done.folder:e.folder, stem:e.stem, name:s.name, template:s.template,
+              factions:s.factions, assign:s.assign&&s.assign.faction?s.assign:null};
+  e.busy=true; armExportPaint();
+  try{
+    if(!write || !s.plan) s.plan=await api.post('/api/armory/strat/plan',body);
+    if(write && s.plan.strat.ok && !(s.plan.assign&&s.plan.assign.error)){
+      const r=await api.post('/api/armory/strat/apply',body);
+      s.written=r.name; s.plan=null;
+      if(r.assign_error) toast(r.assign_error,6000);
+      toast(tt('armory.strat_written',{name:r.name,mod:m.target}));
+    }
+    e.err='';
+  }catch(err){ e.err=errText(err); }
+  e.busy=false; armSave(); armExportPaint();
+}
+/* 2026-12-04: a mount rides the model - an existing one repointed, or a copy */
+function armExpMountHtml(){
+  const m=armExpMod(), t=m.mountTarget || {}, rows=(m.data || {}).mounts || [];
+  const pick=`<select onchange="armExpModSet('mountTarget',Object.assign({},armExpMod().mountTarget,{mount:this.value}))">
+      <option value="">${tt('armory.choose_target')}</option>${rows.map(r=>
+        `<option value="${esc(r.mount)}"${r.mount === t.mount ? ' selected' : ''}>${esc(r.mount)} (${esc(r.entry)})</option>`).join('')}</select>`;
+  return `<div class="armexprow"><label>${tt('armory.mount_target')}<select onchange="armExpModSet('mountTarget',this.value ? {action:this.value,mount:'',new_name:''} : null)">
+      <option value="">${tt('armory.mount_none')}</option>
+      <option value="repoint"${t.action === 'repoint' ? ' selected' : ''}>${tt('armory.mount_repoint')}</option>
+      <option value="new"${t.action === 'new' ? ' selected' : ''}>${tt('armory.mount_new')}</option></select></label>
+    ${t.action ? `<label>${tt(t.action === 'new' ? 'armory.mount_copy_of' : 'armory.mount_which')}${pick}</label>` : ''}
+    ${t.action === 'new' ? `<label>${tt('armory.mount_new_name')}<input value="${esc(t.new_name || '')}" onchange="armExpModSet('mountTarget',Object.assign({},armExpMod().mountTarget,{new_name:this.value}))"></label>` : ''}</div>
+    <div class="count">${tt('armory.mount_note')}</div>`;
+}
 function armExpCharacterHtml(){
   const m=armExpMod(), target=m.characterTarget || {}, rows=(m.data || {}).characters || [];
   const kinds={general:tt('armory.character_general'),leader:tt('armory.character_leader'),heir:tt('armory.character_heir')};
@@ -1059,7 +1151,9 @@ function armExpModHtml(){
     }
   }
   main += armExpSec('skel', tt('armory.exp_skeletons_from'), sk + armExpBodyScaleHtml());
-  main += armExpSec('character', tt('armory.exp_sec_character'), armExpCharacterHtml());
+  main += armExpSec('character', tt('armory.exp_sec_character'), armExpCharacterHtml() + armExpFactionCharHtml());
+  main += armExpSec('mount', tt('armory.exp_sec_mount'), armExpMountHtml());
+  main += armExpSec('strat', tt('armory.exp_sec_strat'), armExpStratHtml());
   let write = `<div class="armexprow"><button onclick="armExpModPlan()">${tt('armory.exp_plan')}</button>
       <button class="primary" onclick="armExpModApply()"${armExp().busy ? ' disabled' : ''}>${tt('armory.exp_write')}</button>
       <button class="mini" onclick="armExpCards()" title="${esc(tt('armory.exp_cards_later'))}">${tt('armory.exp_cards')}</button></div>`;
@@ -1251,6 +1345,8 @@ function armExpModBody(){
           // the unit's own soldier is the plan's default: neither a role nor an entry
           template: src === 'role' ? m.template : '', clone_from: src === 'unit' ? '' : (m.clone_from || '').trim().toLowerCase(),
           unit: m.unit, assign_to: m.assign_to || armExpAssignDefault(), replace: !!m.replace, character_target: m.characterTarget || null,
+          faction_character_target: m.factionCharTarget && m.factionCharTarget.faction ? m.factionCharTarget : null,
+          mount_target: m.mountTarget && m.mountTarget.mount ? m.mountTarget : null,
           new_type: m.new_type.trim(), new_name: m.new_name.trim(),
           bake_folder: e.done ? e.done.folder : e.folder, stem: e.stem, ...armExpBodyScale()};
 }
@@ -1290,7 +1386,7 @@ function armExpModSet(k, v, live){
   if(k === 'unit' || k === 'choice'){ m.assign_to=''; m.folders=[]; armExpUnitFolders(); }
   if(!live) armExportPaint();
 }
-function armExpModTarget(v){ const m=armExpMod(); m.target=v; m.folders=[]; m.unitData=null; m.assign_to=''; m.characterTarget=null; m.characters=null; m.plan=null; m.written=null; armSave(); armExpModLoad(); }
+function armExpModTarget(v){ const m=armExpMod(); m.target=v; m.folders=[]; m.unitData=null; m.assign_to=''; m.characterTarget=null; m.factionCharTarget=null; m.mountTarget=null; m.characters=null; m.plan=null; m.written=null; armSave(); armExpModLoad(); }
 /* 2026-11-23: the bake step's Continue. An export already on disk under this
    folder and name is taken as it is; otherwise the bake runs first. */
 async function armExpContinue(){

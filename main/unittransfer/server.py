@@ -780,7 +780,7 @@ from typing import Dict, List, Optional
 from . import (bmdb, buildings, cards, cleaner, codeview, config, dupes, edit,
                modflags, modfiles, sounds, stratmap)
 from . import mapgen, mapnew, mapresize, modfork, vanilla, gamelog, modreport, rehearse, voices, emblem, mapdraw, artbrowse, unittypical, bannermaker, artrecolour, stratfamily, scripts
-from . import armory, armbake, armlib, armunit, folderimport, loosemesh, meshfolder, modeldb, modeltext
+from . import armory, armbake, armlib, armtargets, armunit, stratbuild, folderimport, loosemesh, meshfolder, modeldb, modeltext
 from . import report, vegtext, culturechange, campscript
 from . import animkit
 from . import engines as engines_mod
@@ -2256,7 +2256,20 @@ class Handler(BaseHTTPRequestHandler):
                 utype = (q.get("type") or [None])[0]
                 if not name or name not in self.registry.names() or not utype:
                     return self._err(404, "unknown mod/unit")
-                return self._json(edit.unit_detail(self.registry.get(name), utype))
+                mod = self.registry.get(name)
+                out = edit.unit_detail(mod, utype)
+                # 2026-12-04: a general's bodyguard - the general himself wears his
+                # character model (descr_character / descr_strat), not this soldier
+                unit = mod.edu.by_type().get(utype)
+                if isinstance(out, dict) and unit is not None and any(
+                        a.lower() in ("general_unit", "general_unit_upgrade") for a in unit.attributes):
+                    own = {f.lower() for f in unit.ownership}
+                    try:
+                        out["general_models"] = [r for r in armtargets.character_rows(mod)
+                                                 if r["faction"].lower() in own and r["kind"] != "captain"]
+                    except Exception as exc:
+                        log.warning("EDIT   general models of %s not listed: %s", utype, exc)
+                return self._json(out)
             if u.path == "/api/progress":
                 return self._json(_progress_read((q.get("job") or [""])[0]))
             if u.path in ("/api/bmdb/entries", "/api/bmdb/entry", "/api/bmdb/audit",
@@ -3719,6 +3732,42 @@ class Handler(BaseHTTPRequestHandler):
                     log.info("ARMORY installed %r into %s (%s)", body.get("name"), name, body.get("choice"))
                     return self._json(out)
                 except (armunit.InstallError, armory.ArmoryError, KeyError, ValueError, OSError) as e:
+                    return self._err(400, str(e))
+            if u.path in ("/api/armory/strat/plan", "/api/armory/strat/apply"):
+                # 2026-12-04: the bake as a campaign map model (stratbuild.py, the
+                # Blender kit's strat pipeline), optionally worn by a faction's
+                # generals or captains (descr_character.txt's first strat_model)
+                name = body.get("mod") or ""
+                if name not in self.registry.names():
+                    return self._err(404, "unknown mod")
+                try:
+                    mod = self.registry.get(name)
+                    p = stratbuild.plan(mod, body)
+                    out = {"strat": p.payload(), "assign": None}
+                    wear = body.get("assign") or None
+                    slot = stratbuild.assign_slot(mod, wear) if wear and wear.get("faction") else None
+                    if wear and wear.get("faction"):
+                        out["assign"] = slot or {"error": _i18n.msg("eng.stratbuild.no_slot",
+                            "{faction} has no {kind} strat_model line in descr_character.txt",
+                            faction=wear.get("faction"), kind=wear.get("kind") or "")}
+                    if u.path.endswith("/plan"):
+                        return self._json(out)
+                    if not p.payload()["ok"] or (out["assign"] and out["assign"].get("error")):
+                        return self._err(400, "; ".join(p.errors) or out["assign"]["error"])
+                    records = [stratbuild.apply(p)["record"]]
+                    self.registry.invalidate(name)
+                    if slot:
+                        mod = self.registry.get(name)
+                        text = characters._read(mod)
+                        cp = characters.plan(mod, {"values": {str(slot["line"]): p.name},
+                                                   "sig": characters._sig(text)})
+                        if cp.errors:
+                            return self._json({"records": records, "assign_error": "; ".join(cp.errors)})
+                        records.append(characters.apply(cp)["record"])
+                        self.registry.invalidate(name)
+                    log.info("ARMORY strat model %s into %s", p.name, name)
+                    return self._json({"records": records, "name": p.name})
+                except (stratbuild.StratError, armory.ArmoryError, KeyError, ValueError, OSError) as e:
                     return self._err(400, str(e))
             if u.path in ("/api/model/folder/import/scan", "/api/model/folder/import/plan",
                           "/api/model/folder/import/apply"):
@@ -7062,6 +7111,11 @@ class Handler(BaseHTTPRequestHandler):
             # 95k: each role as this mod plays it, and its units to duplicate
             return self._json({"templates": armunit.role_templates(mod),
                                "characters": armunit.character_targets(mod),
+                               # 2026-12-04: descr_character's generals and captains, and descr_mount
+                               "faction_characters": armtargets.faction_character_targets(mod),
+                               "mounts": armtargets.mount_rows(mod),
+                               "strat_templates": stratbuild.templates(mod),
+                               "factions": sorted(mod.faction_cultures or {}),
                                "units": armunit.card_units(mod),
                                "entries": sorted(mod.modeldb.by_name())})
         if path == "/api/armory/card_presets":

@@ -341,6 +341,10 @@ class CharPlan:
     warnings: List[str] = field(default_factory=list)
     errors: List[str] = field(default_factory=list)
 
+    def summary(self) -> str:
+        """The Armory's step list reads plans by their summary lines."""
+        return "\n".join([REL] + ["  " + c for c in self.changes])
+
     def payload(self) -> Dict:
         return {"files": [REL] if self.text else [], "changes": list(self.changes),
                 "warnings": list(self.warnings), "errors": list(self.errors),

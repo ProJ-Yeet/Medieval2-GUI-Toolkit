@@ -28,7 +28,7 @@ import re
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import animkit, animpack, animslot, edit, edu, campstrat, stratchar
+from . import animkit, animpack, animslot, armtargets, characters, edit, edu, campstrat, stratchar
 from . import i18n as _i18n
 from .transfer import TransferOptions, apply_transfer, plan_transfer
 
@@ -361,10 +361,25 @@ def _character_plan(mod, req, facts_of):
         "line": node.start + 1, "action": "edit", "edits": {"battle_model": name}})
 
 
+def _entry_name(req: dict) -> str:
+    return (req.get("entry") or req.get("name") or "").strip().lower()
+
+
 def plan_install(mod, req: dict, facts_of=None) -> dict:
     planned = _plan_install(mod, req)
     if req.get("character_target"):
         planned["steps"].append({"kind": "character", "plan": _character_plan(mod, req, facts_of)})
+    # a faction's generals or captains (descr_character.txt), and a mount
+    if req.get("faction_character_target"):
+        fp = armtargets.plan_faction_character(mod, req["faction_character_target"], _entry_name(req))
+        if _entry_name(req) not in mod.modeldb.by_name():
+            # the entry this install makes is not there until the step before
+            # writes it; apply plans this step again after that one
+            fp.warnings = [w for w in fp.warnings if _entry_name(req) not in w]
+        planned["steps"].append({"kind": "faction_character", "plan": fp})
+    if req.get("mount_target"):
+        planned["steps"].append({"kind": "mount", "plan": armtargets.plan_mount(
+            mod, req["mount_target"], _entry_name(req))})
     return planned
 
 
@@ -457,6 +472,21 @@ def apply_install(mod_of, mod_name: str, req: dict, invalidate=None, facts_of=No
         if req.get("character_target"):
             cp = _character_plan(mod_of(mod_name), req, facts_of)
             records.append(stratchar.apply_character(cp)["record"])
+            if invalidate:
+                invalidate(mod_name)
+        # planned again on the mod as the steps before left it
+        if req.get("faction_character_target"):
+            fp = armtargets.plan_faction_character(mod_of(mod_name), req["faction_character_target"], _entry_name(req))
+            if fp.errors:
+                raise InstallError("; ".join(fp.errors))
+            records.append(characters.apply(fp)["record"])
+            if invalidate:
+                invalidate(mod_name)
+        if req.get("mount_target"):
+            mp = armtargets.plan_mount(mod_of(mod_name), req["mount_target"], _entry_name(req))
+            if mp.errors:
+                raise InstallError("; ".join(mp.errors))
+            records.append(armtargets.apply_mount(mp)["record"])
             if invalidate:
                 invalidate(mod_name)
 

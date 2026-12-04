@@ -1617,8 +1617,8 @@ function armImportBodyHtml(){
   return `<div class="armimpctl">
       <select onchange="state.armImp.mod=this.value;state.armImp.picked.clear();armImportCatalogue()">${(ARM.mods || []).map(m =>
         `<option${m === imp.mod ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select>
-      <button class="mini${imp.by === 'units' ? ' on' : ''}" onclick="state.armImp.by='units';armImportRows()">${tt('armory.units')}</button>
-      <button class="mini${imp.by === 'entries' ? ' on' : ''}" onclick="state.armImp.by='entries';armImportRows()">${tt('armory.model_entries')}</button>
+      ${[['units', 'armory.units'], ['entries', 'armory.model_entries'], ['characters', 'armory.view_characters'], ['mounts', 'armory.view_mounts']].map(([by, key]) =>
+        `<button class="mini${imp.by === by ? ' on' : ''}" data-by="${by}" onclick="state.armImp.by='${by}';armImportRows()">${tt(key)}</button>`).join('')}
       <input id="armImpQ" placeholder="${esc(tt('armory.find'))}" value="${esc(imp.q)}" oninput="state.armImp.q=this.value;armImportRows()">
       <label class="count" title="${ttA('bmdb.show_soldier_title')}"><input type="checkbox"${galSoldierOn() ? ' checked' : ''}
         onchange="galSet('gallery_show_soldier',this.checked);armImportRows()"> ${tt('bmdb.show_soldier')}</label>
@@ -1673,7 +1673,7 @@ function armImportRows(){
   const imp = state.armImp;
   const cat = ARM.catalogue[imp.mod];
   if(!el || !cat) return;
-  document.querySelectorAll('.armimpctl .mini').forEach((b, i) => b.classList.toggle('on', (i === 0) === (imp.by === 'units')));
+  document.querySelectorAll('.armimpctl .mini[data-by]').forEach(b => b.classList.toggle('on', b.dataset.by === imp.by));
   const q = imp.q.trim().toLowerCase();
   const CAP = 300;
   const filtering = armImpFiltering();
@@ -1691,6 +1691,30 @@ function armImportRows(){
     const ups = u.models.some(m => m.role === 'upgrade');
     return u.models.filter(m => m.role !== 'soldier' || galSoldierShown(ups));
   };
+  if(imp.by === 'characters' || imp.by === 'mounts'){
+    // 2026-12-04: models the EDU does not name - what a faction's generals,
+    // captains, leader and heir wear, and what units ride (armtargets.py)
+    const rows = (imp.by === 'mounts' ? cat.mounts : cat.characters) || [];
+    for(const r of rows){
+      const label = imp.by === 'mounts' ? `${r.mount}${r.class ? ' · ' + r.class : ''}`
+        : `${typeof facLabel === 'function' ? facLabel(r.faction) : r.faction} · ${armCharKindLabel(r.kind)}${r.who ? ' · ' + r.who : ''}`;
+      if(q && !label.toLowerCase().includes(q) && !r.entry.includes(q)) continue;
+      if(imp.by === 'characters' && (state.armImp.filt || {}).fac && r.faction !== state.armImp.filt.fac) continue;
+      total++;
+      if(shown >= CAP) continue;
+      shown++;
+      const k = `${imp.mod}|${r.entry}|`;
+      html += `<div class="armimprow"><span class="armimpunit"><b>${esc(label)}</b>
+        ${r.campaign ? `<span class="count">${esc(r.campaign)}</span>` : ''}</span>
+        <span class="armchips">${r.missing ? `<span class="armchip off" title="${esc(tt('armory.model_missing'))}">${esc(r.entry)}</span>`
+          : `<label class="armchip${imp.picked.has(k) ? ' on' : ''}"><input type="checkbox"${imp.picked.has(k) ? ' checked' : ''}
+              onchange="armImportPick('${esc(k)}', this.checked, this)"> ${esc(r.entry)}</label>${lookBtn(r.entry)}`}</span></div>`;
+    }
+    if(total > shown) html += `<div class="count">${ttN('armory.more_rows', total - shown)}</div>`;
+    el.innerHTML = html || `<div class="count">${tt('armory.nothing_matches')}</div>`;
+    el.classList.remove('armimpgal');
+    return;
+  }
   if(tiles && imp.by === 'units'){
     for(const u of cat.units){
       if(q && !u.type.toLowerCase().includes(q) && !u.models.some(m => m.name.includes(q))) continue;
@@ -1750,6 +1774,10 @@ function armImportRows(){
   el.innerHTML = html || `<div class="count">${tt('armory.nothing_matches')}</div>`;
   el.classList.toggle('armimpgal', tiles);
   if(tiles && typeof galMount === 'function') galMount(el, (name, t) => armImpTilePick(t, imp.picked), imp.mod);
+}
+function armCharKindLabel(kind){
+  return tt({general: 'armory.kind_general', captain: 'armory.kind_captain', leader: 'armory.character_leader',
+             heir: 'armory.character_heir', named: 'armory.kind_named'}[kind] || 'armory.kind_named');
 }
 function armImportPick(k, on, input){
   const imp = state.armImp;

@@ -49,7 +49,7 @@ async function armDiskBrowse(){
   catch(e){ toast(errText(e)); return; }
   if(r && r.path) armDiskList(r.path);
 }
-const armDiskIsModel = p => /\.(obj|glb|gltf|dae|mesh)$/i.test((p || '').trim().replace(/"/g, ''));
+const armDiskIsModel = p => /\.(obj|glb|gltf|dae|mesh|cas)$/i.test((p || '').trim().replace(/"/g, ''));
 async function armDiskList(path){
   path = (path || '').trim().replace(/^"|"$/g, '');
   if(!path) return;
