@@ -6377,7 +6377,16 @@ class Handler(BaseHTTPRequestHandler):
         log.info("BMDB   cleanup %s -> %s (%d entries, %d mounts, %d files)", mod.name,
                  plan.target, len(plan.entry_deletes), len(plan.mount_deletes),
                  len(plan.exports))
-        rec = bmdb.apply_cleanup(plan, progress=sink)
+        job = body.get("job") or ""
+        try:
+            rec = bmdb.apply_cleanup(plan, progress=sink,
+                                     cancelled=lambda: _progress_cancelled(job))
+        finally:
+            with _PROGRESS_LOCK:
+                _CANCELLED_JOBS.discard(job)
+        if rec.get("cancelled"):
+            # stopped during the copy-out: the mod was never touched
+            return rec
         self.registry.invalidate(body["mod"])
         for line in plan.summary().splitlines()[1:]:
             if line.strip():

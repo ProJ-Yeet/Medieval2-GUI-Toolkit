@@ -503,10 +503,13 @@ async function clApply(){
       merges:r.merges.length?tt('packs.unit_soldier_line_s_are_repointed',{merges_n:r.merges.length}):'',
       mounts:r.mount_deletes.length?tt('packs.mount_s_are_removed_from_descr',{mount_deletes_n:r.mount_deletes.length}):''})))return;
   const job=newJob();
+  // Cancel is heard while the files are copied out, before the mod is touched
   const res=await runJob(job,tt('packs.cleaning_up'),
-    tt('packs.copying_file_s_out_then_rewriting',{export_count:r.export_count,mod:esc(c.a.mod)}),
+    tt('packs.copying_file_s_out_then_rewriting',{export_count:r.export_count,mod:esc(c.a.mod)})
+      +`<div class="clbar" style="margin-top:10px"><button onclick="this.disabled=true;api.post('/api/progress/cancel',{job:'${job}'}).catch(()=>{})">${tt('common.cancel')}</button></div>`,
     ()=>api.post('/api/bmdb/cleanup_apply',{...clPayload(),job,clear_strings_bin:clearBinOn()}));
   if(res.error){toast(tt('packs.cleanup_failed_error',{error:res.error}));renderCleanup();return;}
+  if(res.cancelled){toast(tt('settings.cancelled'));renderCleanup();return;}
   toast(ttN('packs.removed_entries_and_files',res.plan.entry_deletes.length,{export_count:res.plan.export_count,x:binMsg(res)}),5200);
   state.bmdb=null; state.destData=null;
   // The lists in this dialog were built from an audit taken BEFORE the cleanup,

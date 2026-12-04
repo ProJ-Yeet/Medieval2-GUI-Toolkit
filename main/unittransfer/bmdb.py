@@ -57,6 +57,7 @@ still exists to put back. :func:`revert_recheck` does the putting back.
 from __future__ import annotations
 
 import logging
+import os
 import re
 import shutil
 import time
@@ -690,6 +691,42 @@ def merge_candidates(mod: Mod, users: Dict[str, Dict[str, List[str]]],
     return out
 
 
+def _walk_files(path: Path, rel: str):
+    """``(data-relative path, file name, size)`` for every file at or under ``path``.
+
+    ``os.scandir`` rather than ``rglob`` + ``is_file`` + ``stat``: on Windows the
+    directory listing already carries each entry's type and size, so a tree of
+    100k files costs 100k listing rows instead of 300k system calls.
+    """
+    try:
+        if not path.is_dir():
+            if path.is_file():
+                yield rel, path.name, path.stat().st_size
+            return
+    except OSError:
+        return
+    stack = [(str(path), rel)]
+    while stack:
+        folder, frel = stack.pop()
+        try:
+            with os.scandir(folder) as it:
+                for e in it:
+                    erel = f"{frel}/{e.name}"
+                    try:
+                        if e.is_dir():
+                            stack.append((e.path, erel))
+                        elif e.is_file():
+                            try:
+                                size = e.stat().st_size
+                            except OSError:
+                                size = 0
+                            yield erel, e.name, size
+                    except OSError:
+                        continue
+        except OSError:
+            continue
+
+
 def orphan_files(mod: Mod, referenced: set,
                  report: Optional[Callable[[float, str], None]] = None) -> List[dict]:
     """Files under ``data/unit_models`` that no modeldb entry mentions at all.
@@ -709,21 +746,15 @@ def orphan_files(mod: Mod, referenced: set,
         tops = []
     out: List[dict] = []
     total = len(tops) or 1
+    base_rel = base.relative_to(mod.data).as_posix()
     for i, top in enumerate(tops):
         if report:
             report(i / total, top.name)
-        for p in (top.rglob("*") if top.is_dir() else [top]):
-            if not p.is_file():
-                continue
-            rel = p.relative_to(mod.data).as_posix()
+        for rel, name, size in _walk_files(top, f"{base_rel}/{top.name}"):
             # never offer a modeldb (the real one, or somebody's .modeldb backup) -
             # the whole audit is derived from it
-            if ".modeldb" in p.name.lower() or _norm(rel) in referenced:
+            if ".modeldb" in name.lower() or _norm(rel) in referenced:
                 continue
-            try:
-                size = p.stat().st_size
-            except OSError:
-                size = 0
             out.append({"rel": rel, "size": size})
     if report:
         report(1.0, "")
@@ -1616,8 +1647,14 @@ folder is a copy and is never touched by Undo, so it is safe to keep or delete.
 # cleanup: apply
 
 
-def apply_cleanup(plan: CleanupPlan, progress: Progress = None) -> Dict:
-    """Write the cleanup: export first, then rewrite the mod (with backups)."""
+def apply_cleanup(plan: CleanupPlan, progress: Progress = None,
+                  cancelled: Optional[Callable[[], bool]] = None) -> Dict:
+    """Write the cleanup: export first, then rewrite the mod (with backups).
+
+    ``cancelled`` is asked before each file is copied out. Cancel there stops
+    before the mod is touched, takes back the copies already made, and
+    returns ``{"cancelled": True}``; past the copy-out the job runs to the end.
+    """
     if plan.errors:
         raise ValueError(_i18n.msg("eng.bmdb.cannot_apply", "cannot apply: {why}",
                                    why="; ".join(plan.errors)))
@@ -1638,7 +1675,17 @@ def apply_cleanup(plan: CleanupPlan, progress: Progress = None) -> Dict:
     #    leaves the mod intact rather than the assets gone and nowhere to be.
     target.mkdir(parents=True, exist_ok=True)
     n_exports = len(plan.exports)
+    copied: List[Path] = []
     for i, (src, rel) in enumerate(plan.exports):
+        if cancelled and cancelled():
+            for dest in copied:
+                try:
+                    dest.unlink()
+                except OSError:
+                    pass
+            log.info("BMDB   cleanup cancelled after %d of %d files; the mod was not touched",
+                     i, n_exports)
+            return {"cancelled": True, "copied": i, "of": n_exports}
         # copying is most of the wall clock, and its total is known - so this is
         # the one part of the job whose bar is a straight count of real work.
         if i % 10 == 0:
@@ -1646,6 +1693,7 @@ def apply_cleanup(plan: CleanupPlan, progress: Progress = None) -> Dict:
         dest = target / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dest)
+        copied.append(dest)
         file_op("EXPORT", dest, f"copied out of the mod from {src}")
     say(70, "writing the export folder's modeldb")
     if plan.entry_deletes:
@@ -1702,11 +1750,24 @@ def apply_cleanup(plan: CleanupPlan, progress: Progress = None) -> Dict:
             say(84 + 15 * i / n_deletes, f"taking files out of the mod - {i}/{n_deletes}")
         t = mod.data / rel
         if t.exists():
-            backup_and(rel)                     # backed up, then removed: Undo restores it
+            # moved into the backup rather than copied there and deleted: the
+            # export above already holds a copy, and a second full copy of
+            # gigabytes of orphans is what made a big cleanup look stuck. A
+            # rename on the same drive is instant; Undo copies it back as before.
+            bpath = backup_root / "data" / rel
             try:
-                t.unlink()
+                bpath.parent.mkdir(parents=True, exist_ok=True)
+                if bpath.exists():
+                    t.unlink()
+                else:
+                    try:
+                        os.replace(t, bpath)
+                    except OSError:             # another drive: copy, then remove
+                        shutil.copy2(t, bpath)
+                        t.unlink()
+                manifest["backed_up"].append(rel)
                 manifest.setdefault("deleted", []).append(rel)
-                file_op("DELETE", t, "taken out of the mod (Undo puts it back)")
+                file_op("DELETE", t, f"moved into the backup {bpath} (Undo puts it back)")
             except OSError as exc:
                 plan.warnings.append(_i18n.msg("eng.bmdb.could_not_remove_data", "could not remove data/{rel}: {exc}", rel=rel, exc=exc))
                 log.warning("  could not remove %s: %s", t, exc)
@@ -1943,10 +2004,9 @@ def unit_model_refs(mod: Mod, also: Sequence[str] = (),
     base = mod.unit_models_dir
     by_name: Dict[str, List[str]] = {}
     if base.is_dir():
-        for p in base.rglob("*"):
-            if p.is_file() and ".modeldb" not in p.name.lower():
-                by_name.setdefault(p.name.lower(), []).append(
-                    p.relative_to(mod.data).as_posix().lower())
+        for rel, name, _size in _walk_files(base, base.relative_to(mod.data).as_posix()):
+            if ".modeldb" not in name.lower():
+                by_name.setdefault(name.lower(), []).append(rel.lower())
     for rel in also:
         key = _norm(rel)
         name = key.rsplit("/", 1)[-1]
