@@ -471,7 +471,8 @@ async function cgUnitLoad(type, model, how){
   if(c.texFaction) await cgTexPick(c.texFaction);
   cgPaint();
 }
-/* 2026-11-24: a cavalry unit's mount and a siege unit's engine, standing still
+/* 2026-11-24: a cavalry unit's mount and a siege unit's engine (2026-12-04: and
+   a handler unit's animal, its descr_animals.txt model), standing still
    beside it (o.still: never posed by the soldier's animation). The mount is its
    descr_mount.txt model, the engine its descr_engines.txt mesh as the unit
    editor's preview draws it (editor.js, edPrevEngineLoad). */
@@ -485,6 +486,11 @@ async function cgExtras(u, mod, base){
   if(u.engine){
     const live = await cgEngineLoad(mod, u.engine);
     if(live) add(live, live.key, 'engine', 500);
+  }
+  // 2026-12-04: a handler unit's animals (war dogs, pigs), beside their handlers
+  if(u.animal){
+    const a = {kind: 'entry', mod, entry: u.animal}, live = await armLoadAsset(a);
+    if(live && live.view && live.geo) add(live, armAssetKey(a), 'animal', 1000);
   }
   return out;
 }

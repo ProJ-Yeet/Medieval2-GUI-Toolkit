@@ -57,6 +57,21 @@ class InstallTests(unittest.TestCase):
         self.assertEqual((units["Guard"]["mount"], units["Guard"]["engine"]), ("", ""))
         self.assertEqual(units["Riders"]["mount"], "fresh")
         self.assertEqual(units["Crew"]["engine"], "ballista")
+        self.assertEqual(units["Guard"]["animal"], "")
+
+    def test_card_units_name_the_handlers_animal_model(self):
+        # 2026-12-04: a handler unit's animals (expanded_americas' Mercenary Wardogs).
+        # The EDU says "animal wardogs"; the game reads it as the wardog class and
+        # takes descr_animals' "type wardog" record, whose model is the battle entry.
+        data = self.root / "data"
+        with open(data / "export_descr_unit.txt", "a", encoding="latin-1") as f:
+            f.write("\ntype Dogs\ndictionary dogs\ncategory handler\nclass heavy\n"
+                    "soldier old, 10, 30, 1\nanimal wardogs\nownership england\n")
+        (data / "descr_animals.txt").write_text(
+            ";type\t\twardog\n;model\t\tcommented\n\ntype\t\twardog\nclass\t\twardog\n"
+            "model\t\tFresh \nradius\t\t0.5\nheight\t\t2.6\nmass\t\t3\n")
+        units = {u["type"]: u for u in armunit.card_units(Mod(self.root))}
+        self.assertEqual(units["Dogs"]["animal"], "fresh")
 
     def request(self, **kw):
         return dict(choice="add", unit="Guard", entry="fresh", **kw)

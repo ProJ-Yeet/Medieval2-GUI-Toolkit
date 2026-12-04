@@ -85,16 +85,37 @@ def _field(unit, key: str) -> str:
     return ""
 
 
+#: an EDU ``animal`` word as the game reads it: "wardogs" is the wardog class and
+#: "pigs" the pig class, and each class takes descr_animals.txt's record of that
+#: type ("type wardog"), whatever the EDU line spells
+ANIMAL_CLASS = {"wardogs": "wardog", "pigs": "pig"}
+
+
+def _animal_models(mod) -> Dict[str, str]:
+    """descr_animals.txt type (lower-case) -> its battle model entry (lower-case)."""
+    from . import keyblock as kb, sidefiles
+    try:
+        path = mod.game_or(Path(mod.data) / sidefiles.ANIMALS_REL)
+        _lines, animals = sidefiles.parse_animals(kb.read_text(path, sidefiles.ENCODING))
+    except Exception:
+        return {}
+    return {a.name.strip().lower(): a.fields["model"][1].strip().lower()
+            for a in animals if "model" in a.fields}
+
+
 def card_units(mod) -> List[dict]:
     """Every unit as the card maker's unit picker lists it: its soldier model,
     its armour upgrade models, and (2026-11-24) what it is drawn beside: its
     mount's descr_mount.txt model and its descr_engines.txt engine."""
     fc = {k.lower(): v for k, v in (mod.faction_cultures or {}).items()}
+    animals = _animal_models(mod)
     return [{"type": u.type, "category": u.category, "class": u.class_type,
              "soldier": u.soldier_model, "factions": list(u.ownership),
              "ug": list(u.armour_ug_models or []),
              "mount": (mod.mount_model(u.mount) or "") if u.mount else "",
              "engine": u.engine or "",
+             # 2026-12-04: a handler unit's animals (war dogs, pigs), drawn beside it
+             "animal": animals.get(ANIMAL_CLASS.get((getattr(u, "animal", "") or "").strip().lower(), ""), ""),
              # 129: the skeleton a preset is for, and the owners' cultures
              "skeleton": _skeleton(mod, u.soldier_model)[0],
              "cultures": sorted({fc[f.lower()] for f in u.ownership if f.lower() in fc})}
