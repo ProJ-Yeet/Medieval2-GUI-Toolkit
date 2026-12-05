@@ -1621,7 +1621,7 @@ function armImportBodyHtml(){
   return `<div class="armimpctl">
       <select onchange="state.armImp.mod=this.value;state.armImp.picked.clear();armImportCatalogue()">${(ARM.mods || []).map(m =>
         `<option${m === imp.mod ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select>
-      ${[['units', 'armory.units'], ['entries', 'armory.model_entries'], ['characters', 'armory.view_characters'], ['mounts', 'armory.view_mounts']].map(([by, key]) =>
+      ${[['units', 'armory.units'], ['entries', 'armory.model_entries'], ['characters', 'armory.view_characters'], ['mounts', 'armory.view_mounts'], ['engines', 'armory.view_engines']].map(([by, key]) =>
         `<button class="mini${imp.by === by ? ' on' : ''}" data-by="${by}" onclick="state.armImp.by='${by}';armImportRows()">${tt(key)}</button>`).join('')}
       <input id="armImpQ" placeholder="${esc(tt('armory.find'))}" value="${esc(imp.q)}" oninput="state.armImp.q=this.value;armImportRows()">
       <label class="count" title="${ttA('bmdb.show_soldier_title')}"><input type="checkbox"${galSoldierOn() ? ' checked' : ''}
@@ -1695,6 +1695,27 @@ function armImportRows(){
     const ups = u.models.some(m => m.role === 'upgrade');
     return u.models.filter(m => m.role !== 'soldier' || galSoldierShown(ups));
   };
+  if(imp.by === 'engines'){
+    // 2026-12-05: siege engines, each opened from the mesh descr_engines.txt
+    // names (the mod's, the game's or its packs'), as a model from disk
+    for(const r of cat.engines || []){
+      const label = `${r.engine}${r.culture && r.culture !== 'all' ? ' · ' + r.culture : ''}`;
+      if(q && !label.toLowerCase().includes(q) && !r.mesh.toLowerCase().includes(q)) continue;
+      total++;
+      if(shown >= CAP) continue;
+      shown++;
+      const k = 'ext|' + r.path;
+      html += `<div class="armimprow"><span class="armimpunit"><b>${esc(label)}</b>
+        <span class="count">${esc(r.skeleton || '')}</span></span>
+        <span class="armchips">${!r.path ? `<span class="armchip off" title="${esc(tt('armory.model_missing'))}">${esc(r.mesh)}</span>`
+          : `<label class="armchip${imp.picked.has(k) ? ' on' : ''}"><input type="checkbox"${imp.picked.has(k) ? ' checked' : ''}
+              onchange="armImportPick('${q1(esc(k))}', this.checked, this)"> ${esc(r.mesh.split('/').pop())}</label>`}</span></div>`;
+    }
+    if(total > shown) html += `<div class="count">${ttN('armory.more_rows', total - shown)}</div>`;
+    el.innerHTML = html || `<div class="count">${tt('armory.nothing_matches')}</div>`;
+    el.classList.remove('armimpgal');
+    return;
+  }
   if(imp.by === 'characters' || imp.by === 'mounts'){
     // 2026-12-04: models the EDU does not name - what a faction's generals,
     // captains, leader and heir wear, and what units ride (armtargets.py)
@@ -1822,6 +1843,7 @@ async function armImportGo(){
     if(typeof armLibPicked === 'function') adds.push(...armLibPicked());
   }else{
     for(const k of imp.picked){
+      if(k.startsWith('ext|')){ adds.push({kind: 'external', path: k.slice(4)}); continue; }
       const [mod, entry, unit] = k.split('|');
       adds.push({kind: 'entry', mod, entry, unit: unit || ''});
     }

@@ -1018,6 +1018,48 @@ async function armExpStratGo(write){
   }catch(err){ e.err=errText(err); }
   e.busy=false; armSave(); armExportPaint();
 }
+/* 2026-12-05: the same model as a siege engine (armengine.py): the engine's
+   normal model replaced, or a new engine copied from it; the dying and dead
+   models stay. Uses the bake, like Write. */
+function armExpEngine(){ const m=armExpMod(); return m.engine || (m.engine={engine:'',action:'repoint',new_name:'',name:'',plan:null,written:''}); }
+function armExpEngineSet(k,v){ const s=armExpEngine(); s[k]=v; s.plan=null; s.written=''; armSave(); armExportPaint(); }
+function armExpEngineHtml(){
+  const m=armExpMod(), s=armExpEngine(), rows=(m.data || {}).engines || [];
+  if(!s.name && armExp().stem) s.name=armExp().stem.replace(/[^A-Za-z0-9_\-]/g,'_');
+  let h=`<div class="armexprow"><label>${tt('armory.engine_target')}<select onchange="armExpEngineSet('engine',this.value)">
+      <option value="">${tt('armory.engine_none')}</option>${rows.map(r=>
+      `<option value="${esc(r.engine)}"${r.engine===s.engine?' selected':''}>${esc(r.engine)}${r.culture&&r.culture!=='all'?' ('+esc(r.culture)+')':''}</option>`).join('')}</select></label>
+    ${s.engine?`<label><select onchange="armExpEngineSet('action',this.value)">
+      <option value="repoint"${s.action==='repoint'?' selected':''}>${tt('armory.engine_repoint')}</option>
+      <option value="new"${s.action==='new'?' selected':''}>${tt('armory.engine_new')}</option></select></label>
+      ${s.action==='new'?`<label>${tt('armory.engine_new_name')}<input value="${esc(s.new_name)}" onchange="armExpEngineSet('new_name',this.value.trim())"></label>`:''}
+      <label>${tt('armory.engine_file')}<input value="${esc(s.name)}" onchange="armExpEngineSet('name',this.value.trim())"></label>`:''}</div>
+    <div class="count">${tt('armory.engine_note')}</div>`;
+  if(s.engine) h+=`<div class="armexprow"><button onclick="armExpEngineGo(false)">${tt('armory.exp_plan')}</button>
+      <button class="primary" onclick="armExpEngineGo(true)"${armExp().busy?' disabled':''}>${tt('armory.engine_write')}</button></div>`;
+  const p=s.plan;
+  if(p) h+=`<div class="armissue ${p.ok?'ok':'error'}">${p.changes.map(l=>`<div class="count">${esc(l)}</div>`).join('')}
+      ${p.warnings.map(w=>`<div class="armexpwarn">${esc(w)}</div>`).join('')}${p.errors.map(w=>`<div class="armexperr">${esc(w)}</div>`).join('')}</div>`;
+  if(s.written) h+=`<div class="armissue ok">${esc(tt('armory.engine_written',{name:s.written,mod:m.target}))}</div>`;
+  return h;
+}
+async function armExpEngineGo(write){
+  const m=armExpMod(), e=armExp(), s=armExpEngine();
+  if(!await armExpEnsureBaked()) return;
+  const body={mod:m.target, bake_folder:e.done?e.done.folder:e.folder, stem:e.stem, engine:s.engine,
+              action:s.action, new_name:s.new_name, name:s.name};
+  e.busy=true; armExportPaint();
+  try{
+    if(!write || !s.plan) s.plan=await api.post('/api/armory/engine/plan',body);
+    if(write && s.plan.ok){
+      const r=await api.post('/api/armory/engine/apply',body);
+      s.written=r.name; s.plan=null;
+      toast(tt('armory.engine_written',{name:r.name,mod:m.target}));
+    }
+    e.err='';
+  }catch(err){ e.err=errText(err); }
+  e.busy=false; armSave(); armExportPaint();
+}
 /* 2026-12-04: a mount rides the model - an existing one repointed, or a copy */
 function armExpMountHtml(){
   const m=armExpMod(), t=m.mountTarget || {}, rows=(m.data || {}).mounts || [];
@@ -1154,6 +1196,7 @@ function armExpModHtml(){
   main += armExpSec('character', tt('armory.exp_sec_character'), armExpCharacterHtml() + armExpFactionCharHtml());
   main += armExpSec('mount', tt('armory.exp_sec_mount'), armExpMountHtml());
   main += armExpSec('strat', tt('armory.exp_sec_strat'), armExpStratHtml());
+  main += armExpSec('engine', tt('armory.exp_sec_engine'), armExpEngineHtml());
   let write = `<div class="armexprow"><button onclick="armExpModPlan()">${tt('armory.exp_plan')}</button>
       <button class="primary" onclick="armExpModApply()"${armExp().busy ? ' disabled' : ''}>${tt('armory.exp_write')}</button>
       <button class="mini" onclick="armExpCards()" title="${esc(tt('armory.exp_cards_later'))}">${tt('armory.exp_cards')}</button></div>`;
@@ -1386,7 +1429,7 @@ function armExpModSet(k, v, live){
   if(k === 'unit' || k === 'choice'){ m.assign_to=''; m.folders=[]; armExpUnitFolders(); }
   if(!live) armExportPaint();
 }
-function armExpModTarget(v){ const m=armExpMod(); m.target=v; m.folders=[]; m.unitData=null; m.assign_to=''; m.characterTarget=null; m.factionCharTarget=null; m.mountTarget=null; m.characters=null; m.plan=null; m.written=null; armSave(); armExpModLoad(); }
+function armExpModTarget(v){ const m=armExpMod(); m.target=v; m.folders=[]; m.unitData=null; m.assign_to=''; m.characterTarget=null; m.factionCharTarget=null; m.mountTarget=null; m.engine=null; m.characters=null; m.plan=null; m.written=null; armSave(); armExpModLoad(); }
 /* 2026-11-23: the bake step's Continue. An export already on disk under this
    folder and name is taken as it is; otherwise the bake runs first. */
 async function armExpContinue(){

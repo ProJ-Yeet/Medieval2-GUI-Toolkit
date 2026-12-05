@@ -780,7 +780,7 @@ from typing import Dict, List, Optional
 from . import (bmdb, buildings, cards, cleaner, codeview, config, dupes, edit,
                modflags, modfiles, sounds, stratmap)
 from . import mapgen, mapnew, mapresize, modfork, vanilla, gamelog, modreport, rehearse, voices, emblem, mapdraw, artbrowse, unittypical, bannermaker, artrecolour, stratfamily, scripts
-from . import armory, armbake, armlib, armreskin, armtargets, armunit, stratbuild, folderimport, loosemesh, meshfolder, modeldb, modeltext
+from . import armengine, armory, armbake, armlib, armreskin, armtargets, armunit, stratbuild, folderimport, loosemesh, meshfolder, modeldb, modeltext
 from . import report, vegtext, culturechange, campscript
 from . import animkit
 from . import engines as engines_mod
@@ -3732,6 +3732,21 @@ class Handler(BaseHTTPRequestHandler):
                     log.info("ARMORY installed %r into %s (%s)", body.get("name"), name, body.get("choice"))
                     return self._json(out)
                 except (armunit.InstallError, armory.ArmoryError, KeyError, ValueError, OSError) as e:
+                    return self._err(400, str(e))
+            if u.path in ("/api/armory/engine/plan", "/api/armory/engine/apply"):
+                # 2026-12-05: the bake as a siege engine's normal model, or a new
+                # engine copied from one (armengine.py); dying and dead stay
+                name = body.get("mod") or ""
+                if name not in self.registry.names():
+                    return self._err(404, "unknown mod")
+                try:
+                    p = armengine.plan(self.registry.get(name), body)
+                    if u.path.endswith("/plan"):
+                        return self._json(p.payload())
+                    rec = armengine.apply(p)
+                    self.registry.invalidate(name)
+                    return self._json({"record": rec, "name": p.name})
+                except (armengine.EngineError, armory.ArmoryError, mesh.MeshError, KeyError, ValueError, OSError) as e:
                     return self._err(400, str(e))
             if u.path in ("/api/armory/reskin/plan", "/api/armory/reskin/apply"):
                 # 2026-12-05: Reskin mode - the dyed texture saved as the chosen
@@ -7133,6 +7148,8 @@ class Handler(BaseHTTPRequestHandler):
                                "faction_characters": armtargets.faction_character_targets(mod),
                                "mounts": armtargets.mount_rows(mod),
                                "strat_templates": stratbuild.templates(mod),
+                               "engines": [{"engine": e.type, "culture": e.culture}
+                                           for e in mod.engine_file.engines if e.groups],
                                "factions": sorted(mod.faction_cultures or {}),
                                "units": armunit.card_units(mod),
                                "entries": sorted(mod.modeldb.by_name())})

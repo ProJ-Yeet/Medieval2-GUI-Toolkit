@@ -171,7 +171,7 @@ def catalogue(mod) -> dict:
                       "factions": list(u.ownership),
                       "cultures": sorted({cultures[f] for f in u.ownership if cultures.get(f)})})
     # models no unit names in the EDU: what characters wear and what units ride
-    from . import armtargets
+    from . import armengine, armtargets
     try:
         chars = armtargets.character_rows(mod)
     except Exception as exc:                 # a broken descr_strat must not hide the units
@@ -184,8 +184,14 @@ def catalogue(mod) -> dict:
         mounts = []
     for row in chars + mounts:
         row["missing"] = row["entry"] not in known
+    # 2026-12-05: siege engines, whose models descr_engines.txt names
+    try:
+        siege = armengine.rows(mod)
+    except Exception as exc:
+        log.warning("ARMORY siege engines of %s not listed: %s", mod.name, exc)
+        siege = []
     return {"mod": mod.name, "entries": entries, "units": units,
-            "characters": chars, "mounts": mounts}
+            "characters": chars, "mounts": mounts, "engines": siege}
 
 
 def _read_entry_mesh(mod, entry, lod: int = 0) -> Tuple[mesh.MeshFile, str]:
@@ -719,9 +725,11 @@ def read_external(path_text: str) -> Tuple[str, mesh.MeshFile, dict]:
             (unpacked / Path(name).name).write_bytes(raw)
     textures = {}
     sheets = _mesh_sheets(path) if suffix == ".mesh" else None
+    # a mesh that names its own texture (a siege engine) is believed first
+    baked = _baked_sheet(path) if suffix == ".mesh" else None
     for i, g in enumerate(m.groups):
         found = None
-        if sheets:
+        if sheets and baked is None:
             # a battle .mesh names no texture: the export's own _bmdb.txt, or
             # the main and attachment sheets beside it, as the Models Editor's
             # folder view finds them (100k)
@@ -729,6 +737,8 @@ def read_external(path_text: str) -> Tuple[str, mesh.MeshFile, dict]:
             found = pick
         if g.texture and packed and (unpacked / Path(g.texture).name).is_file():
             found = unpacked / Path(g.texture).name
+        if found is None and baked is not None:
+            found = baked                     # a siege engine's own, named inside it
         if found is None and suffix == ".cas" and g.texture:
             from . import cas as _cas
             found = _cas.texture_path(path, g.texture)
@@ -738,6 +748,27 @@ def read_external(path_text: str) -> Tuple[str, mesh.MeshFile, dict]:
     with _EXT_LOCK:
         _EXTERNAL[key] = (stamp, m, textures)
     return external_id(path), m, textures
+
+
+def _baked_sheet(path: Path) -> Optional[Path]:
+    """The colour sheet a siege engine's ``.mesh`` names in itself (2026-12-05).
+
+    A unit's mesh leaves its texture slots empty; an engine's fills them, the
+    first with its colour sheet. Found in the mod the file sits in, else the
+    game's own data or its packs."""
+    from . import engines as _engines
+    names = [n for n in _engines.mesh_textures(path)
+             if not re.search(r"norm|bump", Path(n).stem, re.I)]
+    if not names:
+        return None
+    data = next((d for d in path.parents if d.name.lower() == "data"), None)
+    for rel in names:
+        if data is not None and (data / rel).is_file():
+            return data / rel
+        hit, _where = gamepack.lookup(rel, None)
+        if hit is not None and hit.is_file():
+            return hit
+    return None
 
 
 def external_normal_texture(asset: dict, group: int) -> str:
