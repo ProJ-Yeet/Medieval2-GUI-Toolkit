@@ -15112,5 +15112,7 @@
  "eng.stratbuild.no_bake": "Exportez d'abord le modèle : {path} est introuvable",
  "eng.stratbuild.no_sheet": "{name} ne se trouve pas à côté du modèle",
  "eng.stratbuild.change": "{name} : {objects} maillages, {tris:,} triangles, paramètres de {source}, pour {factions}",
- "eng.stratbuild.no_slot": "{faction} n'a pas de ligne strat_model de type {kind} dans descr_character.txt"
+ "eng.stratbuild.no_slot": "{faction} n'a pas de ligne strat_model de type {kind} dans descr_character.txt",
+ "eng.armunit.bow_rigid": "{clone} utilise {skeleton}, un squelette d'arc sans os pour la corde : l'arc est fixé rigidement à bone_weapon01, comme dans la version vanilla, donc sa corde ne se pliera pas.",
+ "eng.armunit.bow_neither": "{clone} utilise {skeletons}, qui ne sont ni des squelettes avec les os de la corde de l'arc ni des squelettes d'arc : l'arc bougera comme une arme de mêlée. Prenez les squelettes d'un archer."
 }

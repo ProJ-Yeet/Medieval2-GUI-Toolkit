@@ -28,7 +28,7 @@ import re
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import animkit, animpack, animslot, armtargets, characters, edit, edu, campstrat, stratchar
+from . import animkit, animpack, animslot, armtargets, bowbones, characters, edit, edu, campstrat, stratchar
 from . import i18n as _i18n
 from .transfer import TransferOptions, apply_transfer, plan_transfer
 
@@ -210,6 +210,8 @@ def _new_model(req: dict, templates: Dict[str, dict], assign: str = "") -> dict:
     nm = {"name": name, "clone_from": clone, "dest_dir": folder, "mesh_all_lods": True,
           "assign_to": assign, "replace": bool(req.get("replace"))}
     nm.update(baked_files(req.get("bake_folder") or "", req.get("stem") or ""))
+    if req.get("mesh_src"):
+        nm["mesh_src"] = req["mesh_src"]             # the bow made rigid for its skeleton
     if req.get("skeletons"):
         nm["skeletons"] = dict(req["skeletons"])
     return nm
@@ -255,8 +257,31 @@ def _bow_fix(mod, req: dict, templates: Dict[str, dict], choice: str) -> Tuple[d
     if not bow:
         return req, ""
     packs, _whose = animpack.packs_for(mod.data)
-    if packs is None or packs.skels is None:
+    clone = _clone_of(mod, req, templates, choice)
+    ce = mod.modeldb.by_name().get((clone or "").lower())
+    skels = ce.skeletons() if ce is not None else []
+    kinds = {s: bowbones.skeleton_kind(packs, s) for s in skels}
+    if "string" in kinds.values() or not clone:
         return req, ""
+    if "bow" in kinds.values():
+        # 2026-12-05: a plain bow skeleton (every vanilla archer's) has no
+        # string bones; the bow goes rigid on bone_weapon01 as vanilla rigs
+        # one, in a copy beside the bake, which itself keeps the string bow
+        from . import mesh, meshwrite
+        m = mesh.read_mesh(files["mesh_src"])
+        bowbones.to_rigid(m)
+        dest = Path(files["mesh_src"]).parent / "rigid_bow" / Path(files["mesh_src"]).name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        meshwrite.write_mesh(m, dest)
+        sk = next(s for s, k in kinds.items() if k == "bow")
+        return dict(req, mesh_src=str(dest)), _i18n.msg(
+            "eng.armunit.bow_rigid",
+            "{clone} plays {skeleton}, a bow skeleton without the bow-string bones: the bow is written rigid on bone_weapon01, as vanilla rigs a bow, so its string will not bend",
+            clone=clone, skeleton=sk)
+    if packs is None or packs.skels is None:
+        return req, _i18n.msg("eng.armunit.bow_neither",
+                              "{clone} plays {skeletons}, which is neither a bow-string skeleton nor a bow skeleton: the bow will move like a melee weapon. Take the skeletons from an archer",
+                              clone=clone, skeletons=", ".join(skels) or "-")
     seen: Dict[str, set] = {}
 
     def bones(name):
@@ -269,8 +294,7 @@ def _bow_fix(mod, req: dict, templates: Dict[str, dict], choice: str) -> Tuple[d
         e = mod.modeldb.by_name().get((entry or "").lower())
         return e is not None and any(bow <= bones(s) for s in e.skeletons())
 
-    clone = _clone_of(mod, req, templates, choice)
-    if not clone or fits(clone):
+    if fits(clone):
         return req, ""
     names = [templates["archer"]["clone_from"]] if "archer" in templates else []
     names += [u.soldier_model for u in mod.edu.units if u.soldier_model]

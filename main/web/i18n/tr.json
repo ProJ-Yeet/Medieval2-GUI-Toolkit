@@ -14460,5 +14460,7 @@
  "eng.stratbuild.no_bake": "Önce modeli dışa aktarın: {path} bulunamadı",
  "eng.stratbuild.no_sheet": "{name}, modelin yanında değil",
  "eng.stratbuild.change": "{name}: {objects} mesh, {tris:,} üçgen, {source} ayarları, {factions} için",
- "eng.stratbuild.no_slot": "{faction} için descr_character.txt içinde {kind} türünde strat_model satırı yok"
+ "eng.stratbuild.no_slot": "{faction} için descr_character.txt içinde {kind} türünde strat_model satırı yok",
+ "eng.armunit.bow_rigid": "{clone}, kiriş kemikleri olmayan bir yay iskeleti olan {skeleton} kullanıyor: yay, vanilla oyundaki gibi bone_weapon01'e sabitlenmiştir, bu nedenle kirişi bükülmez.",
+ "eng.armunit.bow_neither": "{clone}, ne kiriş kemiklerine sahip bir yay iskeleti ne de bir yay iskeleti olan {skeletons} kullanıyor: yay, yakın dövüş silahı gibi hareket eder. İskeletleri bir okçudan alın."
 }

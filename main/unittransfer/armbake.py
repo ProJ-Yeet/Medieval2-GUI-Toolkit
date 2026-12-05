@@ -45,7 +45,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 from PIL import Image
 
-from . import armory, mesh
+from . import armory, bowbones, mesh
 from . import i18n as _i18n
 
 #: the sheet sizes offered, smallest first
@@ -1941,6 +1941,7 @@ def bone_table(objs: List[dict], assets: Dict[str, dict], mod_of) -> List[Tuple[
     crash of 2026-10-15."""
     from collections import Counter
     votes: Counter = Counter()
+    used: set = set()
     for o in objs:
         for pc in o.get("src") or []:
             a = assets.get(pc.get("asset"))
@@ -1950,9 +1951,28 @@ def bone_table(objs: List[dict], assets: Dict[str, dict], mod_of) -> List[Tuple[
                 m = armory.asset_mesh(a, mod_of)
             except (armory.ArmoryError, mesh.MeshError, OSError):
                 continue
+            verts = set(armory.piece_indices(m, pc))
+            used |= _weighted_names(m, verts)
             if _real_table(m):
-                votes[tuple(zip(m.bones, m.bone_links))] += len(set(armory.piece_indices(m, pc)))
-    return list(votes.most_common(1)[0][0]) if votes else list(STANDARD_BONES)
+                votes[tuple(zip(m.bones, m.bone_links))] += len(verts)
+    if not votes:
+        return list(STANDARD_BONES)
+    # 2026-12-05: a table that holds every bone the pieces use beats one with
+    # more vertices behind it - a longbow (string bones) on a body whose own
+    # table has none put 1,574 of its 2,708 vertices on the pelvis
+    whole = [t for t, _n in votes.most_common() if used <= {n.lower() for n, _l in t}]
+    return list(whole[0] if whole else votes.most_common(1)[0][0])
+
+
+def _weighted_names(m: mesh.MeshFile, verts) -> set:
+    """The bones (lower case) any of ``verts`` leans on."""
+    out = set()
+    ids, w = m.bone_ids, m.weights
+    for v in verts:
+        for wi, bi in ((0, 2), (1, 1)):          # the weights pair with bytes 2 and 1
+            if v * 2 + wi < len(w) and w[v * 2 + wi] > 0 and v * 4 + bi < len(ids) and ids[v * 4 + bi] < len(m.bones):
+                out.add((m.bones[ids[v * 4 + bi]] or "").lower())
+    return out
 
 
 def assemble(objs: List[dict], meshes: Dict[int, mesh.MeshFile],
@@ -1981,8 +2001,16 @@ def assemble(objs: List[dict], meshes: Dict[int, mesh.MeshFile],
         for v in range(om.vertices):
             out.uvs.extend(uv.get(v, (om.uvs[v * 2], om.uvs[v * 2 + 1])))
         remap = []
-        for name in om.bones:
+        rigid = set()                 # bones of a string bow the table has not got
+        for i, name in enumerate(om.bones):
             hit = slot.get((name or "").lower())
+            if hit is None:
+                # a string bow on a plain bow table: rigid on bone_weapon01, as
+                # vanilla rigs every bow, rather than half on the pelvis
+                to = bowbones.rigid_slot(name)
+                hit = slot.get(to) if to else None
+                if hit is not None and to == "bone_weapon01":
+                    rigid.add(i)
             if hit is None:
                 hit = pelvis
                 if name:
@@ -1995,6 +2023,9 @@ def assemble(objs: List[dict], meshes: Dict[int, mesh.MeshFile],
                 b = om.bone_ids[v * 4:v * 4 + 4]
                 first = remap[b[2]] if b[2] < len(remap) else pelvis
                 second = remap[b[1]] if b[1] < len(remap) else pelvis
+                if b[2] in rigid or (w1 > 0 and b[1] in rigid):
+                    first = second = remap[b[2]] if b[2] in rigid else remap[b[1]]
+                    w0, w1 = 1.0, 0.0
                 if w1 <= 0:
                     second = first
                 weights.extend((w0, w1))

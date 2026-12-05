@@ -14992,5 +14992,7 @@
  "eng.stratbuild.no_bake": "Exportiere das Modell zuerst: {path} ist nicht vorhanden",
  "eng.stratbuild.no_sheet": "{name} liegt nicht neben dem Modell",
  "eng.stratbuild.change": "{name}: {objects} Meshes, {tris:,} Dreiecke, Einstellungen von {source}, für {factions}",
- "eng.stratbuild.no_slot": "{faction} hat in descr_character.txt keine {kind}-Zeile für strat_model"
+ "eng.stratbuild.no_slot": "{faction} hat in descr_character.txt keine {kind}-Zeile für strat_model",
+ "eng.armunit.bow_rigid": "{clone} verwendet {skeleton}, ein Bogenskelett ohne Bogensehnenknochen: Der Bogen ist starr an bone_weapon01 befestigt, wie Vanilla einen Bogen am Skelett befestigt, daher biegt sich seine Sehne nicht.",
+ "eng.armunit.bow_neither": "{clone} verwendet {skeletons}, die weder Bogensehnen- noch Bogenskeletten entsprechen: Der Bogen bewegt sich wie eine Nahkampfwaffe. Verwende die Skelette eines Bogenschützen."
 }

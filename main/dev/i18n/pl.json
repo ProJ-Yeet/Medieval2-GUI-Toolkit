@@ -15759,5 +15759,7 @@
  "eng.stratbuild.no_bake": "Najpierw wyeksportuj model: brak {path}",
  "eng.stratbuild.no_sheet": "{name} nie znajduje się obok modelu",
  "eng.stratbuild.change": "{name}: {objects} siatki, {tris:,} trójkątów, ustawienia z {source}, dla {factions}",
- "eng.stratbuild.no_slot": "Frakcja {faction} nie ma w descr_character.txt wpisu strat_model typu {kind}"
+ "eng.stratbuild.no_slot": "Frakcja {faction} nie ma w descr_character.txt wpisu strat_model typu {kind}",
+ "eng.armunit.bow_rigid": "{clone} używa {skeleton}, szkieletu łuku bez kości cięciwy: łuk jest sztywno przypisany do bone_weapon01, tak jak w oryginalnej grze, więc jego cięciwa się nie zegnie.",
+ "eng.armunit.bow_neither": "{clone} używa {skeletons}, które nie są ani szkieletami łuku z kośćmi cięciwy, ani szkieletami łuku: łuk będzie poruszał się jak broń do walki wręcz. Pobierz szkielety od łucznika."
 }

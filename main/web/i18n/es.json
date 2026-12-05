@@ -15493,5 +15493,7 @@
  "eng.stratbuild.no_bake": "Exporta primero el modelo: no se encuentra {path}",
  "eng.stratbuild.no_sheet": "{name} no está junto al modelo",
  "eng.stratbuild.change": "{name}: {objects} mallas, {tris:,} triángulos, ajustes de {source}, para {factions}",
- "eng.stratbuild.no_slot": "{faction} no tiene una línea strat_model de tipo {kind} en descr_character.txt"
+ "eng.stratbuild.no_slot": "{faction} no tiene una línea strat_model de tipo {kind} en descr_character.txt",
+ "eng.armunit.bow_rigid": "{clone} usa {skeleton}, un esqueleto de arco sin huesos para la cuerda: el arco está fijado de forma rígida a bone_weapon01, como en la versión vanilla, así que la cuerda no se doblará.",
+ "eng.armunit.bow_neither": "{clone} usa {skeletons}, que no son ni esqueletos con huesos para la cuerda del arco ni esqueletos de arco: el arco se moverá como un arma cuerpo a cuerpo. Toma los esqueletos de un arquero."
 }

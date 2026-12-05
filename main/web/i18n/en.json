@@ -13696,5 +13696,7 @@
 "eng.stratbuild.no_bake": "export the model first: {path} is not there",
 "eng.stratbuild.no_sheet": "{name} is not beside the model",
 "eng.stratbuild.change": "{name}: {objects} meshes, {tris:,} triangles, settings of {source}, for {factions}",
-"eng.stratbuild.no_slot": "{faction} has no {kind} strat_model line in descr_character.txt"
+"eng.stratbuild.no_slot": "{faction} has no {kind} strat_model line in descr_character.txt",
+"eng.armunit.bow_rigid": "{clone} plays {skeleton}, a bow skeleton without the bow-string bones: the bow is written rigid on bone_weapon01, as vanilla rigs a bow, so its string will not bend",
+"eng.armunit.bow_neither": "{clone} plays {skeletons}, which is neither a bow-string skeleton nor a bow skeleton: the bow will move like a melee weapon. Take the skeletons from an archer"
 }

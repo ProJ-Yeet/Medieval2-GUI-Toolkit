@@ -14307,5 +14307,7 @@
  "armory.strat_written": "战略模型 {name} 已写入 {mod}",
  "eng.stratbuild.no_weights": "模型没有骨骼权重。战略模型随其骨架移动。",
  "eng.stratbuild.bad_name": "战略模型名称只能包含字母、数字、_ 和 -",
- "eng.stratbuild.taken": "{mod} 中已有名为 {name} 的战略模型"
+ "eng.stratbuild.taken": "{mod} 中已有名为 {name} 的战略模型",
+ "eng.armunit.bow_rigid": "{clone} 使用 {skeleton}，这是一个没有弓弦骨骼的弓骨架：弓被固定在 bone_weapon01 上，就像原版游戏中的弓一样，因此弓弦不会弯曲。",
+ "eng.armunit.bow_neither": "{clone} 使用 {skeletons}，它们既不是带有弓弦骨骼的弓骨架，也不是弓骨架：弓会像近战武器一样移动。请从弓箭手那里取得骨架。"
 }
