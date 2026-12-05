@@ -97,9 +97,7 @@ function armReskinHtml(){
       `<option value="${esc(armAssetKey(a))}"${armAssetKey(a) === r.key ? ' selected' : ''}>${esc(a.entry)} (${esc(a.mod)})</option>`).join('')}</select></label>
       <span class="count">${tt('armory.reskin_from', {faction: fl(armReskinSource()) || '-'})} · ${ttN('armory.reskin_dyed', dyed)}</span>
       <label>${tt('armory.reskin_name')}<input value="${esc(r.name)}" placeholder="${esc((armReskinAsset() || {}).entry || '')}_..." onchange="armReskinSet('name',this.value)"></label></div>
-    <div class="armexprow armchips"><span class="count">${tt('armory.reskin_factions')}</span>${r.facs == null ? tt('armory.reading') : r.facs.map(f =>
-      `<label class="armchip${r.factions.includes(f) ? ' on' : ''}"><input type="checkbox"${r.factions.includes(f) ? ' checked' : ''}
-        onchange="armReskinFac('${q1(esc(f))}',this.checked);this.parentElement.classList.toggle('on',this.checked)"> ${esc(fl(f))}</label>`).join('')}</div>
+    <div class="armexprow" style="align-items:flex-start"><span class="count" style="padding-top:4px">${tt('armory.reskin_factions')}</span>${r.facs == null ? tt('armory.reading') : armReskinFacDrop()}</div>
     <div class="armexprow"><button onclick="armReskinGo(false)"${r.busy ? ' disabled' : ''}>${tt('armory.exp_plan')}</button>
       <button class="primary" onclick="armReskinGo(true)"${r.busy ? ' disabled' : ''}>${tt('armory.reskin_save')}</button>
       <button onclick="armReskinLeave()">${tt('armory.reskin_leave')}</button></div>
@@ -110,6 +108,21 @@ function armReskinHtml(){
       ${(p.errors || []).map(w => `<div class="armexperr">${esc(w)}</div>`).join('')}</div>` : ''}
     ${r.done ? `<div class="armissue ok">${esc(tt('armory.reskin_done', {files: r.done}))}</div>` : ''}
   </div>`;
+}
+/* The factions as the Unit Editor picks them: one dropdown, All and None,
+   a row a faction; it stays open while you tick, and the picks show beside it. */
+function armReskinFacDrop(){
+  const r = ARM.reskin, names = state.factionNames || {};
+  const rows = r.facs.map(f => facCheckRow(f, names[f], `armReskinFac('${q1(esc(f))}',this.checked);armReskinPaint()`,
+    r.factions.includes(f), '', false)).join('');
+  const picked = r.factions.map(f => facLead(f, names[f])).join(', ');
+  return `<details class="drop"${r.facOpen ? ' open' : ''} ontoggle="ARM.reskin&&(ARM.reskin.facOpen=this.open)">
+      <summary>${tt('editor.choose_factions_selected', {list_n: r.factions.length})}</summary>
+      <div class="dropbody"><div class="barrow" style="margin:0 0 6px">
+        <button onclick="ARM.reskin.factions=[...ARM.reskin.facs];ARM.reskin.plan=null;armReskinPaint()">${tt('editor.all')}</button>
+        <button onclick="ARM.reskin.factions=[];ARM.reskin.plan=null;armReskinPaint()">${tt('common.none_2')}</button>
+      </div><div class="faclist" style="border:none;padding:0;max-height:none">${rows}</div></div>
+    </details>${picked ? ` <span class="count">${esc(picked)}</span>` : ''}`;
 }
 function armReskinPaint(){
   const el = document.getElementById('armReskin');
