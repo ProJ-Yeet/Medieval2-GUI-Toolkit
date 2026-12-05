@@ -505,8 +505,7 @@ async function clApply(){
   const job=newJob();
   // Cancel is heard while the files are copied out, before the mod is touched
   const res=await runJob(job,tt('packs.cleaning_up'),
-    tt('packs.copying_file_s_out_then_rewriting',{export_count:r.export_count,mod:esc(c.a.mod)})
-      +`<div class="clbar" style="margin-top:10px"><button onclick="this.disabled=true;api.post('/api/progress/cancel',{job:'${job}'}).catch(()=>{})">${tt('common.cancel')}</button></div>`,
+    `${tt('packs.copying_file_s_out_then_rewriting',{export_count:r.export_count,mod:esc(c.a.mod)})}<div class="clbar" style="margin-top:10px"><button onclick="this.disabled=true;api.post('/api/progress/cancel',{job:'${job}'}).catch(()=>{})">${tt('common.cancel')}</button></div>`,
     ()=>api.post('/api/bmdb/cleanup_apply',{...clPayload(),job,clear_strings_bin:clearBinOn()}));
   if(res.error){toast(tt('packs.cleanup_failed_error',{error:res.error}));renderCleanup();return;}
   if(res.cancelled){toast(tt('settings.cancelled'));renderCleanup();return;}

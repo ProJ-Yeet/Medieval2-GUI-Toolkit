@@ -449,7 +449,8 @@ Other transfer options:
   characters, every campaign and battle script in the mod, every `.lua` script
   (M2TWEOP mods reference models by name from Lua), and every `data/descr_*.txt`.
   The last two are deliberately cautious: a false "still used" costs nothing, a
-  false "unused" breaks a mod.
+  false "unused" breaks a mod. The move can be cancelled while the files are
+  copied out, before the mod is touched.
 * **Recheck past cleanups.** Re-reads the cleanup log and re-tests what earlier
   runs removed against the current reference checks, then restores anything that
   should not have been removed.
