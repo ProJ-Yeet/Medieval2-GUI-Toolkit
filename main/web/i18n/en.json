@@ -13698,5 +13698,29 @@
 "eng.stratbuild.change": "{name}: {objects} meshes, {tris:,} triangles, settings of {source}, for {factions}",
 "eng.stratbuild.no_slot": "{faction} has no {kind} strat_model line in descr_character.txt",
 "eng.armunit.bow_rigid": "{clone} plays {skeleton}, a bow skeleton without the bow-string bones: the bow is written rigid on bone_weapon01, as vanilla rigs a bow, so its string will not bend",
-"eng.armunit.bow_neither": "{clone} plays {skeletons}, which is neither a bow-string skeleton nor a bow skeleton: the bow will move like a melee weapon. Take the skeletons from an archer"
+"eng.armunit.bow_neither": "{clone} plays {skeletons}, which is neither a bow-string skeleton nor a bow skeleton: the bow will move like a melee weapon. Take the skeletons from an archer",
+"armory.reskin_button": "Reskin",
+"armory.reskin_button_title": "Reskin mode: recolour this model for other factions. The mesh is read only; only the new texture is saved.",
+"armory.reskin_needs_entry": "Import a model entry from a mod first: a reskin is saved as a faction skin of that entry.",
+"armory.reskin_title": "Reskin mode.",
+"armory.reskin_banner": "The mesh is read only here. You can move, hide and dye parts to see your work, but none of that is saved: leaving the mode puts the project back as it was. Only the recoloured texture is saved, as the chosen factions' skin of this model. Export and Save are off while it is on.",
+"armory.reskin_entry": "Model",
+"armory.reskin_from": "Starts from {faction}'s skin",
+"armory.reskin_dyed": {
+"one": "{count} part dyed",
+"other": "{count} parts dyed"
+},
+"armory.reskin_name": "Texture name",
+"armory.reskin_factions": "Factions that wear it:",
+"armory.reskin_save": "Save texture",
+"armory.reskin_leave": "Leave reskin mode",
+"armory.reskin_saved": "Reskin of {entry} saved for {factions}",
+"armory.reskin_done": "Written: {files}",
+"eng.armreskin.no_entry": "{mod} has no model entry {entry}",
+"eng.armreskin.no_factions": "choose the factions that wear it",
+"eng.armreskin.no_dyes": "recolour at least one part first",
+"eng.armreskin.no_texture": "{entry} names no texture",
+"eng.armreskin.unreadable": "{rel} is in neither the mod, the game nor its packs",
+"eng.armreskin.nothing_covered": "the recoloured parts cover no texels of the texture",
+"armory.reskin_locked": "Looking around, moving, hiding and dyeing work as usual; pulling in new parts and editing the mesh do not, until you leave reskin mode."
 }

@@ -14462,5 +14462,29 @@
  "eng.stratbuild.change": "{name}: {objects} mesh, {tris:,} üçgen, {source} ayarları, {factions} için",
  "eng.stratbuild.no_slot": "{faction} için descr_character.txt içinde {kind} türünde strat_model satırı yok",
  "eng.armunit.bow_rigid": "{clone}, kiriş kemikleri olmayan bir yay iskeleti olan {skeleton} kullanıyor: yay, vanilla oyundaki gibi bone_weapon01'e sabitlenmiştir, bu nedenle kirişi bükülmez.",
- "eng.armunit.bow_neither": "{clone}, ne kiriş kemiklerine sahip bir yay iskeleti ne de bir yay iskeleti olan {skeletons} kullanıyor: yay, yakın dövüş silahı gibi hareket eder. İskeletleri bir okçudan alın."
+ "eng.armunit.bow_neither": "{clone}, ne kiriş kemiklerine sahip bir yay iskeleti ne de bir yay iskeleti olan {skeletons} kullanıyor: yay, yakın dövüş silahı gibi hareket eder. İskeletleri bir okçudan alın.",
+ "armory.reskin_button": "Rengini degistir",
+ "armory.reskin_button_title": "Renk degistirme modu: bu modelin dokusunu diger fraksiyonlar icin yeniden renklendir. Mesh salt okunurdur; yalnizca yeni doku kaydedilir.",
+ "armory.reskin_needs_entry": "Once bir moddan model girdisi ice aktar: yeni doku, o girdinin fraksiyon kaplamasi olarak kaydedilir.",
+ "armory.reskin_title": "Renk degistirme modu.",
+ "armory.reskin_banner": "Mesh burada salt okunurdur. Sonucu gormek icin parcalari tasiyabilir, gizleyebilir ve boyayabilirsin, ancak bunlar kaydedilmez: moddan cikinca proje onceki haline doner. Yalnizca yeniden renklendirilen doku, secilen fraksiyonlar icin bu modelin kaplamasi olarak kaydedilir. Bu mod acikken Disari aktar ve Kaydet devre disidir.",
+ "armory.reskin_entry": "Model",
+ "armory.reskin_from": "{faction} kaplamasindan baslar",
+ "armory.reskin_dyed": {
+  "one": "{count} parca boyandi",
+  "other": "{count} parca boyandi"
+ },
+ "armory.reskin_name": "Doku adi",
+ "armory.reskin_factions": "Giyen fraksiyonlar:",
+ "armory.reskin_save": "Dokuyu kaydet",
+ "armory.reskin_leave": "Renk degistirme modundan cik",
+ "armory.reskin_saved": "{entry} icin renk degisikligi {factions} adina kaydedildi",
+ "armory.reskin_done": "Yazildi: {files}",
+ "eng.armreskin.no_entry": "{mod} modunda {entry} model girdisi yok",
+ "eng.armreskin.no_factions": "giyen fraksiyonlari sec",
+ "eng.armreskin.no_dyes": "once en az bir parcayi yeniden renklendir",
+ "eng.armreskin.no_texture": "{entry} herhangi bir doku belirtmiyor",
+ "eng.armreskin.unreadable": "{rel} modda, oyunda veya oyun paketlerinde bulunamiyor",
+ "eng.armreskin.nothing_covered": "yeniden renklendirilen parcalar dokunun hicbir tekselini kaplamiyor",
+ "armory.reskin_locked": "Etrafa bakma, hareket etme, gizlenme ve boyama her zamanki gibi çalışır; yeni parçalar eklemek ve mesh'i düzenlemek için yeniden kaplama modundan çıkmanız gerekir."
 }

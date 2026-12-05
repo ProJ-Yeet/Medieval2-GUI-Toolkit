@@ -14309,5 +14309,28 @@
  "eng.stratbuild.bad_name": "战略模型名称只能包含字母、数字、_ 和 -",
  "eng.stratbuild.taken": "{mod} 中已有名为 {name} 的战略模型",
  "eng.armunit.bow_rigid": "{clone} 使用 {skeleton}，这是一个没有弓弦骨骼的弓骨架：弓被固定在 bone_weapon01 上，就像原版游戏中的弓一样，因此弓弦不会弯曲。",
- "eng.armunit.bow_neither": "{clone} 使用 {skeletons}，它们既不是带有弓弦骨骼的弓骨架，也不是弓骨架：弓会像近战武器一样移动。请从弓箭手那里取得骨架。"
+ "eng.armunit.bow_neither": "{clone} 使用 {skeletons}，它们既不是带有弓弦骨骼的弓骨架，也不是弓骨架：弓会像近战武器一样移动。请从弓箭手那里取得骨架。",
+ "armory.reskin_button": "重新着色",
+ "armory.reskin_needs_entry": "请先从模组中导入模型条目：新贴图会作为该条目的派系外观保存。",
+ "armory.reskin_title": "重新着色模式。",
+ "armory.reskin_entry": "模型",
+ "armory.reskin_from": "以 {faction} 的外观为基础",
+ "armory.reskin_dyed": {
+  "other": "已染色 {count} 个部件"
+ },
+ "armory.reskin_factions": "使用此外观的派系：",
+ "armory.reskin_leave": "离开重新着色模式",
+ "armory.reskin_saved": "已为 {factions} 保存 {entry} 的重新着色贴图",
+ "armory.reskin_done": "已写入：{files}",
+ "eng.armreskin.no_entry": "{mod} 没有模型条目 {entry}",
+ "eng.armreskin.no_factions": "请选择使用此外观的派系",
+ "eng.armreskin.no_dyes": "请先至少重新着色一个部件",
+ "eng.armreskin.unreadable": "{rel} 既不在模组中，也不在游戏或其资源包中",
+ "armory.reskin_button_title": "重新着色模式：为其他派系重新绘制此模型的贴图颜色。网格模型为只读；只保存新贴图。",
+ "armory.reskin_banner": "这里的网格模型为只读。你可以移动、隐藏和染色部件来查看效果，但这些操作都不会保存：离开此模式后，项目会恢复原状。只有重新着色的贴图会保存，作为此模型供所选派系使用的外观。此模式开启时，导出和保存均不可用。",
+ "armory.reskin_name": "贴图名称",
+ "armory.reskin_save": "保存贴图",
+ "eng.armreskin.no_texture": "{entry} 未指定贴图",
+ "eng.armreskin.nothing_covered": "重新着色的部件没有覆盖贴图的任何像素",
+ "armory.reskin_locked": "环视、移动、隐藏和染色照常可用；添加新部件和编辑网格则要等退出重新着色模式后才能进行。"
 }

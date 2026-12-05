@@ -15495,5 +15495,30 @@
  "eng.stratbuild.change": "{name}: {objects} mallas, {tris:,} triángulos, ajustes de {source}, para {factions}",
  "eng.stratbuild.no_slot": "{faction} no tiene una línea strat_model de tipo {kind} en descr_character.txt",
  "eng.armunit.bow_rigid": "{clone} usa {skeleton}, un esqueleto de arco sin huesos para la cuerda: el arco está fijado de forma rígida a bone_weapon01, como en la versión vanilla, así que la cuerda no se doblará.",
- "eng.armunit.bow_neither": "{clone} usa {skeletons}, que no son ni esqueletos con huesos para la cuerda del arco ni esqueletos de arco: el arco se moverá como un arma cuerpo a cuerpo. Toma los esqueletos de un arquero."
+ "eng.armunit.bow_neither": "{clone} usa {skeletons}, que no son ni esqueletos con huesos para la cuerda del arco ni esqueletos de arco: el arco se moverá como un arma cuerpo a cuerpo. Toma los esqueletos de un arquero.",
+ "armory.reskin_button": "Cambiar color",
+ "armory.reskin_button_title": "Modo de cambio de color: recolorea la textura de este modelo para otras facciones. La malla es de solo lectura; solo se guarda la nueva textura.",
+ "armory.reskin_needs_entry": "Importa primero una entrada de modelo de un mod: la nueva textura se guarda como aspecto de faccion de esa entrada.",
+ "armory.reskin_title": "Modo de cambio de color.",
+ "armory.reskin_banner": "La malla es de solo lectura. Puedes mover, ocultar y teñir partes para ver el resultado, pero nada de eso se guarda: al salir del modo, el proyecto vuelve a su estado anterior. Solo se guarda la textura recoloreada como aspecto de este modelo para las facciones elegidas. Exportar y Guardar estan desactivados mientras este modo esta activo.",
+ "armory.reskin_entry": "Modelo",
+ "armory.reskin_from": "Parte del aspecto de {faction}",
+ "armory.reskin_dyed": {
+  "one": "{count} parte teñida",
+  "many": "{count} partes teñidas",
+  "other": "{count} partes teñidas"
+ },
+ "armory.reskin_name": "Nombre de la textura",
+ "armory.reskin_factions": "Facciones que lo llevan:",
+ "armory.reskin_save": "Guardar textura",
+ "armory.reskin_leave": "Salir del modo de cambio de color",
+ "armory.reskin_saved": "Cambio de color de {entry} guardado para {factions}",
+ "armory.reskin_done": "Escrito: {files}",
+ "eng.armreskin.no_entry": "{mod} no tiene la entrada de modelo {entry}",
+ "eng.armreskin.no_factions": "elige las facciones que lo llevan",
+ "eng.armreskin.no_dyes": "recolorea primero al menos una parte",
+ "eng.armreskin.no_texture": "{entry} no indica ninguna textura",
+ "eng.armreskin.unreadable": "{rel} no esta ni en el mod ni en el juego ni en sus paquetes",
+ "eng.armreskin.nothing_covered": "las partes recoloreadas no cubren ningun texel de la textura",
+ "armory.reskin_locked": "Mirar alrededor, moverse, ocultarse y teñir funcionan como siempre; añadir piezas nuevas y editar la malla no, hasta que salgas del modo de recoloreado."
 }

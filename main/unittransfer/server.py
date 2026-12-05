@@ -780,7 +780,7 @@ from typing import Dict, List, Optional
 from . import (bmdb, buildings, cards, cleaner, codeview, config, dupes, edit,
                modflags, modfiles, sounds, stratmap)
 from . import mapgen, mapnew, mapresize, modfork, vanilla, gamelog, modreport, rehearse, voices, emblem, mapdraw, artbrowse, unittypical, bannermaker, artrecolour, stratfamily, scripts
-from . import armory, armbake, armlib, armtargets, armunit, stratbuild, folderimport, loosemesh, meshfolder, modeldb, modeltext
+from . import armory, armbake, armlib, armreskin, armtargets, armunit, stratbuild, folderimport, loosemesh, meshfolder, modeldb, modeltext
 from . import report, vegtext, culturechange, campscript
 from . import animkit
 from . import engines as engines_mod
@@ -3732,6 +3732,24 @@ class Handler(BaseHTTPRequestHandler):
                     log.info("ARMORY installed %r into %s (%s)", body.get("name"), name, body.get("choice"))
                     return self._json(out)
                 except (armunit.InstallError, armory.ArmoryError, KeyError, ValueError, OSError) as e:
+                    return self._err(400, str(e))
+            if u.path in ("/api/armory/reskin/plan", "/api/armory/reskin/apply"):
+                # 2026-12-05: Reskin mode - the dyed texture saved as the chosen
+                # factions' skin of the entry; the mesh is never written
+                name = body.get("mod") or ""
+                if name not in self.registry.names():
+                    return self._err(404, "unknown mod")
+                try:
+                    p, facts = armreskin.plan(self.registry.get(name), body)
+                    if u.path.endswith("/plan"):
+                        return self._json(dict(_edit_payload(p), reskin=facts))
+                    if p.errors:
+                        return self._err(400, "; ".join(str(e) for e in p.errors))
+                    rec = edit.apply_edit(p)
+                    self.registry.invalidate(name)
+                    log.info("ARMORY reskin of %s for %s in %s", facts["entry"], ", ".join(facts["factions"]), name)
+                    return self._json({"record": rec, "reskin": facts})
+                except (armreskin.ReskinError, armory.ArmoryError, KeyError, ValueError, OSError) as e:
                     return self._err(400, str(e))
             if u.path in ("/api/armory/strat/plan", "/api/armory/strat/apply"):
                 # 2026-12-04: the bake as a campaign map model (stratbuild.py, the

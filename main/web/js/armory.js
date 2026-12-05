@@ -217,6 +217,8 @@ function armSave(){
   armUndoNote();
   clearTimeout(ARM.saveTimer);
   if(!ARM.projReady) return;
+  // Reskin mode: nothing of the project is saved; leaving puts it back
+  if(ARM.reskin){ if(typeof armReskinPaint === 'function') armReskinPaint(); return; }
   ARM.saveTimer = setTimeout(() => {
     if(typeof armExtrasInto === 'function') armExtrasInto(armProj());
     api.post('/api/armory/project', {project: armProj()}).catch(() => {});
@@ -376,11 +378,13 @@ function armPaintBar(){
       <button class="mini" onclick="armFrameAll()" title="${esc(tt('armory.frame_all_title'))}">${tt('armory.frame_all')}</button></span>
     <span class="armgrp" id="armEditBox">${armEditBoxHtml()}</span>
     <button class="mini" onclick="armTexOpen()" title="${esc(tt('armory.textures_title'))}">🖼 ${tt('armory.textures')}</button>
+    <button class="mini${ARM.reskin ? ' on' : ''}" onclick="armReskinToggle()" title="${esc(tt('armory.reskin_button_title'))}">🎨 ${tt('armory.reskin_button')}</button>
     <span class="armgrp" id="armSelTools">${typeof armSelToolsHtml === 'function' ? armSelToolsHtml() : ''}</span>
-    <button class="mini primary" onclick="armSessSaveCurrent()">${tt('common.save')}</button>
+    <button class="mini primary" onclick="armSessSaveCurrent()"${ARM.reskin ? ' disabled' : ''}>${tt('common.save')}</button>
     <button class="mini" onclick="armSessOpen()" title="${esc(tt('armory.sess_button_title'))}">${tt('armory.sess_button')}</button>
     <button class="mini" onclick="armLibOpen()" title="${esc(tt('armory.lib_open_title'))}">${tt('armory.lib_open')}</button>
-    <button class="mini primary" onclick="armExportOpen()"${p.objects.length ? '' : ' disabled'} title="${esc(tt('armory.export_title'))}">${tt('armory.export_button')}</button>`;
+    <button class="mini primary" onclick="armExportOpen()"${p.objects.length && !ARM.reskin ? '' : ' disabled'} title="${esc(tt('armory.export_title'))}">${tt('armory.export_button')}</button>
+    ${ARM.reskin && typeof armReskinHtml === 'function' ? `<span class="armbarbreak"></span>${armReskinHtml()}` : ''}`;
 }
 /* 2026-11-24: the object's edit modes side by side, Detail view and UV edit. */
 function armEditBoxHtml(){

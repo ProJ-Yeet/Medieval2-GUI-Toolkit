@@ -14994,5 +14994,29 @@
  "eng.stratbuild.change": "{name}: {objects} Meshes, {tris:,} Dreiecke, Einstellungen von {source}, für {factions}",
  "eng.stratbuild.no_slot": "{faction} hat in descr_character.txt keine {kind}-Zeile für strat_model",
  "eng.armunit.bow_rigid": "{clone} verwendet {skeleton}, ein Bogenskelett ohne Bogensehnenknochen: Der Bogen ist starr an bone_weapon01 befestigt, wie Vanilla einen Bogen am Skelett befestigt, daher biegt sich seine Sehne nicht.",
- "eng.armunit.bow_neither": "{clone} verwendet {skeletons}, die weder Bogensehnen- noch Bogenskeletten entsprechen: Der Bogen bewegt sich wie eine Nahkampfwaffe. Verwende die Skelette eines Bogenschützen."
+ "eng.armunit.bow_neither": "{clone} verwendet {skeletons}, die weder Bogensehnen- noch Bogenskeletten entsprechen: Der Bogen bewegt sich wie eine Nahkampfwaffe. Verwende die Skelette eines Bogenschützen.",
+ "armory.reskin_button": "Umfaerben",
+ "armory.reskin_button_title": "Umfaerben-Modus: Faerbe die Textur dieses Modells fuer andere Fraktionen um. Das Mesh ist schreibgeschuetzt; nur die neue Textur wird gespeichert.",
+ "armory.reskin_needs_entry": "Importiere zuerst einen Modelle Eintrag aus einem Mod: Eine umgefaerbte Textur wird als Fraktionsskin dieses Eintrags gespeichert.",
+ "armory.reskin_title": "Umfaerben-Modus.",
+ "armory.reskin_banner": "Das Mesh ist hier schreibgeschuetzt. Du kannst Teile bewegen, ausblenden und faerben, um deine Arbeit anzusehen, aber nichts davon wird gespeichert: Beim Verlassen des Modus wird das Projekt wiederhergestellt. Nur die umgefaerbte Textur wird als Skin dieses Modells fuer die ausgewaehlten Fraktionen gespeichert. Exportieren und Speichern sind waehrenddessen deaktiviert.",
+ "armory.reskin_entry": "Modell",
+ "armory.reskin_from": "Ausgehend vom Skin von {faction}",
+ "armory.reskin_dyed": {
+  "one": "{count} Teil gefaerbt",
+  "other": "{count} Teile gefaerbt"
+ },
+ "armory.reskin_name": "Texturname",
+ "armory.reskin_factions": "Fraktionen, die sie tragen:",
+ "armory.reskin_save": "Textur speichern",
+ "armory.reskin_leave": "Umfaerben-Modus verlassen",
+ "armory.reskin_saved": "Umfaerbung von {entry} fuer {factions} gespeichert",
+ "armory.reskin_done": "Geschrieben: {files}",
+ "eng.armreskin.no_entry": "{mod} hat keinen Modelle Eintrag {entry}",
+ "eng.armreskin.no_factions": "Waehle die Fraktionen aus, die sie tragen",
+ "eng.armreskin.no_dyes": "Faerbe zuerst mindestens ein Teil um",
+ "eng.armreskin.no_texture": "{entry} nennt keine Textur",
+ "eng.armreskin.unreadable": "{rel} befindet sich weder im Mod noch im Spiel oder dessen Paketen",
+ "eng.armreskin.nothing_covered": "Die umgefaerbten Teile bedecken keine Texel der Textur",
+ "armory.reskin_locked": "Umschauen, Bewegen, Verstecken und Färben funktionieren wie gewohnt; neue Teile hinzuzufügen und das Mesh zu bearbeiten geht erst wieder, wenn du den Reskin-Modus verlässt."
 }

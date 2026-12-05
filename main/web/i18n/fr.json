@@ -15114,5 +15114,30 @@
  "eng.stratbuild.change": "{name} : {objects} maillages, {tris:,} triangles, paramètres de {source}, pour {factions}",
  "eng.stratbuild.no_slot": "{faction} n'a pas de ligne strat_model de type {kind} dans descr_character.txt",
  "eng.armunit.bow_rigid": "{clone} utilise {skeleton}, un squelette d'arc sans os pour la corde : l'arc est fixé rigidement à bone_weapon01, comme dans la version vanilla, donc sa corde ne se pliera pas.",
- "eng.armunit.bow_neither": "{clone} utilise {skeletons}, qui ne sont ni des squelettes avec les os de la corde de l'arc ni des squelettes d'arc : l'arc bougera comme une arme de mêlée. Prenez les squelettes d'un archer."
+ "eng.armunit.bow_neither": "{clone} utilise {skeletons}, qui ne sont ni des squelettes avec les os de la corde de l'arc ni des squelettes d'arc : l'arc bougera comme une arme de mêlée. Prenez les squelettes d'un archer.",
+ "armory.reskin_button": "Recoloration",
+ "armory.reskin_title": "Mode de recoloration",
+ "armory.reskin_from": "Part de la texture de {faction}",
+ "armory.reskin_dyed": {
+  "one": "{count} élément teint",
+  "many": "{count} éléments teints",
+  "other": "{count} éléments teints"
+ },
+ "armory.reskin_name": "Nom de la texture",
+ "armory.reskin_factions": "Factions qui la portent :",
+ "armory.reskin_save": "Enregistrer la texture",
+ "armory.reskin_leave": "Quitter le mode de recoloration",
+ "armory.reskin_saved": "Recoloration de {entry} enregistrée pour {factions}",
+ "armory.reskin_done": "Écrit : {files}",
+ "eng.armreskin.no_factions": "choisissez les factions qui la portent",
+ "eng.armreskin.no_dyes": "teignez d’abord au moins un élément",
+ "eng.armreskin.no_texture": "{entry} ne référence aucune texture",
+ "eng.armreskin.unreadable": "{rel} est introuvable dans le mod, le jeu et ses archives",
+ "eng.armreskin.nothing_covered": "les éléments recolorés ne couvrent aucun texel de la texture",
+ "armory.reskin_button_title": "Mode de recoloration : recolore la texture de ce modèle pour d’autres factions. Le maillage est en lecture seule ; seule la nouvelle texture est enregistrée.",
+ "armory.reskin_needs_entry": "Importez d’abord une entrée de modèle depuis un mod : une recoloration est enregistrée comme apparence de faction de cette entrée.",
+ "armory.reskin_banner": "Le maillage est ici en lecture seule. Vous pouvez déplacer, masquer et teindre des éléments pour voir le résultat, mais rien de tout cela n’est enregistré : quitter le mode rétablit le projet dans son état initial. Seule la texture recolorée est enregistrée, comme apparence de ce modèle pour les factions sélectionnées. L’exportation et l’enregistrement sont désactivés pendant ce mode.",
+ "armory.reskin_entry": "Modèle",
+ "eng.armreskin.no_entry": "{mod} ne contient aucune entrée de modèle {entry}",
+ "armory.reskin_locked": "Regarder autour de soi, se déplacer, se cacher et teindre fonctionnent comme d’habitude ; ajouter de nouvelles pièces et modifier le maillage ne fonctionne pas tant que vous n’avez pas quitté le mode de recoloration."
 }

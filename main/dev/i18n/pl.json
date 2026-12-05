@@ -15761,5 +15761,31 @@
  "eng.stratbuild.change": "{name}: {objects} siatki, {tris:,} trójkątów, ustawienia z {source}, dla {factions}",
  "eng.stratbuild.no_slot": "Frakcja {faction} nie ma w descr_character.txt wpisu strat_model typu {kind}",
  "eng.armunit.bow_rigid": "{clone} używa {skeleton}, szkieletu łuku bez kości cięciwy: łuk jest sztywno przypisany do bone_weapon01, tak jak w oryginalnej grze, więc jego cięciwa się nie zegnie.",
- "eng.armunit.bow_neither": "{clone} używa {skeletons}, które nie są ani szkieletami łuku z kośćmi cięciwy, ani szkieletami łuku: łuk będzie poruszał się jak broń do walki wręcz. Pobierz szkielety od łucznika."
+ "eng.armunit.bow_neither": "{clone} używa {skeletons}, które nie są ani szkieletami łuku z kośćmi cięciwy, ani szkieletami łuku: łuk będzie poruszał się jak broń do walki wręcz. Pobierz szkielety od łucznika.",
+ "armory.reskin_button": "Zmien kolor",
+ "armory.reskin_button_title": "Tryb zmiany koloru: zmien kolor tekstury tego modelu dla innych frakcji. Siatka jest tylko do odczytu; zapisywana jest tylko nowa tekstura.",
+ "armory.reskin_needs_entry": "Najpierw zaimportuj wpis modelu z moda: nowa tekstura zostanie zapisana jako skorka frakcji dla tego wpisu.",
+ "armory.reskin_title": "Tryb zmiany koloru.",
+ "armory.reskin_banner": "Siatka jest tutaj tylko do odczytu. Mozesz przesuwac, ukrywac i barwic czesci, aby zobaczyc efekt, ale nic z tego nie zostanie zapisane: po wyjsciu z trybu projekt wroci do poprzedniego stanu. Zapisana zostanie tylko zmieniona tekstura jako skorka tego modelu dla wybranych frakcji. Eksportowanie i zapisywanie sa wylaczone w tym trybie.",
+ "armory.reskin_entry": "Model",
+ "armory.reskin_from": "Punktem wyjscia jest skorka frakcji {faction}",
+ "armory.reskin_dyed": {
+  "one": "Zmieniono kolor {count} czesci",
+  "few": "Zmieniono kolor {count} czesci",
+  "many": "Zmieniono kolor {count} czesci",
+  "other": "Zmieniono kolor {count} czesci"
+ },
+ "armory.reskin_name": "Nazwa tekstury",
+ "armory.reskin_factions": "Frakcje, ktore jej uzywaja:",
+ "armory.reskin_save": "Zapisz teksture",
+ "armory.reskin_leave": "Wyjdz z trybu zmiany koloru",
+ "armory.reskin_saved": "Zmieniona tekstura {entry} zapisana dla frakcji: {factions}",
+ "armory.reskin_done": "Zapisano: {files}",
+ "eng.armreskin.no_entry": "Mod {mod} nie zawiera wpisu modelu {entry}",
+ "eng.armreskin.no_factions": "wybierz frakcje, ktore jej uzywaja",
+ "eng.armreskin.no_dyes": "najpierw zmien kolor co najmniej jednej czesci",
+ "eng.armreskin.no_texture": "wpis {entry} nie wskazuje tekstury",
+ "eng.armreskin.unreadable": "{rel} nie znajduje sie w modzie, grze ani jej pakietach",
+ "eng.armreskin.nothing_covered": "zmienione czesci nie pokrywaja zadnych tekseli tekstury",
+ "armory.reskin_locked": "Rozglądanie się, poruszanie, ukrywanie i farbowanie działają jak zwykle; dodawanie nowych części i edytowanie siatki będzie możliwe dopiero po wyjściu z trybu zmiany wyglądu."
 }
