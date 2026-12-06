@@ -780,7 +780,7 @@ from typing import Dict, List, Optional
 from . import (bmdb, buildings, cards, cleaner, codeview, config, dupes, edit,
                modflags, modfiles, sounds, stratmap)
 from . import mapgen, mapnew, mapresize, modfork, vanilla, gamelog, modreport, rehearse, voices, emblem, mapdraw, artbrowse, unittypical, bannermaker, artrecolour, stratfamily, scripts
-from . import armengine, armory, armbake, armlib, armreskin, armtargets, armunit, stratbuild, folderimport, loosemesh, meshfolder, modeldb, modeltext
+from . import armengine, armory, armbake, armlib, armreskin, armtargets, armunit, flagbearer, stratbuild, folderimport, loosemesh, meshfolder, modeldb, modeltext
 from . import report, vegtext, culturechange, campscript
 from . import animkit
 from . import engines as engines_mod
@@ -3597,6 +3597,13 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(armory.rig_to_bones(
                         body.get("project") or {}, body.get("ids") or [],
                         body.get("bones") or [], body.get("share", 1.0), self.registry.get))
+                except (armory.ArmoryError, mesh.MeshError, KeyError, ValueError) as e:
+                    return self._err(400, str(e))
+            if u.path == "/api/armory/flagbearer":
+                # 2026-12-06: the flag and the left forearm and hand on bone_Lupperarm
+                try:
+                    return self._json(flagbearer.flag_weights(
+                        body.get("project") or {}, body.get("flag_ids") or [], self.registry.get))
                 except (armory.ArmoryError, mesh.MeshError, KeyError, ValueError) as e:
                     return self._err(400, str(e))
             if u.path == "/api/armory/presets":

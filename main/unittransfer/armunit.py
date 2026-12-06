@@ -28,7 +28,7 @@ import re
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import animkit, animpack, animslot, armtargets, bowbones, characters, edit, edu, campstrat, stratchar
+from . import animkit, animpack, animslot, armtargets, bowbones, characters, edit, edu, campstrat, flagbearer, stratchar
 from . import i18n as _i18n
 from .transfer import TransferOptions, apply_transfer, plan_transfer
 
@@ -309,6 +309,24 @@ def _bow_fix(mod, req: dict, templates: Dict[str, dict], choice: str) -> Tuple[d
         bones=", ".join(sorted(bow)), clone=clone, pick=pick)
 
 
+def _flag_fix(mod, req: dict) -> Tuple[dict, str]:
+    """A flagbearer (the Armory's *Make flagbearer*) plays the skeletons of
+    the mod's flag officer (:func:`flagbearer.flag_entry`), as every flag of
+    Divide and Conquer does, unless an entry or a role was chosen. Returns the
+    request and what was done."""
+    if not req.get("flagbearer") or req.get("clone_from") or req.get("template"):
+        return req, ""
+    pick = flagbearer.flag_entry(mod, req.get("unit") or "")
+    if not pick:
+        return req, _i18n.msg("eng.armunit.flag_no_officer",
+                              "{mod} has no flag officer to take the skeletons of: the flagbearer plays its unit's skeletons, so choose a spear skeleton's entry if the flag sways",
+                              mod=mod.name)
+    return dict(req, clone_from=pick), _i18n.msg(
+        "eng.armunit.flag_skeleton",
+        "a flagbearer: it takes {pick}'s skeletons, a flag officer's, so it holds the flag as the game's own do",
+        pick=pick)
+
+
 def _scale_steps(mod, req: dict, clone: str) -> Tuple[List[dict], Dict[str, str]]:
     """The body scale (``scale``, x y z, and ``scale_tag``): each skeleton the
     clone plays, scaled whole into ``<skeleton>_<tag>`` unless the mod's pack
@@ -436,19 +454,21 @@ def _plan_install(mod, req: dict) -> dict:
     choice = req.get("choice") or "skip"
     templates = role_templates(mod)
     entry = (req.get("entry") or "").strip().lower()
-    note, kits = "", []
+    note, kits, flag = "", [], ""
     if not entry:
-        # a bow on a melee skeleton, and the body scale: the entry's skeletons
+        # a flagbearer, a bow on a melee skeleton, and the body scale: the
+        # entry's skeletons
+        req, flag = _flag_fix(mod, req)
         req, note = _bow_fix(mod, req, templates, choice)
         kits, names = _scale_steps(mod, req, _clone_of(mod, req, templates, choice))
         if names:
             req = dict(req, skeletons=names)
     planned = _plan_steps(mod, req, choice, templates, entry)
     planned["req"] = req
-    if note:
+    for n in (note, flag):
         warn = getattr(planned["steps"][-1]["plan"], "warnings", None)
-        if isinstance(warn, list):
-            warn.insert(0, note)
+        if n and isinstance(warn, list):
+            warn.insert(0, n)
     planned["steps"] = kits + planned["steps"]
     return planned
 

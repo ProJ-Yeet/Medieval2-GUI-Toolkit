@@ -15550,5 +15550,18 @@
   "one": "{count} unidad más lleva {name} y también obtiene el nuevo modelo: {units}",
   "many": "{count} unidades más llevan {name} y también obtienen el nuevo modelo: {units}",
   "other": "{count} unidades más llevan {name} y también obtienen el nuevo modelo: {units}"
- }
+ },
+ "armory.flagbearer": "Crear abanderado",
+ "armory.flagbearer_title": "Prepara el modelo como el juego prepara a un abanderado. Selecciona primero la bandera. La bandera, el antebrazo izquierdo y la mano izquierda se vinculan a bone_lupperarm para que el brazo permanezca doblado por el codo y la bandera se mantenga erguida mientras se mueve la unidad. El brazo derecho no cambia. Después, \"A un mod\" coloca el modelo en la ranura de oficial de la bandera de la unidad.",
+ "armory.flagbearer_is_on": "Este modelo es un abanderado",
+ "armory.flagbearer_done": {
+  "one": "{count} objeto preparado como abanderado",
+  "many": "{count} objetos preparados como abanderados",
+  "other": "{count} objetos preparados como abanderados"
+ },
+ "armory.exp_flagbearer": "Abanderado",
+ "armory.exp_flagbearer_title": "Instala el modelo como oficial de la bandera de la unidad: va en la ranura de oficial que sostiene la bandera de la unidad, o en una nueva si la unidad no tiene ninguna, y usa los esqueletos del oficial de la bandera del mod. Se activa con Crear abanderado.",
+ "eng.armunit.flag_no_officer": "{mod} no tiene ningún oficial de la bandera del que se puedan tomar los esqueletos: el abanderado usa los esqueletos de su unidad, así que elige la entrada de un esqueleto de lancero si la bandera se balancea",
+ "eng.armunit.flag_skeleton": "un abanderado: usa los esqueletos de {pick}, un oficial de la bandera, para sostenerla como lo hace el abanderado del juego",
+ "eng.flagbearer.nothing": "No hay nada en el antebrazo ni en la mano izquierdos del modelo, y no se ha seleccionado ninguna bandera: selecciona primero la bandera"
 }

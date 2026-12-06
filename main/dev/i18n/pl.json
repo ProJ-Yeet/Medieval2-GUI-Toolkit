@@ -15818,5 +15818,19 @@
   "few": "{count} inne jednostki noszą {name} i otrzymują również nowy model: {units}",
   "many": "{count} innych jednostek nosi {name} i otrzymuje również nowy model: {units}",
   "other": "{count} innej jednostki nosi {name} i otrzymuje również nowy model: {units}"
- }
+ },
+ "armory.flagbearer": "Utwórz chorążego",
+ "armory.flagbearer_title": "Przygotuj model tak, jak gra przygotowuje chorążego. Najpierw wybierz flagę. Flaga, lewy przedramię i lewa dłoń zostają przypisane do bone_lupperarm, dzięki czemu ramię pozostaje zgięte w łokciu, a flaga stoi pionowo podczas ruchu jednostki. Prawe ramię nie zostaje zmienione. Następnie „Zapis w modzie” umieszcza model w slocie oficera flagowego jednostki.",
+ "armory.flagbearer_is_on": "Ten model jest chorążym",
+ "armory.flagbearer_done": {
+  "one": "{count} obiekt przygotowany jako chorąży",
+  "few": "{count} obiekty przygotowane jako chorąży",
+  "many": "{count} obiektów przygotowanych jako chorąży",
+  "other": "{count} obiektu przygotowanego jako chorąży"
+ },
+ "armory.exp_flagbearer": "Chorąży",
+ "armory.exp_flagbearer_title": "Instaluje model jako oficera flagowego jednostki: trafia on do slotu oficera trzymającego flagę jednostki, a jeśli jednostka go nie ma, do nowego slotu oficera, i korzysta ze szkieletów oficera flagowego moda. Włączane przez Utwórz chorążego.",
+ "eng.armunit.flag_no_officer": "{mod} nie ma oficera flagowego, którego szkielety można przejąć: chorąży korzysta ze szkieletów swojej jednostki, więc jeśli flaga się kołysze, wybierz wpis szkieletu włócznika",
+ "eng.armunit.flag_skeleton": "chorąży: przejmuje szkielety {pick}, oficera flagowego, aby trzymać flagę tak jak chorąży w grze",
+ "eng.flagbearer.nothing": "Na lewym przedramieniu ani lewej dłoni modelu nic się nie znajduje i nie wybrano flagi: najpierw wybierz flagę"
 }

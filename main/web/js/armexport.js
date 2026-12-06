@@ -957,6 +957,12 @@ function armExpAssignSlots(){
    has that line, else its soldier model; the slot list can choose another. */
 function armExpAssignDefault(){
   const fields = (armExpMod().unitData || {}).fields || [];
+  // a flagbearer (2026-12-06): the unit's flag officer, else a new officer
+  if(armProj().flagbearer){
+    const officers = fields.filter(([key]) => key.replace(/#\d+$/, '') === 'officer');
+    const i = officers.findIndex(([, v]) => /flag|banner|standard|bearer/i.test(v || ''));
+    return `officer#${i >= 0 ? i + 1 : officers.length + 1}`;
+  }
   const tiers = ((fields.find(([key]) => key === 'armour_ug_models') || [])[1] || '').split(',').map(x => x.trim()).filter(Boolean);
   return tiers.length ? `armour_ug_models#${tiers.length + 1}` : 'soldier';
 }
@@ -1176,7 +1182,9 @@ function armExpModHtml(){
     <div class="armexprow"><label class="armcheck" title="${ttA('armory.exp_replace_entry_title')}"><input type="checkbox"${m.replace ? ' checked' : ''}
         onchange="armExpModSet('replace', this.checked)"> ${tt('armory.exp_replace_entry')}</label>
       ${d.entries.includes(m.name.trim().toLowerCase()) && !m.replace ? `<span class="armexpwarn">${tt('armory.exp_entry_taken', {name: esc(m.name.trim().toLowerCase())})}</span>` : ''}
-      ${armExpSharedHtml()}</div>`);
+      ${armExpSharedHtml()}</div>
+    <div class="armexprow"><label class="armcheck" title="${ttA('armory.exp_flagbearer_title')}"><input type="checkbox"${armProj().flagbearer ? ' checked' : ''}
+        onchange="armExpFlagToggle(this.checked)"> ${tt('armory.exp_flagbearer')}</label></div>`);
   if(m.choice !== 'skip'){
     let unit = `<div class="armexprow"><b>${m.choice === 'new' ? tt('armory.exp_unit_from') : tt('armory.exp_unit')}</b>
         ${m.unit ? `<img class="armexpunitcard" onerror="iconRetry(this)" src="${iconUrl(m.target, m.unit, 'card')}" alt="">` : ''}
@@ -1419,7 +1427,7 @@ function armExpModBody(){
           unit: m.unit, assign_to: m.assign_to || armExpAssignDefault(), replace: !!m.replace, character_target: m.characterTarget || null,
           faction_character_target: m.factionCharTarget && m.factionCharTarget.faction ? m.factionCharTarget : null,
           mount_target: m.mountTarget && m.mountTarget.mount ? m.mountTarget : null,
-          new_type: m.new_type.trim(), new_name: m.new_name.trim(),
+          new_type: m.new_type.trim(), new_name: m.new_name.trim(), flagbearer: !!armProj().flagbearer,
           bake_folder: e.done ? e.done.folder : e.folder, stem: e.stem, ...armExpBodyScale()};
 }
 /* The body scale: the entry plays each of its skeletons scaled whole, a kit
@@ -1451,6 +1459,11 @@ function armExpBodyAxis(i, value){
   if(!Number.isFinite(n) || n <= 0){ toast(tt('armory.anim_scale_invalid')); armExportPaint(); return; }
   xyz[i] = n;
   armExpModSet('bodyXYZ', xyz);
+}
+/* the model's Make flagbearer mark, untickable here: its slot and skeletons */
+function armExpFlagToggle(on){
+  armProj().flagbearer = !!on;
+  armExpModSet('assign_to', '');
 }
 function armExpModSet(k, v, live){
   const m = armExpMod();

@@ -15169,5 +15169,18 @@
   "one": "{count} autre unité porte {name} et reçoit aussi le nouveau modèle : {units}",
   "many": "{count} autres unités portent {name} et reçoivent aussi le nouveau modèle : {units}",
   "other": "{count} autres unités portent {name} et reçoivent aussi le nouveau modèle : {units}"
- }
+ },
+ "armory.flagbearer": "Créer un porte-étendard",
+ "armory.flagbearer_title": "Préparez le modèle comme le jeu prépare un porte-étendard. Sélectionnez d'abord l'étendard. L'étendard, l'avant-bras gauche et la main gauche sont tous rattachés à bone_lupperarm, afin que le bras reste plié au coude et que l'étendard reste droit pendant les déplacements de l'unité. Le bras droit n'est pas modifié. «Dans un mod» place ensuite le modèle dans l'emplacement d'officier porte-étendard de l'unité.",
+ "armory.flagbearer_is_on": "Ce modèle est un porte-étendard",
+ "armory.flagbearer_done": {
+  "one": "{count} objet préparé comme porte-étendard",
+  "many": "{count} objets préparés comme porte-étendard",
+  "other": "{count} objets préparés comme porte-étendard"
+ },
+ "armory.exp_flagbearer": "Porte-étendard",
+ "armory.exp_flagbearer_title": "Installe le modèle comme officier porte-étendard de l'unité : il est placé dans l'emplacement d'officier qui porte l'étendard de l'unité, ou dans un nouvel emplacement si l'unité n'en a pas, et utilise les squelettes de l'officier porte-étendard du mod. Activé par Créer un porte-étendard.",
+ "eng.armunit.flag_no_officer": "{mod} n'a aucun officier porte-étendard dont prendre les squelettes : le porte-étendard utilise les squelettes de son unité, choisissez donc l'entrée d'un squelette de lancier si l'étendard oscille",
+ "eng.armunit.flag_skeleton": "un porte-étendard : il prend les squelettes de {pick}, un officier porte-étendard, afin de tenir l'étendard comme celui du jeu",
+ "eng.flagbearer.nothing": "Aucun élément du modèle n'est sur l'avant-bras ou la main gauche, et aucun étendard n'est sélectionné : sélectionnez d'abord l'étendard"
 }

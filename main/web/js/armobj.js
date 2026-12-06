@@ -710,6 +710,24 @@ async function armRigBones(id){
   }catch(e){ toast(errText(e), 6000); }
   armRepaint();
 }
+/* 2026-12-06: a flagbearer, rigged as the game's own (flagbearer.py): the
+   selection is the flag, whole on bone_lupperarm with the left forearm and
+   hand, so the arm stays bent and the flag upright; Into a mod then puts it
+   in the unit's flag officer slot. */
+function armFlagRowHtml(){ return `<div class="armpropsrow"><button class="mini" onclick="armMakeFlagbearer()" title="${esc(tt('armory.flagbearer_title'))}">${tt('armory.flagbearer')}</button>
+      ${armProj().flagbearer ? `<span class="count">${tt('armory.flagbearer_is_on')}</span>` : ''}</div>`; }
+async function armMakeFlagbearer(){
+  const p = armProj();
+  try{
+    const r = await api.post('/api/armory/flagbearer', {project: p, flag_ids: [...ARM.sel]});
+    if(r.error) throw new Error(r.error);
+    let n = 0;
+    for(const [k, w] of Object.entries(r)){ const o = armObj(+k); if(o){ o.weights = w; n++; } }
+    p.flagbearer = true;
+    toast(ttN('armory.flagbearer_done', n));
+  }catch(e){ toast(errText(e), 6000); }
+  armRepaint();
+}
 function armClearWeights(id){ const o = armObj(id); if(!o) return; o.weights = null; armRepaint(); }
 
 /* --- the properties of one object ------------------------------------------ */
@@ -752,7 +770,8 @@ function armPropsHtml(o){
       : tt('armory.weights_own', {mode: armWModeLabel(o.weights.mode)})}</span></div>
     ${armWeightsRowHtml(`armTransferWeights(${o.id})`)}
     ${o.weights ? `<div class="armpropsrow"><button class="mini" onclick="armClearWeights(${o.id})">${tt('armory.clear_weights')}</button></div>` : ''}
-    ${armRigRowsHtml(o.id)}`)}
+    ${armRigRowsHtml(o.id)}
+    ${armFlagRowHtml()}`)}
     ${armSecHtml('recolour', tt('armory.recolour'), `
     <div class="armpropsrow"><label>${tt('armory.material')}<select onchange="armSetMaterial(${o.id}, this.value)">
         <option value="">${tt('armory.mat_none')}</option>${ARM_MATERIALS.map(m => `<option value="${m}"${o.material === m ? ' selected' : ''}>${esc(armMatLabel(m))}</option>`).join('')}</select></label></div>
@@ -816,7 +835,8 @@ function armMultiHtml(sel){
       <label title="${esc(tt('armory.multi_mesh_title'))}">${tt('armory.mesh_name')}<input value="${esc(same('mesh'))}" placeholder="${esc(tt('armory.multi_mixed'))}" onchange="armMultiName('mesh', this.value)"></label></div>
     <div class="armpropsrow"><button class="mini" onclick="armLibAddObjects(${esc(JSON.stringify(sel.map(o => o.id)))})" title="${esc(tt('armory.lib_add_obj_title'))}">${tt('armory.lib_add')}</button></div>`)}
     ${armSecHtml('weights', tt('armory.weights'), `${armWeightsRowHtml('armMultiTransfer()')}
-    ${armRigRowsHtml(sel[0].id)}`)}
+    ${armRigRowsHtml(sel[0].id)}
+    ${armFlagRowHtml()}`)}
     ${armSecHtml('recolour', tt('armory.recolour'), `
     <div class="armpropsrow"><select onchange="armMultiDye('preset', this.value)"><option value="">${tt('armory.preset')}</option>${presets}</select>
       <input type="color" value="#962020" onchange="armMultiDye('color', this.value)" title="${esc(tt('armory.dye_colour'))}">

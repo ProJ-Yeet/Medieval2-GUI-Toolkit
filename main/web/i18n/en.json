@@ -721,6 +721,13 @@
 "one": "{count} object rigged to {bones}",
 "other": "{count} objects rigged to {bones}"
 },
+"armory.flagbearer": "Make flagbearer",
+"armory.flagbearer_title": "Rig the model as the game rigs a flagbearer. Select the flag first. The flag, the left forearm and the left hand all go on bone_lupperarm, so the arm stays bent at the elbow and the flag stays upright while the unit moves. The right arm is not changed. Into a mod then puts the model in the unit's flag officer slot.",
+"armory.flagbearer_is_on": "This model is a flagbearer",
+"armory.flagbearer_done": {
+"one": "{count} object rigged as a flagbearer",
+"other": "{count} objects rigged as a flagbearer"
+},
 "armory.rig_first": "The bone to rig to",
 "armory.rig_second": "No second bone",
 "armory.rig_second_title": "Optional. A second bone that shares each vertex's weight with the first, for a part that sits across a joint, such as a pauldron between the collarbone and the upper arm. The slider sets how much the first bone keeps.",
@@ -11620,6 +11627,8 @@
 "armory.norm_source_some": "No normal map in the source model of: {names}. Theirs are made from their art with the Specialized setting.",
 "armory.exp_replace_entry": "Overwrite the model entry if the mod already has one",
 "armory.exp_replace_entry_title": "Writes the new entry in place of the mod's entry of the same name. Units already using that name get the new model. Undo puts the old entry back.",
+"armory.exp_flagbearer": "Flagbearer",
+"armory.exp_flagbearer_title": "Installs the model as the unit's flag officer: it goes in the officer slot that holds the unit's flag (a new officer if the unit has none) and plays the skeletons of the mod's flag officer. Ticked by Make flagbearer.",
 "armory.exp_entry_taken": "The mod already has an entry called {name}: tick Overwrite, or choose another name.",
 "armory.exp_replace_shared": {
 "one": "{count} other unit wears {name} and gets the new model too: {units}",
@@ -13704,6 +13713,9 @@
 "eng.stratbuild.no_slot": "{faction} has no {kind} strat_model line in descr_character.txt",
 "eng.armunit.bow_rigid": "{clone} plays {skeleton}, a bow skeleton without the bow-string bones: the bow is written rigid on bone_weapon01, as vanilla rigs a bow, so its string will not bend",
 "eng.armunit.bow_neither": "{clone} plays {skeletons}, which is neither a bow-string skeleton nor a bow skeleton: the bow will move like a melee weapon. Take the skeletons from an archer",
+"eng.armunit.flag_no_officer": "{mod} has no flag officer to take the skeletons of: the flagbearer plays its unit's skeletons, so choose a spear skeleton's entry if the flag sways",
+"eng.armunit.flag_skeleton": "a flagbearer: it takes {pick}'s skeletons, a flag officer's, so it holds the flag as the game's own do",
+"eng.flagbearer.nothing": "nothing in the model is on the left forearm or hand, and no flag is selected: select the flag first",
 "armory.reskin_button": "Reskin",
 "armory.reskin_button_title": "Reskin mode: recolour this model for other factions. The mesh is read only; only the new texture is saved.",
 "armory.reskin_needs_entry": "Import a model entry from a mod first: a reskin is saved as a faction skin of that entry.",

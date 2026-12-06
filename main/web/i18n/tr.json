@@ -14515,5 +14515,17 @@
  "armory.exp_replace_shared": {
   "one": "{count} diğer birim {name} giyer ve yeni modeli de alır: {units}",
   "other": "{count} diğer birim {name} giyer ve yeni modeli de alır: {units}"
- }
+ },
+ "armory.flagbearer": "Sancaktar yap",
+ "armory.flagbearer_is_on": "Bu model bir sancaktar",
+ "armory.flagbearer_done": {
+  "one": "{count} nesne sancaktar olarak donatıldı",
+  "other": "{count} nesne sancaktar olarak donatıldı"
+ },
+ "armory.exp_flagbearer": "Sancaktar",
+ "eng.armunit.flag_skeleton": "sancaktar: {pick} adlı bayrak subayının iskeletlerini kullanır, böylece bayrağı oyundaki sancaktarlar gibi tutar",
+ "eng.flagbearer.nothing": "modelde sol ön kola veya ele bağlı hiçbir şey yok ve bayrak seçilmedi: önce bayrağı seçin",
+ "armory.flagbearer_title": "Modelin iskeletini, oyunun sancaktarı donattığı biçimde düzenler. Önce bayrağı seçin. Bayrak, sol ön kol ve sol el bone_lupperarm kemiğine bağlanır; böylece birim hareket ederken kol dirsekten bükülü kalır ve bayrak dik durur. Sağ kol değiştirilmez. Ardından model, birimin bayrak subayı yuvasına yerleştirilir.",
+ "armory.exp_flagbearer_title": "Modeli birimin bayrak subayı olarak kurar: bayrağın bulunduğu yuvaya yerleştirilir (birimde bayrak subayı yoksa yeni bir tane oluşturulur) ve modun bayrak subayının iskeletlerini kullanır. Sancaktar yap seçeneğiyle etkinleştirilir.",
+ "eng.armunit.flag_no_officer": "{mod} içinde iskeletlerini kullanabileceği bir bayrak subayı yok: sancaktar biriminin iskeletlerini kullanır; bayrak sallanıyorsa mızraklı bir iskeletin girdisini seçin"
 }

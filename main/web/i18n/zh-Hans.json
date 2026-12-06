@@ -14360,5 +14360,16 @@
  "eng.server.paint_strokes_on_another_map": "画笔工具在 {files} 上有未保存的笔触，这是一张不同于此战役的地图 - 请先保存或放弃这些笔触",
  "armory.exp_replace_shared": {
   "other": "{count} 个其他部队穿着 {name}，也会获得新模型：{units}"
- }
+ },
+ "armory.flagbearer": "创建旗手",
+ "armory.flagbearer_is_on": "此模型是旗手",
+ "armory.flagbearer_done": {
+  "other": "{count} 个对象已设置为旗手"
+ },
+ "armory.exp_flagbearer": "旗手",
+ "eng.flagbearer.nothing": "模型的左前臂和左手上没有任何物体，也未选择旗帜：请先选择旗帜",
+ "eng.armunit.flag_no_officer": "{mod} 中没有可供获取骨架的旗手官员：旗手会使用所属部队的骨架，如果旗帜摆动，请选择长枪兵骨架的条目",
+ "eng.armunit.flag_skeleton": "旗手：使用 {pick} 的骨架，即旗手官员的骨架，以便像游戏中的旗手那样持旗",
+ "armory.flagbearer_title": "按照游戏中旗手的装配方式设置模型。请先选择旗帜。旗帜、左前臂和左手都绑定到 bone_lupperarm，以便手臂在肘部保持弯曲，并在部队移动时让旗帜保持直立。右臂不会修改。然后“写入模组”会将模型放入部队的旗手官员槽位。",
+ "armory.exp_flagbearer_title": "将模型设为部队的旗手官员：它会放入持旗官员槽位，如果部队没有该官员则使用新槽位，并使用模组中旗手官员的骨架。点击“创建旗手”后启用。"
 }

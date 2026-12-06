@@ -15047,5 +15047,17 @@
  "armory.exp_replace_shared": {
   "one": "{count} weitere Einheit trägt {name} und erhält ebenfalls das neue Modell: {units}",
   "other": "{count} weitere Einheiten tragen {name} und erhalten ebenfalls das neue Modell: {units}"
- }
+ },
+ "armory.flagbearer": "Fahnenträger erstellen",
+ "armory.flagbearer_title": "Rüste das Modell so aus, wie das Spiel einen Fahnenträger ausrüstet. Wähle zuerst die Flagge aus. Die Flagge, der linke Unterarm und die linke Hand werden alle an bone_lupperarm angebunden, damit der Arm am Ellbogen gebeugt bleibt und die Flagge aufrecht bleibt, während sich die Einheit bewegt. Der rechte Arm wird nicht geändert. \"In eine Mod\" setzt das Modell anschließend in den Slot für den Fahnenträger der Einheit.",
+ "armory.flagbearer_is_on": "Dieses Modell ist ein Fahnenträger",
+ "armory.flagbearer_done": {
+  "one": "{count} Objekt als Fahnenträger ausgerüstet",
+  "other": "{count} Objekte als Fahnenträger ausgerüstet"
+ },
+ "armory.exp_flagbearer": "Fahnenträger",
+ "armory.exp_flagbearer_title": "Setzt das Modell als Fahnenträger der Einheit ein: Es kommt in den Offiziers-Slot, der die Flagge der Einheit hält, oder in einen neuen Offiziers-Slot, falls die Einheit noch keinen hat, und verwendet die Skelette des Fahnenträgers des Mods. Aktiviert durch Fahnenträger erstellen.",
+ "eng.armunit.flag_no_officer": "In {mod} gibt es keinen Fahnenträger, dessen Skelette übernommen werden können: Der Fahnenträger verwendet die Skelette seiner Einheit. Wähle also den Eintrag eines Speer-Skeletts, falls die Flagge schwankt.",
+ "eng.armunit.flag_skeleton": "ein Fahnenträger: Er übernimmt die Skelette von {pick}, einem Fahnenträger, damit er die Flagge so hält wie der Fahnenträger des Spiels",
+ "eng.flagbearer.nothing": "Am Modell befindet sich nichts am linken Unterarm oder an der linken Hand, und es ist keine Flagge ausgewählt: Wähle zuerst die Flagge aus"
 }
