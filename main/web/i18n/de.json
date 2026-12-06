@@ -15042,5 +15042,7 @@
  "eng.armengine.no_sheet": "{name} liegt nicht neben dem Export; die Belagerungsmaschine trägt sie trotzdem ein",
  "eng.armengine.change_new": "Neue Belagerungsmaschine {new}, eine Kopie von {engine}, ihr normales Modell {mesh}",
  "eng.armengine.change_repoint": "{engine}: normales Modell {old} -> {mesh}",
- "eng.armengine.users": "{n} Einheit(en) verwenden sie: {units}"
+ "eng.armengine.users": "{n} Einheit(en) verwenden sie: {units}",
+ "core.anarchy": "Anarchy",
+ "core.perry": "Perry"
 }

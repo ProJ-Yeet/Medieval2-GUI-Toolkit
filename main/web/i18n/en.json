@@ -3411,6 +3411,8 @@
 "core.loading": "Loading…",
 "core.loading_2": "Loading",
 "core.lupinemaverick": "Lupinemaverick",
+"core.anarchy": "Anarchy",
+"core.perry": "Perry",
 "core.m2tw_editor_by_mylae": "<a href=\"https://github.com/Machiavello-1441/m2tw-editor\" target=\"_blank\" style=\"color:var(--accent2)\">M2TW Editor</a> by <b>Mylae</b>",
 "core.m2tweop_unit_defined_in_rather_than": "M2TWEOP unit, defined in {eop_file} rather than in export_descr_unit.txt",
 "core.medieval_2_gui_toolkit_2": "Medieval 2 GUI Toolkit",

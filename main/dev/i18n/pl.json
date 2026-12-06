@@ -15811,5 +15811,7 @@
  "eng.armengine.no_sheet": "{name} nie ma obok wyeksportowanego modelu; machina mimo to podaje tę nazwę",
  "eng.armengine.change_new": "Nowa machina oblężnicza {new}, kopia {engine}, jej normalny model {mesh}",
  "eng.armengine.change_repoint": "{engine}: normalny model {old} -> {mesh}",
- "eng.armengine.users": "Używa jej {n} jednostek: {units}"
+ "eng.armengine.users": "Używa jej {n} jednostek: {units}",
+ "core.anarchy": "Anarchy",
+ "core.perry": "Perry"
 }

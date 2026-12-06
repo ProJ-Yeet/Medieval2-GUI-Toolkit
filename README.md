@@ -21,7 +21,7 @@ except the mod you point it at, and every write is backed up and undoable.
 
 Video walkthrough: <https://www.youtube.com/watch?v=NZl8gCqlTE0>
 
-Sponsored by FeatherLeaf and Lupinemaverick.
+Sponsored by FeatherLeaf, Lupinemaverick, Anarchy and Perry.
 
 ### Why support it
 
@@ -666,7 +666,7 @@ their code**
   versions up to v2.4.11 used parts of its code under the GPLv3, see [NOTICE](NOTICE)
 * [Medieval 2 Blender Toolkit](https://github.com/WK-313/Medieval-2-Blender-Toolkit) by WK and ProJYeet
 
-**Sponsored by** FeatherLeaf and Lupinemaverick
+**Sponsored by** FeatherLeaf, Lupinemaverick, Anarchy and Perry
 
 **Special thanks** Gigantus and the TWCenter community, for the guides that
 taught everyone, this tool included, how these files actually work.

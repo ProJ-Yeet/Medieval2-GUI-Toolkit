@@ -2279,6 +2279,8 @@ async function openCredits(){
         <div class="lbl" style="margin-bottom:4px">${tt('core.sponsored_by')}</div>
         <div><b>${tt('core.featherleaf')}</b></div>
         <div><b>${tt('core.lupinemaverick')}</b></div>
+        <div><b>${tt('core.anarchy')}</b></div>
+        <div><b>${tt('core.perry')}</b></div>
       </div>
       <div style="margin-bottom:14px">
         <div class="lbl" style="margin-bottom:4px">${tt('core.special_thanks')}</div>

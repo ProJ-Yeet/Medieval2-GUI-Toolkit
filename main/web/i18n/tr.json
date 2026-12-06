@@ -14510,5 +14510,7 @@
  "eng.armengine.change_new": "Yeni kuşatma makinesi {new}, {engine} kopyası, normal modeli {mesh}",
  "eng.armengine.change_repoint": "{engine}: normal model {old} -> {mesh}",
  "eng.armengine.users": "{n} birim kullanıyor: {units}",
- "armory.engine_note": "Modeli, içinde belirtilen dokularla birlikte siege_engines klasörüne yazar ve descr_engines.txt dosyasını değiştirir. Yalnızca normal model değişir; ölmekte olan ve ölü modeller aynı kalır. Yeni makine, bir birim onu kendi kuşatma makinesi olarak belirttiğinde kullanılır."
+ "armory.engine_note": "Modeli, içinde belirtilen dokularla birlikte siege_engines klasörüne yazar ve descr_engines.txt dosyasını değiştirir. Yalnızca normal model değişir; ölmekte olan ve ölü modeller aynı kalır. Yeni makine, bir birim onu kendi kuşatma makinesi olarak belirttiğinde kullanılır.",
+ "core.anarchy": "Anarchy",
+ "core.perry": "Perry"
 }

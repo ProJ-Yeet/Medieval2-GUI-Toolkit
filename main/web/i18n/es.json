@@ -15544,5 +15544,7 @@
  "eng.armengine.no_sheet": "{name} no está junto a la exportación; la máquina la incluye igualmente en su nombre",
  "eng.armengine.change_new": "Nueva máquina de asedio {new}, copia de {engine}, su modelo normal {mesh}",
  "eng.armengine.change_repoint": "{engine}: modelo normal {old} -> {mesh}",
- "eng.armengine.users": "La usan {n} unidad(es): {units}"
+ "eng.armengine.users": "La usan {n} unidad(es): {units}",
+ "core.anarchy": "Anarchy",
+ "core.perry": "Perry"
 }

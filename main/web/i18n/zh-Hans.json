@@ -14356,5 +14356,7 @@
  "eng.armengine.taken": "{mod} 中已存在围攻器械 {engine}",
  "eng.armengine.file_taken": "{rel} 已存在于此模组 中",
  "eng.armengine.no_template": "{rel} 在此模组、游戏及其资源包中均不存在",
- "eng.armengine.change_new": "新围攻器械 {new}，由 {engine} 复制而来，其正常状态模型为 {mesh}"
+ "eng.armengine.change_new": "新围攻器械 {new}，由 {engine} 复制而来，其正常状态模型为 {mesh}",
+ "core.anarchy": "Anarchy",
+ "core.perry": "Perry"
 }

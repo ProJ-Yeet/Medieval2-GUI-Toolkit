@@ -15163,5 +15163,7 @@
  "eng.armengine.no_sheet": "{name} n’est pas à côté de l’export ; l’engin la référence tout de même",
  "eng.armengine.change_new": "Nouvel engin de siège {new}, copie de {engine}, son modèle normal {mesh}",
  "eng.armengine.change_repoint": "{engine} : modèle normal {old} -> {mesh}",
- "eng.armengine.users": "{n} unité(s) l’utilisent : {units}"
+ "eng.armengine.users": "{n} unité(s) l’utilisent : {units}",
+ "core.anarchy": "Anarchy",
+ "core.perry": "Perry"
 }

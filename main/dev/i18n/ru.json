@@ -15938,5 +15938,7 @@
  "eng.armengine.no_sheet": "Файла {name} нет рядом с экспортированной моделью; машина всё равно указывает его имя",
  "eng.armengine.change_new": "Новая осадная машина {new}, копия {engine}, её обычная модель {mesh}",
  "eng.armengine.change_repoint": "{engine}: обычная модель {old} -> {mesh}",
- "eng.armengine.users": "Используют: {n} отряд(ов), {units}"
+ "eng.armengine.users": "Используют: {n} отряд(ов), {units}",
+ "core.anarchy": "Anarchy",
+ "core.perry": "Perry"
 }
