@@ -128,18 +128,18 @@ check("rel_of names the file each map reads",
 hv = campmap.home_view(mod, OWN, own)
 check(f"the screen is told: own {hv['own']}, judged {hv['judged']}, paints "
       f"{hv['paints']}, readers {hv['readers']}",
-      hv["own"] == ["map_heights.tga"] and hv["judged"] and not hv["paints"]
+      hv["own"] == ["map_heights.tga"] and hv["judged"] and hv["paints"]
       and FE_ONLY in hv["readers"])
 hv0 = campmap.home_view(mod, "", base)
 check("and of the default campaign, by its name, that the brush paints what it shows",
       hv0["campaign"] == FE_ONLY and not hv0["judged"] and hv0["paints"])
-why = campaint.paints_for(mod, OWN, "paint")
-check(f"a stroke is refused on the campaign that does not show the base map: {why[:90]}...",
+# R-20261205-7BF35F: the brush paints the map on the screen
+check("a stroke is open on the campaign with its own map, since it paints that map",
+      not campaint.paints_for(mod, OWN, "paint"))
+why = campaint.paints_for(mod, OWN, "region_start")
+check(f"but a new province, made on world/maps/base only, is refused there: {why[:90]}...",
       why and "map_heights.tga" in why and FE_ONLY in why)
-check("and on the start of a new province, which paints too",
-      bool(campaint.paints_for(mod, OWN, "region_start")))
-check("but undo, redo, save and discard stay open - they act on strokes made "
-      "on a campaign that did show them",
+check("and undo, redo, save and discard stay open",
       not any(campaint.paints_for(mod, OWN, a)
               for a in ("paint_undo", "paint_redo", "paint_apply", "paint_discard")))
 check("and nothing is refused where the base map is what is on the screen",
@@ -225,7 +225,7 @@ try:
     rels = {ly["code"]: ly["rel"] for ly in m1["layers"]}
     check(f"the manifest for {OWN} says it reads its own map and which files: "
           f"{m1['campaign_map']['own']}",
-          m1["campaign_map"]["judged"] and not m1["campaign_map"]["paints"]
+          m1["campaign_map"]["judged"] and m1["campaign_map"]["paints"]
           and rels["heights"].endswith(f"{OWN}/map_heights.tga")
           and rels["regions"] == f"{campmap.BASE_REL}/map_regions.tga")
     check("and the manifest with no campaign is the default one, painting what it shows",
@@ -249,14 +249,33 @@ try:
     hrow = next(r for r in pr["layers"] if r["code"] == "heights")
     check("a probe of the tile reads the campaign's heights",
           hrow["rgb"] == [0, 0, 0])
+    # R-20261205-7BF35F: a stroke with that campaign paints its own copy, on
+    # the tile beside the settlement (a marker pixel is protected)
+    px = tx + 1 if tx + 1 < w else tx - 1
+    j = (ty * w + px) * 3
+    base_heights = (data / campmap.BASE_REL / "map_heights.tga").read_bytes()
+    own_heights = (own_home / "map_heights.tga").read_bytes()
     st = post("/api/map/paint", {"mod": "TwoMaps", "campaign": OWN, "tool": "pencil",
-                                  "target": "climates", "rgb": [0, 0, 0],
-                                  "points": [[tx, ty]]})
-    check(f"a stroke sent with that campaign is refused, and says why: "
-          f"{(st.get('error') or '')[:70]}...",
-          "does not show" in (st.get("error") or ""))
-    check("the palette is the base map's whichever campaign asks, since it is "
-          "the brush's", get(f"/api/map/palette?{q}") == get("/api/map/palette?mod=TwoMaps"))
+                                  "target": "heights", "rgb": [90, 90, 90],
+                                  "points": [[px, ty]]})
+    check(f"a stroke sent with that campaign is taken: {st.get('error') or st.get('state', {}).get('files')}",
+          not st.get("error") and st["state"]["files"] == ["map_heights.tga"])
+    h_own2 = raw(f"/api/map/layer?{q}&code=heights&format=rgb")
+    check("and the campaign's heights on the screen show it",
+          h_own2[j:j + 3] == bytes([90, 90, 90]))
+    other = post("/api/map/paint", {"mod": "TwoMaps", "campaign": FE_ONLY, "tool": "pencil",
+                                     "target": "heights", "rgb": [90, 90, 90],
+                                     "points": [[px, ty]]})
+    check(f"a stroke from a campaign showing another map waits for those to be saved: "
+          f"{(other.get('error') or '')[:60]}...", "unsaved strokes" in (other.get("error") or ""))
+    sv = post("/api/map/paint_apply", {"mod": "TwoMaps", "campaign": FE_ONLY})
+    check(f"save, asked from either campaign, writes the campaign's copy: {sv.get('error') or sv.get('layers')}",
+          not sv.get("error") and (own_home / "map_heights.tga").read_bytes() != own_heights
+          and (data / campmap.BASE_REL / "map_heights.tga").read_bytes() == base_heights)
+    check("and deletes the campaign's compiled map beside it",
+          not (own_home / "map.rwm").exists())
+    check("the palette is the campaign's map's, the one the brush paints",
+          "layers" in get(f"/api/map/palette?{q}"))
 finally:
     httpd.shutdown()
 
@@ -275,9 +294,8 @@ for root in _realmod.installed():
         hv = campmap.home_view(rmod, camp, cm)
         judged = any(n in campmap.MAP_FILES for n in mine)
         check(f"{root.name}/{camp}: ships {len(mine)} ({', '.join(mine) or 'none'}); "
-              f"{'its own map' if judged else 'the base map'}, brush "
-              f"{'off' if judged else 'on'}",
-              hv["judged"] == judged and hv["paints"] == (not judged)
+              f"{'its own map' if judged else 'the base map'}, brush on",
+              hv["judged"] == judged and hv["paints"]
               and (cm is rbase) == (not judged)
               and all(hv["files"][n].startswith(f"{campstrat.CAMPAIGN_DIR_REL}/")
                       for n in mine))

@@ -846,16 +846,35 @@ async function armExpModLoad(){
   // the entry takes the imported model's name, not the bake's file name,
   // until the user types another
   const auto = armExpImportedName().toLowerCase().replace(/[^a-z0-9_]/g, '_');
-  if(!m.name || m.name === m.nameAuto) m.name = auto;
+  const follow = !m.name || m.name === m.nameAuto;
+  if(follow) m.name = auto;
   m.nameAuto = auto;
   m.plan = null;
   if(!m.target){ armExportPaint(); return; }
   e.busy = true; armExportPaint();
   try{ m.data = await api.get('/api/armory/templates?mod=' + enc(m.target)); e.err = ''; }
   catch(err){ m.data = null; e.err = errText(err); }
+  // a model opened from one of the mod's entries is named after it, and
+  // Overwrite then changed every unit sharing that entry: the default is a
+  // name the mod does not have yet (2026-12-06)
+  if(m.data){
+    const free = armExpFreeName(auto, m.data.entries || []);
+    if(follow) m.name = free;
+    m.nameAuto = free;
+  }
+  // a new entry with nothing chosen clones the entry the project was opened
+  // from, when this mod has it: a horse made from a horse keeps its skeletons
+  // (R-20261206-E60EAF)
+  const [bmod, bentry] = (armProj().base || '').split('|');
+  if(m.data && m.choice === 'skip' && !m.src && !m.template && !m.clone_from
+     && bmod === m.target && (m.data.entries || []).includes(bentry)) m.clone_from = bentry;
   e.busy = false;
   armExportPaint();
   armExpUnitFolders();
+}
+function armExpFreeName(n, taken){
+  if(!taken.includes(n)) return n;
+  for(let i = 2;; i++) if(!taken.includes(`${n}_${i}`)) return `${n}_${i}`;
 }
 function armExpRecentFolders(){
   try{ return JSON.parse(localStorage.getItem('armory.folders.' + armExpMod().target) || '[]'); }catch(err){ return []; }
@@ -1156,7 +1175,8 @@ function armExpModHtml(){
       <select id="armExpFolderChoices" aria-label="${ttA('armory.folder_choices')}" onchange="armExpChooseFolder(this.value)"><option value="">${tt('armory.folder_choices')}</option>${armExpFolderChoices()}</select></div>
     <div class="armexprow"><label class="armcheck" title="${ttA('armory.exp_replace_entry_title')}"><input type="checkbox"${m.replace ? ' checked' : ''}
         onchange="armExpModSet('replace', this.checked)"> ${tt('armory.exp_replace_entry')}</label>
-      ${d.entries.includes(m.name.trim().toLowerCase()) && !m.replace ? `<span class="armexpwarn">${tt('armory.exp_entry_taken', {name: esc(m.name.trim().toLowerCase())})}</span>` : ''}</div>`);
+      ${d.entries.includes(m.name.trim().toLowerCase()) && !m.replace ? `<span class="armexpwarn">${tt('armory.exp_entry_taken', {name: esc(m.name.trim().toLowerCase())})}</span>` : ''}
+      ${armExpSharedHtml()}</div>`);
   if(m.choice !== 'skip'){
     let unit = `<div class="armexprow"><b>${m.choice === 'new' ? tt('armory.exp_unit_from') : tt('armory.exp_unit')}</b>
         ${m.unit ? `<img class="armexpunitcard" onerror="iconRetry(this)" src="${iconUrl(m.target, m.unit, 'card')}" alt="">` : ''}
@@ -1208,6 +1228,15 @@ function armExpModHtml(){
   if(m.written) write += `<div class="armissue ok">${tt('armory.exp_written_mod', {mod: m.written.mod, name: m.written.name})}</div>`;
   main += armExpSec('write', tt('armory.exp_sec_write'), write);
   return `<div class="armexpmod"><div class="armexpmodmain">${main}</div><div class="armexpside" id="armExpSide"></div></div>`;
+}
+/* Overwrite on an entry other units wear: who else gets the new model. */
+function armExpSharedHtml(){
+  const m = armExpMod(), d = m.data || {}, nm = m.name.trim().toLowerCase();
+  if(!m.replace || !(d.entries || []).includes(nm)) return '';
+  const others = (d.units || []).filter(u => (u.soldier || '').toLowerCase() === nm && u.type !== m.unit).map(u => u.type);
+  if(!others.length) return '';
+  const shown = others.slice(0, 8).join(', ') + (others.length > 8 ? ', …' : '');
+  return `<span class="armexpwarn">${esc(ttN('armory.exp_replace_shared', others.length, {name: nm, units: shown}))}</span>`;
 }
 function armExpSrcEntryOf(src){
   const m = armExpMod(), was = m.src; m.src = src;
@@ -1450,7 +1479,10 @@ async function armExpModPlan(){
   const m = armExpMod(), e = armExp();
   if(!await armExpEnsureBaked()) return;
   e.busy = true; armExportPaint();
-  try{ m.plan = await api.post('/api/armory/install/plan', armExpModBody()); e.err = ''; }
+  // api.post hands back a refusal's {error} rather than throwing it
+  try{ const r = await api.post('/api/armory/install/plan', armExpModBody());
+    if(r.error) throw new Error(r.error);
+    m.plan = r; e.err = ''; }
   catch(err){ m.plan = null; e.err = errText(err); }
   e.busy = false; armExportPaint();
 }
@@ -1462,7 +1494,8 @@ async function armExpModApply(){
   if(!m.plan || !m.plan.ok) return;
   e.busy = true; armExportPaint();
   try{
-    await api.post('/api/armory/install/apply', armExpModBody());
+    const r = await api.post('/api/armory/install/apply', armExpModBody());
+    if(r.error) throw new Error(r.error);
     m.written = {mod: m.target, name: m.choice === 'new' ? m.new_type : m.name};
     m.plan = null; e.err = ''; armExpRememberFolder(); armSave();
     toast(tt('armory.exp_written_mod', m.written));

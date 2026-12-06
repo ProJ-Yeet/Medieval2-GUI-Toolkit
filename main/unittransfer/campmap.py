@@ -1580,9 +1580,10 @@ def home_view(mod, campaign: str, cm: "CampaignMap") -> dict:
 
     ``own`` is every file the campaign ships a copy of, ``judged`` whether the
     screen is drawing and judging a map other than the base (the object the
-    paint tool paints), and ``paints`` whether painting world/maps/base is
-    something this campaign would see. ``readers`` names the campaigns that do
-    read the base, for the sentence that sends somebody there to paint.
+    paint tool painted until R-20261205-7BF35F), and ``paints`` whether the
+    brush may be armed: always, since it paints the map on the screen.
+    ``readers`` names the campaigns that do read the base, which are the ones a
+    new province can be started on.
     """
     from .campstrat import DEFAULT_CAMPAIGN
     campaign = campaign or DEFAULT_CAMPAIGN
@@ -1594,7 +1595,7 @@ def home_view(mod, campaign: str, cm: "CampaignMap") -> dict:
         readers = []
     home = campaign_home(mod, campaign).relative_to(Path(mod.data)).as_posix()
     return {"campaign": campaign, "folder": home, "own": own, "judged": judged,
-            "paints": not judged, "readers": readers,
+            "paints": True, "readers": readers,
             "files": {n: (f"{home}/{n}" if n in own else f"{BASE_REL}/{n}")
                       for n in ALL_FILES}}
 

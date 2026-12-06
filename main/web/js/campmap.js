@@ -1017,12 +1017,9 @@ async function cmapRefetchMap(){
     // a selection is a province of the map that was on the screen
     if(c.sel) c.sel = man.regions.find(r => r.name === c.sel.name) || null;
   }
-  // an armed brush over a map it does not paint is put down, with the reason
-  const h = man.campaign_map || {};
-  if(state.cpaint && state.cpaint.on && h.paints === false){
-    state.cpaint.on = false;
-    cpaintToggle();                     // refuses, and says why in the panel
-  }
+  // the brush paints the map on the screen (R-20261205-7BF35F): its palette
+  // (the region list among it) is that map's, so it is read again
+  if(state.cpaint){ state.cpaint.pal = null; if(state.cpaint.on) cpaintLoadPalette(); }
   renderCampmap();
   if(changed) cmapLoadLayers(); else { cmapCompose(); cmapPaint(); }
   // 23a: the composite is of the two layers THIS campaign reads, and its key

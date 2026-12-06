@@ -2235,8 +2235,6 @@
  },
  "campaint.one_tile_per_click_or_drag": "Eine Kachel pro Klick oder Ziehen",
  "campaint.open_it_and_paint": "Öffnen und malen",
- "campaint.own_map_no_readers": "{campaign} liest ihre eigene Karte aus {folder}, und der Pinsel malt world/maps/base, das sie nicht anzeigt. Keine Kampagne dieser Mod liest die Basiskarte.",
- "campaint.own_map_open_with_readers": "{campaign} liest ihre eigene Karte aus {folder}, und der Pinsel malt world/maps/base, das sie nicht anzeigt. Öffnen Sie {readers} mit 🏰 Kampagne, um zu malen.",
  "campaint.paint": "<span class=\"k\">Malen</span> {x}",
  "campaint.paint_2": "🖌 Malen{on}",
  "campaint.paint_changes_saved": "Malerei-Änderungen gespeichert",
@@ -2830,7 +2828,7 @@
  "campmap.reading_the_layer": "Ebene wird gelesen…",
  "campmap.reading_the_region_layer": "Regionsebene wird gelesen…",
  "campmap.reading_the_ten_layers": "die zehn Ebenen werden gelesen…",
- "campmap.reads_own_map": "{campaign} liest ihre eigene Karte: {own}, aus <code>{folder}</code>. Die Ebenen, die Namen unter dem Zeiger und ✓ Prüfen beziehen sich auf diese Karte. Der Pinsel ist hier aus, weil er <code>world/maps/base</code>{readers_note} malt.",
+ "campmap.reads_own_map": "Die Kampagne {campaign} verwendet ihre eigene Karte: {own}, aus <code>{folder}</code>. Die Ebenen, die Namen unter dem Zeiger, ✓ Prüfen und der Pinsel beziehen sich auf diese Karte. Eine neue Provinz wird nur in <code>world/maps/base</code>{readers_note} angelegt.",
  "campmap.real_world": "Reale Welt",
  "campmap.rebel_type": "Rebellentyp",
  "campmap.rebels": "Rebellen",
@@ -15044,5 +15042,10 @@
  "eng.armengine.change_repoint": "{engine}: normales Modell {old} -> {mesh}",
  "eng.armengine.users": "{n} Einheit(en) verwenden sie: {units}",
  "core.anarchy": "Anarchy",
- "core.perry": "Perry"
+ "core.perry": "Perry",
+ "eng.server.paint_strokes_on_another_map": "Das Malwerkzeug hat ungespeicherte Pinselstriche auf {files}, einer anderen Karte als der dieser Kampagne - speichern oder verwerfen Sie sie zuerst.",
+ "armory.exp_replace_shared": {
+  "one": "{count} weitere Einheit trägt {name} und erhält ebenfalls das neue Modell: {units}",
+  "other": "{count} weitere Einheiten tragen {name} und erhalten ebenfalls das neue Modell: {units}"
+ }
 }

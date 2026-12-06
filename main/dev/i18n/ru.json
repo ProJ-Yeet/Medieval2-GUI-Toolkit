@@ -5161,7 +5161,7 @@
  "campmap.reading_the_layer": "чтение слоя…",
  "campmap.reading_the_region_layer": "чтение слоя регионов…",
  "campmap.reading_the_ten_layers": "чтение десяти слоев…",
- "campmap.reads_own_map": "Кампания {campaign} читает собственную карту: {own}, из <code>{folder}</code>. Слои, имена под указателем и ✓ Проверка относятся к этой карте. Кисть здесь отключена, поскольку она рисует в <code>world/maps/base</code>{readers_note}.",
+ "campmap.reads_own_map": "Кампания {campaign} использует свою карту: {own}, из <code>{folder}</code>. Слои, названия под указателем, ✓ Проверить и кисть относятся к этой карте. Новую провинцию можно создать только в <code>world/maps/base</code>{readers_note}.",
  "campmap.real_world": "Реальный мир",
  "campmap.rebel_type": "Тип повстанцев",
  "campmap.rebels": "Повстанцы",
@@ -6169,8 +6169,6 @@
  },
  "campaint.one_tile_per_click_or_drag": "Один тайл при щелчке или вдоль движения указателя",
  "campaint.open_it_and_paint": "Открыть и рисовать",
- "campaint.own_map_no_readers": "Кампания {campaign} читает свою карту из {folder}, а кисть рисует в world/maps/base, которую эта кампания не показывает. Ни одна кампания этого мода не читает базовую карту.",
- "campaint.own_map_open_with_readers": "Кампания {campaign} читает свою карту из {folder}, а кисть рисует в world/maps/base, которую эта кампания не показывает. Для рисования откройте {readers} через 🏰 Кампания.",
  "campaint.paint": "<span class=\"k\">Рисование</span> {x}",
  "campaint.paint_2": "🖌 Рисование{on}",
  "campaint.paint_changes_saved": "Правки рисунка сохранены",
@@ -15940,5 +15938,12 @@
  "eng.armengine.change_repoint": "{engine}: обычная модель {old} -> {mesh}",
  "eng.armengine.users": "Используют: {n} отряд(ов), {units}",
  "core.anarchy": "Anarchy",
- "core.perry": "Perry"
+ "core.perry": "Perry",
+ "eng.server.paint_strokes_on_another_map": "в инструменте рисования есть несохраненные мазки на карте {files}, которая отличается от карты этой кампании - сначала сохраните их или отмените",
+ "armory.exp_replace_shared": {
+  "one": "{count} другой отряд носит {name} и тоже получает новую модель: {units}",
+  "few": "{count} других отряда носят {name} и тоже получают новую модель: {units}",
+  "many": "{count} других отрядов носят {name} и тоже получают новую модель: {units}",
+  "other": "{count} другого отряда носит {name} и тоже получает новую модель: {units}"
+ }
 }

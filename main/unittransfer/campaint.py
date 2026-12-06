@@ -1051,25 +1051,28 @@ def map_campaigns(mod) -> List[dict]:
     return out
 
 
-#: what puts pixels on the base map, and so what a campaign that does not show
-#: the base map may not do. Undo, redo, save and discard act on strokes already
-#: made on a campaign that did show them, and stay open.
+#: what puts pixels on the map on the screen. A session holding strokes on one
+#: campaign's map refuses these from a campaign showing another map (server
+#: ``_paint``); undo, redo, save and discard act on the map that was painted.
 PAINTS = ("paint", "region_start")
 
 
 def paints_for(mod, campaign: str, action: str = "paint") -> str:
     """Why the brush may not paint while ``campaign`` is on the screen, or "".
 
-    The brush paints ``world/maps/base``. A campaign that ships its own copy of
-    a file the map is judged on is drawn from that copy
-    (:func:`campmap.campaign_map`), so a stroke there would change the map of
-    every campaign that reads the base and nothing on the screen - the one
-    thing a paint tool must never do. Refused with the files, and with the
-    campaigns that do read the base, so the sentence says where to go instead.
+    Since R-20261205-7BF35F the brush paints the map on the screen: a campaign
+    that ships its own copy of a layer has that copy painted and saved
+    (:func:`apply_paint` writes :func:`campmap.rel_of`), so a stroke is
+    refused nowhere. A mod whose only campaign ships its own map could not be
+    painted at all before. What stays refused is starting a new province
+    there: :func:`map_campaigns` and the wizard write the record into the
+    campaigns that read ``world/maps/base``, not into one with its own
+    ``map_regions.tga``. Refused with the files, and with the campaigns that
+    do read the base, so the sentence says where to go instead.
     """
     from .campmap import MAP_FILES, base_readers, shipped
     from .campstrat import DEFAULT_CAMPAIGN
-    if action not in PAINTS:
+    if action != "region_start":
         return ""
     campaign = campaign or DEFAULT_CAMPAIGN
     own = [n for n in shipped(mod, campaign) if n in MAP_FILES]
@@ -1077,13 +1080,11 @@ def paints_for(mod, campaign: str, action: str = "paint") -> str:
         return ""
     readers = base_readers(mod)
     return (f"{campaign} reads its own " + ", ".join(own) + " from its campaign "
-            f"folder, so the map on the screen is that one. The brush paints "
-            f"world/maps/base, which {campaign} does not show: a stroke here "
-            f"would change the map of "
-            + (", ".join(readers) if readers else "no campaign at all")
-            + " and nothing you can see. "
+            f"folder. The brush paints that copy, but a new province is made "
+            f"on world/maps/base only, which {campaign} does not show and "
+            + (", ".join(readers) if readers else "no campaign") + " does. "
             + ("Pick " + ("that campaign" if len(readers) == 1 else
-                          "one of those campaigns") + " to paint the base map."
+                          "one of those campaigns") + " to add a province."
                if readers else "Nothing in this mod reads the base map."))
 
 
@@ -2111,14 +2112,19 @@ def apply_paint(p: PaintPlan) -> dict:
         target.parent.mkdir(parents=True, exist_ok=True)
         return target
 
+    # each layer goes back to the file it was read from: a campaign's own copy
+    # when the painted map reads one (R-20261205-7BF35F), the base's otherwise
+    from .campmap import rel_of
+    cm = p.session.cm if p.session is not None else None
     for code, data in p.data.items():
-        rel = f"{BASE_REL}/{LAYER_BY_CODE[code]['file']}"
+        name = LAYER_BY_CODE[code]["file"]
+        rel = rel_of(cm, name) if cm is not None else f"{BASE_REL}/{name}"
         target = keep(rel)
         target.write_bytes(data)
         file_op("WRITE", target, f"{len(data)} bytes")
 
     if p.region_text:
-        target = keep(REGIONS_REL)
+        target = keep(rel_of(cm, REGIONS_NAME) if cm is not None else REGIONS_REL)
         write_text(target, p.region_text, ENCODING)
         file_op("WRITE", target, f"{len(p.region_text)} bytes")
 
@@ -2132,6 +2138,11 @@ def apply_paint(p: PaintPlan) -> dict:
         write_text(target, text, ENCODING)
         file_op("WRITE", target, f"{len(text)} bytes")
 
+    # the painted campaign's own compiled map is as stale as the base one
+    if cm is not None and cm.home is not None and (cm.home / RWM_NAME).is_file():
+        own_rwm = (cm.home / RWM_NAME).relative_to(Path(mod.data)).as_posix()
+        if own_rwm not in p.deletes:
+            p.deletes.append(own_rwm)
     for rel in [RWM_REL] + list(p.deletes):
         rwm = Path(mod.data) / rel
         if rwm.exists():

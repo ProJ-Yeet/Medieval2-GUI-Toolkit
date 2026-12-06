@@ -284,9 +284,9 @@ EDU cleanup (export_descr_unit.txt as a whole, see :mod:`unittransfer.edusort`)
 
 Campaign Map mode (the ten TGA layers and descr_regions.txt, see
 :mod:`unittransfer.campmap`). Every read route below takes `&campaign=`: a
-campaign that ships its own copy of a map file is drawn, probed and checked on
-it (`Registry.map_for`, 22c). The palette and the brush stay on world/maps/base,
-and a stroke sent with a campaign that does not show the base map is refused.
+campaign that ships its own copy of a map file is drawn, probed, checked and
+painted on it (`Registry.map_for`, 22c; painted since R-20261205-7BF35F). Only a
+new province stays on world/maps/base.
   GET  /api/map?mod=[&campaign=] -> the manifest: tile grid, ten layers with
                                     what is wrong with each and which file each
                                     is drawn from (`rel`), the region table, and
@@ -1380,7 +1380,9 @@ class Registry:
             # where the map is read, so the page's own reload after that save
             # already shows them - see campaint.PaintSession.rebase
             held = campaint.peek(name)
-            if held is not None and held.cm is not cm and not held.rebase(mod, cm):
+            # a session painting a campaign's own map is not this object's
+            if (held is not None and held.cm.home is None and held.cm is not cm
+                    and not held.rebase(mod, cm)):
                 log.info("MAP    %s: a painted layer changed on disk; the "
                          "unsaved strokes cannot follow the re-read", name)
         log.info("MAP    %s: %dx%d, %s, read in %.2fs", name,
@@ -5763,13 +5765,29 @@ class Handler(BaseHTTPRequestHandler):
         try:
             name = body["mod"]
             mod = self.registry.describe(name)
-            cm = self.registry.campaign_map(name)
+            camp = body.get("campaign") or ""
+            # R-20261205-7BF35F: the brush paints the map on the screen, a
+            # campaign's own copy when it ships one. Undo, redo, save and
+            # discard act on the map the held strokes were made on, whichever
+            # campaign is open now.
+            held = campaint.peek(name)
+            if (held is not None and held.has_work() and action not in campaint.PAINTS
+                    and getattr(held, "campaign", None) is not None):
+                camp = held.campaign
+            cm = self.registry.map_for(name, camp)
         except (KeyError, campmap.MapError, ModDataError, OSError) as e:
             return {"error": str(e)}
-        refused = campaint.paints_for(mod, body.get("campaign") or "", action)
+        refused = campaint.paints_for(mod, camp, action)
         if refused:
             return {"error": refused}
+        if (held is not None and held.has_work() and action in campaint.PAINTS
+                and held.cm.home != cm.home):
+            return {"error": _i18n.msg(
+                "eng.server.paint_strokes_on_another_map",
+                "the paint tool has unsaved strokes on {files}, another map than this campaign's - save or discard them first",
+                files=", ".join(held.state()["files"])), "state": held.state()}
         sess, reset = campaint.session(name, mod, cm)
+        sess.campaign = camp
         try:
             if action == "paint":
                 out = campaint.paint(sess, body)
@@ -7309,7 +7327,7 @@ class Handler(BaseHTTPRequestHandler):
 
         # The campaign whose map is on the screen (22b's follow-up). A campaign
         # that ships its own map files is drawn, probed and checked on those; the
-        # palette and the brush stay on the base map, which is what they paint.
+        # palette and the brush follow it: the brush paints the map on the screen.
         camp = (q.get("campaign") or [""])[0]
         try:
             base = self.registry.campaign_map(name)
@@ -7334,9 +7352,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/map/palette":
             # Everything the brush may write, in one call: eight small tables
             # and the three sea colours measured off this mod's own map. Read
-            # once when the paint panel opens, like /api/map itself. Always the
-            # base map's: the brush paints world/maps/base and nothing else.
-            return self._json(campaint.palettes(base))
+            # once when the paint panel opens, like /api/map itself. The map
+            # on the screen's, which is the one the brush paints.
+            return self._json(campaint.palettes(cm))
 
         if path == "/api/map/terrain":
             # 23a, D7 and T1. Two answers off one plan: the facts, which the

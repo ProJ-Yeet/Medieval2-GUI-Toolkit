@@ -2533,8 +2533,6 @@
  },
  "campaint.one_tile_per_click_or_drag": "每次点击或拖动绘制一个图块",
  "campaint.open_it_and_paint": "打开并绘制",
- "campaint.own_map_no_readers": "{campaign} 从 {folder} 读取自己的地图，画笔绘制的却是 world/maps/base，因此不会显示。此模组没有战役读取基础地图。",
- "campaint.own_map_open_with_readers": "{campaign} 从 {folder} 读取自己的地图，画笔绘制的却是 world/maps/base，因此不会显示。请通过 🏰 战役打开 {readers} 后绘制。",
  "campaint.paint": "<span class=\"k\">绘制</span> {x}",
  "campaint.paint_2": "🖌 绘制{on}",
  "campaint.paint_changes_saved": "地图绘制修改已保存",
@@ -3100,7 +3098,7 @@
  "campmap.reading_the_layer": "正在读取图层…",
  "campmap.reading_the_region_layer": "正在读取地区图层…",
  "campmap.reading_the_ten_layers": "正在读取十个图层…",
- "campmap.reads_own_map": "{campaign} 使用自己的地图：{own}，来源为 <code>{folder}</code>。图层、指针下方的名称和 ✓ 检查均对应此地图。此处禁用画笔，因为它绘制的是 <code>world/maps/base</code>{readers_note}。",
+ "campmap.reads_own_map": "战役 {campaign} 使用自己的地图：{own}，来自 <code>{folder}</code>。图层、指针下方的名称、✓ 检查和画笔都属于这张地图。新行省只能在 <code>world/maps/base</code>{readers_note} 中创建。",
  "campmap.real_world": "现实世界",
  "campmap.rebel_type": "叛军类型",
  "campmap.rebels": "叛军",
@@ -14358,5 +14356,9 @@
  "eng.armengine.no_template": "{rel} 在此模组、游戏及其资源包中均不存在",
  "eng.armengine.change_new": "新围攻器械 {new}，由 {engine} 复制而来，其正常状态模型为 {mesh}",
  "core.anarchy": "Anarchy",
- "core.perry": "Perry"
+ "core.perry": "Perry",
+ "eng.server.paint_strokes_on_another_map": "画笔工具在 {files} 上有未保存的笔触，这是一张不同于此战役的地图 - 请先保存或放弃这些笔触",
+ "armory.exp_replace_shared": {
+  "other": "{count} 个其他部队穿着 {name}，也会获得新模型：{units}"
+ }
 }

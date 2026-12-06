@@ -2619,8 +2619,6 @@
  },
  "campaint.one_tile_per_click_or_drag": "Une tuile par clic ou déplacement",
  "campaint.open_it_and_paint": "Ouvrir et peindre",
- "campaint.own_map_no_readers": "{campaign} lit sa propre carte depuis {folder}, mais le pinceau peint world/maps/base, qui n’y est pas affiché. Aucune campagne de ce mod ne lit la carte de base.",
- "campaint.own_map_open_with_readers": "{campaign} lit sa propre carte depuis {folder}, mais le pinceau peint world/maps/base, qui n’y est pas affiché. Ouvrez {readers} avec 🏰 Campagne pour peindre.",
  "campaint.paint": "<span class=\"k\">Peindre</span> {x}",
  "campaint.paint_2": "🖌 Peindre{on}",
  "campaint.paint_changes_saved": "Modifications de peinture enregistrées",
@@ -3240,7 +3238,7 @@
  "campmap.reading_the_layer": "lecture de la couche…",
  "campmap.reading_the_region_layer": "lecture de la couche des régions…",
  "campmap.reading_the_ten_layers": "lecture des dix couches…",
- "campmap.reads_own_map": "{campaign} lit sa propre carte : {own}, depuis <code>{folder}</code>. Les couches, les noms sous le pointeur et ✓ Vérifier concernent cette carte. Le pinceau est désactivé ici car il peint <code>world/maps/base</code>{readers_note}.",
+ "campmap.reads_own_map": "La campagne {campaign} utilise sa propre carte : {own}, depuis <code>{folder}</code>. Les couches, les noms sous le pointeur, ✓ Vérifier et le pinceau correspondent à cette carte. Une nouvelle province ne peut être créée que dans <code>world/maps/base</code>{readers_note}.",
  "campmap.real_world": "Monde réel",
  "campmap.rebel_type": "Type de rebelle",
  "campmap.rebels": "Rebelles",
@@ -15165,5 +15163,11 @@
  "eng.armengine.change_repoint": "{engine} : modèle normal {old} -> {mesh}",
  "eng.armengine.users": "{n} unité(s) l’utilisent : {units}",
  "core.anarchy": "Anarchy",
- "core.perry": "Perry"
+ "core.perry": "Perry",
+ "eng.server.paint_strokes_on_another_map": "l'outil de peinture a des traits non enregistrés sur {files}, une autre carte que celle de cette campagne - enregistrez-les ou abandonnez-les d'abord",
+ "armory.exp_replace_shared": {
+  "one": "{count} autre unité porte {name} et reçoit aussi le nouveau modèle : {units}",
+  "many": "{count} autres unités portent {name} et reçoivent aussi le nouveau modèle : {units}",
+  "other": "{count} autres unités portent {name} et reçoivent aussi le nouveau modèle : {units}"
+ }
 }

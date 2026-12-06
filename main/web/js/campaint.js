@@ -88,17 +88,6 @@ function cpaintArmed(){
 function cpaintToggle(){
   const p = state.cpaint;
   if(!p) return;
-  // A campaign that reads its own map is drawn from it, and the brush paints
-  // world/maps/base: arming it there would paint a map nobody can see. The
-  // server refuses the stroke too; this says so before anybody tries one.
-  const h = state.cmap && state.cmap.man && state.cmap.man.campaign_map;
-  if(!p.on && h && h.paints === false){
-    p.err = (h.readers || []).length
-      ? tt('campaint.own_map_open_with_readers',{campaign:h.campaign,folder:h.folder,readers:h.readers.join(' or ')})
-      : tt('campaint.own_map_no_readers',{campaign:h.campaign,folder:h.folder});
-    cpaintPaint();
-    return;
-  }
   p.on = !p.on;
   if(p.on && state.cmap) state.cmap.selectMode = false;
   p.err = ''; p.note = '';
@@ -111,7 +100,8 @@ function cpaintToggle(){
 async function cpaintLoadPalette(){
   const p = state.cpaint;
   p.palErr = '';
-  try{ p.pal = await api.get(`/api/map/palette?mod=${enc(p.mod)}`); }
+  // the map on the screen's: a campaign's own copy is what the brush paints
+  try{ p.pal = await api.get(`/api/map/palette?mod=${enc(p.mod)}${cmapCampQ()}`); }
   catch(e){ p.palErr = errText(e); }
   if(state.cpaint !== p) return;
   // open on the region the map is already showing, if one is selected
@@ -141,8 +131,7 @@ async function cpaintPost(action, body){
   p.busy = true;
   cpaintWorkspacePaint();
   let r;
-  // the campaign on the screen, so the server can refuse a stroke that
-  // campaign would never show (campaint.paints_for)
+  // the campaign on the screen, so the stroke lands on the map it shows
   const camp = (state.cmap && state.cmap.campaign) || '';
   try{ r = await api.post(`/api/map/${action}`,
                           Object.assign({mod: p.mod, campaign: camp}, body)); }

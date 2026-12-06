@@ -2324,8 +2324,6 @@
  },
  "campaint.one_tile_per_click_or_drag": "Tıklama veya sürükleme başına bir karo",
  "campaint.open_it_and_paint": "Aç ve boya",
- "campaint.own_map_no_readers": "{campaign}, kendi haritasını {folder}'den okur ve fırça, göstermediği dünyayı/haritaları/tabanını boyar. Bu moddaki hiçbir kampanya temel haritayı okumaz.",
- "campaint.own_map_open_with_readers": "{campaign}, kendi haritasını {folder}'den okur ve fırça, göstermediği dünyayı/haritaları/tabanını boyar. Boyamak için {readers}'yi 🏰 Kampanyası ile açın.",
  "campaint.paint": "<span class=\"k\">Boya</span> {x}",
  "campaint.paint_2": "🖌 Boya{on}",
  "campaint.paint_changes_saved": "Boya değişiklikleri kaydedildi",
@@ -2919,7 +2917,7 @@
  "campmap.reading_the_layer": "katmanı okuyorum…",
  "campmap.reading_the_region_layer": "bölge katmanı okunuyor…",
  "campmap.reading_the_ten_layers": "on katmanı okuyorum…",
- "campmap.reads_own_map": "{campaign} kendi haritasını okur: {own} , <code>{folder}</code>'den. Katmanlar, işaretçinin altındaki adlar ve ✓ İşareti o haritadır. <code>world/maps/base</code> {readers_note}'yi boyadığı için fırça burada kapalı.",
+ "campmap.reads_own_map": "Kampanya {campaign} kendi haritasını kullanır: {own}, <code>{folder}</code> klasöründen. Katmanlar, işaretçinin altındaki adlar, ✓ Kontrol et ve fırça bu haritaya aittir. Yeni bir eyalet yalnızca <code>world/maps/base</code>{readers_note} içinde oluşturulur.",
  "campmap.real_world": "Gerçek dünya",
  "campmap.rebel_type": "isyancı tipi",
  "campmap.rebels": "İsyancılar",
@@ -14512,5 +14510,10 @@
  "eng.armengine.users": "{n} birim kullanıyor: {units}",
  "armory.engine_note": "Modeli, içinde belirtilen dokularla birlikte siege_engines klasörüne yazar ve descr_engines.txt dosyasını değiştirir. Yalnızca normal model değişir; ölmekte olan ve ölü modeller aynı kalır. Yeni makine, bir birim onu kendi kuşatma makinesi olarak belirttiğinde kullanılır.",
  "core.anarchy": "Anarchy",
- "core.perry": "Perry"
+ "core.perry": "Perry",
+ "eng.server.paint_strokes_on_another_map": "boyama aracında {files} üzerinde kaydedilmemiş fırça darbeleri var; bu harita kampanyanın haritasından farklı - önce kaydedin veya silin",
+ "armory.exp_replace_shared": {
+  "one": "{count} diğer birim {name} giyer ve yeni modeli de alır: {units}",
+  "other": "{count} diğer birim {name} giyer ve yeni modeli de alır: {units}"
+ }
 }

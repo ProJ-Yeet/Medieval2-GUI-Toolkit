@@ -2401,8 +2401,6 @@
  },
  "campaint.one_tile_per_click_or_drag": "Una casilla por clic o arrastre",
  "campaint.open_it_and_paint": "Abrirla y pintar",
- "campaint.own_map_no_readers": "{campaign} lee su propio mapa de {folder}, y el pincel pinta world/maps/base, que no muestra. Ninguna campaña de este mod lee el mapa base.",
- "campaint.own_map_open_with_readers": "{campaign} lee su propio mapa de {folder}, y el pincel pinta world/maps/base, que no muestra. Abre {readers} con 🏰 Campaña para pintar.",
  "campaint.paint": "<span class=\"k\">Pintar</span> {x}",
  "campaint.paint_2": "🖌 Pintar{on}",
  "campaint.paint_changes_saved": "Cambios de pintura guardados",
@@ -3023,7 +3021,7 @@
  "campmap.reading_the_layer": "leyendo la capa…",
  "campmap.reading_the_region_layer": "leyendo la capa de regiones…",
  "campmap.reading_the_ten_layers": "leyendo las diez capas…",
- "campmap.reads_own_map": "{campaign} lee su propio mapa: {own}, de <code>{folder}</code>. Las capas, los nombres bajo el puntero y ✓ Comprobar son de ese mapa. Aquí el pincel está desactivado, porque pinta <code>world/maps/base</code>{readers_note}.",
+ "campmap.reads_own_map": "La campaña {campaign} usa su propio mapa: {own}, de <code>{folder}</code>. Las capas, los nombres bajo el puntero, ✓ Comprobar y el pincel corresponden a ese mapa. Solo se puede crear una provincia en <code>world/maps/base</code>{readers_note}.",
  "campmap.real_world": "Mundo real",
  "campmap.rebel_type": "Tipo de rebelde",
  "campmap.rebels": "Rebeldes",
@@ -15546,5 +15544,11 @@
  "eng.armengine.change_repoint": "{engine}: modelo normal {old} -> {mesh}",
  "eng.armengine.users": "La usan {n} unidad(es): {units}",
  "core.anarchy": "Anarchy",
- "core.perry": "Perry"
+ "core.perry": "Perry",
+ "eng.server.paint_strokes_on_another_map": "la herramienta de pintura tiene trazos sin guardar en {files}, un mapa distinto al de esta campaña - guárdalos o descártalos primero",
+ "armory.exp_replace_shared": {
+  "one": "{count} unidad más lleva {name} y también obtiene el nuevo modelo: {units}",
+  "many": "{count} unidades más llevan {name} y también obtienen el nuevo modelo: {units}",
+  "other": "{count} unidades más llevan {name} y también obtienen el nuevo modelo: {units}"
+ }
 }

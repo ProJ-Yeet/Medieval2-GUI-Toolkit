@@ -2908,8 +2908,6 @@
  },
  "campaint.one_tile_per_click_or_drag": "Jeden kafelek na kliknięcie lub przeciągnięcie",
  "campaint.open_it_and_paint": "Otwórz i maluj",
- "campaint.own_map_no_readers": "{campaign} czyta własną mapę z {folder} , a pędzel maluje world/maps/base, czego nie pokazuje. Żadna kampania w tym modzie nie czyta mapy podstawowej.",
- "campaint.own_map_open_with_readers": "{campaign} czyta własną mapę z {folder} , a pędzel maluje world/maps/base, czego nie pokazuje. Otwórz {readers} z 🏰 Kampanią do malowania.",
  "campaint.paint": "<span class=\"k\">Malowanie</span> {x}",
  "campaint.paint_2": "🖌 Malowanie{on}",
  "campaint.paint_changes_saved": "Zapisano zmiany malowania",
@@ -3557,7 +3555,7 @@
  "campmap.reading_the_layer": "wczytywanie warstwy…",
  "campmap.reading_the_region_layer": "wczytywanie warstwy regionów…",
  "campmap.reading_the_ten_layers": "wczytywanie dziesięciu warstw…",
- "campmap.reads_own_map": "Kampania {campaign} odczytuje własną mapę: {own}, z <code>{folder}</code>. Warstwy, nazwy pod wskaźnikiem i ✓ Sprawdź dotyczą tej mapy. Pędzel jest tutaj wyłączony, ponieważ maluje <code>world/maps/base</code>{readers_note}.",
+ "campmap.reads_own_map": "Kampania {campaign} korzysta z własnej mapy: {own}, z <code>{folder}</code>. Warstwy, nazwy pod wskaźnikiem, ✓ Sprawdź i pędzel dotyczą tej mapy. Nową prowincję można utworzyć tylko w <code>world/maps/base</code>{readers_note}.",
  "campmap.real_world": "Świat rzeczywisty",
  "campmap.rebel_type": "Typ rebeliantów",
  "campmap.rebels": "Rebelianci",
@@ -15813,5 +15811,12 @@
  "eng.armengine.change_repoint": "{engine}: normalny model {old} -> {mesh}",
  "eng.armengine.users": "Używa jej {n} jednostek: {units}",
  "core.anarchy": "Anarchy",
- "core.perry": "Perry"
+ "core.perry": "Perry",
+ "eng.server.paint_strokes_on_another_map": "narzędzie malowania ma niezapisane pociągnięcia na mapie {files}, innej niż mapa tej kampanii - najpierw je zapisz lub odrzuć",
+ "armory.exp_replace_shared": {
+  "one": "{count} inna jednostka nosi {name} i otrzymuje również nowy model: {units}",
+  "few": "{count} inne jednostki noszą {name} i otrzymują również nowy model: {units}",
+  "many": "{count} innych jednostek nosi {name} i otrzymuje również nowy model: {units}",
+  "other": "{count} innej jednostki nosi {name} i otrzymuje również nowy model: {units}"
+ }
 }
