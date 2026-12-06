@@ -430,6 +430,18 @@ function v3HostEl(host){
   return id ? document.getElementById(id) : document.querySelector('#modal .mbody');
 }
 
+/* 2026-12-06: which of a model's skins a faction wears: the first of `factions`
+   a sheet on the disk lists, -1 when none does. A mount's modeldb entry lists
+   its sheets by faction as a man's does, and the game dresses a unit's horse
+   in its owner's, so the mount follows its rider's faction by this. */
+function v3SkinFor(skins, factions){
+  for(const f of (factions || []).map(x => (x || '').toLowerCase())){
+    const at = (skins || []).findIndex(k => k.exists !== false && (k.factions || []).some(x => x.toLowerCase() === f));
+    if(at >= 0) return at;
+  }
+  return -1;
+}
+
 /* What to call a skin in the picker: the faction that uses it, and how many
    others share it. A skin used by everyone is named for the file instead -
    there is no one faction it belongs to. */
@@ -1079,7 +1091,13 @@ function v3Parse(buf){
 /* --- controls ------------------------------------------------------------- */
 
 function v3SetLod(v){ if(!v3) return; v3.lod = +v; v3Stop(); v3.geo = null; v3Load(); }
-function v3SetSkin(v){ if(!v3) return; v3.skin = +v; v3LoadSkin(v3Gen); v3Facts(); v3SwapState(); }
+function v3SetSkin(v){
+  if(!v3) return;
+  v3.skin = +v; v3LoadSkin(v3Gen); v3Facts(); v3SwapState();
+  // the mount he rides changes into the same faction's sheet
+  const m = v3.anim && v3.anim.mount, s = m && m.x && v3AnimMountSkin(m.x.info);
+  if(s) v3AnimExtraSkin(m.x, s, v3);
+}
 
 /* A model opened out of a folder that is not a mod (meshfolder.py). Its skins,
    LODs and geometry come through the same routes as a mod's; it has no

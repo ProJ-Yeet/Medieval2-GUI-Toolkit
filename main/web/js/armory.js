@@ -645,6 +645,22 @@ function armSetSkin(key, i){
   a.skin = i; armSave();
   const live = ARM.assets.get(key);
   if(live) armLoadSkin(a, live);
+  armMountSkinFollow(key);
+}
+/* 2026-12-06: a loaded horse under a loaded rider changes into the sheet of
+   the rider's faction, where its own entry lists one (v3SkinFor). */
+async function armMountSkinFollow(key){
+  if(typeof armAnimMountOf !== 'function') return;
+  const a = armProj().assets.find(x => armAssetKey(x) === key), live = ARM.assets.get(key);
+  const mine = live && live.view && (live.view.skins || [])[(a && a.skin) || 0];
+  if(!mine) return;
+  const found = await armAnimMountOf(key), mkey = found && armAssetKey(found.asset), mlive = mkey && ARM.assets.get(mkey);
+  if(!mlive || !mlive.view) return;
+  const at = v3SkinFor(mlive.view.skins, mine.factions);
+  if(at < 0 || (found.asset.skin || 0) === at) return;
+  found.asset.skin = at; armSave();
+  armLoadSkin(found.asset, mlive);
+  armPaintAssets();
 }
 function armRemoveAsset(key){
   const p = armProj();

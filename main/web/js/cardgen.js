@@ -866,21 +866,28 @@ function cgUgHtml(){
 /* 2026-11-24: every model's sheets read again, by hand (each is asked for a
    few times by itself first, armLoadSkin). */
 async function cgTexReload(){
-  const own = armAssetKey({kind: 'entry', mod: CG_UNIT.mod, entry: CG_UNIT.entry});
-  const keys = new Set(cgAllObjects().map(o => ((o.src || [])[0] || {}).asset).filter(Boolean));
   toast(tt('cards.gen_tex_reloading'));
-  await Promise.all([...keys].map(k => {
-    const live = ARM.assets.get(k);
-    if(!live || !live.asset || live.asset.kind !== 'entry') return null;
-    return armLoadSkin(k === own ? {...live.asset, skin: cgSkinOf(cg().texFaction)} : live.asset, live);
-  }));
+  await cgSkinsLoad(cg().texFaction);
   cgDraw();
+}
+/* Every loaded model of the card in the faction's sheets: the unit's own by
+   its skins (cgSkinOf), and 2026-12-06 its mount, animals and crew too, each
+   by its own entry's skin for that faction (v3SkinFor), else its first. */
+function cgSkinsLoad(f){
+  const own = armAssetKey({kind: 'entry', mod: CG_UNIT.mod, entry: CG_UNIT.entry});
+  const keys = new Set([own, ...cgAllObjects().map(o => ((o.src || [])[0] || {}).asset).filter(Boolean)]);
+  return Promise.all([...keys].map(k => {
+    const live = ARM.assets.get(k);
+    if(!live || !live.asset || live.asset.kind !== 'entry' || !live.view) return null;
+    const skin = k === own ? cgSkinOf(f) : Math.max(0, v3SkinFor(live.view.skins, f ? [f] : []));
+    return armLoadSkin({...live.asset, skin}, live);
+  }));
 }
 function cgPeekTexReload(){
   const v = cgPeekLive();
   if(!v) return;
   v3LoadSkin(v3Gen);
-  const m = v.anim && v.anim.mount, skin = m && m.x && (m.x.info.skins || []).find(x => x.exists);
+  const m = v.anim && v.anim.mount, skin = m && m.x && v3AnimMountSkin(m.x.info);
   if(skin) v3AnimExtraSkin(m.x, skin, v);
 }
 /* 2026-11-24: whose textures the model wears. A model lists a texture per
@@ -918,8 +925,7 @@ function cgOwnerSkin(u, skins){
 }
 async function cgTexPick(f){
   const c = cg(); c.texFaction = f; c.give = null;
-  const a = {kind: 'entry', mod: CG_UNIT.mod, entry: CG_UNIT.entry}, live = ARM.assets.get(armAssetKey(a));
-  if(live) await armLoadSkin({...a, skin: cgSkinOf(f)}, live);
+  await cgSkinsLoad(f);
   cgDraw();
 }
 /* armour_ug_models lists a model per upgrade level from 0. 2026-11-24: only

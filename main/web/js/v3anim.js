@@ -1116,7 +1116,7 @@ async function v3AnimMountLoad(){
   const parts = new Map();
   geo.groups.forEach((g, idx) => { const k = (g.name || '').toLowerCase(); if(!parts.has(k)) parts.set(k, idx); });
   const groups = [...parts.entries()].filter(([k]) => !v3SlotHidden(k)).map(([, idx]) => idx);
-  const skin = (info.skins || []).find(s => s.exists) || null;
+  const skin = v3AnimMountSkin(info);
   m.x = {geo, info, list, groups, entry: r.entry, uScale: skin && skin.attach ? 1.0 : 0.5,
          pos: new Float32Array(geo.vertices * 3), nrm: geo.normals ? new Float32Array(geo.vertices * 3) : null};
   m.skel = r.skeleton || (((list.sets || [])[0] || {}).primary || '');
@@ -1159,6 +1159,14 @@ function v3AnimCrewStep(g, root){
     v3aSkin(g, v3aCarry(pose, root.at, c.offs[i + 1], root.lift), c.bind, c.map, x.pos, x.nrm, [0, 0, 0]);
     v3ExtraUpload(x);
   });
+}
+
+/* 2026-12-06: the mount's sheet for its rider's: the first of the rider's
+   skin's factions the mount has a sheet for (v3SkinFor), else the first the
+   mod ships. */
+function v3AnimMountSkin(info){
+  const skins = (info && info.skins) || [], at = v3SkinFor(skins, ((v3 && v3Skin()) || {}).factions);
+  return at >= 0 ? skins[at] : skins.find(s => s.exists) || null;
 }
 
 /* A mount's sheets, glued as the model's are (v3Apply's rule for u). */
