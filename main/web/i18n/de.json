@@ -15065,5 +15065,9 @@
  "armory.exp_spill_title": "Was nicht auf ein Blatt passt, wird automatisch auf das andere verschoben, ohne verkleinert zu werden. Bei einem Reittier oder anderen Objekten, die auf einem Blatt geliefert werden, starten alle Teile auf dem Hauptblatt. Stelle die Blattgröße fest ein, damit die Option \"Bei vollem Hauptblatt das Attachment-Blatt verwenden\" greift. \"Auto\" vergrößert stattdessen das Blatt.",
  "armory.face_orientation_title": "Die Vorderseite jeder Fläche ist blau, die Rückseite rot. Eine von außen sichtbare rote Fläche zeigt nach innen, und das Spiel blendet sie aus.",
  "armory.flip_faces": "Flächen umdrehen",
- "armory.flip_faces_title": "Kehren Sie die Ausrichtung der ausgewählten Flächen um. Kehren Sie sie erneut um, um die ursprüngliche Ausrichtung wiederherzustellen. Der Export übernimmt die angezeigte Ausrichtung."
+ "armory.flip_faces_title": "Kehren Sie die Ausrichtung der ausgewählten Flächen um. Kehren Sie sie erneut um, um die ursprüngliche Ausrichtung wiederherzustellen. Der Export übernimmt die angezeigte Ausrichtung.",
+ "armory.exp_kept": "Alle Teile hier verwenden dasselbe Set aus höchstens zwei Texturen. Daher bleiben sie unverändert: Das Modell behält seine eigenen UVs, und es werden keine Texturen gebacken. Die unten gezeigten Texturblätter zeigen nur, was beim Backen entstehen würde.",
+ "armory.exp_kept_off": "Alle Teile hier verwenden dasselbe Set aus höchstens zwei Texturen. Sie würden unverändert bleiben, aber „Texturen trotzdem backen“ ist aktiviert, daher werden die UVs neu gepackt und die Texturen erneut gebacken.",
+ "armory.exp_rebake": "Texturen trotzdem backen",
+ "armory.exp_rebake_title": "UVs packen und neue Texturblätter backen, obwohl die vorhandenen Texturen der Teile unverändert übernommen werden könnten. Deaktiviert: Das Modell behält seine UVs, und seine Texturen werden unverändert gespeichert."
 }

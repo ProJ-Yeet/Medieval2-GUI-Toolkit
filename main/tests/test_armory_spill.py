@@ -46,10 +46,11 @@ try:
                  "src": [{"asset": key, "group": i}], "t": [0, 0, 0], "r": [0, 0, 0], "s": [1, 1, 1]}
                 for i, g in enumerate(horse.groups)]}
     im_of = lambda p: Image.open(p)
-    # every part on the main sheet, as a mod's horse is
+    # every part on the main sheet, as a mod's horse is; one texture would be
+    # kept as it is (test_armory_reuse), so these ask for a bake
     main_only = {str(i + 1): "main" for i in range(len(horse.groups))}
     # at 512 with a 1% margin the horse needs more than one sheet and less than two
-    small = {"size": {"both": 512}, "margin": 1.0, "obj_sheet": main_only}
+    small = {"size": {"both": 512}, "margin": 1.0, "obj_sheet": main_only, "rebake": True}
 
     off = armbake.plan(proj, None, small, image_of=im_of)
     check(f"without the option a small main sheet leaves islands off it ({len(off['sheets']['main']['left'])})",
@@ -63,7 +64,7 @@ try:
           all(b["scale"] == 1.0 for S in on["sheets"].values() for b in S["blocks"]))
     check("and the plan says how many moved", (on["auto"] or {}).get("moved", 0) == len(on["sheets"]["attach"]["blocks"]))
 
-    roomy = armbake.plan(proj, None, {"obj_sheet": main_only, "spill": True}, image_of=im_of)
+    roomy = armbake.plan(proj, None, {"obj_sheet": main_only, "spill": True, "rebake": True}, image_of=im_of)
     check("a horse that fits one sheet keeps to it with the option on",
           roomy["fits"] and not roomy["sheets"]["attach"]["blocks"])
 

@@ -15838,5 +15838,9 @@
  "armory.exp_spill_title": "To, co nie mieści się na jednym arkuszu, automatycznie trafia na drugi, bez zmniejszania. W przypadku wierzchowca lub innego obiektu mieszczącego się na jednym arkuszu wszystkie elementy dołączone zaczynają na arkuszu głównym. Ustaw stały rozmiar arkusza, aby zadziałała opcja \"Użyj arkusza elementów dołączonych, gdy główny arkusz jest pełny\". \"Auto\" zamiast tego powiększa arkusz.",
  "armory.face_orientation_title": "Przód każdej ściany jest niebieski, a tył czerwony. Czerwona ściana widoczna z zewnątrz jest skierowana do środka, więc gra ją ukrywa.",
  "armory.flip_faces": "Odwróć ściany",
- "armory.flip_faces_title": "Odwróć orientację zaznaczonych ścian. Odwróć je ponownie, aby przywrócić pierwotną orientację. Eksport zachowuje widoczną orientację."
+ "armory.flip_faces_title": "Odwróć orientację zaznaczonych ścian. Odwróć je ponownie, aby przywrócić pierwotną orientację. Eksport zachowuje widoczną orientację.",
+ "armory.exp_kept": "Wszystkie elementy używają tutaj tego samego zestawu maksymalnie dwóch tekstur, dlatego zostają one bez zmian: model zachowuje własne UV, a tekstury nie są wypalane. Poniższe arkusze tekstur pokazują jedynie wynik, jaki dałoby wypalanie.",
+ "armory.exp_kept_off": "Wszystkie elementy używają tutaj tego samego zestawu maksymalnie dwóch tekstur. Można by je zachować bez zmian, ale opcja „Mimo to wypal tekstury” jest włączona, więc UV zostaną ponownie spakowane, a tekstury wypalone.",
+ "armory.exp_rebake": "Mimo to wypal tekstury",
+ "armory.exp_rebake_title": "Spakuj UV i wypal nowe arkusze tekstur, chociaż własne tekstury elementów można by zachować bez zmian. Wyłączone: model zachowuje swoje UV, a tekstury są zapisywane bez zmian."
 }

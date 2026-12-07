@@ -1236,6 +1236,82 @@ def _sheet_of(b: Block, settings: dict, rooms: Dict[str, float]) -> str:
     return min(SHEETS, key=lambda s: rooms[s])
 
 
+def reuse_sheets(project: dict, mod_of, image_of: ImageOf = default_image_of,
+                 scope: Optional[dict] = None, settings: Optional[dict] = None) -> Optional[dict]:
+    """The sheets an export can keep as they are, or None when it must bake
+    (2026-12-07).
+
+    Kept when every part comes on the same pair of sheets (a main and an
+    attachment, two textures at most) and its UVs stay on them, so the UVs
+    already address what the game will load; and when nothing changes their
+    pixels (a dye or an emblem while dyes are applied). Parts on sheets of
+    their own, two files that would both claim the main sheet, are baked."""
+    settings = settings or {}
+    objs = in_scope(project, scope)
+    if not objs:
+        return None
+    dyes = settings.get("dyes", True) is not False
+    assets = armory.project_assets(project)
+    sheets = _Sheets(assets, mod_of, image_of)
+    pairs, kinds, first = set(), set(), None
+    for o in objs:
+        if dyes and (o.get("dye") or o.get("stamps")):
+            return None
+        for pc in o.get("src") or []:
+            if pc.get("asset") not in assets:
+                continue
+            if o.get("sheet"):
+                pc = dict(pc, sheet=o["sheet"])
+            pairs.add(sheets.paths(pc))
+            kinds.add(sheets.external(pc))
+            first = first or pc
+    if len(pairs) != 1 or len(kinds) != 1:
+        return None
+    main, att = next(iter(pairs))
+    if not main or not Path(main).is_file():
+        return None
+    # an image file's UVs address that one image; the game's layout runs two wide
+    limit = 1.0 if kinds == {True} else 2.0
+    eps = mesh.TILE_EPS
+    top = 0.0
+    for o in objs:
+        us = armory.object_mesh(o, assets, mod_of).uvs[0::2]
+        if us:
+            if min(us) < -eps or max(us) > limit + eps:
+                return None
+            top = max(top, max(us))
+    norm_main, norm_att = sheets.normal_paths(first)
+    uses_att = top > 1.0 + eps and bool(att)
+    return {"main": main, "attach": att if uses_att else "",
+            "main_normal": norm_main, "attach_normal": norm_att if uses_att else ""}
+
+
+def _kept_sheets(reuse: dict, normals: dict, objs: List[dict], image_of: ImageOf) -> Dict[str, Tuple[np.ndarray, np.ndarray]]:
+    """The kept sheets' art and normal maps, as the bake's would be: the
+    source normal map for Source, made from the art for Generic or
+    Specialized, flat for Skip."""
+    mode = (normals or {}).get("mode") or "skip"
+    out = {}
+    for s in SHEETS:
+        path = reuse["main" if s == "main" else "attach"]
+        if not path:
+            continue
+        art = np.asarray(image_of(path).convert("RGBA")).copy()
+        nmap = np.empty_like(art)
+        nmap[:] = NORMAL_FLAT
+        src_n = reuse["main_normal" if s == "main" else "attach_normal"]
+        setting = normal_setting(dict(normals or {}, mode="specialized") if mode == "source" else normals, objs[0])
+        if mode == "source" and src_n and Path(src_n).is_file():
+            n = image_of(src_n).convert("RGBA")
+            if n.size != (art.shape[1], art.shape[0]):
+                n = n.resize((art.shape[1], art.shape[0]))
+            nmap = np.asarray(n).copy()
+        elif setting is not None:
+            nmap = normal_pixels(art, setting)
+        out[s] = (art, nmap)
+    return out
+
+
 def plan(project: dict, mod_of, settings: Optional[dict] = None, image_of: ImageOf = default_image_of,
          scope: Optional[dict] = None, _state: Optional[dict] = None) -> dict:
     """The UV menu's answer: islands measured, blocks packed, room left.
@@ -1404,8 +1480,12 @@ def plan(project: dict, mod_of, settings: Optional[dict] = None, image_of: Image
         _state.update(blocks=blocks, meshes=meshes, objs=objs, sheets=sheets, per=per,
                       margin_pct=margin_pct, dyes=dyes, islands=islands)
     folded = len(islands) - len(blocks)
+    # sheets kept as they are need nothing to fit (2026-12-07)
+    reusable = reuse_sheets(project, mod_of, image_of, scope, settings)
+    kept = None if settings.get("rebake") else reusable
     return {"objects": objects, "sheets": sheets_out, "islands": len(islands), "blocks": len(blocks),
-            "folded": folded, "fits": not any(per[s]["left"] for s in SHEETS),
+            "folded": folded, "fits": bool(kept) or not any(per[s]["left"] for s in SHEETS),
+            "reuse": bool(kept), "reusable": bool(reusable),
             "settings": {"scale": scales, "block_sheet": block_sheet, "margin": margin_pct,
                          "rotate": "free" if free_turn else "quarter"},
             "turned": sum(1 for b in blocks if b.placed and b.angle),
@@ -1788,6 +1868,13 @@ def preview(project: dict, mod_of, settings: Optional[dict] = None, image_of: Im
     st: dict = {}
     answer = plan(project, mod_of, settings, image_of, scope, _state=st)
     normals = (settings or {}).get("normals") or project.get("normals") or {}
+    kept = None if (settings or {}).get("rebake") else reuse_sheets(project, mod_of, image_of, scope, settings)
+    if kept:
+        sheets = _kept_sheets(kept, normals, in_scope(project, scope), image_of)
+        return {"fits": True, "reuse": True, "normals": normals.get("mode") or "skip",
+                "sheets": {s: {"size": art.shape[1], "art": _data_url(art, side, True),
+                               "normal": _data_url(nm, side, False)}
+                           for s, (art, nm) in sheets.items()}}
     sheets = render_sheets(st, normals, image_of)
     return {"fits": answer["fits"], "normals": normals.get("mode") or "skip",
             "sheets": {s: {"size": st["per"][s]["size"],
@@ -1860,6 +1947,10 @@ def bake(project: dict, mod_of, settings: Optional[dict], out_dir: str, stem: st
     """
     stem = re.sub(r"[^A-Za-z0-9_\-]", "_", (stem or "").strip()) or "armory_model"
     report = progress or (lambda pct, label: None)
+    if not (settings or {}).get("rebake"):
+        kept = reuse_sheets(project, mod_of, image_of, scope, settings)
+        if kept:
+            return _bake_kept(project, mod_of, settings, out_dir, stem, image_of, scope, kept, report)
     report(0, "Planning UVs")
     st: dict = {}
     answer = plan(project, mod_of, settings, image_of, scope, _state=st)
@@ -1905,6 +1996,52 @@ def bake(project: dict, mod_of, settings: Optional[dict], out_dir: str, stem: st
             "sheets": {s: per[s]["size"] for s in SHEETS if per[s]["size"]},
             "normals": (normals.get("mode") or "skip"), "bones": len(model.bones),
             "missing_bones": list(model.notes)}
+
+
+def _bake_kept(project: dict, mod_of, settings: Optional[dict], out_dir: str, stem: str,
+               image_of: ImageOf, scope: Optional[dict], kept: dict, report) -> dict:
+    """The export of a model whose sheets are kept (:func:`reuse_sheets`):
+    the model with its own UVs, and its sheets written as they are - a
+    ``.texture`` copied byte for byte, any other image encoded unchanged."""
+    import shutil
+    if not str(out_dir).strip():
+        raise BakeError(_i18n.msg("eng.armbake.no_folder", "choose a folder to export to"))
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    objs = in_scope(project, scope)
+    assets = armory.project_assets(project)
+    normals = (settings or {}).get("normals") or project.get("normals") or {}
+    mode = normals.get("mode") or "skip"
+    report(10, "Keeping the textures as they are")
+    written, sizes = [], {}
+    for s, (art, nmap) in _kept_sheets(kept, normals, objs, image_of).items():
+        name = stem if s == "main" else stem + "_attach"
+        src = Path(kept["main" if s == "main" else "attach"])
+        if src.suffix.lower() == ".texture":
+            shutil.copyfile(src, out / f"{name}.texture")
+            Image.fromarray(art, "RGBA").save(out / f"{name}.png")
+            written += [f"{name}.texture", f"{name}.png"]
+        else:
+            written += _write_sheet(out, name, art)
+        src_n = kept["main_normal" if s == "main" else "attach_normal"]
+        if mode == "source" and src_n and Path(src_n).suffix.lower() == ".texture" and Path(src_n).is_file():
+            shutil.copyfile(src_n, out / f"{name}_normal.texture")
+            Image.fromarray(nmap, "RGBA").save(out / f"{name}_normal.png")
+            written += [f"{name}_normal.texture", f"{name}_normal.png"]
+        else:
+            written += _write_sheet(out, name + "_normal", nmap, normal=True)
+        sizes[s] = int(art.shape[1])
+    report(80, "Writing model")
+    meshes = {o.get("id"): armory.object_mesh(o, assets, mod_of) for o in objs}
+    model = assemble(objs, meshes, {}, bone_table(objs, assets, mod_of))
+    from . import meshwrite
+    meshwrite.write_mesh(model, out / f"{stem}.mesh")
+    written.insert(0, f"{stem}.mesh")
+    report(100, "Export complete")
+    return {"folder": str(out), "files": written, "vertices": model.vertices,
+            "triangles": model.triangles, "groups": len(model.groups), "sheets": sizes,
+            "normals": mode, "bones": len(model.bones), "missing_bones": list(model.notes),
+            "reused": True}
 
 
 #: The bone table 682 of 756 soldier meshes in Heirs of Elendil and the

@@ -14533,5 +14533,9 @@
  "armory.exp_spill_title": "Bir sayfaya sığmayanlar otomatik olarak diğer sayfaya aktarılır, ölçekleri küçültülmez. Bir binek veya tek sayfada yer alan başka bir nesne için tüm eklentiler ana sayfada başlar. Seçeneğin etkili olması için sayfa boyutunu sabitleyin. \"Ana sayfa dolduğunda eklenti sayfasını kullan\" seçeneğini işaretleyin. \"Auto\" ise sayfayı büyütür.",
  "armory.face_orientation_title": "Her yüzün ön tarafı mavi, arka tarafı kırmızıdır. Dışarıdan görünen kırmızı yüz içe bakar ve oyun onu gizler.",
  "armory.flip_faces": "Yüzleri çevir",
- "armory.flip_faces_title": "Seçili yüzlerin yönünü tersine çevirin. İlk yönlerini geri getirmek için işlemi tekrarlayın. Dışa aktarma, ekranda gösterilen yönü korur."
+ "armory.flip_faces_title": "Seçili yüzlerin yönünü tersine çevirin. İlk yönlerini geri getirmek için işlemi tekrarlayın. Dışa aktarma, ekranda gösterilen yönü korur.",
+ "armory.exp_kept": "Buradaki tüm parçalar aynı doku grubunu kullanıyor, grupta en fazla iki doku var. Bu nedenle dokular olduğu gibi korunuyor: model kendi UV'lerini koruyor ve yeni doku atlasları oluşturulmuyor. Aşağıdaki atlaslar yalnızca yeniden oluşturma işleminin üreteceği sonucu gösteriyor.",
+ "armory.exp_kept_off": "Buradaki tüm parçalar aynı doku grubunu kullanıyor, grupta en fazla iki doku var. Oldukları gibi korunabilirler, ancak “Yine de doku atlası oluştur” seçeneği açık olduğu için UV'ler yeniden paketlenir ve yeni atlaslar oluşturulur.",
+ "armory.exp_rebake": "Yine de doku atlası oluştur",
+ "armory.exp_rebake_title": "Parçaların kendi dokuları olduğu gibi korunabilecek olsa da UV'leri paketleyip yeni doku atlasları oluştur. Kapalı: model kendi UV'lerini korur ve dokuları değiştirilmeden kaydedilir."
 }

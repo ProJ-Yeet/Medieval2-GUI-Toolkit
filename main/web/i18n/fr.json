@@ -15188,5 +15188,9 @@
  "armory.exp_spill_title": "Tout ce qui ne tient pas sur une feuille passe automatiquement sur l'autre, sans réduction. Pour une monture ou tout autre objet prévu pour tenir sur une seule feuille, tous les éléments attachés commencent sur la feuille principale. Fixez la taille de la feuille pour activer l'option \"Utiliser la feuille d'éléments attachés quand la feuille principale est pleine\". \"Auto\" agrandit la feuille à la place.",
  "armory.face_orientation_title": "L'avant de chaque face est bleu, l'arrière est rouge. Une face rouge visible de l'extérieur est tournée vers l'intérieur, et le jeu la masque.",
  "armory.flip_faces": "Inverser les faces",
- "armory.flip_faces_title": "Inversez l’orientation des faces sélectionnées. Inversez-les à nouveau pour rétablir l’orientation d’origine. L’export conserve l’orientation affichée."
+ "armory.flip_faces_title": "Inversez l’orientation des faces sélectionnées. Inversez-les à nouveau pour rétablir l’orientation d’origine. L’export conserve l’orientation affichée.",
+ "armory.exp_kept": "Toutes les pièces utilisent le même ensemble de deux textures au maximum. Elles sont donc conservées telles quelles : le modèle garde ses propres UV et aucun nouvel atlas n'est généré. Les atlas ci-dessous montrent seulement le résultat qu'aurait produit cette génération.",
+ "armory.exp_kept_off": "Toutes les pièces utilisent le même ensemble de deux textures au maximum. Elles resteraient inchangées, mais l'option « Générer quand même les textures » est activée, donc les UV sont réorganisés et de nouveaux atlas sont générés.",
+ "armory.exp_rebake": "Générer quand même les textures",
+ "armory.exp_rebake_title": "Réorganiser les UV et générer de nouveaux atlas de textures, même si les textures d'origine des pièces pourraient être conservées telles quelles. Désactivée : le modèle garde ses UV et ses textures sont enregistrées sans modification."
 }

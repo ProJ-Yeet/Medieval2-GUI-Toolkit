@@ -15569,5 +15569,9 @@
  "armory.exp_spill_title": "Lo que no cabe en una hoja pasa automáticamente a la otra, sin reducirse. Para una montura o cualquier otro objeto que vaya en una sola hoja, todos sus elementos acoplados empiezan en la hoja principal. Fija el tamaño de la hoja para que surta efecto la opción \"Usar la hoja de elementos acoplados cuando se llene la principal\". \"Auto\" amplía la hoja en su lugar.",
  "armory.face_orientation_title": "La cara frontal de cada polígono aparece en azul y la trasera en rojo. Una cara roja visible desde fuera apunta hacia dentro y el juego la oculta.",
  "armory.flip_faces": "Invertir caras",
- "armory.flip_faces_title": "Invierte la orientación de las caras seleccionadas. Vuelve a invertirlas para restaurar la orientación original. La exportación conserva la orientación mostrada."
+ "armory.flip_faces_title": "Invierte la orientación de las caras seleccionadas. Vuelve a invertirlas para restaurar la orientación original. La exportación conserva la orientación mostrada.",
+ "armory.exp_kept": "Todas las piezas usan el mismo conjunto de hasta dos texturas, así que se conservan tal cual: el modelo mantiene sus propias coordenadas UV y no se hornea nada. Los atlas de texturas de abajo solo muestran lo que produciría el horneado.",
+ "armory.exp_kept_off": "Todas las piezas usan el mismo conjunto de hasta dos texturas. Se conservarían tal cual, pero la opción «Hornear texturas de todos modos» está activada, así que las UV se empaquetan de nuevo y se hornean atlas nuevos.",
+ "armory.exp_rebake": "Hornear texturas de todos modos",
+ "armory.exp_rebake_title": "Empaquetar las coordenadas UV y hornear nuevos atlas de texturas, aunque las texturas propias de las piezas podrían conservarse tal cual. Desactivado: el modelo conserva sus coordenadas UV y sus texturas se guardan sin cambios."
 }
