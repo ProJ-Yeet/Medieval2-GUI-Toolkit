@@ -1344,20 +1344,60 @@ def rotation(rx: float, ry: float, rz: float) -> List[List[float]]:
     return mul(Z, mul(Y, X))
 
 
+def _group_fp(m: mesh.MeshFile, i: int) -> str:
+    fps = m.__dict__.setdefault("_piece_fps", {})
+    if i not in fps:
+        fps[i] = fingerprint(m, m.groups[i].indices)
+    return fps[i]
+
+
+def piece_was(m: mesh.MeshFile, i: int) -> dict:
+    """What a piece remembers of the group it was taken from, to find it again
+    once the file under it is saved in another order (the page's armPieceWas)."""
+    g = m.groups[i]
+    return {"name": g.name, "mesh": g.texture_group, "tris": g.triangles, "fp": _group_fp(m, i)}
+
+
+def refind_group(m: mesh.MeshFile, was: dict, at: int) -> int:
+    """The index of the group a piece's ``was`` describes, or -1.
+
+    The group at ``at`` when its names and size still agree; else the one
+    group of the same triangles (a part renamed in its file), the one of the
+    same names and size, the one of the same names. Two candidates are no
+    answer: a piece is left out rather than given another part's geometry.
+    The page's armRefindGroup is the same rule."""
+    n = len(m.groups)
+    same = lambda j: (m.groups[j].name == was.get("name") and m.groups[j].texture_group == was.get("mesh"))
+    if 0 <= at < n and same(at) and m.groups[at].triangles == was.get("tris"):
+        return at
+    tests = [lambda j: was.get("fp") and _group_fp(m, j) == was["fp"],
+             lambda j: same(j) and m.groups[j].triangles == was.get("tris"),
+             same]
+    for t in tests:
+        hits = [j for j in range(n) if t(j)]
+        if len(hits) == 1:
+            return hits[0]
+    return -1
+
+
 def piece_group(m: mesh.MeshFile, piece: dict) -> Optional[mesh.MeshGroup]:
     """The model group a piece was taken from, or None once the model lost it.
 
     A saved project outlives the mod's files: when a model is re-exported with
     fewer groups, a piece can name one past the end. That piece is left out
     rather than stopping every draw and Check of the project
-    (report R-20261204-C80C27)."""
+    (report R-20261204-C80C27). A piece that remembers its group (``was``)
+    is found again by it when the file's order changed (2026-12-07)."""
     try:
         i = int(piece.get("group", 0))
     except (TypeError, ValueError):
         i = -1
+    was = piece.get("was")
+    if was:
+        i = refind_group(m, was, i)
     if 0 <= i < len(m.groups):
         return m.groups[i]
-    log.warning("ARMORY piece %s group %s: %s has %d group(s); the piece is left out",
+    log.warning("ARMORY piece %s group %s: %s has %d group(s) and not this one; the piece is left out",
                 piece.get("asset"), piece.get("group"), m.source or "the model", len(m.groups))
     return None
 

@@ -14527,5 +14527,11 @@
  "eng.flagbearer.nothing": "modelde sol ön kola veya ele bağlı hiçbir şey yok ve bayrak seçilmedi: önce bayrağı seçin",
  "armory.flagbearer_title": "Modelin iskeletini, oyunun sancaktarı donattığı biçimde düzenler. Önce bayrağı seçin. Bayrak, sol ön kol ve sol el bone_lupperarm kemiğine bağlanır; böylece birim hareket ederken kol dirsekten bükülü kalır ve bayrak dik durur. Sağ kol değiştirilmez. Ardından model, birimin bayrak subayı yuvasına yerleştirilir.",
  "armory.exp_flagbearer_title": "Modeli birimin bayrak subayı olarak kurar: bayrağın bulunduğu yuvaya yerleştirilir (birimde bayrak subayı yoksa yeni bir tane oluşturulur) ve modun bayrak subayının iskeletlerini kullanır. Sancaktar yap seçeneğiyle etkinleştirilir.",
- "eng.armunit.flag_no_officer": "{mod} içinde iskeletlerini kullanabileceği bir bayrak subayı yok: sancaktar biriminin iskeletlerini kullanır; bayrak sallanıyorsa mızraklı bir iskeletin girdisini seçin"
+ "eng.armunit.flag_no_officer": "{mod} içinde iskeletlerini kullanabileceği bir bayrak subayı yok: sancaktar biriminin iskeletlerini kullanır; bayrak sallanıyorsa mızraklı bir iskeletin girdisini seçin",
+ "armory.pieces_refound": "{name}, eklentileri eklendikten sonra diskte değişti. Yeni konumlarında {moved} eklenti yeniden bulundu; {lost} eklenti bulunamadı ve tekrar ekleyene kadar atlanacak.",
+ "armory.exp_spill": "Ana sayfa dolduğunda eklenti sayfasını kullan",
+ "armory.exp_spill_title": "Bir sayfaya sığmayanlar otomatik olarak diğer sayfaya aktarılır, ölçekleri küçültülmez. Bir binek veya tek sayfada yer alan başka bir nesne için tüm eklentiler ana sayfada başlar. Seçeneğin etkili olması için sayfa boyutunu sabitleyin. \"Ana sayfa dolduğunda eklenti sayfasını kullan\" seçeneğini işaretleyin. \"Auto\" ise sayfayı büyütür.",
+ "armory.face_orientation_title": "Her yüzün ön tarafı mavi, arka tarafı kırmızıdır. Dışarıdan görünen kırmızı yüz içe bakar ve oyun onu gizler.",
+ "armory.flip_faces": "Yüzleri çevir",
+ "armory.flip_faces_title": "Seçili yüzlerin yönünü tersine çevirin. İlk yönlerini geri getirmek için işlemi tekrarlayın. Dışa aktarma, ekranda gösterilen yönü korur."
 }

@@ -700,10 +700,44 @@ function armCleanNames(name, mesh){
   if(m !== mesh && armProj().objects.some(o => o.name === n && o.mesh === m)) m = armUniqueMesh(n, m);
   return [n, m];
 }
+/* 2026-12-07: a piece remembers the group it came from, so that the file
+   saved again in another order (an export over the same entry, a Blender
+   re-save after a rename) cannot hand it a neighbour's triangles. The rule is
+   armory.refind_group's: the same place while its names and size agree, else
+   the one group of the same triangles, of the same names and size, of the
+   same names; two candidates or none, and the piece is left out (-1). */
+const armPieceWas = ob => ({name: ob.name, mesh: ob.mesh, tris: ob.triangles, fp: ob.fingerprint});
+function armRefindGroup(objects, was, at){
+  const same = ob => ob.name === was.name && ob.mesh === was.mesh;
+  const here = objects[at];
+  if(here && same(here) && here.triangles === was.tris) return at;
+  for(const t of [ob => was.fp && ob.fingerprint === was.fp, ob => same(ob) && ob.triangles === was.tris, same]){
+    const hits = objects.filter(t);
+    if(hits.length === 1) return hits[0].index;
+  }
+  return -1;
+}
+/* Every piece of the project on the model just read: found again where the
+   file moved it, stamped where it has no record yet; said once. */
+function armRefindPieces(key, view){
+  let moved = 0, lost = 0;
+  for(const o of armProj().objects) for(const pc of o.src || []){
+    if(pc.asset !== key) continue;
+    if(!pc.was){ const ob = view.objects[pc.group]; if(ob) pc.was = armPieceWas(ob); continue; }
+    const i = armRefindGroup(view.objects, pc.was, pc.group);
+    if(i === pc.group) continue;
+    if(i < 0) lost++; else moved++;
+    pc.group = i;
+  }
+  if(moved || lost){
+    toast(tt('armory.pieces_refound', {moved, lost, name: view.entry || key}), 8000);
+    armSave();
+  }
+}
 function armNewObject(key, ob){
   const p = armProj();
   const [name, mesh] = armCleanNames(ob.name, ob.mesh);
-  return {id: p.nextId++, src: [{asset: key, group: ob.index}], name, mesh,
+  return {id: p.nextId++, src: [{asset: key, group: ob.index, was: armPieceWas(ob)}], name, mesh,
           flag: ob.flag, hidden: false, coll: null, t: [0, 0, 0], r: [0, 0, 0], s: [1, 1, 1],
           material: '', dye: null};
 }
@@ -754,6 +788,7 @@ async function armLoadAsset(a){
         ? await api.get('/api/armory/external?path=' + enc(a.path))
         : await api.get(`/api/armory/asset?mod=${enc(a.mod)}&entry=${enc(a.entry)}`);
       if(a.kind === 'external') a.id = live.view.id;
+      armRefindPieces(key, live.view);
       const url = a.kind === 'external' ? '/api/armory/geometry?ext=' + enc(live.view.id)
         : `/api/model/geometry?mod=${enc(a.mod)}&entry=${enc(a.entry)}&lod=0`;
       const r = await fetch(url, {cache: 'no-store'});

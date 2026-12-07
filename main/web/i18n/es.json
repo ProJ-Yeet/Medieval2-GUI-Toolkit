@@ -15563,5 +15563,11 @@
  "armory.exp_flagbearer_title": "Instala el modelo como oficial de la bandera de la unidad: va en la ranura de oficial que sostiene la bandera de la unidad, o en una nueva si la unidad no tiene ninguna, y usa los esqueletos del oficial de la bandera del mod. Se activa con Crear abanderado.",
  "eng.armunit.flag_no_officer": "{mod} no tiene ningún oficial de la bandera del que se puedan tomar los esqueletos: el abanderado usa los esqueletos de su unidad, así que elige la entrada de un esqueleto de lancero si la bandera se balancea",
  "eng.armunit.flag_skeleton": "un abanderado: usa los esqueletos de {pick}, un oficial de la bandera, para sostenerla como lo hace el abanderado del juego",
- "eng.flagbearer.nothing": "No hay nada en el antebrazo ni en la mano izquierdos del modelo, y no se ha seleccionado ninguna bandera: selecciona primero la bandera"
+ "eng.flagbearer.nothing": "No hay nada en el antebrazo ni en la mano izquierdos del modelo, y no se ha seleccionado ninguna bandera: selecciona primero la bandera",
+ "armory.pieces_refound": "Desde que se añadieron sus elementos acoplados, {name} ha cambiado en el disco. Se volvieron a encontrar {moved} elementos acoplados en sus nuevas ubicaciones; no se encontraron {lost} elementos acoplados y se omiten hasta que los añadas de nuevo.",
+ "armory.exp_spill": "Usar la hoja de elementos acoplados cuando se llene la principal",
+ "armory.exp_spill_title": "Lo que no cabe en una hoja pasa automáticamente a la otra, sin reducirse. Para una montura o cualquier otro objeto que vaya en una sola hoja, todos sus elementos acoplados empiezan en la hoja principal. Fija el tamaño de la hoja para que surta efecto la opción \"Usar la hoja de elementos acoplados cuando se llene la principal\". \"Auto\" amplía la hoja en su lugar.",
+ "armory.face_orientation_title": "La cara frontal de cada polígono aparece en azul y la trasera en rojo. Una cara roja visible desde fuera apunta hacia dentro y el juego la oculta.",
+ "armory.flip_faces": "Invertir caras",
+ "armory.flip_faces_title": "Invierte la orientación de las caras seleccionadas. Vuelve a invertirlas para restaurar la orientación original. La exportación conserva la orientación mostrada."
 }

@@ -187,6 +187,7 @@ function armFrameObjects(objs){
 function armToggle(what){
   ARM[what] = !ARM[what];
   armPaintSliders(); armPaintBar(); armFrame();
+  if(typeof armPaintDetailBar === 'function') armPaintDetailBar();
 }
 
 /* --- rotation as a 3x3, row-major, Z * Y * X: the order armRot and

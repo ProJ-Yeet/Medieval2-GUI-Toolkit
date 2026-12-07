@@ -1072,7 +1072,7 @@ function armPieceUvBox(live, pc, us){
 /* A piece's UV triangles drawn into a crop of its sheet, grown by two
    texels: RGBA, the alpha set where the piece is. */
 function armPieceMask(live, pc, crop, W, H, w, h, us){
-  if(!live.geo.uvs) return null;
+  if(!live.geo.uvs || !live.geo.groups[pc.group]) return null;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d', {willReadFrequently: true});
   x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = 4; x.lineJoin = 'round';
@@ -1267,7 +1267,7 @@ function armDetectPattern(id){
   const samples = [];
   for(const pc of o.src || []){
     const live = ARM.assets.get(pc.asset);
-    if(!live || !live.geo.uvs) continue;
+    if(!live || !live.geo.uvs || !live.geo.groups[pc.group]) continue;
     const sh = o.sheet && ARM.sheetCache.get(o.sheet);
     const img = o.sheet ? sh && sh.img : live.objImg ? live.objImg[pc.group] : live.img;
     if(!img) continue;

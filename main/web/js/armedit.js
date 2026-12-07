@@ -701,6 +701,31 @@ function armEditConnectedToggle(){
   armPaintDetailBar(); armFrame();
 }
 function armDetailClear(){ armEditClear(); armPaintDetailBar(); armFrame(); }
+/* 2026-12-07: the selected faces turned to face the other way. Each one is
+   toggled in its piece's `flip`, the list Optimize keeps and the export
+   reads, so flipping twice puts a face back. The faces stay selected. */
+function armFlipFaces(){
+  const d = ARM.detail, o = d && armObj(d.id), T = d && armEditTopo();
+  if(!o || !T || !d.sf.size) return;
+  const byPiece = new Map();
+  for(const f of d.sf){
+    const {pi, t} = T.faces[f];
+    if(!byPiece.has(pi)) byPiece.set(pi, []);
+    byPiece.get(pi).push(t);
+  }
+  for(const [pi, ts] of byPiece){
+    const pc = o.src[pi], on = new Set(pc.flip || []);
+    for(const t of ts){ if(on.has(t)) on.delete(t); else on.add(t); }
+    if(on.size) pc.flip = [...on].sort((a, b) => a - b); else delete pc.flip;
+  }
+  // face ids do not move when a face turns; its vertices and edges may
+  const faces = [...d.sf];
+  d.topo = null;
+  armEditTopo();
+  armEditClear();
+  for(const f of faces) armEditSet('f', f, true);
+  armSave(); armPaintDetailBar(); armFrame();
+}
 
 /* Drawn once per object; after that only its counts and buttons change, so
    the name being typed for a split is never repainted under the cursor. */
@@ -721,6 +746,8 @@ function armPaintDetailBar(){
       <button class="mini" id="armEditConn" onclick="armEditConnectedToggle()" title="${esc(tt('armory.connected_mode_title'))}">${tt('armory.connected_mode')}</button>
       <button class="mini" onclick="armDetailClear()">${tt('armory.clear_selection')}</button>
       <span class="count" id="armEditCount"></span>
+      <button class="mini" id="armFlipFaces" onclick="armFlipFaces()" title="${esc(tt('armory.flip_faces_title'))}">${tt('armory.flip_faces')}</button>
+      <label class="armcheck" title="${esc(tt('armory.face_orientation_title'))}"><input type="checkbox" id="armDetailOrient" onchange="armToggle('faceOrient')"> ${tt('armory.face_orientation')}</label>
       <span class="armsplit"><input id="armSplitName" value="${esc(d.splitName)}" title="${esc(tt('armory.split_name'))}"
           oninput="ARM.detail.splitName=this.value" onkeydown="event.stopPropagation();if(event.key==='Enter')armSplit(false)">
         <button class="mini primary" id="armSplitCut" onclick="armSplit(false)" title="${esc(tt('armory.split_cut_title'))}">${tt('armory.split_cut')}</button>
@@ -736,6 +763,8 @@ function armPaintDetailBar(){
   document.getElementById('armEditCount').textContent = ttN('armory.n_tris_selected', nF);
   document.getElementById('armSplitCut').disabled = !nF;
   document.getElementById('armSplitCopy').disabled = !nF;
+  document.getElementById('armFlipFaces').disabled = !nF;
+  document.getElementById('armDetailOrient').checked = !!ARM.faceOrient;
 }
 
 /* The selected faces into a new object: cut out of this one, or copied from

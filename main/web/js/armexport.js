@@ -289,6 +289,7 @@ function armExpSet(key, v){
   if(key === 'margin') s.margin = Math.max(0, Math.min(5, +v || 0));
   else if(key === 'dyes') s.dyes = !!v;
   else if(key === 'rotate') s.rotate = v ? 'free' : 'quarter';
+  else if(key === 'spill') s.spill = !!v;
   else if(key === 'size') s.size = {both: v === 'auto' ? 'auto' : +v};
   armExpReplan();
   armExpEditEnd();
@@ -602,7 +603,9 @@ function armExpUvHtml(){
         onchange="armExpSet('margin', this.value)" title="${esc(tt('armory.exp_margin_title'))}">%</label>
       <label class="armcheck"><input type="checkbox"${s.dyes ? ' checked' : ''} onchange="armExpSet('dyes', this.checked)"> ${tt('armory.exp_apply_dyes')}</label>
       <label class="armcheck" title="${esc(tt('armory.exp_free_turn_title'))}"><input type="checkbox"${s.rotate === 'free' ? ' checked' : ''}
-        onchange="armExpSet('rotate', this.checked)"> ${tt('armory.exp_free_turn')}</label></div>
+        onchange="armExpSet('rotate', this.checked)"> ${tt('armory.exp_free_turn')}</label>
+      <label class="armcheck" title="${esc(tt('armory.exp_spill_title'))}"><input type="checkbox"${s.spill ? ' checked' : ''}
+        onchange="armExpSet('spill', this.checked)"> ${tt('armory.exp_spill')}</label></div>
     <div class="count armnote">${tt('armory.exp_uv_summary', {islands: P.islands, blocks: P.blocks, folded: P.folded})}</div>
     ${P.turned ? `<div class="count armnote">${tt('armory.exp_turned', {n: P.turned})}</div>` : ''}
     ${P.auto ? `<div class="armissue warning">${P.auto.sheet ? tt('armory.exp_auto_done', {sheet: armExpLabel(P.auto.sheet), pct: Math.round(P.auto.scale * 100)})

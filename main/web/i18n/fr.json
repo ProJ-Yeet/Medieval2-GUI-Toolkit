@@ -15182,5 +15182,11 @@
  "armory.exp_flagbearer_title": "Installe le modèle comme officier porte-étendard de l'unité : il est placé dans l'emplacement d'officier qui porte l'étendard de l'unité, ou dans un nouvel emplacement si l'unité n'en a pas, et utilise les squelettes de l'officier porte-étendard du mod. Activé par Créer un porte-étendard.",
  "eng.armunit.flag_no_officer": "{mod} n'a aucun officier porte-étendard dont prendre les squelettes : le porte-étendard utilise les squelettes de son unité, choisissez donc l'entrée d'un squelette de lancier si l'étendard oscille",
  "eng.armunit.flag_skeleton": "un porte-étendard : il prend les squelettes de {pick}, un officier porte-étendard, afin de tenir l'étendard comme celui du jeu",
- "eng.flagbearer.nothing": "Aucun élément du modèle n'est sur l'avant-bras ou la main gauche, et aucun étendard n'est sélectionné : sélectionnez d'abord l'étendard"
+ "eng.flagbearer.nothing": "Aucun élément du modèle n'est sur l'avant-bras ou la main gauche, et aucun étendard n'est sélectionné : sélectionnez d'abord l'étendard",
+ "armory.pieces_refound": "Depuis l'ajout de ses éléments attachés, {name} a changé sur le disque. {moved} éléments attachés ont été retrouvés à leur nouvel emplacement ; {lost} éléments attachés sont introuvables et restent exclus jusqu'à ce que vous les ajoutiez à nouveau.",
+ "armory.exp_spill": "Utiliser la feuille d'éléments attachés quand la feuille principale est pleine",
+ "armory.exp_spill_title": "Tout ce qui ne tient pas sur une feuille passe automatiquement sur l'autre, sans réduction. Pour une monture ou tout autre objet prévu pour tenir sur une seule feuille, tous les éléments attachés commencent sur la feuille principale. Fixez la taille de la feuille pour activer l'option \"Utiliser la feuille d'éléments attachés quand la feuille principale est pleine\". \"Auto\" agrandit la feuille à la place.",
+ "armory.face_orientation_title": "L'avant de chaque face est bleu, l'arrière est rouge. Une face rouge visible de l'extérieur est tournée vers l'intérieur, et le jeu la masque.",
+ "armory.flip_faces": "Inverser les faces",
+ "armory.flip_faces_title": "Inversez l’orientation des faces sélectionnées. Inversez-les à nouveau pour rétablir l’orientation d’origine. L’export conserve l’orientation affichée."
 }

@@ -1313,10 +1313,13 @@ def plan(project: dict, mod_of, settings: Optional[dict] = None, image_of: Image
     block_sheet = dict(settings.get("block_sheet") or {})
     blocks, per = run(scales, block_sheet)
     moved = 0
-    if settings.get("auto") and any(per[s]["left"] for s in SHEETS):
+    # "spill" (2026-12-07, the UV menu's "Use the attachment sheet when full")
+    # takes only the first step on every plan, so a mount's one sheet runs
+    # over onto the second one without anything being scaled down
+    if (settings.get("auto") or settings.get("spill")) and any(per[s]["left"] for s in SHEETS):
         # first the cheap way out: blocks that did not fit go to the other
         # sheet while it has room; then, if a sheet is still full, every
-        # block on it is scaled down as one, as little as will do
+        # block on it is scaled down as one, as little as will do (auto only)
         for s in SHEETS:
             other = "attach" if s == "main" else "main"
             for b in sorted(per[s]["left"], key=lambda b: b.src_w * b.src_h):
@@ -1326,7 +1329,7 @@ def plan(project: dict, mod_of, settings: Optional[dict] = None, image_of: Image
                     block_sheet, blocks, per = trial, _b2, p2
                     moved += 1
         for s in SHEETS:
-            if not per[s]["left"]:
+            if not settings.get("auto") or not per[s]["left"]:
                 continue
             ids = {o for b in per[s]["blocks"] for o in b.objs}
 
