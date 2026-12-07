@@ -203,7 +203,9 @@ def sets_view(data_dir, sets: List[dict]) -> dict:
                                               "rel": x["rel"], "playable": bool(x["rel"]),
                                               "family": skelslots.family(x["action"])}
                                              for x in o.get("actions", [])])
-    return {"packs": whose, "sets": sets, "skeletons": skels,
+    from .launchcheck import no_animdb
+    return {"packs": whose, "no_animdb": no_animdb(Path(data_dir).parent),
+            "sets": sets, "skeletons": skels,
             "families": [{"id": f, "label": label} for f, label, _rx in skelslots.FAMILIES]}
 
 

@@ -15573,5 +15573,12 @@
  "armory.exp_kept": "Todas las piezas usan el mismo conjunto de hasta dos texturas, así que se conservan tal cual: el modelo mantiene sus propias coordenadas UV y no se hornea nada. Los atlas de texturas de abajo solo muestran lo que produciría el horneado.",
  "armory.exp_kept_off": "Todas las piezas usan el mismo conjunto de hasta dos texturas. Se conservarían tal cual, pero la opción «Hornear texturas de todos modos» está activada, así que las UV se empaquetan de nuevo y se hornean atlas nuevos.",
  "armory.exp_rebake": "Hornear texturas de todos modos",
- "armory.exp_rebake_title": "Empaquetar las coordenadas UV y hornear nuevos atlas de texturas, aunque las texturas propias de las piezas podrían conservarse tal cual. Desactivado: el modelo conserva sus coordenadas UV y sus texturas se guardan sin cambios."
+ "armory.exp_rebake_title": "Empaquetar las coordenadas UV y hornear nuevos atlas de texturas, aunque las texturas propias de las piezas podrían conservarse tal cual. Desactivado: el modelo conserva sus coordenadas UV y sus texturas se guardan sin cambios.",
+ "eng.animedit.descr_skeleton_lines_pointed": "descr_skeleton.txt: {lines} líneas de {skeletons} esqueletos que reproducían {rel} apuntan a {target}",
+ "v3anim.assign_scope": "Asignar",
+ "v3anim.assign_scope_title": "Qué líneas de descr_skeleton.txt reproducen el archivo nuevo. Otras acciones y otros esqueletos suelen reproducir el mismo archivo, y una línea que siga apuntando a él mantiene la animación anterior en el juego.",
+ "v3anim.assign_scope_action": "Solo esta acción",
+ "v3anim.assign_scope_skeleton": "Cada línea de este esqueleto que reproduce el archivo",
+ "v3anim.assign_scope_all": "Cada línea de todos los esqueletos que reproduce el archivo",
+ "v3anim.no_animdb_loose_plays": "El .cfg de este mod establece [util] no_animdb, así que el juego omite los paquetes y crea sus animaciones a partir de descr_skeleton.txt y los archivos sueltos en cada inicio: lo que se reproduce es un archivo suelto."
 }

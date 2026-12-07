@@ -216,6 +216,44 @@ else:
     check("one undo puts descr_skeleton.txt back and takes the new file away",
           after == before)
 
+    # 2026-12-07: a user sped up one action and saw nothing in game. The file
+    # was played by other lines too, and only the one action was pointed at
+    # the edit. A save can now point every line that plays the file.
+    NL, T = "\r\n", "\t\t"
+    sk2 = NL.join(["Version 14", "", "type            MTW2_Mace", "",
+                   T.join(["anim", "walk", "mods/Third_Age_3/data/animations/MTW2_Mace/MTW2_Mace_walk.cas", "-fr"]),
+                   T.join(["anim", "walk_fast", "data/animations/mtw2_mace/mtw2_mace_walk.cas"]),
+                   T.join(["anim", "run", "data/animations/MTW2_Mace/MTW2_Mace_run.cas"]),
+                   "", "type            Other", "",
+                   T.join(["anim", "walk", "data/animations/MTW2_Mace/MTW2_Mace_walk.cas"]), ""])
+    (root / "data" / "descr_skeleton.txt").write_bytes(sk2.encode("latin-1"))
+    mod = Mod(root)
+    new_rel = "animations/MTW2_Mace/w2.cas"
+    one = ae.plan_save(mod, rel, edits, new_rel, {"skeleton": "MTW2_Mace", "action": "walk", "scope": "skeleton"})
+    txt = one.skeleton_edit[1] if one.skeleton_edit else ""
+    check(f"scope skeleton points both of MTW2_Mace's lines that play the file, and no other: {one.errors or one.notes[:1]}",
+          not one.errors and txt.count("w2.cas") == 2
+          and T.join(["anim", "walk", "mods/Third_Age_3/data/animations/MTW2_Mace/w2.cas", "-fr"]) + NL in txt
+          and T.join(["anim", "walk_fast", "data/animations/MTW2_Mace/w2.cas"]) + NL in txt
+          and "MTW2_Mace_run.cas" in txt
+          and txt.endswith(T.join(["anim", "walk", "data/animations/MTW2_Mace/MTW2_Mace_walk.cas"]) + NL))
+    every = ae.plan_save(mod, rel, edits, new_rel, {"skeleton": "MTW2_Mace", "action": "walk", "scope": "all"})
+    txt = every.skeleton_edit[1] if every.skeleton_edit else ""
+    check("scope all points the other skeleton's line too, and leaves run alone",
+          not every.errors and txt.count("w2.cas") == 3 and "MTW2_Mace_run.cas" in txt
+          and any("3 lines" in n and "2 skeletons" in n for n in every.notes))
+    none = ae.plan_save(mod, "animations/MTW2_Mace/MTW2_Mace_walk.cas", edits, new_rel,
+                        {"skeleton": "Nobody", "action": "walk", "scope": "skeleton"})
+    check("a skeleton with no line playing the file is refused", none.errors)
+    # the same user's .cfg set [util] no_animdb = 1: the game skips the packs
+    # and reads descr_skeleton.txt and the loose files, and the editor said
+    # the opposite
+    from unittransfer import animview, launchcheck
+    check("a mod with no .cfg does not skip the packs", not launchcheck.no_animdb(root))
+    (root / "AnimMod.cfg").write_text("[io]\nfile_first = 1\n\n[util]\nno_animdb = 1 ; loose\n", encoding="latin-1")
+    check("one whose .cfg sets [util] no_animdb = 1 does, and the animation list says so",
+          launchcheck.no_animdb(root) and animview.sets_view(root / "data", [])["no_animdb"])
+
 # ---- 5) an animation from the pack --------------------------------------------------
 rows = (casanim.actions_view(DAC, ["MTW2_Mace"])["skeletons"][0]["actions"]
         if (DAC / "descr_skeleton.txt").is_file() else [])

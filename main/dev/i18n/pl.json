@@ -15842,5 +15842,12 @@
  "armory.exp_kept": "Wszystkie elementy używają tutaj tego samego zestawu maksymalnie dwóch tekstur, dlatego zostają one bez zmian: model zachowuje własne UV, a tekstury nie są wypalane. Poniższe arkusze tekstur pokazują jedynie wynik, jaki dałoby wypalanie.",
  "armory.exp_kept_off": "Wszystkie elementy używają tutaj tego samego zestawu maksymalnie dwóch tekstur. Można by je zachować bez zmian, ale opcja „Mimo to wypal tekstury” jest włączona, więc UV zostaną ponownie spakowane, a tekstury wypalone.",
  "armory.exp_rebake": "Mimo to wypal tekstury",
- "armory.exp_rebake_title": "Spakuj UV i wypal nowe arkusze tekstur, chociaż własne tekstury elementów można by zachować bez zmian. Wyłączone: model zachowuje swoje UV, a tekstury są zapisywane bez zmian."
+ "armory.exp_rebake_title": "Spakuj UV i wypal nowe arkusze tekstur, chociaż własne tekstury elementów można by zachować bez zmian. Wyłączone: model zachowuje swoje UV, a tekstury są zapisywane bez zmian.",
+ "eng.animedit.descr_skeleton_lines_pointed": "descr_skeleton.txt: {lines} wierszy w {skeletons} szkieletach, które odtwarzały {rel}, wskazuje na {target}",
+ "v3anim.assign_scope": "Przypisz",
+ "v3anim.assign_scope_title": "Które wiersze pliku descr_skeleton.txt odtwarzają nowy plik. Inne akcje i inne szkielety często odtwarzają ten sam plik, a wiersz, który nadal go wskazuje, zachowuje starą animację w grze.",
+ "v3anim.assign_scope_action": "Tylko ta akcja",
+ "v3anim.assign_scope_skeleton": "Każdy wiersz tego szkieletu, który odtwarza plik",
+ "v3anim.assign_scope_all": "Każdy wiersz każdego szkieletu, który odtwarza plik",
+ "v3anim.no_animdb_loose_plays": "Plik .cfg tego moda ustawia [util] no_animdb, więc gra pomija paczki i przy każdym uruchomieniu buduje animacje z pliku descr_skeleton.txt oraz luźnych plików: odtwarzany jest luźny plik."
 }

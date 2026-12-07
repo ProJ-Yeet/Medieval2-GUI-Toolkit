@@ -66,6 +66,19 @@ def _read_cfg(path: Path) -> Dict[str, Dict[str, str]]:
     return out
 
 
+def no_animdb(root) -> bool:
+    """Whether a .cfg in the mod folder sets ``[util] no_animdb``: then the
+    game skips the animation packs and builds its animations from
+    ``descr_skeleton.txt`` and the loose ``.cas`` files at every start, so a
+    loose save is what plays (2026-12-07, a user's M2EX setup)."""
+    try:
+        cfgs = sorted(Path(root).glob("*.cfg"))
+    except OSError:
+        return False
+    return any(_read_cfg(c).get("util", {}).get("no_animdb", "").lower() in ("1", "true", "yes", "on")
+               for c in cfgs)
+
+
 def large_address_aware(exe: Path) -> Optional[bool]:
     """The PE header's LARGE_ADDRESS_AWARE bit, or None if it is not a PE."""
     try:

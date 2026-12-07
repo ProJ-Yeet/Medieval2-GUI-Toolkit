@@ -1383,7 +1383,8 @@ function v3AnimRest(){
    a slot of a packed skeleton, in a mod that ships packs of its own. */
 function v3AnimPackable(row){
   const L = v3 && v3.anim && v3.anim.list, sk = v3AnimSk();
-  return !!(row && row.slot != null && sk && sk.packed && L && L.packs && L.packs !== 'vanilla');
+  // [util] no_animdb: the game skips the packs and reads the loose files
+  return !!(row && row.slot != null && sk && sk.packed && L && L.packs && L.packs !== 'vanilla' && !L.no_animdb);
 }
 
 function v3AnimEditNew(data, row){
@@ -1396,7 +1397,9 @@ function v3AnimEditNew(data, row){
           scale: [1, 1, 1], offsets: {}, keys: [], bone: '', turn: [0, 0, 0],
           saveAs: name + '_edited.cas', packName: base + '_edited', packable,
           target: packable ? 'pack' : 'loose', keep: true,
-          assign: false, busy: false, msg: '', bad: false};
+          // 2026-12-07: one action pointed at the edit left every other line
+          // that plays the file on the old one, so the change went unseen
+          assign: false, scope: 'skeleton', busy: false, msg: '', bad: false};
 }
 
 /* The edits as animedit takes them, leaving out whatever is at its default. */
@@ -1470,7 +1473,11 @@ function v3AnimEditHtml(){
     : `<div class="v3aedrow"><span>${tt('v3anim.save_as')}</span><input type="text" value="${esc(e.saveAs)}" style="flex:1;min-width:0"
       onchange="v3AnimEditSet('saveAs', this.value)" spellcheck="false"></div>
     <label class="count"><input type="checkbox" ${e.assign ? 'checked' : ''} onchange="v3AnimEditSet('assign', this.checked)">
-      ${tt('v3anim.make_it_this_skeletons_in_descr',{x:esc((v3AnimRow(a.key) || {}).action || '')})}</label>`}
+      ${tt('v3anim.make_it_this_skeletons_in_descr',{x:esc((v3AnimRow(a.key) || {}).action || '')})}</label>
+    ${e.assign ? `<div class="v3aedrow" title="${ttA('v3anim.assign_scope_title')}"><span>${tt('v3anim.assign_scope')}</span><select onchange="v3AnimEditSet('scope', this.value)">
+      <option value="action" ${e.scope === 'action' ? 'selected' : ''}>${tt('v3anim.assign_scope_action')}</option>
+      <option value="skeleton" ${e.scope === 'skeleton' ? 'selected' : ''}>${tt('v3anim.assign_scope_skeleton')}</option>
+      <option value="all" ${e.scope === 'all' ? 'selected' : ''}>${tt('v3anim.assign_scope_all')}</option></select></div>` : ''}`}
     <div class="v3btns"><button onclick="v3AnimEditReset()" ${n || a.data !== a.orig ? '' : 'disabled'}>${tt('v3anim.reset')}</button>
       <button class="primary" onclick="v3AnimEditSave()" ${e.busy ? 'disabled' : ''}>${tt('v3anim.save')}</button></div>
     ${e.msg ? `<div class="${e.bad ? 'w-bad' : 'count'}">${esc(e.msg)}</div>` : ''}
@@ -1478,6 +1485,8 @@ function v3AnimEditHtml(){
       ? tt('v3anim.saved_into_animations_pack_dat_under',{skel:esc(a.skel)})
       : e.packable
       ? tt('v3anim.the_game_plays_this_action_from')
+      : (v3.anim.list || {}).no_animdb
+      ? tt('v3anim.no_animdb_loose_plays')
       : tt('v3anim.this_mod_plays_vanillas_packs_so')}</div>
   </div>`;
 }
@@ -1500,7 +1509,7 @@ function v3AnimEditSet(key, value){
   else if(key.startsWith('scale')) e.scale[+key.slice(5)] = +value || 1;
   else if(key === 'speed') e.speed = Math.max(0.05, Math.min(20, +value || 1));
   else e[key] = value;
-  if(['bone', 'saveAs', 'assign', 'target', 'packName', 'keep'].includes(key)) return v3AnimPanel();
+  if(['bone', 'saveAs', 'assign', 'scope', 'target', 'packName', 'keep'].includes(key)) return v3AnimPanel();
   v3AnimEditPreview();
 }
 
@@ -1573,7 +1582,9 @@ async function v3AnimEditSave(){
   const act = (v3AnimRow(a.key) || {}).action || '';
   const body = {mod: v3AnimMod(), rel: a.rel, edits: v3AnimEdits(), save_as: e.saveAs,
                 skeleton: a.skel || '',
-                assign: e.assign && a.skel && !act.includes(' / ') ? {skeleton: a.skel, action: act} : null};
+                assign: !e.assign || !a.skel ? null
+                  : (e.scope || 'action') !== 'action' ? {skeleton: a.skel, action: act, scope: e.scope}
+                  : !act.includes(' / ') ? {skeleton: a.skel, action: act} : null};
   let r;
   try{ r = await api.post('/api/model/anim/save_plan', body); }
   catch(err){ r = {error: '' + err}; }

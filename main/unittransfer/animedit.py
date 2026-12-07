@@ -308,7 +308,20 @@ def plan_save(mod, rel: str, edits: Optional[Dict], save_as: str = "",
     p.target = target
     if p.overwrites and target.lower() != rel.lower():
         p.errors.append(_i18n.msg("eng.animedit.is_already_a_file_in_this", "{target} is already a file in this mod; pick another name or save over the one you opened", target=target))
-    if assign and assign.get("skeleton") and assign.get("action"):
+    scope = str((assign or {}).get("scope") or "action")
+    if assign and assign.get("skeleton") and scope in ("skeleton", "all"):
+        # 2026-12-07: every line that plays the opened file, in this skeleton
+        # or in every one. Pointing one action left the others on the old
+        # file, so an edit could not be seen in game.
+        edit = _assign_file(mod, rel, target, str(assign["skeleton"]) if scope == "skeleton" else "")
+        if isinstance(edit, str):
+            p.errors.append(edit)
+        else:
+            p.skeleton_edit = edit[:2]
+            p.notes.append(_i18n.msg("eng.animedit.descr_skeleton_lines_pointed",
+                                     "descr_skeleton.txt: {lines} lines in {skeletons} skeletons that played {rel} are pointed at {target}",
+                                     lines=edit[2], skeletons=edit[3], rel=rel, target=target))
+    elif assign and assign.get("skeleton") and assign.get("action"):
         edit = _assign(mod, str(assign["skeleton"]), str(assign["action"]), target)
         if isinstance(edit, str):
             p.errors.append(edit)
@@ -349,6 +362,42 @@ def _assign(mod, skeleton: str, action: str, target: str, full: str = ""):
     new_path = full or (old[:at] if at >= 0 else "") + "data/" + target
     block = block[:m.start(2)] + new_path + block[m.end(2):]
     return ("descr_skeleton.txt", text[:span[0]] + block + text[span[1]:])
+
+
+def _assign_file(mod, rel: str, target: str, skeleton: str = ""):
+    """``descr_skeleton.txt`` with every ``anim`` line that plays ``rel``
+    pointed at ``target``: in ``skeleton``'s block, or in every block when it
+    is "". Returns ``(rel, text, lines, skeletons)`` or a sentence saying why
+    not. A line's path is matched on what follows its ``data/``, any case and
+    either slash, and keeps what it had before it, as :func:`_assign` does."""
+    path = Path(mod.data) / "descr_skeleton.txt"
+    if not path.is_file():
+        return "this mod has no descr_skeleton.txt to point at the file"
+    text = path.read_bytes().decode("latin-1")
+    want = rel.replace("\\", "/").lstrip("/").lower()
+    rx_type = re.compile(r"^[ \t]*type[ \t]+(\S+)", re.M | re.I)
+    rx_anim = re.compile(r"^([ \t]*anim[ \t]+\S+[ \t]+)(\S+)", re.M | re.I)
+    starts = [(m.start(), m.group(1)) for m in rx_type.finditer(text)]
+    out, at, lines, skels = [], 0, 0, set()
+    for i, (start, name) in enumerate(starts):
+        if skeleton and name.lower() != skeleton.lower():
+            continue
+        end = starts[i + 1][0] if i + 1 < len(starts) else len(text)
+        for m in rx_anim.finditer(text, start, end):
+            old = m.group(2).replace("\\", "/")
+            cut = old.lower().find("data/")
+            if (old[cut + 5:] if cut >= 0 else old).lower() != want:
+                continue
+            out.append(text[at:m.start(2)])
+            out.append((old[:cut] if cut >= 0 else "") + "data/" + target)
+            at = m.end(2)
+            lines += 1
+            skels.add(name.lower())
+    if not lines:
+        return (f"no line of {skeleton} plays {rel}" if skeleton
+                else f"no line of descr_skeleton.txt plays {rel}")
+    out.append(text[at:])
+    return ("descr_skeleton.txt", "".join(out), lines, len(skels))
 
 
 def apply_save(p: SavePlan) -> Dict:

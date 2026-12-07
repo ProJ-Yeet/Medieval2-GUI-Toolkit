@@ -15069,5 +15069,12 @@
  "armory.exp_kept": "Alle Teile hier verwenden dasselbe Set aus höchstens zwei Texturen. Daher bleiben sie unverändert: Das Modell behält seine eigenen UVs, und es werden keine Texturen gebacken. Die unten gezeigten Texturblätter zeigen nur, was beim Backen entstehen würde.",
  "armory.exp_kept_off": "Alle Teile hier verwenden dasselbe Set aus höchstens zwei Texturen. Sie würden unverändert bleiben, aber „Texturen trotzdem backen“ ist aktiviert, daher werden die UVs neu gepackt und die Texturen erneut gebacken.",
  "armory.exp_rebake": "Texturen trotzdem backen",
- "armory.exp_rebake_title": "UVs packen und neue Texturblätter backen, obwohl die vorhandenen Texturen der Teile unverändert übernommen werden könnten. Deaktiviert: Das Modell behält seine UVs, und seine Texturen werden unverändert gespeichert."
+ "armory.exp_rebake_title": "UVs packen und neue Texturblätter backen, obwohl die vorhandenen Texturen der Teile unverändert übernommen werden könnten. Deaktiviert: Das Modell behält seine UVs, und seine Texturen werden unverändert gespeichert.",
+ "eng.animedit.descr_skeleton_lines_pointed": "descr_skeleton.txt: {lines} Zeilen in {skeletons} Skeletten, die {rel} abgespielt haben, verweisen auf {target}",
+ "v3anim.assign_scope": "Zuweisen",
+ "v3anim.assign_scope_title": "Welche Zeilen in descr_skeleton.txt die neue Datei abspielen. Andere Aktionen und andere Skelette spielen oft dieselbe Datei ab. Eine Zeile, die weiter auf die alte Datei verweist, behält die alte Animation im Spiel.",
+ "v3anim.assign_scope_action": "Nur diese Aktion",
+ "v3anim.assign_scope_skeleton": "Jede Zeile dieses Skeletts, die die Datei abspielt",
+ "v3anim.assign_scope_all": "Jede Zeile aller Skelette, die die Datei abspielt",
+ "v3anim.no_animdb_loose_plays": "Die .cfg dieses Mods setzt [util] no_animdb. Daher überspringt das Spiel die Pakete und erstellt seine Animationen bei jedem Start aus descr_skeleton.txt und den losen Dateien. Abgespielt wird eine lose Datei."
 }

@@ -14381,5 +14381,12 @@
  "armory.exp_kept": "此处所有部件使用相同的一组贴图，最多两张，因此会原样保留：模型保留自身的 UV，不会烘焙出新贴图。下方的贴图集仅展示烘焙后会生成的内容。",
  "armory.exp_kept_off": "此处所有部件使用相同的一组贴图，最多两张。它们本可原样保留，但“仍然烘焙贴图”选项已开启，因此会重新打包并烘焙出新的贴图集。",
  "armory.exp_rebake": "仍然烘焙贴图",
- "armory.exp_rebake_title": "打包 UV 并烘焙新的贴图集，即使各部件原有的贴图本可原样保留。关闭时：模型保留自身的 UV，贴图原样写入。"
+ "armory.exp_rebake_title": "打包 UV 并烘焙新的贴图集，即使各部件原有的贴图本可原样保留。关闭时：模型保留自身的 UV，贴图原样写入。",
+ "eng.animedit.descr_skeleton_lines_pointed": "descr_skeleton.txt：{skeletons} 个骨架中播放过 {rel} 的 {lines} 行指向 {target}",
+ "v3anim.assign_scope": "指定",
+ "v3anim.assign_scope_title": "选择 descr_skeleton.txt 中哪些行播放新文件。其他动作和骨架通常也会播放同一个文件，而保留指向该文件的行会使游戏继续使用旧动画。",
+ "v3anim.assign_scope_action": "仅此动作",
+ "v3anim.assign_scope_skeleton": "此骨架中播放该文件的每一行",
+ "v3anim.assign_scope_all": "所有骨架中播放该文件的每一行",
+ "v3anim.no_animdb_loose_plays": "此模组的 .cfg 设置了 [util] no_animdb，因此游戏会跳过动画包，并在每次启动时根据 descr_skeleton.txt 和散装文件生成动画：实际播放的是散装文件。"
 }

@@ -15192,5 +15192,12 @@
  "armory.exp_kept": "Toutes les pièces utilisent le même ensemble de deux textures au maximum. Elles sont donc conservées telles quelles : le modèle garde ses propres UV et aucun nouvel atlas n'est généré. Les atlas ci-dessous montrent seulement le résultat qu'aurait produit cette génération.",
  "armory.exp_kept_off": "Toutes les pièces utilisent le même ensemble de deux textures au maximum. Elles resteraient inchangées, mais l'option « Générer quand même les textures » est activée, donc les UV sont réorganisés et de nouveaux atlas sont générés.",
  "armory.exp_rebake": "Générer quand même les textures",
- "armory.exp_rebake_title": "Réorganiser les UV et générer de nouveaux atlas de textures, même si les textures d'origine des pièces pourraient être conservées telles quelles. Désactivée : le modèle garde ses UV et ses textures sont enregistrées sans modification."
+ "armory.exp_rebake_title": "Réorganiser les UV et générer de nouveaux atlas de textures, même si les textures d'origine des pièces pourraient être conservées telles quelles. Désactivée : le modèle garde ses UV et ses textures sont enregistrées sans modification.",
+ "eng.animedit.descr_skeleton_lines_pointed": "descr_skeleton.txt : {lines} lignes de {skeletons} squelettes ayant joué {rel} pointent vers {target}",
+ "v3anim.assign_scope": "Attribuer",
+ "v3anim.assign_scope_title": "Quelles lignes de descr_skeleton.txt jouent le nouveau fichier. D’autres actions et d’autres squelettes jouent souvent le même fichier, et une ligne qui continue de le désigner conserve l’ancienne animation dans le jeu.",
+ "v3anim.assign_scope_action": "Cette action uniquement",
+ "v3anim.assign_scope_skeleton": "Chaque ligne de ce squelette qui joue le fichier",
+ "v3anim.assign_scope_all": "Chaque ligne de tous les squelettes qui jouent le fichier",
+ "v3anim.no_animdb_loose_plays": "Le .cfg de ce mod définit [util] no_animdb. Le jeu ignore donc les packs et crée ses animations à partir de descr_skeleton.txt et des fichiers libres à chaque démarrage : c’est un fichier libre qui est joué."
 }

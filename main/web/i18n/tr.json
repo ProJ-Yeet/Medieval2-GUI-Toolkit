@@ -14537,5 +14537,12 @@
  "armory.exp_kept": "Buradaki tüm parçalar aynı doku grubunu kullanıyor, grupta en fazla iki doku var. Bu nedenle dokular olduğu gibi korunuyor: model kendi UV'lerini koruyor ve yeni doku atlasları oluşturulmuyor. Aşağıdaki atlaslar yalnızca yeniden oluşturma işleminin üreteceği sonucu gösteriyor.",
  "armory.exp_kept_off": "Buradaki tüm parçalar aynı doku grubunu kullanıyor, grupta en fazla iki doku var. Oldukları gibi korunabilirler, ancak “Yine de doku atlası oluştur” seçeneği açık olduğu için UV'ler yeniden paketlenir ve yeni atlaslar oluşturulur.",
  "armory.exp_rebake": "Yine de doku atlası oluştur",
- "armory.exp_rebake_title": "Parçaların kendi dokuları olduğu gibi korunabilecek olsa da UV'leri paketleyip yeni doku atlasları oluştur. Kapalı: model kendi UV'lerini korur ve dokuları değiştirilmeden kaydedilir."
+ "armory.exp_rebake_title": "Parçaların kendi dokuları olduğu gibi korunabilecek olsa da UV'leri paketleyip yeni doku atlasları oluştur. Kapalı: model kendi UV'lerini korur ve dokuları değiştirilmeden kaydedilir.",
+ "eng.animedit.descr_skeleton_lines_pointed": "descr_skeleton.txt: {rel} oynatan {skeletons} iskeletteki {lines} satır {target} hedefine yönlendirilmiş",
+ "v3anim.assign_scope": "Ata",
+ "v3anim.assign_scope_title": "descr_skeleton.txt dosyasının hangi satırlarının yeni dosyayı oynatacağı. Diğer eylemler ve iskeletler genellikle aynı dosyayı oynatır. Dosyayı göstermeye devam eden bir satır, oyunda eski animasyonu kullanır.",
+ "v3anim.assign_scope_action": "Yalnızca bu eylem",
+ "v3anim.assign_scope_skeleton": "Bu iskelette dosyayı oynatan her satır",
+ "v3anim.assign_scope_all": "Dosyayı oynatan tüm iskeletlerin her satırı",
+ "v3anim.no_animdb_loose_plays": "Bu modun .cfg dosyasında [util] no_animdb ayarlı olduğundan oyun paketleri atlar ve her açılışta animasyonları descr_skeleton.txt ile ayrı dosyalardan oluşturur: oynatılan, ayrı bir dosyadır."
 }
