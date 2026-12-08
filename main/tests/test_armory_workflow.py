@@ -30,6 +30,17 @@ class ExportWorkflowTests(unittest.TestCase):
         self.assertEqual(result['stem'], 'previous')
         self.assertEqual(result['vertices'], 3)
 
+    def test_a_name_with_a_space_finds_the_files_the_bake_wrote(self):
+        # report R-20261206-8EB0A1: the bake writes "Himring _wordsmen" as
+        # Himring__wordsmen.mesh, and the install looked for the typed name
+        self.files('Himring__wordsmen')
+        self.files('other')
+        result = armunit.existing_export(str(self.folder), 'Himring _wordsmen')
+        self.assertTrue(result['found'])
+        self.assertEqual(result['stem'], 'Himring__wordsmen')
+        files = armunit.baked_files(str(self.folder), 'Himring _wordsmen')
+        self.assertTrue(files['mesh_src'].endswith('Himring__wordsmen.mesh'))
+
     def test_partial_export_does_not_unlock_installation(self):
         self.files('previous')
         (self.folder / 'previous_normal.texture').unlink()

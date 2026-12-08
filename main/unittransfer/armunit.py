@@ -155,8 +155,16 @@ def role_templates(mod) -> Dict[str, dict]:
 # the plan
 
 
+def bake_stem(stem: str) -> str:
+    """The file name a bake writes for ``stem``: anything but letters, digits,
+    ``_`` and ``-`` becomes ``_`` (armbake.bake), so a typed "Himring Swordsmen"
+    is looked for as the Himring_Swordsmen.mesh it was written as."""
+    return re.sub(r"[^A-Za-z0-9_\-]", "_", (stem or "").strip()) or "armory_model"
+
+
 def baked_files(folder: str, stem: str) -> Dict[str, str]:
     """The files a bake wrote, by the slot each fills."""
+    stem = bake_stem(stem)
     d = Path(folder or "")
     names = {"mesh_src": f"{stem}.mesh", "texture_src": f"{stem}.texture",
              "normal_src": f"{stem}_normal.texture", "attach_texture_src": f"{stem}_attach.texture",
@@ -173,6 +181,7 @@ def existing_export(folder: str, stem: str) -> dict:
     if not folder.strip() or not d.is_dir():
         return {"found": False, "candidates": []}
     candidates = sorted(p.stem for p in d.glob("*.mesh"))
+    stem = bake_stem(stem)
     if not (d / f"{stem}.mesh").is_file() and len(candidates) == 1:
         stem = candidates[0]
     files = baked_files(folder, stem) if (d / f"{stem}.mesh").is_file() else {}

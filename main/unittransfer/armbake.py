@@ -1945,7 +1945,8 @@ def bake(project: dict, mod_of, settings: Optional[dict], out_dir: str, stem: st
     flat for *Skip*), with a ``.png`` of every sheet beside it.
     Refuses while a sheet still has blocks that do not fit.
     """
-    stem = re.sub(r"[^A-Za-z0-9_\-]", "_", (stem or "").strip()) or "armory_model"
+    from .armunit import bake_stem
+    stem = bake_stem(stem)
     report = progress or (lambda pct, label: None)
     if not (settings or {}).get("rebake"):
         kept = reuse_sheets(project, mod_of, image_of, scope, settings)
@@ -1991,7 +1992,7 @@ def bake(project: dict, mod_of, settings: Optional[dict], out_dir: str, stem: st
     meshwrite.write_mesh(model, out / f"{stem}.mesh")
     written.insert(0, f"{stem}.mesh")
     report(100, "Bake complete")
-    return {"folder": str(out), "files": written, "vertices": model.vertices,
+    return {"folder": str(out), "stem": stem, "files": written, "vertices": model.vertices,
             "triangles": model.triangles, "groups": len(model.groups),
             "sheets": {s: per[s]["size"] for s in SHEETS if per[s]["size"]},
             "normals": (normals.get("mode") or "skip"), "bones": len(model.bones),
@@ -2038,7 +2039,7 @@ def _bake_kept(project: dict, mod_of, settings: Optional[dict], out_dir: str, st
     meshwrite.write_mesh(model, out / f"{stem}.mesh")
     written.insert(0, f"{stem}.mesh")
     report(100, "Export complete")
-    return {"folder": str(out), "files": written, "vertices": model.vertices,
+    return {"folder": str(out), "stem": stem, "files": written, "vertices": model.vertices,
             "triangles": model.triangles, "groups": len(model.groups), "sheets": sizes,
             "normals": mode, "bones": len(model.bones), "missing_bones": list(model.notes),
             "reused": True}
