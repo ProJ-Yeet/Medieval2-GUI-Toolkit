@@ -284,6 +284,9 @@ class TransferPlan:
     skipped: bool = False
     # base templating
     base_unit: object = None                       # edu.Unit used as stat template (or None)
+    # the entries or mount picked in Unit Transfer's galleries (PickedModels),
+    # standing in for a unit; None for a real one, which apply looks up by type
+    picked: object = None
     base_error: str = ""                           # non-empty -> base invalid, block apply
     # "replace an existing unit": the destination unit whose block is rewritten in
     # place. "" in the normal (new unit) mode. When set, `base_unit` IS that unit -
@@ -947,7 +950,55 @@ def model_slots_for(source: Mod, unit, base_groups=(), mount_name=None) -> Dict[
     if "armour_ug_models" not in base_groups:
         for m in unit.armour_ug_models:
             put(m, "armour")
+    for m in getattr(unit, "picked", ()):
+        put(m, "entry")
     return slots
+
+
+@dataclass
+class PickedModels:
+    """No unit: the battle-model entries, or the one mount, picked in Unit
+    Transfer's Model entries / Mounts galleries. It stands where a unit would in
+    a `models` or `mount` plan, which reads nothing of a unit but these fields:
+    the entries to copy (`picked`), the mount whose block comes too, and an
+    empty soldier line, officer list, upgrade list and ownership."""
+    type: str
+    picked: List[str]
+    mount: str = ""
+    dictionary: str = ""
+    soldier_model: str = ""
+    officers: List[str] = field(default_factory=list)
+    armour_ug_models: List[str] = field(default_factory=list)
+    ownership: List[str] = field(default_factory=list)
+
+    def model_names(self) -> List[str]:
+        return list(self.picked)
+
+    def kind(self) -> str:
+        return ""
+
+
+def plan_picked(source: Mod, dest: Mod, entries=(), mount: str = "",
+                options: Optional[TransferOptions] = None) -> TransferPlan:
+    """Plan the import of picked entries, or of one picked mount, with no unit.
+
+    ``mount`` set: that descr_mount.txt block and the entry it names, as the
+    `mount` mode brings a unit's. Otherwise ``entries``: those modeldb entries
+    and their files, as the `models` mode does. Several mounts are several
+    plans, since a plan holds one mount block.
+    """
+    opts = dc_replace(options or TransferOptions(), base_type=None, replace_type=None,
+                      field_overrides={})
+    if mount:
+        mm = source.mount_model(mount)
+        picked = PickedModels(type=f"mount {mount}", picked=[mm] if mm else [], mount=mount)
+        opts = dc_replace(opts, mode="mount", models_only=[])
+    else:
+        names = list(dict.fromkeys(str(e).strip().lower() for e in entries if str(e).strip()))
+        picked = PickedModels(type=", ".join(names[:3]) + (f" +{len(names) - 3}" if len(names) > 3 else ""),
+                              picked=names)
+        opts = dc_replace(opts, mode="models", models_only=names)
+    return plan_transfer(source, picked.type, dest, opts, unit=picked)
 
 
 def unit_model_index(source: Mod, unit_type: str) -> List[Dict]:
@@ -2443,14 +2494,16 @@ def _packed_sprite_sheets(plan: "TransferPlan", source: Mod, dest: Mod, rel: str
 
 
 def plan_transfer(source: Mod, unit_type: str, dest: Mod,
-                  options: Optional[TransferOptions] = None) -> TransferPlan:
+                  options: Optional[TransferOptions] = None, unit=None) -> TransferPlan:
     opts = options or TransferOptions()
-    unit = source.edu.by_type().get(unit_type)
+    picked = unit if isinstance(unit, PickedModels) else None
+    if unit is None:
+        unit = source.edu.by_type().get(unit_type)
     if unit is None:
         raise KeyError(_i18n.msg("eng.transfer.unit_not_found_in", "unit {unit_type} not found in {name}", unit_type=repr(unit_type), name=source.name))
 
     plan = TransferPlan(unit_type=unit_type, dictionary=unit.dictionary,
-                        source=source, dest=dest, options=opts)
+                        source=source, dest=dest, options=opts, picked=picked)
 
     # ---- base templating / replacing an existing unit ----
     # Both work the same way - a destination unit supplies the stat fields - and
@@ -3688,7 +3741,7 @@ def _apply_writes(plan: TransferPlan, tid: str, backup_root: Path, manifest: Dic
     """:func:`apply_transfer`'s writes, each recorded in ``manifest`` as it goes."""
     dest = plan.dest
     source = plan.source
-    unit = source.edu.by_type()[plan.unit_type]
+    unit = plan.picked or source.edu.by_type()[plan.unit_type]
 
     # Both mods, as they are on disk *before* anything is written. When a transfer
     # produces a broken destination the first question is which files these were.

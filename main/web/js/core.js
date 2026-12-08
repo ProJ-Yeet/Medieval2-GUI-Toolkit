@@ -2055,6 +2055,7 @@ function unitMatches(u){
    done this; `stale()` is that same check for the rest. */
 function stale(mode,mod){return state.mode!==mode||(mod!==undefined&&mod!==state.src);}
 function render(){
+  if(typeof trViewBarPaint==='function')trViewBarPaint();
   if(state.mode==='home')return renderHome();
   if(state.mode==='bmdb')return renderBmdb();
   if(state.mode==='sounds')return renderSounds();
@@ -2089,6 +2090,8 @@ function render(){
   if(state.mode==='rawtext')return renderRawtext();
   if(state.mode==='changes')return renderChanges();
   if(state.mode==='health')return renderHealth();
+  // the source's model entries or mounts as tiles, not its units (trgallery.js)
+  if(typeof trGalOn==='function'&&trGalOn())return trGalRender();
   // the unit list is still loading, or its load failed - which are different
   // things and must not look the same, or a mod that cannot be read presents as
   // one that is taking a long time

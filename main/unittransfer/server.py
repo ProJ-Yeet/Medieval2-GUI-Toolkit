@@ -797,7 +797,7 @@ from .logutil import log, setup as setup_logging
 from . import icons
 from .icons import IconCache
 from .mod import Mod, ModDataError
-from .transfer import (TransferOptions, plan_transfer, apply_transfer, undo, revert_to,
+from .transfer import (TransferOptions, plan_transfer, plan_picked, apply_transfer, undo, revert_to,
                        base_field_groups_for, compose_with_base, mount_base_import,
                        officer_base_import, unit_model_index)
 from . import i18n as _i18n
@@ -4300,17 +4300,23 @@ class Handler(BaseHTTPRequestHandler):
             log.exception("POST %s failed: %s", u.path, e)
             return self._fault(e)
 
-    def _plan(self, body):
+    def _plan_of(self, body):
+        """A unit's plan, or (no `unit`) the plan of the `entries` or the
+        `mount` picked in the Model entries / Mounts galleries."""
         src = self.registry.get(body["source"])
         dest = self.registry.get(body["dest"])
-        plan = plan_transfer(src, body["unit"], dest, _options_from(body.get("options", {})))
-        return _plan_payload(plan)
+        opts = _options_from(body.get("options", {}))
+        if "unit" not in body:
+            return plan_picked(src, dest, entries=body.get("entries") or [],
+                               mount=str(body.get("mount") or ""), options=opts)
+        return plan_transfer(src, body["unit"], dest, opts)
+
+    def _plan(self, body):
+        return _plan_payload(self._plan_of(body))
 
     def _apply(self, body):
-        src = self.registry.get(body["source"])
-        dest = self.registry.get(body["dest"])
-        plan = plan_transfer(src, body["unit"], dest, _options_from(body.get("options", {})))
-        log.info("APPLY  %r  %s -> %s%s", body["unit"], body["source"], body["dest"],
+        plan = self._plan_of(body)
+        log.info("APPLY  %r  %s -> %s%s", plan.unit_type, body["source"], body["dest"],
                  f" (base={plan.options.base_type})" if plan.options.base_type else "")
         rec = apply_transfer(plan)
         self.registry.invalidate(body["dest"])   # dest files changed on disk

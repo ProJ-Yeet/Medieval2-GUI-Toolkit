@@ -3863,6 +3863,9 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   .armimpgal .gunit{grid-template-columns:150px 1fr}
   .armimpgal .gurow .gtile{flex:0 0 130px}
   .armimptile{cursor:pointer}
+  /* Unit Transfer's Model entries / Mounts views (trgallery.js) */
+  .trgalbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:2;
+    background:var(--bg);padding:6px 2px;border-bottom:1px solid var(--edge)}
   /* the import from disk, the library tab's groups, a closer look at a file */
   .armextlook .gtile{width:100%;height:56vh;cursor:default}
   .armextlook .gtile canvas{width:100%;height:100%}
@@ -4117,6 +4120,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   <span id="dstWrap"><span data-i18n="app.to" class="lbl">→ To</span><select id="dstSel"></select></span>
   <div class="sep"></div>
   <input data-i18n-placeholder="app.search" type="search" id="search" placeholder="Search…">
+  <span class="galbar" id="trViewBar" style="display:none"></span>
   <label class="chk"><input type="checkbox" id="mercOnly"> <span data-i18n="app.mercs">mercs</span></label>
   <label class="chk" data-i18n-title="app.shared_cards_title" title="Grouped by faction: only the tiles whose faction has no card of its own for the unit and borrows another's"><input type="checkbox" id="sharedCards"> <span data-i18n="app.shared_cards">borrowed cards</span></label>
   <button data-i18n="app.select" data-i18n-title="app.select_multiple_units" id="selBtn" title="Select multiple units">☑ Select</button>
@@ -4327,6 +4331,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 <script src="js/healthx.js"></script>
 <script src="js/viewer3d.js"></script>
 <script src="js/gallery.js"></script>
+<script src="js/trgallery.js"></script>
 <script src="js/artbrowse.js"></script>
 <script src="js/menusheets.js"></script>
 <script src="js/hovercard.js"></script>
