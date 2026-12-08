@@ -14525,7 +14525,7 @@
  "armory.exp_flagbearer": "Sancaktar",
  "eng.armunit.flag_skeleton": "sancaktar: {pick} adlı bayrak subayının iskeletlerini kullanır, böylece bayrağı oyundaki sancaktarlar gibi tutar",
  "eng.flagbearer.nothing": "modelde sol ön kola veya ele bağlı hiçbir şey yok ve bayrak seçilmedi: önce bayrağı seçin",
- "armory.flagbearer_title": "Modelin iskeletini, oyunun sancaktarı donattığı biçimde düzenler. Önce bayrağı seçin. Bayrak, sol ön kol ve sol el bone_lupperarm kemiğine bağlanır; böylece birim hareket ederken kol dirsekten bükülü kalır ve bayrak dik durur. Sağ kol değiştirilmez. Ardından model, birimin bayrak subayı yuvasına yerleştirilir.",
+ "armory.flagbearer_title": "Modeli sancaktar yapın. Önce bayrağı seçin. Sol ön kol ve el, mesh'in kendisinde dirsekten 90 derece öne döndürülür; iskelet ise T pozunu korur. Ardından el ve bayrak bone_lelbow kemiğine yerleştirilir; böylece bilek hiç bükülmez ve bayrak ön kolla birlikte hareket eder. Kastedilen dirsek, Animasyonlar panelinin oynattığı iskeletteki dirsektir. \"Bir moda girin\", modeli birimin sancaktar subayı yuvasına yerleştirir. Geri Al önceki durumu geri yükler.",
  "armory.exp_flagbearer_title": "Modeli birimin bayrak subayı olarak kurar: bayrağın bulunduğu yuvaya yerleştirilir (birimde bayrak subayı yoksa yeni bir tane oluşturulur) ve modun bayrak subayının iskeletlerini kullanır. Sancaktar yap seçeneğiyle etkinleştirilir.",
  "eng.armunit.flag_no_officer": "{mod} içinde iskeletlerini kullanabileceği bir bayrak subayı yok: sancaktar biriminin iskeletlerini kullanır; bayrak sallanıyorsa mızraklı bir iskeletin girdisini seçin",
  "armory.pieces_refound": "{name}, eklentileri eklendikten sonra diskte değişti. Yeni konumlarında {moved} eklenti yeniden bulundu; {lost} eklenti bulunamadı ve tekrar ekleyene kadar atlanacak.",
@@ -14552,5 +14552,33 @@
  "transfer.mount_to_import": "İçe aktarılacak binek",
  "transfer.no_unit_is_created_gets_mount": "<b>Hiçbir birim oluşturulmaz.</b> {dst} yalnızca bineği alır - export_descr_unit.txt girdisi, adı, kartları veya istatistikleri olmaz.",
  "transfer.mount_import_what": "<b>{mount}</b> ile birlikte descr_mount.txt içindeki bloğu, belirttiği savaş modeli girdisi, bu girdinin dosyaları ve ihtiyaç duyduğu animasyonlar aktarılır.",
- "transfer.glance_mount_only": "{mount} bineğini {dst} konumuna ekler. Birim oluşturulmaz."
+ "transfer.glance_mount_only": "{mount} bineğini {dst} konumuna ekler. Birim oluşturulmaz.",
+ "eng.flagbearer.flat": "Bir eksendeki ölçeği sıfır olan bir parça bükülemez.",
+ "transfer.view_units": "Birimler",
+ "transfer.view_entries": "Savaş modeli girdileri",
+ "transfer.view_mounts": "Binekler",
+ "transfer.gal_entries_note": "Seçmek için bir modele, ardından İçe aktar'a tıkla. Yalnızca savaş modeli girdileri ve bunların belirttiği dosyalar aktarılır. {dst} içinde birim oluşturulmaz.",
+ "transfer.gal_mounts_note": "Seçmek için bir bineğe, ardından İçe aktar'a tıkla. Her biri descr_mount.txt girdisini ve savaş modelini beraberinde getirir. {dst} içinde birim oluşturulmaz.",
+ "transfer.gal_entries_picked": {
+  "one": "{count} model seçildi",
+  "other": "{count} model seçildi"
+ },
+ "transfer.gal_mounts_picked": {
+  "one": "{count} binek seçildi",
+  "other": "{count} binek seçildi"
+ },
+ "transfer.gal_import": "{dst} içine aktar",
+ "transfer.gal_planning": "Planlanıyor...",
+ "transfer.gal_detail": "Tüm ayrıntılar",
+ "transfer.gal_apply": "Uygula",
+ "transfer.gal_writing": "{n} öğeden {i}. yazılıyor...",
+ "transfer.gal_failed": "{n} öğeden {done} tanesi aktarıldı, ardından: {error}",
+ "transfer.gal_entries_done": {
+  "one": "{count} model {dst} içine aktarıldı. Günlük'ten geri alabilirsin.",
+  "other": "{count} model {dst} içine aktarıldı. Günlük'ten geri alabilirsin."
+ },
+ "transfer.gal_mounts_done": {
+  "one": "{count} binek {dst} içine aktarıldı. Günlük'ten geri alabilirsin.",
+  "other": "{count} binek {dst} içine aktarıldı. Günlük'ten geri alabilirsin."
+ }
 }

@@ -15552,7 +15552,7 @@
   "other": "{count} unidades más llevan {name} y también obtienen el nuevo modelo: {units}"
  },
  "armory.flagbearer": "Crear abanderado",
- "armory.flagbearer_title": "Prepara el modelo como el juego prepara a un abanderado. Selecciona primero la bandera. La bandera, el antebrazo izquierdo y la mano izquierda se vinculan a bone_lupperarm para que el brazo permanezca doblado por el codo y la bandera se mantenga erguida mientras se mueve la unidad. El brazo derecho no cambia. Después, \"A un mod\" coloca el modelo en la ranura de oficial de la bandera de la unidad.",
+ "armory.flagbearer_title": "Convierte el modelo en un abanderado. Selecciona primero la bandera. El antebrazo izquierdo y la mano se giran 90 grados hacia delante por el codo en la propia malla, mientras que el esqueleto conserva su pose en T. A continuación, la mano y la bandera se colocan en bone_lelbow, de modo que la muñeca nunca se dobla y la bandera se mueve con el antebrazo. El codo es el que está en el esqueleto cuya animación reproduce el panel Animaciones. \"A un mod\" coloca entonces el modelo en la ranura de abanderado de la unidad. Deshacer restaura el estado anterior.",
  "armory.flagbearer_is_on": "Este modelo es un abanderado",
  "armory.flagbearer_done": {
   "one": "{count} objeto preparado como abanderado",
@@ -15588,5 +15588,37 @@
  "transfer.mount_to_import": "Montura que importar",
  "transfer.no_unit_is_created_gets_mount": "<b>No se crea ninguna unidad.</b> {dst} recibe la montura y nada más: ninguna entrada en export_descr_unit.txt, ningún nombre, ninguna tarjeta ni estadísticas.",
  "transfer.mount_import_what": "<b>{mount}</b> se transfiere con su bloque en descr_mount.txt, la entrada del modelo de batalla que indica, los archivos de esa entrada y todas las animaciones que necesita.",
- "transfer.glance_mount_only": "Añade la montura {mount} a {dst}. No se crea ninguna unidad."
+ "transfer.glance_mount_only": "Añade la montura {mount} a {dst}. No se crea ninguna unidad.",
+ "eng.flagbearer.flat": "Una pieza escalada a cero en uno de sus ejes no se puede doblar.",
+ "transfer.view_units": "Unidades",
+ "transfer.view_entries": "Entradas de modelos de batalla",
+ "transfer.view_mounts": "Monturas",
+ "transfer.gal_entries_note": "Haz clic en un modelo para seleccionarlo y luego en Importar. Solo se transfieren las entradas de modelos de batalla y los archivos que indican. No se crea ninguna unidad en {dst}.",
+ "transfer.gal_mounts_note": "Haz clic en una montura para seleccionarla y luego en Importar. Cada una incluye su entrada de descr_mount.txt y su modelo de batalla. No se crea ninguna unidad en {dst}.",
+ "transfer.gal_entries_picked": {
+  "one": "{count} modelo seleccionado",
+  "many": "{count} modelos seleccionados",
+  "other": "{count} modelos seleccionados"
+ },
+ "transfer.gal_mounts_picked": {
+  "one": "{count} montura seleccionada",
+  "many": "{count} monturas seleccionadas",
+  "other": "{count} monturas seleccionadas"
+ },
+ "transfer.gal_import": "Importar en {dst}",
+ "transfer.gal_planning": "Preparando...",
+ "transfer.gal_detail": "Detalles completos",
+ "transfer.gal_apply": "Aplicar",
+ "transfer.gal_writing": "Escribiendo {i} de {n}...",
+ "transfer.gal_failed": "Se importaron {done} de {n}; después ocurrió: {error}",
+ "transfer.gal_entries_done": {
+  "one": "Se importó {count} modelo en {dst}. Puedes deshacerlo en el registro.",
+  "many": "Se importaron {count} modelos en {dst}. Puedes deshacerlo en el registro.",
+  "other": "Se importaron {count} modelos en {dst}. Puedes deshacerlo en el registro."
+ },
+ "transfer.gal_mounts_done": {
+  "one": "Se importó {count} montura en {dst}. Puedes deshacerlo en el registro.",
+  "many": "Se importaron {count} monturas en {dst}. Puedes deshacerlo en el registro.",
+  "other": "Se importaron {count} monturas en {dst}. Puedes deshacerlo en el registro."
+ }
 }

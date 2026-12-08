@@ -45,6 +45,7 @@ const c = {
   state: {}, armProj: () => project, armFrame() {}, armSave() {}, armGl: () => gl,
   armObjMatrix: () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], armPivot: () => [0, 0, 0],
   armPieceEach: (live, pc, fn) => { const g = live.geo.groups[pc.group]; for(let i = 0; i < g.count; i++) fn(live.geo.indices[g.start + i]); },
+  armPieceP: live => live.geo.positions, armPieceN: live => live.geo.normals,
   armVisibleObjects: () => project.objects, armAssetKey: a => `${a.mod}|${a.entry}`,
   armCollHidden: () => false,
   document: {getElementById: () => null}, performance: {now: () => 0}, requestAnimationFrame() {},

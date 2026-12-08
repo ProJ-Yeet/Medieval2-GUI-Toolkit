@@ -15820,7 +15820,7 @@
   "other": "{count} innej jednostki nosi {name} i otrzymuje również nowy model: {units}"
  },
  "armory.flagbearer": "Utwórz chorążego",
- "armory.flagbearer_title": "Przygotuj model tak, jak gra przygotowuje chorążego. Najpierw wybierz flagę. Flaga, lewy przedramię i lewa dłoń zostają przypisane do bone_lupperarm, dzięki czemu ramię pozostaje zgięte w łokciu, a flaga stoi pionowo podczas ruchu jednostki. Prawe ramię nie zostaje zmienione. Następnie „Zapis w modzie” umieszcza model w slocie oficera flagowego jednostki.",
+ "armory.flagbearer_title": "Zmień model w chorążego. Najpierw wybierz flagę. W samej siatce lewe przedramię i dłoń są obrócone o 90 stopni do przodu w łokciu, a szkielet zachowuje pozę T. Następnie dłoń i flaga trafiają na bone_lelbow, dzięki czemu nadgarstek nigdy się nie zgina, a flaga porusza się razem z przedramieniem. Chodzi o łokieć w szkielecie, którego animację odtwarza panel Animacje. „Zapis w modzie” umieszcza model w slocie chorążego jednostki. Cofnij przywraca poprzedni stan.",
  "armory.flagbearer_is_on": "Ten model jest chorążym",
  "armory.flagbearer_done": {
   "one": "{count} obiekt przygotowany jako chorąży",
@@ -15857,5 +15857,41 @@
  "transfer.mount_to_import": "Wierzchowiec do zaimportowania",
  "transfer.no_unit_is_created_gets_mount": "<b>Jednostka nie zostanie utworzona.</b> {dst} otrzyma tylko wierzchowca - bez wpisu w export_descr_unit.txt, nazwy, kart i statystyk.",
  "transfer.mount_import_what": "<b>{mount}</b> zostanie przeniesiony wraz z blokiem w descr_mount.txt, wskazanym w nim wpisem modelu bitewnego, plikami tego wpisu i wymaganymi animacjami.",
- "transfer.glance_mount_only": "Dodaje wierzchowca {mount} do {dst}. Jednostka nie zostanie utworzona."
+ "transfer.glance_mount_only": "Dodaje wierzchowca {mount} do {dst}. Jednostka nie zostanie utworzona.",
+ "eng.flagbearer.flat": "Części, której skala na jednej osi wynosi zero, nie można zginać.",
+ "transfer.view_units": "Jednostki",
+ "transfer.view_entries": "Wpisy modeli bitewnych",
+ "transfer.view_mounts": "Wierzchowce",
+ "transfer.gal_entries_note": "Kliknij model, aby go wybrać, a następnie kliknij Importuj. Przenoszone są tylko wpisy modeli bitewnych i wskazane w nich pliki. W {dst} nie powstanie żadna jednostka.",
+ "transfer.gal_mounts_note": "Kliknij wierzchowca, aby go wybrać, a następnie kliknij Importuj. Każdy przenosi swój wpis z pliku descr_mount.txt oraz swój model bitewny. W {dst} nie powstanie żadna jednostka.",
+ "transfer.gal_entries_picked": {
+  "one": "Wybrano {count} model",
+  "few": "Wybrano {count} modele",
+  "many": "Wybrano {count} modeli",
+  "other": "Wybrano {count} modeli"
+ },
+ "transfer.gal_mounts_picked": {
+  "one": "Wybrano {count} wierzchowiec",
+  "few": "Wybrano {count} wierzchowce",
+  "many": "Wybrano {count} wierzchowców",
+  "other": "Wybrano {count} wierzchowców"
+ },
+ "transfer.gal_import": "Importuj do {dst}",
+ "transfer.gal_planning": "Planowanie...",
+ "transfer.gal_detail": "Pełne szczegóły",
+ "transfer.gal_apply": "Zastosuj",
+ "transfer.gal_writing": "Zapisywanie {i} z {n}...",
+ "transfer.gal_failed": "Zaimportowano {done} z {n}, a następnie wystąpił błąd: {error}",
+ "transfer.gal_entries_done": {
+  "one": "Zaimportowano {count} model do {dst}. Cofnij w Dzienniku.",
+  "few": "Zaimportowano {count} modele do {dst}. Cofnij w Dzienniku.",
+  "many": "Zaimportowano {count} modeli do {dst}. Cofnij w Dzienniku.",
+  "other": "Zaimportowano {count} modeli do {dst}. Cofnij w Dzienniku."
+ },
+ "transfer.gal_mounts_done": {
+  "one": "Zaimportowano {count} wierzchowiec do {dst}. Cofnij w Dzienniku.",
+  "few": "Zaimportowano {count} wierzchowce do {dst}. Cofnij w Dzienniku.",
+  "many": "Zaimportowano {count} wierzchowców do {dst}. Cofnij w Dzienniku.",
+  "other": "Zaimportowano {count} wierzchowców do {dst}. Cofnij w Dzienniku."
+ }
 }

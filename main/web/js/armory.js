@@ -842,7 +842,7 @@ function armPivot(o){
   for(const pc of o.src || []){
     const live = ARM.assets.get(pc.asset);
     if(!live || !live.geo){ ready = false; continue; }
-    const P = live.geo.positions, m = pc.xf;
+    const P = armPieceP(live, pc), m = pc.xf;
     armPieceEach(live, pc, v => {
       let px = P[v*3], py = P[v*3+1], pz = P[v*3+2];
       if(m){ const q = [m[0]*px + m[4]*py + m[8]*pz + m[12], m[1]*px + m[5]*py + m[9]*pz + m[13], m[2]*px + m[6]*py + m[10]*pz + m[14]]; px = q[0]; py = q[1]; pz = q[2]; }
@@ -1191,7 +1191,7 @@ function armBounds(objs){
       const live = ARM.assets.get(pc.asset);
       if(!live || !live.geo) continue;
       const m = pc.xf ? armMul(om, pc.xf) : om;
-      const P = live.geo.positions;
+      const P = armPieceP(live, pc);
       armPieceEach(live, pc, v => {
         const x = P[v*3], y = P[v*3+1], z = P[v*3+2];
         const w = [m[0]*x + m[4]*y + m[8]*z + m[12], m[1]*x + m[5]*y + m[9]*z + m[13], m[2]*x + m[6]*y + m[10]*z + m[14]];
@@ -1340,7 +1340,7 @@ function armRender(objs, w, h, cam, opts){
       gl.uniform1f(L.uHi, (live3d && ARM.hover === ob.id) || (o.hi && o.hi.has(ob.id)) ? 1 : 0);
       gl.uniform1f(L.uSel, 0);
       gl.uniform1f(L.uXray, xray ? 1 : 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, live.buf.pos);
+      gl.bindBuffer(gl.ARRAY_BUFFER, armPosBuffer(live, pc));
       gl.enableVertexAttribArray(L.aPos); gl.vertexAttribPointer(L.aPos, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, pc.nrm ? armNrmBuffer(live, pc) : live.buf.nrm);
       gl.enableVertexAttribArray(L.aNormal); gl.vertexAttribPointer(L.aNormal, 3, gl.FLOAT, false, 0, 0);
@@ -1391,8 +1391,8 @@ function armLitShadowItems(objs, o, mode){
         if(!g) continue;
         const model = pc.xf ? armMul(om, pc.xf) : om;
         const sub = pc.tris || pc.weld || pc.flip ? armPieceBuffer(live, pc) : null;
-        draws.push({model, pos: live.buf.pos, idx: sub ? sub.buf : live.buf.idx, idxStart: sub ? 0 : g.start,
-                    count: sub ? sub.count : g.count, P: live.geo.positions, I: live.geo.indices, bStart: g.start, bCount: g.count,
+        draws.push({model, pos: armPosBuffer(live, pc), idx: sub ? sub.buf : live.buf.idx, idxStart: sub ? 0 : g.start,
+                    count: sub ? sub.count : g.count, P: armPieceP(live, pc), I: live.geo.indices, bStart: g.start, bCount: g.count,
                     holder: live, partI: live.geo.indices, partN: live.geo.positions.length / 3});
       }
     }

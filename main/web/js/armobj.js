@@ -710,19 +710,36 @@ async function armRigBones(id){
   }catch(e){ toast(errText(e), 6000); }
   armRepaint();
 }
-/* 2026-12-06: a flagbearer, rigged as the game's own (flagbearer.py): the
-   selection is the flag, whole on bone_lupperarm with the left forearm and
-   hand, so the arm stays bent and the flag upright; Into a mod then puts it
-   in the unit's flag officer slot. */
+/* 2026-12-08: a flagbearer, as the user rigs one (flagbearer.py): the left
+   forearm bent forward 90 degrees at the elbow in the mesh itself, the
+   skeleton left in its T-pose, the hand and the selected flag on
+   bone_lelbow, so the wrist never bends and the flag goes with the forearm.
+   The bend is kept per piece (pos, nrm) and the weights on the object; Into
+   a mod then puts the model in the unit's flag officer slot. */
 function armFlagRowHtml(){ return `<div class="armpropsrow"><button class="mini" onclick="armMakeFlagbearer()" title="${esc(tt('armory.flagbearer_title'))}">${tt('armory.flagbearer')}</button>
       ${armProj().flagbearer ? `<span class="count">${tt('armory.flagbearer_is_on')}</span>` : ''}</div>`; }
+// the skeleton the animation panel plays, whose elbow the forearm bends at
+function armFlagSkeleton(){
+  const a = typeof armAnim === 'function' ? armAnim() : null, p = armProj();
+  if(!a || !a.skel) return null;
+  const asset = p.anim && typeof armAssetKey === 'function' ? (p.assets || []).find(x => armAssetKey(x) === p.anim.asset) : null;
+  return {mod: a.fromMod || (asset ? asset.mod : (p.anim || {}).mod) || '', name: a.skel};
+}
 async function armMakeFlagbearer(){
   const p = armProj();
   try{
-    const r = await api.post('/api/armory/flagbearer', {project: p, flag_ids: [...ARM.sel]});
+    const r = await api.post('/api/armory/flagbearer', {project: p, flag_ids: [...ARM.sel], skeleton: armFlagSkeleton()});
     if(r.error) throw new Error(r.error);
     let n = 0;
-    for(const [k, w] of Object.entries(r)){ const o = armObj(+k); if(o){ o.weights = w; n++; } }
+    for(const [k, got] of Object.entries(r.objects || {})){
+      const o = armObj(+k);
+      if(!o) continue;
+      o.weights = got.weights;
+      for(const part of ['pos', 'nrm'])
+        for(const [i, by] of Object.entries(got[part] || {})){ const pc = (o.src || [])[+i]; if(pc) pc[part] = Object.assign({}, pc[part], by); }
+      if(got.bent) o.flagbent = true;
+      n++;
+    }
     p.flagbearer = true;
     toast(ttN('armory.flagbearer_done', n));
   }catch(e){ toast(errText(e), 6000); }
@@ -1359,7 +1376,7 @@ function armScreenTris(only){
       const live = ARM.assets.get(pc.asset);
       if(!live || !live.geo) return;
       const m = armMul(vp, pc.xf ? armMul(om, pc.xf) : om);
-      const P = live.geo.positions, g = live.geo.groups[pc.group], I = live.geo.indices;
+      const P = armPieceP(live, pc), g = live.geo.groups[pc.group], I = live.geo.indices;
       if(!g) return;
       const proj = v => {
         const x = P[v*3], y = P[v*3+1], z = P[v*3+2];

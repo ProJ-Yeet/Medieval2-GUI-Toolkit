@@ -14370,7 +14370,7 @@
  "eng.flagbearer.nothing": "模型的左前臂和左手上没有任何物体，也未选择旗帜：请先选择旗帜",
  "eng.armunit.flag_no_officer": "{mod} 中没有可供获取骨架的旗手官员：旗手会使用所属部队的骨架，如果旗帜摆动，请选择长枪兵骨架的条目",
  "eng.armunit.flag_skeleton": "旗手：使用 {pick} 的骨架，即旗手官员的骨架，以便像游戏中的旗手那样持旗",
- "armory.flagbearer_title": "按照游戏中旗手的装配方式设置模型。请先选择旗帜。旗帜、左前臂和左手都绑定到 bone_lupperarm，以便手臂在肘部保持弯曲，并在部队移动时让旗帜保持直立。右臂不会修改。然后“写入模组”会将模型放入部队的旗手官员槽位。",
+ "armory.flagbearer_title": "将模型设为旗手。请先选择旗帜。网格本身中，左前臂和手在肘部向前旋转90度，而骨架仍保持T字姿势。随后将手和旗帜放到 bone_lelbow 上，这样手腕不会弯曲，旗帜会随前臂移动。这里所指的肘部，是动画面板播放的骨架中的那个肘部。“写入模组”会将模型放入该部队的旗手军官槽位。撤销会恢复之前的状态。",
  "armory.exp_flagbearer_title": "将模型设为部队的旗手官员：它会放入持旗官员槽位，如果部队没有该官员则使用新槽位，并使用模组中旗手官员的骨架。点击“创建旗手”后启用。",
  "armory.pieces_refound": "添加部件后，{name} 在磁盘上的文件发生了变化。已在新位置重新找到 {moved} 个附件；未找到 {lost} 个附件，它们会被跳过，直到你重新添加。",
  "armory.exp_spill": "主页面满时使用附件页",
@@ -14396,5 +14396,29 @@
  "transfer.mount_to_import": "要导入的坐骑",
  "transfer.mount_import_what": "<b>{mount}</b>将连同其在 descr_mount.txt 中的块、其指定的战斗模型条目、该条目的文件以及所需的动画一并转移。",
  "transfer.glance_mount_only": "将坐骑 {mount} 添加到 {dst}。不会创建部队。",
- "transfer.no_unit_is_created_gets_mount": "<b>不会创建部队。</b>{dst} 仅获得坐骑，不会在 export_descr_unit.txt 中添加条目，也不会添加名称、卡片或属性。"
+ "transfer.no_unit_is_created_gets_mount": "<b>不会创建部队。</b>{dst} 仅获得坐骑，不会在 export_descr_unit.txt 中添加条目，也不会添加名称、卡片或属性。",
+ "eng.flagbearer.flat": "某个部件在一个轴上的缩放为零时，无法弯曲。",
+ "transfer.view_units": "部队",
+ "transfer.view_entries": "战斗模型条目",
+ "transfer.view_mounts": "坐骑",
+ "transfer.gal_entries_note": "点击一个模型以选中，然后点击导入。仅会导入战斗模型条目及其指定的文件。不会在 {dst} 中创建部队。",
+ "transfer.gal_mounts_note": "点击一个坐骑以选中，然后点击导入。每个坐骑都会带上自己的 descr_mount.txt 条目和战斗模型。不会在 {dst} 中创建部队。",
+ "transfer.gal_entries_picked": {
+  "other": "已选中 {count} 个模型"
+ },
+ "transfer.gal_mounts_picked": {
+  "other": "已选中 {count} 个坐骑"
+ },
+ "transfer.gal_import": "导入到 {dst}",
+ "transfer.gal_planning": "正在规划...",
+ "transfer.gal_detail": "完整详情",
+ "transfer.gal_apply": "应用",
+ "transfer.gal_writing": "正在写入第 {i} 项，共 {n} 项...",
+ "transfer.gal_failed": "已导入 {n} 项中的 {done} 项，随后出错：{error}",
+ "transfer.gal_entries_done": {
+  "other": "已将 {count} 个模型导入到 {dst}。可在日志中撤销。"
+ },
+ "transfer.gal_mounts_done": {
+  "other": "已将 {count} 个坐骑导入到 {dst}。可在日志中撤销。"
+ }
 }

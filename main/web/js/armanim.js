@@ -548,7 +548,7 @@ function armAnimGeo(o){
   for(const pc of o.src || []){
     const live = ARM.assets.get(pc.asset);
     if(!live || !live.geo) return null;
-    const geo = live.geo, P = geo.positions, N = geo.normals, U = geo.uvs;
+    const geo = live.geo, P = armPieceP(live, pc), N = armPieceN(live, pc), U = geo.uvs;
     const m = pc.xf ? armMul(om, pc.xf) : om;
     const flat = [];
     armPieceEach(live, pc, v => flat.push(v));

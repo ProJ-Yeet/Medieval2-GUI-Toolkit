@@ -3600,10 +3600,12 @@ class Handler(BaseHTTPRequestHandler):
                 except (armory.ArmoryError, mesh.MeshError, KeyError, ValueError) as e:
                     return self._err(400, str(e))
             if u.path == "/api/armory/flagbearer":
-                # 2026-12-06: the flag and the left forearm and hand on bone_Lupperarm
+                # 2026-12-08: the left forearm bent forward at the elbow, the
+                # hand and the flag on bone_Lelbow
                 try:
-                    return self._json(flagbearer.flag_weights(
-                        body.get("project") or {}, body.get("flag_ids") or [], self.registry.get))
+                    return self._json(flagbearer.flag_rig(
+                        body.get("project") or {}, body.get("flag_ids") or [], self.registry.get,
+                        body.get("skeleton") or None))
                 except (armory.ArmoryError, mesh.MeshError, KeyError, ValueError) as e:
                     return self._err(400, str(e))
             if u.path == "/api/armory/presets":

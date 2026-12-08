@@ -1447,14 +1447,18 @@ def object_mesh(obj: dict, assets: Dict[str, dict], mod_of) -> mesh.MeshFile:
     Each piece takes only the vertices its triangles use, in index order, so
     the page and this agree on which vertex is which. Bones are named per
     vertex across pieces, a union in order of first use. An object with
-    ``weights`` of its own (transferred, 95f) wears them.
+    ``weights`` of its own (transferred, 95f) wears them. A piece's ``pos``
+    moves its vertices (the flagbearer's bent forearm, 2026-12-08). Each
+    vertex's piece and source vertex are kept as ``src_of``, the triangles'
+    indices as ``flat``.
     """
     out = mesh.MeshFile(source=obj.get("name", ""), format="mesh")
     weights, ids = array("f"), bytearray()
     flat_all = array("H")
     pts: List[Tuple[float, float, float]] = []
     nrms: List[Tuple[float, float, float]] = []
-    for piece in obj.get("src") or []:
+    src_of: List[Tuple[int, int]] = []
+    for pi, piece in enumerate(obj.get("src") or []):
         asset = assets.get(piece.get("asset"))
         if asset is None:
             continue
@@ -1468,8 +1472,12 @@ def object_mesh(obj: dict, assets: Dict[str, dict], mod_of) -> mesh.MeshFile:
         moved = piece.get("uv") or {}
         # 100n: normals Optimize worked out again
         renorm = piece.get("nrm") or {}
+        repos = piece.get("pos") or {}
         for v in used:
-            pts.append(_xf((m.positions[v * 3], m.positions[v * 3 + 1], m.positions[v * 3 + 2]), xf))
+            src_of.append((pi, v))
+            rp = repos.get(str(v)) if repos else None
+            pts.append(_xf((float(rp[0]), float(rp[1]), float(rp[2])) if rp else
+                           (m.positions[v * 3], m.positions[v * 3 + 1], m.positions[v * 3 + 2]), xf))
             rn = renorm.get(str(v)) if renorm else None
             n = (tuple(float(x) for x in rn) if rn else
                  (m.normals[v * 3], m.normals[v * 3 + 1], m.normals[v * 3 + 2]) if m.normals else (0.0, 1.0, 0.0))
@@ -1527,6 +1535,7 @@ def object_mesh(obj: dict, assets: Dict[str, dict], mod_of) -> mesh.MeshFile:
         out.bones = list(own.get("bones") or [])
     out.groups.append(mesh.MeshGroup(obj.get("name") or "part", obj.get("mesh") or "part",
                                      flat_all, int(obj.get("flag") or 0)))
+    out.__dict__.update(src_of=src_of, flat=flat_all)
     return out
 
 
@@ -1839,6 +1848,11 @@ def _optimize_piece(m: mesh.MeshFile, piece: dict, opts: dict) -> Tuple[dict, di
     ix = g.indices
     tris = list(range(len(ix) // 3)) if piece.get("tris") is None else list(piece["tris"])
     P, U = m.positions, m.uvs
+    if piece.get("pos"):
+        # the vertices the piece has moved (a flagbearer's forearm), where they are now
+        P = array("f", P)
+        for k, xyz in piece["pos"].items():
+            P[int(k) * 3:int(k) * 3 + 3] = array("f", (float(c) for c in xyz))
     weld = {int(k): int(v) for k, v in (piece.get("weld") or {}).items()}
     flip = set(piece.get("flip") or ())
     counts = {"merged": 0, "degenerate": 0, "flipped": 0, "normals": 0, "loose": 0}

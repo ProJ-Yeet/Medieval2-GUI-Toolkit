@@ -33,6 +33,40 @@ function armNrmBuffer(live, pc){
   return buf;
 }
 
+/* 2026-12-08: a piece's positions with the vertices it has moved (pc.pos, by
+   the asset's vertex: a flagbearer's bent forearm), as armory.object_mesh
+   reads them, and the buffer the viewport draws them from */
+const ARM_POS = new WeakMap();
+function armPieceP(live, pc){
+  if(!pc.pos) return live.geo.positions;
+  const hit = ARM_POS.get(pc);
+  if(hit && hit.src === pc.pos && hit.live === live) return hit.P;
+  const P = new Float32Array(live.geo.positions);
+  for(const k in pc.pos){ const v = +k; P[v * 3] = pc.pos[k][0]; P[v * 3 + 1] = pc.pos[k][1]; P[v * 3 + 2] = pc.pos[k][2]; }
+  if(hit && hit.buf) armGl().deleteBuffer(hit.buf);
+  ARM_POS.set(pc, {src: pc.pos, live, P, buf: null});
+  return P;
+}
+function armPosBuffer(live, pc){
+  if(!pc.pos) return live.buf.pos;
+  const P = armPieceP(live, pc), hit = ARM_POS.get(pc);
+  if(!hit.buf){
+    const gl = armGl();
+    hit.buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, hit.buf);
+    gl.bufferData(gl.ARRAY_BUFFER, P, gl.STATIC_DRAW);
+  }
+  return hit.buf;
+}
+// the normals the same way, with the ones Optimize or a bend gave (pc.nrm)
+function armPieceN(live, pc){
+  const N0 = live.geo.normals;
+  if(!pc.nrm || !N0) return N0;
+  const N = new Float32Array(N0);
+  for(const k in pc.nrm){ const v = +k; N[v * 3] = pc.nrm[k][0]; N[v * 3 + 1] = pc.nrm[k][1]; N[v * 3 + 2] = pc.nrm[k][2]; }
+  return N;
+}
+
 function armOptOpts(){
   const s = (state.settings || {}).armory_optimize;
   return Object.assign({}, ARM_OPT_DEFAULT, s && typeof s === 'object' ? s : {});

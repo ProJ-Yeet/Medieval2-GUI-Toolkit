@@ -214,7 +214,7 @@ function armWireDraw(objs, cam, top){
         Object.assign(w, {tris: pc.tris, weld: pc.weld, flip: pc.flip});
       }
       armOvDraw(ARM.gl.LINES, null, col, armMul(vp, pc.xf ? armMul(om, pc.xf) : om),
-        {buf: live.buf.pos, idx: w.buf, count: w.count, depth: !xr, bias: 0.0004});
+        {buf: armPosBuffer(live, pc), idx: w.buf, count: w.count, depth: !xr, bias: 0.0004});
     }
   }
 }
@@ -281,7 +281,7 @@ function armEditTopo(){
   (o.src || []).forEach((pc, pi) => {
     const live = ARM.assets.get(pc.asset);
     if(!live || !live.geo) return;
-    const g = live.geo.groups[pc.group], I = live.geo.indices, P = live.geo.positions;
+    const g = live.geo.groups[pc.group], I = live.geo.indices, P = armPieceP(live, pc);
     if(!g) return;
     const W = pc.weld || {}, F = armFlipSet(pc);
     const vid = gi => {
@@ -337,7 +337,7 @@ function armEditWorld(T){
   const mats = (o.src || []).map(pc => pc.xf ? armMul(om, pc.xf) : om);
   const out = new Float32Array(T.verts.length * 3);
   T.verts.forEach(({pi, v}, i) => {
-    const P = ARM.assets.get(o.src[pi].asset).geo.positions, m = mats[pi];
+    const P = armPieceP(ARM.assets.get(o.src[pi].asset), o.src[pi]), m = mats[pi];
     const x = P[v*3], y = P[v*3+1], z = P[v*3+2];
     out[i*3] = m[0]*x + m[4]*y + m[8]*z + m[12];
     out[i*3+1] = m[1]*x + m[5]*y + m[9]*z + m[13];

@@ -732,7 +732,7 @@
 "other": "{count} objects rigged to {bones}"
 },
 "armory.flagbearer": "Make flagbearer",
-"armory.flagbearer_title": "Rig the model as the game rigs a flagbearer. Select the flag first. The flag, the left forearm and the left hand all go on bone_lupperarm, so the arm stays bent at the elbow and the flag stays upright while the unit moves. The right arm is not changed. Into a mod then puts the model in the unit's flag officer slot.",
+"armory.flagbearer_title": "Make the model a flagbearer. Select the flag first. The left forearm and hand are turned 90 degrees forward at the elbow in the mesh itself, while the skeleton keeps its T-pose. The hand and the flag then go on bone_lelbow, so the wrist never bends and the flag moves with the forearm. The elbow is the one in the skeleton the Animations panel plays. Into a mod then puts the model in the unit's flag officer slot. Undo puts it back.",
 "armory.flagbearer_is_on": "This model is a flagbearer",
 "armory.flagbearer_done": {
 "one": "{count} object rigged as a flagbearer",
@@ -13740,6 +13740,7 @@
 "eng.armunit.bow_neither": "{clone} plays {skeletons}, which is neither a bow-string skeleton nor a bow skeleton: the bow will move like a melee weapon. Take the skeletons from an archer",
 "eng.armunit.flag_no_officer": "{mod} has no flag officer to take the skeletons of: the flagbearer plays its unit's skeletons, so choose a spear skeleton's entry if the flag sways",
 "eng.armunit.flag_skeleton": "a flagbearer: it takes {pick}'s skeletons, a flag officer's, so it holds the flag as the game's own do",
+"eng.flagbearer.flat": "a part scaled to nothing on one axis cannot be bent",
 "eng.flagbearer.nothing": "nothing in the model is on the left forearm or hand, and no flag is selected: select the flag first",
 "armory.reskin_button": "Reskin",
 "armory.reskin_button_title": "Reskin mode: recolour this model for other factions. The mesh is read only; only the new texture is saved.",

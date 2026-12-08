@@ -15171,7 +15171,7 @@
   "other": "{count} autres unités portent {name} et reçoivent aussi le nouveau modèle : {units}"
  },
  "armory.flagbearer": "Créer un porte-étendard",
- "armory.flagbearer_title": "Préparez le modèle comme le jeu prépare un porte-étendard. Sélectionnez d'abord l'étendard. L'étendard, l'avant-bras gauche et la main gauche sont tous rattachés à bone_lupperarm, afin que le bras reste plié au coude et que l'étendard reste droit pendant les déplacements de l'unité. Le bras droit n'est pas modifié. «Dans un mod» place ensuite le modèle dans l'emplacement d'officier porte-étendard de l'unité.",
+ "armory.flagbearer_title": "Faites du modèle un porte-drapeau. Sélectionnez d'abord le drapeau. Dans le maillage lui-même, l'avant-bras gauche et la main sont tournés de 90 degrés vers l'avant au niveau du coude, tandis que le squelette conserve sa pose en T. La main et le drapeau sont ensuite placés sur bone_lelbow, afin que le poignet ne se plie jamais et que le drapeau bouge avec l'avant-bras. Le coude concerné est celui du squelette dont le panneau Animations lit l'animation. «Dans un mod» place alors le modèle dans l'emplacement de porte-drapeau de l'unité. Annuler rétablit l'état précédent.",
  "armory.flagbearer_is_on": "Ce modèle est un porte-étendard",
  "armory.flagbearer_done": {
   "one": "{count} objet préparé comme porte-étendard",
@@ -15207,5 +15207,37 @@
  "transfer.mount_to_import": "Monture à importer",
  "transfer.no_unit_is_created_gets_mount": "<b>Aucune unité n'est créée.</b> {dst} reçoit la monture et rien d'autre : aucune entrée dans export_descr_unit.txt, aucun nom, aucune carte et aucune statistique.",
  "transfer.mount_import_what": "<b>{mount}</b> est transférée avec son bloc dans descr_mount.txt, l'entrée du modèle de bataille qu'elle indique, les fichiers de cette entrée et toutes les animations nécessaires.",
- "transfer.glance_mount_only": "Ajoute la monture {mount} à {dst}. Aucune unité n'est créée."
+ "transfer.glance_mount_only": "Ajoute la monture {mount} à {dst}. Aucune unité n'est créée.",
+ "eng.flagbearer.flat": "Une pièce dont l'échelle est nulle sur un axe ne peut pas être pliée.",
+ "transfer.view_units": "Unités",
+ "transfer.view_entries": "Entrées de modèles de bataille",
+ "transfer.view_mounts": "Montures",
+ "transfer.gal_entries_note": "Cliquez sur un modèle pour le sélectionner, puis sur Importer. Seules les entrées de modèles de bataille sont transférées, avec les fichiers qu'elles indiquent. Aucune unité n'est créée dans {dst}.",
+ "transfer.gal_mounts_note": "Cliquez sur une monture pour la sélectionner, puis sur Importer. Chacune apporte son entrée descr_mount.txt et son modèle de bataille. Aucune unité n'est créée dans {dst}.",
+ "transfer.gal_entries_picked": {
+  "one": "{count} modèle sélectionné",
+  "many": "{count} modèles sélectionnés",
+  "other": "{count} modèles sélectionnés"
+ },
+ "transfer.gal_mounts_picked": {
+  "one": "{count} monture sélectionnée",
+  "many": "{count} montures sélectionnées",
+  "other": "{count} montures sélectionnées"
+ },
+ "transfer.gal_import": "Importer dans {dst}",
+ "transfer.gal_planning": "Préparation...",
+ "transfer.gal_detail": "Détails complets",
+ "transfer.gal_apply": "Appliquer",
+ "transfer.gal_writing": "Écriture de {i} sur {n}...",
+ "transfer.gal_failed": "{done} sur {n} importés, puis : {error}",
+ "transfer.gal_entries_done": {
+  "one": "{count} modèle importé dans {dst}. Annulation disponible dans le journal.",
+  "many": "{count} modèles importés dans {dst}. Annulation disponible dans le journal.",
+  "other": "{count} modèles importés dans {dst}. Annulation disponible dans le journal."
+ },
+ "transfer.gal_mounts_done": {
+  "one": "{count} monture importée dans {dst}. Annulation disponible dans le journal.",
+  "many": "{count} montures importées dans {dst}. Annulation disponible dans le journal.",
+  "other": "{count} montures importées dans {dst}. Annulation disponible dans le journal."
+ }
 }

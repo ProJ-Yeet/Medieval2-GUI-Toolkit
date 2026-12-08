@@ -1,24 +1,35 @@
-"""A model made a flagbearer, rigged and installed as the game rigs one.
+"""A model made a flagbearer: the left forearm bent forward, and installed.
 
-Measured 2026-12-06 on Divide and Conquer: 61 officer entries carry a flag
-(named flag, banner or standard; 656 officer lines). 60 play a spear skeleton
-(MTW2_Spear_new, MTW2_Dwarf_Spear_new) and their flag is part of the officer's
-own mesh: no banner attachment, no skeleton of its own. In all 60 the flag,
-the bent left forearm and the left hand are weighted 1.0 to bone_Lupperarm,
-the bone from the shoulder to the elbow; not one vertex is on bone_Lelbow or
-bone_Lhand (a plain Gondor spearman has 1,017 on bone_Lelbow). So the arm never
-bends at the elbow or the wrist and the flag stays upright. Covered:
-  * flag_weights: the flag objects whole on bone_lupperarm, every left forearm
-    and hand weight of the rest of the model moved there, nothing else touched
+The user's rig (2026-12-08): the left hand bone turned 90 degrees clockwise
+about the vertical axis at the elbow, the turn applied to the mesh, and the
+skeleton put back in its T-pose, so the mesh keeps the bent forearm while the
+bones stand as before (Blender's "apply pose as rest shape"). Every
+bone_Lhand weight then goes to bone_Lelbow, so the wrist never bends and the
+forearm, the hand and the flag move with the elbow.
+
+Measured on Divide and Conquer's Gondor spearman and its MTW2_Spear_new
+skeleton: the bind rotations are all identity, bone_Lelbow stands at
+(-0.48, 0.513, -0.038), and the toes and the face point to +z, so the left
+forearm (along -x) turns to +z: (dx, dy, dz) about the elbow becomes
+(dz, dy, -dx). Covered:
+  * flag_rig: each vertex moved by its bone_Lelbow + bone_Lhand share, as
+    skinning would, its normal turned too; bone_Lhand merged into
+    bone_Lelbow; the selected flag put whole on bone_Lelbow where it stands,
+    before the bend or after it, once it is moved into the bent hand
+  * the bend kept as per-piece position and normal overrides that
+    object_mesh reads, right through a part's own move and turn
+  * the elbow read from the skeleton the model plays, the vanilla one without
   * flag_entry: the unit's own flag officer, else the mod's most used one
   * install: a flagbearer takes that entry's skeletons unless one was chosen
 """
 import base64
+import math
 import sys
 import tempfile
 import unittest
 from array import array
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,18 +40,24 @@ from unittransfer.mod import Mod
 
 TABLE = ["bone_pelvis", "bone_torso", "bone_lupperarm", "bone_lelbow", "bone_lhand",
          "bone_relbow", "bone_rhand"]
+ELBOW = (-0.48, 0.513, -0.038)
 
 
 def model(rows):
-    """``rows``: per vertex ``(bone a, weight a, bone b, weight b)`` by name."""
+    """``rows``: per vertex ``((x, y, z), bone a, weight a, bone b, weight b)``;
+    every vertex points to -x, and the rows are one group of triangles."""
     m = mesh.MeshFile(source="t", format="mesh")
     m.bones = list(TABLE)
     ids = bytearray()
-    for i, (a, wa, b, wb) in enumerate(rows):
-        m.positions.extend((0.1 * i, 0.5, 0.0))
+    for pos, a, wa, b, wb in rows:
+        m.positions.extend(pos)
+        m.normals.extend((-1.0, 0.0, 0.0))
+        m.uvs.extend((0.0, 0.0))
         m.weights.extend((wa, wb))
         ids += bytes((0, TABLE.index(b) if b else 0, TABLE.index(a), 0))
     m.bone_ids = bytes(ids)
+    n = len(rows) - len(rows) % 3
+    m.groups.append(mesh.MeshGroup("part", "part", array("H", range(n)), 0))
     return m
 
 
@@ -52,59 +69,136 @@ def decoded(payload):
     w.frombytes(raw[:n * 8])
     ids = raw[n * 8:]
     bones = payload["bones"]
-    out = []
-    for v in range(n):
-        b = ids[v * 4:v * 4 + 4]
-        out.append((bones[b[2]], round(w[v * 2], 3), bones[b[1]] if w[v * 2 + 1] > 0 else None,
-                    round(w[v * 2 + 1], 3)))
-    return out
+    return [(bones[ids[v * 4 + 2]], round(w[v * 2], 3), bones[ids[v * 4 + 1]] if w[v * 2 + 1] > 0 else None,
+             round(w[v * 2 + 1], 3)) for v in range(n)]
 
 
-BODY = [("bone_torso", 1.0, None, 0.0), ("bone_lelbow", 1.0, None, 0.0),
-        ("bone_lhand", 0.7, "bone_lelbow", 0.3), ("bone_lupperarm", 0.6, "bone_lelbow", 0.4),
-        ("bone_lhand", 0.5, "bone_torso", 0.5), ("bone_rhand", 1.0, None, 0.0),
-        ("bone_relbow", 0.8, "bone_rhand", 0.2)]
-FLAG = [("bone_rhand", 1.0, None, 0.0), ("bone_torso", 0.5, "bone_pelvis", 0.5)]
-LEGS = [("bone_pelvis", 1.0, None, 0.0)] * 3
+def bent(p, share=1.0):
+    """Where a point goes when ``share`` of it turns with the elbow."""
+    d = [p[k] - ELBOW[k] for k in range(3)]
+    t = (d[2], d[1], -d[0])
+    return tuple(round(ELBOW[k] + d[k] + share * (t[k] - d[k]), 4) for k in range(3))
 
 
-class FlagWeights(unittest.TestCase):
+BODY = [((0.0, 0.3, 0.0), "bone_torso", 1.0, None, 0.0),
+        ((-0.6, 0.513, -0.038), "bone_lelbow", 1.0, None, 0.0),           # the forearm
+        ((-0.764, 0.51, -0.012), "bone_lhand", 0.7, "bone_lelbow", 0.3),  # the hand
+        ((-0.5, 0.513, -0.038), "bone_lupperarm", 0.6, "bone_lelbow", 0.4),  # the elbow's blend
+        ((-0.8, 0.5, 0.0), "bone_lhand", 0.5, "bone_torso", 0.5),
+        ((0.6, 0.513, -0.038), "bone_rhand", 1.0, None, 0.0)]             # the right arm
+FLAG = [((-0.75, 0.3, 0.1), "bone_rhand", 1.0, None, 0.0), ((-0.75, 1.5, 0.1), "bone_torso", 0.5, "bone_pelvis", 0.5),
+        ((-0.75, 1.5, 0.4), "bone_torso", 1.0, None, 0.0)]
+LEGS = [((0.1, -0.5, 0.0), "bone_pelvis", 1.0, None, 0.0)] * 3
+
+
+class FlagRig(unittest.TestCase):
     def setUp(self):
-        self.meshes = {1: model(BODY), 2: model(FLAG), 3: model(LEGS), 4: model(BODY)}
-        self.project = {"objects": [{"id": 1}, {"id": 2}, {"id": 3}, {"id": 4, "hidden": True}]}
-        for name, fn in (("object_mesh", lambda o, assets, mod_of: self.meshes[o["id"]]),
-                         ("project_assets", lambda p: {})):
-            p = patch.object(armory, name, fn)
-            p.start()
-            self.addCleanup(p.stop)
+        self.meshes = {"m|body": model(BODY), "m|flag": model(FLAG), "m|legs": model(LEGS)}
+        p = patch.object(armory, "asset_mesh", lambda a, mod_of: self.meshes[armory.asset_key(a)])
+        p.start()
+        self.addCleanup(p.stop)
+        assets = [{"kind": "entry", "mod": "m", "entry": e} for e in ("body", "flag", "legs")]
+        piece = lambda e: [{"asset": "m|" + e, "group": 0}]
+        self.project = {"assets": assets, "objects": [
+            {"id": 1, "src": piece("body")}, {"id": 2, "src": piece("flag")}, {"id": 3, "src": piece("legs")},
+            {"id": 4, "src": piece("body"), "hidden": True}]}
 
-    def test_the_flag_goes_whole_onto_the_upper_arm(self):
-        out = flagbearer.flag_weights(self.project, [2], None)
-        self.assertEqual({v[:2] for v in decoded(out["2"])}, {("bone_lupperarm", 1.0)})
-        self.assertEqual(out["2"]["mode"], "rig")
+    def worn(self, out, project=None):
+        """The project with the answer put on as the page does, each object
+        read back the way the export reads it."""
+        project = project or self.project
+        for k, got in out["objects"].items():
+            o = next(x for x in project["objects"] if str(x["id"]) == k)
+            o["weights"] = got["weights"]
+            for i, pc in enumerate(o["src"]):
+                for part in ("pos", "nrm"):
+                    if (got.get(part) or {}).get(str(i)):
+                        pc[part] = dict(pc.get(part) or {}, **got[part][str(i)])
+            if got.get("bent"):
+                o["flagbent"] = True
+        assets = armory.project_assets(project)
+        return {o["id"]: armory.object_mesh(o, assets, None) for o in project["objects"]}
 
-    def test_the_left_forearm_and_hand_go_onto_the_upper_arm(self):
-        out = flagbearer.flag_weights(self.project, [2], None)
-        self.assertEqual(decoded(out["1"]), [
-            ("bone_torso", 1.0, None, 0.0),             # the body is left alone
-            ("bone_lupperarm", 1.0, None, 0.0),         # the forearm
-            ("bone_lupperarm", 1.0, None, 0.0),         # the hand, both its bones
-            ("bone_lupperarm", 1.0, None, 0.0),         # the elbow's blend
-            ("bone_lupperarm", 0.5, "bone_torso", 0.5),  # a hand blended to the body keeps the body
-            ("bone_rhand", 1.0, None, 0.0),             # the right arm still bends
-            ("bone_relbow", 0.8, "bone_rhand", 0.2)])
+    def at(self, m, v):
+        return tuple(round(m.positions[v * 3 + k], 4) for k in range(3))
 
-    def test_untouched_and_hidden_objects_are_not_answered(self):
-        out = flagbearer.flag_weights(self.project, [2], None)
-        self.assertEqual(sorted(out), ["1", "2"])
+    def test_the_forearm_and_hand_turn_forward_about_the_elbow(self):
+        body = self.worn(flagbearer.flag_rig(self.project, [2], None))[1]
+        self.assertEqual(self.at(body, 0), (0.0, 0.3, 0.0))                     # the torso stays
+        self.assertEqual(self.at(body, 1), bent(BODY[1][0]))                    # the forearm, whole
+        self.assertEqual(self.at(body, 1), (-0.48, 0.513, 0.082))               # now out in front
+        self.assertEqual(self.at(body, 2), bent(BODY[2][0]))                    # the hand, whole
+        self.assertEqual(self.at(body, 3), bent(BODY[3][0], 0.4))               # the blend, by its share
+        self.assertEqual(self.at(body, 4), bent(BODY[4][0], 0.5))
+        self.assertEqual(self.at(body, 5), BODY[5][0])                          # the right arm stays
+        self.assertEqual(tuple(round(body.normals[3 + k], 4) for k in range(3)), (0.0, 0.0, 1.0))
 
-    def test_no_flag_picked_still_rigs_the_hand(self):
-        out = flagbearer.flag_weights(self.project, [], None)
-        self.assertEqual(sorted(out), ["1"])
+    def test_the_hand_goes_to_the_elbow_bone(self):
+        out = flagbearer.flag_rig(self.project, [2], None)
+        self.assertEqual(decoded(out["objects"]["1"]["weights"]), [
+            ("bone_torso", 1.0, None, 0.0),
+            ("bone_lelbow", 1.0, None, 0.0),
+            ("bone_lelbow", 1.0, None, 0.0),                 # 0.7 hand + 0.3 elbow, merged
+            ("bone_lupperarm", 0.6, "bone_lelbow", 0.4),
+            ("bone_lelbow", 0.5, "bone_torso", 0.5),
+            ("bone_rhand", 1.0, None, 0.0)])
+        self.assertTrue(out["objects"]["1"]["bent"])
+
+    def test_the_flag_rides_the_elbow_where_it_was_put(self):
+        # where a flag belongs depends on how it was modelled (DaC's banner
+        # sits 0.4 in front of the arm): it is rigged where it stands
+        out = flagbearer.flag_rig(self.project, [2], None)
+        self.assertEqual({v[:2] for v in decoded(out["objects"]["2"]["weights"])}, {("bone_lelbow", 1.0)})
+        self.assertFalse(out["objects"]["2"].get("pos"))
+        self.assertTrue(out["objects"]["2"]["bent"])                # a later press leaves it be
+        flag = self.worn(out)[2]
+        self.assertEqual(self.at(flag, 1), FLAG[1][0])
+
+    def test_a_flag_put_in_the_bent_hand_afterwards_is_rigged_alone(self):
+        # bend first, move the flag into the hand, select it, press again
+        self.worn(flagbearer.flag_rig(self.project, [], None))
+        again = flagbearer.flag_rig(self.project, [2], None)
+        self.assertEqual(sorted(again["objects"]), ["2"])
+
+    def test_only_moved_vertices_are_stored(self):
+        out = flagbearer.flag_rig(self.project, [2], None)
+        self.assertEqual(sorted(out["objects"]["1"]["pos"]["0"], key=int), ["1", "2", "3", "4"])
+
+    def test_a_part_moved_and_turned_still_bends_about_the_elbow(self):
+        o = self.project["objects"][0]
+        o.update(t=[0.0, 0.0, 0.05], r=[0, 30, 0], s=[1, 1, 1])
+        before = armory.object_mesh(o, armory.project_assets(self.project), None)
+        want = [bent(self.at(before, v), sh) for v, sh in ((1, 1.0), (2, 1.0), (3, 0.4))]
+        body = self.worn(flagbearer.flag_rig(self.project, [], None))[1]
+        for (v, _sh), w in zip(((1, 1.0), (2, 1.0), (3, 0.4)), want):
+            for k in range(3):
+                self.assertAlmostEqual(body.positions[v * 3 + k], w[k], places=4)
+        for k in range(3):
+            self.assertAlmostEqual(body.positions[k], before.positions[k], places=4)  # the torso stays
+
+    def test_untouched_hidden_and_bent_objects_are_not_answered(self):
+        out = flagbearer.flag_rig(self.project, [2], None)
+        self.assertEqual(sorted(out["objects"]), ["1", "2"])
+        self.worn(out)
+        with self.assertRaises(armory.ArmoryError):                  # bent once is enough
+            flagbearer.flag_rig(self.project, [], None)
 
     def test_nothing_to_do_is_refused(self):
         with self.assertRaises(armory.ArmoryError):
-            flagbearer.flag_weights({"objects": [{"id": 3}]}, [], None)
+            flagbearer.flag_rig({"assets": self.project["assets"], "objects": [self.project["objects"][2]]}, [], None)
+
+    def test_the_elbow_comes_from_the_skeleton_played(self):
+        self.assertEqual(flagbearer.elbow_of(None, None), ELBOW)
+        bones = [SimpleNamespace(name="bone_pelvis", parent=-1, pos=(0.0, 0.1, 0.0)),
+                 SimpleNamespace(name="bone_Lupperarm", parent=0, pos=(-0.2, 0.5, 0.0)),
+                 SimpleNamespace(name="bone_Lelbow", parent=1, pos=(-0.4, 0.0, 0.01))]
+        packs = SimpleNamespace(skels=SimpleNamespace(first=lambda n: n == "Troll_Spear" or None),
+                                skeleton=lambda n: SimpleNamespace(bones=bones))
+        mod_of = lambda name: SimpleNamespace(data=Path("x"))
+        with patch.object(flagbearer.animpack, "packs_for", lambda _d: (packs, "mod")):
+            got = flagbearer.elbow_of({"mod": "m", "name": "Troll_Spear"}, mod_of)
+            self.assertEqual(tuple(round(v, 4) for v in got), (-0.6, 0.6, 0.01))
+            self.assertEqual(flagbearer.elbow_of({"mod": "m", "name": "Nope"}, mod_of), ELBOW)
 
 
 def entry(name, skeleton="MTW2_Spear_new"):
