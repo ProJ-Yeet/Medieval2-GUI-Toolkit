@@ -3863,7 +3863,8 @@ class Handler(BaseHTTPRequestHandler):
                     if u.path == "/api/armory/faction_skins":
                         # 2026-12-08: which factions wear which skin, for the bake step
                         return self._json(armbake.faction_skin_list(proj, self.registry.get, scope,
-                                                                    body.get("settings") or {}))
+                                                                    body.get("settings") or {},
+                                                                    stem=str(body.get("stem") or "")))
                     return self._json(armbake.bake(proj, self.registry.get, body.get("settings") or {},
                                                    body.get("folder") or "", body.get("stem") or "",
                                                    scope=scope, progress=_progress_sink(body.get("job") or "")))

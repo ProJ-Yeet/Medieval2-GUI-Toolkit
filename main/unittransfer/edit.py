@@ -1570,6 +1570,14 @@ def _texture_dir_of(dest_dir: str) -> str:
     return f"{d}/{TEXTURE_SUBDIR}"
 
 
+def _mod_factions(mod: Mod) -> List[str]:
+    """The factions the mod has (descr_sm_factions), [] when it will not read."""
+    try:
+        return list(mod.faction_cultures or {})
+    except Exception:
+        return []
+
+
 def _plan_new_model(plan: EditPlan, mod: Mod, nm: NewModel,
                     entries: Dict[str, "modeldb.ModelEntry"], taken: set) -> None:
     """Clone an existing entry into a new one pointing at imported files."""
@@ -1595,7 +1603,16 @@ def _plan_new_model(plan: EditPlan, mod: Mod, nm: NewModel,
         plan.errors.append(_i18n.msg("eng.edit.entry_to_clone_from_not_found", "'{name}': entry to clone from ('{clone_from}') not found", name=nm.name, clone_from=nm.clone_from))
         return
 
-    slots = modeldb.path_slots(clone)
+    # 2026-12-09: a faction with a sheet of its own that the clone has no
+    # record for (a general's model lists its one faction, a horse its
+    # riders') is given one, so the sheet is worn - a faction the mod has, or
+    # merc and slave, which every mod's models may carry
+    base_raw = clone.raw
+    real = {f.lower() for f in _mod_factions(mod)} | {"merc", "slave"}
+    have0 = {s["faction"].lower() for s in modeldb.path_slots(clone) if s["faction"]}
+    added_recs = sorted(f for f in nm.faction_textures if f not in have0 and f in real)
+    if added_recs:
+        base_raw = modeldb.add_texture_factions(base_raw, added_recs, pad=clone.first_entry_pad)
     index_map: Dict[int, str] = {}
 
     # 98e: the meshes in the folder, the textures in its textures/, as the form
@@ -1610,6 +1627,18 @@ def _plan_new_model(plan: EditPlan, mod: Mod, nm: NewModel,
                    if nm.attach_texture_src else None)
     att_norm_rel = (_plan_file_copy(plan, mod, Path(nm.attach_normal_src), tex_dir)
                     if nm.attach_normal_src else None)
+
+    # 95k: an attachment sheet needs records to sit in. A clone with none (every
+    # horse) is given one per faction - before the paths are written, so a
+    # faction with an attachment sheet of its own (2026-12-09) points at it
+    att_records = bool(att_tex_rel) and not any(
+        s["group"] == "attach" for s in modeldb.path_slots_raw(base_raw, pad=clone.first_entry_pad))
+    if att_records:
+        base_raw = modeldb.add_attach_records(base_raw, att_tex_rel, att_norm_rel or norm_rel or att_tex_rel,
+                                              pad=clone.first_entry_pad)
+        plan.changes.append(f"'{nm.name}': attachment records added for its attachment sheet "
+                            f"('{clone.name}' has none)")
+    slots = modeldb.path_slots_raw(base_raw, pad=clone.first_entry_pad)
 
     # each faction with a sheet of its own: its files copied once each, and a
     # sheet it shares with the entry's own slots not copied again
@@ -1631,6 +1660,9 @@ def _plan_new_model(plan: EditPlan, mod: Mod, nm: NewModel,
                 "'{name}': the faction sheets' attachment halves are not used, because '{clone}' has no attachment records.",
                 name=nm.name, clone=nm.clone_from))
         absent = sorted(f for f in fac_rel if f not in have)
+        if added_recs:
+            plan.changes.append(f"'{nm.name}': texture records added for {', '.join(added_recs)}, "
+                                f"which '{clone.name}' does not list, so their sheets are worn")
         if absent:
             plan.warnings.append(_i18n.msg(
                 "eng.edit.faction_sheet_no_record",
@@ -1639,9 +1671,6 @@ def _plan_new_model(plan: EditPlan, mod: Mod, nm: NewModel,
         plan.changes.append(f"'{nm.name}': {len(fac_rel)} faction(s) wear a sheet of their own: "
                             + ", ".join(sorted(fac_rel)))
 
-    # 95k: an attachment sheet needs records to sit in. A clone with none (every
-    # horse) is given one per faction after the paths are written, below
-    att_records = bool(att_tex_rel) and not any(s["group"] == "attach" for s in slots)
     if mesh_rel:
         meshes = [s for s in slots if s["kind"] == "mesh"]
         for k, s in enumerate(meshes):
@@ -1678,7 +1707,7 @@ def _plan_new_model(plan: EditPlan, mod: Mod, nm: NewModel,
         elif s["kind"] == "sprite" and spr_rel:
             index_map[s["i"]] = spr_rel
 
-    raw = modeldb.rename_entry_raw(clone.raw, nm.name)
+    raw = modeldb.rename_entry_raw(base_raw, nm.name)
     raw = modeldb.rewrite_paths_indexed(raw, index_map, pad=clone.first_entry_pad)
     if nm.skeletons:
         anims = [modeldb.Animation(a.mount_type or "none",
@@ -1687,11 +1716,6 @@ def _plan_new_model(plan: EditPlan, mod: Mod, nm: NewModel,
                  for a in clone.animations]
         raw = modeldb.rewrite_animations(raw, anims, pad=clone.first_entry_pad)
         plan.changes.append(f"'{nm.name}': plays " + ", ".join(sorted(set(nm.skeletons.values()))))
-    if att_records:
-        raw = modeldb.add_attach_records(raw, att_tex_rel, att_norm_rel or norm_rel or att_tex_rel,
-                                         pad=clone.first_entry_pad)
-        plan.changes.append(f"'{nm.name}': attachment records added for its attachment sheet "
-                            f"('{clone.name}' has none)")
     if overwrite:
         plan.entry_updates[nm.name] = raw
         plan.changes.append(f"model entry '{nm.name}' replaced by a clone of '{clone.name}'")

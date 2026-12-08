@@ -14455,5 +14455,8 @@
  "eng.edit.faction_attach_needs_records": "'{name}'：派系纹理图中的附件部分不会使用，因为 '{clone}' 没有附件记录。",
  "eng.edit.faction_sheet_no_record": "'{name}'：{factions} 有自己的纹理图，但 '{clone}' 没有对应记录，因此游戏不会使用该纹理图。",
  "armory.fac_per_note": "一个网格和一个条目：每个派系的贴图记录都指向该派系所穿外观的贴图。",
- "armory.fac_add_placeholder": "派系名称，按模组中的写法填写"
+ "armory.fac_add_placeholder": "派系名称，按模组中的写法填写",
+ "armory.fac_file": "文件名",
+ "armory.fac_file_shown": "文件名：{file}.texture（模型自身的贴图，在上方设置）",
+ "armory.fac_file_title": "此纹理在 模组 中的名称。留空：使用模型的文件名和其首个派系。仅限字母、数字、_ 和 -；其他字符都会变成 _。"
 }

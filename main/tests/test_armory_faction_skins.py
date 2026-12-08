@@ -189,7 +189,58 @@ try:
     copies = [rel for _src, rel in p.copies]
     check("each distinct sheet is copied into the mod once", len(copies) == len(set(copies)))
     check("no error planning the entry", not p.errors)
+    # ---- 5) characters and mounts: a clone that lists fewer factions ----------
+    own = {"england": fs[first_other], "no_such_faction": fs[first_other]}
+    for clone in ("goblin_king", "mount_naru_horse"):
+        ce = dmod.modeldb.by_name().get(clone)
+        if ce is None:
+            check(f"{clone}: in the mod", False)
+            continue
+        nm2 = edit.NewModel(name=f"{clone}_t", clone_from=clone, dest_dir="unit_models/test",
+                            mesh_src=files["mesh_src"], texture_src=files["texture_src"],
+                            normal_src=files["normal_src"], attach_texture_src=files.get("attach_texture_src", ""),
+                            attach_normal_src=files.get("attach_normal_src", ""), faction_textures=own)
+        p2 = edit.EditPlan(mod=dmod, unit_type="", request=edit.request_from_dict({}))
+        edit._plan_new_model(p2, dmod, nm2, dmod.modeldb.by_name(), set())
+        sl = modeldb.path_slots_raw(p2.new_entries[0][1], pad=p2.new_entries[0][2])
+        main = {x["faction"].lower(): x["value"] for x in sl if x["kind"] == "texture" and x["group"] == "main"}
+        check(f"{clone} ({', '.join(ce.factions())}): a record is added for a faction with a sheet",
+              "england" in main and "england" not in ce.factions())
+        want = own["england"].get("texture_src", "").replace("\\", "/").split("/")[-1]
+        check(f"{clone}: it points at that faction's sheet", main.get("england", "").endswith(want))
+        check(f"{clone}: the clone's own factions keep theirs",
+              all(main.get(f, "").endswith("/flag.texture") for f in ce.factions() if f not in own))
+        check(f"{clone}: a faction the mod has not got is not added, and is reported",
+              "no_such_faction" not in main and any("no_such_faction" in w for w in p2.warnings))
+        att2 = {x["faction"].lower(): x["value"] for x in sl if x["kind"] == "texture" and x["group"] == "attach"}
+        want_att = own["england"].get("attach_texture_src", "").replace("\\", "/").split("/")[-1]
+        check(f"{clone}: its attachment record points at its own flag sheet"
+              + (" (the clone had none, so they were added first)" if not ce.attach_textures else ""),
+              want_att and att2.get("england", "").endswith(want_att))
+        check(f"{clone}: the other factions' attachment records wear the shown flag",
+              all(v.endswith("/flag_attach.texture") for f, v in att2.items() if f not in own))
+        check(f"{clone}: nothing says the attachment sheets go unused",
+              not any("attachment halves" in w for w in p2.warnings))
+        check(f"{clone}: no error", not p2.errors)
     shutil.rmtree(dest, ignore_errors=True)
+
+    # ---- 6) the sheets renamed ---------------------------------------------------
+    ren = {"faction_skins": {"mode": "per", "names": {others[0]["id"]: "My Flag Sheet", others[1]["id"]: "my_flag_sheet"}}}
+    rn = armbake.bake(project, mod_of, ren, str(tmp / "named"), "flag")
+    man3 = json.loads((tmp / "named" / "flag.factions.json").read_text(encoding="utf-8"))
+    names = [v["sheets"]["attach"] for v in man3["variants"]]
+    check("a sheet given a name is written under it, cleaned as the bake cleans names",
+          "My_Flag_Sheet_attach" in names and (tmp / "named" / "My_Flag_Sheet_attach.texture").is_file())
+    check("two sheets given the same name are kept apart",
+          len(set(n.lower() for n in names)) == len(names))
+    check("a sheet with no name keeps <stem>_<its first faction>",
+          any(n.startswith("flag_") for n in names))
+    lst2 = armbake.faction_skin_list(project, mod_of, settings=ren, stem="flag")
+    check("the panel shows each sheet's file name, the given ones as given",
+          any(r["file"] == "My_Flag_Sheet" and r["own_name"] == "My Flag Sheet" for r in lst2["skins"])
+          and next(r for r in lst2["skins"] if r["default"])["file"] == "flag")
+    check("the install reads the renamed sheets",
+          set(armunit.faction_sheets(str(tmp / "named"), "flag")) == set(fs))
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 

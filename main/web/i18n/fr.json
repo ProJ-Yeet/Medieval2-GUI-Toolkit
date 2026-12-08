@@ -15278,5 +15278,8 @@
  "armory.fac_view_as": "Voir comme",
  "armory.fac_view_pick": "Faction...",
  "eng.edit.faction_sheet_no_record": "'{name}' : {factions} ont leur propre feuille, mais '{clone}' n'a aucun enregistrement pour elles, le jeu ne l'utilisera donc pas.",
- "eng.edit.faction_attach_needs_records": "'{name}' : les moitiés élément attaché des feuilles de faction ne sont pas utilisées, car '{clone}' n'a aucun enregistrement d'élément attaché."
+ "eng.edit.faction_attach_needs_records": "'{name}' : les moitiés élément attaché des feuilles de faction ne sont pas utilisées, car '{clone}' n'a aucun enregistrement d'élément attaché.",
+ "armory.fac_file": "Nom du fichier",
+ "armory.fac_file_title": "Nom de cette texture dans le mod. Vide : nom de fichier du modèle et sa première faction. Lettres, chiffres, _ et - uniquement ; tout autre caractère devient _.",
+ "armory.fac_file_shown": "Nom du fichier : {file}.texture (celle du modèle, définie ci-dessus)"
 }

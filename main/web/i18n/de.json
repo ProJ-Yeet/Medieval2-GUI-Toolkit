@@ -15149,5 +15149,8 @@
  "armory.fac_view_as": "Ansehen als",
  "armory.fac_view_pick": "Fraktion...",
  "eng.edit.faction_attach_needs_records": "'{name}': Die Attachment-Hälften der Fraktions-Texturblätter werden nicht verwendet, weil '{clone}' keine Attachment-Datensätze hat.",
- "eng.edit.faction_sheet_no_record": "'{name}': {factions} haben ein eigenes Texturblatt, aber '{clone}' hat für sie keinen Datensatz, daher verwendet das Spiel es nicht."
+ "eng.edit.faction_sheet_no_record": "'{name}': {factions} haben ein eigenes Texturblatt, aber '{clone}' hat für sie keinen Datensatz, daher verwendet das Spiel es nicht.",
+ "armory.fac_file": "Dateiname",
+ "armory.fac_file_title": "Name dieser Textur im Mod. Leer: Dateiname des Modells und seine erste Fraktion. Nur Buchstaben, Ziffern, _ und -; alles andere wird zu _.",
+ "armory.fac_file_shown": "Dateiname: {file}.texture (die eigene des Modells, oben festgelegt)"
 }

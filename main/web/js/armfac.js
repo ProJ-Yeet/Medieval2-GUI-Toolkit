@@ -24,6 +24,7 @@ function armFacSkins(){
   if(!p.factionSkins || !['per', 'one'].includes(p.factionSkins.mode))
     p.factionSkins = {mode: 'per', assign: {}};
   if(!p.factionSkins.assign) p.factionSkins.assign = {};
+  if(!p.factionSkins.names) p.factionSkins.names = {};
   return p.factionSkins;
 }
 // the bake's settings carry it, so every request that bakes or previews has it
@@ -32,15 +33,24 @@ function armFacSettings(){
   e.settings.faction_skins = armFacSkins();
   return e.settings;
 }
-/* A change to the setting makes the last bake and preview stale. */
-function armFacChanged(){
+/* A change to the setting makes the last bake and preview stale; a new file
+   name only the bake (no pixel changes, so the pictures stay). */
+function armFacChanged(namesOnly){
   const e = armExp();
-  e.done = null; e.peek = null; e.facKey = '';
+  e.done = null; e.facKey = '';
+  if(namesOnly !== true) e.peek = null;
   armSave();
   if(document.getElementById('armExpBody')) armExportPaint();
   armPaintAssets();
 }
 function armFacMode(m){ armFacSkins().mode = m; armFacChanged(); }
+/* A sheet's own file name: kept as it is typed, the panel drawn again only
+   when the box is left, so the box being typed in is never repainted. */
+function armFacName(id, v){
+  const n = armFacSkins().names;
+  if((v || '').trim()) n[id] = v; else delete n[id];
+  armSave();
+}
 /* One part of one faction put on a skin; the faction's other parts keep theirs. */
 function armFacSet(fac, part, skin){
   const fs = armFacSkins();
@@ -70,14 +80,14 @@ function armFacReset(fac){
    skins or the setting change. */
 function armFacKey(){
   const p = armProj();
-  return JSON.stringify([p.assets.map(a => [armAssetKey(a), a.skin || 0]), p.objects.length, armFacSkins()]);
+  return JSON.stringify([p.assets.map(a => [armAssetKey(a), a.skin || 0]), p.objects.length, armFacSkins(), armExp().stem]);
 }
 async function armFacLoad(){
   const e = armExp(), key = armFacKey();
   if(e.facKey === key || e.facLoading === key) return;
   e.facLoading = key;
   try{
-    const r = await api.post('/api/armory/faction_skins', Object.assign(armExpBody(), {settings: armFacSettings()}));
+    const r = await api.post('/api/armory/faction_skins', Object.assign(armExpBody(), {settings: armFacSettings(), stem: e.stem}));
     if(r.error) throw new Error(r.error);
     e.facList = r;
   }catch(err){ e.facList = {skins: [], error: errText(err)}; }
@@ -111,6 +121,11 @@ function armExpFacHtml(){
       <div class="armfacbody"><b>${armFacLetter(i)}</b> <span class="armfacname">${esc(s.name)}</span>
         ${s.default ? `<span class="pill">${tt('armory.fac_shown')}</span>` : ''}
         <span class="count">${ttN('armory.fac_count', s.factions.length)}${!s.default && !s.factions.length ? ' · ' + tt('armory.fac_unused') : ''}</span>
+        ${s.default ? `<div class="count armfacfile">${tt('armory.fac_file_shown', {file: esc(s.file || '')})}</div>`
+          : s.factions.length ? `<label class="count armfacfile">${tt('armory.fac_file')}
+            <input value="${esc(s.own_name || '')}" placeholder="${esc(s.file || '')}" title="${ttA('armory.fac_file_title')}"
+              oninput="armFacName('${esc(q1(s.id))}', this.value)" onchange="armFacChanged(true)">
+            <span class="armfacext">.texture</span></label>` : ''}
         <div class="armchips">${chips}</div></div></div>`;
   }).join('');
   const parts = L.parts || [];

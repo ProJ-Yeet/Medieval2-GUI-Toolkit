@@ -14617,5 +14617,8 @@
  "armory.fac_count": {
   "one": "{count} fraksiyon",
   "other": "{count} fraksiyon"
- }
+ },
+ "armory.fac_file": "Dosya adı",
+ "armory.fac_file_title": "Bu dokunun moddaki adı. Boş bırakılırsa modelin dosya adı ve ilk fraksiyonu kullanılır. Yalnızca harfler, rakamlar, _ ve -; diğer her şey _ olur.",
+ "armory.fac_file_shown": "Dosya adı: {file}.texture (modelin kendi dokusu, yukarıda ayarlandı)"
 }

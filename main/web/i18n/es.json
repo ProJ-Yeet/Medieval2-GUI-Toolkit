@@ -15659,5 +15659,8 @@
  "armory.fac_view_as": "Ver como",
  "armory.fac_view_pick": "Facción...",
  "eng.edit.faction_attach_needs_records": "'{name}': no se usan las mitades de los elementos acoplados de las hojas de facción porque '{clone}' no tiene registros de elementos acoplados.",
- "eng.edit.faction_sheet_no_record": "'{name}': {factions} tienen una hoja propia, pero '{clone}' no tiene ningún registro para ellas, así que el juego no la usará."
+ "eng.edit.faction_sheet_no_record": "'{name}': {factions} tienen una hoja propia, pero '{clone}' no tiene ningún registro para ellas, así que el juego no la usará.",
+ "armory.fac_file": "Nombre de archivo",
+ "armory.fac_file_title": "Nombre de esta textura en el mod. Vacío: nombre de archivo del modelo y su primera facción. Solo letras, dígitos, _ y -; cualquier otro carácter se convierte en _.",
+ "armory.fac_file_shown": "Nombre de archivo: {file}.texture (la textura propia del modelo, indicada arriba)"
 }

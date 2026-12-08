@@ -15934,5 +15934,8 @@
  "armory.fac_view_as": "Pokaż jako",
  "armory.fac_view_pick": "Frakcja...",
  "eng.edit.faction_sheet_no_record": "'{name}': {factions} mają własny arkusz, ale '{clone}' nie ma dla nich rekordu, więc gra go nie użyje.",
- "eng.edit.faction_attach_needs_records": "'{name}': części arkuszy frakcji dla elementu dołączonego nie są używane, ponieważ '{clone}' nie ma rekordów elementu dołączonego."
+ "eng.edit.faction_attach_needs_records": "'{name}': części arkuszy frakcji dla elementu dołączonego nie są używane, ponieważ '{clone}' nie ma rekordów elementu dołączonego.",
+ "armory.fac_file": "Nazwa pliku",
+ "armory.fac_file_title": "Nazwa tej tekstury w modzie. Puste: nazwa pliku modelu i jego pierwsza frakcja. Tylko litery, cyfry, _ i -; wszystko inne zmienia się w _.",
+ "armory.fac_file_shown": "Nazwa pliku: {file}.texture (tekstura modelu, ustawiona powyżej)"
 }

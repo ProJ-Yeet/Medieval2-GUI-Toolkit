@@ -2046,7 +2046,9 @@ def bake(project: dict, mod_of, settings: Optional[dict], out_dir: str, stem: st
     variants = []
     fs = faction_setting(settings)
     if fs["mode"] == "per":
-        for v in faction_variants(project, mod_of, scope, fs["assign"]):
+        vlist = faction_variants(project, mod_of, scope, fs["assign"])
+        vfiles = variant_files(stem, [v for v in vlist if v["factions"] or v["default"]], fs["names"])
+        for v in vlist:
             if v["default"] or not v["factions"]:
                 continue
             report(85, "Baking the faction skins")
@@ -2056,7 +2058,7 @@ def bake(project: dict, mod_of, settings: Optional[dict], out_dir: str, stem: st
                 if s_ in base_art and np.array_equal(canvas, base_art[s_]):
                     files[s_] = sheet_files[s_]     # the same as the shown skin's: no copy
                     continue
-                name = _variant_name(stem, v, s_)
+                name = _variant_name(vfiles, v, s_)
                 written += _write_sheet(out, name, canvas)
                 written += _write_sheet(out, name + "_normal", nmap, normal=True)
                 files[s_] = name
@@ -2124,13 +2126,15 @@ def _bake_kept(project: dict, mod_of, settings: Optional[dict], out_dir: str, st
     variants = []
     fs = faction_setting(settings)
     if fs["mode"] == "per":
-        for v in faction_variants(project, mod_of, scope, fs["assign"]):
+        vlist = faction_variants(project, mod_of, scope, fs["assign"])
+        vfiles = variant_files(stem, [v for v in vlist if v["factions"] or v["default"]], fs["names"])
+        for v in vlist:
             if v["default"] or not v["factions"]:
                 continue
             kept_v = reuse_sheets(with_skins(project, v["skins"]), mod_of, image_of, scope, settings)
             if not kept_v:
                 continue
-            files = write(kept_v, lambda s, v=v: _variant_name(stem, v, s), shown)
+            files = write(kept_v, lambda s, v=v: _variant_name(vfiles, v, s), shown)
             variants.append({"factions": v["factions"], "sheets": files})
     _write_variants(out, stem, variants)
     report(80, "Writing model")
@@ -2168,14 +2172,15 @@ def _skins_of(asset: dict, mod_of) -> List[dict]:
 def faction_setting(settings: Optional[dict]) -> dict:
     """The bake's ``faction_skins`` setting, whole: ``mode`` "per" (a sheet
     per faction skin), "one" (the skin ``one`` names for every faction) or
-    "off"; ``assign`` {faction: {part: skin}}, the skin the user chose for
+    "off"; ``names`` {skin id: file name}, the user's names for the sheets;
+    ``assign`` {faction: {part: skin}}, the skin the user chose for
     each faction-skinned part a faction wears, the part an asset key (a skin
     id string, a whole choice at once, is read the same way)."""
     fs = (settings or {}).get("faction_skins")
     if fs is True:
-        return {"mode": "per", "assign": {}, "one": ""}
+        return {"mode": "per", "assign": {}, "one": "", "names": {}}
     if not isinstance(fs, dict) or fs.get("mode") not in ("per", "one"):
-        return {"mode": "off", "assign": {}, "one": ""}
+        return {"mode": "off", "assign": {}, "one": "", "names": {}}
     assign = {}
     for f, v in (fs.get("assign") or {}).items():
         f = str(f).strip().lower()
@@ -2184,7 +2189,8 @@ def faction_setting(settings: Optional[dict]) -> dict:
         parts = parse_skin_id(v) if isinstance(v, str) else {
             str(k): int(i) for k, i in (v or {}).items() if str(i).lstrip("-").isdigit()}
         assign[f] = parts
-    return {"mode": fs["mode"], "assign": assign, "one": str(fs.get("one") or "")}
+    names = {str(k): str(v).strip() for k, v in (fs.get("names") or {}).items() if str(v or "").strip()}
+    return {"mode": fs["mode"], "assign": assign, "one": str(fs.get("one") or ""), "names": names}
 
 
 def parse_skin_id(sid: str) -> Dict[str, int]:
@@ -2273,7 +2279,7 @@ def _skin_name(skins: List[dict], i: int) -> str:
 
 
 def faction_skin_list(project: dict, mod_of, scope: Optional[dict] = None,
-                      settings: Optional[dict] = None) -> dict:
+                      settings: Optional[dict] = None, stem: str = "") -> dict:
     """The bake step's faction panel: each sheet to be baked with the factions
     wearing it and a name for it; each faction-skinned part with its skins;
     and, per faction, the skin each part wears after the user's choices."""
@@ -2281,8 +2287,13 @@ def faction_skin_list(project: dict, mod_of, scope: Optional[dict] = None,
     variants = faction_variants(project, mod_of, scope, fs["assign"], keep_empty=True)
     assets = armory.project_assets(project)
     skins_of = {k: _skins_of(assets.get(k) or {}, mod_of) for v in variants[:1] for k in v["skins"]}
+    from .armunit import bake_stem
+    stem = bake_stem(stem or "model")
+    files = variant_files(stem, [v for v in variants if v["factions"] or v["default"]], fs["names"])
     rows = [{"id": v["id"], "factions": v["factions"], "default": v["default"],
-             "name": ", ".join(n for n in (_skin_name(skins_of[k], i) for k, i in v["skins"].items()) if n)}
+             "name": ", ".join(n for n in (_skin_name(skins_of[k], i) for k, i in v["skins"].items()) if n),
+             "file": stem if v["default"] else files.get(v["id"], ""),
+             "own_name": fs["names"].get(v["id"], "")}
             for v in variants]
     parts = [{"key": k, "label": (assets.get(k) or {}).get("entry") or k,
               "skins": [{"name": _skin_name(sk, i), "factions": s.get("factions") or []}
@@ -2306,10 +2317,28 @@ def with_skins(project: dict, skins: Dict[str, int]) -> dict:
     return dict(project, assets=assets)
 
 
-def _variant_name(stem: str, v: dict, sheet: str) -> str:
+def variant_files(stem: str, variants: List[dict], names: Optional[Dict[str, str]] = None) -> Dict[str, str]:
+    """{skin id: file name} for each faction sheet besides the shown one: the
+    name the user gave it, else ``<stem>_<its first faction>``, written as the
+    bake writes names and kept apart from the shown sheet and each other."""
     from .armunit import bake_stem
-    tag = bake_stem((v.get("factions") or ["skin"])[0])
-    return f"{stem}_{tag}" + ("" if sheet == "main" else "_attach")
+    out: Dict[str, str] = {}
+    taken = {stem.lower()}
+    for v in variants:
+        if v["default"]:
+            continue
+        own = (names or {}).get(v["id"], "")
+        base = bake_stem(own) if own else f"{stem}_{bake_stem((v.get('factions') or ['skin'])[0])}"
+        name, n = base, 2
+        while name.lower() in taken:
+            name, n = f"{base}_{n}", n + 1
+        taken.add(name.lower())
+        out[v["id"]] = name
+    return out
+
+
+def _variant_name(files: Dict[str, str], v: dict, sheet: str) -> str:
+    return files[v["id"]] + ("" if sheet == "main" else "_attach")
 
 
 def _variant_sheets(st: dict, skins: Dict[str, int], mod_of, image_of: ImageOf,
