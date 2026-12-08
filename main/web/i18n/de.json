@@ -15076,5 +15076,13 @@
  "v3anim.assign_scope_action": "Nur diese Aktion",
  "v3anim.assign_scope_skeleton": "Jede Zeile dieses Skeletts, die die Datei abspielt",
  "v3anim.assign_scope_all": "Jede Zeile aller Skelette, die die Datei abspielt",
- "v3anim.no_animdb_loose_plays": "Die .cfg dieses Mods setzt [util] no_animdb. Daher überspringt das Spiel die Pakete und erstellt seine Animationen bei jedem Start aus descr_skeleton.txt und den losen Dateien. Abgespielt wird eine lose Datei."
+ "v3anim.no_animdb_loose_plays": "Die .cfg dieses Mods setzt [util] no_animdb. Daher überspringt das Spiel die Pakete und erstellt seine Animationen bei jedem Start aus descr_skeleton.txt und den losen Dateien. Abgespielt wird eine lose Datei.",
+ "settings.mount_only": "🐎 {source} → {dest} · Nur Reittier",
+ "transfer.mount_only_no_unit": "<b>Nur Reittier</b>: keine Einheit - nur das Reittier, das {name} reitet ({mount}), sein Eintrag in descr_mount.txt und sein Schlachtmodell",
+ "transfer.import_s_mount": "Reittier von {name} importieren",
+ "transfer.mount_only": "Nur Reittier",
+ "transfer.mount_to_import": "Zu importierendes Reittier",
+ "transfer.no_unit_is_created_gets_mount": "<b>Es wird keine Einheit erstellt.</b> {dst} erhält nur das Reittier - keinen Eintrag in export_descr_unit.txt, keinen Namen, keine Karten und keine Werte.",
+ "transfer.mount_import_what": "<b>{mount}</b> wird übernommen: sein Block in descr_mount.txt, der von ihm benannte Schlachtmodell-Eintrag, dessen Dateien und alle benötigten Animationen.",
+ "transfer.glance_mount_only": "Fügt {dst} das Reittier {mount} hinzu. Es wird keine Einheit erstellt."
 }

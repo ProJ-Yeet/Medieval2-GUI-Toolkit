@@ -14544,5 +14544,13 @@
  "v3anim.assign_scope_action": "Yalnızca bu eylem",
  "v3anim.assign_scope_skeleton": "Bu iskelette dosyayı oynatan her satır",
  "v3anim.assign_scope_all": "Dosyayı oynatan tüm iskeletlerin her satırı",
- "v3anim.no_animdb_loose_plays": "Bu modun .cfg dosyasında [util] no_animdb ayarlı olduğundan oyun paketleri atlar ve her açılışta animasyonları descr_skeleton.txt ile ayrı dosyalardan oluşturur: oynatılan, ayrı bir dosyadır."
+ "v3anim.no_animdb_loose_plays": "Bu modun .cfg dosyasında [util] no_animdb ayarlı olduğundan oyun paketleri atlar ve her açılışta animasyonları descr_skeleton.txt ile ayrı dosyalardan oluşturur: oynatılan, ayrı bir dosyadır.",
+ "settings.mount_only": "🐎 {source} → {dest} · yalnızca binek",
+ "transfer.mount_only_no_unit": "<b>Yalnızca binek</b>: hiçbir birim yok - yalnızca {name} adlı birimin bindiği binek ({mount}), descr_mount.txt girdisi ve savaş modeli",
+ "transfer.import_s_mount": "{name} adlı birimin bineğini içe aktar",
+ "transfer.mount_only": "Yalnızca binek",
+ "transfer.mount_to_import": "İçe aktarılacak binek",
+ "transfer.no_unit_is_created_gets_mount": "<b>Hiçbir birim oluşturulmaz.</b> {dst} yalnızca bineği alır - export_descr_unit.txt girdisi, adı, kartları veya istatistikleri olmaz.",
+ "transfer.mount_import_what": "<b>{mount}</b> ile birlikte descr_mount.txt içindeki bloğu, belirttiği savaş modeli girdisi, bu girdinin dosyaları ve ihtiyaç duyduğu animasyonlar aktarılır.",
+ "transfer.glance_mount_only": "{mount} bineğini {dst} konumuna ekler. Birim oluşturulmaz."
 }

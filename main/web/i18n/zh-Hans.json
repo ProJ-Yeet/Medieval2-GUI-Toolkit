@@ -14388,5 +14388,13 @@
  "v3anim.assign_scope_action": "仅此动作",
  "v3anim.assign_scope_skeleton": "此骨架中播放该文件的每一行",
  "v3anim.assign_scope_all": "所有骨架中播放该文件的每一行",
- "v3anim.no_animdb_loose_plays": "此模组的 .cfg 设置了 [util] no_animdb，因此游戏会跳过动画包，并在每次启动时根据 descr_skeleton.txt 和散装文件生成动画：实际播放的是散装文件。"
+ "v3anim.no_animdb_loose_plays": "此模组的 .cfg 设置了 [util] no_animdb，因此游戏会跳过动画包，并在每次启动时根据 descr_skeleton.txt 和散装文件生成动画：实际播放的是散装文件。",
+ "settings.mount_only": "🐎 {source} → {dest} · 仅坐骑",
+ "transfer.mount_only_no_unit": "<b>仅坐骑</b>：不创建部队 - 只包含 {name} 驾驭的坐骑 ({mount})、其在 descr_mount.txt 中的条目以及其战斗模型",
+ "transfer.import_s_mount": "导入 {name} 的坐骑",
+ "transfer.mount_only": "仅坐骑",
+ "transfer.mount_to_import": "要导入的坐骑",
+ "transfer.mount_import_what": "<b>{mount}</b>将连同其在 descr_mount.txt 中的块、其指定的战斗模型条目、该条目的文件以及所需的动画一并转移。",
+ "transfer.glance_mount_only": "将坐骑 {mount} 添加到 {dst}。不会创建部队。",
+ "transfer.no_unit_is_created_gets_mount": "<b>不会创建部队。</b>{dst} 仅获得坐骑，不会在 export_descr_unit.txt 中添加条目，也不会添加名称、卡片或属性。"
 }

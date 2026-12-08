@@ -15849,5 +15849,13 @@
  "v3anim.assign_scope_action": "Tylko ta akcja",
  "v3anim.assign_scope_skeleton": "Każdy wiersz tego szkieletu, który odtwarza plik",
  "v3anim.assign_scope_all": "Każdy wiersz każdego szkieletu, który odtwarza plik",
- "v3anim.no_animdb_loose_plays": "Plik .cfg tego moda ustawia [util] no_animdb, więc gra pomija paczki i przy każdym uruchomieniu buduje animacje z pliku descr_skeleton.txt oraz luźnych plików: odtwarzany jest luźny plik."
+ "v3anim.no_animdb_loose_plays": "Plik .cfg tego moda ustawia [util] no_animdb, więc gra pomija paczki i przy każdym uruchomieniu buduje animacje z pliku descr_skeleton.txt oraz luźnych plików: odtwarzany jest luźny plik.",
+ "settings.mount_only": "🐎 {source} → {dest} · tylko wierzchowiec",
+ "transfer.mount_only_no_unit": "<b>Tylko wierzchowiec</b>: bez jednostki - tylko wierzchowiec dosiadany przez {name} ({mount}), jego wpis w descr_mount.txt i jego model bitewny",
+ "transfer.import_s_mount": "Importuj wierzchowca {name}",
+ "transfer.mount_only": "Tylko wierzchowiec",
+ "transfer.mount_to_import": "Wierzchowiec do zaimportowania",
+ "transfer.no_unit_is_created_gets_mount": "<b>Jednostka nie zostanie utworzona.</b> {dst} otrzyma tylko wierzchowca - bez wpisu w export_descr_unit.txt, nazwy, kart i statystyk.",
+ "transfer.mount_import_what": "<b>{mount}</b> zostanie przeniesiony wraz z blokiem w descr_mount.txt, wskazanym w nim wpisem modelu bitewnego, plikami tego wpisu i wymaganymi animacjami.",
+ "transfer.glance_mount_only": "Dodaje wierzchowca {mount} do {dst}. Jednostka nie zostanie utworzona."
 }

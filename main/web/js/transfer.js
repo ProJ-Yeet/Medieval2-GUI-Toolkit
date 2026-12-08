@@ -63,13 +63,18 @@ function cfgFor(type){
              models into the destination before anything is built on them. The
              dialog shrinks to the list of those entries and the folder question,
              because nothing else applies when no unit is written.
-   The last two share one picker (`base_type`) because they ask the same question
+   'mount'   a narrower 'models': only the unit's mount - its descr_mount.txt
+             block and the one battle-model entry that block names. For taking
+             a mod's horses, camels or elephants without its riders. Everything
+             'models' drops is dropped here too (isModels is true for both).
+   'base' and 'replace' share one picker (`base_type`) because they ask the same question
    - which destination unit - and both are restricted to the SAME unit kind: a
    cavalry model in an infantry entry has neither the right stats nor the right
    animations. */
 const modeOf=c=>c.mode||'new';
 const isReplace=c=>modeOf(c)==='replace'&&!!c.base_type;
-const isModels=c=>modeOf(c)==='models';
+const isModels=c=>modeOf(c)==='models'||modeOf(c)==='mount';
+const isMountOnly=c=>modeOf(c)==='mount';
 // what the picked unit is called in prose, per mode
 const donorRole=c=>modeOf(c)==='replace'?tt('transfer.replaced_unit'):tt('transfer.base_unit');
 // The destination's voice bank, fetched once per destination mod. Needed to know
@@ -134,7 +139,7 @@ function allImportModels(on){
    before the plan, in both the probe and the apply. */
 function modelsPickEmpty(type){
   const c=cfgFor(type);
-  if(!isModels(c)) return false;
+  if(!isModels(c)||isMountOnly(c)) return false;
   const list=unitModels(type);
   return !!list && importedModels(c,list).length===0;
 }
@@ -384,7 +389,8 @@ async function renderComposer(){
       const bimg=cc.base_type?`<img onerror="iconRetry(this)" src="${iconUrl(state.dst,cc.base_type)}">`:'';
       return `<div class="bchip ${t===type?'sel':''}" onclick="switchUnit('${q1(esc(t))}')">
         <img onerror="iconRetry(this)" src="${iconUrl(state.src,t)}"><div class="t">${esc(t)}</div>
-        <div class="base">${isModels(cc)?tt('transfer.models_only')
+        <div class="base">${isMountOnly(cc)?tt('transfer.mount_only')
+          :isModels(cc)?tt('transfer.models_only')
           :!cc.base_type?tt('transfer.new_unit')
           :(isReplace(cc)?tt('transfer.replaces'):tt('transfer.base'))+esc(cc.base_type)}</div></div>`;}).join('')}</div>` : '';
   const hasOff=u.officers.length>0, hasMount=!!u.mount, hasCrew=!!(u.crew&&u.crew.length);
@@ -443,6 +449,7 @@ async function renderComposer(){
   m.innerHTML=`<h2>${batch?tt('transfer.batch_transfer_units',{composerList_n:composerList.length})
       :sameMod?tt('transfer.new_unit_from',{name:esc(u.name)})
       :rep?tt('transfer.replace_with',{base_type:esc(c.base_type),name:esc(u.name)})
+      :isMountOnly(c)?tt('transfer.import_s_mount',{name:esc(u.name)})
       :mo?tt('transfer.import_s_battle_models',{name:esc(u.name)})
       :tt('transfer.transfer',{name:esc(u.name)})} <span class="pill">${
       sameMod?'in '+esc(state.src):esc(state.src)+' → '+esc(state.dst)}</span>
@@ -501,8 +508,10 @@ async function renderComposer(){
            ${tt('transfer.a_new_unit_based_on_an')}</label>
          <label><input type="radio" name="tmode" value="replace" ${modeOf(c)==='replace'?'checked':''}>
            ${tt('transfer.replace_an_existing_unit_no_new',{name:esc(u.name)})}</label>
-         <label><input type="radio" name="tmode" value="models" ${mo?'checked':''}>
+         <label><input type="radio" name="tmode" value="models" ${modeOf(c)==='models'?'checked':''}>
            ${tt('transfer.battle_model_entries_only_no_unit',{name:esc(u.name)})}</label>
+         <label class="${hasMount?'':'off'}"><input type="radio" name="tmode" value="mount" ${isMountOnly(c)?'checked':''} ${hasMount?'':'disabled'}>
+           ${tt('transfer.mount_only_no_unit',{name:esc(u.name),mount:esc(u.mount||tt('common.none'))})}</label>
        </div>
        <div id="baseArea" style="margin-top:8px;${modeOf(c)==='new'||mo?'display:none':''}">
          <div class="count" style="margin-bottom:6px">${modeOf(c)==='replace'
@@ -1063,7 +1072,10 @@ function binMsg(r){
    below the summary, which every mode shares. */
 function modelsFieldset(type){
   const c=cfgFor(type);
-  const list=unitModels(type);
+  const all=unitModels(type);
+  // 'mount': the one row the mount fills, shown, not ticked - it is the import
+  const mto=isMountOnly(c);
+  const list=mto&&all?all.filter(m=>m.slot==='mount'):all;
   if(list===undefined) return `<fieldset><legend>${tt('transfer.battle_model_entries')}</legend>
     <div class="count">${tt('transfer.reading_s_models',{type:esc(type)})}</div></fieldset>`;
   if(list===null) return `<fieldset style="border-color:var(--warn)">
@@ -1075,13 +1087,19 @@ function modelsFieldset(type){
   const rows=list.map(m=>{
     const lit=on.has(m.name.toLowerCase())&&m.found;
     return `<div class="mdlrow${m.found?'':' off'}">
-      <label class="chk"><input type="checkbox" ${lit?'checked':''} ${m.found?'':'disabled'}
-        onchange="toggleImportModel('${q1(esc(m.name))}',this.checked)"> <b>${esc(m.name)}</b></label>
+      ${mto?`<b>${esc(m.name)}</b>`:`<label class="chk"><input type="checkbox" ${lit?'checked':''} ${m.found?'':'disabled'}
+        onchange="toggleImportModel('${q1(esc(m.name))}',this.checked)"> <b>${esc(m.name)}</b></label>`}
       <span class="pill">${esc(MODEL_SLOT[m.slot]||m.slot)}</span>
       ${m.found?`<div class="count">${tt('transfer.mesh_texture_summary',{meshes:ttN('transfer.mesh_count',m.meshes),textures:ttN('transfer.texture_count',m.textures),missing:m.missing?` ${tt('transfer.file_s_not_on_disk',{missing:m.missing})}`:'',x:m.skeletons.length?tt('transfer.animates_as',{skeletons:m.skeletons.map(s=>`<code>${esc(s)}</code>`).join(', ')}):''})}</div>
         <div class="mdlfolders">${m.folders.map(f=>`<span class="path">${esc(f)}/</span>`).join('')}</div>`
         :`<div class="count w-warn">${tt('transfer.named_by_the_unit_but_s',{src:esc(state.src)})}</div>`}
     </div>`;}).join('');
+  if(mto) return `<fieldset><legend>${tt('transfer.mount_to_import')}</legend>
+    <div class="count">${docPoints(
+      tt('transfer.mount_import_what',{mount:esc(cfgUnitMount(type))}),[
+      tt('transfer.no_unit_is_created_gets_mount',{dst:esc(state.dst)}),
+      tt('transfer.where_the_files_land_is_textures')])}</div>
+    <div class="mdllist">${rows}</div></fieldset>`;
   return `<fieldset><legend>${tt('transfer.battle_model_entries_to_import')}</legend>
     <div class="count">${docPoints(
       tt('transfer.every_entry_is_drawn_from_and',{type:esc(type)}),[
@@ -1095,6 +1113,10 @@ function modelsFieldset(type){
     </div>
     <div class="mdllist">${rows}</div>
     ${picked?'':`<div class="count w-warn" style="margin-top:6px">${tt('transfer.tick_at_least_one_entry_before')}</div>`}</fieldset>`;
+}
+function cfgUnitMount(type){
+  const u=state.data.units.find(x=>x.type===type);
+  return (u&&u.mount)||'';
 }
 function modelChecks(models,groupOn,c){
   const ex=new Set((c.exclude_models||[]).map(s=>s.toLowerCase()));
@@ -1129,11 +1151,11 @@ function optsPayload(type){const c=cfgFor(type);
     exclude_models:c.exclude_models||[],
     // one picker, two meanings: a stat template, or the unit being rewritten.
     // 'models' uses neither - it writes no unit, so it names no destination one.
-    mode:mdl?'models':rep?'replace':'new',
+    mode:isMountOnly(c)?'mount':mdl?'models':rep?'replace':'new',
     base_type:(mdl||rep)?null:(c.base_type||null),
     replace_type:rep?c.base_type:null,
     // null (= every entry) is sent as [], which the planner reads as "all of them"
-    models_only:mdl?importedModels(c,unitModels(type)):[],
+    models_only:mdl&&!isMountOnly(c)?importedModels(c,unitModels(type)):[],
     import_card:!!c.import_card,import_info_card:!!c.import_info_card,
     field_overrides:fo,
     soldier_from:c.soldier_from||'source',officer_from:c.officer_from||'source',
@@ -1178,7 +1200,9 @@ function planGlanceHtml(type,r,sumText){
   const name=r.resolved_name||'';
   const acts=r.model_actions||[];
   const n=k=>acts.filter(a=>a.action===k).length;
-  if(r.models_mode)
+  if(r.mode==='mount')
+    lines.push(tt('transfer.glance_mount_only',{mount:esc(r.mount_name||''),dst:esc(state.dst)}));
+  else if(r.models_mode)
     lines.push(ttN('transfer.glance_models_only',n('add')+n('rename'),{dst:esc(state.dst)}));
   else if(r.replace_type)
     lines.push(tt('transfer.glance_replace',{type:esc(type),old:esc(r.replace_type),dst:esc(state.dst)}));

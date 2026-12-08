@@ -15199,5 +15199,13 @@
  "v3anim.assign_scope_action": "Cette action uniquement",
  "v3anim.assign_scope_skeleton": "Chaque ligne de ce squelette qui joue le fichier",
  "v3anim.assign_scope_all": "Chaque ligne de tous les squelettes qui jouent le fichier",
- "v3anim.no_animdb_loose_plays": "Le .cfg de ce mod définit [util] no_animdb. Le jeu ignore donc les packs et crée ses animations à partir de descr_skeleton.txt et des fichiers libres à chaque démarrage : c’est un fichier libre qui est joué."
+ "v3anim.no_animdb_loose_plays": "Le .cfg de ce mod définit [util] no_animdb. Le jeu ignore donc les packs et crée ses animations à partir de descr_skeleton.txt et des fichiers libres à chaque démarrage : c’est un fichier libre qui est joué.",
+ "settings.mount_only": "🐎 {source} → {dest} · monture uniquement",
+ "transfer.mount_only_no_unit": "<b>Monture uniquement</b> : aucune unité, seulement la monture que monte {name} ({mount}), son entrée dans descr_mount.txt et son modèle de bataille",
+ "transfer.import_s_mount": "Importer la monture de {name}",
+ "transfer.mount_only": "Monture uniquement",
+ "transfer.mount_to_import": "Monture à importer",
+ "transfer.no_unit_is_created_gets_mount": "<b>Aucune unité n'est créée.</b> {dst} reçoit la monture et rien d'autre : aucune entrée dans export_descr_unit.txt, aucun nom, aucune carte et aucune statistique.",
+ "transfer.mount_import_what": "<b>{mount}</b> est transférée avec son bloc dans descr_mount.txt, l'entrée du modèle de bataille qu'elle indique, les fichiers de cette entrée et toutes les animations nécessaires.",
+ "transfer.glance_mount_only": "Ajoute la monture {mount} à {dst}. Aucune unité n'est créée."
 }

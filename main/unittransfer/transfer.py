@@ -115,6 +115,10 @@ class TransferOptions:
     #             the case where the destination already has the unit and only
     #             wants its ART - or where the models are wanted in the mod
     #             before any unit is built on them. See `models_only`.
+    #   "mount"   the same, narrowed to the unit's MOUNT: its descr_mount.txt
+    #             block and the battle-model entry that block names (with its
+    #             files and animations). Nothing else, no unit. For taking a
+    #             mod's horses, camels or elephants without its riders.
     # The replaced unit must be the same `kind()` as the transferred one, exactly
     # as a base unit must: swapping a cavalry model into an infantry entry gives a
     # unit whose animations and stats don't match its models.
@@ -492,7 +496,13 @@ class TransferPlan:
         projectile / engine definitions, the voice entry - is skipped, so every
         field describing those stays at its default.
         """
-        return (self.options.mode or "new").lower() == "models"
+        return (self.options.mode or "new").lower() in ("models", "mount")
+
+    @property
+    def mount_only(self) -> bool:
+        """The ``mount`` mode: a models-only run whose one entry is the unit's
+        mount, which also brings that mount's descr_mount.txt block."""
+        return (self.options.mode or "new").lower() == "mount"
 
     def _missing_for(self, slot: str) -> List[str]:
         """Missing skeletons whose most important asker fills ``slot``."""
@@ -607,10 +617,13 @@ class TransferPlan:
         adds = [a for a in self.model_actions if a.action == "add"]
         reuse = [a for a in self.model_actions if a.action == "reuse_identical"]
         ren = [a for a in self.model_actions if a.action == "rename"]
-        L = ["  BMDB ENTRIES ONLY: no unit is written - no EDU block, no dictionary "
-             "entry, no localisation, no cards, no mount / projectile / engine "
-             "definition, no voice entry",
-             f"  models: {len(adds)} add, {len(reuse)} reuse-identical, {len(ren)} renamed"]
+        L = (["  MOUNT ONLY: no unit is written - only the mount's descr_mount.txt "
+              "block and its battle-model entry"] + self._mount_lines()
+             if self.mount_only else
+             ["  BMDB ENTRIES ONLY: no unit is written - no EDU block, no dictionary "
+              "entry, no localisation, no cards, no mount / projectile / engine "
+              "definition, no voice entry"])
+        L.append(f"  models: {len(adds)} add, {len(reuse)} reuse-identical, {len(ren)} renamed")
         for a in adds:
             L.append(f"      add bmdb '{a.final_name}'"
                      + (f" ({self.model_slots[a.source_name]})"
@@ -661,8 +674,20 @@ class TransferPlan:
             L.append("  - " + w)
         return L
 
+    def _mount_lines(self) -> List[str]:
+        if self.mount_action == "add":
+            return [f"  mount '{self.mount_name}' -> ADDED to descr_mount.txt"]
+        if self.mount_action == "rename":
+            return [f"  mount exists with different stats -> RENAMED to "
+                    f"'{self.mount_name}' in descr_mount.txt"]
+        if self.mount_action == "reuse":
+            return [f"  mount '{self.mount_name}' already in destination descr_mount.txt (reused)"]
+        if self.mount_action == "missing":
+            return ["  ! mount NOT found in source descr_mount.txt"]
+        return []
+
     def summary(self) -> str:
-        L = [f"{'Import battle models of' if self.models_mode else 'Transfer'} "
+        L = [f"{'Import the mount of' if self.mount_only else 'Import battle models of' if self.models_mode else 'Transfer'} "
              f"'{self.unit_type}'  {self.source.name} -> {self.dest.name}"]
         if self.errors:
             L.extend("  ! ERROR: " + error for error in self.errors)
@@ -745,15 +770,11 @@ class TransferPlan:
             L.append(f"      renamed bmdb '{a.source_name}' -> '{a.final_name}' ({a.reason})")
         for a in reuse:
             L.append(f"      reuse existing bmdb '{a.final_name}' (identical incl. filenames)")
-        if self.mount_action == "add":
-            L.append(f"  mount '{self.mount_name}' -> ADDED to descr_mount.txt")
-        elif self.mount_action == "rename":
+        if self.mount_action == "rename":
             L.append(f"  mount exists with different stats -> RENAMED to "
                      f"'{self.mount_name}' in descr_mount.txt (EDU updated)")
-        elif self.mount_action == "reuse":
-            L.append(f"  mount '{self.mount_name}' already in destination descr_mount.txt (reused)")
-        elif self.mount_action == "missing":
-            L.append("  ! mount NOT found in source descr_mount.txt")
+        else:
+            L.extend(self._mount_lines())
         if self.mount_from_base_import:
             L.append("  mount taken from the transferred unit even though the base "
                      "supplies the mount group (its model and definition come across)")
@@ -2631,7 +2652,16 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
     # when a unit is being written - and an entry left unticked here is simply
     # not imported, with nothing left pointing at it, so there is no such thing
     # as an "excluded secondary" either.
-    if models:
+    if plan.mount_only:
+        excluded = []
+        mm = source.mount_model(effective_mount) if effective_mount else None
+        included = [mm] if mm else []
+        if not effective_mount:
+            plan.option_error = f"'{unit_type}' rides no mount - there is nothing to import"
+        elif not mm:
+            plan.option_error = (f"mount '{effective_mount}' has no entry (or no model) "
+                                 "in the source descr_mount.txt")
+    elif models:
         excluded = []
         want = {m.lower() for m in opts.models_only}
         affiliated = model_slots_for(source, unit)
@@ -2790,7 +2820,8 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
     # The EDU's `mount` field names a block here, and that block's `model` field
     # names the modeldb entry (copied above). Without the block the destination
     # has a dangling mount reference and the unit never shows up in game.
-    if effective_mount and "mount" not in plan.base_field_groups and not models:
+    if (effective_mount and "mount" not in plan.base_field_groups
+            and (plan.mount_only or not models)):
         src_m = source.mount_def(effective_mount)
         if src_m is None:
             plan.mount_action = "missing"
@@ -2826,7 +2857,7 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
                 plan.mount_name = effective_mount
                 plan.mount_raw = mounts.rewrite_mount_raw(
                     src_m.raw, model_map=plan.model_renames)
-            if plan.mount_raw and not opts.include_mount:
+            if plan.mount_raw and not opts.include_mount and not plan.mount_only:
                 plan.warnings.append(
                     _i18n.msg("eng.transfer.mount_definition_is_being_added_but", "mount definition '{mount_name}' is being added but its model '{model}' was excluded - that model must already exist in the destination.", mount_name=plan.mount_name, model=src_m.model))
 
@@ -4007,7 +4038,9 @@ def _apply_writes(plan: TransferPlan, tid: str, backup_root: Path, manifest: Dic
 
     counted(manifest, [f"{len(plan.add_entries)} battle-model entr"
                        + ("y" if len(plan.add_entries) == 1 else "ies")
-                       + " added; no unit written"] if plan.models_mode else
+                       + " added; no unit written"
+                       + (f"; mount {plan.mount_name!r} ({plan.mount_action})"
+                          if plan.mount_only else "")] if plan.models_mode else
                       [f"written as {plan.resolved_type!r}"
                        + (f" into the M2TWEOP file {plan.eop_file}" if plan.eop_file
                           else " in export_descr_unit.txt")])
@@ -4165,7 +4198,7 @@ def _base_record(plan: TransferPlan, applied: bool, transfer_id: str = "",
         "resolved_type": plan.resolved_type,
         # a models-only run is not a unit transfer, and the history says which it
         # was: the same record shape, read differently
-        "action": "models" if plan.models_mode else "",
+        "action": "mount" if plan.mount_only else "models" if plan.models_mode else "",
         "options": asdict(plan.options),
         "applied": applied,
         "undone": False,

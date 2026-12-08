@@ -15976,5 +15976,13 @@
  "v3anim.assign_scope_action": "Только это действие",
  "v3anim.assign_scope_skeleton": "Каждая строка этого скелета, воспроизводящая файл",
  "v3anim.assign_scope_all": "Каждая строка каждого скелета, воспроизводящая файл",
- "v3anim.no_animdb_loose_plays": "В .cfg этого мода задано [util] no_animdb, поэтому игра пропускает пакеты и при каждом запуске создаёт анимации из descr_skeleton.txt и отдельных файлов. Воспроизводится отдельный файл."
+ "v3anim.no_animdb_loose_plays": "В .cfg этого мода задано [util] no_animdb, поэтому игра пропускает пакеты и при каждом запуске создаёт анимации из descr_skeleton.txt и отдельных файлов. Воспроизводится отдельный файл.",
+ "settings.mount_only": "🐎 {source} → {dest} · только верховое животное",
+ "transfer.import_s_mount": "Импортировать верховое животное {name}",
+ "transfer.mount_only": "Только верховое животное",
+ "transfer.mount_to_import": "Верховое животное для импорта",
+ "transfer.glance_mount_only": "Добавляет верховое животное {mount} в {dst}. Отряд не создаётся.",
+ "transfer.no_unit_is_created_gets_mount": "<b>Отряд не создается.</b> В {dst} добавляется только верховое животное: без элемента в export_descr_unit.txt, имени, карточек и характеристик.",
+ "transfer.mount_import_what": "<b>{mount}</b> переносится целиком: его блок в descr_mount.txt, указанный в нём элемент модели битвы, файлы этого элемента и все нужные ему анимации.",
+ "transfer.mount_only_no_unit": "<b>Только верховое животное</b>: без самого отряда, только животное, на котором едет «{name}» ({mount}), его элемент в descr_mount.txt и его модель битвы"
 }

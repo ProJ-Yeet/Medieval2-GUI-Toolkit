@@ -502,6 +502,7 @@ function logItemHtml(e){
       // a transfer that wrote no unit: its models only, which is what the row
       // would otherwise claim was a unit called after the source's
       :e.action==='models'?tt('settings.battle_models_only',{source:esc(e.source),dest:esc(e.dest)})
+      :e.action==='mount'?tt('settings.mount_only',{source:esc(e.source),dest:esc(e.dest)})
                      :`${esc(e.source)} → ${esc(e.dest)}`}</span></div>
       <div style="display:flex;gap:8px;align-items:center"><span class="when">${esc(e.when)}</span>
       ${undoBtn}${forgetBtn}${revBtn}
