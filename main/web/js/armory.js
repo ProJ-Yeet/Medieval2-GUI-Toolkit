@@ -423,6 +423,7 @@ function armPaintAssets(){
         <span style="flex:1"></span>
         <button class="mini primary" onclick="armImportOpen()">${tt('armory.import')}</button>
       </div>
+      ${typeof armFacBarHtml === 'function' ? armFacBarHtml() : ''}
       ${p.assets.length ? `<label class="armcheck armonlyused" title="${esc(tt('armory.only_used_title'))}"><input type="checkbox"${armOnlyUsed() ? ' checked' : ''}
         onchange="armSetOnlyUsed(this.checked)"> ${tt('armory.only_used')}</label>` : ''}
       ${p.assets.length ? p.assets.map(armAssetHtml).join('')

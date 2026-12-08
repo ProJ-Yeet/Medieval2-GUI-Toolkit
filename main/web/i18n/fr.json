@@ -15239,5 +15239,44 @@
   "one": "{count} monture importée dans {dst}. Annulation disponible dans le journal.",
   "many": "{count} montures importées dans {dst}. Annulation disponible dans le journal.",
   "other": "{count} montures importées dans {dst}. Annulation disponible dans le journal."
- }
+ },
+ "armory.fac_title": "Apparences de faction",
+ "armory.fac_intro": {
+  "one": "Les pièces existent en {count} apparence, portée par différentes factions.",
+  "many": "Les pièces existent en {count} apparences, portées par différentes factions.",
+  "other": "Les pièces existent en {count} apparences, portées par différentes factions."
+ },
+ "armory.fac_per": "Une feuille par apparence de faction",
+ "armory.fac_per_note": "Un maillage et une entrée : l'enregistrement de texture de chaque faction pointe vers la feuille de l'apparence qu'elle porte.",
+ "armory.fac_one": "Une apparence pour chaque faction",
+ "armory.fac_one_note": "Toutes les factions portent la même feuille.",
+ "armory.fac_one_pick": "Apparence",
+ "armory.fac_shown": "affichée dans l'Armory",
+ "armory.fac_count": {
+  "one": "{count} faction",
+  "many": "{count} factions",
+  "other": "{count} factions"
+ },
+ "armory.fac_unused": "non générée",
+ "armory.fac_drop_title": "Retirer cette faction",
+ "armory.fac_no_pic": "L'aperçu l'affiche",
+ "armory.fac_look_title": "Voir la pièce en 3D telle que cette faction la porte",
+ "armory.fac_faction": "Faction",
+ "armory.fac_reset_title": "Revenir à l'apparence que la source attribue à cette faction",
+ "armory.fac_part": "Pièce",
+ "armory.fac_view_cap": "{faction} - {skin}",
+ "armory.fac_choose": "Quelle apparence chaque faction porte",
+ "armory.fac_choose_note": "Un sélecteur par pièce avec les apparences de faction ; \\u2713 marque l'apparence que la source attribue à cette faction. Les factions qui ont les mêmes choix partagent une feuille.",
+ "armory.fac_add": "Ajouter une faction",
+ "armory.fac_add_placeholder": "nom de la faction, tel qu'il est écrit dans le mod",
+ "armory.fac_add_button": "Ajouter",
+ "armory.fac_match_note": "Les factions sont associées par leur nom aux enregistrements de l'entrée dans laquelle le modèle est écrit. Une faction sans enregistrement dans cette entrée n'utilise pas sa feuille.",
+ "armory.fac_preview_hint": "Cliquez sur Aperçu pour voir la feuille de chaque apparence.",
+ "armory.fac_bar_title": "Pièces avec des apparences de faction : générer une feuille par apparence ou une pour toutes, et voir le modèle tel qu'une faction le porte",
+ "armory.fac_per_short": "Par faction",
+ "armory.fac_one_short": "Une apparence",
+ "armory.fac_view_as": "Voir comme",
+ "armory.fac_view_pick": "Faction...",
+ "eng.edit.faction_sheet_no_record": "'{name}' : {factions} ont leur propre feuille, mais '{clone}' n'a aucun enregistrement pour elles, le jeu ne l'utilisera donc pas.",
+ "eng.edit.faction_attach_needs_records": "'{name}' : les moitiés élément attaché des feuilles de faction ne sont pas utilisées, car '{clone}' n'a aucun enregistrement d'élément attaché."
 }

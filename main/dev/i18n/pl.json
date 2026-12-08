@@ -15893,5 +15893,46 @@
   "few": "Zaimportowano {count} wierzchowce do {dst}. Cofnij w Dzienniku.",
   "many": "Zaimportowano {count} wierzchowców do {dst}. Cofnij w Dzienniku.",
   "other": "Zaimportowano {count} wierzchowców do {dst}. Cofnij w Dzienniku."
- }
+ },
+ "armory.fac_title": "Skórki frakcji",
+ "armory.fac_intro": {
+  "one": "Części występują w {count} skórce, noszonej przez różne frakcje.",
+  "few": "Części występują w {count} skórkach, noszonych przez różne frakcje.",
+  "many": "Części występują w {count} skórkach, noszonych przez różne frakcje.",
+  "other": "Części występują w {count} skórkach, noszonych przez różne frakcje."
+ },
+ "armory.fac_per": "Jeden arkusz na skórkę frakcji",
+ "armory.fac_per_note": "Jedna siatka i jeden wpis: rekord tekstury każdej frakcji wskazuje arkusz skórki, którą nosi.",
+ "armory.fac_one": "Jedna skórka dla każdej frakcji",
+ "armory.fac_one_note": "Każda frakcja nosi ten sam arkusz.",
+ "armory.fac_one_pick": "Skórka",
+ "armory.fac_shown": "pokazana w Armory",
+ "armory.fac_count": {
+  "one": "{count} frakcja",
+  "few": "{count} frakcje",
+  "many": "{count} frakcji",
+  "other": "{count} frakcji"
+ },
+ "armory.fac_unused": "nieprzetworzona",
+ "armory.fac_drop_title": "Usuń tę frakcję",
+ "armory.fac_no_pic": "Podgląd ją wyświetla",
+ "armory.fac_look_title": "Zobacz część w 3D tak, jak nosi ją ta frakcja",
+ "armory.fac_faction": "Frakcja",
+ "armory.fac_reset_title": "Przywróć skórkę przypisaną tej frakcji przez źródło",
+ "armory.fac_part": "Część",
+ "armory.fac_view_cap": "{faction} - {skin}",
+ "armory.fac_choose": "Którą skórkę nosi każda frakcja",
+ "armory.fac_choose_note": "Selektor dla każdej części ze skórkami frakcji; \\u2713 oznacza skórkę przypisaną tej frakcji przez źródło. Frakcje z takim samym wyborem współdzielą jeden arkusz.",
+ "armory.fac_add": "Dodaj frakcję",
+ "armory.fac_add_placeholder": "nazwa frakcji, zgodna z zapisem w modzie",
+ "armory.fac_add_button": "Dodaj",
+ "armory.fac_match_note": "Frakcje są dopasowywane po nazwie do rekordów wpisu, do którego zapisywany jest model. Frakcja bez rekordu w tym wpisie nie używa swojego arkusza.",
+ "armory.fac_preview_hint": "Kliknij Podgląd, aby zobaczyć arkusz każdej skórki.",
+ "armory.fac_bar_title": "Części ze skórkami frakcji: generuj arkusz dla każdej skórki albo jeden dla wszystkich i oglądaj model tak, jak nosi go frakcja",
+ "armory.fac_per_short": "Dla frakcji",
+ "armory.fac_one_short": "Jedna skórka",
+ "armory.fac_view_as": "Pokaż jako",
+ "armory.fac_view_pick": "Frakcja...",
+ "eng.edit.faction_sheet_no_record": "'{name}': {factions} mają własny arkusz, ale '{clone}' nie ma dla nich rekordu, więc gra go nie użyje.",
+ "eng.edit.faction_attach_needs_records": "'{name}': części arkuszy frakcji dla elementu dołączonego nie są używane, ponieważ '{clone}' nie ma rekordów elementu dołączonego."
 }

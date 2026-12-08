@@ -14420,5 +14420,40 @@
  },
  "transfer.gal_mounts_done": {
   "other": "已将 {count} 个坐骑导入到 {dst}。可在日志中撤销。"
- }
+ },
+ "armory.fac_title": "派系外观",
+ "armory.fac_intro": {
+  "other": "这些部件有 {count} 种外观，由不同派系的士兵穿戴。"
+ },
+ "armory.fac_per": "每种派系外观使用一张纹理图",
+ "armory.fac_one": "所有派系共用一种外观",
+ "armory.fac_one_note": "所有派系都使用同一张纹理图。",
+ "armory.fac_one_pick": "外观",
+ "armory.fac_shown": "在 Armory 中显示",
+ "armory.fac_count": {
+  "other": "{count} 个派系"
+ },
+ "armory.fac_unused": "未生成",
+ "armory.fac_drop_title": "再次移除此派系",
+ "armory.fac_no_pic": "预览会显示它",
+ "armory.fac_look_title": "以该派系的穿戴效果查看部件的 3D 模型",
+ "armory.fac_faction": "派系",
+ "armory.fac_reset_title": "恢复为源数据为该派系指定的外观",
+ "armory.fac_part": "部件",
+ "armory.fac_view_cap": "{faction} - {skin}",
+ "armory.fac_choose": "选择各派系穿戴的外观",
+ "armory.fac_choose_note": "为带有派系外观的每个部件提供一个选择器；\\u2713 标记源数据为该派系指定的外观。选择相同的派系会共用一张纹理图。",
+ "armory.fac_add": "添加派系",
+ "armory.fac_add_button": "添加",
+ "armory.fac_match_note": "系统按名称将派系与模型写入的条目中的记录匹配。该条目没有记录的派系不会使用自己的纹理图。",
+ "armory.fac_preview_hint": "点击“预览”查看每种外观的纹理图。",
+ "armory.fac_bar_title": "带有派系外观的部件：为每种外观生成一张纹理图，或为所有外观共用一张，并查看派系士兵穿戴时的模型效果",
+ "armory.fac_per_short": "每个派系一套",
+ "armory.fac_one_short": "一种外观",
+ "armory.fac_view_as": "查看派系",
+ "armory.fac_view_pick": "派系...",
+ "eng.edit.faction_attach_needs_records": "'{name}'：派系纹理图中的附件部分不会使用，因为 '{clone}' 没有附件记录。",
+ "eng.edit.faction_sheet_no_record": "'{name}'：{factions} 有自己的纹理图，但 '{clone}' 没有对应记录，因此游戏不会使用该纹理图。",
+ "armory.fac_per_note": "一个网格和一个条目：每个派系的贴图记录都指向该派系所穿外观的贴图。",
+ "armory.fac_add_placeholder": "派系名称，按模组中的写法填写"
 }

@@ -14580,5 +14580,42 @@
  "transfer.gal_mounts_done": {
   "one": "{count} binek {dst} içine aktarıldı. Günlük'ten geri alabilirsin.",
   "other": "{count} binek {dst} içine aktarıldı. Günlük'ten geri alabilirsin."
+ },
+ "armory.fac_title": "Fraksiyon görünümleri",
+ "armory.fac_per": "Her fraksiyon görünümü için bir doku sayfası",
+ "armory.fac_per_note": "Bir mesh ve bir girdi: her fraksiyonun doku kaydı, giydiği görünümün doku sayfasını gösterir.",
+ "armory.fac_one": "Her fraksiyon için tek görünüm",
+ "armory.fac_one_note": "Her fraksiyon aynı doku sayfasını kullanır.",
+ "armory.fac_one_pick": "Görünüm",
+ "armory.fac_shown": "Armory'de gösteriliyor",
+ "armory.fac_unused": "işlenmedi",
+ "armory.fac_drop_title": "Bu fraksiyonu kaldır",
+ "armory.fac_no_pic": "Önizleme gösterir",
+ "armory.fac_look_title": "Parçayı bu fraksiyonun giydiği şekilde 3D olarak gör",
+ "armory.fac_faction": "Fraksiyon",
+ "armory.fac_reset_title": "Kaynağın bu fraksiyona atadığı görünüme dön",
+ "armory.fac_part": "Parça",
+ "armory.fac_view_cap": "{faction} - {skin}",
+ "armory.fac_choose": "Her fraksiyonun giydiği görünüm",
+ "armory.fac_choose_note": "Fraksiyon görünümlerine sahip her parça için bir seçici; \\u2713, kaynağın o fraksiyona atadığı görünümü belirtir. Aynı seçimleri yapan fraksiyonlar bir doku sayfasını paylaşır.",
+ "armory.fac_add": "Fraksiyon ekle",
+ "armory.fac_add_placeholder": "modda yazıldığı biçimiyle fraksiyon adı",
+ "armory.fac_add_button": "Ekle",
+ "armory.fac_match_note": "Fraksiyonlar, adlarına göre modelin yazıldığı girdinin kayıtlarıyla eşleştirilir. Bu girdide kaydı olmayan bir fraksiyon kendi doku sayfasını kullanmaz.",
+ "armory.fac_preview_hint": "Her görünümün doku sayfasını görmek için Önizleme'ye bas.",
+ "armory.fac_bar_title": "Fraksiyon görünümleri olan parçalar: her görünüm için bir doku sayfası ya da hepsi için tek bir sayfa oluştur ve modeli bir fraksiyonun giydiği şekilde gör",
+ "armory.fac_per_short": "Fraksiyon başına",
+ "armory.fac_one_short": "Tek görünüm",
+ "armory.fac_view_as": "Şöyle gör",
+ "armory.fac_view_pick": "Fraksiyon...",
+ "eng.edit.faction_attach_needs_records": "'{name}': fraksiyon doku sayfalarının eklenti yarıları kullanılmıyor, çünkü '{clone}' eklenti kayıtlarına sahip değil.",
+ "eng.edit.faction_sheet_no_record": "'{name}': {factions} kendilerine ait bir doku sayfasına sahip, ancak '{clone}' için kayıtları yok; bu nedenle oyun bu sayfayı kullanmayacak.",
+ "armory.fac_intro": {
+  "one": "Parçalar, farklı fraksiyonların giydiği {count} görünümde bulunur.",
+  "other": "Parçalar, farklı fraksiyonların giydiği {count} görünümde bulunur."
+ },
+ "armory.fac_count": {
+  "one": "{count} fraksiyon",
+  "other": "{count} fraksiyon"
  }
 }

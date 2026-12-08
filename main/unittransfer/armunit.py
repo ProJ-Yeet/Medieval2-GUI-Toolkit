@@ -175,6 +175,34 @@ def baked_files(folder: str, stem: str) -> Dict[str, str]:
     return out
 
 
+def faction_sheets(folder: str, stem: str) -> Dict[str, Dict[str, str]]:
+    """The bake's faction skins (``<stem>.factions.json``, armbake): for each
+    faction with a sheet of its own, the files its records point at."""
+    import json
+    stem = bake_stem(stem)
+    d = Path(folder or "")
+    f = d / f"{stem}.factions.json"
+    if not f.is_file():
+        return {}
+    try:
+        variants = json.loads(f.read_text(encoding="utf-8")).get("variants") or []
+    except (OSError, ValueError):
+        return {}
+    out: Dict[str, Dict[str, str]] = {}
+    for v in variants:
+        files = {}
+        for sheet, name in (v.get("sheets") or {}).items():
+            pre = "texture_src" if sheet == "main" else "attach_texture_src"
+            npre = "normal_src" if sheet == "main" else "attach_normal_src"
+            for key, path in ((pre, d / f"{name}.texture"), (npre, d / f"{name}_normal.texture")):
+                if path.is_file():
+                    files[key] = str(path)
+        if files.get("texture_src"):
+            for fac in v.get("factions") or []:
+                out[str(fac).lower()] = files
+    return out
+
+
 def existing_export(folder: str, stem: str) -> dict:
     from . import mesh
     d = Path(folder or "")
@@ -195,6 +223,7 @@ def existing_export(folder: str, stem: str) -> dict:
     if missing:
         return {"found": False, "candidates": candidates, "missing": missing}
     return {"found": True, "stem": stem, "folder": str(d),
+            "faction_sheets": len(set(map(id, faction_sheets(folder, stem).values()))),
             "files": [Path(f).name for f in files.values()], "vertices": model.vertices,
             "triangles": model.triangles, "groups": len(model.groups), "existing": True}
 
@@ -219,6 +248,7 @@ def _new_model(req: dict, templates: Dict[str, dict], assign: str = "") -> dict:
     nm = {"name": name, "clone_from": clone, "dest_dir": folder, "mesh_all_lods": True,
           "assign_to": assign, "replace": bool(req.get("replace"))}
     nm.update(baked_files(req.get("bake_folder") or "", req.get("stem") or ""))
+    nm["faction_textures"] = faction_sheets(req.get("bake_folder") or "", req.get("stem") or "")
     if req.get("mesh_src"):
         nm["mesh_src"] = req["mesh_src"]             # the bow made rigid for its skeleton
     if req.get("skeletons"):

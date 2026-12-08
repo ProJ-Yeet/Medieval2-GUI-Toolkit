@@ -3840,7 +3840,7 @@ class Handler(BaseHTTPRequestHandler):
                 except (ValueError, OSError) as e:
                     return self._err(400, str(e))
             if u.path in ("/api/armory/check", "/api/armory/uv", "/api/armory/bake",
-                          "/api/armory/bake_preview", "/api/armory/uv_source"):
+                          "/api/armory/bake_preview", "/api/armory/uv_source", "/api/armory/faction_skins"):
                 # 95i: the export's check, UV menu and bake, each on the
                 # project as the page holds it
                 proj, scope = body.get("project") or {}, body.get("scope") or {}
@@ -3858,7 +3858,12 @@ class Handler(BaseHTTPRequestHandler):
                     if u.path == "/api/armory/bake_preview":
                         # the images the bake would write, nothing written
                         return self._json(armbake.preview(proj, self.registry.get, body.get("settings") or {},
-                                                          scope=scope, side=int(body.get("side") or 1024)))
+                                                          scope=scope, side=int(body.get("side") or 1024),
+                                                          skins=bool(body.get("skins"))))
+                    if u.path == "/api/armory/faction_skins":
+                        # 2026-12-08: which factions wear which skin, for the bake step
+                        return self._json(armbake.faction_skin_list(proj, self.registry.get, scope,
+                                                                    body.get("settings") or {}))
                     return self._json(armbake.bake(proj, self.registry.get, body.get("settings") or {},
                                                    body.get("folder") or "", body.get("stem") or "",
                                                    scope=scope, progress=_progress_sink(body.get("job") or "")))

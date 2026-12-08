@@ -136,6 +136,10 @@ class NewModel:
     # the clone's animation skeletons renamed, {old lower: new}: a scaled kit
     # of each (Armory's body scale) played in their place
     skeletons: Dict[str, str] = field(default_factory=dict)
+    # 2026-12-08: a sheet of its own for some factions, {faction lower:
+    # {texture_src, normal_src, attach_texture_src, attach_normal_src}}. Those
+    # factions' records point at these; every other faction at the slots above.
+    faction_textures: Dict[str, Dict[str, str]] = field(default_factory=dict)
 
 
 @dataclass
@@ -305,6 +309,9 @@ def request_from_dict(d: dict) -> EditRequest:
                              files={str(k): str(v) for k, v in (n.get("files") or {}).items()},
                              skeletons={str(k).lower(): str(v) for k, v in (n.get("skeletons") or {}).items()
                                         if k and v},
+                             faction_textures={str(f).strip().lower(): {k: str(v) for k, v in (t or {}).items() if v}
+                                               for f, t in (n.get("faction_textures") or {}).items()
+                                               if str(f).strip()},
                              replace=bool(n.get("replace", False)))
                     for n in (d.get("new_models") or [])],
         card_src=(d.get("card_src") or "").strip(),
@@ -1604,6 +1611,34 @@ def _plan_new_model(plan: EditPlan, mod: Mod, nm: NewModel,
     att_norm_rel = (_plan_file_copy(plan, mod, Path(nm.attach_normal_src), tex_dir)
                     if nm.attach_normal_src else None)
 
+    # each faction with a sheet of its own: its files copied once each, and a
+    # sheet it shares with the entry's own slots not copied again
+    copied: Dict[str, Optional[str]] = {src: rel for src, rel in (
+        (nm.texture_src, tex_rel), (nm.normal_src, norm_rel),
+        (nm.attach_texture_src, att_tex_rel), (nm.attach_normal_src, att_norm_rel)) if src and rel}
+
+    def copy_once(src: str) -> Optional[str]:
+        if src not in copied:
+            copied[src] = _plan_file_copy(plan, mod, Path(src), tex_dir)
+        return copied[src]
+    fac_rel = {f: {k: copy_once(v) for k, v in t.items()} for f, t in nm.faction_textures.items()}
+    if fac_rel:
+        have = {s["faction"].lower() for s in slots if s["faction"]}
+        if any(s["group"] == "attach" for s in slots) is False and any(
+                t.get("attach_texture_src") for t in nm.faction_textures.values()):
+            plan.warnings.append(_i18n.msg(
+                "eng.edit.faction_attach_needs_records",
+                "'{name}': the faction sheets' attachment halves are not used, because '{clone}' has no attachment records.",
+                name=nm.name, clone=nm.clone_from))
+        absent = sorted(f for f in fac_rel if f not in have)
+        if absent:
+            plan.warnings.append(_i18n.msg(
+                "eng.edit.faction_sheet_no_record",
+                "'{name}': {factions} have a sheet of their own, but '{clone}' has no record for them, so the game will not use it.",
+                name=nm.name, factions=", ".join(absent), clone=nm.clone_from))
+        plan.changes.append(f"'{nm.name}': {len(fac_rel)} faction(s) wear a sheet of their own: "
+                            + ", ".join(sorted(fac_rel)))
+
     # 95k: an attachment sheet needs records to sit in. A clone with none (every
     # horse) is given one per faction after the paths are written, below
     att_records = bool(att_tex_rel) and not any(s["group"] == "attach" for s in slots)
@@ -1613,6 +1648,14 @@ def _plan_new_model(plan: EditPlan, mod: Mod, nm: NewModel,
             if k == 0 or nm.mesh_all_lods:
                 index_map[s["i"]] = mesh_rel
     for s in slots:
+        own = fac_rel.get((s["faction"] or "").lower())
+        if own:
+            key = {("main", "texture"): "texture_src", ("main", "normal"): "normal_src",
+                   ("attach", "texture"): "attach_texture_src",
+                   ("attach", "normal"): "attach_normal_src"}.get((s["group"], s["kind"]))
+            if key and own.get(key):
+                index_map[s["i"]] = own[key]
+                continue
         if s["group"] == "attach":
             # the attachment's OWN imported files win; `apply_to_attach` then
             # lets the main texture stand in for whichever of them was not

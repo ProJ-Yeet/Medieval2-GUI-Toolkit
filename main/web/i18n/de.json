@@ -15112,5 +15112,42 @@
  "transfer.gal_mounts_done": {
   "one": "{count} Reittier nach {dst} importiert. Rückgängig machen ist im Protokoll möglich.",
   "other": "{count} Reittiere nach {dst} importiert. Rückgängig machen ist im Protokoll möglich."
- }
+ },
+ "armory.fac_title": "Fraktions-Skins",
+ "armory.fac_intro": {
+  "one": "Die Teile gibt es in {count} Skin, die von verschiedenen Fraktionen getragen wird.",
+  "other": "Die Teile gibt es in {count} Skins, die von verschiedenen Fraktionen getragen werden."
+ },
+ "armory.fac_per": "Ein Texturblatt pro Fraktions-Skin",
+ "armory.fac_per_note": "Ein Mesh und ein Eintrag: Der Textur-Datensatz jeder Fraktion verweist auf das Texturblatt des Skins, den sie trägt.",
+ "armory.fac_one": "Ein Skin für jede Fraktion",
+ "armory.fac_one_note": "Jede Fraktion trägt dasselbe Texturblatt.",
+ "armory.fac_one_pick": "Skin",
+ "armory.fac_shown": "in der Armory angezeigt",
+ "armory.fac_count": {
+  "one": "{count} Fraktion",
+  "other": "{count} Fraktionen"
+ },
+ "armory.fac_unused": "nicht gebacken",
+ "armory.fac_drop_title": "Diese Fraktion wieder entfernen",
+ "armory.fac_no_pic": "Die Vorschau zeigt es an",
+ "armory.fac_look_title": "Das Teil in 3D so anzeigen, wie diese Fraktion es trägt",
+ "armory.fac_faction": "Fraktion",
+ "armory.fac_reset_title": "Zurück zum Skin, den die Quelle dieser Fraktion zuweist",
+ "armory.fac_part": "Teil",
+ "armory.fac_view_cap": "{faction} - {skin}",
+ "armory.fac_choose": "Welchen Skin jede Fraktion trägt",
+ "armory.fac_choose_note": "Ein Auswahlfeld pro Teil mit Fraktions-Skins; \\u2713 markiert den Skin, den die Quelle dieser Fraktion zuweist. Fraktionen mit derselben Auswahl teilen sich ein Texturblatt.",
+ "armory.fac_add": "Fraktion hinzufügen",
+ "armory.fac_add_placeholder": "Fraktionsname, wie er im Mod geschrieben wird",
+ "armory.fac_add_button": "Hinzufügen",
+ "armory.fac_match_note": "Fraktionen werden anhand ihres Namens den Datensätzen des Eintrags zugeordnet, in den das Modell geschrieben wird. Eine Fraktion, für die dieser Eintrag keinen Datensatz hat, verwendet ihr Texturblatt nicht.",
+ "armory.fac_preview_hint": "Auf Vorschau klicken, um das Texturblatt jedes Skins zu sehen.",
+ "armory.fac_bar_title": "Teile mit Fraktions-Skins: Ein Texturblatt pro Skin oder eines für alle backen und das Modell so ansehen, wie eine Fraktion es trägt",
+ "armory.fac_per_short": "Pro Fraktion",
+ "armory.fac_one_short": "Ein Skin",
+ "armory.fac_view_as": "Ansehen als",
+ "armory.fac_view_pick": "Fraktion...",
+ "eng.edit.faction_attach_needs_records": "'{name}': Die Attachment-Hälften der Fraktions-Texturblätter werden nicht verwendet, weil '{clone}' keine Attachment-Datensätze hat.",
+ "eng.edit.faction_sheet_no_record": "'{name}': {factions} haben ein eigenes Texturblatt, aber '{clone}' hat für sie keinen Datensatz, daher verwendet das Spiel es nicht."
 }

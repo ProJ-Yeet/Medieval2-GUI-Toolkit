@@ -34,6 +34,7 @@ except a block the user scaled or one given a free turn.
 from __future__ import annotations
 
 import io
+import logging
 import math
 import re
 import struct
@@ -47,6 +48,8 @@ from PIL import Image
 
 from . import armory, bowbones, mesh
 from . import i18n as _i18n
+
+log = logging.getLogger(__name__)
 
 #: the sheet sizes offered, smallest first
 SIZES = (512, 1024, 2048, 4096)
@@ -1324,6 +1327,7 @@ def plan(project: dict, mod_of, settings: Optional[dict] = None, image_of: Image
     that boxes it smallest, which resamples it, 99p).
     """
     settings = dict(settings or {})
+    project = as_chosen(project, settings)
     objs = in_scope(project, scope)
     if not objs:
         raise BakeError(_i18n.msg("eng.armbake.nothing_to_export", "nothing to export: no object is visible or in a chosen collection"))
@@ -1861,22 +1865,72 @@ def _data_url(arr: np.ndarray, side: int, alpha: bool) -> str:
 
 
 def preview(project: dict, mod_of, settings: Optional[dict] = None, image_of: ImageOf = default_image_of,
-            scope: Optional[dict] = None, side: int = 1024) -> dict:
+            scope: Optional[dict] = None, side: int = 1024, skins: bool = False) -> dict:
     """The images the bake would write, without writing anything: each used
     sheet's art and normal map as PNG data URLs at most ``side`` pixels wide.
     Made by :func:`render_sheets`, the bake's own code, so it is what lands."""
     st: dict = {}
+    project = as_chosen(project, settings)
     answer = plan(project, mod_of, settings, image_of, scope, _state=st)
     normals = (settings or {}).get("normals") or project.get("normals") or {}
     kept = None if (settings or {}).get("rebake") else reuse_sheets(project, mod_of, image_of, scope, settings)
+    fs = faction_setting(settings)
+    # each faction skin drawn too, for the bake step's Preview; the UV menu's
+    # art (skins=False) draws only what it shows
+    variants = (faction_variants(project, mod_of, scope, fs["assign"], keep_empty=True)
+                if skins and fs["mode"] == "per" else [])
+
+    def skins_out(arts_of) -> List[dict]:
+        # each skin, its factions, and the sheets that tell it apart from the
+        # shown one (a flag's colours are often all on its attachment sheet)
+        rows, base = [], None
+        for v in variants:
+            arts = {}
+            try:
+                arts = arts_of(v) or {}
+            except Exception as exc:   # one unreadable skin must not hide the rest
+                log.warning("ARMORY faction skin %s not drawn: %s", v["id"], exc)
+            if v["default"]:
+                base = arts
+            rows.append((v, arts))
+        out = []
+        for v, arts in rows:
+            differ = [s for s in SHEETS if s in arts and not (base and s in base and not v["default"]
+                                                              and np.array_equal(arts[s], base[s]))]
+            if not v["default"] and not differ:
+                differ = [s for s in SHEETS if s in arts]
+            shown = [s for s in differ if s != "main" or len(differ) == 1 or not v["default"]] or differ
+            out.append({"id": v["id"], "factions": v["factions"], "default": v["default"],
+                        "art": {s: _data_url(arts[s], 256, True) for s in shown}})
+        if len(out) > 1:
+            # the shown skin is pictured on the sheets the others differ on
+            want = {s for r in out[1:] for s in r["art"]}
+            if want:
+                out[0]["art"] = {s: u for s, u in out[0]["art"].items() if s in want} or out[0]["art"]
+        return out
+
     if kept:
-        sheets = _kept_sheets(kept, normals, in_scope(project, scope), image_of)
+        objs = in_scope(project, scope)
+        sheets = _kept_sheets(kept, normals, objs, image_of)
+
+        def kept_art(v):
+            if v["default"]:
+                return {s: a for s, (a, _n) in sheets.items()}
+            k = reuse_sheets(with_skins(project, v["skins"]), mod_of, image_of, scope, settings)
+            return {s: a for s, (a, _n) in _kept_sheets(k, {"mode": "skip"}, objs, image_of).items()} if k else {}
         return {"fits": True, "reuse": True, "normals": normals.get("mode") or "skip",
+                "faction_mode": fs["mode"], "faction_skins": skins_out(kept_art),
                 "sheets": {s: {"size": art.shape[1], "art": _data_url(art, side, True),
                                "normal": _data_url(nm, side, False)}
                            for s, (art, nm) in sheets.items()}}
     sheets = render_sheets(st, normals, image_of)
+
+    def baked_art(v):
+        if v["default"]:
+            return {s: a for s, (a, _n) in sheets.items()}
+        return {s: a for s, (a, _n) in _variant_sheets(st, v["skins"], mod_of, image_of, {"mode": "skip"}).items()}
     return {"fits": answer["fits"], "normals": normals.get("mode") or "skip",
+            "faction_mode": fs["mode"], "faction_skins": skins_out(baked_art),
             "sheets": {s: {"size": st["per"][s]["size"],
                            "art": _data_url(art, side, True),
                            "normal": _data_url(nm, side, False)}
@@ -1947,6 +2001,7 @@ def bake(project: dict, mod_of, settings: Optional[dict], out_dir: str, stem: st
     """
     from .armunit import bake_stem
     stem = bake_stem(stem)
+    project = as_chosen(project, settings)
     report = progress or (lambda pct, label: None)
     if not (settings or {}).get("rebake"):
         kept = reuse_sheets(project, mod_of, image_of, scope, settings)
@@ -1967,11 +2022,13 @@ def bake(project: dict, mod_of, settings: Optional[dict], out_dir: str, stem: st
     # the sheets, rendered exactly as the preview renders them
     written = []
     sheet_files = {}
+    base_art = {}
     for s_, (canvas, nmap) in render_sheets(st, normals, image_of, progress=report).items():
         report(70 if s_ == "main" else 80, "Writing texture files")
         name = stem if s_ == "main" else stem + "_attach"
         written += _write_sheet(out, name, canvas)
         sheet_files[s_] = name
+        base_art[s_] = canvas
         written += _write_sheet(out, name + "_normal", nmap, normal=True)
     # the UVs: each vertex goes where its island's block went
     new_uv: Dict[int, Dict[int, Tuple[float, float]]] = {}
@@ -1986,6 +2043,25 @@ def bake(project: dict, mod_of, settings: Optional[dict], out_dir: str, stem: st
                 sx = (om.uvs[v * 2] - base) * W / span
                 sy = om.uvs[v * 2 + 1] * H
                 d[v] = _new_uv(b, sx, sy, size, b.sheet)
+    variants = []
+    fs = faction_setting(settings)
+    if fs["mode"] == "per":
+        for v in faction_variants(project, mod_of, scope, fs["assign"]):
+            if v["default"] or not v["factions"]:
+                continue
+            report(85, "Baking the faction skins")
+            sheets = _variant_sheets(st, v["skins"], mod_of, image_of, normals)
+            files = {}
+            for s_, (canvas, nmap) in sheets.items():
+                if s_ in base_art and np.array_equal(canvas, base_art[s_]):
+                    files[s_] = sheet_files[s_]     # the same as the shown skin's: no copy
+                    continue
+                name = _variant_name(stem, v, s_)
+                written += _write_sheet(out, name, canvas)
+                written += _write_sheet(out, name + "_normal", nmap, normal=True)
+                files[s_] = name
+            variants.append({"factions": v["factions"], "sheets": files})
+    _write_variants(out, stem, variants)
     report(95, "Writing model")
     model = assemble(objs, meshes, new_uv, bone_table(objs, armory.project_assets(project), mod_of))
     from . import meshwrite
@@ -1993,6 +2069,7 @@ def bake(project: dict, mod_of, settings: Optional[dict], out_dir: str, stem: st
     written.insert(0, f"{stem}.mesh")
     report(100, "Bake complete")
     return {"folder": str(out), "stem": stem, "files": written, "vertices": model.vertices,
+            "faction_skins": [{"factions": v["factions"]} for v in variants],
             "triangles": model.triangles, "groups": len(model.groups),
             "sheets": {s: per[s]["size"] for s in SHEETS if per[s]["size"]},
             "normals": (normals.get("mode") or "skip"), "bones": len(model.bones),
@@ -2015,23 +2092,47 @@ def _bake_kept(project: dict, mod_of, settings: Optional[dict], out_dir: str, st
     mode = normals.get("mode") or "skip"
     report(10, "Keeping the textures as they are")
     written, sizes = [], {}
-    for s, (art, nmap) in _kept_sheets(kept, normals, objs, image_of).items():
-        name = stem if s == "main" else stem + "_attach"
-        src = Path(kept["main" if s == "main" else "attach"])
-        if src.suffix.lower() == ".texture":
-            shutil.copyfile(src, out / f"{name}.texture")
-            Image.fromarray(art, "RGBA").save(out / f"{name}.png")
-            written += [f"{name}.texture", f"{name}.png"]
-        else:
-            written += _write_sheet(out, name, art)
-        src_n = kept["main_normal" if s == "main" else "attach_normal"]
-        if mode == "source" and src_n and Path(src_n).suffix.lower() == ".texture" and Path(src_n).is_file():
-            shutil.copyfile(src_n, out / f"{name}_normal.texture")
-            Image.fromarray(nmap, "RGBA").save(out / f"{name}_normal.png")
-            written += [f"{name}_normal.texture", f"{name}_normal.png"]
-        else:
-            written += _write_sheet(out, name + "_normal", nmap, normal=True)
-        sizes[s] = int(art.shape[1])
+
+    def write(kept_: dict, name_of, same_as: Optional[Dict[str, str]] = None) -> Dict[str, str]:
+        names = {}
+        for s, (art, nmap) in _kept_sheets(kept_, normals, objs, image_of).items():
+            src_key = "main" if s == "main" else "attach"
+            if same_as and s in same_as and kept_[src_key] == kept[src_key]:
+                names[s] = same_as[s]               # the same file as the shown skin's
+                continue
+            name = name_of(s)
+            src = Path(kept_["main" if s == "main" else "attach"])
+            if src.suffix.lower() == ".texture":
+                shutil.copyfile(src, out / f"{name}.texture")
+                Image.fromarray(art, "RGBA").save(out / f"{name}.png")
+                written.extend([f"{name}.texture", f"{name}.png"])
+            else:
+                written.extend(_write_sheet(out, name, art))
+            src_n = kept_["main_normal" if s == "main" else "attach_normal"]
+            if mode == "source" and src_n and Path(src_n).suffix.lower() == ".texture" and Path(src_n).is_file():
+                shutil.copyfile(src_n, out / f"{name}_normal.texture")
+                Image.fromarray(nmap, "RGBA").save(out / f"{name}_normal.png")
+                written.extend([f"{name}_normal.texture", f"{name}_normal.png"])
+            else:
+                written.extend(_write_sheet(out, name + "_normal", nmap, normal=True))
+            sizes.setdefault(s, int(art.shape[1]))
+            names[s] = name
+        return names
+
+    shown = write(kept, lambda s: stem if s == "main" else stem + "_attach")
+    # each faction skin: the same parts on that skin's own pair of sheets
+    variants = []
+    fs = faction_setting(settings)
+    if fs["mode"] == "per":
+        for v in faction_variants(project, mod_of, scope, fs["assign"]):
+            if v["default"] or not v["factions"]:
+                continue
+            kept_v = reuse_sheets(with_skins(project, v["skins"]), mod_of, image_of, scope, settings)
+            if not kept_v:
+                continue
+            files = write(kept_v, lambda s, v=v: _variant_name(stem, v, s), shown)
+            variants.append({"factions": v["factions"], "sheets": files})
+    _write_variants(out, stem, variants)
     report(80, "Writing model")
     meshes = {o.get("id"): armory.object_mesh(o, assets, mod_of) for o in objs}
     model = assemble(objs, meshes, {}, bone_table(objs, assets, mod_of))
@@ -2042,7 +2143,212 @@ def _bake_kept(project: dict, mod_of, settings: Optional[dict], out_dir: str, st
     return {"folder": str(out), "stem": stem, "files": written, "vertices": model.vertices,
             "triangles": model.triangles, "groups": len(model.groups), "sheets": sizes,
             "normals": mode, "bones": len(model.bones), "missing_bones": list(model.notes),
-            "reused": True}
+            "reused": True, "faction_skins": [{"factions": v["factions"]} for v in variants]}
+
+
+# ---------------------------------------------------------------------------
+# faction skins (2026-12-08): one entry, a sheet for each skin its parts wear
+#
+# A flag reused on another body keeps every faction's colours: the model is
+# packed and written once, and its sheet is rendered again for each faction
+# whose parts wear another skin, on the same layout. The entry the install
+# writes points each faction's texture record at its own sheet.
+
+def _skins_of(asset: dict, mod_of) -> List[dict]:
+    if asset.get("kind") == "external":
+        return []
+    try:
+        mod = mod_of(asset.get("mod") or "")
+        entry = mod.modeldb.by_name().get((asset.get("entry") or "").lower())
+        return mesh.entry_view(entry, mod.data, mod)["skins"] if entry is not None else []
+    except Exception:              # a mod since removed: no skins to vary
+        return []
+
+
+def faction_setting(settings: Optional[dict]) -> dict:
+    """The bake's ``faction_skins`` setting, whole: ``mode`` "per" (a sheet
+    per faction skin), "one" (the skin ``one`` names for every faction) or
+    "off"; ``assign`` {faction: {part: skin}}, the skin the user chose for
+    each faction-skinned part a faction wears, the part an asset key (a skin
+    id string, a whole choice at once, is read the same way)."""
+    fs = (settings or {}).get("faction_skins")
+    if fs is True:
+        return {"mode": "per", "assign": {}, "one": ""}
+    if not isinstance(fs, dict) or fs.get("mode") not in ("per", "one"):
+        return {"mode": "off", "assign": {}, "one": ""}
+    assign = {}
+    for f, v in (fs.get("assign") or {}).items():
+        f = str(f).strip().lower()
+        if not f:
+            continue
+        parts = parse_skin_id(v) if isinstance(v, str) else {
+            str(k): int(i) for k, i in (v or {}).items() if str(i).lstrip("-").isdigit()}
+        assign[f] = parts
+    return {"mode": fs["mode"], "assign": assign, "one": str(fs.get("one") or "")}
+
+
+def parse_skin_id(sid: str) -> Dict[str, int]:
+    """:func:`skin_id` read back."""
+    out = {}
+    for part in str(sid or "").split(";"):
+        k, _, i = part.rpartition("=")
+        if k and i.isdigit():
+            out[k] = int(i)
+    return out
+
+
+def skin_id(skins: Dict[str, int]) -> str:
+    """A skin choice as one string, the page's handle on it."""
+    return ";".join(f"{k}={skins[k]}" for k in sorted(skins))
+
+
+def as_chosen(project: dict, settings: Optional[dict]) -> dict:
+    """The project as the bake reads it: in "one" mode wearing the skins it
+    names, else as it is."""
+    fs = faction_setting(settings)
+    if fs["mode"] != "one" or not fs["one"]:
+        return project
+    return with_skins(project, parse_skin_id(fs["one"]))
+
+
+def faction_variants(project: dict, mod_of, scope: Optional[dict] = None,
+                     assign: Optional[Dict[str, Dict[str, int]]] = None, keep_empty: bool = False) -> List[dict]:
+    """The sheets a faction-skinned export needs: ``[{"id", "skins": {asset
+    key: skin}, "factions": [...], "default": bool}]``, one per distinct
+    choice of skins, the factions wearing it, and whether it is the one the
+    project shows. ``assign`` {faction: {part: skin}} puts a faction's parts
+    on other skins, each part on its own, or adds a faction the source does
+    not list (a destination mod's own), which wears the shown skins where it
+    names none. A faction's choice no source faction makes is a new sheet. Empty when no part has a
+    second skin. A part on a sheet of its own or one whose sheet was edited
+    keeps it for every faction."""
+    objs = in_scope(project, scope)
+    assets = armory.project_assets(project)
+    used = {pc.get("asset") for o in objs if not o.get("sheet") for pc in o.get("src") or []}
+    by_fac: Dict[str, Dict[str, int]] = {}
+    for k in sorted(used):
+        a = assets.get(k)
+        if not a or (a.get("over") or {}).get("main") or (a.get("over") or {}).get("attach"):
+            continue
+        skins = _skins_of(a, mod_of)
+        if len(skins) < 2:
+            continue
+        by_fac[k] = {f: i for i, sk in enumerate(skins) for f in sk.get("factions") or []}
+    if not by_fac:
+        return []
+    count = {k: max(by_fac[k].values()) + 1 for k in by_fac}
+    chosen = {k: min(int(assets[k].get("skin") or 0), count[k] - 1) for k in by_fac}
+    source = sorted({f for m in by_fac.values() for f in m})
+    groups: Dict[tuple, List[str]] = {}
+    # the source's own choices are listed even when every faction left them
+    for f in source:
+        groups.setdefault(tuple((k, by_fac[k].get(f, chosen[k])) for k in sorted(by_fac)), [])
+    default = tuple((k, chosen[k]) for k in sorted(by_fac))
+    groups.setdefault(default, [])
+    if len(groups) < 2:
+        return []
+    assign = {str(f).lower(): (parse_skin_id(v) if isinstance(v, str) else dict(v or {}))
+              for f, v in (assign or {}).items()}
+    for f in sorted(set(source) | set(assign)):
+        own = assign.get(f) or {}
+        combo = tuple((k, own[k] if 0 <= own.get(k, -1) < count[k] else by_fac[k].get(f, chosen[k]))
+                      for k in sorted(by_fac))
+        groups.setdefault(combo, []).append(f)
+    out = [{"id": skin_id(dict(c)), "skins": dict(c), "factions": sorted(fs), "default": c == default}
+           for c, fs in groups.items()]
+    # a skin every faction was moved off is not baked; the shown one always
+    # is. The panel keeps it listed, so a faction can be moved back onto it
+    if not keep_empty:
+        out = [v for v in out if v["factions"] or v["default"]]
+    return sorted(out, key=lambda v: (not v["default"], v["factions"]))
+
+
+def _skin_name(skins: List[dict], i: int) -> str:
+    """A skin named by the file that sets it apart from the entry's others."""
+    if not 0 <= i < len(skins):
+        return ""
+    sk = skins[i]
+    pick = sk.get("attach") if len({x.get("rel", "").lower() for x in skins}) == 1 else sk.get("rel")
+    return Path(pick or sk.get("rel") or "").stem
+
+
+def faction_skin_list(project: dict, mod_of, scope: Optional[dict] = None,
+                      settings: Optional[dict] = None) -> dict:
+    """The bake step's faction panel: each sheet to be baked with the factions
+    wearing it and a name for it; each faction-skinned part with its skins;
+    and, per faction, the skin each part wears after the user's choices."""
+    fs = faction_setting(settings)
+    variants = faction_variants(project, mod_of, scope, fs["assign"], keep_empty=True)
+    assets = armory.project_assets(project)
+    skins_of = {k: _skins_of(assets.get(k) or {}, mod_of) for v in variants[:1] for k in v["skins"]}
+    rows = [{"id": v["id"], "factions": v["factions"], "default": v["default"],
+             "name": ", ".join(n for n in (_skin_name(skins_of[k], i) for k, i in v["skins"].items()) if n)}
+            for v in variants]
+    parts = [{"key": k, "label": (assets.get(k) or {}).get("entry") or k,
+              "skins": [{"name": _skin_name(sk, i), "factions": s.get("factions") or []}
+                        for i, s in enumerate(sk)]}
+             for k, sk in skins_of.items()]
+    wears = {f: dict(v["skins"]) for v in variants for f in v["factions"]}
+    source = {f for v in faction_variants(project, mod_of, scope) for f in v["factions"]}
+    return {"mode": fs["mode"], "one": fs["one"], "skins": rows, "parts": parts,
+            "wears": dict(sorted(wears.items())),
+            "added": sorted(f for f in fs["assign"] if f not in source)}
+
+
+def with_skins(project: dict, skins: Dict[str, int]) -> dict:
+    """The project with these assets wearing these skins."""
+    assets = []
+    for a in project.get("assets") or []:
+        k = armory.asset_key(a)
+        if k in skins and int(a.get("skin") or 0) != skins[k]:
+            a = dict(a, skin=skins[k], over={})
+        assets.append(a)
+    return dict(project, assets=assets)
+
+
+def _variant_name(stem: str, v: dict, sheet: str) -> str:
+    from .armunit import bake_stem
+    tag = bake_stem((v.get("factions") or ["skin"])[0])
+    return f"{stem}_{tag}" + ("" if sheet == "main" else "_attach")
+
+
+def _variant_sheets(st: dict, skins: Dict[str, int], mod_of, image_of: ImageOf,
+                    normals: dict) -> Dict[str, Tuple[np.ndarray, np.ndarray]]:
+    """The packed sheets drawn again with these skins: each block of a
+    reskinned part takes its art from the other skin's image, scaled to the
+    first's size so its texels land where the layout put them."""
+    old = st["sheets"]
+    assets = armory.project_assets(with_skins({"assets": list(old.assets.values())}, skins))
+    sheets = _Sheets(assets, mod_of, image_of)
+    moved = []
+    for b in st["blocks"]:
+        sid, img, base, span, pc = b.src
+        if pc.get("asset") not in skins or pc.get("sheet") or img is None:
+            continue
+        nsid, nimg, *_ = _source_of(sheets, pc, base, base + (1.5 if span == 2.0 else 0.5))
+        if nimg is None:
+            continue
+        if nimg.shape[:2] != img.shape[:2]:
+            nimg = np.asarray(Image.fromarray(nimg).resize((img.shape[1], img.shape[0]), Image.BICUBIC))
+        moved.append((b, b.src))
+        b.src = ("skin|" + nsid, nimg, base, span, pc)
+    try:
+        return render_sheets(dict(st, sheets=sheets, _done={}), normals, image_of)
+    finally:
+        for b, src in moved:
+            b.src = src
+
+
+def _write_variants(out: Path, stem: str, variants: List[dict]) -> None:
+    """``<stem>.factions.json`` beside the bake: which sheet each faction
+    wears, read back by the install. Removed when there are none, so an older
+    bake's list never outlives it."""
+    import json
+    f = out / f"{stem}.factions.json"
+    if variants:
+        f.write_text(json.dumps({"variants": variants}, indent=1), encoding="utf-8")
+    elif f.is_file():
+        f.unlink()
 
 
 #: The bone table 682 of 756 soldier meshes in Heirs of Elendil and the

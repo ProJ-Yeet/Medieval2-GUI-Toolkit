@@ -3863,6 +3863,27 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   .armimpgal .gunit{grid-template-columns:150px 1fr}
   .armimpgal .gurow .gtile{flex:0 0 130px}
   .armimptile{cursor:pointer}
+  /* Armory faction skins (armfac.js) */
+  .armfac{margin:10px 0;border:1px solid var(--edge);border-radius:8px;padding:8px 10px}
+  .armfacrow{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid rgba(255,255,255,.05)}
+  .armfacrow.shown .armfacbody > b{color:var(--accent)}
+  .armfacpics{display:flex;gap:4px;min-width:96px}
+  .armfacpic{width:96px;height:96px;object-fit:contain;background:#0d0f12;border-radius:4px;display:block}
+  .armfacbody{flex:1;min-width:0}
+  .armfacname{font-family:var(--mono,monospace);font-size:12px}
+  .armfacchip.added{border-style:dashed}
+  .armfacgrid{display:flex;gap:12px;align-items:flex-start}
+  .armfacmain{flex:1;min-width:0}
+  .armfacside{flex:0 0 320px;position:sticky;top:0;display:flex;flex-direction:column;gap:4px}
+  .armfacview{width:320px;height:380px;border:1px solid var(--edge);border-radius:8px;overflow:hidden;background:#0d0f12}
+  .armfacview canvas{width:100%;height:100%;display:block}
+  .armfacchip{cursor:pointer}
+  .armfacchip.on,.armfactable tr.on td{outline:1px solid var(--accent)}
+  .armfactable{border-collapse:collapse;margin:6px 0;font-size:12px}
+  .armfactable th,.armfactable td{padding:2px 6px;text-align:left;border-bottom:1px solid rgba(255,255,255,.05)}
+  .armfactable select{font-size:11px;max-width:220px}
+  .armfacdetails summary{cursor:pointer;margin:6px 0}
+  .armfacbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 6px;border-bottom:1px solid var(--edge)}
   /* Unit Transfer's Model entries / Mounts views (trgallery.js) */
   .trgalbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:2;
     background:var(--bg);padding:6px 2px;border-bottom:1px solid var(--edge)}
@@ -4345,6 +4366,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 <script src="js/armanim.js"></script>
 <script src="js/unitpick.js"></script>
 <script src="js/armexport.js"></script>
+<script src="js/armfac.js"></script>
 <script src="js/armreskin.js"></script>
 <script src="js/armlib.js"></script>
 <script src="js/armdisk.js"></script>

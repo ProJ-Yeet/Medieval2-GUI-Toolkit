@@ -15620,5 +15620,44 @@
   "one": "Se importó {count} montura en {dst}. Puedes deshacerlo en el registro.",
   "many": "Se importaron {count} monturas en {dst}. Puedes deshacerlo en el registro.",
   "other": "Se importaron {count} monturas en {dst}. Puedes deshacerlo en el registro."
- }
+ },
+ "armory.fac_title": "Aspectos de facción",
+ "armory.fac_intro": {
+  "one": "Las piezas tienen {count} aspecto, que llevan distintas facciones.",
+  "many": "Las piezas tienen {count} aspectos, que llevan distintas facciones.",
+  "other": "Las piezas tienen {count} aspectos, que llevan distintas facciones."
+ },
+ "armory.fac_per": "Una hoja por aspecto de facción",
+ "armory.fac_per_note": "Una malla y una entrada: el registro de textura de cada facción apunta a la hoja del aspecto que lleva.",
+ "armory.fac_one": "Un aspecto para cada facción",
+ "armory.fac_one_note": "Todas las facciones llevan la misma hoja.",
+ "armory.fac_one_pick": "Aspecto",
+ "armory.fac_shown": "se muestra en la Armory",
+ "armory.fac_count": {
+  "one": "{count} facción",
+  "many": "{count} facciones",
+  "other": "{count} facciones"
+ },
+ "armory.fac_unused": "sin procesar",
+ "armory.fac_drop_title": "Quitar esta facción",
+ "armory.fac_no_pic": "La vista previa lo muestra",
+ "armory.fac_look_title": "Ver la pieza en 3D tal como la lleva esta facción",
+ "armory.fac_faction": "Facción",
+ "armory.fac_reset_title": "Volver al aspecto que la fuente asigna a esta facción",
+ "armory.fac_part": "Pieza",
+ "armory.fac_view_cap": "{faction} - {skin}",
+ "armory.fac_choose": "Qué aspecto lleva cada facción",
+ "armory.fac_choose_note": "Un selector por pieza con aspectos de facción; \\u2713 marca el aspecto que la fuente asigna a esa facción. Las facciones que terminan con las mismas opciones comparten una hoja.",
+ "armory.fac_add": "Añadir una facción",
+ "armory.fac_add_placeholder": "nombre de la facción, tal como lo escribe el mod",
+ "armory.fac_add_button": "Añadir",
+ "armory.fac_match_note": "Las facciones se asocian por nombre con los registros de la entrada en la que se escribe el modelo. Una facción para la que esa entrada no tenga registro no usa su hoja.",
+ "armory.fac_preview_hint": "Pulsa Vista previa para ver la hoja de cada aspecto.",
+ "armory.fac_bar_title": "Piezas con aspectos de facción: procesa una hoja por aspecto o una para todos y mira el modelo tal como lo lleva una facción",
+ "armory.fac_per_short": "Por facción",
+ "armory.fac_one_short": "Un aspecto",
+ "armory.fac_view_as": "Ver como",
+ "armory.fac_view_pick": "Facción...",
+ "eng.edit.faction_attach_needs_records": "'{name}': no se usan las mitades de los elementos acoplados de las hojas de facción porque '{clone}' no tiene registros de elementos acoplados.",
+ "eng.edit.faction_sheet_no_record": "'{name}': {factions} tienen una hoja propia, pero '{clone}' no tiene ningún registro para ellas, así que el juego no la usará."
 }

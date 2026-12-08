@@ -36,6 +36,9 @@ async function armExpFindExisting(){
     // the folder's only export replaces the default name, never a typed one
     const typed = stem && stem !== e.stemAuto;
     e.done = r.found && !(typed && r.stem !== stem) ? r : null;
+    // a bake from before faction skins were asked for is baked again
+    if(e.done && typeof armFacSkins === 'function' && armFacSkins().mode === 'per'
+       && ((e.facList && e.facList.skins) || []).length > 1 && !r.faction_sheets) e.done = null;
     e.exportCandidates = r.candidates || [];
     if(e.done){ e.stem = r.stem; armSave(); }
     if(e.step === 'bake') armExportPaint();
@@ -114,6 +117,7 @@ function armExportPaint(){
     ARM.expSideNode = document.getElementById('armExpSide');
     armExpSide();
   }
+  if(e.step === 'bake' && typeof armFacViewKeep === 'function') armFacViewKeep();
   if(e.step === 'uv'){ armExpDrawSheets(); if(focused && focused.startsWith('armExpCv_')){ const cv=document.getElementById(focused); if(cv) cv.focus({preventScroll:true}); } }
 }
 
@@ -276,7 +280,7 @@ async function armExpFetchArt(){
   // it only reads, so a request lost on the way to the server is sent again
   let r = null;
   for(let i = 0; i < 4 && !r && seq === e.artSeq; i++){
-    try{ r = await api.post('/api/armory/bake_preview', Object.assign(armExpBody(), {settings: e.settings, side: 512})); }
+    try{ r = await api.post('/api/armory/bake_preview', Object.assign(armExpBody(), {settings: (typeof armFacSettings === 'function' ? armFacSettings() : e.settings), side: 512})); }
     catch(err){ await new Promise(ok => setTimeout(ok, 250 * (i + 1))); }
   }
   if(seq !== e.artSeq) return;
@@ -350,7 +354,7 @@ function armExpPick(sh, ev){
 async function armExpFetchSel(){
   const e = armExp(), id = e.sel;
   try{
-    const r = await api.post('/api/armory/uv_source', Object.assign(armExpBody(), {settings: e.settings, block: id}));
+    const r = await api.post('/api/armory/uv_source', Object.assign(armExpBody(), {settings: (typeof armFacSettings === 'function' ? armFacSettings() : e.settings), block: id}));
     if(e.sel !== id) return;
     e.selSrc = r;
   }catch(err){ if(e.sel === id) e.selSrc = {err: errText(err)}; }
@@ -737,6 +741,7 @@ function armExpBakeHtml(){
     ${typeof armNormalsBodyHtml === 'function' ? armNormalsBodyHtml() : ''}
     ${armNormals().mode !== 'skip' && armNormals().mode !== 'source' ? `<label class="armcheck"><input type="checkbox"${armNormals().preview !== false ? ' checked' : ''} onchange="armNormPreview(this.checked)"> ${tt('armory.norm_preview')}</label>` : ''}
     <div id="armBakeProgress" role="status">${e.baking ? `${e.bakePct || 0}% <progress max="100" value="${e.bakePct || 0}"></progress>` : ''}</div>
+    ${typeof armExpFacHtml === 'function' ? armExpFacHtml() : ''}
     ${armExpPreviewHtml()}${done}`;
 }
 /* The bake's normal maps chosen here as well as in the objects panel: the
@@ -773,7 +778,7 @@ async function armExpPreview(){
   const e = armExp();
   e.peeking = true; e.err = ''; armExportPaint();
   try{
-    e.peek = await api.post('/api/armory/bake_preview', Object.assign(armExpBody(), {settings: e.settings, side: 1024}));
+    e.peek = await api.post('/api/armory/bake_preview', Object.assign(armExpBody(), {settings: (typeof armFacSettings === 'function' ? armFacSettings() : e.settings), side: 1024, skins: true}));
   }catch(err){ e.err = errText(err); e.peek = null; }
   e.peeking = false;
   armExportPaint();
@@ -819,7 +824,7 @@ async function armExpBake(){
   };
   const timer = setInterval(poll, 500);
   try{
-    e.done = await api.post('/api/armory/bake', Object.assign(armExpBody(), {settings: e.settings, folder: e.folder, stem: e.stem, job}));
+    e.done = await api.post('/api/armory/bake', Object.assign(armExpBody(), {settings: (typeof armFacSettings === 'function' ? armFacSettings() : e.settings), folder: e.folder, stem: e.stem, job}));
     e.err = ''; armSave();
   }catch(err){ e.err = errText(err); }
   clearInterval(timer); e.baking = false;
