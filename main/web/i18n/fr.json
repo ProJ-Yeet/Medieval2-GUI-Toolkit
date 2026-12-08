@@ -15171,7 +15171,7 @@
   "other": "{count} autres unités portent {name} et reçoivent aussi le nouveau modèle : {units}"
  },
  "armory.flagbearer": "Créer un porte-étendard",
- "armory.flagbearer_title": "Faites du modèle un porte-drapeau. Sélectionnez d'abord le drapeau. Dans le maillage lui-même, l'avant-bras gauche et la main sont tournés de 90 degrés vers l'avant au niveau du coude, tandis que le squelette conserve sa pose en T. La main et le drapeau sont ensuite placés sur bone_lelbow, afin que le poignet ne se plie jamais et que le drapeau bouge avec l'avant-bras. Le coude concerné est celui du squelette dont le panneau Animations lit l'animation. «Dans un mod» place alors le modèle dans l'emplacement de porte-drapeau de l'unité. Annuler rétablit l'état précédent.",
+ "armory.flagbearer_title": "Faites du modèle un porte-drapeau. Sélectionnez d'abord le drapeau. Dans le maillage lui-même, l'avant-bras gauche et la main sont tournés de 90 degrés vers l'avant au niveau du coude, tandis que le squelette conserve sa pose en T. Le bras gauche entier, l'avant-bras plié, la main et le drapeau sont ensuite placés sur bone_lupperarm, afin que le bras ne se plie jamais au coude ni au poignet et que le drapeau bouge avec le haut du bras. Le coude concerné est celui du squelette dont le panneau Animations lit l'animation. «Dans un mod» place alors le modèle dans l'emplacement de porte-drapeau de l'unité. Annuler rétablit l'état précédent.",
  "armory.flagbearer_is_on": "Ce modèle est un porte-étendard",
  "armory.flagbearer_done": {
   "one": "{count} objet préparé comme porte-étendard",

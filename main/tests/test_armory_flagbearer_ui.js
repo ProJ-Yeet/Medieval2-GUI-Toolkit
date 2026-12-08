@@ -15,8 +15,8 @@ const c = {state: {src: 'fixture', settings: {}}, ARM: {mods: ['fixture'], sel: 
   toast: t => toasts.push(t), errText: e => String(e), ttN: (id, n, args) => id + n + JSON.stringify(args || {}),
   armAnim: () => ({skel: 'MTW2_Spear_new'}), armAssetKey: a => `${a.mod}|${a.entry}`,
   api: {post: async (url, body) => { posted.push([url, body]); return {objects: {
-    '1': {weights: {n: 3, mode: 'rig', bones: ['bone_lelbow']}, bent: true},
-    '2': {weights: {n: 9, mode: 'rig', bones: ['bone_lelbow', 'bone_torso']}, bent: true,
+    '1': {weights: {n: 3, mode: 'rig', bones: ['bone_lupperarm']}, bent: true},
+    '2': {weights: {n: 9, mode: 'rig', bones: ['bone_lupperarm', 'bone_torso']}, bent: true,
           pos: {'1': {'4': [0.1, 0.5, 0.2]}}, nrm: {'1': {'4': [0, 0, 1]}}}}}; }},
   document: {getElementById: () => null}, window: {addEventListener(){}, removeEventListener(){}},
   esc: String, enc: encodeURIComponent, tt: (id, args) => id + JSON.stringify(args || {}), ttA: String};
@@ -43,7 +43,7 @@ assert.deepEqual(Array.from(c.armPieceN(live, bentPc)), [1, 0, 0, 1, 0, 0, 0, 0,
   assert.equal(posted[0][0], '/api/armory/flagbearer');
   assert.deepEqual(Array.from(posted[0][1].flag_ids), [1]);
   assert.deepEqual({...posted[0][1].skeleton}, {mod: 'dac', name: 'MTW2_Spear_new'});
-  assert.equal(proj.objects[0].weights.bones[0], 'bone_lelbow');
+  assert.equal(proj.objects[0].weights.bones[0], 'bone_lupperarm');
   assert.equal(proj.objects[0].flagbent, true);                // rigged where it stands, never bent later
   assert.equal(proj.objects[1].weights.n, 9);
   assert.equal(proj.objects[1].flagbent, true);

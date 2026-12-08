@@ -732,7 +732,7 @@
 "other": "{count} objects rigged to {bones}"
 },
 "armory.flagbearer": "Make flagbearer",
-"armory.flagbearer_title": "Make the model a flagbearer. Select the flag first. The left forearm and hand are turned 90 degrees forward at the elbow in the mesh itself, while the skeleton keeps its T-pose. The hand and the flag then go on bone_lelbow, so the wrist never bends and the flag moves with the forearm. The elbow is the one in the skeleton the Animations panel plays. Into a mod then puts the model in the unit's flag officer slot. Undo puts it back.",
+"armory.flagbearer_title": "Make the model a flagbearer. Select the flag first. The left forearm and hand are turned 90 degrees forward at the elbow in the mesh itself, while the skeleton keeps its T-pose. The whole left arm, the bent forearm, the hand and the flag then go on bone_lupperarm, so the arm never bends at the elbow or the wrist and the flag moves with the upper arm. The elbow is the one in the skeleton the Animations panel plays. Into a mod then puts the model in the unit's flag officer slot. Undo puts it back.",
 "armory.flagbearer_is_on": "This model is a flagbearer",
 "armory.flagbearer_done": {
 "one": "{count} object rigged as a flagbearer",

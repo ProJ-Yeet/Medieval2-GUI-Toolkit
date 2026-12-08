@@ -15049,7 +15049,7 @@
   "other": "{count} weitere Einheiten tragen {name} und erhalten ebenfalls das neue Modell: {units}"
  },
  "armory.flagbearer": "Fahnenträger erstellen",
- "armory.flagbearer_title": "Mache das Modell zu einem Fahnenträger. Wähle zuerst die Flagge aus. Der linke Unterarm und die linke Hand sind im Mesh selbst am Ellbogen um 90 Grad nach vorn gedreht, während das Skelett seine T-Pose beibehält. Anschließend werden Hand und Flagge an bone_lelbow angebracht, sodass sich das Handgelenk nie beugt und die Flagge sich mit dem Unterarm bewegt. Der Ellbogen ist derjenige im Skelett, dessen Animation das Panel Animationen abspielt. \"In eine Mod\" setzt das Modell dann in den Fahnenträger-Slot der Einheit. Rückgängig macht die Änderung rückgängig.",
+ "armory.flagbearer_title": "Mache das Modell zu einem Fahnenträger. Wähle zuerst die Flagge aus. Der linke Unterarm und die linke Hand sind im Mesh selbst am Ellbogen um 90 Grad nach vorn gedreht, während das Skelett seine T-Pose beibehält. Der gesamte linke Arm, der gebeugte Unterarm, die Hand und die Flagge werden dann an bone_lupperarm angebracht, sodass sich der Arm weder am Ellbogen noch am Handgelenk beugt und die Flagge sich mit dem Oberarm bewegt. Der Ellbogen ist derjenige im Skelett, dessen Animation das Panel Animationen abspielt. \"In eine Mod\" setzt das Modell dann in den Fahnenträger-Slot der Einheit. Rückgängig macht die Änderung rückgängig.",
  "armory.flagbearer_is_on": "Dieses Modell ist ein Fahnenträger",
  "armory.flagbearer_done": {
   "one": "{count} Objekt als Fahnenträger ausgerüstet",

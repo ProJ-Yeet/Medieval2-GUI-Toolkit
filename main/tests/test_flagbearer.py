@@ -4,8 +4,9 @@ The user's rig (2026-12-08): the left hand bone turned 90 degrees clockwise
 about the vertical axis at the elbow, the turn applied to the mesh, and the
 skeleton put back in its T-pose, so the mesh keeps the bent forearm while the
 bones stand as before (Blender's "apply pose as rest shape"). Every
-bone_Lhand weight then goes to bone_Lelbow, so the wrist never bends and the
-forearm, the hand and the flag move with the elbow.
+bone_Lelbow and bone_Lhand weight then goes to bone_Lupperarm ("its entirely
+upperarm": the user's mod flagbearer is painted solid on it), so the arm never
+bends at the elbow or the wrist, as all 60 of DaC's spear flag officers are rigged.
 
 Measured on Divide and Conquer's Gondor spearman and its MTW2_Spear_new
 skeleton: the bind rotations are all identity, bone_Lelbow stands at
@@ -13,8 +14,8 @@ skeleton: the bind rotations are all identity, bone_Lelbow stands at
 forearm (along -x) turns to +z: (dx, dy, dz) about the elbow becomes
 (dz, dy, -dx). Covered:
   * flag_rig: each vertex moved by its bone_Lelbow + bone_Lhand share, as
-    skinning would, its normal turned too; bone_Lhand merged into
-    bone_Lelbow; the selected flag put whole on bone_Lelbow where it stands,
+    skinning would, its normal turned too; bone_Lelbow and bone_Lhand merged
+    into bone_Lupperarm; the selected flag put whole on bone_Lupperarm where it stands,
     before the bend or after it, once it is moved into the bent hand
   * the bend kept as per-piece position and normal overrides that
     object_mesh reads, right through a part's own move and turn
@@ -133,22 +134,28 @@ class FlagRig(unittest.TestCase):
         self.assertEqual(self.at(body, 5), BODY[5][0])                          # the right arm stays
         self.assertEqual(tuple(round(body.normals[3 + k], 4) for k in range(3)), (0.0, 0.0, 1.0))
 
-    def test_the_hand_goes_to_the_elbow_bone(self):
+    def test_the_forearm_and_hand_go_to_the_upper_arm(self):
         out = flagbearer.flag_rig(self.project, [2], None)
         self.assertEqual(decoded(out["objects"]["1"]["weights"]), [
             ("bone_torso", 1.0, None, 0.0),
-            ("bone_lelbow", 1.0, None, 0.0),
-            ("bone_lelbow", 1.0, None, 0.0),                 # 0.7 hand + 0.3 elbow, merged
-            ("bone_lupperarm", 0.6, "bone_lelbow", 0.4),
-            ("bone_lelbow", 0.5, "bone_torso", 0.5),
-            ("bone_rhand", 1.0, None, 0.0)])
+            ("bone_lupperarm", 1.0, None, 0.0),              # the forearm
+            ("bone_lupperarm", 1.0, None, 0.0),              # 0.7 hand + 0.3 elbow, merged
+            ("bone_lupperarm", 1.0, None, 0.0),              # 0.6 upper arm + 0.4 elbow, merged
+            ("bone_lupperarm", 0.5, "bone_torso", 0.5),
+            ("bone_rhand", 1.0, None, 0.0)])                  # the right arm still bends
         self.assertTrue(out["objects"]["1"]["bent"])
+
+    def test_nothing_is_left_on_the_elbow_or_the_hand(self):
+        out = flagbearer.flag_rig(self.project, [2], None)
+        for got in out["objects"].values():
+            used = {b for v in decoded(got["weights"]) for b in (v[0], v[2]) if b}
+            self.assertFalse(used & {"bone_lelbow", "bone_lhand"}, used)
 
     def test_the_flag_rides_the_elbow_where_it_was_put(self):
         # where a flag belongs depends on how it was modelled (DaC's banner
         # sits 0.4 in front of the arm): it is rigged where it stands
         out = flagbearer.flag_rig(self.project, [2], None)
-        self.assertEqual({v[:2] for v in decoded(out["objects"]["2"]["weights"])}, {("bone_lelbow", 1.0)})
+        self.assertEqual({v[:2] for v in decoded(out["objects"]["2"]["weights"])}, {("bone_lupperarm", 1.0)})
         self.assertFalse(out["objects"]["2"].get("pos"))
         self.assertTrue(out["objects"]["2"]["bent"])                # a later press leaves it be
         flag = self.worn(out)[2]

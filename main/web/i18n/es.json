@@ -15552,7 +15552,7 @@
   "other": "{count} unidades más llevan {name} y también obtienen el nuevo modelo: {units}"
  },
  "armory.flagbearer": "Crear abanderado",
- "armory.flagbearer_title": "Convierte el modelo en un abanderado. Selecciona primero la bandera. El antebrazo izquierdo y la mano se giran 90 grados hacia delante por el codo en la propia malla, mientras que el esqueleto conserva su pose en T. A continuación, la mano y la bandera se colocan en bone_lelbow, de modo que la muñeca nunca se dobla y la bandera se mueve con el antebrazo. El codo es el que está en el esqueleto cuya animación reproduce el panel Animaciones. \"A un mod\" coloca entonces el modelo en la ranura de abanderado de la unidad. Deshacer restaura el estado anterior.",
+ "armory.flagbearer_title": "Convierte el modelo en un abanderado. Selecciona primero la bandera. El antebrazo izquierdo y la mano se giran 90 grados hacia delante por el codo en la propia malla, mientras que el esqueleto conserva su pose en T. A continuación, todo el brazo izquierdo, el antebrazo doblado, la mano y la bandera se colocan en bone_lupperarm, de modo que el brazo nunca se dobla por el codo ni por la muñeca y la bandera se mueve con la parte superior del brazo. El codo es el que está en el esqueleto cuya animación reproduce el panel Animaciones. \"A un mod\" coloca entonces el modelo en la ranura de abanderado de la unidad. Deshacer restaura el estado anterior.",
  "armory.flagbearer_is_on": "Este modelo es un abanderado",
  "armory.flagbearer_done": {
   "one": "{count} objeto preparado como abanderado",

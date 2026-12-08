@@ -15820,7 +15820,7 @@
   "other": "{count} innej jednostki nosi {name} i otrzymuje również nowy model: {units}"
  },
  "armory.flagbearer": "Utwórz chorążego",
- "armory.flagbearer_title": "Zmień model w chorążego. Najpierw wybierz flagę. W samej siatce lewe przedramię i dłoń są obrócone o 90 stopni do przodu w łokciu, a szkielet zachowuje pozę T. Następnie dłoń i flaga trafiają na bone_lelbow, dzięki czemu nadgarstek nigdy się nie zgina, a flaga porusza się razem z przedramieniem. Chodzi o łokieć w szkielecie, którego animację odtwarza panel Animacje. „Zapis w modzie” umieszcza model w slocie chorążego jednostki. Cofnij przywraca poprzedni stan.",
+ "armory.flagbearer_title": "Zmień model w chorążego. Najpierw wybierz flagę. W samej siatce lewe przedramię i dłoń są obrócone o 90 stopni do przodu w łokciu, a szkielet zachowuje pozę T. Następnie całe lewe ramię, zgięte przedramię, dłoń i flaga trafiają na bone_lupperarm, dzięki czemu ramię nigdy nie zgina się w łokciu ani w nadgarstku, a flaga porusza się razem z górną częścią ramienia. Chodzi o łokieć w szkielecie, którego animację odtwarza panel Animacje. „Zapis w modzie” umieszcza model w slocie chorążego jednostki. Cofnij przywraca poprzedni stan.",
  "armory.flagbearer_is_on": "Ten model jest chorążym",
  "armory.flagbearer_done": {
   "one": "{count} obiekt przygotowany jako chorąży",

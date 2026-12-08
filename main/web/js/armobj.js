@@ -712,10 +712,11 @@ async function armRigBones(id){
 }
 /* 2026-12-08: a flagbearer, as the user rigs one (flagbearer.py): the left
    forearm bent forward 90 degrees at the elbow in the mesh itself, the
-   skeleton left in its T-pose, the hand and the selected flag on
-   bone_lelbow, so the wrist never bends and the flag goes with the forearm.
-   The bend is kept per piece (pos, nrm) and the weights on the object; Into
-   a mod then puts the model in the unit's flag officer slot. */
+   skeleton left in its T-pose, the forearm, the hand and the selected flag
+   on bone_lupperarm, so the arm never bends at the elbow or the wrist and the
+   flag moves with the upper arm. The bend is kept per piece (pos, nrm) and the
+   weights on the object; Into a mod then puts the model in the unit's flag
+   officer slot. */
 function armFlagRowHtml(){ return `<div class="armpropsrow"><button class="mini" onclick="armMakeFlagbearer()" title="${esc(tt('armory.flagbearer_title'))}">${tt('armory.flagbearer')}</button>
       ${armProj().flagbearer ? `<span class="count">${tt('armory.flagbearer_is_on')}</span>` : ''}</div>`; }
 // the skeleton the animation panel plays, whose elbow the forearm bends at

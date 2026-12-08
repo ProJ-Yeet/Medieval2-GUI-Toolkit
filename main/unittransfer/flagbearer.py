@@ -4,8 +4,11 @@ The user's rig (2026-12-08): turn the left hand bone 90 degrees clockwise
 about the vertical axis at the elbow, apply that to the mesh, and put the
 skeleton back in its T-pose, so the mesh keeps the bent forearm while the
 bones stand as before (Blender's "apply pose as rest shape"). Every
-``bone_Lhand`` weight then goes to ``bone_Lelbow``: the wrist never bends, and
-the forearm, the hand and the flag move with the elbow.
+``bone_Lelbow`` and ``bone_Lhand`` weight then goes to ``bone_Lupperarm``
+("its entirely upperarm": the user's mod flagbearer is painted solid on it,
+bent forearm and hand included), so the arm never bends at the elbow or the
+wrist and the flag moves with the upper arm. All 60 of Divide and Conquer's
+spear-skeleton flag officers are rigged the same way.
 
 Measured on Divide and Conquer's Gondor spearman and its MTW2_Spear_new
 skeleton: the bind rotations are all identity, ``bone_Lelbow`` stands at
@@ -30,8 +33,10 @@ from typing import Dict, List, Optional, Sequence, Tuple
 from . import animpack, armory
 from . import i18n as _i18n
 
-#: the bone the forearm, the hand and the flag ride
+#: the joint the forearm turns about
 ELBOW = "bone_lelbow"
+#: the bone the whole arm, the bent forearm, the hand and the flag ride
+ARM = "bone_lupperarm"
 #: the bones whose share of a vertex turns with the forearm
 TURNS = {"bone_lelbow", "bone_lhand"}
 #: bone_Lelbow in the vanilla spear skeleton's bind pose, for a model whose
@@ -83,7 +88,7 @@ def _pairs(m, v) -> Dict[str, float]:
 def _payload(rows: List[Dict[str, float]]) -> dict:
     """A weights payload (as :func:`armory.transfer_for` answers) from each
     vertex's weights by bone: its two heaviest."""
-    bones = [ELBOW]
+    bones = [ARM]
     w, ids = array("f"), bytearray()
 
     def slot(name):
@@ -173,8 +178,9 @@ def flag_rig(project: dict, flag_ids: Sequence[int], mod_of, skeleton: Optional[
     """The page's *Make flagbearer*. In each visible object not bent before,
     every vertex on ``bone_Lelbow`` or ``bone_Lhand`` turns about the elbow
     by that share of its weight, as skinning would turn it, its normal with
-    it, and its ``bone_Lhand`` weight goes to ``bone_Lelbow``. Each object in
-    ``flag_ids`` (the flag) goes whole on ``bone_Lelbow`` where it stands, so
+    it, and its ``bone_Lelbow`` and ``bone_Lhand`` weights go to
+    ``bone_Lupperarm``. Each object in ``flag_ids`` (the flag) goes whole on
+    ``bone_Lupperarm`` where it stands, so
     it can be moved into the bent hand first and rigged after.
 
     Answers ``{"objects": {id: {weights, pos, nrm, bent}}}`` for the objects
@@ -192,7 +198,7 @@ def flag_rig(project: dict, flag_ids: Sequence[int], mod_of, skeleton: Optional[
             # where a flag belongs depends on how it was modelled: it is
             # rigged where it stands, before the bend or once moved into the
             # bent hand after it; marked done, so a later press never bends it
-            out[str(oid)] = {"weights": _payload([{ELBOW: 1.0}] * om.vertices), "bent": True}
+            out[str(oid)] = {"weights": _payload([{ARM: 1.0}] * om.vertices), "bent": True}
             continue
         if o.get("flagbent"):
             continue
@@ -210,7 +216,7 @@ def flag_rig(project: dict, flag_ids: Sequence[int], mod_of, skeleton: Optional[
                 moved[v] = _unit(tuple(n[k] + share * (tn[k] - n[k]) for k in range(3)))
                 merged: Dict[str, float] = {}
                 for b, w in pair.items():
-                    b = ELBOW if b in TURNS else b
+                    b = ARM if b in TURNS else b
                     merged[b] = merged.get(b, 0.0) + w
                 pair = merged
             rows.append(pair)
