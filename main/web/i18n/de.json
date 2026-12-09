@@ -15152,5 +15152,16 @@
  "eng.edit.faction_sheet_no_record": "'{name}': {factions} haben ein eigenes Texturblatt, aber '{clone}' hat für sie keinen Datensatz, daher verwendet das Spiel es nicht.",
  "armory.fac_file": "Dateiname",
  "armory.fac_file_title": "Name dieser Textur im Mod. Leer: Dateiname des Modells und seine erste Fraktion. Nur Buchstaben, Ziffern, _ und -; alles andere wird zu _.",
- "armory.fac_file_shown": "Dateiname: {file}.texture (die eigene des Modells, oben festgelegt)"
+ "armory.fac_file_shown": "Dateiname: {file}.texture (die eigene des Modells, oben festgelegt)",
+ "v3kit.preset": "Voreinstellung",
+ "v3kit.preset_title": "Leere mehrere Aktionen auf einmal. \"Unaufhaltsam\" leert die acht knockback-Aktionen, sodass die Einheit weder zurückgestoßen noch betäubt werden kann (Niederschlagen bleibt erhalten). Die zweite Voreinstellung leert auch die zwölf Blockreaktionen, sodass die Einheit diese Zeit mit Angriffen verbringt. Es werden nur Aktionen geleert, die dieses Skelett abspielt. Jede Aktion wird als Zeile hinzugefügt und kann wieder entfernt werden.",
+ "v3kit.pick_preset": "Voreinstellung auswählen",
+ "v3kit.preset_relentless": "Unaufhaltsam: kein knockback ({n} Aktionen)",
+ "v3kit.preset_relentless_no_defend": "Unaufhaltsam, kein Blocken ({n} Aktionen)",
+ "v3kit.group": "Gruppe leeren",
+ "v3kit.group_title": "Leere jede Aktion, die dieses Skelett abspielt und deren Name diesen Text enthält, zum Beispiel knockback, shuffle oder eager_defend. Jede Aktion wird als Zeile hinzugefügt und kann wieder entfernt werden.",
+ "v3kit.group_hint": "Teil eines Aktionsnamens",
+ "v3kit.group_clear": "{n} leeren",
+ "v3kit.clear_none": "{skeleton} spielt keine dieser Aktionen ab. Es gibt also nichts zu leeren.",
+ "v3kit.cleared_n": "{n} Aktion(en) zum Leeren hinzugefügt."
 }

@@ -3064,10 +3064,8 @@ class Handler(BaseHTTPRequestHandler):
                 # 128g: the kits made in this mod, to add to
                 return self._json({"names": animkit.kit_names(self.registry.get((q.get("mod") or [""])[0]))})
             if u.path == "/api/model/slot_names":
-                # every action slot a skeleton has, named, for the kitbash panel
-                from . import skelslots
-                return self._json({"slots": [{"slot": i, "label": skelslots.label(i)}
-                                             for i in range(animpack.SKELETON_SLOTS)]})
+                # every action slot a skeleton has, named, and the presets, for the kitbash panel
+                return self._json(animkit.slot_menu())
             return self._err(404, "not found")
         except ModDataError as e:
             # A file this mod needs is missing or will not parse. The sentence is

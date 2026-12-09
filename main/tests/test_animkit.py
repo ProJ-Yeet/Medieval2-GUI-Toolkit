@@ -340,5 +340,34 @@ check("a scale of 1: refused", not p.ok)
 r = h._anim_kit("kit_plan", {"mod": "Dest", "name": "Kit_Scaled", "base": "MTW2_Mace", "scale": [0.89, 0.89, 0.89]})
 check("kit_plan takes scale with no changes", r.get("plan", {}).get("ok"))
 
+# ---- 8) the relentless presets ----------------------------------------------------------
+print("\n8) the relentless presets (the TWCenter guide's, and DaC's own *_no_stun)")
+KB = [skelslots.slots_of(f"knockback_{m}from_{d}")[0]
+      for m in ("", "move_") for d in ("front", "right", "back", "left")]
+DEF = [skelslots.slots_of(f"eager_defend_{n}")[0] for n in (
+    "overhead_stab", "overhead_slashrl", "overhead_slashlr", "hi_stab_med", "hi_slashrl_med", "hi_slashlr_med",
+    "mid_stab_med", "mid_slashrl_med", "mid_slashlr_med", "lo_stab", "lo_slashrl", "lo_slashlr")]
+menu = animkit.slot_menu()
+check("the slot menu still names every slot", len(menu["slots"]) == animpack.SKELETON_SLOTS)
+pre = {p["id"]: p["slots"] for p in menu.get("presets", [])}
+check("'relentless' clears the eight knockback actions", sorted(pre.get("relentless", [])) == sorted(KB))
+check("'relentless_no_defend' adds the twelve blocking reactions",
+      sorted(pre.get("relentless_no_defend", [])) == sorted(KB + DEF))
+mace_filled = {i for i, _s in mace.filled()}
+clears = [C(s, clear=True) for s in pre.get("relentless_no_defend", []) if s in mace_filled]
+check(f"MTW2_Mace fills all twenty ({len(clears)})", len(clears) == 20)
+before = shas(dest)
+p = animkit.plan_kit(dest, "MTW2_Mace", "MTW2_Mace_relentless", clears)
+check("the preset plans: " + errs(p), p.ok)
+res = animkit.apply_kit(p)
+made = animpack.for_data(dest.data).skeleton("MTW2_Mace_relentless")
+ref = animpack.for_data(DAC / "data").skeleton("MTW2_Mace_no_stun")
+check("it fills exactly the slots DaC's MTW2_Mace_no_stun fills",
+      made is not None and ref is not None and {i for i, _s in made.filled()} == {i for i, _s in ref.filled()})
+check("every slot it keeps plays what MTW2_Mace plays",
+      made is not None and all(made.slots[i].path == mace.slots[i].path for i, _s in made.filled()))
+transfer.undo(res["id"])
+check("one Undo takes it out", shas(Mod(dest.root)) == before)
+
 print(f"\n{sum(ok)}/{len(ok)} checks passed")
 sys.exit(0 if all(ok) else 1)

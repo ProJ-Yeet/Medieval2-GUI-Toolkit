@@ -15937,5 +15937,16 @@
  "eng.edit.faction_attach_needs_records": "'{name}': części arkuszy frakcji dla elementu dołączonego nie są używane, ponieważ '{clone}' nie ma rekordów elementu dołączonego.",
  "armory.fac_file": "Nazwa pliku",
  "armory.fac_file_title": "Nazwa tej tekstury w modzie. Puste: nazwa pliku modelu i jego pierwsza frakcja. Tylko litery, cyfry, _ i -; wszystko inne zmienia się w _.",
- "armory.fac_file_shown": "Nazwa pliku: {file}.texture (tekstura modelu, ustawiona powyżej)"
+ "armory.fac_file_shown": "Nazwa pliku: {file}.texture (tekstura modelu, ustawiona powyżej)",
+ "v3kit.preset": "Predefiniowany zestaw",
+ "v3kit.preset_title": "Wyczyść zestaw akcji za jednym razem. \"Nieustępliwy\" czyści osiem akcji knockback, dzięki czemu jednostka nie może zostać odepchnięta ani ogłuszona (powalenie pozostaje). Drugi zestaw czyści także dwanaście reakcji blokowania, więc jednostka poświęca ten czas na atakowanie. Czyszczone są tylko akcje odtwarzane przez ten szkielet. Każda zostaje dodana jako wiersz, który możesz później usunąć.",
+ "v3kit.pick_preset": "wybierz zestaw",
+ "v3kit.preset_relentless": "Nieustępliwy: bez knockback ({n} akcji)",
+ "v3kit.preset_relentless_no_defend": "Nieustępliwy, bez blokowania ({n} akcji)",
+ "v3kit.group": "Wyczyść grupę",
+ "v3kit.group_title": "Wyczyść każdą akcję odtwarzaną przez ten szkielet, której nazwa zawiera ten tekst, na przykład knockback, shuffle lub eager_defend. Każda zostaje dodana jako wiersz, który możesz później usunąć.",
+ "v3kit.group_hint": "część nazwy akcji",
+ "v3kit.group_clear": "Wyczyść {n}",
+ "v3kit.clear_none": "{skeleton} nie odtwarza żadnej z tych akcji, więc nie ma nic do wyczyszczenia.",
+ "v3kit.cleared_n": "Dodano {n} akcję/akcje do wyczyszczenia."
 }

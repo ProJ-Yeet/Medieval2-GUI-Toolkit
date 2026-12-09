@@ -14458,5 +14458,16 @@
  "armory.fac_add_placeholder": "派系名称，按模组中的写法填写",
  "armory.fac_file": "文件名",
  "armory.fac_file_shown": "文件名：{file}.texture（模型自身的贴图，在上方设置）",
- "armory.fac_file_title": "此纹理在 模组 中的名称。留空：使用模型的文件名和其首个派系。仅限字母、数字、_ 和 -；其他字符都会变成 _。"
+ "armory.fac_file_title": "此纹理在 模组 中的名称。留空：使用模型的文件名和其首个派系。仅限字母、数字、_ 和 -；其他字符都会变成 _。",
+ "v3kit.preset": "预设",
+ "v3kit.pick_preset": "选择预设",
+ "v3kit.preset_relentless": "坚韧不屈：无 knockback（{n} 个动作）",
+ "v3kit.preset_relentless_no_defend": "坚韧不屈，无格挡（{n} 个动作）",
+ "v3kit.group": "清除一组",
+ "v3kit.group_hint": "动作名称的一部分",
+ "v3kit.group_clear": "清除 {n}",
+ "v3kit.clear_none": "{skeleton} 不会播放这些动作，因此没有可清除的内容。",
+ "v3kit.cleared_n": "已添加 {n} 个待清除动作。",
+ "v3kit.preset_title": "一次清除一组动作。“坚韧不屈”会清除八个 knockback 动作，使部队不会被击退或击晕（击倒动作保留）。第二个预设还会清除十二个格挡反应，让部队利用这段时间进行攻击。只清除这个骨架会播放的动作。每个动作都会添加为一行，之后可以移除。",
+ "v3kit.group_title": "清除这个骨架会播放且名称包含此文本的所有动作，例如 knockback、shuffle 或 eager_defend。每个动作都会添加为一行，之后可以移除。"
 }

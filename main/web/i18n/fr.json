@@ -15281,5 +15281,16 @@
  "eng.edit.faction_attach_needs_records": "'{name}' : les moitiés élément attaché des feuilles de faction ne sont pas utilisées, car '{clone}' n'a aucun enregistrement d'élément attaché.",
  "armory.fac_file": "Nom du fichier",
  "armory.fac_file_title": "Nom de cette texture dans le mod. Vide : nom de fichier du modèle et sa première faction. Lettres, chiffres, _ et - uniquement ; tout autre caractère devient _.",
- "armory.fac_file_shown": "Nom du fichier : {file}.texture (celle du modèle, définie ci-dessus)"
+ "armory.fac_file_shown": "Nom du fichier : {file}.texture (celle du modèle, définie ci-dessus)",
+ "v3kit.preset": "Préréglage",
+ "v3kit.preset_title": "Effacez un ensemble d'actions en une fois. \"Inflexible\" efface les huit actions knockback, afin que l'unité ne puisse pas être repoussée ni étourdie (la mise à terre est conservée). Le second préréglage efface aussi les douze réactions de blocage, afin que l'unité passe ce temps à attaquer. Seules les actions jouées par ce squelette sont effacées. Chacune est ajoutée sous forme de ligne que vous pouvez retirer ensuite.",
+ "v3kit.pick_preset": "choisir un préréglage",
+ "v3kit.preset_relentless": "Inflexible : sans knockback ({n} actions)",
+ "v3kit.preset_relentless_no_defend": "Inflexible, sans blocage ({n} actions)",
+ "v3kit.group": "Effacer un groupe",
+ "v3kit.group_title": "Effacez chaque action jouée par ce squelette dont le nom contient ce texte, par exemple knockback, shuffle ou eager_defend. Chacune est ajoutée sous forme de ligne que vous pouvez retirer ensuite.",
+ "v3kit.group_hint": "partie du nom d'une action",
+ "v3kit.group_clear": "Effacer {n}",
+ "v3kit.clear_none": "{skeleton} ne joue aucune de ces actions ; il n'y a donc rien à effacer.",
+ "v3kit.cleared_n": "{n} action(s) ajoutée(s) à effacer."
 }

@@ -412,6 +412,27 @@ def preview(mod, base: str, change: Change, sources: Optional[Dict[str, object]]
     return casanim.read_packed_bytes(row.data, row.action, sk.bone_table(), base_name_of(sk))
 
 
+#: Actions a kit clears in one go. "relentless" is the TWCenter guide's ("How
+#: to make a relentless animation", Wicked, after jojo00182): the eight
+#: knockback actions, so the unit cannot be pushed back or stunned. Knockdown
+#: stays. "relentless_no_defend" also clears the twelve blocking reactions, as
+#: DaC's ``*_no_stun`` and ``*_no_def_no_knock`` skeletons do, so the unit
+#: spends that time attacking.
+_KNOCKBACK = tuple(f"knockback_{m}from_{d}" for m in ("", "move_") for d in ("front", "right", "back", "left"))
+_DEFEND = tuple(f"eager_defend_{n}" for n in (
+    "overhead_stab", "overhead_slashrl", "overhead_slashlr", "hi_stab_med", "hi_slashrl_med", "hi_slashlr_med",
+    "mid_stab_med", "mid_slashrl_med", "mid_slashlr_med", "lo_stab", "lo_slashrl", "lo_slashlr"))
+PRESETS = (("relentless", _KNOCKBACK), ("relentless_no_defend", _KNOCKBACK + _DEFEND))
+
+
+def slot_menu() -> dict:
+    """Every action slot, named, and the presets as slot lists, for the
+    kitbash panel."""
+    return {"slots": [{"slot": i, "label": skelslots.label(i)} for i in range(animpack.SKELETON_SLOTS)],
+            "presets": [{"id": pid, "slots": [s for n in names for s in skelslots.slots_of(n)]}
+                        for pid, names in PRESETS]}
+
+
 def kit_names(mod) -> List[str]:
     """The skeletons kitbashed in ``mod`` (the transfer log's kits, not
     undone) that its own pack still holds, to add to (128g)."""

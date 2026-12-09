@@ -1795,6 +1795,16 @@ function v3AnimKitHtml(){
       <option value="">${tt('v3anim.leave_as_it_is',{entry:esc(v3.entry)})}</option>${bodies.map(n =>
         `<option value="${esc(n)}" ${n === k.point ? 'selected' : ''}>${tt('v3anim.point_s_at_it',{entry:esc(v3.entry),x:esc(n)})}</option>`).join('')}</select></div>` : ''}
     ${rows || `<div class="count">${tt('v3kit.no_changes')}</div>`}
+    ${(k.presets || []).length ? `<div class="v3aedrow" title="${ttA('v3kit.preset_title')}"><span>${tt('v3kit.preset')}</span>
+      <select style="flex:1;min-width:0" onchange="v3AnimKitPreset(this.value)"><option value="">${tt('v3kit.pick_preset')}</option>${
+        k.presets.map(p => { const n = p.slots.filter(s => filled.has(s)).length;
+          return `<option value="${esc(p.id)}">${p.id === 'relentless' ? tt('v3kit.preset_relentless',{n})
+            : tt('v3kit.preset_relentless_no_defend',{n})}</option>`; }).join('')}</select></div>` : ''}
+    <div class="v3aedrow" title="${ttA('v3kit.group_title')}"><span>${tt('v3kit.group')}</span>
+      <input type="text" value="${esc(k.group || '')}" placeholder="${ttA('v3kit.group_hint')}" style="flex:1;min-width:0"
+        spellcheck="false" oninput="v3AnimKitGroup(this.value)">
+      <button id="v3akitgroup" onclick="v3AnimKitClearGroup()" ${v3AnimKitGroupSlots().length ? '' : 'disabled'}>${
+        tt('v3kit.group_clear',{n:v3AnimKitGroupSlots().length})}</button></div>
     <div class="v3aedrow"><span>${tt('v3kit.slot')}</span><select style="flex:1;min-width:0" onchange="v3AnimKitAdd('slot', this.value)">
       <option value="">${tt('v3kit.pick_slot')}</option>${slotOpts}</select></div>
     <div class="v3aedrow"><span>${tt('v3kit.take')}</span><select style="flex:1;min-width:0" onchange="v3AnimKitAdd('mod', this.value)">
@@ -1837,7 +1847,9 @@ async function v3AnimKitOpen(){
   const k = a.kit, mod = v3AnimMod();
   v3AnimPanel();
   try{
-    k.slotNames = (await api.get('/api/model/slot_names')).slots || [];
+    const menu = await api.get('/api/model/slot_names');
+    k.slotNames = menu.slots || [];
+    k.presets = menu.presets || [];
     k.kitNames = (await api.get(`/api/model/kit_names?mod=${enc(mod)}`)).names || [];
     k.baseBones = (await api.get(`/api/model/skeleton_bones?mod=${enc(mod)}&skeleton=${enc(k.base)}`)).bones || [];
     // a kit being played is the one to add to
@@ -1931,6 +1943,51 @@ function v3AnimKitPush(){
   k.add = v3AnimKitAddNew(k.add);
   k.plan = null; k.msg = ''; k.bad = false;
   v3AnimPanel();
+}
+
+/* Clear many slots at once: each one the base fills, default never, added as
+   a "cleared" row (replacing a change to the same slot), so any can still be
+   taken out before writing. */
+function v3AnimKitClearMany(slots){
+  const k = v3.anim.kit, sk = v3AnimSk();
+  const filled = new Set(((sk && sk.actions) || []).filter(r => r.slot != null).map(r => r.slot));
+  const label = s => ((k.slotNames || []).find(x => x.slot === s) || {}).label || String(s);
+  const add = slots.filter(s => filled.has(s) && label(s) !== 'default');
+  if(!add.length){ k.msg = tt('v3kit.clear_none',{skeleton:k.target || k.base}); k.bad = true; return v3AnimPanel(); }
+  k.changes = k.changes.filter(c => !add.includes(c.slot))
+    .concat(add.map(s => ({slot: s, clear: true, label: label(s), bone_map: {}})));
+  k.plan = null; k.msg = tt('v3kit.cleared_n',{n:add.length}); k.bad = false;
+  v3AnimPanel();
+}
+
+/* A preset (animkit.PRESETS): relentless is the TWCenter guide's, the eight
+   knockback actions; the second adds the twelve blocking reactions. A new
+   kit still under its first name takes the guide's _relentless. */
+function v3AnimKitPreset(id){
+  const k = v3.anim.kit, p = (k.presets || []).find(x => x.id === id);
+  if(!p) return;
+  if(!k.target && k.name === k.base + '_kit') k.name = k.base + '_relentless';
+  v3AnimKitClearMany(p.slots);
+}
+
+/* Every slot the base fills whose name holds the group text. Typing only
+   updates the button under it, never the box being typed in. */
+function v3AnimKitGroupSlots(){
+  const k = v3.anim.kit, sk = v3AnimSk(), q = (k.group || '').trim().toLowerCase();
+  if(!q) return [];
+  const filled = new Set(((sk && sk.actions) || []).filter(r => r.slot != null).map(r => r.slot));
+  return (k.slotNames || []).filter(s => filled.has(s.slot) && s.label !== 'default'
+                                         && s.label.toLowerCase().includes(q)).map(s => s.slot);
+}
+function v3AnimKitGroup(v){
+  v3.anim.kit.group = v;
+  const b = document.getElementById('v3akitgroup'), n = v3AnimKitGroupSlots().length;
+  if(b){ b.disabled = !n; b.textContent = tt('v3kit.group_clear',{n}); }
+}
+function v3AnimKitClearGroup(){
+  const slots = v3AnimKitGroupSlots();
+  v3.anim.kit.group = '';
+  v3AnimKitClearMany(slots);
 }
 
 function v3AnimKitDrop(i){

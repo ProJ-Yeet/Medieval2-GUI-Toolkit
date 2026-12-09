@@ -14620,5 +14620,16 @@
  },
  "armory.fac_file": "Dosya adı",
  "armory.fac_file_title": "Bu dokunun moddaki adı. Boş bırakılırsa modelin dosya adı ve ilk fraksiyonu kullanılır. Yalnızca harfler, rakamlar, _ ve -; diğer her şey _ olur.",
- "armory.fac_file_shown": "Dosya adı: {file}.texture (modelin kendi dokusu, yukarıda ayarlandı)"
+ "armory.fac_file_shown": "Dosya adı: {file}.texture (modelin kendi dokusu, yukarıda ayarlandı)",
+ "v3kit.preset": "Hazır ayar",
+ "v3kit.preset_title": "Bir eylem grubunu tek seferde temizle. \"Amansız\", sekiz knockback eylemini temizler; böylece birim geri püskürtülemez veya sersemletilemez (yere düşürme kalır). İkinci hazır ayar on iki bloklama tepkisini de temizler; böylece birim bu süreyi saldırarak geçirir. Yalnızca bu iskeletin oynattığı eylemler temizlenir. Her biri daha sonra kaldırabileceğin bir satır olarak eklenir.",
+ "v3kit.pick_preset": "bir hazır ayar seç",
+ "v3kit.preset_relentless": "Amansız: knockback yok ({n} eylem)",
+ "v3kit.preset_relentless_no_defend": "Amansız, bloklama yok ({n} eylem)",
+ "v3kit.group": "Bir grubu temizle",
+ "v3kit.group_title": "Bu iskeletin oynattığı ve adında bu metin bulunan her eylemi temizle; örneğin knockback, shuffle veya eager_defend. Her biri daha sonra kaldırabileceğin bir satır olarak eklenir.",
+ "v3kit.group_hint": "eylem adının bir bölümü",
+ "v3kit.group_clear": "{n} eylemi temizle",
+ "v3kit.clear_none": "{skeleton} bu eylemlerden hiçbirini oynatmıyor, bu yüzden temizlenecek bir şey yok.",
+ "v3kit.cleared_n": "Temizlenecek {n} eylem eklendi."
 }
