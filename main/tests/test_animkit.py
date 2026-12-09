@@ -333,6 +333,28 @@ t0 = next(t for t in a0.tracks[1:] if t.pos_keys)
 t1 = next(t for t in a1.tracks if t.name == t0.name)
 ratio = max(abs(v) for v in t1.pos[:3]) / max(1e-6, max(abs(v) for v in t0.pos[:3]))
 check(f"its walk's position keys are 2.1 times the base's ({ratio:.3f})", abs(ratio - 2.1) < 0.05)
+# 2026-12-09, a spear troll that stood a man's size in the game: a packed
+# action takes every bone's offset from its skeleton, so the skeleton's own
+# bones are scaled too (as DaC's troll skeletons are, 2-5x a man's)
+bone_ratios = [b1.pos[k] / b0.pos[k] for b0, b1 in zip(walk0.bones, big.bones)
+               for k in range(3) if abs(b0.pos[k]) > 0.01]
+check(f"the new skeleton's bones are 2.1 times the base's ({min(bone_ratios, default=0):.3f} to "
+      f"{max(bone_ratios, default=0):.3f})", bone_ratios and all(abs(r - 2.1) < 1e-3 for r in bone_ratios))
+
+
+def first_frame(anim):
+    """Each bone's place on frame 0, from its parent's: offset plus key."""
+    at = {}
+    for i, t in enumerate(anim.tracks):
+        par = at.get(t.parent, (0.0, 0.0, 0.0)) if t.parent is not None and t.parent >= 0 else (0.0, 0.0, 0.0)
+        at[i] = tuple(par[k] + t.pivot[k] + (t.pos[k] if t.pos else 0.0) for k in range(3))
+    return {t.name: at[i] for i, t in enumerate(anim.tracks)}
+
+
+w0, w1 = first_frame(a0), first_frame(a1)
+heads = (w0["bone_head"][1], w1["bone_head"][1])
+check(f"the whole figure is 2.1 times as tall, not a man lifted by the pelvis (head {heads[0]:.3f} to {heads[1]:.3f})",
+      abs(heads[1] / heads[0] - 2.1) < 0.01)
 transfer.undo(res["id"])
 check("one Undo takes the whole scaled skeleton out", shas(Mod(dest.root)) == before)
 p = animkit.plan_kit(dest, "MTW2_Spear", "MTW2_Spear_one", [], scale=[1, 1, 1])

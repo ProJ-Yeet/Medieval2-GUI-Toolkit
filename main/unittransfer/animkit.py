@@ -242,6 +242,23 @@ def _base(packs: animpack.Packs, name: str) -> animpack.PackedSkeleton:
     return sk
 
 
+def _scale_bones(sk: animpack.PackedSkeleton, sc) -> None:
+    """A skeleton's bones at ``sc`` (x, y, z), as DaC's troll skeletons are:
+    each offset, and its inverse bind's translation (matrix 3, 7, 11).
+
+    2026-12-09, a spear troll a man's size in the game: a scaled action is
+    carried onto the kit's bones (animslot.onto), which took the base's
+    offsets back, so only the pelvis grew."""
+    if not sc:
+        return
+    for b in sk.bones:
+        b.pos = tuple(v * s for v, s in zip(b.pos, sc))
+        m = list(b.matrix)
+        for k, s in zip((3, 7, 11), sc):
+            m[k] *= s
+        b.matrix = tuple(m)
+
+
 def _turn(deg: float) -> int:
     """Degrees as a slot stores a turn limit: int16, times pi/32768 radians."""
     return max(-32768, min(32767, int(round(float(deg) * 32768.0 / 180.0))))
@@ -300,6 +317,8 @@ def plan_kit(mod, base: str, name: str, changes: List[Change], sources: Optional
     if p.errors:
         return p
     original = _base(packs, base)            # the base as it is, for bone counts
+    bone_scale = sc if scale is not None and not extend else None
+    _scale_bones(original, bone_scale)
     mod_name = Path(mod.data).parent.name
     taken = set(packs.anims._names())
     index = animpack.content_index(packs, "anims")
@@ -346,6 +365,7 @@ def plan_kit(mod, base: str, name: str, changes: List[Change], sources: Optional
         return p
     # the new skeleton: the base's bytes, the slots changed
     sk = _base(packs, base)
+    _scale_bones(sk, bone_scale)
     for row in p.rows:
         if row.clear:
             sk.slots[row.slot] = None
