@@ -39,6 +39,8 @@ const armAnimFree=()=>{};
 const ARM={assets:new Map([['k',{geo:{positions:new Float32Array(9),normals:null,uvs:null,
   weights:new Float32Array([1,0,1,0,1,0]),joints:new Uint8Array(6),bones:['bone_Rhand'],
   groups:[{start:0,count:3}],indices:[0,1,2]}}]])};
+const armPieceP=(live,pc)=>live.geo.positions;
+const armPieceN=(live,pc)=>live.geo.normals;
 function armPieceEach(live,pc,fn){ for(const v of live.geo.indices) fn(v); }
 const armGl=()=>({ARRAY_BUFFER:1,ELEMENT_ARRAY_BUFFER:2,STATIC_DRAW:3,DYNAMIC_DRAW:4,
   createBuffer:()=>({}),bindBuffer:()=>{},bufferData:()=>{}});
