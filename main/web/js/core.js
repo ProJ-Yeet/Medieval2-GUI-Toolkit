@@ -914,6 +914,7 @@ const MODES=[
   {id:'casmodels', icon:'🏰', name:tt('core.cas_models'), sub:true, hint:tt('core.cas_models_hint')},
   {id:'armory', icon:'⚒', name:tt('core.armory_studio'), sub:true, hint:tt('core.armory_studio_hint')},
   {id:'texconv',  icon:'🔁', name:tt('texconv.title'), sub:true, hint:tt('texconv.hint')},
+  {id:'animtab',  icon:'🎞', name:tt('animtab.title'), sub:true, hint:tt('animtab.hint')},
   {id:'cards',    icon:'🖼', name:tt('core.unit_info_cards'), sub:true, hint:tt('core.the_two_pictures_per_unit_deduplicated')},
   {id:'traits',   icon:'🎖', name:tt('common.traits'),        sub:true, hint:tt('core.character_traits_their_levels_and_the')},
   {id:'ancillaries',icon:'🏅', name:tt('common.ancillaries'),  sub:true, hint:tt('core.the_items_and_followers_a_character')},
@@ -1490,7 +1491,7 @@ const cleanupFor=mode=>({bmdb:openCleanup, stratmap:openStratCleanup}[mode]
    this is where a mod's models are looked at. */
 const BMDB_TABS=[{mode:'bmdb',label:tt('core.model_entries')},{mode:'sprites',label:tt('core.sprites')},
   {mode:'stratmap',label:tt('core.strat_models')},{mode:'casmodels',label:tt('core.cas_models')},
-  {mode:'armory',label:tt('core.armory_studio')},
+  {mode:'armory',label:tt('core.armory_studio')},{mode:'animtab',label:tt('animtab.title')},
   {mode:'cards',label:tt('core.unit_cards')},{mode:'texconv',label:tt('texconv.title')}];
 const bmdbTabsHtml=note=>`<div class="mftabs">${BMDB_TABS.filter(t=>!modeOff(modeDef(t.mode))).map(t=>
   `<button class="mftab${state.mode===t.mode?' on':''}" onclick="setAppMode('${t.mode}')"
@@ -1539,7 +1540,7 @@ function setAppMode(id){
 // keeps the header label and the menu's highlighted row honest - called from
 // applyMode so every way of switching (menu, pack mount, building hop) lands here
 // A sub-mode has no row of its own in the menu, so its HOST row lights up.
-const MODE_HOST={texconv:'bmdb',sprites:'bmdb',stratmap:'bmdb',casmodels:'bmdb',armory:'bmdb',cards:'bmdb',traits:'minor',
+const MODE_HOST={texconv:'bmdb',animtab:'bmdb',sprites:'bmdb',stratmap:'bmdb',casmodels:'bmdb',armory:'bmdb',cards:'bmdb',traits:'minor',
   ancillaries:'minor',factions:'minor',strings:'minor',cultures:'minor',
   soundbanks:'sounds',soundscripts:'sounds'};
 function syncNav(){
@@ -1934,7 +1935,7 @@ function applyMode(persist){
   // The map has nothing to search until 16g brings the query engine, and an
   // input that does nothing is worse than no input.
   search.style.display=(home||state.mode==='campmap'||state.mode==='changes'||state.mode==='health'
-    ||state.mode==='casmodels'||state.mode==='armory'||state.mode==='texconv')?'none':'';
+    ||state.mode==='casmodels'||state.mode==='armory'||state.mode==='texconv'||state.mode==='animtab')?'none':'';
   selBtn.style.display=(!one||edit)?'inline-block':'none';
   batchBtn.style.display=(!one&&state.selMode)?'inline-block':'none';
   deleteSelectedBtn.style.display=(edit&&state.selMode&&state.selected.size)?'inline-block':'none';
@@ -1949,7 +1950,7 @@ function applyMode(persist){
   unrecruitableUnitsBtn.style.display=edit?'inline-block':'none';
   tidyEduBtn.style.display=edit?'inline-block':'none';
   document.getElementById('unitSheetsBtn').style.display=(edit||bld)?'inline-block':'none';
-  const stm=state.mode==='stratmap', crd=state.mode==='cards', cas=state.mode==='casmodels'||state.mode==='armory'||state.mode==='texconv',
+  const stm=state.mode==='stratmap', crd=state.mode==='cards', cas=state.mode==='casmodels'||state.mode==='armory'||state.mode==='texconv'||state.mode==='animtab',
         cmp=state.mode==='campmap';
   cleanBtn.style.display=(bm||stm)?'inline-block':'none';
   // the two faction-record fixers are about the modeldb itself, so they belong
@@ -2063,6 +2064,7 @@ function render(){
   if(state.mode==='soundbanks'||state.mode==='soundscripts')return renderSoundBanks();
   if(state.mode==='sprites')return renderSprites();
   if(state.mode==='texconv')return renderTexConv();
+  if(state.mode==='animtab')return renderAnimTab();
   if(state.mode==='stratmap')return state.stm?renderStratmap():loadStratmap();
   if(state.mode==='casmodels')return renderCasModels();
   if(state.mode==='armory')return renderArmory();

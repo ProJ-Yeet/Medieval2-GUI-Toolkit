@@ -388,10 +388,38 @@ async function v3AnimInit(){
       .then(r => { if(v3 === mine && v3.anim.mount){ v3.anim.mount.list = r; v3AnimPanel(); } })
       .catch(e => { if(v3 === mine && v3.anim.mount){ v3.anim.mount.err = '' + e; v3AnimPanel(); } });
   }
+  const want = v3.host === 'atV3' && typeof atWant === 'function' ? atWant() : '';
+  v3AnimWantSet(want);
   const set = (list.sets || [])[v3.anim.set] || (list.sets || [])[0];
   if(set && !v3.anim.skel) v3.anim.skel = set.primary || set.secondary || '';
   v3AnimPanel();
   v3ExportPanel();
+  if(want) v3AnimWantPlay();
+}
+
+/* 2026-12-09, the Models editor's Animations tab (animtab.js): the set that
+   plays skeleton `want`, and that skeleton, then its first action playing. */
+function v3AnimWantSet(want){
+  const a = v3 && v3.anim, sets = (a && a.list && a.list.sets) || [], w = (want || '').toLowerCase();
+  if(!w) return false;
+  for(let n = 0; n < sets.length; n++){
+    const hit = [sets[n].primary, sets[n].secondary].find(s => (s || '').toLowerCase() === w);
+    if(hit){ a.set = n; a.skel = hit; return true; }
+  }
+  return false;
+}
+function v3AnimWantPlay(){
+  const sk = v3AnimSk(), row = sk && (sk.actions || []).find(r => r.playable);
+  if(row) v3AnimPick(v3AnimKey(row));
+}
+/* The tab's entry is open already: only the skeleton changes. */
+function v3AnimInitWant(){
+  if(!v3 || !v3.anim || typeof atWant !== 'function') return;
+  if(!v3AnimWantSet(atWant())) return;
+  v3AnimSeqClear(true);
+  v3.anim.key = '';
+  v3AnimPanel();
+  v3AnimWantPlay();
 }
 
 /* The skeleton being played, from the list. */
@@ -534,7 +562,9 @@ function v3AnimPanelBody(){
     notes.push(`<div class="count">${tt('v3anim.a_riders_action_its_pelvis_rides')}</div>`);
   if(a.data && (a.data.notes || []).length)
     notes.push(a.data.notes.map(n => `<div class="w-warn">${esc(n)}</div>`).join(''));
-  host.innerHTML = `<div class="k">${tt('v3anim.animation')}</div>${setSel}${skSel}${casNote}${body}${wnote}`
+  const toTab = typeof atOffered === 'function' && atOffered()
+    ? `<button class="mini" onclick="atOpenFrom()" title="${ttA('animtab.open_title')}">${tt('animtab.open')}</button>` : '';
+  host.innerHTML = `<div class="k">${tt('v3anim.animation')} ${toTab}</div>${setSel}${skSel}${casNote}${body}${wnote}`
     + `${v3AnimMountHtml(set)}${v3AnimTwinHtml()}${notes.join('')}${v3AnimPortHtml()}${v3AnimKitHtml()}`;
 }
 

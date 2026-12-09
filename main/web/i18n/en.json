@@ -10239,6 +10239,24 @@
 "strings.what_is_newer_means": "What “is newer” means",
 "strings.write_changes_entries_backed_up": "Write {what}?\n\n{changes}{more}\n\n{before} entries -> {after}{warnings}\n\nBacked up first, and 🕑 Log can undo it.",
 "strings.text_placeholder": "The text",
+"animtab.title": "Animations",
+"animtab.hint": "Every skeleton the mod's models play: pick one to play, edit, scale or load its actions on a model that uses it",
+"animtab.intro": "Each skeleton the mod's model entries play, the most used first. Pick one and it plays on the entry the most units wear among those it animates, with the viewer's Animations panel beside it: edit an action, scale the whole skeleton, load an .ms3d or build a kit from there.",
+"animtab.find": "Find a skeleton",
+"animtab.reading": "Reading the model entries…",
+"animtab.none_match": "No skeleton matches {find}.",
+"animtab.pick": "Pick a skeleton on the left to play it here.",
+"animtab.no_entry": "No model entry plays {skel}, so there is no model to show it on.",
+"animtab.open": "Open in the Animations tab",
+"animtab.open_title": "This skeleton in the Models editor's Animations tab, with the whole screen to work in",
+"animtab.n_skeletons": {
+"one": "{count} skeleton",
+"other": "{count} skeletons"
+},
+"animtab.n_entries": {
+"one": "{count} entry",
+"other": "{count} entries"
+},
 "texconv.busy": "Converting…",
 "texconv.exists": "already there",
 "texconv.folder": "Folder of files",
