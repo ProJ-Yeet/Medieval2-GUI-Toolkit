@@ -3198,6 +3198,26 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(normalregen.apply(mod, body.get("entries") or [], body.get("setting") or {}))
                 except normalregen.NormalError as e:
                     return self._err(400, str(e))
+            if u.path == "/api/units/bulk_stats/stats":
+                from . import bulkstats
+                return self._json({"stats": bulkstats.STATS, "ops": list(bulkstats.OPS)})
+            if u.path in ("/api/units/bulk_stats/plan", "/api/units/bulk_stats/apply"):
+                # 2026-12-09: the Unit Editor's bulk stats, the ticked units'
+                # numeric stats set, added to, multiplied or moved by a percent
+                from . import bulkstats
+                name = body.get("mod") or ""
+                if name not in self.registry.names():
+                    return self._err(404, "unknown mod")
+                mod = self.registry.get(name)
+                types, ops = body.get("types") or [], body.get("ops") or []
+                try:
+                    if u.path.endswith("/plan"):
+                        return self._json(bulkstats.plan(mod, types, ops))
+                    out = bulkstats.apply(mod, types, ops, body.get("token") or "")
+                    self.registry.invalidate(name)
+                    return self._json(out)
+                except (ValueError, OSError) as e:
+                    return self._err(400, str(e))
             if u.path in ("/api/texconv/plan", "/api/texconv/apply"):
                 # 130k: a folder of pictures to .texture, or .texture back
                 from . import texconv

@@ -10257,6 +10257,44 @@
 "one": "{count} entry",
 "other": "{count} entries"
 },
+"bs.intro": "Each change is made to every ticked unit, in order, and written straight into its unit file as one Log entry you can undo. A stat a unit does not have is left out for it. Unit Sheets' mass edit does the same through a draft, with more operations.",
+"bs.add_change": "+ Add a change",
+"bs.remove": "Remove this change",
+"bs.op_set": "Set to",
+"bs.op_add": "Add",
+"bs.op_multiply": "Multiply by",
+"bs.op_percent": "Change by %",
+"bs.preview": "Preview",
+"bs.reading": "Working it out…",
+"bs.none": "Nothing would change.",
+"bs.col_unit": "Unit",
+"bs.col_stat": "Stat",
+"bs.col_change": "Before → after",
+"bs.title": {
+"one": "Bulk stats: {count} unit",
+"other": "Bulk stats: {count} units"
+},
+"bs.write": {
+"one": "Write {count} unit",
+"other": "Write {count} units"
+},
+"bs.skipped": {
+"one": "{count} unit does not have the stat and is left as it is: {list}",
+"other": "{count} units do not have the stat and are left as they are: {list}"
+},
+"bs.written": {
+"one": "Bulk stats written to {count} unit. Undo is in the Log.",
+"other": "Bulk stats written to {count} units. Undo is in the Log."
+},
+"eng.bulkstats.no_units": "tick at least one unit",
+"eng.bulkstats.no_ops": "add at least one change",
+"eng.bulkstats.bad_stat": "{stat} is not a numeric stat",
+"eng.bulkstats.bad_op": "{op} is not set, add, multiply or percent",
+"eng.bulkstats.bad_value": "{stat}: the value is not a number",
+"eng.bulkstats.log_line": {
+"one": "Bulk stats: {count} unit",
+"other": "Bulk stats: {count} units"
+},
 "texconv.busy": "Converting…",
 "texconv.exists": "already there",
 "texconv.folder": "Folder of files",
@@ -11987,10 +12025,12 @@
 "eng.armunit.choose_character": "choose a campaign, faction and character",
 "eng.armunit.character_changed": "the selected character or rank changed; choose the target again",
 "eng.armory.no_such_folder": "{path} is not a folder",
+"app.bulk_stats_0": "Bulk stats (0)",
 "app.delete_selected_0": "Delete selected (0)",
 "app.find_unused": "⌕ Find unused",
 "app.scan_every_text_file_in_this": "Scan every text file in this mod for unit-type references",
 "campaint.overwrite_settlement_and_port_pixels": "Overwrite settlement and port pixels",
+"core.bulk_stats": "Bulk stats ({selected_n})",
 "core.delete_selected": "Delete selected ({selected_n})",
 "eng.edusort.the_planned_edu_contains_a_character": "the planned EDU contains a character {object} that cannot be written using {ENCODING}",
 "eng.stratchar.a_character_already_stands_on_its": "a character already stands on its settlement tile",

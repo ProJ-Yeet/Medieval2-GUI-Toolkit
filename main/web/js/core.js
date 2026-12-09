@@ -1882,6 +1882,7 @@ function wire(){
   reportBtn.onclick=()=>reportOpen(state.mode);
   selBtn.onclick=toggleSelMode; batchBtn.onclick=openBatch; clearSelBtn.onclick=clearSelection;
   deleteSelectedBtn.onclick=edBatchDeleteDialog;
+  bulkStatsBtn.onclick=bsOpen;
   packBtn.onclick=()=>packExport([...state.selected]); importPackBtn.onclick=packImport;
   unusedUnitsBtn.onclick=openUnusedUnits;
   unrecruitableUnitsBtn.onclick=openUnrecruitableUnits;
@@ -1938,7 +1939,7 @@ function applyMode(persist){
     ||state.mode==='casmodels'||state.mode==='armory'||state.mode==='texconv'||state.mode==='animtab')?'none':'';
   selBtn.style.display=(!one||edit)?'inline-block':'none';
   batchBtn.style.display=(!one&&state.selMode)?'inline-block':'none';
-  deleteSelectedBtn.style.display=(edit&&state.selMode&&state.selected.size)?'inline-block':'none';
+  deleteSelectedBtn.style.display=bulkStatsBtn.style.display=(edit&&state.selMode&&state.selected.size)?'inline-block':'none';
   clearSelBtn.style.display=((!one||edit)&&state.selMode&&state.selected.size)?'inline-block':'none';
   // A pack is made from the SOURCE mod and imported into the destination, so
   // both live in transfer mode - which is also the only mode where "the other
@@ -2033,7 +2034,8 @@ function updateBatchBtn(){batchBtn.textContent=tt('core.transfer_selected',{sele
   clearSelBtn.style.display=on;
   packBtn.style.display=state.mode==='transfer'?on:'none';
   packBtn.textContent=tt('core.export_pack',{selected_n:state.selected.size});
-  deleteSelectedBtn.style.display=state.mode==='edit'?on:'none';
+  deleteSelectedBtn.style.display=bulkStatsBtn.style.display=state.mode==='edit'?on:'none';
+  bulkStatsBtn.textContent=tt('core.bulk_stats',{selected_n:state.selected.size});
   deleteSelectedBtn.textContent=tt('core.delete_selected',{selected_n:state.selected.size});}
 
 function unitMatches(u){
