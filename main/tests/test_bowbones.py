@@ -80,6 +80,21 @@ class BakeTable(unittest.TestCase):
         objs = [{"id": 1, "src": [{"asset": "A|body", "group": 0}]}]
         self.assertEqual(armbake.bone_table(objs, self.assets, None), PLAIN)
 
+    def test_a_string_bow_with_no_source_table_takes_the_string_table(self):
+        # a .glb from Blender brings no table: the string bow must not go rigid
+        bow = model(STRING, BOW)
+        bow.bone_links = []
+        self.meshes["C|glb"] = bow
+        self.assets["C|glb"] = {"key": "C|glb"}
+        objs = [{"id": 3, "src": [{"asset": "C|glb", "group": 0}]}]
+        self.assertEqual(armbake.bone_table(objs, self.assets, None), STRING)
+        body = model(PLAIN, BODY)
+        body.bone_links = []
+        self.meshes["D|glb"] = body
+        self.assets["D|glb"] = {"key": "D|glb"}
+        self.assertEqual(armbake.bone_table([{"id": 4, "src": [{"asset": "D|glb", "group": 0}]}],
+                                            self.assets, None), PLAIN)
+
     def test_a_string_bow_on_a_plain_table_goes_rigid_not_to_the_pelvis(self):
         bow = self.meshes["B|bow"]
         out = armbake.assemble([{"id": 2, "name": "primaryactive0", "mesh": "bow"}], {2: bow}, {}, PLAIN)

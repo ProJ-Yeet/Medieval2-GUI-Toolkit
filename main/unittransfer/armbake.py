@@ -2432,6 +2432,12 @@ def bone_table(objs: List[dict], assets: Dict[str, dict], mod_of) -> List[Tuple[
             if _real_table(m):
                 votes[tuple(zip(m.bones, m.bone_links))] += len(verts)
     if not votes:
+        # 2026-12-09: no source brings a table (a .glb from Blender), so a bow
+        # weighted to the string bones gets the string skeleton's table rather
+        # than going rigid on bone_weapon01 with its left hand lost; install
+        # still makes it rigid for a plain bow skeleton (armunit._bow_fix)
+        if used & set(bowbones.BOW_BONES):
+            return list(bowbones.STRING_BONES)
         return list(STANDARD_BONES)
     # 2026-12-05: a table that holds every bone the pieces use beats one with
     # more vertices behind it - a longbow (string bones) on a body whose own
