@@ -15163,5 +15163,63 @@
  "v3kit.group_hint": "Teil eines Aktionsnamens",
  "v3kit.group_clear": "{n} leeren",
  "v3kit.clear_none": "{skeleton} spielt keine dieser Aktionen ab. Es gibt also nichts zu leeren.",
- "v3kit.cleared_n": "{n} Aktion(en) zum Leeren hinzugefügt."
+ "v3kit.cleared_n": "{n} Aktion(en) zum Leeren hinzugefügt.",
+ "animtab.title": "Animationen",
+ "animtab.hint": "Alle Skelette, die in den Modellen der Mod zum Einsatz kommen: Wähle eines aus, um es abzuspielen, zu bearbeiten, zu skalieren oder seine Aktionen in ein Modell zu laden, das es verwendet.",
+ "animtab.intro": "Jedes Skelett, das in den Modelleinträgen der Mod abgespielt wird, zuerst das meistgenutzte. Wähle eines aus: Es wird auf dem Eintrag abgespielt, der von den meisten damit animierten Einheiten verwendet wird. Daneben ist das Panel Animationen des Betrachters zu sehen: Bearbeite eine Aktion, skaliere das ganze Skelett, lade eine .ms3d-Datei oder stelle dort ein Kit zusammen.",
+ "animtab.find": "Skelett suchen",
+ "animtab.reading": "Modelleinträge werden gelesen…",
+ "animtab.none_match": "Kein Skelett passt zu {find}.",
+ "animtab.pick": "Wähle links ein Skelett aus, um es hier abzuspielen.",
+ "animtab.no_entry": "Kein Modelleintrag spielt {skel} ab. Daher gibt es kein Modell, auf dem es angezeigt werden kann.",
+ "animtab.open": "Im Reiter „Animationen“ öffnen",
+ "animtab.open_title": "Dieses Skelett im Reiter „Animationen“ des Modelleditors öffnen und dort den ganzen Bildschirm nutzen.",
+ "animtab.n_skeletons": {
+  "one": "{count} Skelett",
+  "other": "{count} Skelette"
+ },
+ "animtab.n_entries": {
+  "one": "{count} Eintrag",
+  "other": "{count} Einträge"
+ },
+ "bs.intro": "Jede Änderung wird der Reihe nach auf alle markierten Einheiten angewendet und direkt in die jeweilige Einheitendatei geschrieben. Sie erscheint als ein Protokolleintrag, den du rückgängig machen kannst. Ein Wert, den eine Einheit nicht hat, wird bei ihr ausgelassen. Die Massenbearbeitung in den Einheitentabellen macht dasselbe über einen Entwurf und bietet mehr Operationen.",
+ "bs.add_change": "+ Änderung hinzufügen",
+ "bs.remove": "Diese Änderung entfernen",
+ "bs.op_set": "Festlegen auf",
+ "bs.op_add": "Hinzufügen",
+ "bs.op_multiply": "Multiplizieren mit",
+ "bs.op_percent": "Um % ändern",
+ "bs.preview": "Vorschau",
+ "bs.reading": "Wird berechnet…",
+ "bs.none": "Es würde sich nichts ändern.",
+ "bs.col_unit": "Einheit",
+ "bs.col_stat": "Wert",
+ "bs.col_change": "Vorher → nachher",
+ "bs.title": {
+  "one": "Massenbearbeitung der Werte: {count} Einheit",
+  "other": "Massenbearbeitung der Werte: {count} Einheiten"
+ },
+ "bs.write": {
+  "one": "Werte in {count} Einheit schreiben",
+  "other": "Werte in {count} Einheiten schreiben"
+ },
+ "bs.skipped": {
+  "one": "{count} Einheit hat diesen Wert nicht und bleibt unverändert: {list}",
+  "other": "{count} Einheiten haben diesen Wert nicht und bleiben unverändert: {list}"
+ },
+ "bs.written": {
+  "one": "Werte in {count} Einheit geschrieben. Die Änderung lässt sich im „Protokoll“ mit „Rückgängig“ zurücknehmen.",
+  "other": "Werte in {count} Einheiten geschrieben. Die Änderungen lassen sich im „Protokoll“ mit „Rückgängig“ zurücknehmen."
+ },
+ "eng.bulkstats.no_units": "Markiere mindestens eine Einheit",
+ "eng.bulkstats.no_ops": "Füge mindestens eine Änderung hinzu",
+ "eng.bulkstats.bad_stat": "{stat} ist kein numerischer Wert",
+ "eng.bulkstats.bad_op": "{op} ist keine der Optionen „Festlegen“, „Hinzufügen“, „Multiplizieren“ oder „Prozentual ändern“.",
+ "eng.bulkstats.bad_value": "{stat}: Der Wert ist keine Zahl",
+ "eng.bulkstats.log_line": {
+  "one": "Massenbearbeitung der Werte: {count} Einheit",
+  "other": "Massenbearbeitung der Werte: {count} Einheiten"
+ },
+ "app.bulk_stats_0": "Massenbearbeitung der Werte (0)",
+ "core.bulk_stats": "Massenbearbeitung der Werte ({selected_n})"
 }

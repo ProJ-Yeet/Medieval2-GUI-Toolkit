@@ -15948,5 +15948,77 @@
  "v3kit.group_hint": "część nazwy akcji",
  "v3kit.group_clear": "Wyczyść {n}",
  "v3kit.clear_none": "{skeleton} nie odtwarza żadnej z tych akcji, więc nie ma nic do wyczyszczenia.",
- "v3kit.cleared_n": "Dodano {n} akcję/akcje do wyczyszczenia."
+ "v3kit.cleared_n": "Dodano {n} akcję/akcje do wyczyszczenia.",
+ "animtab.title": "Animacje",
+ "animtab.hint": "Każdy szkielet odtwarzany przez modele moda: wybierz go, aby odtworzyć go, edytować, przeskalować lub wczytać jego akcje na modelu, który go używa",
+ "animtab.intro": "Każdy szkielet odtwarzany przez wpisy modeli w modzie, od najczęściej używanego. Wybierz szkielet, a zostanie odtworzony na wpisie używanym przez największą liczbę spośród animowanych przez niego jednostek. Obok widoczny jest podgląd z panelem „Animacje”: możesz w nim edytować akcję, przeskalować cały szkielet, wczytać plik .ms3d lub utworzyć kit.",
+ "animtab.find": "Znajdź szkielet",
+ "animtab.reading": "Wczytywanie wpisów modeli…",
+ "animtab.none_match": "Brak szkieletu pasującego do {find}.",
+ "animtab.pick": "Wybierz szkielet po lewej, aby odtworzyć go tutaj.",
+ "animtab.no_entry": "Żaden wpis modelu nie odtwarza {skel}, więc nie ma modelu, na którym można go wyświetlić.",
+ "animtab.open": "Otwórz na karcie Animacje",
+ "animtab.open_title": "Otwórz ten szkielet na karcie Animacje Edytora modeli, aby pracować na pełnym ekranie.",
+ "animtab.n_skeletons": {
+  "one": "{count} szkielet",
+  "few": "{count} szkielety",
+  "many": "{count} szkieletów",
+  "other": "{count} szkieletu"
+ },
+ "animtab.n_entries": {
+  "one": "{count} wpis",
+  "few": "{count} wpisy",
+  "many": "{count} wpisów",
+  "other": "{count} wpisu"
+ },
+ "bs.intro": "Każda zmiana jest stosowana kolejno do wszystkich zaznaczonych jednostek i od razu zapisywana w ich plikach jako jeden wpis w Dzienniku, który można cofnąć. Statystyka, której dana jednostka nie ma, jest dla niej pomijana. Edycja zbiorcza w Arkuszach jednostek działa tak samo przez wersję roboczą i oferuje więcej operacji.",
+ "bs.add_change": "+ Dodaj zmianę",
+ "bs.remove": "Usuń tę zmianę",
+ "bs.op_set": "Ustaw na",
+ "bs.op_add": "Dodaj",
+ "bs.op_multiply": "Pomnóż przez",
+ "bs.op_percent": "Zmień o %",
+ "bs.preview": "Podgląd",
+ "bs.reading": "Obliczanie…",
+ "bs.none": "Brak zmian.",
+ "bs.col_unit": "Jednostka",
+ "bs.col_stat": "Statystyka",
+ "bs.col_change": "Przed → po",
+ "bs.title": {
+  "one": "Statystyki zbiorcze: {count} jednostka",
+  "few": "Statystyki zbiorcze: {count} jednostki",
+  "many": "Statystyki zbiorcze: {count} jednostek",
+  "other": "Statystyki zbiorcze: {count} jednostki"
+ },
+ "bs.write": {
+  "one": "Zapisz {count} jednostkę",
+  "few": "Zapisz {count} jednostki",
+  "many": "Zapisz {count} jednostek",
+  "other": "Zapisz {count} jednostki"
+ },
+ "bs.skipped": {
+  "one": "{count} jednostka nie ma tej statystyki i pozostaje bez zmian: {list}",
+  "few": "{count} jednostki nie mają tej statystyki i pozostają bez zmian: {list}",
+  "many": "{count} jednostek nie ma tej statystyki; pozostawiono je bez zmian: {list}",
+  "other": "{count} jednostki nie mają tej statystyki; pozostawiono je bez zmian: {list}"
+ },
+ "bs.written": {
+  "one": "Statystyki zbiorcze zapisano dla {count} jednostki. Przycisk Cofnij jest w Dzienniku.",
+  "few": "Statystyki zbiorcze zapisano dla {count} jednostek. Przycisk Cofnij jest w Dzienniku.",
+  "many": "Statystyki zbiorcze zapisano dla {count} jednostek. Przycisk Cofnij jest w Dzienniku.",
+  "other": "Statystyki zbiorcze zapisano dla {count} jednostki. Przycisk Cofnij jest w Dzienniku."
+ },
+ "eng.bulkstats.no_units": "zaznacz co najmniej jedną jednostkę",
+ "eng.bulkstats.no_ops": "dodaj co najmniej jedną zmianę",
+ "eng.bulkstats.bad_stat": "{stat} nie jest statystyką liczbową",
+ "eng.bulkstats.bad_op": "{op} nie jest jedną z operacji: ustaw, dodaj, pomnóż lub zmień procentowo",
+ "eng.bulkstats.bad_value": "{stat}: wartość nie jest liczbą",
+ "eng.bulkstats.log_line": {
+  "one": "Statystyki zbiorcze: {count} jednostka",
+  "few": "Statystyki zbiorcze: {count} jednostki",
+  "many": "Statystyki zbiorcze: {count} jednostek",
+  "other": "Statystyki zbiorcze: {count} jednostki"
+ },
+ "app.bulk_stats_0": "Statystyki zbiorcze (0)",
+ "core.bulk_stats": "Statystyki zbiorcze ({selected_n})"
 }

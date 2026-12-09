@@ -14469,5 +14469,56 @@
  "v3kit.clear_none": "{skeleton} 不会播放这些动作，因此没有可清除的内容。",
  "v3kit.cleared_n": "已添加 {n} 个待清除动作。",
  "v3kit.preset_title": "一次清除一组动作。“坚韧不屈”会清除八个 knockback 动作，使部队不会被击退或击晕（击倒动作保留）。第二个预设还会清除十二个格挡反应，让部队利用这段时间进行攻击。只清除这个骨架会播放的动作。每个动作都会添加为一行，之后可以移除。",
- "v3kit.group_title": "清除这个骨架会播放且名称包含此文本的所有动作，例如 knockback、shuffle 或 eager_defend。每个动作都会添加为一行，之后可以移除。"
+ "v3kit.group_title": "清除这个骨架会播放且名称包含此文本的所有动作，例如 knockback、shuffle 或 eager_defend。每个动作都会添加为一行，之后可以移除。",
+ "animtab.title": "动画",
+ "animtab.hint": "列出模组模型所使用的所有骨架。选择一个后，可在使用它的模型上播放动画、编辑动作、缩放骨架或加载动作。",
+ "animtab.intro": "模组模型条目所使用的骨架按使用频率从高到低排列。选择一个后，会在关联部队最多的模型条目上播放该骨架，并在旁边显示查看器的动画面板。你可以在此编辑动作、缩放整个骨架、加载 .ms3d 或创建 Kit。",
+ "animtab.find": "查找骨架",
+ "animtab.reading": "正在读取模型条目…",
+ "animtab.none_match": "没有与 {find} 匹配的骨架。",
+ "animtab.pick": "请在左侧选择一个骨架，在此播放。",
+ "animtab.no_entry": "没有模型条目使用骨架 {skel}，因此没有可展示它的模型。",
+ "animtab.open": "在动画选项卡中打开",
+ "animtab.open_title": "在模型编辑器的动画选项卡中查看此骨架，并使用完整屏幕进行编辑",
+ "animtab.n_skeletons": {
+  "other": "{count} 个骨架"
+ },
+ "animtab.n_entries": {
+  "other": "{count} 个条目"
+ },
+ "bs.intro": "每项更改都会按顺序应用于所有已勾选的部队，并直接写入各自的部队文件，生成一条可撤消的日志条目。部队没有的属性会跳过。部队表中的批量编辑也会通过草稿完成相同操作，并提供更多运算方式。",
+ "bs.add_change": "+ 添加更改",
+ "bs.remove": "移除此更改",
+ "bs.op_set": "设为",
+ "bs.op_add": "添加",
+ "bs.op_multiply": "乘以",
+ "bs.op_percent": "按 % 更改",
+ "bs.preview": "预览",
+ "bs.reading": "正在计算…",
+ "bs.none": "不会产生任何更改。",
+ "bs.col_unit": "部队",
+ "bs.col_stat": "属性",
+ "bs.col_change": "更改前 → 更改后",
+ "bs.title": {
+  "other": "批量修改属性：{count} 个部队"
+ },
+ "bs.write": {
+  "other": "写入 {count} 个部队"
+ },
+ "bs.skipped": {
+  "other": "{count} 个部队没有此属性，保持不变：{list}"
+ },
+ "bs.written": {
+  "other": "已将批量修改属性写入 {count} 个部队。可在日志中撤消。"
+ },
+ "eng.bulkstats.no_units": "至少勾选一个部队",
+ "eng.bulkstats.no_ops": "至少添加一项更改",
+ "eng.bulkstats.bad_stat": "{stat} 不是数值属性",
+ "eng.bulkstats.bad_op": "{op} 不是“设为”、“添加”、“乘以”或“按 % 更改”",
+ "eng.bulkstats.bad_value": "{stat}：值不是数字",
+ "eng.bulkstats.log_line": {
+  "other": "批量修改属性：{count} 个部队"
+ },
+ "app.bulk_stats_0": "批量修改属性（0）",
+ "core.bulk_stats": "批量修改属性（{selected_n}）"
 }

@@ -15292,5 +15292,70 @@
  "v3kit.group_hint": "partie du nom d'une action",
  "v3kit.group_clear": "Effacer {n}",
  "v3kit.clear_none": "{skeleton} ne joue aucune de ces actions ; il n'y a donc rien à effacer.",
- "v3kit.cleared_n": "{n} action(s) ajoutée(s) à effacer."
+ "v3kit.cleared_n": "{n} action(s) ajoutée(s) à effacer.",
+ "animtab.title": "Animations",
+ "animtab.hint": "Tous les squelettes utilisés par les modèles du mod : choisissez-en un pour lancer ses animations, les modifier, mettre le squelette à l’échelle ou charger des animations sur un modèle qui l’utilise.",
+ "animtab.intro": "Chaque squelette utilisé par les entrées de modèle du mod, du plus courant au moins courant. Choisissez-en un pour lire ses animations sur l’entrée utilisée par le plus d’unités parmi celles qu’il anime, avec le panneau Animations de la visionneuse à côté : modifiez une animation, mettez tout le squelette à l’échelle, chargez un fichier .ms3d ou créez un kit depuis cet onglet.",
+ "animtab.find": "Rechercher un squelette",
+ "animtab.reading": "Lecture des entrées de modèle…",
+ "animtab.none_match": "Aucun squelette ne correspond à {find}.",
+ "animtab.pick": "Choisissez un squelette à gauche pour lire ses animations ici.",
+ "animtab.no_entry": "Aucune entrée de modèle ne joue {skel}, il n’y a donc aucun modèle sur lequel l’afficher.",
+ "animtab.open": "Ouvrir dans l’onglet Animations",
+ "animtab.open_title": "Ce squelette dans l’onglet Animations de l’éditeur de modèles, avec tout l’écran disponible pour travailler",
+ "animtab.n_skeletons": {
+  "one": "{count} squelette",
+  "many": "{count} squelettes",
+  "other": "{count} squelettes"
+ },
+ "animtab.n_entries": {
+  "one": "{count} entrée",
+  "many": "{count} entrées",
+  "other": "{count} entrées"
+ },
+ "bs.intro": "Chaque modification s’applique à toutes les unités cochées, dans l’ordre, et s’écrit directement dans le fichier de chaque unité sous la forme d’une seule entrée du Journal, que vous pouvez annuler. Toute statistique absente d’une unité est ignorée pour celle-ci. La modification par lot de Feuilles d'unités fait de même à partir d’un brouillon, avec davantage d’opérations.",
+ "bs.add_change": "+ Ajouter une modification",
+ "bs.remove": "Supprimer cette modification",
+ "bs.op_set": "Définir sur",
+ "bs.op_add": "Ajouter",
+ "bs.op_multiply": "Multiplier par",
+ "bs.op_percent": "Modifier de %",
+ "bs.preview": "Aperçu",
+ "bs.reading": "Calcul en cours…",
+ "bs.none": "Aucune modification à apporter.",
+ "bs.col_unit": "Unité",
+ "bs.col_stat": "Statistique",
+ "bs.col_change": "Avant → après",
+ "bs.title": {
+  "one": "Statistiques par lot : {count} unité",
+  "many": "Statistiques par lot : {count} unités",
+  "other": "Statistiques par lot : {count} unités"
+ },
+ "bs.write": {
+  "one": "Écrire {count} unité",
+  "many": "Écrire {count} unités",
+  "other": "Écrire {count} unités"
+ },
+ "bs.skipped": {
+  "one": "{count} unité ne possède pas cette statistique et reste inchangée : {list}",
+  "many": "{count} unités ne possèdent pas cette statistique et restent inchangées : {list}",
+  "other": "{count} unités ne possèdent pas cette statistique et restent inchangées : {list}"
+ },
+ "bs.written": {
+  "one": "Statistiques par lot écrites pour {count} unité. Annulation disponible dans le Journal.",
+  "many": "Statistiques par lot écrites pour {count} unités. Annulation disponible dans le Journal.",
+  "other": "Statistiques par lot écrites pour {count} unités. Annulation disponible dans le Journal."
+ },
+ "eng.bulkstats.no_units": "cochez au moins une unité",
+ "eng.bulkstats.no_ops": "ajoutez au moins une modification",
+ "eng.bulkstats.bad_stat": "{stat} n’est pas une statistique numérique",
+ "eng.bulkstats.bad_op": "{op} ne correspond pas à l’une des opérations suivantes : définir, ajouter, multiplier ou appliquer un pourcentage",
+ "eng.bulkstats.bad_value": "{stat} : la valeur n’est pas un nombre",
+ "eng.bulkstats.log_line": {
+  "one": "Statistiques par lot : {count} unité",
+  "many": "Statistiques par lot : {count} unités",
+  "other": "Statistiques par lot : {count} unités"
+ },
+ "app.bulk_stats_0": "Statistiques par lot (0)",
+ "core.bulk_stats": "Statistiques par lot ({selected_n})"
 }

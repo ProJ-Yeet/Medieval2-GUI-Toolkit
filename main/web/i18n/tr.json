@@ -14631,5 +14631,63 @@
  "v3kit.group_hint": "eylem adının bir bölümü",
  "v3kit.group_clear": "{n} eylemi temizle",
  "v3kit.clear_none": "{skeleton} bu eylemlerden hiçbirini oynatmıyor, bu yüzden temizlenecek bir şey yok.",
- "v3kit.cleared_n": "Temizlenecek {n} eylem eklendi."
+ "v3kit.cleared_n": "Temizlenecek {n} eylem eklendi.",
+ "animtab.title": "Animasyonlar",
+ "animtab.hint": "Moddaki modellerin kullandığı her iskelet: birini seçip kullanan bir model üzerinde oynatabilir, düzenleyebilir, ölçekleyebilir veya animasyonlarını yükleyebilirsiniz",
+ "animtab.intro": "Modun model girdilerinin kullandığı iskeletler, en sık kullanılan önce gelecek şekilde sıralanır. Birini seçtiğinizde, animasyon oynattığı modeller arasında en çok birimin kullandığı girdide oynatılır. Yanında görüntüleyicinin Animasyonlar paneli açılır; buradan bir animasyonu düzenleyebilir, tüm iskeleti ölçekleyebilir, bir .ms3d yükleyebilir veya bir kit oluşturabilirsiniz.",
+ "animtab.find": "Bir iskelet bul",
+ "animtab.reading": "Model girdileri okunuyor…",
+ "animtab.none_match": "{find} ile eşleşen iskelet yok.",
+ "animtab.pick": "Burada oynatmak için soldan bir iskelet seçin.",
+ "animtab.no_entry": "{skel} iskeletini kullanan bir model girdisi yok; bu nedenle gösterecek model de yok.",
+ "animtab.open": "Animasyonlar sekmesinde aç",
+ "animtab.open_title": "Çalışma alanının tamamını kullanmak için bu iskeleti Model Düzenleyici'nin Animasyonlar sekmesinde açın",
+ "animtab.n_skeletons": {
+  "one": "{count} iskelet",
+  "other": "{count} iskelet"
+ },
+ "animtab.n_entries": {
+  "one": "{count} girdi",
+  "other": "{count} girdi"
+ },
+ "bs.intro": "Her değişiklik, işaretli birimlere sırayla uygulanır ve ilgili birim dosyasına geri alınabilir tek bir Günlük girdisi olarak doğrudan yazılır. Birimde bulunmayan istatistik o birim için atlanır. Birim tablolarındaki toplu düzenleme de aynı işi, daha fazla işlem seçeneğiyle bir taslak üzerinden yapar.",
+ "bs.add_change": "+ Değişiklik ekle",
+ "bs.remove": "Bu değişikliği kaldır",
+ "bs.op_set": "Şuna ayarla",
+ "bs.op_add": "Ekle",
+ "bs.op_multiply": "Şununla çarp",
+ "bs.op_percent": "% oranında değiştir",
+ "bs.preview": "Önizleme",
+ "bs.reading": "Hesaplanıyor…",
+ "bs.none": "Değişiklik olmayacak.",
+ "bs.col_unit": "Birim",
+ "bs.col_stat": "İstatistik",
+ "bs.col_change": "Önce → sonra",
+ "bs.title": {
+  "one": "Toplu istatistikler: {count} birim",
+  "other": "Toplu istatistikler: {count} birim"
+ },
+ "bs.write": {
+  "one": "{count} birimi yaz",
+  "other": "{count} birimi yaz"
+ },
+ "bs.skipped": {
+  "one": "{count} birim bu istatistiğe sahip değil; olduğu gibi bırakıldı: {list}",
+  "other": "{count} birim bu istatistiğe sahip değil; olduğu gibi bırakıldı: {list}"
+ },
+ "bs.written": {
+  "one": "Toplu istatistikler {count} birime yazıldı. Günlük'ten geri alınabilir.",
+  "other": "Toplu istatistikler {count} birime yazıldı. Günlük'ten geri alınabilir."
+ },
+ "eng.bulkstats.no_units": "en az bir birimi işaretleyin",
+ "eng.bulkstats.no_ops": "en az bir değişiklik ekleyin",
+ "eng.bulkstats.bad_stat": "{stat} sayısal bir istatistik değil",
+ "eng.bulkstats.bad_op": "{op} geçerli bir işlem değil; ayarla, ekle, çarp veya yüzde değiştir seçeneklerinden birini kullanın",
+ "eng.bulkstats.bad_value": "{stat}: değer bir sayı değil",
+ "eng.bulkstats.log_line": {
+  "one": "Toplu istatistikler: {count} birim",
+  "other": "Toplu istatistikler: {count} birim"
+ },
+ "app.bulk_stats_0": "Toplu istatistikler (0)",
+ "core.bulk_stats": "Toplu istatistikler ({selected_n})"
 }

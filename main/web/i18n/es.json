@@ -15673,5 +15673,70 @@
  "v3kit.group_hint": "parte del nombre de una acción",
  "v3kit.group_clear": "Borrar {n}",
  "v3kit.clear_none": "{skeleton} no reproduce ninguna de esas acciones, así que no hay nada que borrar.",
- "v3kit.cleared_n": "Se añadieron {n} acción(es) para borrar."
+ "v3kit.cleared_n": "Se añadieron {n} acción(es) para borrar.",
+ "animtab.title": "Animaciones",
+ "animtab.hint": "Cada esqueleto que reproducen los modelos del mod: elige uno para reproducirlo, editarlo, cambiar su escala o cargar sus animaciones en un modelo que lo use",
+ "animtab.intro": "Todos los esqueletos que reproducen las entradas de modelo del mod, ordenados por uso de mayor a menor. Elige uno para reproducirlo en la entrada de modelo que usan más unidades entre las que anima, junto al panel Animaciones del visor: edita una animación, escala todo el esqueleto, carga un archivo .ms3d o crea un kit desde ahí.",
+ "animtab.find": "Buscar un esqueleto",
+ "animtab.reading": "Leyendo las entradas de modelo…",
+ "animtab.none_match": "Ningún esqueleto coincide con {find}.",
+ "animtab.pick": "Elige un esqueleto a la izquierda para reproducirlo aquí.",
+ "animtab.no_entry": "Ninguna entrada de modelo reproduce {skel}, así que no hay ningún modelo donde mostrarlo.",
+ "animtab.open": "Abrir en la pestaña Animaciones",
+ "animtab.open_title": "Este esqueleto en la pestaña Animaciones del Editor de modelos, con toda la pantalla para trabajar con él",
+ "animtab.n_skeletons": {
+  "one": "{count} esqueleto",
+  "many": "{count} esqueletos",
+  "other": "{count} esqueletos"
+ },
+ "animtab.n_entries": {
+  "one": "{count} entrada",
+  "many": "{count} entradas",
+  "other": "{count} entradas"
+ },
+ "bs.intro": "Cada cambio se aplica, en orden, a todas las unidades marcadas y se escribe directamente en su archivo de unidad como una entrada del Historial que puedes deshacer. Si una unidad no tiene una estadística, se omite para esa unidad. La edición masiva de Hojas de unidades hace lo mismo con un borrador y ofrece más operaciones.",
+ "bs.add_change": "+ Añadir un cambio",
+ "bs.remove": "Quitar este cambio",
+ "bs.op_set": "Establecer en",
+ "bs.op_multiply": "Multiplicar por",
+ "bs.op_percent": "Cambiar en %",
+ "bs.preview": "Vista previa",
+ "bs.reading": "Calculando…",
+ "bs.none": "No habría cambios.",
+ "bs.col_unit": "Unidad",
+ "bs.col_stat": "Estadística",
+ "bs.col_change": "Antes → después",
+ "bs.title": {
+  "one": "Estadísticas masivas: {count} unidad",
+  "many": "Estadísticas masivas: {count} unidades",
+  "other": "Estadísticas masivas: {count} unidades"
+ },
+ "bs.write": {
+  "one": "Escribir {count} unidad",
+  "many": "Escribir {count} unidades",
+  "other": "Escribir {count} unidades"
+ },
+ "bs.skipped": {
+  "one": "{count} unidad no tiene esta estadística y se deja como está: {list}",
+  "many": "A {count} unidades les falta esta estadística y se dejan como están: {list}",
+  "other": "A {count} unidades les falta esta estadística y se dejan como están: {list}"
+ },
+ "bs.written": {
+  "one": "Se escribieron estadísticas masivas en {count} unidad. Deshacer está en Historial.",
+  "many": "Se escribieron estadísticas masivas en {count} unidades. Deshacer está en Historial.",
+  "other": "Se escribieron estadísticas masivas en {count} unidades. Deshacer está en Historial."
+ },
+ "eng.bulkstats.no_units": "marca al menos una unidad",
+ "eng.bulkstats.no_ops": "añade al menos un cambio",
+ "eng.bulkstats.bad_stat": "{stat} no es una estadística numérica",
+ "eng.bulkstats.bad_op": "{op} no es una operación válida; debe ser establecer, sumar, multiplicar o aplicar un porcentaje",
+ "eng.bulkstats.bad_value": "{stat}: el valor no es un número",
+ "eng.bulkstats.log_line": {
+  "one": "Estadísticas masivas: {count} unidad",
+  "many": "Estadísticas masivas: {count} unidades",
+  "other": "Estadísticas masivas: {count} unidades"
+ },
+ "app.bulk_stats_0": "Estadísticas masivas (0)",
+ "core.bulk_stats": "Estadísticas masivas ({selected_n})",
+ "bs.op_add": "Añadir"
 }
