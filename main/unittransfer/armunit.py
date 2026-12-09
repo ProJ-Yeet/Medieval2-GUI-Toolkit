@@ -256,6 +256,21 @@ def _new_model(req: dict, templates: Dict[str, dict], assign: str = "") -> dict:
     return nm
 
 
+def _path_note(req: dict) -> str:
+    """A warning when the entry this install writes would have a modeldb path
+    long enough to crash a battle (crashrules.PATH_SAFE / PATH_CRASH): the
+    entry name is in each path twice, folder and file."""
+    from . import crashrules
+    name = (req.get("name") or "").strip().lower()
+    if not name:
+        return ""
+    folder = (req.get("folder") or "").strip().strip("/\\") or f"unit_models/_units/armory/{name}"
+    path = f"{folder}/textures/{name}_attach_normal.texture"     # the longest the entry gets
+    if not crashrules.path_severity(path):
+        return ""
+    return _i18n.msg("eng.armunit.path_long", "the entry's longest path, {path}, is {n} characters. A 127 character path crashed the battle that loaded its model, and 120 loaded: shorten the entry name or the folder.", path=path, n=len(path))
+
+
 def weighted_bones(mesh_path) -> set:
     """The bones a baked ``.mesh`` weights any vertex to, lower case."""
     from . import mesh
@@ -504,7 +519,7 @@ def _plan_install(mod, req: dict) -> dict:
             req = dict(req, skeletons=names)
     planned = _plan_steps(mod, req, choice, templates, entry)
     planned["req"] = req
-    for n in (note, flag):
+    for n in (note, flag, "" if entry else _path_note(req)):
         warn = getattr(planned["steps"][-1]["plan"], "warnings", None)
         if n and isinstance(warn, list):
             warn.insert(0, n)

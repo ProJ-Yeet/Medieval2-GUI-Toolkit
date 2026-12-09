@@ -248,6 +248,50 @@ def _modeldb_spaces(mod) -> List[Finding]:
     return out
 
 
+#: Measured 2026-12-09 on Divide and Conquer: a model whose texture paths in
+#: the modeldb ran to 113, 120 and 127 characters crashed the game as a battle
+#: loaded it, after its 113 and 120 character textures had opened. The same
+#: files under a shorter name (101) load. The longest path anywhere else in
+#: DaC is 105. Nothing in between has been tried, so 121 to 126 is a warning.
+PATH_SAFE = 120
+PATH_CRASH = 127
+_MODELDB_PATH = re.compile(r"^\s*(\d+) (\S+\.(?:mesh|texture))\b", re.I)
+
+
+def path_severity(path: str) -> str:
+    """``fatal`` for a modeldb path as long as the one that crashed, ``warn``
+    for one past the longest known to load, ``""`` for a safe one."""
+    n = len(path or "")
+    if n >= PATH_CRASH:
+        return "fatal"
+    return "warn" if n > PATH_SAFE else ""
+
+
+@rule("modeldb.path_long", "A path in the battle models file long enough to crash a battle", "fatal",
+      "measured on Divide and Conquer: a 127 character texture path in battle_models.modeldb crashed "
+      "the battle that loaded the model; 120 loaded", "battle", "bmdb")
+def _modeldb_path_long(mod) -> List[Finding]:
+    p = Path(mod.data) / MODELDB_REL
+    if not p.is_file():
+        return []
+    out = []
+    for i, raw in enumerate(p.read_bytes().split(b"\n")):
+        m = _MODELDB_PATH.match(raw.decode("latin-1"))
+        if not m:
+            continue
+        path = m.group(2)
+        sev = path_severity(path)
+        if not sev:
+            continue
+        out.append(Finding(
+            "modeldb.path_long", sev,
+            _i18n.msg("eng.crashrules.path_long", "line {x}: the path {path} is {n} characters long. A 127 character path crashed the battle that loaded its model, and 120 loaded: give the model a shorter name or folder.", x=i + 1, path=path, n=len(path)),
+            file=MODELDB_REL, line=i + 1, what=path, when="battle"))
+        if len(out) >= 50:
+            break
+    return out
+
+
 @rule("guild.two_in_town", "Two guild buildings in one town", "warn",
       "a settlement holds one guild, and a "
       "campaign that starts a town with two is refused by the game's guild system",

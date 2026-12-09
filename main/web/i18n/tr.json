@@ -14690,5 +14690,7 @@
   "other": "Toplu istatistikler: {count} birim"
  },
  "app.bulk_stats_0": "Toplu istatistikler (0)",
- "core.bulk_stats": "Toplu istatistikler ({selected_n})"
+ "core.bulk_stats": "Toplu istatistikler ({selected_n})",
+ "eng.armunit.path_long": "Girdinin en uzun yolu olan {path}, {n} karakter uzunluğunda. 127 karakterlik bir yol, modelini yükleyen savaşı çökertti; 120 karakterlik yol ise yüklendi. Girdi adını veya klasörü kısaltın.",
+ "eng.crashrules.path_long": "Satır {x}: {path} yolu {n} karakter uzunluğunda. 127 karakterlik bir yol, modelini yükleyen savaşı çökertti; 120 karakterlik yol ise yüklendi. Modele daha kısa bir ad verin veya daha kısa bir klasöre koyun."
 }

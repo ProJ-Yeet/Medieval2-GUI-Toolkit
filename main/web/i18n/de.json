@@ -1166,6 +1166,12 @@
   ],
   "builder.wattr_light_spear": [
    "turn"
+  ],
+  "eng.armunit.path_long": [
+   "character"
+  ],
+  "eng.crashrules.path_long": [
+   "character"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Ein Charakter hat pro Typ ein Gefolgsmitglied; das ist also das, was ein neues ersetzt",
@@ -15222,5 +15228,7 @@
   "other": "Massenbearbeitung der Werte: {count} Einheiten"
  },
  "app.bulk_stats_0": "Massenbearbeitung der Werte (0)",
- "core.bulk_stats": "Massenbearbeitung der Werte ({selected_n})"
+ "core.bulk_stats": "Massenbearbeitung der Werte ({selected_n})",
+ "eng.armunit.path_long": "Der längste Pfad des Eintrags, {path}, ist {n} Zeichen lang. Ein Pfad mit 127 Zeichen brachte die Schlacht zum Absturz, die sein Modell geladen hat, und 120 Zeichen wurden geladen. Kürze den Eintragsnamen oder den Ordner.",
+ "eng.crashrules.path_long": "Zeile {x}: Der Pfad {path} ist {n} Zeichen lang. Ein Pfad mit 127 Zeichen brachte die Schlacht zum Absturz, die sein Modell geladen hat, und 120 Zeichen wurden geladen. Gib dem Modell einen kürzeren Namen oder Ordner."
 }

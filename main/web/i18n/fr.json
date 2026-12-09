@@ -855,6 +855,12 @@
   ],
   "builder.wattr_light_spear": [
    "turn"
+  ],
+  "eng.armunit.path_long": [
+   "character"
+  ],
+  "eng.crashrules.path_long": [
+   "character"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personnage détient un accessoire par type ; c’est donc celui que remplace un nouvel accessoire",
@@ -15358,5 +15364,7 @@
   "other": "Statistiques par lot : {count} unités"
  },
  "app.bulk_stats_0": "Statistiques par lot (0)",
- "core.bulk_stats": "Statistiques par lot ({selected_n})"
+ "core.bulk_stats": "Statistiques par lot ({selected_n})",
+ "eng.armunit.path_long": "Le chemin le plus long de l'entrée, {path}, comporte {n} caractères. Un chemin de 127 caractères a fait planter la bataille qui a chargé son modèle, tandis que les chemins de 120 caractères ont été chargés. Raccourcissez le nom de l'entrée ou le dossier.",
+ "eng.crashrules.path_long": "Ligne {x} : le chemin {path} comporte {n} caractères. Un chemin de 127 caractères a fait planter la bataille qui a chargé son modèle, tandis que les chemins de 120 caractères ont été chargés. Donnez au modèle un nom ou un dossier plus court."
 }

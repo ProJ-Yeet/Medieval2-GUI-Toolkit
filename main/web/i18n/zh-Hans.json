@@ -926,6 +926,12 @@
   ],
   "builder.wattr_light_spear": [
    "turn"
+  ],
+  "eng.armunit.path_long": [
+   "character"
+  ],
+  "eng.crashrules.path_long": [
+   "character"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "人物每种类型只能持有一个随从，因此此项决定新随从会替换哪个随从",
@@ -13774,7 +13780,7 @@
  "eng.server.no_kit_change_to_preview": "预览没有变化",
  "eng.animconvert.name_too_long": "骨骼名称 {name} 超过 MilkShape 的 31 个字符限制",
  "v3ms3d.load": "加载动画",
- "v3ms3d.load_title": "将其他工具中的动画转换为所选槽位的 .cas 文件：可以使用 .glb（glTF，即 Blender 导出的格式），也可以使用旧工具生成的 .dae 或 MilkShape .ms3d 文件。保留武器和盾牌骨骼（GOAT 1.1 会删除它们）。先在此播放；点击“保存”后才会放入包中。也可以将文件拖到列表上。",
+ "v3ms3d.load_title": "将其他工具制作的动画转换为 .cas，并用于当前选中的槽位：支持 MilkShape .ms3d；如果在设置中勾选了“启用测试功能”，也支持 .glb（glTF，Blender 导出的格式）或 .dae。会保留武器和盾牌的骨骼（GOAT 1.1 会删除它们）。动画会先在此处播放；点击 Save 即可将其放入包中。也可以将文件拖到列表上。",
  "v3ms3d.not_ms3d": "{name} 不是 .glb、.dae 或 .ms3d 动画。",
  "v3ms3d.playing": "正在播放 {name}，已针对此槽位转换。点击保存前不会保存任何内容。",
  "v3ms3d.discard": "返回包中的动画",
@@ -14521,5 +14527,7 @@
   "other": "批量修改属性：{count} 个部队"
  },
  "app.bulk_stats_0": "批量修改属性（0）",
- "core.bulk_stats": "批量修改属性（{selected_n}）"
+ "core.bulk_stats": "批量修改属性（{selected_n}）",
+ "eng.armunit.path_long": "条目的最长路径 {path} 长达 {n} 个字符。127 个字符的路径导致加载其模型的战斗崩溃，而 120 个字符的路径能成功加载。请缩短条目名称或文件夹名称。",
+ "eng.crashrules.path_long": "第 {x} 行：路径 {path} 长达 {n} 个字符。127 个字符的路径导致加载其模型的战斗崩溃，而 120 个字符的路径能成功加载。请为模型换个更短的名称，或放入更短的文件夹。"
 }

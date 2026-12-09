@@ -1272,6 +1272,12 @@
   ],
   "builder.wattr_light_spear": [
    "turn"
+  ],
+  "eng.armunit.path_long": [
+   "character"
+  ],
+  "eng.crashrules.path_long": [
+   "character"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personaje solo puede tener un séquito de cada tipo, así que este es el que sustituiría uno nuevo",
@@ -15739,5 +15745,7 @@
  },
  "app.bulk_stats_0": "Estadísticas masivas (0)",
  "core.bulk_stats": "Estadísticas masivas ({selected_n})",
- "bs.op_add": "Añadir"
+ "bs.op_add": "Añadir",
+ "eng.armunit.path_long": "La ruta más larga de la entrada, {path}, tiene {n} caracteres. Una ruta de 127 caracteres bloqueó la batalla que cargó su modelo, y se cargaron rutas de 120 caracteres. Acorta el nombre de la entrada o la carpeta.",
+ "eng.crashrules.path_long": "Línea {x}: la ruta {path} tiene {n} caracteres. Una ruta de 127 caracteres bloqueó la batalla que cargó su modelo, y se cargaron rutas de 120 caracteres. Ponle al modelo un nombre o una carpeta más cortos."
 }

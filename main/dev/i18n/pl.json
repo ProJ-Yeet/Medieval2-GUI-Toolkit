@@ -1055,6 +1055,12 @@
   ],
   "builder.wattr_light_spear": [
    "turn"
+  ],
+  "eng.armunit.path_long": [
+   "character"
+  ],
+  "eng.crashrules.path_long": [
+   "character"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Postać może mieć po jednym akcesorium każdego typu. Nowe akcesorium zastąpi więc właśnie to.",
@@ -16021,5 +16027,7 @@
   "other": "Statystyki zbiorcze: {count} jednostki"
  },
  "app.bulk_stats_0": "Statystyki zbiorcze (0)",
- "core.bulk_stats": "Statystyki zbiorcze ({selected_n})"
+ "core.bulk_stats": "Statystyki zbiorcze ({selected_n})",
+ "eng.armunit.path_long": "Najdłuższa ścieżka wpisu, {path}, ma {n} znaków. Ścieżka o długości 127 znaków spowodowała awarię bitwy, która wczytywała ten model, a ścieżki o długości 120 znaków zostały wczytane. Skróć nazwę wpisu lub folderu.",
+ "eng.crashrules.path_long": "Wiersz {x}: ścieżka {path} ma {n} znaków. Ścieżka o długości 127 znaków spowodowała awarię bitwy, która wczytywała ten model, a ścieżki o długości 120 znaków zostały wczytane. Nadaj modelowi krótszą nazwę lub umieść go w krótszym folderze."
 }
