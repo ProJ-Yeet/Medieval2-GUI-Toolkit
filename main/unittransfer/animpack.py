@@ -912,10 +912,14 @@ def game_running() -> List[str]:
     if os.name != "nt":
         return []
     try:
-        out = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True,
+        out = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True,
                              timeout=15).stdout
     except (OSError, subprocess.SubprocessError):
         return []
+    # R-20261209-CC97D8: tasklist prints in the console's code page; read as
+    # text, a byte the locale's page lacks (Turkish Windows) left stdout None.
+    # The game's names are ASCII, so any byte-to-char decoding finds them.
+    out = (out or b"").decode("latin-1")
     names = {line.split('","', 1)[0].strip('"').lower() for line in out.splitlines() if line.strip()}
     return [x for x in GAME_EXES if x.lower() in names]
 
