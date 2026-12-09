@@ -719,7 +719,7 @@ function v3AnimMs3dDrop(ev, skeleton, slot){
 async function v3AnimMs3dFile(f){
   const a = v3 && v3.anim;
   if(!a || !f) return;
-  if(!(betaOn() ? /\.(glb|dae|ms3d)$/i : /\.ms3d$/i).test(f.name)){ a.err = tt('v3ms3d.not_ms3d',{name:f.name}); return v3AnimPanel(); }
+  if(!(betaOn() ? /\.(glb|dae|ms3d)$/i : /\.ms3d$/i).test(f.name)){ a.err = betaOn() ? tt('v3ms3d.not_ms3d',{name:f.name}) : tt('v3ms3d.not_ms3d_beta',{name:f.name}); return v3AnimPanel(); }
   const row = v3AnimRow(a.key);
   if(!v3AnimPackable(row)){ a.err = tt('v3ms3d.pick_slot'); return v3AnimPanel(); }
   const mine = v3, key = a.key;
@@ -746,7 +746,7 @@ async function v3AnimMs3dFile(f){
 async function v3AnimWeaponMs3d(f, skeleton, slot){
   const a = v3 && v3.anim;
   if(!a) return;
-  if(!(betaOn() ? /\.(glb|dae|ms3d)$/i : /\.ms3d$/i).test(f.name)){ a.err = tt('v3ms3d.not_ms3d',{name:f.name}); return v3AnimPanel(); }
+  if(!(betaOn() ? /\.(glb|dae|ms3d)$/i : /\.ms3d$/i).test(f.name)){ a.err = betaOn() ? tt('v3ms3d.not_ms3d',{name:f.name}) : tt('v3ms3d.not_ms3d_beta',{name:f.name}); return v3AnimPanel(); }
   const body = {mod: v3AnimMod(), skeleton, slot, edits: {}, keep_rebuildable: true,
                 ms3d: await v3AnimMs3dRead(f), ms3d_name: f.name};
   await v3AnimPackDirect(body, p => tt('v3ms3d.weapon_confirm',{name:f.name,skeleton,action:p.action,mod:v3AnimMod(),

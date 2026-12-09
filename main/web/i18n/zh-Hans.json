@@ -14459,6 +14459,7 @@
  "armory.fac_file": "文件名",
  "armory.fac_file_shown": "文件名：{file}.texture（模型自身的贴图，在上方设置）",
  "armory.fac_file_title": "此纹理在 模组 中的名称。留空：使用模型的文件名和其首个派系。仅限字母、数字、_ 和 -；其他字符都会变成 _。",
+ "v3ms3d.not_ms3d_beta": "{name} 不是 .ms3d 动画。.glb 和 .dae 动画需要在设置中启用“启用测试功能”。",
  "v3kit.preset": "预设",
  "v3kit.pick_preset": "选择预设",
  "v3kit.preset_relentless": "坚韧不屈：无 knockback（{n} 个动作）",

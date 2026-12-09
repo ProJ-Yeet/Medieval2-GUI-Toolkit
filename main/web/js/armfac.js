@@ -120,7 +120,7 @@ function armExpFacHtml(){
       <div class="armfacpics">${imgs || `<span class="count">${tt('armory.fac_no_pic')}</span>`}</div>
       <div class="armfacbody"><b>${armFacLetter(i)}</b> <span class="armfacname">${esc(s.name)}</span>
         ${s.default ? `<span class="pill">${tt('armory.fac_shown')}</span>` : ''}
-        <span class="count">${ttN('armory.fac_count', s.factions.length)}${!s.default && !s.factions.length ? ' · ' + tt('armory.fac_unused') : ''}</span>
+        <span class="count">${ttN('armory.fac_count', s.factions.length)}${!s.default && !s.factions.length ? ` · ${tt('armory.fac_unused')}` : ''}</span>
         ${s.default ? `<div class="count armfacfile">${tt('armory.fac_file_shown', {file: esc(s.file || '')})}</div>`
           : s.factions.length ? `<label class="count armfacfile">${tt('armory.fac_file')}
             <input value="${esc(s.own_name || '')}" placeholder="${esc(s.file || '')}" title="${ttA('armory.fac_file_title')}"
