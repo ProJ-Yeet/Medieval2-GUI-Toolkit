@@ -27,6 +27,8 @@ function renderAnimTab(){
   const a = atState();
   if(a.mod !== state.src){
     Object.assign(a, {mod: state.src, list: null, err: '', skel: '', entry: '', want: ''});
+    // the viewer still shows the last mod's model: let it go with the mod
+    if(v3 && v3.host === AT_HOST) v3Unmount();
     atLoad();
   }
   if(!atPrevNode){
@@ -38,7 +40,8 @@ function renderAnimTab(){
   count.textContent = a.list ? ttN('animtab.n_skeletons', (a.list.skeletons || []).length) : '';
   main.innerHTML = bmdbTabsHtml('') + `<div class="bmsplit" id="atSplit">
     <div class="bmmain">
-      <div class="dbhead"><h2>${tt('animtab.title')}</h2></div>
+      <div class="dbhead"><h2>${tt('animtab.title')}</h2>${atModSelHtml()}</div>
+      ${atModNote()}
       <div class="count">${tt('animtab.intro')}</div>
       <input type="search" class="atfind" value="${esc(a.find)}" placeholder="${ttA('animtab.find')}"
         oninput="atFind(this.value)">
@@ -53,6 +56,27 @@ function renderAnimTab(){
   }else if(!(v3 && v3.host === AT_HOST && v3.entry === a.entry && v3.mod === a.mod)){
     v3Mount(AT_HOST, a.mod, a.entry);
   }
+}
+
+/* 2026-12-10, a user: the tab showed only the From mod, so the base game's
+   animations looked gone. The mod is picked here too, the base game with it;
+   a pick is the From picker's, so the rest of the app follows. */
+function atModSelHtml(){
+  const opt = m => `<option value="${esc(m.name)}" ${m.name === state.src ? 'selected' : ''}>${
+    esc(m.base ? tt('core.base_game_name', {name: m.name}) : m.pack ? '📦 ' + m.name : m.name)}</option>`;
+  return `<select class="atmod" onchange="atMod(this.value)">${(state.mods || []).map(opt).join('')}</select>`;
+}
+function atModNote(){
+  const m = (state.mods || []).find(x => x.name === state.src);
+  if(!m || !m.base) return '';
+  // locked: where the switch is, since the hint speaks of a box ticked
+  return m.pack ? `<div class="count"><b>${tt('app.settings')} › ${tt('settings.base_edit_opt_in')}</b>: ${tt('settings.base_edit_hint')}</div>`
+    : `<div class="count">${tt('home.base_game_editable_note')}</div>`;
+}
+function atMod(v){
+  if(v === state.src) return;
+  srcSel.value = v;
+  srcSel.onchange({target: srcSel});
 }
 
 async function atLoad(){
