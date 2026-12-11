@@ -745,6 +745,7 @@
 "other": "{count} objects pulled into the model"
 },
 "armory.reading": "Reading…",
+"armory.no_webgl": "This browser gives no 3D drawing (WebGL is off or blocked), so models and their pictures stay blank. In Firefox, open about:config and set webgl.disabled to false; on an older graphics card, set webgl.force-enabled to true as well. Then reload the page. Chrome, Edge and Brave have it on.",
 "armory.recolour": "Recolour",
 "armory.redo_title": "Redo what was undone (Ctrl+Shift+Z or Ctrl+Y)",
 "armory.remove_asset": "Unload this asset",

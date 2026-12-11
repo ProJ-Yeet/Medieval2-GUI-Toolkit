@@ -595,6 +595,7 @@ function armAnimGeo(o){
   // unweighted is a part that names no bone at all
   const unweighted = !W.some(w => w > 0) && !bones.some(Boolean);
   const gl = armGl();
+  if(!gl) return null;   // no WebGL: armNoGlHtml says so
   const buf = (data, type, usage) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, data, usage); return b; };
   g = {sig, wref: o.weights, obj: o, vertices: n, positions: new Float32Array(pos), normals: new Float32Array(nrm),
        weights: new Float32Array(W), joints: new Uint8Array(J), bones, ranges, unweighted,

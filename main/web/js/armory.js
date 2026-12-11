@@ -332,7 +332,7 @@ async function renderArmory(){
     await armEnsureLoaded();
     if(stale('armory')) return;
   }
-  main.innerHTML = bmdbTabsHtml(tt('armory.tab_note')) + `<div class="armgrid${armSideShut('left') ? ' lshut' : ''}${armSideShut('right') ? ' rshut' : ''}" id="armGrid">
+  main.innerHTML = bmdbTabsHtml(tt('armory.tab_note')) + armNoGlHtml() + `<div class="armgrid${armSideShut('left') ? ' lshut' : ''}${armSideShut('right') ? ' rshut' : ''}" id="armGrid">
     <aside class="armleft" id="armLeft"></aside>
     <div class="armgrip armgripv" id="armGripL"></div>
     <section class="armmid">
@@ -1016,6 +1016,14 @@ async function armLoadSkin(a, live){
 }
 
 /* --- GL -------------------------------------------------------------------- */
+
+/* 2026-12-11, a Firefox user: the card maker drew no model and no
+   thumbnails, and Brave did. His Firefox gave no WebGL (webgl.disabled, as
+   privacy setups such as LibreWolf and arkenfox set it), and nothing said
+   so. Armory Studio and the card maker now say it, and how to turn it on. */
+function armNoGlHtml(){
+  return armGl() ? '' : `<div class="w-bad" style="margin:6px 0">${tt('armory.no_webgl')}</div>`;
+}
 
 function armGl(){
   if(ARM.gl && !ARM.gl.isContextLost()) return ARM.gl;

@@ -16029,5 +16029,6 @@
  "app.bulk_stats_0": "Statystyki zbiorcze (0)",
  "core.bulk_stats": "Statystyki zbiorcze ({selected_n})",
  "eng.armunit.path_long": "Najdłuższa ścieżka wpisu, {path}, ma {n} znaków. Ścieżka o długości 127 znaków spowodowała awarię bitwy, która wczytywała ten model, a ścieżki o długości 120 znaków zostały wczytane. Skróć nazwę wpisu lub folderu.",
- "eng.crashrules.path_long": "Wiersz {x}: ścieżka {path} ma {n} znaków. Ścieżka o długości 127 znaków spowodowała awarię bitwy, która wczytywała ten model, a ścieżki o długości 120 znaków zostały wczytane. Nadaj modelowi krótszą nazwę lub umieść go w krótszym folderze."
+ "eng.crashrules.path_long": "Wiersz {x}: ścieżka {path} ma {n} znaków. Ścieżka o długości 127 znaków spowodowała awarię bitwy, która wczytywała ten model, a ścieżki o długości 120 znaków zostały wczytane. Nadaj modelowi krótszą nazwę lub umieść go w krótszym folderze.",
+ "armory.no_webgl": "Ta przeglądarka nie obsługuje renderowania 3D (WebGL jest wyłączony lub zablokowany), więc modele i ich obrazy pozostają puste. W przeglądarce Firefox otwórz about:config i ustaw webgl.disabled na false; na starszej karcie graficznej ustaw również webgl.force-enabled na true. Następnie załaduj ponownie stronę. W przeglądarkach Chrome, Edge i Brave WebGL jest włączony."
 }

@@ -1132,7 +1132,7 @@ function cgPaint(){
   const nav = bmdbTabsHtml(tt('cards.data_ui_units_data_ui_unit')) + cardsSubTabsHtml();
   if(!picking && !cgAllObjects().length){
     const pre = cgSrc() === 'unit' ? cgPreHtml() : '';
-    main.innerHTML = nav + `<div class="cggrid"><div class="cgctl">${cgSourceHtml()}${pre}<div class="armexperr" id="cgError">${esc(c.err || '')}</div></div>
+    main.innerHTML = nav + armNoGlHtml() + `<div class="cggrid"><div class="cgctl">${cgSourceHtml()}${pre}<div class="armexperr" id="cgError">${esc(c.err || '')}</div></div>
       ${pre && CG_PRE.gallery ? cgGalleryHtml() : `<div class="armempty">${cgSrc() === 'unit' ? (CG_UNIT.unit ? (c.err ? `<button class="btn" onclick="cgRetry(${esc(JSON.stringify(CG_UNIT.unit))},${esc(JSON.stringify(CG_UNIT.entry))})">${tt('cards.gen_retry')}</button>` : tt('armory.reading')) : tt('cards.gen_pick_unit_first'))
         : `${tt('cards.gen_no_model')}<br><button class="btn" onclick="setAppMode('armory')">${tt('core.armory_studio')}</button>`}</div>`}</div>`;
     cgLayout(); keep();
@@ -1152,7 +1152,7 @@ function cgPaint(){
   const right = picking ? cgPeekHtml() : gallery ? cgGalleryHtml() : `<div class="cgout"><div class="cghd"><div class="armexprow cgviewbar" id="cgViewBar">${cgViewBarHtml(hw,hh)}</div><div class="cghdview" id="cgHdView"><canvas id="cgHd" tabindex="0" width="${hw}" height="${hh}"></canvas><canvas id="cgHdUi"></canvas>${cgKeysHtml()}</div></div>
     <div class="cgcard"><span class="count">${tt('cards.gen_card',{w,h})}</span><canvas id="cgCard" width="${w}" height="${h}" title="${ttA('core.img_zoom')}" onclick="imgZoom(this,event)" style="image-rendering:pixelated;width:${w*3}px;max-width:100%;height:auto;cursor:zoom-in"></canvas>
     <div id="cgObjs">${cgObjListHtml()}</div></div></div>`;
-  main.innerHTML = nav + `<div class="cggrid"><div class="cgctl">${cgSourceHtml()}${controls}<div class="armexperr" id="cgError">${esc(c.err || '')}</div></div>${right}</div>`;
+  main.innerHTML = nav + armNoGlHtml() + `<div class="cggrid"><div class="cgctl">${cgSourceHtml()}${controls}<div class="armexperr" id="cgError">${esc(c.err || '')}</div></div>${right}</div>`;
   cgLayout(); keep();
   if(picking){ cgPeekPaint(); return; }
   if(gallery){ if(cgPeekLive()){ v3Stop(); v3 = null; } return; }
