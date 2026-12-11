@@ -424,6 +424,13 @@ def _decode(data: bytes, source: str, pad: int, props: bool) -> Animation:
                                 props_raw=recs[i][3], extra=recs[i][0][4]))
 
     pos_run = rot_run
+    # S.S. 6.4's fs_horse_marka_stand_a_idle.cas (report R-20261211-5A9907)
+    # starts its positions 972 bytes after its rotations end. The game reads
+    # them where the offsets point; so does this, for that one gap only.
+    first = next((poff for (_r, npos, _ro, poff, _) in counts if npos), None)
+    if first is not None and first > rot_run and base + first <= len(data):
+        out.notes.append(_i18n.msg("eng.casanim.positions_start_after_a_gap", "its positions start {gap:,} bytes after its rotations end; read where its offsets point", gap=first - rot_run))
+        pos_run = first
     for t, (nrot, npos, roff, poff, _) in zip(out.tracks, counts):
         if poff != pos_run:
             raise r.fail(_i18n.msg("eng.casanim.node_s_positions_start_at_poff", "node {name}'s positions start at {poff:,}, and the block before them ends at {pos_run:,}", name=repr(t.name), poff=poff, pos_run=pos_run))

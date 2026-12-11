@@ -111,6 +111,20 @@ try:
     check("an offset out of sequence is refused, not read wherever it points", False)
 except casanim.AnimError:
     check("an offset out of sequence is refused, not read wherever it points", True)
+# 2026-12-11 (report R-20261211-5A9907): S.S. 6.4's fs_horse_marka_stand_a_idle.cas
+# starts its positions 972 bytes after its rotations end. The positions are read
+# where the offsets point, and the file says so; a gap anywhere else still refuses.
+gap = 24
+names_at = [good.index(text(n)) + len(text(n)) for n in names]
+base = good.index(struct.pack("<4f", *q0))          # the first rotation key
+rot_end = base + (3 + 1) * 16
+gapped = bytearray(good[:rot_end] + bytes(gap) + good[rot_end:])
+for at in names_at:                                   # every position offset moves on
+    struct.pack_into("<I", gapped, at + 12, struct.unpack_from("<I", gapped, at + 12)[0] + gap)
+g = casanim.read_anim_bytes(bytes(gapped), "gapped")
+check("a gap between the rotation and position blocks reads, at the offsets given, and says so",
+      [round(v, 6) for v in g.tracks[1].pos] == [0, 1, 0, 0, 2, 0, 0, 1, 0]
+      and g.tracks[0].pivot == (0.0, 0.5, 0.0) and any("972" not in n and "24" in n for n in g.notes))
 
 # ---- 2) sampling -----------------------------------------------------------------
 print("\n2) sample()")

@@ -15231,5 +15231,6 @@
  "core.bulk_stats": "Massenbearbeitung der Werte ({selected_n})",
  "eng.armunit.path_long": "Der längste Pfad des Eintrags, {path}, ist {n} Zeichen lang. Ein Pfad mit 127 Zeichen brachte die Schlacht zum Absturz, die sein Modell geladen hat, und 120 Zeichen wurden geladen. Kürze den Eintragsnamen oder den Ordner.",
  "eng.crashrules.path_long": "Zeile {x}: Der Pfad {path} ist {n} Zeichen lang. Ein Pfad mit 127 Zeichen brachte die Schlacht zum Absturz, die sein Modell geladen hat, und 120 Zeichen wurden geladen. Gib dem Modell einen kürzeren Namen oder Ordner.",
- "armory.no_webgl": "Dieser Browser unterstützt keine 3D-Darstellung (WebGL ist deaktiviert oder blockiert), daher bleiben Modelle und ihre Bilder leer. Öffne in Firefox about:config und setze webgl.disabled auf false; bei einer älteren Grafikkarte setze auch webgl.force-enabled auf true. Lade danach die Seite neu. In Chrome, Edge und Brave ist WebGL aktiviert."
+ "armory.no_webgl": "Dieser Browser unterstützt keine 3D-Darstellung (WebGL ist deaktiviert oder blockiert), daher bleiben Modelle und ihre Bilder leer. Öffne in Firefox about:config und setze webgl.disabled auf false; bei einer älteren Grafikkarte setze auch webgl.force-enabled auf true. Lade danach die Seite neu. In Chrome, Edge und Brave ist WebGL aktiviert.",
+ "eng.casanim.positions_start_after_a_gap": "seine Positionsschlüssel beginnen {gap:,} Bytes nach dem Ende seiner Rotationsschlüssel; gelesen wird an der durch die Offsets angegebenen Stelle"
 }

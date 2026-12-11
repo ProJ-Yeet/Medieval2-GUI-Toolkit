@@ -15748,5 +15748,6 @@
  "bs.op_add": "Añadir",
  "eng.armunit.path_long": "La ruta más larga de la entrada, {path}, tiene {n} caracteres. Una ruta de 127 caracteres bloqueó la batalla que cargó su modelo, y se cargaron rutas de 120 caracteres. Acorta el nombre de la entrada o la carpeta.",
  "eng.crashrules.path_long": "Línea {x}: la ruta {path} tiene {n} caracteres. Una ruta de 127 caracteres bloqueó la batalla que cargó su modelo, y se cargaron rutas de 120 caracteres. Ponle al modelo un nombre o una carpeta más cortos.",
- "armory.no_webgl": "Este navegador no ofrece renderizado 3D (WebGL está desactivado o bloqueado), así que los modelos y sus imágenes aparecen en blanco. En Firefox, abre about:config y establece webgl.disabled en false; si tienes una tarjeta gráfica antigua, establece también webgl.force-enabled en true. Luego actualiza la página. En Chrome, Edge y Brave, WebGL está activado."
+ "armory.no_webgl": "Este navegador no ofrece renderizado 3D (WebGL está desactivado o bloqueado), así que los modelos y sus imágenes aparecen en blanco. En Firefox, abre about:config y establece webgl.disabled en false; si tienes una tarjeta gráfica antigua, establece también webgl.force-enabled en true. Luego actualiza la página. En Chrome, Edge y Brave, WebGL está activado.",
+ "eng.casanim.positions_start_after_a_gap": "sus claves de posición comienzan {gap:,} bytes después del final de sus claves de rotación; se leen en la ubicación indicada por los desplazamientos"
 }

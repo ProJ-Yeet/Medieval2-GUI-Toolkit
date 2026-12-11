@@ -14530,5 +14530,6 @@
  "core.bulk_stats": "批量修改属性（{selected_n}）",
  "eng.armunit.path_long": "条目的最长路径 {path} 长达 {n} 个字符。127 个字符的路径导致加载其模型的战斗崩溃，而 120 个字符的路径能成功加载。请缩短条目名称或文件夹名称。",
  "eng.crashrules.path_long": "第 {x} 行：路径 {path} 长达 {n} 个字符。127 个字符的路径导致加载其模型的战斗崩溃，而 120 个字符的路径能成功加载。请为模型换个更短的名称，或放入更短的文件夹。",
- "armory.no_webgl": "此浏览器无法进行 3D 渲染（WebGL 已关闭或被阻止），因此模型及其图片会显示为空白。在 Firefox 中，打开 about:config 并将 webgl.disabled 设为 false；如果使用较旧的显卡，也将 webgl.force-enabled 设为 true。然后重新加载页面。在 Chrome、Edge 和 Brave 中，WebGL 已启用。"
+ "armory.no_webgl": "此浏览器无法进行 3D 渲染（WebGL 已关闭或被阻止），因此模型及其图片会显示为空白。在 Firefox 中，打开 about:config 并将 webgl.disabled 设为 false；如果使用较旧的显卡，也将 webgl.force-enabled 设为 true。然后重新加载页面。在 Chrome、Edge 和 Brave 中，WebGL 已启用。",
+ "eng.casanim.positions_start_after_a_gap": "其位置键从旋转键结束后 {gap:,} 字节处开始；读取位置由文件偏移量指定"
 }
