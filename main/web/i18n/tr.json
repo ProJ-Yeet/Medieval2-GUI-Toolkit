@@ -14694,5 +14694,11 @@
  "eng.armunit.path_long": "Girdinin en uzun yolu olan {path}, {n} karakter uzunluğunda. 127 karakterlik bir yol, modelini yükleyen savaşı çökertti; 120 karakterlik yol ise yüklendi. Girdi adını veya klasörü kısaltın.",
  "eng.crashrules.path_long": "Satır {x}: {path} yolu {n} karakter uzunluğunda. 127 karakterlik bir yol, modelini yükleyen savaşı çökertti; 120 karakterlik yol ise yüklendi. Modele daha kısa bir ad verin veya daha kısa bir klasöre koyun.",
  "armory.no_webgl": "Bu tarayıcı 3D görüntü oluşturamıyor (WebGL kapalı veya engellenmiş), bu yüzden modeller ve bunlara ait resimler boş kalıyor. Firefox'ta about:config sayfasını açın ve webgl.disabled ayarını false olarak belirleyin; eski bir grafik kartında webgl.force-enabled ayarını da true olarak belirleyin. Ardından sayfayı yeniden yükleyin. Chrome, Edge ve Brave'de WebGL açıktır.",
- "eng.casanim.positions_start_after_a_gap": "konum anahtarları, dönüş anahtarlarının bittiği yerden {gap:,} bayt sonra başlar; dosyanın ofsetlerinin gösterdiği yerden okunur"
+ "eng.casanim.positions_start_after_a_gap": "konum anahtarları, dönüş anahtarlarının bittiği yerden {gap:,} bayt sonra başlar; dosyanın ofsetlerinin gösterdiği yerden okunur",
+ "cards.gen_mount_pose": "Binek pozu",
+ "cards.gen_mount_standing": "Ayakta",
+ "cards.gen_mount_rearing": "Şaha kalkmış",
+ "cards.gen_mount_galloping": "Dörtnala",
+ "cards.gen_mount_charging": "Hücuma kalkıyor",
+ "cards.gen_mount_trumpeting": "Borazan sesi çıkarıyor"
 }

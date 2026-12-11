@@ -1357,6 +1357,121 @@ console.log(JSON.stringify({errs, still, shoulder, legsKept: !!armsOnly['IK angl
           and sh.get("left", 1) < 1e-6 and sh.get("fist", 1) < 1e-6 and sh.get("part") == "arms")
 
 # ---------------------------------------------------------------------------
+print("\nA mount's own rig, built from its skeleton (2026-12-11)")
+# vanilla's fs_horse, fs_camel and fs_african_elephant, as /api/model/anim gives them
+MOUNTS = {
+    "horse": [("Scene Root", -1, (0, 0, 0)), ("bone_H_Saddle", 0, (0, 0, 0)), ("bone_Spine", 1, (0, -.02, .44)),
+              ("bone_Spine1", 2, (0, -.02, .42)), ("bone_Neck", 3, (0, .01, .55)), ("bone_Head", 4, (-.01, .58, .47)),
+              ("bone_RightArm", 3, (.25, -.27, .59)), ("bone_RightForeArm", 6, (0, -.32, .02)),
+              ("bone_RightHand", 7, (0, -.5, .03)), ("bone_RightFingerBase", 8, (0, -.37, .02)),
+              ("bone_LeftArm", 3, (-.26, -.27, .59)), ("bone_LeftForeArm", 10, (0, -.32, .02)),
+              ("bone_LeftHand", 11, (0, -.5, .03)), ("bone_LeftFingerBase", 12, (0, -.37, .02)),
+              ("bone_Tail1", 1, (0, .02, -.29)), ("bone_Tail2", 14, (0, -.32, -.36)),
+              ("bone_RightUpLeg", 1, (.22, -.23, -.16)), ("bone_RightLeg", 16, (0, -.38, 0)),
+              ("bone_RightFoot", 17, (0, -.45, 0)), ("bone_RightToeBase", 18, (0, -.6, 0)),
+              ("bone_LeftUpLeg", 1, (-.23, -.22, -.16)), ("bone_LeftLeg", 20, (0, -.39, 0)),
+              ("bone_LeftFoot", 21, (0, -.45, 0)), ("bone_LeftToeBase", 22, (0, -.6, 0))],
+    "camel": [("Scene Root", -1, (0, 0, 0)), ("bone_camel_root", 0, (0, 1.51, 0)),
+              ("bone_camel_F_Lleg_top", 1, (-.14, -.21, .12)), ("bone_camel_F_Lleg_low", 2, (0, -.71, -.17)),
+              ("bone_camel_F_Lfoot", 3, (0, -.49, .07)), ("bone_camel_F_Rleg_top", 1, (.14, -.21, .12)),
+              ("bone_camel_F_Rleg_low", 5, (0, -.71, -.17)), ("bone_camel_F_Rfoot", 6, (0, -.49, .07)),
+              ("bone_camel_back", 1, (0, 0, -.4)), ("bone_camel_R_Lleg_top", 8, (-.14, -.01, -.48)),
+              ("bone_camel_R_Lleg_mid", 9, (0, -.54, -.12)), ("bone_camel_R_Lleg_low", 10, (0, -.37, -.21)),
+              ("bone_camel_R_Lfoot", 11, (0, -.48, .09)), ("bone_camel_R_Rleg_top", 8, (.14, -.01, -.48)),
+              ("bone_camel_R_Rleg_mid", 13, (0, -.54, -.12)), ("bone_camel_R_Rleg_low", 14, (0, -.37, -.21)),
+              ("bone_camel_R_Rfoot", 15, (0, -.48, .09)), ("bone_camel_neck_low", 1, (0, -.04, .4)),
+              ("bone_camel_neck_mid", 17, (0, .12, .2)), ("bone_camel_neck_top", 18, (0, .22, .08)),
+              ("bone_camel_head", 19, (0, .2, .02))],
+    "elephant": [("Scene Root", -1, (0, 0, 0)), ("bone_E_platform", 0, (0, 0, 0)), ("bone_E_back", 1, (0, 0, .01)),
+                 ("bone_E_right back thigh", 2, (.64, 0, -1.3)), ("bone_E_right back lower leg", 3, (-.02, -1.52, 0)),
+                 ("bone_E_right back foot", 4, (-.01, -.92, 0)), ("bone_E_left back thigh", 2, (-.69, 0, -1.3)),
+                 ("bone_E_left back lower leg", 6, (.02, -1.52, 0)), ("bone_E_left back foot", 7, (.01, -.92, 0)),
+                 ("bone_E_head", 1, (-.01, .4, 1.62)), ("bone_E_trunk 1", 9, (-.02, -.29, 1.25)),
+                 ("bone_E_trunk 2", 10, (-.02, -.76, .44)), ("bone_E_trunk 3", 11, (-.02, -.71, .16)),
+                 ("bone_E_trunk 4", 12, (-.01, -.56, -.11)), ("bone_E_right ear main", 9, (.22, .25, .38)),
+                 ("bone_E_right ear tip", 14, (.89, -.19, .05)), ("bone_E_left ear main", 9, (-.19, .23, .39)),
+                 ("bone_E_left ear tip", 16, (-.92, -.15, 0)), ("bone_E_right front thigh", 1, (.66, .54, 1.08)),
+                 ("bone_E_right front lower leg", 18, (0, -1.63, .03)), ("bone_E_right front foot", 19, (0, -.93, .03)),
+                 ("bone_E_left front thigh", 1, (-.68, .54, 1.09)), ("bone_E_left front lower leg", 21, (0, -1.63, .01)),
+                 ("bone_E_left front foot", 22, (0, -.93, .03))],
+}
+if node:
+    js = (ROOT / "web" / "js" / "cgrig.js").read_text(encoding="utf-8")
+    probe = (js.replace("\nconst ", "\nvar ") + r""";
+function v3aBind(anim){ const out = []; anim.bones.forEach((b, i) => { const par = b.parent >= 0 ? out[b.parent] : [0,0,0];
+  out.push([par[0]+b.pivot[0], par[1]+b.pivot[1], par[2]+b.pivot[2]]); }); return out; }
+const MOUNTS = JSON.parse(require('fs').readFileSync(process.argv[2], 'utf8')), res = {};
+const dist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+for(const [kind, rows] of Object.entries(MOUNTS)){
+  const anim = {bones: rows.map(([name, parent, pivot]) => ({name, parent, pivot}))};
+  const bind = v3aBind(anim), rig = crMountRig(anim);
+  const idx = n => anim.bones.findIndex(b => b.name === n);
+  const ctl = rig.bones.filter(b => b.c === 'c').map(b => b.n).sort();
+  const pose = basis => crPoseOn(rig, crSolveMount(rig, basis), anim);
+  const rest = pose({});
+  const still = Math.max(...rest.map((b, i) => dist(b.p, bind[i]) + Math.abs(b.m[0]-1) + Math.abs(b.m[4]-1) + Math.abs(b.m[8]-1)));
+  // the body lowered: every foot stays where it stood
+  const low = pose({'Mount body': {l: [0, 0, -0.1 * rig.size]}});
+  const hub = anim.bones.findIndex(b => b.parent === 0);
+  const feet = rig.legs.map(l => idx(rig.bones[l.leaf].n));
+  const planted = Math.max(...feet.map(f => dist(low[f].p, rest[f].p)));
+  // a front foot lifted: it goes where it was sent, its knee comes forward
+  const leg = rig.legs.find(l => /front left/.test(rig.bones[l.foot].n));
+  const up = pose({[rig.bones[leg.foot].n]: {l: [0, 0, 0.25 * rig.size]}});
+  const f = idx(rig.bones[leg.leaf].n), k = idx(rig.bones[leg.b].n);
+  // the head and trunk turned: the last head or trunk bone moves
+  const tip = anim.bones.map((b, i) => [b, i]).filter(([b]) => /head|trunk 4/i.test(b.name)).pop()[1];
+  const turned = pose({'Mount head': {e: [0, 0, -0.5]}, 'Mount neck': {e: [0, 0, -0.5]}, 'Mount trunk': {e: [0.6, 0, 0]}});
+  res[kind] = {ctl, legs: rig.legs.length, still, planted, hubDown: rest[hub].p[1] - low[hub].p[1],
+    footMove: dist(up[f].p, [rest[f].p[0], rest[f].p[1] + 0.25 * rig.size, rest[f].p[2]]),
+    kneeToPole: (up[k].p[2] - rest[k].p[2]) * leg.dir, size: rig.size,
+    dirs: Object.fromEntries(rig.legs.map(l => [rig.bones[l.foot].n.slice(11), l.dir])),
+    turned: dist(turned[tip].p, rest[tip].p), poses: crMountPoses(rig).map(p => p.n)};
+}
+// a kit pose keeps the mount's controllers; a pose with its own replaces them
+const kept = crApply({'Mount body': {l: [0, 0, 1]}, 'IK Pelvis': {l: [1, 0, 0]}}, {b: {'IK Head': {e: [0.1, 0, 0]}}}, 'whole');
+const legsPart = crApply({'Mount foot front left': {l: [0, 0, 1]}}, {b: {'IK angle right': {l: [0.1, 0, 0]}}}, 'legs');
+const swapped = crApply({'Mount body': {l: [0, 0, 1]}}, {b: {'Mount neck': {e: [0.1, 0, 0]}}}, 'whole');
+res.apply = {kept: !!kept['Mount body'] && !kept['IK Pelvis'], legsPart: !!legsPart['Mount foot front left'],
+  swapped: !swapped['Mount body'] && !!swapped['Mount neck']};
+console.log(JSON.stringify(res));
+""")
+    (tmp / "probe7.js").write_text(probe, encoding="utf-8")
+    (tmp / "mounts.json").write_text(json.dumps(MOUNTS), encoding="utf-8")
+    out = subprocess.run([node, str(tmp / "probe7.js"), str(tmp / "mounts.json")], capture_output=True, text=True, timeout=60)
+    got = json.loads(out.stdout or "null") or {}
+    if not got:
+        print(out.stderr[-1500:])
+    legs4 = ["Mount foot back left", "Mount foot back right", "Mount foot front left", "Mount foot front right",
+             "Mount knee back left", "Mount knee back right", "Mount knee front left", "Mount knee front right"]
+    want = {"horse": ["Mount body", "Mount head", "Mount neck", "Mount tail"],
+            "camel": ["Mount body", "Mount head", "Mount neck"],
+            "elephant": ["Mount body", "Mount head", "Mount trunk"]}
+    for kind, extra in want.items():
+        g = got.get(kind) or {}
+        check(f"{kind}: four legs found, each with a foot and a knee controller, and "
+              f"{', '.join(x[6:] for x in extra)}", g.get("legs") == 4 and g.get("ctl") == sorted(legs4 + extra))
+        check(f"{kind}: at rest the skeleton is posed as it is bound, to within 5 mm ({g.get('still', 1):.5f})",
+              g.get("still", 1) < 0.005)
+        check(f"{kind}: the body lowered {g.get('hubDown', 0):.3f} m, every foot stays planted "
+              f"({g.get('planted', 1) * 1000:.1f} mm)", abs(g.get("hubDown", 0) - 0.1 * g.get("size", 0)) < 1e-4
+              and g.get("planted", 1) < 0.002)
+        check(f"{kind}: a front foot lifted goes where it was sent ({g.get('footMove', 1) * 1000:.1f} mm off) "
+              f"and its knee bends toward its pole ({g.get('kneeToPole', 0):.3f} m)",
+              g.get("footMove", 1) < 0.002 and g.get("kneeToPole", 0) > 0.02)
+        check(f"{kind}: the head (or trunk) turns", g.get("turned", 0) > 0.05)
+        check(f"{kind}: starter poses ({', '.join(g.get('poses') or [])})", len(g.get("poses") or []) >= 2)
+    d = {k: (got.get(k) or {}).get("dirs") or {} for k in want}
+    check(f"the knees bend the way the rest pose does, a straight leg the way the animal's does: "
+          f"horse {d['horse']}, elephant {d['elephant']}, camel {d['camel']}",
+          d["horse"] == {"front left": 1, "front right": 1, "back left": -1, "back right": -1}
+          and d["elephant"] == {"front left": -1, "front right": -1, "back left": 1, "back right": 1}
+          and d["camel"].get("back left") == -1)
+    ap = got.get("apply") or {}
+    check("a rider's pose from the kit keeps the mount's controllers, whole or by part, and a pose "
+          "that has its own replaces them", ap.get("kept") and ap.get("legsPart") and ap.get("swapped"))
+
+# ---------------------------------------------------------------------------
 print("\nThe project")
 armory.save_project({"v": 1, "objects": [{"id": 1}]})
 check("a project saves and loads back", armory.load_project() == {"v": 1, "objects": [{"id": 1}]})

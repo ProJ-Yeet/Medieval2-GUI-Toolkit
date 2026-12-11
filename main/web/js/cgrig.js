@@ -366,13 +366,192 @@ const CR_PARTS = {
 const crPartOf = name => Object.keys(CR_PARTS).find(k => CR_PARTS[k].test(name)) || 'posture';
 
 /* A library pose onto a rig's pose, whole or in part: the bones of the part
-   go back to rest and take the pose's values, the rest stay as they were. */
+   go back to rest and take the pose's values, the rest stay as they were.
+   The mount's controllers (crMountRig) are kept, unless the pose has its own. */
 function crApply(basis, pose, part){
-  const out = {};
-  for(const [n, ch] of Object.entries(basis || {})) if(part !== 'whole' && crPartOf(n) !== part) out[n] = ch;
+  const out = {}, mount = Object.keys(pose.b || {}).some(crIsMount);
+  for(const [n, ch] of Object.entries(basis || {}))
+    if(crIsMount(n) ? !mount : part !== 'whole' && crPartOf(n) !== part) out[n] = ch;
   for(const [n, ch] of Object.entries(pose.b || {})){
-    if(part !== 'whole' && crPartOf(n) !== part) continue;
+    if(!crIsMount(n) && part !== 'whole' && crPartOf(n) !== part) continue;
     out[n] = JSON.parse(JSON.stringify(ch));
   }
   return out;
+}
+
+/* --- a mount's own rig (2026-12-11) ------------------------------------------------
+   The kit has no horse or elephant armature, so a mount's rig is built from its
+   skeleton, as the kit's are laid out: a body controller at the root bone
+   (bone_H_Saddle, the elephant's platform, the camel's root) that carries
+   everything; per leg a foot controller planted on the ground and a knee
+   controller (the pole) the leg bends toward, both standing where they are
+   put whatever the body does (so a horse reared keeps its hocks behind), its
+   last two bones above the
+   foot a two-bone IK chain; and turn-only controllers for the neck, head, tail
+   and trunk, the bones after the first of a neck, tail or trunk curling with
+   it. Its controllers are named "Mount ...", so they share the rider's basis
+   and his poses leave them alone (crApply).
+
+   Every bone's rest is its bind place, in Blender's axes (crToGame both
+   ways): the controllers and every bone but the IK chain's are unturned, so
+   a controller's move and turn are along the world's axes (x right, y
+   forward, z up) and a pose made for one horse fits another. */
+const CR_MOUNT = 'Mount ';
+const crIsMount = n => String(n || '').startsWith(CR_MOUNT);
+const CR_LEG = /leg|arm|thigh|foot|hand|toe|finger/i, CR_NOT_LEG = /trunk|tail|\bear\b|neck|head|spine/i;
+const CR_CURL = [['neck', /neck/i], ['tail', /tail/i], ['trunk', /trunk/i], ['head', /head/i]];
+/* a turn whose Y runs along `y` and whose Z leans toward `z` */
+function crFrame(y, z){
+  const Y = crNorm(y);
+  let Z = crSub(z, crScl(Y, crDot(z, Y)));
+  Z = crLen(Z) > 1e-6 ? crNorm(Z) : crNorm(crCross([1, 0, 0], Y));
+  const X = crCross(Y, Z);
+  return [X[0], Y[0], Z[0], X[1], Y[1], Z[1], X[2], Y[2], Z[2]];
+}
+function crMountRig(anim){
+  const B = anim.bones, bind = v3aBind(anim), hub = B.findIndex(b => b.parent === 0);
+  if(hub < 0) return null;
+  const kids = B.map(() => []);
+  B.forEach((b, i) => { if(b.parent >= 0) kids[b.parent].push(i); });
+  const name = i => B[i].name || '';
+  const leggy = i => CR_LEG.test(name(i)) && !CR_NOT_LEG.test(name(i));
+  // the legs: from each leaf a leg bone, up while the parent is a leg bone with this one child
+  const legs = [];
+  B.forEach((b, i) => {
+    if(kids[i].length || !leggy(i)) return;
+    const chain = [i];
+    for(let k = i; B[k].parent > 0 && leggy(B[k].parent) && kids[B[k].parent].length === 1; ) chain.unshift(k = B[k].parent);
+    if(chain.length >= 3) legs.push(chain);
+  });
+  const lowest = Math.min(...legs.map(c => bind[c[c.length - 1]][1]));
+  const size = legs.length ? Math.max(0.2, (bind[hub][1] - lowest) / 1.66) : 1;
+  const ik = new Map(), leaf = new Map(), lab = new Set(), legInfo = [];
+  for(const chain of legs){
+    const L = chain.length, a = chain[L - 3], b = chain[L - 2], f = chain[L - 1];
+    const front = bind[chain[0]][2] > bind[hub][2], side = bind[f][0] > bind[hub][0] ? 'right' : 'left';
+    let label = `${front ? 'front' : 'back'} ${side}`;
+    for(let n = 2; lab.has(label); n++) label = `${front ? 'front' : 'back'} ${side} ${n}`;
+    lab.add(label);
+    // the knee bends the way it is bent at rest; a straight leg as the animal's
+    // does: a front knee forward, a hock (a hind leg of four bones) back
+    const S = bind[a], M = bind[b], E = bind[f], d = crNorm(crSub(E, S));
+    const h = crSub(crSub(M, S), crScl(d, crDot(crSub(M, S), d)))[2];
+    const dir = h > 1e-3 ? 1 : h < -1e-3 ? -1 : front || L < 4 ? 1 : -1;
+    const reach = crLen(crSub(M, S)) + crLen(crSub(E, M));
+    const pole = crToGame([M[0], M[1], M[2] + dir * reach * 0.5]);
+    ik.set(a, {to: b, dir}); ik.set(b, {to: f, dir});
+    leaf.set(f, label);
+    legInfo.push({label, a, b, f, dir, pole});
+  }
+  // the neck, tail and trunk: a controller on the first bone, the rest curl with it
+  const ctl = new Map(), follow = new Map();
+  for(const [key, re] of CR_CURL){
+    const run = B.map((b, i) => i).filter(i => re.test(name(i)) && !(key === 'head' && /neck/i.test(name(i))));
+    if(!run.length) continue;
+    ctl.set(run[0], CR_MOUNT + key);
+    if(key !== 'head') for(const i of run.slice(1)) if(run.includes(B[i].parent) && !ctl.has(i)) follow.set(i, CR_MOUNT + key);
+  }
+  const I = [1, 0, 0, 0, 1, 0, 0, 0, 1], out = [], at = new Map();
+  const add = (n, p, pos, rot, l, c, x) => { out.push(Object.assign({n, p, m: crAff(rot, pos), l, c}, x || {})); return out.length - 1; };
+  const body = add(CR_MOUNT + 'body', -1, crToGame(bind[hub]), I, 0.3 * size, 'c');
+  const feet = new Map(), knees = new Map();
+  for(const g of legInfo){
+    feet.set(g.f, add(`${CR_MOUNT}foot ${g.label}`, -1, crToGame(bind[g.f]), I, 0.15 * size, 'c'));
+    knees.set(g.f, add(`${CR_MOUNT}knee ${g.label}`, -1, g.pole, I, 0.1 * size, 'c'));
+  }
+  B.forEach((b, i) => {
+    if(i === 0) return;
+    let p = i === hub || b.parent <= 0 ? body : at.get(b.parent);
+    if(leaf.has(i)) p = feet.get(i);
+    if(ctl.has(i)) p = add(ctl.get(i), p, crToGame(bind[i]), I, 0.15 * size, 'c', {fk: true});
+    const k = ik.get(i), pos = crToGame(bind[i]);
+    const rot = k ? crFrame(crSub(crToGame(bind[k.to]), pos), [0, -k.dir, 0]) : I;
+    const l = k ? crLen(crSub(bind[k.to], bind[i])) : 0.1 * size;
+    at.set(i, add(name(i), p, pos, rot, l, 'm', follow.has(i) ? {f: follow.get(i)} : null));
+  });
+  const rig = crRig(out);
+  rig.size = size;
+  rig.kind = B.some(b => /trunk/i.test(b.name || '')) ? 'elephant' : 'horse';
+  rig.legs = legInfo.map(g => ({a: at.get(g.a), b: at.get(g.b), leaf: at.get(g.f), foot: feet.get(g.f), knee: knees.get(g.f), dir: g.dir}));
+  return rig;
+}
+
+/* The mount's rig posed, as crSolve poses the rider's: a body, neck, head,
+   tail or trunk controller turns (and the body moves) what is under it, every
+   foot is where its controller is, and each leg reaches for it, bent toward
+   its knee controller. */
+function crSolveMount(rig, basis){
+  const B = rig.bones, W = new Array(B.length), own = {};
+  for(const b of B){
+    const ch = basis[b.f || b.n];
+    if(!ch || (b.c === 'm' && !b.f)) continue;
+    own[b.n] = b.fk || b.f ? {q: ch.q, e: ch.e} : ch;
+  }
+  for(let i = 0; i < B.length; i++){
+    const b = B[i], m = crBasis(rig, i, own);
+    W[i] = b.p < 0 ? crMul(b.m, m) : crMul(crMul(W[b.p], rig.rel[i]), m);
+  }
+  for(const g of rig.legs) crMountIk(rig, W, g.a, g.b, crPos(W[g.foot]), crPos(W[g.knee]));
+  return W;
+}
+
+/* A two-bone leg onto its foot: the knee in the plane of the hip, the foot and
+   the pole, on the pole's side, by the triangle the bones make; the first
+   bone twisted about itself until its -Z (which faced the pole at rest) faces
+   it again; the second the least turn onto the foot. Neither bone has a child
+   in the rig but the second (the foot's bones hang from its controller). */
+function crMountIk(rig, W, a, b, target, pole){
+  const A = rig.bones[a], Bb = rig.bones[b];
+  const base = crMul(W[A.p], rig.rel[a]), S = crPos(base), FA0 = crRot(base);
+  const LA = A.l, LB = Bb.l, to = crSub(target, S);
+  const D = Math.max(Math.abs(LA - LB) + 1e-6, Math.min(LA + LB - 1e-6, crLen(to) || 1e-6));
+  const dir = crLen(to) > 1e-9 ? crNorm(to) : crNorm(crR3(FA0, [0, 1, 0]));
+  const flat = (v, n) => { const p = crSub(v, crScl(n, crDot(v, n))); return crLen(p) > 1e-9 ? crNorm(p) : null; };
+  const side = flat(crSub(pole, S), dir) || flat(crR3(FA0, [0, 0, -1]), dir) || [1, 0, 0];
+  const along = (LA*LA - LB*LB + D*D) / (2*D), up = Math.sqrt(Math.max(0, LA*LA - along*along));
+  const E = crAdd(S, crAdd(crScl(dir, along), crScl(side, up)));
+  const ya = crNorm(crSub(E, S));
+  let FA = crR3Mul(crSwing(crNorm(crR3(FA0, [0, 1, 0])), ya), FA0);
+  const u = flat(crR3(FA, [0, 0, -1]), ya), w = flat(side, ya);
+  if(u && w) FA = crR3Mul(crAxisAngle(ya, Math.atan2(crDot(crCross(u, w), ya), crDot(u, w))), FA);
+  const FB0 = crR3Mul(FA, crRot(rig.rel[b]));
+  const FB = crR3Mul(crSwing(crNorm(crR3(FB0, [0, 1, 0])), crNorm(crSub(target, E))), FB0);
+  W[a] = crAff(FA, S);
+  W[b] = crAff(FB, E);
+}
+
+/* Starter poses, made on a horse (a camel takes them too) and an elephant;
+   each move is in the horse's metres, scaled by the mount's size (rig.size). */
+const CR_MOUNT_POSES = {
+  horse: [
+    ['standing', {}],
+    ['rearing', {body: {l: [0, -0.25, -0.2], e: [0.9, 0, 0]}, 'foot front left': {l: [0, -0.5, 0.95]},
+      'foot front right': {l: [0, -0.4, 0.8]}, 'foot back left': {l: [0, 0.1, 0]},
+      neck: {e: [-0.4, 0, 0]}, head: {e: [-0.3, 0, 0]}}],
+    ['galloping', {body: {l: [0, 0, 0.08], e: [0.05, 0, 0]}, 'foot front left': {l: [0, 0.75, 0.35]},
+      'foot front right': {l: [0, -0.45, 0.45]}, 'foot back left': {l: [0, 0.55, 0.15]}, 'foot back right': {l: [0, -0.6, 0.35]},
+      neck: {e: [-0.15, 0, 0]}, tail: {e: [0.35, 0, 0]}}],
+    ['charging', {body: {l: [0, 0.1, 0.02], e: [-0.1, 0, 0]}, 'foot front left': {l: [0, 0.85, 0.45]},
+      'foot front right': {l: [0, -0.25, 0.6]}, 'foot back left': {l: [0, 0.6, 0.2]}, 'foot back right': {l: [0, -0.75, 0.3]},
+      neck: {e: [-0.35, 0, 0]}, head: {e: [0.2, 0, 0]}, tail: {e: [0.45, 0, 0]}}],
+  ],
+  elephant: [
+    ['standing', {}],
+    ['trumpeting', {body: {l: [0, -0.1, -0.1], e: [0.08, 0, 0]}, 'foot front left': {l: [0, 0.15, 0.45]},
+      head: {e: [0.35, 0, 0]}, trunk: {e: [0.75, 0, 0]}}],
+    ['charging', {body: {l: [0, 0.1, -0.08]}, 'foot front left': {l: [0, 0.6, 0.35]},
+      'foot back right': {l: [0, -0.45, 0.25]}, head: {e: [-0.1, 0, 0]}, trunk: {e: [0.5, 0, 0]}}],
+  ],
+};
+/* The starter poses for this rig, as library poses ({n, b}), scaled to it. */
+function crMountPoses(rig){
+  const k = rig.size || 1;
+  return (CR_MOUNT_POSES[rig.kind] || CR_MOUNT_POSES.horse).map(([n, pose]) => {
+    const b = {};
+    for(const [c, ch] of Object.entries(pose)){
+      if(!rig.byName.has(CR_MOUNT + c)) continue;
+      b[CR_MOUNT + c] = Object.assign({}, ch.e ? {e: ch.e.slice()} : {}, ch.l ? {l: ch.l.map(v => v * k)} : {});
+    }
+    return {n, b};
+  });
 }

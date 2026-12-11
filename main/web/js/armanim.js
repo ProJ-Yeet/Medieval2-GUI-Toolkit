@@ -656,8 +656,10 @@ function armAnimPose(objs){
   if(m){
     const mt = m.data.times || [], ml = mt.length ? mt[mt.length - 1] : 0;
     const mf = ml > 0 ? ((a.t % ml) + ml) % ml / ml : 0, mtr = m.travel || [0, 0];
-    horse = {key: m.key, data: m.data, bind: m.bind, pose: v3aPose(m.data, a.t),
-             shift: [-mtr[0] * mf, isFinite(low) ? low : 0, -mtr[1] * mf]};
+    // 2026-12-11: under the card maker's rig, the mount is posed by its own (cgMountPose)
+    const mrig = rig && typeof cgMountPose === 'function' ? cgMountPose(m) : null;
+    horse = {key: m.key, data: m.data, bind: m.bind, pose: mrig || v3aPose(m.data, a.t),
+             shift: mrig ? [0, isFinite(low) ? low : 0, 0] : [-mtr[0] * mf, isFinite(low) ? low : 0, -mtr[1] * mf]};
     man = own;
     man.pose = v3aCarry(pose, horse.pose[m.hub], m.offset, horse.shift);
     man.shift = [0, 0, 0];

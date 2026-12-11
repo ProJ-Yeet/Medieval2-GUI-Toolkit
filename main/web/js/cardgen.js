@@ -333,6 +333,34 @@ function cgRigPose(anim){
   if(!rig || !anim) return null;
   return crPoseOn(rig,crSolve(rig,cg().rig.basis,cgRigType()),anim);
 }
+/* 2026-12-11: the mount under the rider, posed by a rig of its own built from
+   its skeleton (crMountRig), its controllers in the same basis as his. */
+function cgMountRig(){
+  const m = armAnim().mount;
+  if(!m || !m.data || !cgRigActive()) return null;
+  if(!CG_WORK.mountRig || CG_WORK.mountRig.data !== m.data) CG_WORK.mountRig = {data:m.data,rig:crMountRig(m.data)};
+  return CG_WORK.mountRig.rig;
+}
+function cgMountPose(m){
+  const rig = cgMountRig();
+  return rig && m && m.data === CG_WORK.mountRig.data ? crPoseOn(rig,crSolveMount(rig,cg().rig.basis),m.data) : null;
+}
+/* Every controller the bone list offers: the rider's, then the mount's. */
+function cgBoneNames(){
+  const mr = cgMountRig();
+  return [...CG_BONES,...(mr ? mr.bones.filter(b => b.c === 'c').map(b => b.n) : [])];
+}
+const cgMountFk = name => { const mr = crIsMount(name) && cgMountRig(), i = mr ? mr.byName.get(name) : undefined; return i !== undefined && !!mr.bones[i].fk; };
+const CG_MOUNT_POSE_KEYS = {standing:'cards.gen_mount_standing',rearing:'cards.gen_mount_rearing',galloping:'cards.gen_mount_galloping',charging:'cards.gen_mount_charging',trumpeting:'cards.gen_mount_trumpeting'};
+/* A starter pose on the mount, the rider left as he is. */
+function cgMountPoseApply(n){
+  const mr = cgMountRig(), p = mr && crMountPoses(mr).find(x => x.n === n);
+  if(!p) return;
+  const r = cg().rig;
+  r.basis = Object.assign(Object.fromEntries(Object.entries(r.basis).filter(([k]) => !crIsMount(k))),JSON.parse(JSON.stringify(p.b)));
+  r.mountPick = n;
+  cgFitChanged(); cgPaint();
+}
 /* The unit source's own model and animation state. ARM.anim is Armory's; while
    a unit is shown here it is held aside (CG_UNIT.held) and given back when
    Armory Studio, or its model here, is shown again. */
@@ -1022,6 +1050,7 @@ function cgRigHtml(){
   return `<div class="cgrig">${cgField(tt('cards.gen_rig'), cgSelectHtml('rig','type',[['auto',tt('cards.gen_rig_auto',{rig:cgRigType()})],...['infantry','archer','dwarf'].map(t => [t,t])]))}
     <label class="armcheck" title="${ttA('cards.gen_two_hands_title')}"><input type="checkbox" ${((r.basis.Switch || {}).l || [0,0])[1] > 0 ? 'checked' : ''} onchange="cgTwoHands(this.checked)">${tt('cards.gen_two_hands')}</label>
     <button class="mini" onclick="cg().rig.basis={};cgFitChanged();cgPaint()">${tt('cards.gen_rig_reset')}</button>
+    ${cgMountRig() ? cgField(tt('cards.gen_mount_pose'), `<select onchange="cgMountPoseApply(this.value)">${crMountPoses(cgMountRig()).map(p => `<option value="${esc(p.n)}"${r.mountPick === p.n ? ' selected' : ''}>${tt(CG_MOUNT_POSE_KEYS[p.n])}</option>`).join('')}</select>`) : ''}
     <div id="cgBone">${cgBoneHtml()}</div></div>`;
 }
 /* 2026-11-23: the pose library as pictures, each pose drawn on this model
@@ -2057,11 +2086,25 @@ function cgOverlay(){
     const point = cgScreenPoint(game);
     CG_WORK.handles.push({name,i,point,W,game});
   }
+  // 2026-12-11: the mount's controllers, where its rig puts them, lifted as it is
+  const mr = cgMountRig(), carry = armAnim().carry;
+  if(mr && carry){
+    const MW = crSolveMount(mr,cg().rig.basis);
+    mr.bones.forEach((b,i) => {
+      if(b.c !== 'c') return;
+      const game = crToGame(crPos(MW[i])).map((v,j) => v+carry.lift[j]);
+      CG_WORK.handles.push({name:b.n,i,point:cgScreenPoint(game),W:MW,game});
+    });
+  }
   const radius = Math.max(6,hd.width/90);
   ctx.lineWidth = Math.max(1,hd.width/400); ctx.globalAlpha = 0.85;
   for(const side of ['left','right']) for(const pair of [['elbow','frist'],['knee','angle']]){
-    const a = CG_WORK.handles.find(x => x.name.includes(pair[0]) && x.name.includes(side)), b = CG_WORK.handles.find(x => x.name.includes(pair[1]) && x.name.includes(side));
+    const a = CG_WORK.handles.find(x => !crIsMount(x.name) && x.name.includes(pair[0]) && x.name.includes(side)), b = CG_WORK.handles.find(x => !crIsMount(x.name) && x.name.includes(pair[1]) && x.name.includes(side));
     if(a && b){ ctx.strokeStyle = side === 'left' ? '#58aaff' : '#ff7766'; ctx.beginPath(); ctx.moveTo(...a.point); ctx.lineTo(...b.point); ctx.stroke(); }
+  }
+  for(const a of CG_WORK.handles){
+    const b = crIsMount(a.name) && a.name.startsWith(CR_MOUNT + 'knee ') && CG_WORK.handles.find(x => x.name === CR_MOUNT + 'foot ' + a.name.slice(CR_MOUNT.length + 5));
+    if(b){ ctx.strokeStyle = /left/.test(a.name) ? '#58aaff' : '#ff7766'; ctx.beginPath(); ctx.moveTo(...a.point); ctx.lineTo(...b.point); ctx.stroke(); }
   }
   for(const h of CG_WORK.handles){
     const [x,y] = h.point, picked = h.name === CG_WORK.boneSel, active = picked || h.name === CG_WORK.hover;
@@ -2070,7 +2113,7 @@ function cgOverlay(){
     ctx.fillStyle = /left/.test(h.name) ? '#58aaff' : /right/.test(h.name) ? '#ff7766' : (pref.colours || {}).accent || '#f4ce61';
     ctx.strokeStyle = active ? '#fff' : '#181818'; ctx.beginPath();
     if(/elbow|knee/.test(h.name)){ ctx.moveTo(x,y-r); ctx.lineTo(x+r,y); ctx.lineTo(x,y+r); ctx.lineTo(x-r,y); ctx.closePath(); }
-    else if(/angle/.test(h.name)) ctx.rect(x-r,y-r*0.6,r*2,r*1.2);
+    else if(/angle|Mount foot/.test(h.name)) ctx.rect(x-r,y-r*0.6,r*2,r*1.2);
     else ctx.arc(x,y,r,0,Math.PI*2);
     ctx.fill(); ctx.stroke();
   }
@@ -2248,7 +2291,7 @@ function cgWire(){
       cgSyncCamera(); cgMoved();
     }else if(drag.kind === 'rig'){
       const name = drag.handle.name;
-      if(name === 'IK Head'){
+      if(name === 'IK Head' || cgMountFk(name)){
         const ch = c.rig.basis[name] = {...c.rig.basis[name]}, angles = ch.e ? [...ch.e] : ch.q ? crToEuler(crQuat(ch.q)) : [0,0,0];
         angles[0] += dy*0.003; angles[2] += dx*0.003; ch.e = angles; delete ch.q;
       }else cgBoneMove(name,dx,dy,'');
@@ -2300,7 +2343,7 @@ function cgBoneHtml(){
   const name = CG_WORK.boneSel || '', ch = name ? cg().rig.basis[name] || {} : {};
   const l = ch.l || [0,0,0], e = ch.e || (ch.q ? crToEuler(crQuat(ch.q)) : [0,0,0]), op = CG_WORK.op;
   const num = (k,i,v,step) => `<input class="armnum" type="number" step="${step}" value="${Math.round(v*1000)/1000}" onchange="cgBoneSet('${k}',${i},+this.value)">`;
-  return `${cgField(tt('cards.gen_bone'), `<select onchange="cgBoneSelect(this.value)"><option value="">${tt('cards.gen_bone_none')}</option>${CG_BONES.map(n => `<option value="${esc(n)}"${n === name ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`)}
+  return `${cgField(tt('cards.gen_bone'), `<select onchange="cgBoneSelect(this.value)"><option value="">${tt('cards.gen_bone_none')}</option>${cgBoneNames().map(n => `<option value="${esc(n)}"${n === name ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`)}
     ${name ? `<div class="cgbonegrid"><span>${tt('cards.gen_bone_loc')}</span>${l.map((v,i) => num('l',i,v,0.01)).join('')}<span>${tt('cards.gen_bone_rot')}</span>${e.map((v,i) => num('e',i,v*180/Math.PI,1)).join('')}</div>
     <div class="armexprow"><button class="mini${op && op.bone && op.kind === 'g' ? ' on' : ''}" title="${ttA('cards.gen_bone_move_title')}" onclick="cgOpStart('g',true)">${tt('cards.gen_bone_move')}</button>
       <button class="mini${op && op.bone && op.kind === 'r' ? ' on' : ''}" title="${ttA('cards.gen_bone_turn_title')}" onclick="cgOpStart('r',true)">${tt('cards.gen_bone_turn')}</button>
@@ -2346,9 +2389,9 @@ function cgOpBone(op,p,dx,dy){
 /* Blender's axis k (Z up) in the game's space (y up), and back. */
 const cgBlenderAxis = k => { const b = [0,0,0]; b[k] = 1; return [b[0],b[2],b[1]]; };
 function cgBoneBase(name){
-  const c = cg(), rig = cgRigLayout(), i = rig ? rig.byName.get(name) : undefined;
+  const c = cg(), mount = crIsMount(name), rig = mount ? cgMountRig() : cgRigLayout(), i = rig ? rig.byName.get(name) : undefined;
   if(i === undefined) return null;
-  const W = crSolve(rig,c.rig.basis,cgRigType()), bone = rig.bones[i];
+  const W = mount ? crSolveMount(rig,c.rig.basis) : crSolve(rig,c.rig.basis,cgRigType()), bone = rig.bones[i];
   return bone.p < 0 ? bone.m : crMul(W[bone.p],rig.rel[i]);
 }
 function cgBoneMove(name,dx,dy,axis){

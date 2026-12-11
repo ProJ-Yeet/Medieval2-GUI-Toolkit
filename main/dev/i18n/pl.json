@@ -16031,5 +16031,11 @@
  "eng.armunit.path_long": "Najdłuższa ścieżka wpisu, {path}, ma {n} znaków. Ścieżka o długości 127 znaków spowodowała awarię bitwy, która wczytywała ten model, a ścieżki o długości 120 znaków zostały wczytane. Skróć nazwę wpisu lub folderu.",
  "eng.crashrules.path_long": "Wiersz {x}: ścieżka {path} ma {n} znaków. Ścieżka o długości 127 znaków spowodowała awarię bitwy, która wczytywała ten model, a ścieżki o długości 120 znaków zostały wczytane. Nadaj modelowi krótszą nazwę lub umieść go w krótszym folderze.",
  "armory.no_webgl": "Ta przeglądarka nie obsługuje renderowania 3D (WebGL jest wyłączony lub zablokowany), więc modele i ich obrazy pozostają puste. W przeglądarce Firefox otwórz about:config i ustaw webgl.disabled na false; na starszej karcie graficznej ustaw również webgl.force-enabled na true. Następnie załaduj ponownie stronę. W przeglądarkach Chrome, Edge i Brave WebGL jest włączony.",
- "eng.casanim.positions_start_after_a_gap": "jego klucze pozycji zaczynają się {gap:,} bajtów po końcu kluczy rotacji; są odczytywane pod adresem wskazanym przez przesunięcia"
+ "eng.casanim.positions_start_after_a_gap": "jego klucze pozycji zaczynają się {gap:,} bajtów po końcu kluczy rotacji; są odczytywane pod adresem wskazanym przez przesunięcia",
+ "cards.gen_mount_pose": "Poza wierzchowca",
+ "cards.gen_mount_standing": "Stojący",
+ "cards.gen_mount_rearing": "Wspięty",
+ "cards.gen_mount_galloping": "Galopujący",
+ "cards.gen_mount_charging": "Szarżujący",
+ "cards.gen_mount_trumpeting": "Trąbiący"
 }
