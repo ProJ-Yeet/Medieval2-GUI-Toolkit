@@ -386,6 +386,62 @@ armf = math.dist(fbig["bone_rupperarm"], fbig["bone_relbow"])
 check(f"a man's walk carried onto the same bones 2.1 times as long is not copied byte for byte "
       f"(upper arm {arm0:.3f} to {armf:.3f}, pelvis {f0['bone_pelvis'][1]:.3f} to {fbig['bone_pelvis'][1]:.3f})",
       not fit_row.errors and abs(armf / arm0 - 2.1) < 0.02 and abs(fbig["bone_pelvis"][1] / f0["bone_pelvis"][1] - 2.1) < 0.05)
+
+
+def qmat(q):
+    x, y, z, w = q
+    return ((1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)),
+            (2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)),
+            (2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)))
+
+
+def fk(anim, k):
+    """Each bone's world place on key ``k``, rotations and all (v3aPose's way)."""
+    mm = lambda a, b: tuple(tuple(sum(a[r][i] * b[i][c] for i in range(3)) for c in range(3)) for r in range(3))
+    mv = lambda m, v: tuple(sum(m[r][i] * v[i] for i in range(3)) for r in range(3))
+    world, out = [], {}
+    for t in anim.tracks:
+        j = min(k, t.rot_keys - 1) if t.rot_keys else -1
+        q = tuple(t.rot[j * 4:j * 4 + 4]) if j >= 0 else (0.0, 0.0, 0.0, 1.0)
+        jp = min(k, t.pos_keys - 1) if t.pos_keys else -1
+        p = tuple(t.pivot[i] + (t.pos[jp * 3 + i] if jp >= 0 else 0.0) for i in range(3))
+        if t.parent is None or t.parent < 0:
+            m, at = qmat(q), p
+        else:
+            pm, pp = world[t.parent]
+            m, at = mm(pm, qmat(q)), tuple(a + b for a, b in zip(pp, mv(pm, p)))
+        world.append((m, at))
+        out[t.name.lower()] = at
+    return out
+
+
+def aim_error(src, dst, a, b, keys):
+    """The worst angle, over ``keys``, between bone a to bone b in each."""
+    worst = 0.0
+    for k in keys:
+        s, d = fk(src, k), fk(dst, k)
+        u = [s[b][i] - s[a][i] for i in range(3)]
+        v = [d[b][i] - d[a][i] for i in range(3)]
+        c = sum(x * y for x, y in zip(u, v)) / (math.hypot(*u) * math.hypot(*v) or 1)
+        worst = max(worst, math.degrees(math.acos(max(-1.0, min(1.0, c)))))
+    return worst
+
+
+# 2026-12-12: a troll's bones do not point the way a man's do at rest (its
+# arms 10 to 17 degrees off). A man's rotations copied as they are aim its
+# limbs that much wrong; turned by each bone's rest difference, they aim
+# where the man's do. Here the target's elbow is turned 30 degrees at rest.
+import copy  # noqa: E402
+skew = copy.deepcopy(animkit._base(packs_now, "MTW2_Spear_troll"))
+el = next(b for b in skew.bones if b.name.lower() == "bone_relbow")
+c30, s30 = math.cos(math.radians(30)), math.sin(math.radians(30))
+el.pos = (el.pos[0] * c30 - el.pos[1] * s30, el.pos[0] * s30 + el.pos[1] * c30, el.pos[2])
+skew_row = animkit.carry(dest, packs_now, skew, WALK, animkit.Change(slot=WALK, skeleton="MTW2_Spear"))
+frames = range(0, len(a0.key_times), max(1, len(a0.key_times) // 6))
+err = aim_error(a0, skew_row.loose_anim, "bone_rupperarm", "bone_relbow", frames)
+err_hand = aim_error(a0, skew_row.loose_anim, "bone_relbow", "bone_rhand", frames)
+check(f"carried onto bones that point another way at rest, the upper arm and forearm aim where the man's do "
+      f"(worst {err:.2f} and {err_hand:.2f} degrees off)", not skew_row.errors and err < 1.0 and err_hand < 1.0)
 transfer.undo(res["id"])
 check("one Undo takes the whole scaled skeleton out", shas(Mod(dest.root)) == before)
 p = animkit.plan_kit(dest, "MTW2_Spear", "MTW2_Spear_one", [], scale=[1, 1, 1])

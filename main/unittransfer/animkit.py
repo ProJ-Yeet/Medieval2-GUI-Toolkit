@@ -217,6 +217,7 @@ def carry(mod, packs: animpack.Packs, base: animpack.PackedSkeleton, slot: int,
             shift = animslot.root_shift(anim, base)
             if same and not change.scale and not change.bone_map:
                 k = animslot.fit_root(moved, ssk, base, nq)
+                animslot.fit_rest(moved, ssk)
                 row.notes.append(_i18n.msg("eng.animkit.fitted_to_bones", "carried onto this skeleton's own bone lengths; its root moves {k:.2f} times as far", k=k))
             elif shift:
                 row.notes.append(shift)

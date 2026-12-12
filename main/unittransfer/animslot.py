@@ -212,6 +212,86 @@ def _leg_depth(sk: animpack.PackedSkeleton, nq: int) -> float:
     return max(0.0, -min((p[1] for p in at), default=0.0))
 
 
+def _qmul(a, b):
+    ax, ay, az, aw = a
+    bx, by, bz, bw = b
+    return (aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx,
+            aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz)
+
+
+def _qrot(q, v):
+    """``v`` turned by ``q`` (x, y, z, w)."""
+    x, y, z, w = _qmul(_qmul(q, (v[0], v[1], v[2], 0.0)), (-q[0], -q[1], -q[2], q[3]))
+    return (x, y, z)
+
+
+def _arc(u, v):
+    """The least turn taking direction ``u`` onto ``v``, or None for no turn."""
+    lu, lv = math.hypot(*u), math.hypot(*v)
+    if lu < 1e-4 or lv < 1e-4:
+        return None
+    u, v = [c / lu for c in u], [c / lv for c in v]
+    d = sum(a * b for a, b in zip(u, v))
+    if d > 1 - 1e-9:
+        return None
+    if d < -1 + 1e-9:                       # opposite: half a turn about any side axis
+        ax = (0.0, -u[2], u[1]) if abs(u[0]) < 0.9 else (-u[2], 0.0, u[0])
+        n = math.hypot(*ax)
+        return (ax[0] / n, ax[1] / n, ax[2] / n, 0.0)
+    c = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+    q = (c[0], c[1], c[2], 1.0 + d)
+    n = math.sqrt(sum(x * x for x in q))
+    return tuple(x / n for x in q)
+
+
+def fit_rest(anim: casanim.Animation, src: animpack.PackedSkeleton) -> int:
+    """``anim``'s rotations (carried by :func:`onto` onto another skeleton of
+    the same bone names) turned so each bone's limb points where ``src``'s
+    does, not where the same turn sends this skeleton's: a troll's arms rest
+    10 to 17 degrees from a man's, and a man's walk copied as it is aims
+    them that far off (2026-12-12). Each bone gets the least turn ``A`` from
+    its own rest direction to its child's in ``src``; its keys become
+    ``A_parent^-1 * q * A`` and its position keys are turned by
+    ``A_parent^-1``, so every bone's world turn is the source's times its own
+    ``A``. Returns how many bones were turned."""
+    s = src.scale or 1.0
+    rest = {b.name.lower(): tuple(v / s for v in b.pos) for b in src.bones}
+    tracks = anim.tracks
+    kids: Dict[int, List[int]] = {}
+    for i, t in enumerate(tracks):
+        if t.parent is not None and t.parent >= 0:
+            kids.setdefault(t.parent, []).append(i)
+    turn: Dict[int, Tuple[float, float, float, float]] = {}
+    for i, t in enumerate(tracks):
+        # a limb's segment only: one child, both long enough to have a way to
+        # point, and pointing roughly the same way. A torso with a head and two
+        # clavicles keeps the troll's hunch, a head is not aimed by its jaw and
+        # brow (86 to 120 degrees apart on Reforged_Troll, it looked at the sky)
+        aim = kids.get(i, [])
+        if len(aim) != 1 or tracks[aim[0]].name.lower() not in rest:
+            continue
+        d, m = tracks[aim[0]].pivot, rest[tracks[aim[0]].name.lower()]
+        if math.hypot(*d) < 0.03 or math.hypot(*m) < 0.03:
+            continue
+        q = _arc(d, m)
+        if q is not None and 2 * math.degrees(math.acos(min(1.0, abs(q[3])))) < 45:
+            turn[i] = q
+    if not turn:
+        return 0
+    one = (0.0, 0.0, 0.0, 1.0)
+    for i, t in enumerate(tracks):
+        a = turn.get(i, one)
+        pa = turn.get(t.parent, one) if t.parent is not None and t.parent >= 0 else one
+        if a is one and pa is one:
+            continue
+        inv = (-pa[0], -pa[1], -pa[2], pa[3])
+        keys = [tuple(t.rot[k * 4:k * 4 + 4]) for k in range(t.rot_keys)] or [one]
+        t.rot = array("f", [c for q in keys for c in _qmul(_qmul(inv, q), a)])
+        if pa is not one and t.pos_keys:
+            t.pos = array("f", [c for k in range(t.pos_keys) for c in _qrot(inv, t.pos[k * 3:k * 3 + 3])])
+    return len(turn)
+
+
 def fit_root(anim: casanim.Animation, src: animpack.PackedSkeleton, dst: animpack.PackedSkeleton,
              nq: int) -> float:
     """``anim``'s root keys (carried by :func:`onto`) moved to ``dst``'s legs:
