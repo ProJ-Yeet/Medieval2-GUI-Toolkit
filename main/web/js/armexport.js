@@ -1448,19 +1448,21 @@ function armExpModBody(){
    "anim" is the scale set in the animation panel's Scale. */
 function armExpBodyScale(){
   const k = armExpMod().bodyScale || '';
-  if(ARM_BODY_SCALES[k]) return {scale: ARM_BODY_SCALES[k], scale_tag: k};
+  // 2026-12-12: a body preset is EUR's own shape for that body (armunit _scale_steps)
+  if(ARM_BODY_SCALES[k]) return {shape: k, scale_tag: k};
   const a = ARM.anim;
+  if(k === 'anim' && a && ARM_BODY_SCALES[a.scalePreset]) return {shape: a.scalePreset, scale_tag: a.scalePreset};
   if(k === 'anim' && a && a.scale && a.scale.some(v => +v !== 1)) return {scale: a.scale.map(Number), scale_tag: a.scalePreset || ''};
   const xyz = armExpMod().bodyXYZ;
   if(k === 'custom' && Array.isArray(xyz) && xyz.every(v => +v > 0) && xyz.some(v => +v !== 1)) return {scale: xyz.map(Number), scale_tag: ''};
   return {};
 }
 function armExpBodyScaleHtml(){
-  const m = armExpMod(), a = ARM.anim, own = a && a.scale && a.scale.some(v => +v !== 1);
+  const m = armExpMod(), a = ARM.anim, own = a && a.scale && a.scale.some(v => +v !== 1) && !ARM_BODY_SCALES[a.scalePreset];
   const opt = (v, label) => `<option value="${v}"${(m.bodyScale || '') === v ? ' selected' : ''}>${esc(label)}</option>`;
   return `<div class="armexprow"><label title="${ttA('armory.exp_body_scale_title')}">${tt('armory.exp_body_scale')}<select onchange="armExpModSet('bodyScale', this.value)">
     ${opt('', tt('armory.exp_body_scale_none'))}
-    ${Object.keys(ARM_BODY_SCALES).map(k => opt(k, `${armBodyLabel(k)} (${ARM_BODY_SCALES[k].join(' / ')})`)).join('')}
+    ${Object.keys(ARM_BODY_SCALES).map(k => opt(k, `${armBodyLabel(k)} (${tt('armory.anim_body_eur')})`)).join('')}
     ${own ? opt('anim', tt('armory.exp_body_scale_anim', {scale: a.scale.join(' / ')})) : ''}
     ${opt('custom', tt('armory.exp_body_scale_custom'))}</select></label>
     ${m.bodyScale === 'custom' ? ['X', 'Y', 'Z'].map((axis, i) => `<label>${axis}<input type="number" class="armnum" min="0.01" step="0.01" value="${esc((m.bodyXYZ || [1, 1, 1])[i])}"

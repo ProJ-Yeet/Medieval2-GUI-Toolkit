@@ -14705,5 +14705,8 @@
  "armory.anim_fit": "Modelin iskeletine uyarla ({base})",
  "armory.anim_fit_title": "{source} animasyonlarının tümünü {base} iskeletinin kendi kemiklerine aktararak yeni bir iskelet olarak kaydedin. Model eşit oranda ölçeklendirilmiş bir insan değilse, örneğin uzun kollu bir trolse bu seçeneği kullanın. {base} iskeletinin kendisi değişmeden kalır.",
  "armory.anim_fit_confirm": "{source} kaynağındaki {n} animasyonu, {base} iskeletinin kemiklerine adı {name} olan yeni bir iskelet olarak kaydedilsin mi? {base} iskeletini kullanan birimler olduğu gibi kalır.",
- "armory.anim_fit_saved": "{name} kaydedildi: {source} animasyonları {base} iskeletinin kemikleri üzerinde. Şimdi oynatılıyor."
+ "armory.anim_fit_saved": "{name} kaydedildi: {source} animasyonları {base} iskeletinin kemikleri üzerinde. Şimdi oynatılıyor.",
+ "armory.anim_body_eur": "EUR'a özgü şekil",
+ "armory.anim_body_shape_note": "Her kemik, Divide and Conquer EUR içindeki {body} modelindeki karşılık gelen kemikle aynı uzunluktadır; her uzuv insandaki gibi yönlendirilir. Ölçek değerleri 1'de kalır.",
+ "eng.animkit.no_body_shape": "{shape}: bir vücut şekli değil veya bir ölçekle verilmiş"
 }

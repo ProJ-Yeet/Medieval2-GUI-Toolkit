@@ -384,18 +384,25 @@ def _flag_fix(mod, req: dict) -> Tuple[dict, str]:
 def _scale_steps(mod, req: dict, clone: str) -> Tuple[List[dict], Dict[str, str]]:
     """The body scale (``scale``, x y z, and ``scale_tag``): each skeleton the
     clone plays, scaled whole into ``<skeleton>_<tag>`` unless the mod's pack
-    has that already. Returns the kit steps and the renaming for the entry."""
-    sc = req.get("scale")
-    if not sc:
+    has that already. Returns the kit steps and the renaming for the entry.
+    With ``shape`` (troll, dwarf, goblin) each is carried onto that body's own
+    bone lengths, as Divide and Conquer EUR's are (2026-12-12), not scaled."""
+    sc, shape = req.get("scale"), str(req.get("shape") or "").lower()
+    if not sc and not shape:
         return [], {}
-    try:
-        nums = [float(v) for v in sc]
-    except (TypeError, ValueError):
-        nums = []
-    if len(nums) != 3 or not all(v > 0 for v in nums):
-        raise InstallError(_i18n.msg("eng.armunit.scale_numbers", "the body scale is three numbers above 0"))
+    nums = None
+    if shape:
+        if animslot.body_shape(shape) is None:
+            raise InstallError(_i18n.msg("eng.animkit.no_body_shape", "{shape}: not a body shape, or given with a scale", shape=repr(shape)))
+    else:
+        try:
+            nums = [float(v) for v in sc]
+        except (TypeError, ValueError):
+            nums = []
+        if len(nums) != 3 or not all(v > 0 for v in nums):
+            raise InstallError(_i18n.msg("eng.armunit.scale_numbers", "the body scale is three numbers above 0"))
     tag = re.sub(r"[^A-Za-z0-9_-]", "", str(req.get("scale_tag") or "")) \
-        or "x" + "_".join(f"{v:g}" for v in dict.fromkeys(nums)).replace(".", "p")
+        or shape or "x" + "_".join(f"{v:g}" for v in dict.fromkeys(nums)).replace(".", "p")
     e = mod.modeldb.by_name().get(clone)
     if e is None:
         return [], {}
@@ -407,8 +414,8 @@ def _scale_steps(mod, req: dict, clone: str) -> Tuple[List[dict], Dict[str, str]
     for s in dict.fromkeys(e.skeletons()):
         name = f"{s}_{tag}"[:63]
         if packs.skels.first(name) is None:
-            steps.append({"kind": "skeleton", "scale": nums,
-                          "plan": animkit.plan_kit(mod, s, name, [], scale=nums)})
+            steps.append({"kind": "skeleton", "scale": nums, "shape": shape,
+                          "plan": animkit.plan_kit(mod, s, name, [], scale=nums, shape=shape)})
         names[s.lower()] = name
     return steps, names
 
@@ -576,7 +583,7 @@ def apply_install(mod_of, mod_name: str, req: dict, invalidate=None, facts_of=No
     # the scaled skeletons first, each planned again after the one before it
     # (they append to the same packs), then the steps as planned
     for st in [s for s in planned["steps"] if s["kind"] == "skeleton"]:
-        kp = animkit.plan_kit(mod, st["plan"].base, st["plan"].name, [], scale=st["scale"])
+        kp = animkit.plan_kit(mod, st["plan"].base, st["plan"].name, [], scale=st["scale"], shape=st.get("shape") or "")
         if not kp.ok:
             raise InstallError("; ".join(kp.payload()["errors"]))
         records.append(animkit.apply_kit(kp))

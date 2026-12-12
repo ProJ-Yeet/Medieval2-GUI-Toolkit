@@ -203,13 +203,86 @@ def _same_shape(a: animpack.PackedSkeleton, b: animpack.PackedSkeleton, nq: int,
                for x, y in zip(a.bones[:nq], b.bones[:nq]))
 
 
+def rest_of(sk: animpack.PackedSkeleton) -> Dict[str, Tuple[float, float, float]]:
+    """Each bone's offset from its parent, by name (lower case), over its scale."""
+    s = sk.scale or 1.0
+    return {b.name.lower(): tuple(v / s for v in b.pos) for b in sk.bones}
+
+
+def _depth(offsets: List[Tuple[float, float, float]], parents: List[int]) -> float:
+    """How far the lowest bone sits below the first (the root) at rest."""
+    at: List[Tuple[float, float, float]] = []
+    for i, (o, par) in enumerate(zip(offsets, parents)):
+        base = at[par] if 0 <= par < i else (0.0, 0.0, 0.0)
+        at.append(tuple(base[k] + o[k] for k in range(3)))
+    return max(0.0, at[0][1] - min(p[1] for p in at)) if at else 0.0
+
+
 def _leg_depth(sk: animpack.PackedSkeleton, nq: int) -> float:
     """How far the lowest of the first ``nq`` bones sits below the root at rest."""
+    s = sk.scale or 1.0
+    bones = sk.bones[:nq]
+    return _depth([tuple(v / s for v in b.pos) for b in bones], [b.parent for b in bones])
+
+
+def body_shape(name: str) -> Optional[Dict[str, Tuple[float, float, float]]]:
+    """A body preset's bone offsets by name (data/body_shapes.json: Divide and
+    Conquer EUR's own troll, dwarf and goblin), or None for an unknown one."""
+    import json
+    try:
+        data = json.loads((Path(__file__).parent / "data" / "body_shapes.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    hit = data.get(str(name or "").lower())
+    return {k: tuple(v) for k, v in hit["bones"].items()} if isinstance(hit, dict) else None
+
+
+def shape_bones(sk: animpack.PackedSkeleton, shape: Dict[str, Tuple[float, float, float]]) -> None:
+    """``sk``'s bones at ``shape``'s offsets, where it names them: each
+    offset, and its inverse bind's translation (minus the bone's place at
+    rest; every bind turn is none), over the skeleton's scale."""
     s, at = sk.scale or 1.0, []
-    for i, bone in enumerate(sk.bones[:nq]):
-        par = at[bone.parent] if 0 <= bone.parent < i else (0.0, 0.0, 0.0)
-        at.append(tuple(par[k] + bone.pos[k] / s for k in range(3)))
-    return max(0.0, -min((p[1] for p in at), default=0.0))
+    for i, b in enumerate(sk.bones):
+        if b.name.lower() in shape:
+            b.pos = tuple(v * s for v in shape[b.name.lower()])
+        base = at[b.parent] if 0 <= b.parent < i else (0.0, 0.0, 0.0)
+        at.append(tuple(base[k] + b.pos[k] for k in range(3)))
+        m = list(b.matrix)
+        m[3], m[7], m[11] = -at[-1][0], -at[-1][1], -at[-1][2]
+        b.matrix = tuple(m)
+
+
+def reshape_anim(anim: casanim.Animation, shape: Dict[str, Tuple[float, float, float]]) -> casanim.Animation:
+    """A copy of ``anim`` on ``shape``'s bone lengths (a man's walk as a
+    troll's, 2026-12-12): each bone's pivot the shape's, its motion kept, the
+    root moved to the new legs (:func:`fit_root`'s rule) and each limb aimed
+    as it was (:func:`fit_rest`)."""
+    import copy
+    a = copy.deepcopy(anim)
+    tracks = a.tracks[1:]
+    if not tracks:
+        return a
+    rest = {t.name.lower(): tuple(t.pivot) for t in tracks}
+    parents = [t.parent - 1 for t in tracks]
+    k0 = _depth([t.pivot for t in tracks], parents)
+    src_root = tuple(tracks[0].pivot)
+    for t in tracks:
+        if t.name.lower() in shape:
+            t.pivot = tuple(shape[t.name.lower()])
+    k1 = _depth([t.pivot for t in tracks], parents)
+    _move_root(tracks[0], src_root, k1 / k0 if k0 >= 0.1 and k1 >= 0.1 else 1.0)
+    fit_rest(a, rest)
+    return a
+
+
+def _move_root(root: casanim.Track, src_pivot, k: float) -> None:
+    """The root's keys taking it ``k`` times as far as they took it from
+    ``src_pivot``, measured from its own pivot now."""
+    if not root.pos_keys:
+        root.pos = array("f", [src_pivot[i] * k - root.pivot[i] for i in range(3)]) if k != 1.0 else root.pos
+        return
+    root.pos = array("f", [(src_pivot[j % 3] + root.pos[j]) * k - root.pivot[j % 3]
+                           for j in range(len(root.pos))])
 
 
 def _qmul(a, b):
@@ -244,7 +317,7 @@ def _arc(u, v):
     return tuple(x / n for x in q)
 
 
-def fit_rest(anim: casanim.Animation, src: animpack.PackedSkeleton) -> int:
+def fit_rest(anim: casanim.Animation, rest: Dict[str, Tuple[float, float, float]]) -> int:
     """``anim``'s rotations (carried by :func:`onto` onto another skeleton of
     the same bone names) turned so each bone's limb points where ``src``'s
     does, not where the same turn sends this skeleton's: a troll's arms rest
@@ -253,9 +326,8 @@ def fit_rest(anim: casanim.Animation, src: animpack.PackedSkeleton) -> int:
     its own rest direction to its child's in ``src``; its keys become
     ``A_parent^-1 * q * A`` and its position keys are turned by
     ``A_parent^-1``, so every bone's world turn is the source's times its own
-    ``A``. Returns how many bones were turned."""
-    s = src.scale or 1.0
-    rest = {b.name.lower(): tuple(v / s for v in b.pos) for b in src.bones}
+    ``A``. ``rest`` is the source's bone offsets by name (:func:`rest_of`).
+    Returns how many bones were turned."""
     tracks = anim.tracks
     kids: Dict[int, List[int]] = {}
     for i, t in enumerate(tracks):
@@ -302,8 +374,8 @@ def fit_root(anim: casanim.Animation, src: animpack.PackedSkeleton, dst: animpac
     if a < 0.1 or b < 0.1 or len(anim.tracks) < 2:
         return 1.0
     k = b / a
-    root = anim.tracks[1]
-    root.pos = array("f", [v * k for v in root.pos])
+    s = src.scale or 1.0
+    _move_root(anim.tracks[1], tuple(v / s for v in src.bones[0].pos), k)
     return k
 
 

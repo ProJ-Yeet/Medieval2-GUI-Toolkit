@@ -204,6 +204,14 @@ def apply_edits(anim: casanim.Animation, edits: Optional[Dict]) -> casanim.Anima
                 hub.pos[k * 3] -= (last[0] - first[0]) * f
                 hub.pos[k * 3 + 2] -= (last[2] - first[2]) * f
 
+    if e.get("shape"):
+        # 2026-12-12: a body preset's own bone lengths (EUR's troll, dwarf, goblin)
+        from . import animslot
+        body = animslot.body_shape(str(e["shape"]))
+        if body is None:
+            raise EditError(_i18n.msg("eng.animkit.no_body_shape", "{shape}: not a body shape, or given with a scale", shape=repr(e["shape"])))
+        a = animslot.reshape_anim(a, body)
+
     scale = e.get("scale")
     if scale:
         sx, sy, sz = (float(v) for v in scale)

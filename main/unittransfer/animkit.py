@@ -69,6 +69,9 @@ class Change:
     turn: Optional[Tuple[float, float]] = None
     #: the action's pivots and position keys scaled, x y z (a troll from a man)
     scale: Optional[Tuple[float, float, float]] = None
+    #: 2026-12-12: the action carried onto a body preset's bone lengths
+    #: (animslot.body_shape: EUR's troll, dwarf or goblin), each limb aimed
+    shape: Optional[Dict[str, Tuple[float, float, float]]] = None
 
     @classmethod
     def from_dict(cls, d: dict) -> "Change":
@@ -193,7 +196,7 @@ def carry(mod, packs: animpack.Packs, base: animpack.PackedSkeleton, slot: int,
         same = animslot._same_bones(ssk, base, nq)
         # 2026-12-12: same bone names, other lengths (a man's actions on a
         # troll's bones): carried bone by bone, not its bytes copied
-        if not change.bone_map and not change.scale and same and animslot._same_shape(ssk, base, nq):
+        if not change.bone_map and not change.scale and not change.shape and same and animslot._same_shape(ssk, base, nq):
             row.data, row.scale = raw, e.scale
             row.loose_anim = animloose.to_cas(raw, base.bone_table(), e.scale, sslot.path, bone_scale=base.scale)
         else:
@@ -213,15 +216,17 @@ def carry(mod, packs: animpack.Packs, base: animpack.PackedSkeleton, slot: int,
                         t.name = renamed[t.name.lower()]
             if change.scale:
                 anim = animedit.apply_edits(anim, {"scale": list(change.scale)})
+            if change.shape:
+                anim = animslot.reshape_anim(anim, change.shape)
             moved, missing = animslot.onto(anim, base, animslot._rot_bones(packs, base, slot))
             shift = animslot.root_shift(anim, base)
-            if same and not change.scale and not change.bone_map:
+            if same and not change.scale and not change.shape and not change.bone_map:
                 k = animslot.fit_root(moved, ssk, base, nq)
-                animslot.fit_rest(moved, ssk)
+                animslot.fit_rest(moved, animslot.rest_of(ssk))
                 row.notes.append(_i18n.msg("eng.animkit.fitted_to_bones", "carried onto this skeleton's own bone lengths; its root moves {k:.2f} times as far", k=k))
             elif shift:
                 row.notes.append(shift)
-            if change.scale and not missing:
+            if (change.scale or change.shape) and not missing:
                 pass                              # a scale of its own skeleton: nothing to say
             elif missing:
                 row.notes.append(_i18n.msg("eng.animkit.carried_bone_by_bone",
@@ -273,7 +278,7 @@ def _turn(deg: float) -> int:
 
 def plan_kit(mod, base: str, name: str, changes: List[Change], sources: Optional[Dict[str, object]] = None,
              keep_rebuildable: bool = True, extend: bool = False, entry: str = "",
-             entry_skeleton: str = "", scale=None, allow_none: bool = False) -> KitPlan:
+             entry_skeleton: str = "", scale=None, allow_none: bool = False, shape: str = "") -> KitPlan:
     """The new skeleton ``name``: ``base`` with ``changes`` made, in order.
     With ``extend`` (128g), ``name`` is a skeleton of the mod's own pack
     already, a kit made earlier, and the changes are made to it in place:
@@ -282,7 +287,9 @@ def plan_kit(mod, base: str, name: str, changes: List[Change], sources: Optional
     ``name``, as a port does. ``sources`` maps a change's ``source`` mod name
     to its mod. With ``scale`` (x, y, z), every action ``base`` plays is
     scaled into the new skeleton, the changes given or not: the whole pack
-    at a troll's or a dwarf's size, as one job. Writes nothing."""
+    at a troll's or a dwarf's size, as one job. With ``shape`` (troll, dwarf
+    or goblin, animslot.body_shape) the same, onto that body's own bone
+    lengths, as Divide and Conquer EUR's skeletons are. Writes nothing."""
     if extend:
         base = name
     p = KitPlan(mod=mod, base=base, name=name, keep_rebuildable=keep_rebuildable, extend=extend)
@@ -312,6 +319,17 @@ def plan_kit(mod, base: str, name: str, changes: List[Change], sources: Optional
                           source_slot=c.source_slot, bone_map=c.bone_map, impact_frame=c.impact_frame,
                           turn=c.turn, scale=None if c.clear else sc) for c in changes]
         changes += [Change(slot=i, scale=sc) for i, _s in sk.filled() if i not in given]
+    body = None
+    if shape:
+        body = animslot.body_shape(shape)
+        if body is None or scale is not None:
+            p.errors.append(_i18n.msg("eng.animkit.no_body_shape", "{shape}: not a body shape, or given with a scale", shape=repr(shape)))
+            return p
+        given = {c.slot for c in changes}
+        for c in changes:
+            if not c.clear:
+                c.shape = body
+        changes += [Change(slot=i, shape=body) for i, _s in sk.filled() if i not in given]
     if extend:
         if len(packs.skels.find(name)) > 1:
             p.notes.append(_i18n.msg("eng.animslot.the_skeleton_pack_lists_more_than", "the skeleton pack lists {name} more than once; the first copy, the one the game plays, is the one changed", name=name))
@@ -326,6 +344,8 @@ def plan_kit(mod, base: str, name: str, changes: List[Change], sources: Optional
     original = _base(packs, base)            # the base as it is, for bone counts
     bone_scale = sc if scale is not None and not extend else None
     _scale_bones(original, bone_scale)
+    if body is not None and not extend:
+        animslot.shape_bones(original, body)
     mod_name = Path(mod.data).parent.name
     taken = set(packs.anims._names())
     index = animpack.content_index(packs, "anims")
@@ -373,6 +393,8 @@ def plan_kit(mod, base: str, name: str, changes: List[Change], sources: Optional
     # the new skeleton: the base's bytes, the slots changed
     sk = _base(packs, base)
     _scale_bones(sk, bone_scale)
+    if body is not None and not extend:
+        animslot.shape_bones(sk, body)
     for row in p.rows:
         if row.clear:
             sk.slots[row.slot] = None

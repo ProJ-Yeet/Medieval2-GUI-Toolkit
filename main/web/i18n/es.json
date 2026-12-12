@@ -15760,5 +15760,8 @@
  "armory.anim_fit": "Ajustar al esqueleto del modelo ({base})",
  "armory.anim_fit_title": "Transfiere todas las animaciones de {source} a los huesos propios del esqueleto {base} y guárdalas como un esqueleto nuevo. Usa esta opción cuando el modelo no sea un humano escalado uniformemente, como un troll con brazos largos. El esqueleto {base} en sí permanece igual.",
  "armory.anim_fit_confirm": "¿Guardar las {n} animaciones de {source} en los huesos del esqueleto {base} como un esqueleto nuevo llamado {name}? Las unidades que usan el esqueleto {base} permanecen sin cambios.",
- "armory.anim_fit_saved": "Se guardó {name}: animaciones de {source} sobre los huesos del esqueleto {base}. Ahora se está reproduciendo."
+ "armory.anim_fit_saved": "Se guardó {name}: animaciones de {source} sobre los huesos del esqueleto {base}. Ahora se está reproduciendo.",
+ "armory.anim_body_eur": "forma propia de EUR",
+ "armory.anim_body_shape_note": "Cada hueso tiene la misma longitud que el correspondiente en el modelo {body} de Divide and Conquer EUR; cada extremidad está orientada como la del hombre. Los valores de escala se mantienen en 1.",
+ "eng.animkit.no_body_shape": "{shape}: no es una forma corporal o se ha proporcionado con una escala"
 }

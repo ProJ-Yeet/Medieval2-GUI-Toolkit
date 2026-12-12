@@ -228,7 +228,7 @@ async function armAnimPick(key){
   a.orig = data;
   a.source = {mod:from, rel:row.rel || '', skeleton:a.skel, slot:row.slot, weapons:w};
   // the scale stays from one action to the next: it is the man's, not the action's
-  if(!a.scale){ const kept = armProj().animScale; a.scale = kept && Array.isArray(kept.scale) ? kept.scale.map(Number) : [1,1,1]; a.scalePreset = (kept && kept.preset) || ''; }
+  if(!a.scale){ const kept = armProj().animScale; a.scalePreset = (kept && kept.preset) || ''; a.scale = !ARM_BODY_SCALES[a.scalePreset] && kept && Array.isArray(kept.scale) ? kept.scale.map(Number) : [1,1,1]; }
   a.scalePlan = null; a.scaleBusy = false; a.scaleMsg = '';
   a.saveAs = (row.rel || 'animations/action.cas').replace(/\.cas$/i,'') + '_scaled.cas';
   a.packName = '';
@@ -242,7 +242,7 @@ async function armAnimPick(key){
   a.geos.forEach(g => { g.map = null; });
   armAnimPaint();
   armAnimLoop();
-  if(armAnimScaleEdits().scale) armAnimScalePreview();
+  if(armAnimScaleOn()) armAnimScalePreview();
 }
 
 /* Body scales measured on DaC's own skeletons against a man's (MTW2_Mace):
@@ -257,10 +257,15 @@ function armAnimKitName(){
   const a = armAnim();
   return a.packName || `${a.source ? a.source.skeleton : a.skel}_${armBodyScaleTag(a.scale || [1,1,1], a.scalePreset)}`.slice(0, 63);
 }
+/* 2026-12-12: a body preset (Troll, Dwarf, Goblin) is that body's own bone
+   lengths, Divide and Conquer EUR's (animslot.body_shape), not one scale:
+   EUR's troll is 3.4 times a man at the thigh and 1.7 at the shin. */
 function armAnimScaleEdits(){
-  const scale=armAnim().scale || [1,1,1];
+  const a=armAnim(), scale=a.scale || [1,1,1];
+  if(ARM_BODY_SCALES[a.scalePreset]) return {shape:a.scalePreset};
   return scale.some(v=>+v !== 1) ? {scale:scale.map(Number)} : {};
 }
+const armAnimScaleOn=()=>{ const e=armAnimScaleEdits(); return !!(e.scale || e.shape); };
 function armAnimScaleBody(){
   const a=armAnim();
   return Object.assign({},a.source,{edits:armAnimScaleEdits(),target:a.saveTarget,
@@ -275,17 +280,18 @@ function armAnimScaleHtml(){
   return `<details class="armanimscale"${a.scaleOpen ? ' open' : ''} ontoggle="armAnim().scaleOpen=this.open"><summary title="${esc(tt('armory.anim_scale_note'))}">${tt('armory.anim_scale')}</summary>
     <label>${tt('armory.anim_scale_preset')}<select onchange="armAnimScalePreset(this.value)"${a.scaleBusy ? ' disabled' : ''}>
       <option value="">${tt('armory.anim_scale_custom')}</option>
-      ${Object.keys(ARM_BODY_SCALES).map(k => `<option value="${k}"${a.scalePreset === k ? ' selected' : ''}>${armBodyLabel(k)} (${ARM_BODY_SCALES[k].join(' / ')})</option>`).join('')}</select></label>
+      ${Object.keys(ARM_BODY_SCALES).map(k => `<option value="${k}"${a.scalePreset === k ? ' selected' : ''}>${armBodyLabel(k)} (${tt('armory.anim_body_eur')})</option>`).join('')}</select></label>
+    ${ARM_BODY_SCALES[a.scalePreset] ? `<div class="count">${tt('armory.anim_body_shape_note',{body:armBodyLabel(a.scalePreset)})}</div>` : ''}
     <label>${tt('armory.anim_scale')}${input(-1,scale.every(v=>v===scale[0]) ? scale[0] : '')}</label>
     <div class="armexprow">${['X','Y','Z'].map((axis,i)=>`<label>${axis}${input(i,scale[i])}</label>`).join('')}
-      <button class="mini" onclick="armAnimScaleReset()" title="${esc(tt('armory.anim_scale_reset_title'))}"${a.scaleBusy || !armAnimScaleEdits().scale ? ' disabled' : ''}>${tt('armory.anim_scale_reset')}</button></div>
+      <button class="mini" onclick="armAnimScaleReset()" title="${esc(tt('armory.anim_scale_reset_title'))}"${a.scaleBusy || !armAnimScaleOn() ? ' disabled' : ''}>${tt('armory.anim_scale_reset')}</button></div>
     <label>${tt('armory.anim_scale_target')}<select onchange="armAnimScaleOption('saveTarget',this.value)">
       ${a.source.slot != null ? `<option value="pack"${a.saveTarget === 'pack' ? ' selected' : ''}>${tt('armory.anim_scale_pack')}</option>` : ''}
       ${a.source.rel ? `<option value="loose"${a.saveTarget === 'loose' ? ' selected' : ''}>${tt('armory.anim_scale_loose')}</option>` : ''}</select></label>
     <label>${tt(a.saveTarget === 'pack' ? 'armory.anim_scale_skeleton_name' : 'armory.anim_scale_name')}<input value="${esc(a.saveTarget === 'pack' ? armAnimKitName() : a.saveAs)}"
       onchange="armAnimScaleOption(armAnim().saveTarget === 'pack' ? 'packName' : 'saveAs',this.value)"></label>
     ${a.saveTarget === 'pack' ? `<div class="count">${tt('armory.anim_scale_pack_note')}</div>` : ''}
-    <button onclick="armAnimScaleSave()"${a.scaleBusy || !armAnimScaleEdits().scale ? ' disabled' : ''}>${tt(a.saveTarget === 'pack' ? 'armory.anim_scale_save_pack' : 'armory.anim_scale_save')}</button>
+    <button onclick="armAnimScaleSave()"${a.scaleBusy || !armAnimScaleOn() ? ' disabled' : ''}>${tt(a.saveTarget === 'pack' ? 'armory.anim_scale_save_pack' : 'armory.anim_scale_save')}</button>
     ${armAnimFitShown() ? `<button onclick="armAnimFitSave()" title="${esc(tt('armory.anim_fit_title',{base:a.fitTo.skel, source:a.source.skeleton}))}"${a.scaleBusy ? ' disabled' : ''}>${tt('armory.anim_fit',{base:a.fitTo.skel})}</button>` : ''}
     ${a.scalePlan ? `<pre class="count">${esc(a.scalePlan.target || a.scalePlan.name || '')}\n${esc((a.scalePlan.notes || []).join('\n'))}</pre>` : ''}
     ${a.scaleMsg ? `<div class="count">${esc(a.scaleMsg)}</div>` : ''}</details>`;
@@ -304,20 +310,21 @@ function armAnimScaleOption(key,value){
 function armAnimScalePreset(key){
   const a=armAnim();
   a.scalePreset=key || '';
-  if(key && ARM_BODY_SCALES[key]){ a.scale=ARM_BODY_SCALES[key].slice(); a.scalePlan=null; a.scaleMsg=''; armAnimScaleKeep(); armAnimScalePreview(); }
+  if(key && ARM_BODY_SCALES[key]){ a.scale=[1,1,1]; a.scalePlan=null; a.scaleMsg=''; armAnimScaleKeep(); armAnimScalePreview(); }
   else armAnimPaint();
 }
 /* The scale is kept in the project too (animScale), so a change is a step
    Ctrl+Z takes back (armUndoApply puts it back through armAnimScaleFrom). */
 function armAnimScaleKeep(){
   const a=armAnim(), scale=(a.scale || [1,1,1]).map(Number);
-  armProj().animScale = scale.some(v => v !== 1) ? {scale, preset: a.scalePreset || ''} : undefined;
+  armProj().animScale = scale.some(v => v !== 1) || ARM_BODY_SCALES[a.scalePreset] ? {scale, preset: a.scalePreset || ''} : undefined;
   armSave();
 }
 function armAnimScaleFrom(kept){
-  const a=armAnim(), scale=kept && Array.isArray(kept.scale) ? kept.scale.map(Number) : [1,1,1];
-  if(a.scale && scale.every((v,i)=>v === +a.scale[i])) return;
-  a.scale=scale; a.scalePreset=(kept && kept.preset) || ''; a.scalePlan=null; a.scaleMsg='';
+  const preset=(kept && kept.preset) || '';
+  const a=armAnim(), scale=!ARM_BODY_SCALES[preset] && kept && Array.isArray(kept.scale) ? kept.scale.map(Number) : [1,1,1];
+  if(a.scale && scale.every((v,i)=>v === +a.scale[i]) && (a.scalePreset || '') === preset) return;
+  a.scale=scale; a.scalePreset=preset; a.scalePlan=null; a.scaleMsg='';
   armAnimScalePreview();
 }
 function armAnimScaleReset(){
@@ -338,7 +345,7 @@ async function armAnimScalePreview(){
   const a=armAnim();
   if(!a.source) return;
   const source=a.source, serial=a.scaleSerial=(a.scaleSerial || 0)+1;
-  if(!armAnimScaleEdits().scale){
+  if(!armAnimScaleOn()){
     a.data=a.orig; a.travel=v3aTravel(a.data); a.carried=v3aCarried(a.data);
     a.scaleBusy=false; armAnimPaint(); armFrame(); return;
   }
@@ -359,8 +366,8 @@ async function armAnimScalePreview(){
    and every unit on the old skeleton stays as it was. One job, one Undo. */
 async function armAnimScaleSaveSkeleton(){
   const a=armAnim(), source=a.source;
-  const body={mod:source.mod, base:source.skeleton, name:armAnimKitName(), scale:a.scale.map(Number),
-              changes:[], keep_rebuildable:true};
+  const body=Object.assign({mod:source.mod, base:source.skeleton, name:armAnimKitName(), changes:[], keep_rebuildable:true},
+    armAnimScaleEdits().shape ? {shape:armAnimScaleEdits().shape} : {scale:a.scale.map(Number)});
   a.scaleBusy=true; a.scaleMsg=tt('v3anim.reading_both_packs'); armAnimPaint();
   try{
     const r=await api.post('/api/model/skeleton/kit_plan',body);
@@ -431,7 +438,7 @@ async function armAnimFitSave(){
 }
 async function armAnimScaleSave(){
   const a=armAnim();
-  if(!a.source || a.scaleBusy || !armAnimScaleEdits().scale) return;
+  if(!a.source || a.scaleBusy || !armAnimScaleOn()) return;
   if(a.saveTarget === 'pack') return armAnimScaleSaveSkeleton();
   const body=armAnimScaleBody(), source=a.source;
   a.scaleBusy=true; a.scaleMsg=''; armAnimPaint();

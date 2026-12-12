@@ -449,6 +449,42 @@ check("a scale of 1: refused", not p.ok)
 r = h._anim_kit("kit_plan", {"mod": "Dest", "name": "Kit_Scaled", "base": "MTW2_Mace", "scale": [0.89, 0.89, 0.89]})
 check("kit_plan takes scale with no changes", r.get("plan", {}).get("ok"))
 
+# ---- 7b) a body preset's own shape --------------------------------------------------
+# 2026-12-12: the Troll, Dwarf and Goblin presets copy Divide and Conquer EUR's
+# own bone lengths (data/body_shapes.json), not one even scale: EUR's troll
+# is 3.4 times a man at the thigh and 1.7 at the shin, its dwarf 0.65 at the
+# shin and 1.1 at the upper arm. Every limb is aimed as the man's.
+print("\n7b) every action carried onto a body preset's own bone lengths")
+from unittransfer import animslot  # noqa: E402
+for body in ("troll", "dwarf", "goblin"):
+    want = animslot.body_shape(body)
+    before = shas(Mod(dest.root))
+    p = animkit.plan_kit(dest, "MTW2_Spear", f"MTW2_Spear_{body}", [], shape=body)
+    res = animkit.apply_kit(p) if p.ok else {}
+    pk2 = animpack.for_data(dest.data)
+    made = pk2.skeleton(f"MTW2_Spear_{body}")
+    got = animslot.rest_of(made) if made else {}
+    off = max((math.dist(got[k], v) for k, v in want.items() if k in got), default=1.0)
+    walk = next((r for r in p.rows if r.slot == WALK), None)
+    loose = walk.loose_anim if walk else None
+    worst = max((aim_error(a0, loose, a, b, frames) for a, b in
+                 (("bone_rupperarm", "bone_relbow"), ("bone_relbow", "bone_rhand"),
+                  ("bone_rthigh", "bone_rlowerleg"), ("bone_rlowerleg", "bone_rfoot"))), default=99) if loose else 99
+    depth0 = animslot._leg_depth(spear, len(spear.bones))
+    depth1 = animslot._leg_depth(made, len(made.bones)) if made else 0
+    h0 = fk(a0, 0)["bone_pelvis"][1]
+    h1 = fk(loose, 0)["bone_pelvis"][1] if loose else 0
+    check(f"{body}: the new skeleton's bones are EUR's {want and len(want)} offsets ({off * 1000:.2f} mm off), "
+          f"each limb aimed as the man's ({worst:.2f} degrees), the pelvis at the new legs' height "
+          f"({h0:.3f} to {h1:.3f}, legs {depth1 / max(depth0, 1e-6):.2f} times as deep)",
+          p.ok and made is not None and off < 1e-4 and worst < 1.0
+          and abs(h1 / h0 - depth1 / depth0) < 0.02)
+    if res:
+        transfer.undo(res["id"])
+    check(f"{body}: one Undo takes it out", shas(Mod(dest.root)) == before)
+p = animkit.plan_kit(dest, "MTW2_Spear", "MTW2_Spear_ogre", [], shape="ogre")
+check("a shape that is not a body preset: refused", not p.ok)
+
 # ---- 8) the relentless presets ----------------------------------------------------------
 print("\n8) the relentless presets (the TWCenter guide's, and DaC's own *_no_stun)")
 KB = [skelslots.slots_of(f"knockback_{m}from_{d}")[0]

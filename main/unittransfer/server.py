@@ -5173,7 +5173,7 @@ class Handler(BaseHTTPRequestHandler):
                                     keep_rebuildable=bool(body.get("keep_rebuildable", True)),
                                     extend=bool(body.get("extend")), entry=str(body.get("entry") or ""),
                                     entry_skeleton=str(body.get("entry_skeleton") or ""),
-                                    scale=body.get("scale"))
+                                    scale=body.get("scale"), shape=str(body.get("shape") or ""))
         except (animkit.KitError, animslot.SlotError, animpack.PackError, casanim.AnimError) as e:
             return {"error": str(e)}
         out = {"plan": plan.payload()}
