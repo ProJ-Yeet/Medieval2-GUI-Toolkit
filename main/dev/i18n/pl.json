@@ -16037,5 +16037,10 @@
  "cards.gen_mount_rearing": "Wspięty",
  "cards.gen_mount_galloping": "Galopujący",
  "cards.gen_mount_charging": "Szarżujący",
- "cards.gen_mount_trumpeting": "Trąbiący"
+ "cards.gen_mount_trumpeting": "Trąbiący",
+ "eng.animkit.fitted_to_bones": "dopasowane do długości kości tego szkieletu; jego kość główna przemieszcza się {k:.2f} razy dalej",
+ "armory.anim_fit": "Dopasuj do szkieletu modelu ({base})",
+ "armory.anim_fit_title": "Przenieś wszystkie animacje z {source} na własne kości szkieletu {base} i zapisz je jako nowy szkielet. Użyj tej opcji, gdy model nie jest równomiernie przeskalowanym człowiekiem, na przykład trollem o długich rękach. Sam szkielet {base} pozostaje bez zmian.",
+ "armory.anim_fit_confirm": "Zapisać {n} animacji z {source} na kościach szkieletu {base} jako nowy szkielet {name}? Jednostki używające szkieletu {base} pozostaną bez zmian.",
+ "armory.anim_fit_saved": "Zapisano {name}: animacje z {source} na kościach szkieletu {base}. Teraz jest odtwarzany."
 }

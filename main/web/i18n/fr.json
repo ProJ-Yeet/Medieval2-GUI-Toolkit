@@ -15374,5 +15374,10 @@
  "cards.gen_mount_rearing": "Se cabrant",
  "cards.gen_mount_galloping": "Au galop",
  "cards.gen_mount_charging": "Chargeant",
- "cards.gen_mount_trumpeting": "Barrissant"
+ "cards.gen_mount_trumpeting": "Barrissant",
+ "eng.animkit.fitted_to_bones": "adaptées aux longueurs des os propres à ce squelette ; son os racine se déplace {k:.2f} fois plus loin",
+ "armory.anim_fit": "Adapter au squelette du modèle ({base})",
+ "armory.anim_fit_title": "Transférez toutes les animations de {source} sur les propres os du squelette {base} et enregistrez-les comme un nouveau squelette. Utilisez cette option lorsque le modèle n'est pas un humain mis à l'échelle de façon uniforme, comme un troll aux longs bras. Le squelette {base} lui-même reste inchangé.",
+ "armory.anim_fit_confirm": "Enregistrer les {n} animations de {source} sur les os du squelette {base} dans un nouveau squelette nommé {name} ? Les unités qui utilisent le squelette {base} restent inchangées.",
+ "armory.anim_fit_saved": "{name} enregistré : animations de {source} sur les os du squelette {base}. La lecture a commencé."
 }

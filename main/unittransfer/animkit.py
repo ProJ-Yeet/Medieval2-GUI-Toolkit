@@ -190,7 +190,10 @@ def carry(mod, packs: animpack.Packs, base: animpack.PackedSkeleton, slot: int,
         raw = src.anims.read_entry(e)
         row.source = f"{who}: {_se.name} / {_label(sslot_i)}" + (" (vanilla's packs)" if whose == "vanilla" else "")
         nq = e.rot_bones or len(ssk.bones)
-        if not change.bone_map and not change.scale and animslot._same_bones(ssk, base, nq):
+        same = animslot._same_bones(ssk, base, nq)
+        # 2026-12-12: same bone names, other lengths (a man's actions on a
+        # troll's bones): carried bone by bone, not its bytes copied
+        if not change.bone_map and not change.scale and same and animslot._same_shape(ssk, base, nq):
             row.data, row.scale = raw, e.scale
             row.loose_anim = animloose.to_cas(raw, base.bone_table(), e.scale, sslot.path, bone_scale=base.scale)
         else:
@@ -212,7 +215,10 @@ def carry(mod, packs: animpack.Packs, base: animpack.PackedSkeleton, slot: int,
                 anim = animedit.apply_edits(anim, {"scale": list(change.scale)})
             moved, missing = animslot.onto(anim, base, animslot._rot_bones(packs, base, slot))
             shift = animslot.root_shift(anim, base)
-            if shift:
+            if same and not change.scale and not change.bone_map:
+                k = animslot.fit_root(moved, ssk, base, nq)
+                row.notes.append(_i18n.msg("eng.animkit.fitted_to_bones", "carried onto this skeleton's own bone lengths; its root moves {k:.2f} times as far", k=k))
+            elif shift:
                 row.notes.append(shift)
             if change.scale and not missing:
                 pass                              # a scale of its own skeleton: nothing to say

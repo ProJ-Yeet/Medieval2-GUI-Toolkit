@@ -15238,5 +15238,10 @@
  "cards.gen_mount_rearing": "Aufbäumend",
  "cards.gen_mount_galloping": "Galoppierend",
  "cards.gen_mount_charging": "Angreifend",
- "cards.gen_mount_trumpeting": "Trompetend"
+ "cards.gen_mount_trumpeting": "Trompetend",
+ "eng.animkit.fitted_to_bones": "an die eigenen Knochenlängen dieses Skeletts angepasst; sein Wurzelknochen bewegt sich {k:.2f}-mal so weit",
+ "armory.anim_fit": "An das Skelett des Modells anpassen ({base})",
+ "armory.anim_fit_title": "Alle Animationen von {source} auf die eigenen Knochen des Skeletts {base} übertragen und als neues Skelett speichern. Verwende diese Option, wenn das Modell kein gleichmäßig skalierter Mensch ist, etwa ein Troll mit langen Armen. Das Skelett {base} selbst bleibt unverändert.",
+ "armory.anim_fit_confirm": "{n} Animationen von {source} auf die Knochen des Skeletts {base} übertragen und als neues Skelett {name} speichern? Einheiten, die das Skelett {base} verwenden, bleiben unverändert.",
+ "armory.anim_fit_saved": "{name} gespeichert: Animationen von {source} auf den Knochen des Skeletts {base}. Es wird jetzt abgespielt."
 }

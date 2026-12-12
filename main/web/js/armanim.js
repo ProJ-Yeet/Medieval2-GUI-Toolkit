@@ -232,6 +232,7 @@ async function armAnimPick(key){
   a.scalePlan = null; a.scaleBusy = false; a.scaleMsg = '';
   a.saveAs = (row.rel || 'animations/action.cas').replace(/\.cas$/i,'') + '_scaled.cas';
   a.packName = '';
+  armAnimFitTarget();
   a.saveTarget = sk.packed && row.slot != null && a.list.packs && a.list.packs !== 'vanilla' ? 'pack' : 'loose';
   if(!row.rel) a.saveTarget = 'pack';
   a.bind = v3aBind(data);
@@ -285,6 +286,7 @@ function armAnimScaleHtml(){
       onchange="armAnimScaleOption(armAnim().saveTarget === 'pack' ? 'packName' : 'saveAs',this.value)"></label>
     ${a.saveTarget === 'pack' ? `<div class="count">${tt('armory.anim_scale_pack_note')}</div>` : ''}
     <button onclick="armAnimScaleSave()"${a.scaleBusy || !armAnimScaleEdits().scale ? ' disabled' : ''}>${tt(a.saveTarget === 'pack' ? 'armory.anim_scale_save_pack' : 'armory.anim_scale_save')}</button>
+    ${armAnimFitShown() ? `<button onclick="armAnimFitSave()" title="${esc(tt('armory.anim_fit_title',{base:a.fitTo.skel, source:a.source.skeleton}))}"${a.scaleBusy ? ' disabled' : ''}>${tt('armory.anim_fit',{base:a.fitTo.skel})}</button>` : ''}
     ${a.scalePlan ? `<pre class="count">${esc(a.scalePlan.target || a.scalePlan.name || '')}\n${esc((a.scalePlan.notes || []).join('\n'))}</pre>` : ''}
     ${a.scaleMsg ? `<div class="count">${esc(a.scaleMsg)}</div>` : ''}</details>`;
 }
@@ -369,9 +371,63 @@ async function armAnimScaleSaveSkeleton(){
     const w=await api.post('/api/model/skeleton/kit_apply',body);
     if(w.error) throw new Error(w.error);
     if(typeof activity === 'function') activity(tt('v3kit.made'), w.summary);
-    a.scalePlan=null; a.scaleMsg=tt('armory.anim_scale_pack_saved',{name:body.name});
+    a.scalePlan=null; a.scaleBusy=false;
+    await armAnimPlayKit(body.mod, body.name, source.slot);
+    a.scaleMsg=tt('armory.anim_scale_pack_saved',{name:body.name});
   }catch(err){ if(a.source === source) a.scaleMsg=errText(err); }
-  finally{ if(a.source === source){ a.scaleBusy=false; armAnimPaint(); } }
+  finally{ a.scaleBusy=false; armAnimPaint(); }
+}
+/* 2026-12-12 (report R-20261209-B0EB27): a skeleton just saved is what plays
+   next, the same action, so the old one is never left playing. Its actions
+   are scaled already: the body scale goes back to 1, not on top of them. */
+async function armAnimPlayKit(mod, name, slot){
+  const a=armAnim();
+  if(ARM.skelNames) delete ARM.skelNames[mod];
+  a.scale=[1,1,1]; a.scalePreset=''; armAnimScaleKeep();
+  await armAnimFromMod(mod, name);
+  if(slot != null) await armAnimPick(String(slot));
+}
+/* The loaded model's own skeleton (its entry's first set), for Fit: a troll's
+   arms are not a man's at 2.1, so a man's actions are carried onto the
+   troll's own bones instead of scaled. */
+async function armAnimFitTarget(){
+  const a=armAnim(), p=armProj(), asset=p.assets.find(x => x.kind === 'entry');
+  if(!asset) return (a.fitTo=null);
+  const key=armAssetKey(asset);
+  if(a.fitTo && a.fitTo.key === key) return a.fitTo;
+  let list;
+  try{ list=await api.get(`/api/model/anims?mod=${enc(asset.mod)}&entry=${enc(asset.entry)}${asset.unit ? `&unit=${enc(asset.unit)}` : ''}`); }catch(e){ return null; }
+  const set=(list && list.sets || [])[0], skel=set && (set.primary || set.secondary);
+  a.fitTo=skel ? {key, mod:asset.mod, skel} : null;
+  armAnimPaint();
+  return a.fitTo;
+}
+const armAnimFitShown=()=>{ const a=armAnim(); return !!(a.source && a.fitTo && a.fitTo.skel.toLowerCase() !== (a.source.skeleton || '').toLowerCase()); };
+/* Fit: every action the played skeleton fills, carried onto the model's
+   skeleton's bones as a new skeleton (animkit's kit, no scale). One job,
+   one Undo; the model's own skeleton stays as it was. */
+async function armAnimFitSave(){
+  const a=armAnim(), source=a.source, fit=a.fitTo;
+  if(!armAnimFitShown() || a.scaleBusy) return;
+  const sk=a.list && a.list.skeletons && a.list.skeletons[(source.skeleton || '').toLowerCase()];
+  const changes=((sk && sk.actions) || []).filter(r => r.playable && r.slot != null)
+    .map(r => Object.assign({slot:r.slot, skeleton:source.skeleton}, source.mod !== fit.mod ? {source:source.mod} : {}));
+  const body={mod:fit.mod, base:fit.skel, name:`${fit.skel}_${source.skeleton}`.slice(0, 63), changes, keep_rebuildable:true};
+  a.scaleBusy=true; a.scaleMsg=tt('v3anim.reading_both_packs'); armAnimPaint();
+  try{
+    const r=await api.post('/api/model/skeleton/kit_plan',body);
+    if(a.source !== source) return;
+    if(r.error || !r.plan || !r.plan.ok) throw new Error(r.error || tt('armory.anim_scale_no_plan'));
+    a.scaleMsg=''; armAnimPaint();
+    if(!confirm(tt('armory.anim_fit_confirm',{name:body.name, source:source.skeleton, base:fit.skel, n:changes.length}))) return;
+    const w=await api.post('/api/model/skeleton/kit_apply',body);
+    if(w.error) throw new Error(w.error);
+    if(typeof activity === 'function') activity(tt('v3kit.made'), w.summary);
+    a.scaleBusy=false;
+    await armAnimPlayKit(fit.mod, body.name, source.slot);
+    a.scaleMsg=tt('armory.anim_fit_saved',{name:body.name, source:source.skeleton, base:fit.skel});
+  }catch(err){ if(a.source === source) a.scaleMsg=errText(err); }
+  finally{ a.scaleBusy=false; armAnimPaint(); }
 }
 async function armAnimScaleSave(){
   const a=armAnim();

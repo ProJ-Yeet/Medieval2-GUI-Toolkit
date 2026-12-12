@@ -14700,5 +14700,10 @@
  "cards.gen_mount_rearing": "Şaha kalkmış",
  "cards.gen_mount_galloping": "Dörtnala",
  "cards.gen_mount_charging": "Hücuma kalkıyor",
- "cards.gen_mount_trumpeting": "Borazan sesi çıkarıyor"
+ "cards.gen_mount_trumpeting": "Borazan sesi çıkarıyor",
+ "eng.animkit.fitted_to_bones": "bu iskeletin kendi kemik uzunluklarına uyarlanır; kök kemiği {k:.2f} katı kadar uzağa hareket eder",
+ "armory.anim_fit": "Modelin iskeletine uyarla ({base})",
+ "armory.anim_fit_title": "{source} animasyonlarının tümünü {base} iskeletinin kendi kemiklerine aktararak yeni bir iskelet olarak kaydedin. Model eşit oranda ölçeklendirilmiş bir insan değilse, örneğin uzun kollu bir trolse bu seçeneği kullanın. {base} iskeletinin kendisi değişmeden kalır.",
+ "armory.anim_fit_confirm": "{source} kaynağındaki {n} animasyonu, {base} iskeletinin kemiklerine adı {name} olan yeni bir iskelet olarak kaydedilsin mi? {base} iskeletini kullanan birimler olduğu gibi kalır.",
+ "armory.anim_fit_saved": "{name} kaydedildi: {source} animasyonları {base} iskeletinin kemikleri üzerinde. Şimdi oynatılıyor."
 }

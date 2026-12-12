@@ -15755,5 +15755,10 @@
  "cards.gen_mount_rearing": "Encabritada",
  "cards.gen_mount_galloping": "Al galope",
  "cards.gen_mount_charging": "Embestida",
- "cards.gen_mount_trumpeting": "Barritando"
+ "cards.gen_mount_trumpeting": "Barritando",
+ "eng.animkit.fitted_to_bones": "adaptadas a las longitudes de los huesos propios de este esqueleto; su hueso raíz se desplaza {k:.2f} veces más lejos",
+ "armory.anim_fit": "Ajustar al esqueleto del modelo ({base})",
+ "armory.anim_fit_title": "Transfiere todas las animaciones de {source} a los huesos propios del esqueleto {base} y guárdalas como un esqueleto nuevo. Usa esta opción cuando el modelo no sea un humano escalado uniformemente, como un troll con brazos largos. El esqueleto {base} en sí permanece igual.",
+ "armory.anim_fit_confirm": "¿Guardar las {n} animaciones de {source} en los huesos del esqueleto {base} como un esqueleto nuevo llamado {name}? Las unidades que usan el esqueleto {base} permanecen sin cambios.",
+ "armory.anim_fit_saved": "Se guardó {name}: animaciones de {source} sobre los huesos del esqueleto {base}. Ahora se está reproduciendo."
 }

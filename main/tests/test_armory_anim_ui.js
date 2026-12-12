@@ -2,13 +2,16 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const calls=[];
+const calls=[],gets=[];
 let project={assets:[],anim:{mod:'fixture',skel:'human'}};
-const c={ARM:{},state:{},armProj:()=>project,armFrame(){},armSave(){},
+// a skeleton read after a save plays its walk out of the kit's loose file
+const skeletonList=skel=>({skeletons:{[skel.toLowerCase()]:{actions:[{slot:2,action:'walk',playable:true,rel:`animations/kit/${skel}.cas`}]}}});
+const c={ARM:{},state:{},armProj:()=>project,armFrame(){},armSave(){},enc:encodeURIComponent,activity(){},armAnimLoop(){},
   document:{getElementById:()=>null},performance:{now:()=>0},
   v3aBind:d=>d,v3aTravel:()=>[0,0],v3aCarried:()=>false,
   tt:x=>x,esc:String,errText:String,confirm:()=>true,
-  api:{post:async(url,body)=>{calls.push({url,body});return url.endsWith('save_plan') ? {plan:{ok:true,target:'animations/scaled.cas',notes:[]}} : url.endsWith('kit_plan') ? {plan:{ok:true,rows:[]}} : {times:[0,1],bones:[]};}}};
+  api:{get:async url=>{gets.push(url);const m=url.match(/armory\/skeleton\?.*skel=([^&]+)/);return m ? skeletonList(decodeURIComponent(m[1])) : {times:[0,1],bones:[]};},
+    post:async(url,body)=>{calls.push({url,body});return url.endsWith('save_plan') ? {plan:{ok:true,target:'animations/scaled.cas',notes:[]}} : url.endsWith('kit_plan') ? {plan:{ok:true,rows:[]}} : {times:[0,1],bones:[]};}}};
 vm.createContext(c);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/js/armanim.js'),'utf8'),c);
 c.armAnimPaint=()=>{};
@@ -35,6 +38,30 @@ assert.equal(JSON.stringify(c.armAnimScaleEdits()),'{}');
   assert.equal(calls.at(-1).body.name,'walk_scaled');
   assert.equal(calls.at(-1).body.base,'human');
   assert.deepEqual(JSON.parse(JSON.stringify(calls.at(-1).body.scale)),[2,3,2]);
+  // 2026-12-12 (report R-20261209-B0EB27): the new skeleton is what plays next,
+  // the same action, at a scale of 1 (its actions are scaled already)
+  assert.deepEqual(JSON.parse(JSON.stringify(project.anim)),{mod:'fixture',skel:'walk_scaled'});
+  assert.equal(a.skel,'walk_scaled');
+  assert.equal(a.key,'2');
+  assert.match(gets.at(-1),/rel=animations%2Fkit%2Fwalk_scaled.cas/);
+  assert.deepEqual(JSON.parse(JSON.stringify(a.scale)),[1,1,1],'the scale is not applied twice');
+  // Fit to the model's own skeleton: every action of the played skeleton onto
+  // the loaded model's skeleton's bones, a kit with no scale
+  a.list={skeletons:{human:{actions:[{slot:2,action:'walk',playable:true,rel:'animations/walk.cas'},{slot:5,action:'run',playable:true},{slot:9,action:'none',playable:false}]}}};
+  a.skel='human';a.source={mod:'fixture',rel:'animations/walk.cas',skeleton:'human',slot:2};a.key='2';
+  a.fitTo={mod:'fixture',skel:'troll'};
+  assert.match(c.armAnimScaleHtml(),/armAnimFitSave\(\)/);
+  await c.armAnimFitSave();
+  assert.deepEqual(calls.slice(-2).map(c=>c.url),['/api/model/skeleton/kit_plan','/api/model/skeleton/kit_apply']);
+  const fit=JSON.parse(JSON.stringify(calls.at(-1).body));
+  assert.equal(fit.base,'troll');
+  assert.equal(fit.name,'troll_human');
+  assert.equal(fit.scale,undefined);
+  assert.deepEqual(fit.changes,[{slot:2,skeleton:'human'},{slot:5,skeleton:'human'}]);
+  assert.deepEqual(JSON.parse(JSON.stringify(project.anim)),{mod:'fixture',skel:'troll_human'});
+  a.source={mod:'fixture',rel:'animations/walk.cas',skeleton:'human',slot:2};
+  a.fitTo={mod:'fixture',skel:'Human'};
+  assert.doesNotMatch(c.armAnimScaleHtml(),/armAnimFitSave/,'no Fit when the model already plays this skeleton');
   await c.armAnimScaleSet(-1,1);
   const count=calls.length;
   await c.armAnimScaleSave();assert.equal(calls.length,count,'scale 1 writes nothing');

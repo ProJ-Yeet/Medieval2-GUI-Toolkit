@@ -21,6 +21,7 @@ holding vanilla's MTW2_Swordsman, so nothing copies DaC's 356 MB pack.
    shape (a cleared slot refused), kit_apply writes and Undo takes it out.
 """
 import hashlib
+import math
 import re
 import shutil
 import sys
@@ -355,6 +356,36 @@ w0, w1 = first_frame(a0), first_frame(a1)
 heads = (w0["bone_head"][1], w1["bone_head"][1])
 check(f"the whole figure is 2.1 times as tall, not a man lifted by the pelvis (head {heads[0]:.3f} to {heads[1]:.3f})",
       abs(heads[1] / heads[0] - 2.1) < 0.01)
+# 2026-12-11 (report R-20261209-B0EB27): a spear troll whose arms stayed a
+# man's while the rest grew. Every bone's reach from its parent is 2.1 times
+# the base's, in the pack and in the loose file the Armory plays.
+row = next(r for r in p.rows if r.slot == WALK)
+loose = row.loose_anim
+
+
+def reach(anim):
+    return {t.name.lower(): math.dist((0, 0, 0), t.pivot) for t in anim.tracks}
+
+
+r0, r1, rl = reach(a0), reach(a1), reach(loose)
+short = sorted(n for n, d in r0.items() if d > 0.01 and (abs(r1.get(n, 0) / d - 2.1) > 0.01
+                                                        or abs(rl.get(n, 0) / d - 2.1) > 0.01))
+print("     reach ratios:", {n: (round(r1.get(n, 0) / r0[n], 3), round(rl.get(n, 0) / r0[n], 3)) for n in short[:8]})
+check(f"every bone, arms too, reaches 2.1 times as far in the pack and the loose file ({len(short)} do not: "
+      f"{', '.join(short[:6])})", not short)
+# 2026-12-12 (the same report, Fit): a man's walk carried onto a skeleton with
+# the same bone names but other bone lengths (TAR's MTW2_Spear onto
+# Reforged_Troll) was its bytes copied, so the troll walked on a man's bones.
+# Carried, every bone keeps its own length and the root moves to its legs.
+packs_now = animpack.for_data(dest.data)
+fit_row = animkit.carry(dest, packs_now, animkit._base(packs_now, "MTW2_Spear_troll"), WALK,
+                        animkit.Change(slot=WALK, skeleton="MTW2_Spear"))
+f0, fbig = ({k.lower(): v for k, v in first_frame(x).items()} for x in (a0, fit_row.loose_anim))
+arm0 = math.dist(f0["bone_rupperarm"], f0["bone_relbow"])
+armf = math.dist(fbig["bone_rupperarm"], fbig["bone_relbow"])
+check(f"a man's walk carried onto the same bones 2.1 times as long is not copied byte for byte "
+      f"(upper arm {arm0:.3f} to {armf:.3f}, pelvis {f0['bone_pelvis'][1]:.3f} to {fbig['bone_pelvis'][1]:.3f})",
+      not fit_row.errors and abs(armf / arm0 - 2.1) < 0.02 and abs(fbig["bone_pelvis"][1] / f0["bone_pelvis"][1] - 2.1) < 0.05)
 transfer.undo(res["id"])
 check("one Undo takes the whole scaled skeleton out", shas(Mod(dest.root)) == before)
 p = animkit.plan_kit(dest, "MTW2_Spear", "MTW2_Spear_one", [], scale=[1, 1, 1])

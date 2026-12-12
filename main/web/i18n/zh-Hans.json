@@ -14537,5 +14537,10 @@
  "cards.gen_mount_rearing": "后腿直立",
  "cards.gen_mount_galloping": "疾驰",
  "cards.gen_mount_charging": "冲锋",
- "cards.gen_mount_trumpeting": "长鸣"
+ "cards.gen_mount_trumpeting": "长鸣",
+ "eng.animkit.fitted_to_bones": "适配到此骨架自身的骨骼长度；其根骨骼的移动距离为原来的 {k:.2f} 倍",
+ "armory.anim_fit": "适配到模型的骨架（{base}）",
+ "armory.anim_fit_title": "将 {source} 的所有动画映射到骨架 {base} 自身的骨骼上，并保存为新骨架。当模型不是等比例缩放的人类时使用此功能，例如长臂的巨魔。骨架 {base} 本身保持不变。",
+ "armory.anim_fit_confirm": "将 {source} 的 {n} 个动画映射到骨架 {base} 的骨骼上，并保存为名为 {name} 的新骨架？使用骨架 {base} 的部队保持原样。",
+ "armory.anim_fit_saved": "已保存 {name}：{source} 的动画已应用到骨架 {base} 的骨骼上。现在正在播放。"
 }

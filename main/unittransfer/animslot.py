@@ -193,6 +193,40 @@ def _same_bones(a: animpack.PackedSkeleton, b: animpack.PackedSkeleton, nq: int)
         x.name.lower() == y.name.lower() for x, y in zip(a.bones[:nq], b.bones[:nq]))
 
 
+def _same_shape(a: animpack.PackedSkeleton, b: animpack.PackedSkeleton, nq: int, tol: float = 0.02) -> bool:
+    """Whether the first ``nq`` bones of each sit within ``tol`` of each other
+    from their parents. A packed action holds every bone's place, so bytes
+    copied from one skeleton to another with the same bone names but other
+    lengths play the first one's (2026-12-12: a man's walk on a troll)."""
+    sa, sb = a.scale or 1.0, b.scale or 1.0
+    return all(math.dist([v / sa for v in x.pos], [v / sb for v in y.pos]) <= tol
+               for x, y in zip(a.bones[:nq], b.bones[:nq]))
+
+
+def _leg_depth(sk: animpack.PackedSkeleton, nq: int) -> float:
+    """How far the lowest of the first ``nq`` bones sits below the root at rest."""
+    s, at = sk.scale or 1.0, []
+    for i, bone in enumerate(sk.bones[:nq]):
+        par = at[bone.parent] if 0 <= bone.parent < i else (0.0, 0.0, 0.0)
+        at.append(tuple(par[k] + bone.pos[k] / s for k in range(3)))
+    return max(0.0, -min((p[1] for p in at), default=0.0))
+
+
+def fit_root(anim: casanim.Animation, src: animpack.PackedSkeleton, dst: animpack.PackedSkeleton,
+             nq: int) -> float:
+    """``anim``'s root keys (carried by :func:`onto`) moved to ``dst``'s legs:
+    its height and stride times how much deeper ``dst``'s lowest bone sits
+    below its root than ``src``'s, so a man's walk on a troll stands on the
+    ground. Returns the ratio, 1.0 when either has no legs to measure."""
+    a, b = _leg_depth(src, nq), _leg_depth(dst, nq)
+    if a < 0.1 or b < 0.1 or len(anim.tracks) < 2:
+        return 1.0
+    k = b / a
+    root = anim.tracks[1]
+    root.pos = array("f", [v * k for v in root.pos])
+    return k
+
+
 # ---------------------------------------------------------------------------
 # a plan for one slot
 
