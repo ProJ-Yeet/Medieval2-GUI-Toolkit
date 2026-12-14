@@ -2605,8 +2605,15 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
         plan.dest_new_units = 0
     else:
         dest_units = dest.edu.by_type()
-        type_clash = unit_type in dest_units
-        plan.dict_conflict = _dict_owner(dest_units, unit.dictionary, unit_type)
+        # A `type` / `dictionary` typed into the fields IS the name written, so
+        # the clash check, the name text, the cards and recruitment all go by it
+        typed_type = opts.field_overrides.get("type", "").strip()
+        typed_dict = opts.field_overrides.get("dictionary", "").strip()
+        own_type = typed_type or unit_type
+        own_dict = typed_dict or unit.dictionary
+        plan.resolved_type, plan.resolved_dict = own_type, own_dict
+        type_clash = own_type in dest_units
+        plan.dict_conflict = _dict_owner(dest_units, own_dict, own_type)
         plan.unit_conflict = type_clash or bool(plan.dict_conflict)
         if plan.unit_conflict:
             if opts.on_conflict == "overwrite" and not type_clash:
@@ -2619,7 +2626,7 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
                     "eng.transfer.dictionary_used_by_renamed",
                     "'{type}' is new to the destination, but its dictionary '{dict}' "
                     "belongs to '{owner}' - renamed instead of overwritten.",
-                    type=unit_type, dict=unit.dictionary, owner=plan.dict_conflict))
+                    type=own_type, dict=own_dict, owner=plan.dict_conflict))
             if opts.on_conflict == "skip":
                 plan.skipped = True
                 plan.dest_new_units = 0
@@ -2627,12 +2634,13 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
             if opts.on_conflict == "overwrite":
                 plan.dest_new_units = 0    # replaces an existing type, no net add
             if opts.on_conflict == "rename":
-                want_type = (opts.new_type or "").strip() or (
-                    unit_type + " (copy)" if type_clash else unit_type)
-                want_dict = (opts.new_dictionary or "").strip() or (unit.dictionary + "_copy")
+                want_type = typed_type or (opts.new_type or "").strip() or (
+                    own_type + " (copy)" if type_clash else own_type)
+                asked_dict = typed_dict or (opts.new_dictionary or "").strip()
+                want_dict = asked_dict or (own_dict + "_copy")
                 plan.resolved_type = _unique_label(want_type, set(dest_units), " ")
                 taken = _dest_dictionaries(dest, dest_units)
-                if not (opts.new_dictionary or "").strip():
+                if not asked_dict:
                     # a name the tool picks skips one whose cards are still on
                     # disk: kept, they would show another unit's picture
                     taken |= _dest_card_dictionaries(dest)
@@ -3446,10 +3454,10 @@ def _build_unit_block(plan: TransferPlan, unit) -> str:
     # 4) manual per-field overrides. `type` and `dictionary` are not editable when
     #    replacing: they ARE the unit being replaced, and rewriting one here would
     #    rename that unit (and orphan its localisation entry and icons) rather
-    #    than swap its models.
-    locked = ("type", "dictionary") if plan.replace_type else ()
+    #    than swap its models. Otherwise a typed one is already in the plan's
+    #    resolved names, written above.
     for k, v in plan.options.field_overrides.items():
-        if k in locked:
+        if k in ("type", "dictionary"):
             continue
         # A renamed mount has already been written above. Re-applying the typed
         # source name here would undo that collision resolution and leave a
