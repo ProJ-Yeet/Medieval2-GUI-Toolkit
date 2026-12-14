@@ -15382,5 +15382,6 @@
  "armory.anim_fit_saved": "{name} enregistré : animations de {source} sur les os du squelette {base}. La lecture a commencé.",
  "armory.anim_body_eur": "forme propre à EUR",
  "armory.anim_body_shape_note": "Chaque os a la même longueur que l'os correspondant dans le modèle {body} de Divide and Conquer EUR ; chaque membre est orienté comme chez l'homme. Les valeurs d'échelle restent à 1.",
- "eng.animkit.no_body_shape": "{shape} : n'est pas une forme corporelle ou comporte une échelle"
+ "eng.animkit.no_body_shape": "{shape} : n'est pas une forme corporelle ou comporte une échelle",
+ "eng.factionbring.laid_skins": "battle_models.modeldb : une texture pour {new} dans {n} modèle(s) des unités de cette faction, afin qu'aucune unité ne soit affichée comme invisible au combat"
 }

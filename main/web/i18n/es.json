@@ -15763,5 +15763,6 @@
  "armory.anim_fit_saved": "Se guardó {name}: animaciones de {source} sobre los huesos del esqueleto {base}. Ahora se está reproduciendo.",
  "armory.anim_body_eur": "forma propia de EUR",
  "armory.anim_body_shape_note": "Cada hueso tiene la misma longitud que el correspondiente en el modelo {body} de Divide and Conquer EUR; cada extremidad está orientada como la del hombre. Los valores de escala se mantienen en 1.",
- "eng.animkit.no_body_shape": "{shape}: no es una forma corporal o se ha proporcionado con una escala"
+ "eng.animkit.no_body_shape": "{shape}: no es una forma corporal o se ha proporcionado con una escala",
+ "eng.factionbring.laid_skins": "battle_models.modeldb: una textura para {new} en {n} modelo(s) de las unidades de esta facción, para que ninguna unidad aparezca invisible en batalla"
 }

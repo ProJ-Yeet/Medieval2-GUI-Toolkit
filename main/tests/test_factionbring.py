@@ -280,6 +280,98 @@ check("a place aragon has nothing for keeps the frame's picture",
       and not dsts["menu/symbols/fe_buttons_24/symbol24_aragon.tga"].root)
 check("the units left to transfer are said", any("Almogavars" in n for n in pl["notes"]))
 
+# 2026-12-13 (report R-20261212-275C07): Novgorod brought from Kingdoms'
+# Teutonic campaign came without its art or its names' texts. A Kingdoms
+# campaign keeps both in its own packs (mods/<name>/data/... inside
+# packs/data_0.pack), the names only as text/names.txt.strings.bin.
+import struct  # noqa: E402
+from unittransfer import gamepack  # noqa: E402
+
+
+def write_pack(path: Path, files):
+    """A PACK file holding ``files`` ({name: bytes}), every block stored (as test_gamepack's)."""
+    names = list(files)
+    blocks, firsts = [], []
+    for name in names:
+        firsts.append(len(blocks))
+        blocks += [len(files[name][i:i + gamepack.BLOCK]) for i in range(0, len(files[name]), gamepack.BLOCK)]
+
+    def records(data_at):
+        out, starts = b"", []
+        for name, first in zip(names, firsts):
+            starts.append(len(out))
+            rec = struct.pack("<4I", data_at, first, len(files[name]), len(files[name])) + name.encode() + b"\0"
+            out += rec + b"\0" * (-len(rec) % 4)
+            data_at += len(files[name])
+        return out, starts
+
+    head = 24 + 4 * (len(names) - 1) + 4 * len(blocks)
+    index, starts = records(head + len(records(0)[0]))
+    path.write_bytes(b"PACK" + struct.pack("<HHIIII", 0, 3, len(names), len(index), len(blocks), 0)
+                     + struct.pack(f"<{len(names) - 1}I", *starts[1:])
+                     + struct.pack(f"<{len(blocks)}I", *blocks) + index + b"".join(files[n] for n in names))
+
+packed_root = tmp / "kingdoms" / "mods" / "Packed"
+packed = build(packed_root, OTHER, OTHER_TEXT, OTHER_NAMES, [])
+(Path(packed.data) / "text" / "names.txt").unlink()
+(packed_root / "packs").mkdir(parents=True)
+inside = {f"mods/packed/data/{rel}".lower(): b"ART " + rel.encode("utf-8") for rel in OTHER_ART}
+inside["mods/packed/data/text/names.txt.strings.bin"] = stringsbin.encode(stringsbin.compile_txt(crlf(OTHER_NAMES)))
+write_pack(packed_root / "packs" / "data_0.pack", inside)
+packed = Mod(packed_root)
+pp = fb.plan(here, packed, {"faction": "aragon", "new": "aragon"})
+pdst = {a.dst.lower(): a for a in pp.clone.assets}
+sym = pdst.get("ui/faction_symbols/aragon.tga")
+card = next((a for d, a in pdst.items() if d.startswith("ui/units/aragon/")), None)
+check("a packed campaign's faction symbol and unit cards are brought out of its pack",
+      sym is not None and sym.root and (Path(sym.root) / sym.src).read_bytes() == b"ART ui/faction_symbols/aragon.tga"
+      and card is not None and card.root)
+pnt = dict(stringsbin.from_txt({e.rel: e for e in pp.clone.written()}["text/names.txt"].text))
+check("its names' texts are read out of its names.txt.strings.bin",
+      pnt.get("Jaume") == "Jaume" and pnt.get("Violant") == "Violant"
+      and not any("neither mod" in w for w in pp.payload()["warnings"]))
+
+# The report itself, on the real files when this machine has them: Kingdoms'
+# Teutonic campaign (packed) into a mod with the base game's models.
+from tests import _realmod  # noqa: E402
+GAME = _realmod.game(required=False)
+TEUT = GAME / "mods" / "teutonic" if GAME else None
+if TEUT is not None and (TEUT / "packs").is_dir() and gamepack.pack_paths(GAME):
+    from unittransfer import modeldb as mdb  # noqa: E402
+    from unittransfer import edu as edumod  # noqa: E402
+    groot = tmp / "game"
+    (groot / "mods").mkdir(parents=True)
+    import os  # noqa: E402
+    for name, target in (("packs", GAME / "packs"), ("mods/teutonic", TEUT)):
+        os.symlink(target, groot / name, target_is_directory=True) if hasattr(os, "symlink") else None
+    destd = groot / "mods" / "Dest" / "data"
+    pre = "mods/teutonic/data/"
+    for pk in gamepack.packs(TEUT):
+        for name in pk.entries:
+            rel = name[len(pre):] if name.startswith(pre) else ""
+            if rel.endswith((".txt", ".xml", ".bin")) and not rel.startswith(("animations/", "sounds/")):
+                (destd / rel).parent.mkdir(parents=True, exist_ok=True)
+                (destd / rel).write_bytes(pk.read(name))
+    (destd / "unit_models").mkdir(parents=True, exist_ok=True)
+    (destd / "unit_models" / "battle_models.modeldb").write_bytes(
+        gamepack.read_bytes("unit_models/battle_models.modeldb", GAME))
+    tp = fb.plan(Mod(groot / "mods" / "Dest"), Mod(groot / "mods" / "teutonic"), {"faction": "novgorod", "new": "novgorodx"})
+    tpl = tp.payload()
+    twr = {e.rel: e for e in tp.clone.written()}
+    owned = {n.lower() for u in edumod.parse_text(twr["export_descr_unit.txt"].text).units
+             if "novgorodx" in [o.strip().lower() for o in u.ownership]
+             for n in [u.soldier_model] + list(u.armour_ug_models or []) if n}
+    skinned = mdb.parse_text(twr["unit_models/battle_models.modeldb"].text) if "unit_models/battle_models.modeldb" in twr else None
+    bare = sorted(e.name for e in (skinned.entries if skinned else []) if e.name.lower() in owned
+                  and not any(t.faction.lower() == "novgorodx" for t in e.main_textures))
+    art = sum(1 for a in tp.clone.assets if a.root and "novgorodx" in a.dst.lower())
+    check(f"Teutonic's Novgorod: {art} art files out of its packs, its names' texts found, and every one "
+          f"of the {len(owned)} models its units wear has a skin for it ({len(bare)} without: {bare[:4]})",
+          tpl["ok"] and art >= 100 and skinned is not None and not bare
+          and not any("neither mod" in w or "9 of the 9" in w for w in tpl["warnings"]))
+else:
+    print("  (Kingdoms' teutonic is not installed here: the real-files check is skipped)")
+
 p2 = fb.plan(here, other, {"faction": "nobody", "new": "x"})
 check("a faction the other mod lacks is refused", p2.errors and not p2.payload()["ok"])
 p3 = fb.plan(here, other, {"faction": "aragon", "new": "aragon", "frame_units": True})

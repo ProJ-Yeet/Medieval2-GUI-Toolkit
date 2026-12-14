@@ -89,6 +89,20 @@ def _read(mod, rel: str, encoding: str) -> Optional[str]:
         return None
 
 
+def _strings(mod, rel: str) -> Optional[str]:
+    """A text file of ``text/`` as ``.txt``, or its compiled ``.strings.bin``
+    read back into one: a Kingdoms campaign ships only the second, inside its
+    packs (2026-12-13, Novgorod's names came without their texts)."""
+    text = _read(mod, rel, LOC_ENCODING)
+    if text is not None:
+        return text
+    try:
+        path, _ = gamepack.lookup(rel + ".strings.bin", mod)
+        return stringsbin.to_txt(stringsbin.read(path)) if path is not None else None
+    except (OSError, ValueError, stringsbin.StringsBinError):
+        return None
+
+
 def _roster(mod) -> Optional[object]:
     text = _read(mod, fac.REL, fac.ENCODING)
     return None if text is None else fac.parse_text(text)
@@ -333,8 +347,8 @@ def _lay_names(p: BringPlan) -> None:
         if code and code.lower() not in SECTIONS and " " not in code and "\t" not in code \
                 and code not in names:
             names.append(code)
-    mytxt = _read(p.mod, NAMES_TXT, LOC_ENCODING)
-    theirtxt = _read(p.src_mod, NAMES_TXT, LOC_ENCODING)
+    mytxt = _strings(p.mod, NAMES_TXT)
+    theirtxt = _strings(p.src_mod, NAMES_TXT)
     have = {k.lower() for k, _ in stringsbin.from_txt(mytxt or "")}
     src_has = {k.lower(): (k, v) for k, v in stringsbin.from_txt(theirtxt or "")}
     adds: Dict[str, str] = {}
@@ -349,7 +363,11 @@ def _lay_names(p: BringPlan) -> None:
         else:
             neither.append(name)
     if adds:
+        # a mod with only the compiled file starts its names.txt from all of it,
+        # never from these few, or its other names go at the next rebuild
         base = _working(p, NAMES_TXT, LOC_ENCODING)
+        if base is None:
+            base = mytxt
         _store(p, NAMES_TXT, "Character name text",
                stringsbin.upsert_txt(base if base is not None else "\r\n", adds),
                LOC_ENCODING)
@@ -428,6 +446,13 @@ def _lay_art(p: BringPlan, src_rf) -> None:
             continue
         items.append(fc.AssetCopy(hit.src, dst, hit.is_dir, hit.files, hit.bytes,
                                   root=str(p.src_mod.data)))
+    # 2026-12-13: a Kingdoms campaign keeps its art in its own packs, not loose
+    have = {a.dst.lower() for a in items}
+    for hit in _packed_art(p.src_mod, p.faction, slots):
+        dst = pat.sub(named, hit.dst) if _STAND_IN in hit.dst else hit.dst
+        if dst.lower() in have or any(dst.lower().startswith(d + "/") for d in have) or (mine / dst).exists():
+            continue
+        items.append(fc.AssetCopy(hit.src, dst, False, 1, hit.bytes, root=hit.root))
     if items:
         dsts = [a.dst for a in items]
         p.clone.assets = [
@@ -439,6 +464,7 @@ def _lay_art(p: BringPlan, src_rf) -> None:
             "{n} art item(s) of {faction}'s, {files} file(s), in place of {frame}'s",
             n=len(items), faction=p.faction, files=sum(a.files for a in items),
             frame=p.frame))
+        _regap(p)
     left = [a.dst for a in p.clone.assets if not a.root]
     if left:
         p.notes.append(_i18n.msg(
@@ -446,6 +472,94 @@ def _lay_art(p: BringPlan, src_rf) -> None:
             "{n} picture(s) {faction} has none of in {mod} are {frame}'s, as a clone's would be: {list}",
             n=len(left), faction=p.faction, mod=p.mod.name, frame=p.frame,
             list=", ".join(left[:8])))
+
+
+def _regap(p: BringPlan) -> None:
+    """The clone's art gaps and their two warnings measured again once the
+    brought faction's art is laid: they were the frame's, and a frame with no
+    art of its own (a packed Kingdoms campaign) said all nine places were
+    empty when the faction being brought fills them (2026-12-13)."""
+    c = p.clone
+    stale = {_i18n.msg("eng.factionclone.no_art_was_found_carrying_in", "no art was found carrying `{src}` in its name - the clone will fall back to whatever the engine shows for a faction with no symbol, banner or unit cards of its own", src=p.frame),
+             _i18n.msg("eng.factionclone.of_the_places_a_factions_art", "{art_n} of the {ART_PLACES_n} places a faction's art lives got nothing, and `{new}` will show whatever the engine falls back to there until you draw one. Each is named with its reason, and none of them is something the copy could have done differently - a clone gets what the donor has.", art_n=len(c.art), ART_PLACES_n=len(fc.ART_PLACES), new=p.new)}
+    c.warnings = [w for w in c.warnings if w not in stale]
+    c.art = [g for g in c.art if not any(a.dst == g["rel"] or a.dst.startswith(g["rel"] + "/") for a in c.assets)]
+    if c.art:
+        c.warnings.append(_i18n.msg("eng.factionclone.of_the_places_a_factions_art", "{art_n} of the {ART_PLACES_n} places a faction's art lives got nothing, and `{new}` will show whatever the engine falls back to there until you draw one. Each is named with its reason, and none of them is something the copy could have done differently - a clone gets what the donor has.", art_n=len(c.art), ART_PLACES_n=len(fc.ART_PLACES), new=p.new))
+
+
+def _packed_art(src_mod, faction: str, slots) -> List[fc.AssetCopy]:
+    """The faction's art inside ``src_mod``'s own packs (a Kingdoms campaign:
+    ``mods/<name>/data/...`` in ``packs/data_0.pack``), under the same roots
+    and by the same name rule as :func:`factionclone._asset_hits`: a file whose
+    path names the faction, the longest slot owning a name. Each is read out
+    into the toolkit's cache (as :func:`gamepack.lookup` does); the mod is
+    never written. A file the mod also has loose is the loose one's."""
+    prefix = gamepack.own_prefix(src_mod)
+    if not prefix or not prefix.startswith("mods/"):
+        return []
+    tok = re.compile(fc._key_tok(faction), re.I)
+    rivals = [re.compile(fc._key_tok(s), re.I) for s in slots
+              if s != faction and len(s) > len(faction) and tok.search(s)]
+    roots = tuple(r.lower().rstrip("/") + "/" for r in fc.ART_ROOTS)
+    data = Path(src_mod.data)
+    out: List[fc.AssetCopy] = []
+    seen = set()
+    for pack in gamepack.packs(src_mod.root):
+        for name in pack.entries:
+            if not name.startswith(prefix):
+                continue
+            rel = name[len(prefix):]
+            if not rel.startswith(roots) or rel in seen or (data / rel).exists():
+                continue
+            parts = rel.split("/")
+            if not any(tok.search(x) and not any(r.search(x) for r in rivals) for x in parts[1:]):
+                continue
+            seen.add(rel)
+            path = gamepack.extract(rel, src_mod.root, prefix)
+            if path is None:
+                continue
+            dst = "/".join(tok.sub(lambda m: (_STAND_IN + faction).upper() if m.group(0).isupper()
+                                   else _STAND_IN + faction, x) if i else x for i, x in enumerate(parts))
+            out.append(fc.AssetCopy(path.name, dst, False, 1, path.stat().st_size, root=str(path.parent)))
+    return out
+
+
+_MODELDB = "unit_models/battle_models.modeldb"
+
+
+def _lay_skins(p: BringPlan) -> None:
+    """A texture record for the new faction in every battle model of a unit
+    it will own. The clone gives it one wherever its frame has one; the units
+    it shares with the other mod keep this mod's models, which may carry no
+    record for the frame either, and a model with no record for the faction
+    showing it is drawn invisible (2026-12-13: Novgorod's 29 shared units had
+    russia's records only). The frame's record is the one copied where there
+    is one, else the first that is not the rebels'."""
+    from . import edu as edumod
+    from . import modeldb as mdb
+    edu_text = _working(p, _EDU, fac.ENCODING)
+    text = _working(p, _MODELDB, fc.ENCODING)
+    if edu_text is None or text is None:
+        return
+    names = set()
+    for u in edumod.parse_text(edu_text).units:
+        if p.new in [o.strip().lower() for o in u.ownership]:
+            names.update(n.lower() for n in [u.soldier_model] + list(u.armour_ug_models or []) if n)
+    db = mdb.parse_text(text)
+    done = 0
+    for e in db.entries:
+        if e.name.lower() not in names or any(t.faction.lower() == p.new for t in e.main_textures):
+            continue
+        raw = mdb.add_texture_factions(e.raw, [p.new], prefer=p.frame, pad=e.first_entry_pad)
+        if raw != e.raw:
+            e.raw, done = raw, done + 1
+    if done:
+        _store(p, _MODELDB, "Battle model skins", db.to_text(), fc.ENCODING)
+        p.laid.append(_i18n.msg(
+            "eng.factionbring.laid_skins",
+            "battle_models.modeldb: a skin for {new} in {n} model(s) of the units it owns, so none is drawn invisible",
+            new=p.new, n=done))
 
 
 def _signature(raw: str) -> List[Tuple[str, ...]]:
@@ -566,6 +680,7 @@ def plan(mod, src_mod, body: dict) -> BringPlan:
     if want_art:
         _lay_art(p, src_rf)
     _lay_units(p, bool(body.get("units", True)), bool(body.get("frame_units", False)))
+    _lay_skins(p)
     p.notes.append(_i18n.msg(
         "eng.factionbring.not_brought",
         "Not brought from {mod}: {faction}'s towns, armies and family (give {new} a place in descr_strat.txt), scripts and events naming it, traits only it has, and its shield pictures on the logo sheets ({frame}'s stand in).",

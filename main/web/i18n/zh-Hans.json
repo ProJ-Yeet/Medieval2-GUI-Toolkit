@@ -14545,5 +14545,6 @@
  "armory.anim_fit_saved": "已保存 {name}：{source} 的动画已应用到骨架 {base} 的骨骼上。现在正在播放。",
  "armory.anim_body_eur": "EUR 自有形态",
  "armory.anim_body_shape_note": "每根骨骼的长度与 Divide and Conquer EUR 中 {body} 模型里对应骨骼的长度相同；每个肢体的朝向与人类相同。缩放数值保持为 1。",
- "eng.animkit.no_body_shape": "{shape}: 不是身体形状，或是使用了缩放值"
+ "eng.animkit.no_body_shape": "{shape}: 不是身体形状，或是使用了缩放值",
+ "eng.factionbring.laid_skins": "battle_models.modeldb: 为 {new} 所属部队的 {n} 个模型添加贴图，这样它们在战斗中就不会隐形显示"
 }

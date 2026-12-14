@@ -15246,5 +15246,6 @@
  "armory.anim_fit_saved": "{name} gespeichert: Animationen von {source} auf den Knochen des Skeletts {base}. Es wird jetzt abgespielt.",
  "armory.anim_body_eur": "EUR-eigene Form",
  "armory.anim_body_shape_note": "Jeder Knochen ist so lang wie der entsprechende Knochen im Modell {body} aus Divide and Conquer EUR; jedes Glied ist wie beim Menschen ausgerichtet. Die Skalierungswerte bleiben bei 1.",
- "eng.animkit.no_body_shape": "{shape}: keine Körperform oder mit einer Skalierung angegeben"
+ "eng.animkit.no_body_shape": "{shape}: keine Körperform oder mit einer Skalierung angegeben",
+ "eng.factionbring.laid_skins": "battle_models.modeldb: eine Textur für {new} in {n} Modell(en) der Einheiten dieser Fraktion, damit keine Einheit im Kampf unsichtbar dargestellt wird"
 }
