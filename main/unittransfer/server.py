@@ -4353,7 +4353,7 @@ class Handler(BaseHTTPRequestHandler):
         # Clear the localisation cache so the new unit's text actually shows up.
         # A batch asks for it on its final unit and no earlier.
         if _strings_bin_wanted(body) and not plan.skipped:
-            _clear_cache(dest.root, out, rec, dest.name)
+            _clear_cache(plan.dest.root, out, rec, plan.dest.name)
         return out
 
     # ---- code view ----
