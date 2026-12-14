@@ -332,6 +332,12 @@ class TransferPlan:
     projectile_raws: List[str] = field(default_factory=list)   # blocks to append
     projectile_actions: List[Tuple[str, str, str]] = field(default_factory=list)  # (name,action,detail)
     projectile_effects_blanked: int = 0    # effect lines rewritten to placeholder
+    # 2026-12-14: the area effects (descr_area_effects.xml) the projectiles name,
+    # (name, action, detail); the source's blocks to add; the base game's file
+    # to start from when the destination has none of its own
+    area_effect_actions: List[Tuple[str, str, str]] = field(default_factory=list)
+    area_effect_chunks: List[str] = field(default_factory=list)
+    area_effect_seed: str = ""
     # Effect-sets carried across instead of blanked, which only happens when the
     # DESTINATION is marked M2EX (see `_plan_effects`). Blocks are (file, raw)
     # pairs appended to the destination's file of that name; `effect_assets` are
@@ -790,6 +796,10 @@ class TransferPlan:
             verb = {"add": "ADDED to", "rename": "RENAMED in", "reuse": "reused in",
                     "missing": "MISSING from"}.get(action, action)
             L.append(f"  projectile '{name}' -> {verb} descr_projectile.txt ({detail})")
+        for name, action, detail in self.area_effect_actions:
+            verb = {"add": "ADDED to", "reuse": "reused in", "keep": "KEPT as it is in",
+                    "missing": "MISSING from"}.get(action, action)
+            L.append(f"  area effect '{name}' -> {verb} descr_area_effects.xml ({detail})")
         if self.projectile_effects_blanked:
             L.append(f"      {self.projectile_effects_blanked} effect line(s) -> "
                      "'invisible_placeholder_set' (effects not ported - re-add by hand)")
@@ -1262,6 +1272,127 @@ def _apply_officer_anim_donor(plan: "TransferPlan", source: Mod, dest: Mod,
                                                if s not in plan.officer_skeletons_swapped]
 
 
+def _area_doc(mod):
+    """A mod's descr_area_effects.xml, parsed, and its text; (None, "") when
+    it has none it can read."""
+    from . import areaeffects
+    path = Path(mod.data) / areaeffects.REL
+    if not path.is_file():
+        return None, ""
+    text = kb.read_text(path, areaeffects.lx.ENCODING)
+    try:
+        return areaeffects.parse(text), text
+    except Exception:  # noqa: BLE001 - an unreadable file is one we leave alone
+        return None, text
+
+
+def _area_items(doc) -> Dict[str, object]:
+    from . import areaeffects
+    return {(doc.field(n, "name") or "").lower(): n for n in areaeffects._items(doc)} if doc else {}
+
+
+def _area_projectiles(source: Mod, names: List[str], seen: List[str]) -> List[str]:
+    """2026-12-14: the projectiles the area effects ``names`` fire, following
+    a set's members; every area effect reached is added to ``seen``."""
+    from . import areaeffects
+    doc, _t = _area_doc(source)
+    items = _area_items(doc)
+    out: List[str] = []
+    todo = list(names)
+    while todo:
+        name = todo.pop(0)
+        if not name or any(name.lower() == x.lower() for x in seen):
+            continue
+        seen.append(name)
+        n = items.get(name.lower())
+        if n is None:
+            continue
+        typ = doc.field(n, "type")
+        if typ == "projectile" and doc.field(n, "projectile_type"):
+            out.append(doc.field(n, "projectile_type"))
+        elif typ == areaeffects.SET_TYPE:
+            todo += [doc.value(e) for e in doc.kids(n, "effect")]
+    return out
+
+
+def _plan_area_effects(plan: "TransferPlan", source: Mod, dest: Mod, names: List[str]) -> None:
+    """2026-12-14: each area effect the projectiles reach, added to the
+    destination's descr_area_effects.xml, reused when it has one the same, or
+    left as the destination's own (and said so) when it has one that differs."""
+    if not names:
+        return
+    from . import areaeffects, gamepack
+    sdoc, stext = _area_doc(source)
+    sitems = _area_items(sdoc)
+    ddoc, _dt = _area_doc(dest)
+    if ddoc is None and not (Path(dest.data) / areaeffects.REL).is_file():
+        # no file of its own: the game reads the base game's, so that is what
+        # the additions go into
+        path, _where = gamepack.lookup(areaeffects.REL, dest)
+        if path is not None:
+            plan.area_effect_seed = str(path)
+            ddoc = areaeffects.parse(kb.read_text(Path(path), areaeffects.lx.ENCODING))
+    ditems = _area_items(ddoc)
+    squash = lambda t: re.sub(r"\s+", " ", t).strip().lower()  # noqa: E731
+    for name in names:
+        n = sitems.get(name.lower())
+        if n is None:
+            plan.area_effect_actions.append((name, "missing", "not declared in the source"))
+            plan.warnings.append(_i18n.msg(
+                "eng.transfer.area_effect_not_in_source",
+                "area effect '{name}' is named by a projectile but {mod}'s descr_area_effects.xml does not declare it",
+                name=name, mod=source.name))
+            continue
+        s0, s1 = areaeffects.lx.line_span(stext, n)
+        chunk = stext[s0:s1]
+        d = ditems.get(name.lower())
+        if d is not None:
+            dt = ddoc.text
+            d0, d1 = areaeffects.lx.line_span(dt, d)
+            if squash(dt[d0:d1]) == squash(chunk):
+                plan.area_effect_actions.append((name, "reuse", "identical in destination"))
+            else:
+                plan.area_effect_actions.append((name, "keep", "the destination's own differs"))
+                plan.warnings.append(_i18n.msg(
+                    "eng.transfer.area_effect_differs",
+                    "area effect '{name}' already exists in the destination and differs from the source's; the destination's is kept",
+                    name=name))
+            continue
+        if ddoc is None:
+            plan.area_effect_actions.append((name, "missing", "the destination has no descr_area_effects.xml"))
+            plan.warnings.append(_i18n.msg(
+                "eng.transfer.area_effect_no_file",
+                "area effect '{name}' could not be added: the destination has no descr_area_effects.xml and the base game's could not be read",
+                name=name))
+            continue
+        plan.area_effect_chunks.append(chunk)
+        plan.area_effect_actions.append((name, "add", "new area effect"))
+
+
+def _projectile_textures(source: Mod, rel: str) -> List[str]:
+    """2026-12-14: the data-relative textures a projectile .cas names. A
+    missile model writes them relative to its own folder
+    (``textures\\ballista_bolt.tga`` beside ``models_missile/``); the game's
+    ``.tga.dds`` comes along with each."""
+    folder = rel.rsplit("/", 1)[0] if "/" in rel else ""
+    try:
+        blob = (source.data / rel).read_bytes()
+    except OSError:
+        return []
+    # a .cas writes the name as a plain null-ended string, not length-led as a
+    # .mesh does (engines.mesh_textures reads those)
+    names = dict.fromkeys(m.decode("latin-1").replace("\\", "/").lstrip("/")
+                          for m in re.findall(rb"[\x21-\x7e]{1,255}\.(?:tga|dds|texture)(?=\x00)", blob, re.I))
+    out: List[str] = []
+    for t in names:
+        t = t[5:] if t.lower().startswith("data/") else t
+        for cand in ([f"{folder}/{t}"] if folder else []) + [t]:
+            if (source.data / cand).is_file() or (source.data / (cand + ".dds")).is_file():
+                out += [c for c in (cand, cand + ".dds") if (source.data / c).is_file()]
+                break
+    return out
+
+
 def _resolve_projectiles(plan: "TransferPlan", source: Mod, dest: Mod,
                          names: List[str], opts: "TransferOptions") -> None:
     """Plan the projectile blocks ``names`` needs in descr_projectile.txt.
@@ -1286,6 +1417,18 @@ def _resolve_projectiles(plan: "TransferPlan", source: Mod, dest: Mod,
         sp = source.projectile_def(name)
         if sp and sp.flaming and sp.flaming not in wanted:
             wanted.append(sp.flaming)
+    # 2026-12-14: and the area effects they name, to the projectiles those fire
+    # (a ballista bolt bursting into grapeshot vanished when its area effect
+    # was left behind), until nothing new turns up
+    area_names: List[str] = []
+    i = 0
+    while i < len(wanted):
+        sp = source.projectile_def(wanted[i])
+        i += 1
+        for extra in _area_projectiles(source, sp.area_effects if sp else [], area_names):
+            if not any(extra.lower() == w.lower() for w in wanted):
+                wanted.append(extra)
+    _plan_area_effects(plan, source, dest, area_names)
 
     valid_effects = dest.effect_sets            # names the destination already defines
     dest_projs = dest.projectile_file
@@ -1337,6 +1480,7 @@ def _resolve_projectiles(plan: "TransferPlan", source: Mod, dest: Mod,
     # never relocated - they keep their data/models_missile paths).
     valid_lower = {e.lower() for e in valid_effects}
     seen_pmodels = {rel for _, rel in plan.asset_files}
+    untextured: List[str] = []
     for sp in to_emit:
         name_new = resolved.get(sp.name.lower())
         name_new = name_new if name_new and name_new != sp.name else None
@@ -1345,7 +1489,7 @@ def _resolve_projectiles(plan: "TransferPlan", source: Mod, dest: Mod,
         plan.projectile_effects_blanked += blanked
         raw = projectiles_mod.rewrite_projectile_raw(
             sp.raw, name_new=name_new, flaming_map=flaming_map,
-            valid_effects=valid_effects)
+            valid_effects=valid_effects, mod_folder=Path(dest.root).name)
         plan.projectile_raws.append(raw)
         for rel in sp.models:
             if rel in seen_pmodels:
@@ -1354,6 +1498,14 @@ def _resolve_projectiles(plan: "TransferPlan", source: Mod, dest: Mod,
             src_abs = source.data / rel
             if src_abs.exists():
                 plan.asset_files.append((src_abs, rel))
+                # 2026-12-14: and the textures the .cas names, beside it
+                texs = _projectile_textures(source, rel)
+                if not texs:
+                    untextured.append(rel)
+                for t in texs:
+                    if t not in seen_pmodels:
+                        seen_pmodels.add(t)
+                        plan.asset_files.append((source.data / t, t))
             else:
                 plan.missing_assets.append(rel)
 
@@ -1387,10 +1539,11 @@ def _resolve_projectiles(plan: "TransferPlan", source: Mod, dest: Mod,
         if unread and unchecked:
             plan.warnings.append(
                 _i18n.msg("eng.transfer.unchecked_effects_effect_set_s_are", "UNCHECKED EFFECTS: {unchecked_n} effect set(s) ({unchecked}{x}) are in neither mod's own effect files. They may be the base game's, in one of the {unread_n} effect file(s) the destination leaves to it ({unread}{x2}), which are packed and cannot be read here, so they were blanked to be safe. If the unit showed them in the source mod, point those lines back at the real names by hand.", unchecked_n=len(unchecked), unchecked=', '.join(unchecked[:4]), x=', ...' if len(unchecked) > 4 else '', unread_n=len(unread), unread=', '.join(unread[:3]), x2=', ...' if len(unread) > 3 else ''))
-        if any(source.projectile_def(a[0]) and source.projectile_def(a[0]).models
-               for a in added):
-            plan.warnings.append(
-                _i18n.msg("eng.transfer.projectile_model_cas_files_were_copied", "projectile model (.cas) files were copied, but their textures under data/models_missile/textures/ are not chased - verify the missile model renders and copy its texture if it's missing in the destination."))
+    if untextured:
+        plan.warnings.append(_i18n.msg(
+            "eng.transfer.projectile_model_no_texture",
+            "projectile model {models} names no texture that could be found in {mod}; check the missile renders and copy its texture if it is missing",
+            models=", ".join(untextured[:4]) + (" ..." if len(untextured) > 4 else ""), mod=source.name))
 
 
 def _plan_effects(plan: "TransferPlan", source: Mod, dest: Mod, to_emit) -> set:
@@ -4009,6 +4162,26 @@ def _apply_writes(plan: TransferPlan, tid: str, backup_root: Path, manifest: Dic
         if not ptext.endswith(nl):
             ptext += nl
         write_text("descr_projectile.txt", ptext, projectiles_mod.ENCODING, exact=True)
+
+    # ---- 3c1) area effects the projectiles name (descr_area_effects.xml) ----
+    # 2026-12-14: each block goes in before the list's closing tag, written
+    # with the file's own line ending
+    if plan.area_effect_chunks:
+        from . import areaeffects
+        current = dest.data / areaeffects.REL
+        atext = (kb.read_text(current, areaeffects.lx.ENCODING) if current.exists()
+                 else kb.read_text(Path(plan.area_effect_seed), areaeffects.lx.ENCODING))
+        nl = kb.newline_of(atext)
+        blk = kb.to_newline("".join(c if c.endswith(("\n", "\r")) else c + nl
+                                    for c in plan.area_effect_chunks), nl)
+        at = atext.lower().rfind("</" + areaeffects.LIST_TAG + ">")
+        if at < 0:
+            raise RuntimeError(_i18n.msg("eng.transfer.area_effects_no_list",
+                                         "descr_area_effects.xml has no </area_effects> to add to"))
+        line0 = atext.rfind("\n", 0, at) + 1
+        cut = line0 if not atext[line0:at].strip() else at
+        atext = atext[:cut] + blk + atext[cut:]
+        write_text(areaeffects.REL, atext, areaeffects.lx.ENCODING, exact=True)
 
     # ---- 3c2) effect sets the projectiles reference (M2EX destinations) ----
     # Appended to the destination's own file of the same name, because which of

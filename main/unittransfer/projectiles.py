@@ -64,6 +64,9 @@ class Projectile:
     flaming: str = ""                 # -> another projectile used as the fiery variant
     effects: Dict[str, str] = field(default_factory=dict)   # key -> effect-set name
     models: List[str] = field(default_factory=list)   # data-relative .cas model paths
+    #: the area effects (descr_area_effects.xml) it names: its `area_effect`
+    #: line, `self_explode`'s fourth word and `airburst`'s second (2026-12-14)
+    area_effects: List[str] = field(default_factory=list)
     raw: str = ""                    # verbatim block text
 
     def content_key(self):
@@ -119,13 +122,32 @@ def _parse_block(raw: str) -> Projectile:
         elif k in EFFECT_KEYS and k not in p.effects:
             p.effects[k] = v
         elif k == "model" and v:
-            # "model  data/models_missile/x.cas, 40" -> the .cas path (data-relative)
-            path = v.split(",", 1)[0].strip().replace("\\", "/")
-            if path.lower().startswith("data/"):
-                path = path[5:]
+            # "model  data/models_missile/x.cas, 40" -> the .cas path (data-relative);
+            # a mod writes its own "mods/<mod>/data/models_missile/x.cas" too
+            path = model_rel(v.split(",", 1)[0])
             if path:
                 p.models.append(path)
+        elif k in AREA_KEYS and v:
+            words = v.split()
+            at = AREA_KEYS[k]
+            if len(words) > at and words[at] not in p.area_effects:
+                p.area_effects.append(words[at])
     return p
+
+
+#: key -> which word of its value names an area effect: `area_effect X`,
+#: `self_explode chance min max X`, `airburst height X`
+AREA_KEYS = {"area_effect": 0, "self_explode": 3, "airburst": 1}
+_MOD_DATA = re.compile(r"^mods/[^/]+/data/", re.IGNORECASE)
+
+
+def model_rel(path: str) -> str:
+    """A projectile model path as written (``data/models_missile/x.cas`` or
+    ``mods/<mod>/data/models_missile/x.cas``) made relative to ``data/``."""
+    p = path.strip().strip('"').replace("\\", "/")
+    if p.lower().startswith("data/"):
+        return p[5:]
+    return _MOD_DATA.sub("", p)
 
 
 def parse_text(text: str) -> ProjectileFile:
@@ -173,7 +195,7 @@ def unique_projectile_name(base: str, taken, tag: str = "") -> str:
 
 def rewrite_projectile_raw(raw: str, *, name_new: Optional[str] = None,
                            flaming_map: Optional[Dict[str, str]] = None,
-                           valid_effects=None) -> str:
+                           valid_effects=None, mod_folder: Optional[str] = None) -> str:
     """Return a copy of a block with the projectile renamed, ``flaming`` retargeted,
     and every effect-set the destination lacks replaced by the placeholder.
 
@@ -210,6 +232,10 @@ def rewrite_projectile_raw(raw: str, *, name_new: Optional[str] = None,
             new_val = flaming_map[val.lower()]
         elif key in EFFECT_KEYS and valid is not None and val.lower() not in valid:
             new_val = PLACEHOLDER
+        elif key == "model" and mod_folder and _MOD_DATA.match(val.replace("\\", "/")):
+            # 2026-12-14: a model written under the source mod's own folder is
+            # copied into the destination's, and the line follows it there
+            new_val = _MOD_DATA.sub(f"mods/{mod_folder}/data/", val.replace("\\", "/"), count=1)
 
         if new_val is None:
             out.append(line)

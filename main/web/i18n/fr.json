@@ -15399,5 +15399,10 @@
   "many": "`{image}` ne se trouve pas dans ui/ancillaries. Ce n'est pas un problème s'il s'agit d'une image d'origine du jeu, mais les fichiers .pack du jeu sont introuvables. Indiquez le dossier du jeu dans les Paramètres (ou `vanilla_ancillaries_dir` avec des copies décompressées) pour permettre cette vérification (et {count} accessoires supplémentaires).",
   "other": "`{image}` ne se trouve pas dans ui/ancillaries. Ce n'est pas un problème s'il s'agit d'une image d'origine du jeu, mais les fichiers .pack du jeu sont introuvables. Indiquez le dossier du jeu dans les Paramètres (ou `vanilla_ancillaries_dir` avec des copies décompressées) pour permettre cette vérification (et {count} accessoires supplémentaires)."
  },
- "eng.ancillaries.picture_unverified": "`{image}` ne se trouve pas dans ui/ancillaries. Ce n'est pas un problème s'il s'agit d'une image d'origine du jeu, mais les fichiers .pack du jeu sont introuvables. Indiquez le dossier du jeu dans les Paramètres (ou `vanilla_ancillaries_dir` avec des copies décompressées) pour permettre cette vérification."
+ "eng.ancillaries.picture_unverified": "`{image}` ne se trouve pas dans ui/ancillaries. Ce n'est pas un problème s'il s'agit d'une image d'origine du jeu, mais les fichiers .pack du jeu sont introuvables. Indiquez le dossier du jeu dans les Paramètres (ou `vanilla_ancillaries_dir` avec des copies décompressées) pour permettre cette vérification.",
+ "eng.transfer.area_effect_not_in_source": "l'effet de zone '{name}' est référencé par un projectile, mais le fichier descr_area_effects.xml de {mod} ne le déclare pas",
+ "eng.transfer.area_effect_differs": "l'effet de zone '{name}' existe déjà dans la destination et diffère de celui de la source ; celui de la destination est conservé",
+ "eng.transfer.area_effect_no_file": "impossible d'ajouter l'effet de zone '{name}' : la destination n'a pas de descr_area_effects.xml et le fichier du jeu de base n'a pas pu être lu",
+ "eng.transfer.area_effects_no_list": "descr_area_effects.xml ne contient pas de </area_effects> où l'ajouter",
+ "eng.transfer.projectile_model_no_texture": "le modèle de projectile {models} ne référence aucune texture trouvée dans {mod} ; vérifiez l'affichage de l'arme de tir et copiez sa texture si elle manque"
 }

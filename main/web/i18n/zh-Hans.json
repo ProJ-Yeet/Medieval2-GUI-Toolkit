@@ -14560,5 +14560,10 @@
  "eng.ancillaries.pictures_unverified": {
   "other": "`{image}` 不在这里的 ui/ancillaries 中。如果它是游戏自带的图片，则没有问题，但未找到游戏的 .pack 文件。请在设置中指定游戏文件夹（或将 `vanilla_ancillaries_dir` 设为已解包的副本目录），以便进行检查（另有 {count} 个随从）。"
  },
- "eng.ancillaries.picture_unverified": "`{image}` 不在这里的 ui/ancillaries 中。如果它是游戏自带的图片，则没有问题，但未找到游戏的 .pack 文件。请在设置中指定游戏文件夹（或将 `vanilla_ancillaries_dir` 设为已解包的副本目录），以便进行检查。"
+ "eng.ancillaries.picture_unverified": "`{image}` 不在这里的 ui/ancillaries 中。如果它是游戏自带的图片，则没有问题，但未找到游戏的 .pack 文件。请在设置中指定游戏文件夹（或将 `vanilla_ancillaries_dir` 设为已解包的副本目录），以便进行检查。",
+ "eng.transfer.area_effect_not_in_source": "范围效果 '{name}' 被投射物引用，但 {mod} 的 descr_area_effects.xml 未声明此范围效果",
+ "eng.transfer.area_effect_differs": "范围效果 '{name}' 已存在于目标中，且与来源中的不同；保留目标中的版本",
+ "eng.transfer.area_effect_no_file": "无法添加范围效果 '{name}'：目标没有 descr_area_effects.xml，且无法读取原版游戏中的文件",
+ "eng.transfer.area_effects_no_list": "descr_area_effects.xml 中没有 </area_effects> 可供添加内容",
+ "eng.transfer.projectile_model_no_texture": "投射物模型 {models} 未指定任何能在 {mod} 中找到的贴图；请检查远程模型，并在缺少贴图时复制其贴图"
 }

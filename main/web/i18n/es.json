@@ -15780,5 +15780,10 @@
   "many": "`{image}` no está en ui/ancillaries. No pasa nada si es una de las imágenes originales del juego, pero no se encontraron los archivos .pack del juego. Indica la carpeta del juego en Ajustes (o `vanilla_ancillaries_dir` con copias desempaquetadas) para que se pueda comprobar (y {count} séquitos más).",
   "other": "`{image}` no está en ui/ancillaries. No pasa nada si es una de las imágenes originales del juego, pero no se encontraron los archivos .pack del juego. Indica la carpeta del juego en Ajustes (o `vanilla_ancillaries_dir` con copias desempaquetadas) para que se pueda comprobar (y {count} séquitos más)."
  },
- "eng.ancillaries.picture_unverified": "`{image}` no está en ui/ancillaries. No pasa nada si es una de las imágenes originales del juego, pero no se encontraron los archivos .pack del juego. Indica la carpeta del juego en Ajustes (o `vanilla_ancillaries_dir` con copias desempaquetadas) para que se pueda comprobar."
+ "eng.ancillaries.picture_unverified": "`{image}` no está en ui/ancillaries. No pasa nada si es una de las imágenes originales del juego, pero no se encontraron los archivos .pack del juego. Indica la carpeta del juego en Ajustes (o `vanilla_ancillaries_dir` con copias desempaquetadas) para que se pueda comprobar.",
+ "eng.transfer.area_effect_not_in_source": "el efecto de área '{name}' lo nombra un proyectil, pero {mod} no lo declara en descr_area_effects.xml",
+ "eng.transfer.area_effect_differs": "el efecto de área '{name}' ya existe en el destino y difiere del de origen; se conserva el del destino",
+ "eng.transfer.area_effect_no_file": "no se pudo añadir el efecto de área '{name}': el destino no tiene descr_area_effects.xml y no se pudo leer el del juego base",
+ "eng.transfer.area_effects_no_list": "descr_area_effects.xml no tiene un </area_effects> donde añadirlo",
+ "eng.transfer.projectile_model_no_texture": "el modelo del proyectil {models} no nombra ninguna textura que se pueda encontrar en {mod}; comprueba que se muestra el modelo del arma a distancia y copia su textura si falta"
 }

@@ -16063,5 +16063,10 @@
   "many": "`{image}` nie ma tutaj w ui/ancillaries. To w porządku, jeśli jest to jeden z oryginalnych obrazów gry, ale nie znaleziono plików .pack gry. Ustaw folder gry w Ustawieniach (lub `vanilla_ancillaries_dir` na rozpakowane kopie), aby można było to sprawdzić (i {count} innych akcesoriów).",
   "other": "`{image}` nie ma tutaj w ui/ancillaries. To w porządku, jeśli jest to jeden z oryginalnych obrazów gry, ale nie znaleziono plików .pack gry. Ustaw folder gry w Ustawieniach (lub `vanilla_ancillaries_dir` na rozpakowane kopie), aby można było to sprawdzić (i {count} innych akcesoriów)."
  },
- "eng.ancillaries.picture_unverified": "`{image}` nie ma tutaj w ui/ancillaries. To w porządku, jeśli jest to jeden z oryginalnych obrazów gry, ale nie znaleziono plików .pack gry. Ustaw folder gry w Ustawieniach (lub `vanilla_ancillaries_dir` na rozpakowane kopie), aby można było to sprawdzić."
+ "eng.ancillaries.picture_unverified": "`{image}` nie ma tutaj w ui/ancillaries. To w porządku, jeśli jest to jeden z oryginalnych obrazów gry, ale nie znaleziono plików .pack gry. Ustaw folder gry w Ustawieniach (lub `vanilla_ancillaries_dir` na rozpakowane kopie), aby można było to sprawdzić.",
+ "eng.transfer.area_effect_not_in_source": "efekt obszarowy '{name}' jest wskazany przez pocisk, ale plik descr_area_effects.xml moda {mod} go nie deklaruje",
+ "eng.transfer.area_effect_differs": "efekt obszarowy '{name}' już istnieje w miejscu docelowym i różni się od wersji źródłowej; zachowano wersję z miejsca docelowego",
+ "eng.transfer.area_effect_no_file": "nie można dodać efektu obszarowego '{name}': w miejscu docelowym brak pliku descr_area_effects.xml, a pliku z podstawowej wersji gry nie udało się odczytać",
+ "eng.transfer.area_effects_no_list": "w pliku descr_area_effects.xml nie ma </area_effects>, do którego można dodać wpis",
+ "eng.transfer.projectile_model_no_texture": "model pocisku {models} nie wskazuje żadnej tekstury dostępnej w {mod}; sprawdź, czy pocisk dystansowy się wyświetla, i skopiuj jego teksturę, jeśli jej brakuje"
 }

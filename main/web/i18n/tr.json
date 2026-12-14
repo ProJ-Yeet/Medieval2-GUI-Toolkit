@@ -14724,5 +14724,10 @@
   "one": "`{image}` burada ui/ancillaries klasöründe yok. Oyunun kendi resimlerinden biriyse sorun değil, ancak oyunun .pack dosyaları bulunamadı. Bunun denetlenebilmesi için Ayarlar'dan oyun klasörünü belirtin (veya açılmış kopyaların bulunduğu `vanilla_ancillaries_dir` yolunu belirtin) (ve {count} başka ancillary).",
   "other": "`{image}` burada ui/ancillaries klasöründe yok. Oyunun kendi resimlerinden biriyse sorun değil, ancak oyunun .pack dosyaları bulunamadı. Bunun denetlenebilmesi için Ayarlar'dan oyun klasörünü belirtin (veya açılmış kopyaların bulunduğu `vanilla_ancillaries_dir` yolunu belirtin) (ve {count} başka ancillary)."
  },
- "eng.ancillaries.picture_unverified": "`{image}` burada ui/ancillaries klasöründe yok. Oyunun kendi resimlerinden biriyse sorun değil, ancak oyunun .pack dosyaları bulunamadı. Bunun denetlenebilmesi için Ayarlar'dan oyun klasörünü belirtin (veya açılmış kopyaların bulunduğu `vanilla_ancillaries_dir` yolunu belirtin)."
+ "eng.ancillaries.picture_unverified": "`{image}` burada ui/ancillaries klasöründe yok. Oyunun kendi resimlerinden biriyse sorun değil, ancak oyunun .pack dosyaları bulunamadı. Bunun denetlenebilmesi için Ayarlar'dan oyun klasörünü belirtin (veya açılmış kopyaların bulunduğu `vanilla_ancillaries_dir` yolunu belirtin).",
+ "eng.transfer.area_effect_not_in_source": "mermi tarafından adı belirtilen alan etkisi '{name}', {mod} modunun descr_area_effects.xml dosyasında tanımlı değil",
+ "eng.transfer.area_effect_differs": "alan etkisi '{name}' hedefte zaten var ve kaynaktakinden farklı; hedefteki korunur",
+ "eng.transfer.area_effect_no_file": "alan etkisi '{name}' eklenemedi: hedefte descr_area_effects.xml yok ve temel oyundaki dosya okunamadı",
+ "eng.transfer.area_effects_no_list": "descr_area_effects.xml içinde eklenecek bir </area_effects> yok",
+ "eng.transfer.projectile_model_no_texture": "mermi modeli {models}, {mod} içinde bulunabilen bir dokunun adını belirtmiyor; atış renderlarını kontrol edin ve dokusu eksikse kopyalayın"
 }
