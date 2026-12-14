@@ -181,7 +181,8 @@ else:
                   all(a.action == "reuse_identical" for a in plan.model_actions)
                   and "MTW2_Flamethrower" in plan.missing_skeletons)
 
-        if (teut / "packs").is_dir():
+        # it transfers into the files the Crusades step above copied in
+        if (teut / "packs").is_dir() and (crus / "packs").is_dir():
             print("\n7) a mod with no faction file has the base game's factions")
             from unittransfer import factions as fac              # noqa: E402
             got, _w = gamepack.lookup("descr_sm_factions.txt", root=Path(real))

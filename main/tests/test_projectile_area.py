@@ -72,7 +72,9 @@ _blocks = re.split(r"(?m)^(?=type\s)", _edu)
 (data / "export_descr_unit.txt").write_bytes("".join(
     b for b in _blocks if not re.match(r"type\s+" + re.escape(UNIT) + r"\s*$", b.splitlines()[0] if b else "")
 ).encode("latin-1"))
-_ae = (data / "descr_area_effects.xml").read_text(encoding="utf-8", errors="replace")
+_ae = re.sub(r"[ \t]*<area_effect>(?:(?!</area_effect>).)*?<name>\s*wartower_grape\s*</name>.*?</area_effect>[ \t]*\r?\n",
+             "", (data / "descr_area_effects.xml").read_text(encoding="utf-8", errors="replace"), flags=re.S | re.I)
+(data / "descr_area_effects.xml").write_text(_ae, encoding="utf-8")
 check("the copy starts without the bolt, the unit and wartower_grape",
       "wartower_ballista" not in (data / "descr_projectile.txt").read_text(encoding="latin-1")
       and UNIT not in (data / "export_descr_unit.txt").read_text(encoding="latin-1")
