@@ -16047,5 +16047,11 @@
  "armory.anim_body_shape_note": "Każda kość ma taką samą długość jak odpowiadająca jej kość w modelu {body} z Divide and Conquer EUR; każda kończyna jest skierowana tak jak u człowieka. Wartości skali pozostają równe 1.",
  "eng.animkit.no_body_shape": "{shape}: nie jest kształtem ciała lub podano go ze skalą",
  "eng.factionbring.laid_skins": "battle_models.modeldb: tekstura dla {new} w {n} modelach jednostek tej frakcji, dzięki czemu żadna jednostka nie będzie niewidoczna w bitwie",
- "eng.armtargets.already_wear": "Frakcja {faction} już używa {entry} dla {kind}; descr_character.txt pozostaje bez zmian"
+ "eng.armtargets.already_wear": "Frakcja {faction} już używa {entry} dla {kind}; descr_character.txt pozostaje bez zmian",
+ "v3anim.own_packs": "Nadaj temu modowi własne pakiety animacji",
+ "v3anim.own_packs_title": "Kopiuje cztery pliki pakietów animacji z gry podstawowej do tego moda (około 54 MB). Mod odtwarza te same akcje, które można potem edytować i zapisywać. Jedno cofnięcie usuwa kopie.",
+ "v3anim.own_packs_confirm": "Skopiować pakiety animacji z gry podstawowej do {mod} ({mb} MB), aby można było edytować i zapisywać jego akcje? Jedno cofnięcie usuwa kopie.",
+ "eng.animpack.own_packs_already": "{mod} ma już własne pakiety animacji",
+ "eng.animpack.own_packs_no_base": "nie znaleziono pakietów animacji z gry podstawowej w data/animations obok folderu mods",
+ "eng.animpack.own_packs_done": "{mod}: skopiowano pakiety animacji z gry podstawowej ({mb:.0f} MB), aby można było edytować akcje moda i zapisywać je w tych pakietach"
 }

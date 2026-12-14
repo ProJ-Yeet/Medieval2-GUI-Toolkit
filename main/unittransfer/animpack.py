@@ -608,6 +608,67 @@ def packs_for(data_dir) -> Tuple[Optional[Packs], str]:
     return None, ""
 
 
+def _vanilla_animations(data_dir) -> Optional[Path]:
+    """The base game's ``data/animations`` for a mod at ``mods/<mod>/data``."""
+    data = Path(data_dir)
+    if data.parent.parent.name.lower() != "mods":
+        return None
+    van = data.parent.parent.parent / "data" / "animations"
+    return van if all((van / n).is_file() for n in FILES) else None
+
+
+def own_copy_plan(mod) -> Dict:
+    """2026-12-14: what giving ``mod`` animation packs of its own would copy:
+    the base game's four pack files, which it plays now. A mod with none has
+    no pack to save an edited action into, so the Animations panel offered no
+    editor at all. ``{ok, files: [{rel, size}], bytes, errors}``."""
+    errors: List[str] = []
+    data = Path(mod.data)
+    own = for_data(data)
+    if own is not None and own.skels is not None:
+        errors.append(_i18n.msg("eng.animpack.own_packs_already", "{mod} has animation packs of its own already", mod=mod.name))
+    van = _vanilla_animations(data)
+    if van is None:
+        errors.append(_i18n.msg("eng.animpack.own_packs_no_base", "the base game's data/animations packs were not found beside the mods folder"))
+    running = game_running()
+    if running:
+        errors.append(_i18n.msg("eng.animpack.is_running_and_holds_the_packs_2", "{game_running} is running and holds the packs open; close the game first", game_running=', '.join(running)))
+    files = [{"rel": f"animations/{n}", "size": (van / n).stat().st_size} for n in FILES] if van is not None else []
+    return {"ok": not errors, "files": files, "bytes": sum(f["size"] for f in files), "errors": errors}
+
+
+def apply_own_copy(mod) -> Dict:
+    """The copy :func:`own_copy_plan` plans, one logged job: Undo deletes the
+    four files again, and the mod plays the base game's packs as before."""
+    from . import config
+    from .logutil import file_op, log
+    import time as _time
+    plan = own_copy_plan(mod)
+    if not plan["ok"]:
+        raise PackError("; ".join(plan["errors"]))
+    data = Path(mod.data)
+    van = _vanilla_animations(data)
+    tid = config.new_transfer_id()
+    manifest = {"backed_up": [], "created": []}
+    (data / "animations").mkdir(parents=True, exist_ok=True)
+    for f in plan["files"]:
+        shutil.copy2(van / Path(f["rel"]).name, data / f["rel"])
+        manifest["created"].append(f["rel"])
+        file_op("COPY", data / f["rel"], f"{f['size']:,} bytes, the base game's")
+    summary = _i18n.msg("eng.animpack.own_packs_done", "{mod}: the base game's animation packs copied in ({mb:.0f} MB), so its actions can be edited and saved into them",
+                        mod=mod.name, mb=plan["bytes"] / 1e6)
+    rec = {"id": tid, "when": _time.strftime("%Y-%m-%d %H:%M:%S"), "mode": "animpacks", "action": "create",
+           "source": mod.name, "source_root": str(mod.root), "dest": mod.name, "dest_root": str(mod.root),
+           "unit_type": "animation packs", "resolved_type": "animation packs", "options": {},
+           "applied": True, "undone": False, "note": "", "summary": summary, "warnings": [],
+           "manifest": manifest, "backup_root": str(config.backup_root_for(tid))}
+    config.append_log(rec)
+    log.info("ANIM   %s given its own animation packs, id=%s", mod.name, tid)
+    if hasattr(mod, "drop_caches"):
+        mod.drop_caches()
+    return rec
+
+
 # ---------------------------------------------------------------------------
 # a port: skeletons and their animations from one mod's packs into another's
 # (Phase 81). Nothing is unpacked and nothing is rewritten: what the

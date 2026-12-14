@@ -14547,5 +14547,11 @@
  "armory.anim_body_shape_note": "每根骨骼的长度与 Divide and Conquer EUR 中 {body} 模型里对应骨骼的长度相同；每个肢体的朝向与人类相同。缩放数值保持为 1。",
  "eng.animkit.no_body_shape": "{shape}: 不是身体形状，或是使用了缩放值",
  "eng.factionbring.laid_skins": "battle_models.modeldb: 为 {new} 所属部队的 {n} 个模型添加贴图，这样它们在战斗中就不会隐形显示",
- "eng.armtargets.already_wear": "派系 {faction} 的 {kind} 已经使用 {entry}；descr_character.txt 保持不变"
+ "eng.armtargets.already_wear": "派系 {faction} 的 {kind} 已经使用 {entry}；descr_character.txt 保持不变",
+ "v3anim.own_packs": "为此模组添加自己的动画包",
+ "v3anim.own_packs_title": "将基础游戏的四个动画包文件复制到此模组中（约 54 MB）。该模组会播放相同的动作，之后可以编辑并保存。执行一次撤销即可移除这些副本。",
+ "v3anim.own_packs_confirm": "要将基础游戏的动画包复制到 {mod} 中（{mb} MB），以便编辑并保存其动作吗？执行一次撤销即可移除这些副本。",
+ "eng.animpack.own_packs_already": "{mod}已有自己的动画包",
+ "eng.animpack.own_packs_done": "{mod}：已复制基础游戏的动画包（{mb:.0f} MB），因此可以编辑其动作并保存到这些动画包中",
+ "eng.animpack.own_packs_no_base": "在模组文件夹 (mods) 旁边没有找到基础游戏 data/animations 中的动画包"
 }

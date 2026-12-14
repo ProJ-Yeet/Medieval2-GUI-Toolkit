@@ -14710,5 +14710,11 @@
  "armory.anim_body_shape_note": "Her kemik, Divide and Conquer EUR içindeki {body} modelindeki karşılık gelen kemikle aynı uzunluktadır; her uzuv insandaki gibi yönlendirilir. Ölçek değerleri 1'de kalır.",
  "eng.animkit.no_body_shape": "{shape}: bir vücut şekli değil veya bir ölçekle verilmiş",
  "eng.factionbring.laid_skins": "battle_models.modeldb: {new} için, bu fraksiyona ait birimlerin {n} modeli için doku eklenir; böylece hiçbiri savaşta görünmez olarak gösterilmez",
- "eng.armtargets.already_wear": "{faction} fraksiyonu {entry} modelini {kind} için zaten kullanıyor; descr_character.txt olduğu gibi bırakılıyor"
+ "eng.armtargets.already_wear": "{faction} fraksiyonu {entry} modelini {kind} için zaten kullanıyor; descr_character.txt olduğu gibi bırakılıyor",
+ "v3anim.own_packs": "Bu moda kendi animasyon paketlerini ekle",
+ "v3anim.own_packs_title": "Temel oyunun dört animasyon paketi dosyasını bu moda kopyalar (yaklaşık 54 MB). Mod aynı hareketleri oynatır; bunlar daha sonra düzenlenip kaydedilebilir. Tek bir Geri Al işlemi kopyaları kaldırır.",
+ "v3anim.own_packs_confirm": "Temel oyunun animasyon paketleri {mod} içine kopyalansın mı ({mb} MB)? Böylece modun hareketleri düzenlenip kaydedilebilir. Tek bir Geri Al işlemi kopyaları kaldırır.",
+ "eng.animpack.own_packs_already": "{mod} zaten kendi animasyon paketlerine sahip",
+ "eng.animpack.own_packs_done": "{mod}: temel oyunun animasyon paketleri kopyalandı ({mb:.0f} MB); böylece modun hareketleri düzenlenip bu paketlere kaydedilebilir",
+ "eng.animpack.own_packs_no_base": "temel oyunun animasyon paketleri (data/animations), mods klasörünün yanında bulunamadı"
 }

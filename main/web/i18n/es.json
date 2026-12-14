@@ -15765,5 +15765,11 @@
  "armory.anim_body_shape_note": "Cada hueso tiene la misma longitud que el correspondiente en el modelo {body} de Divide and Conquer EUR; cada extremidad está orientada como la del hombre. Los valores de escala se mantienen en 1.",
  "eng.animkit.no_body_shape": "{shape}: no es una forma corporal o se ha proporcionado con una escala",
  "eng.factionbring.laid_skins": "battle_models.modeldb: una textura para {new} en {n} modelo(s) de las unidades de esta facción, para que ninguna unidad aparezca invisible en batalla",
- "eng.armtargets.already_wear": "La facción {faction} ya usa {entry} para {kind}; descr_character.txt se deja sin cambios"
+ "eng.armtargets.already_wear": "La facción {faction} ya usa {entry} para {kind}; descr_character.txt se deja sin cambios",
+ "v3anim.own_packs": "Dar a este mod sus propios paquetes de animación",
+ "v3anim.own_packs_title": "Copia los cuatro archivos de paquetes de animación del juego base en este mod (unos 54 MB). El mod reproduce las mismas acciones, que después se pueden editar y guardar. Una sola acción de deshacer elimina las copias.",
+ "v3anim.own_packs_confirm": "¿Copiar los paquetes de animación del juego base en {mod} ({mb} MB) para poder editar y guardar sus acciones? Una sola acción de deshacer elimina las copias.",
+ "eng.animpack.own_packs_already": "{mod} ya tiene sus propios paquetes de animación",
+ "eng.animpack.own_packs_no_base": "no se encontraron los paquetes de animación del juego base en data/animations junto a la carpeta de mods",
+ "eng.animpack.own_packs_done": "{mod}: se copiaron los paquetes de animación del juego base ({mb:.0f} MB), para poder editar sus acciones y guardarlas en ellos"
 }

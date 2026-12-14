@@ -4029,6 +4029,18 @@ class Handler(BaseHTTPRequestHandler):
             if u.path in ("/api/model/weapon_rest/plan", "/api/model/weapon_rest/apply"):
                 # 128h: a weapon part hidden at rest, shown where its actions bring it back
                 return self._json(self._weapon_rest(u.path.rsplit("/", 1)[-1], body))
+            if u.path in ("/api/model/anim/own_packs_plan", "/api/model/anim/own_packs_apply"):
+                # 2026-12-14: a mod on the base game's packs given its own, so an
+                # action can be edited and saved into them
+                try:
+                    mod = self.registry.get(body["mod"])
+                    if u.path.endswith("_plan"):
+                        return self._json(animpack.own_copy_plan(mod))
+                    rec = animpack.apply_own_copy(mod)
+                except (KeyError, animpack.PackError, OSError) as e:
+                    return self._json({"error": str(e)})
+                self.registry.invalidate(body["mod"])
+                return self._json({"ok": True, "id": rec["id"], "summary": rec["summary"]})
             if u.path in ("/api/model/skeleton/kit_plan", "/api/model/skeleton/kit_preview",
                           "/api/model/skeleton/kit_apply"):
                 # a new skeleton kitbashed from a base, other skeletons' slots and cleared slots

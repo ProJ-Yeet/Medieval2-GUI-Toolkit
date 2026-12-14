@@ -15248,5 +15248,11 @@
  "armory.anim_body_shape_note": "Jeder Knochen ist so lang wie der entsprechende Knochen im Modell {body} aus Divide and Conquer EUR; jedes Glied ist wie beim Menschen ausgerichtet. Die Skalierungswerte bleiben bei 1.",
  "eng.animkit.no_body_shape": "{shape}: keine Körperform oder mit einer Skalierung angegeben",
  "eng.factionbring.laid_skins": "battle_models.modeldb: eine Textur für {new} in {n} Modell(en) der Einheiten dieser Fraktion, damit keine Einheit im Kampf unsichtbar dargestellt wird",
- "eng.armtargets.already_wear": "Die Fraktion {faction} verwendet für {kind} bereits {entry}; descr_character.txt bleibt unverändert"
+ "eng.armtargets.already_wear": "Die Fraktion {faction} verwendet für {kind} bereits {entry}; descr_character.txt bleibt unverändert",
+ "v3anim.own_packs": "Diesem Mod eigene Animationspakete geben",
+ "v3anim.own_packs_title": "Kopiert die vier Animationspaketdateien des Basisspiels in diesen Mod (ca. 54 MB). Der Mod spielt dieselben Aktionen ab, die anschließend bearbeitet und gespeichert werden können. Einmaliges Rückgängigmachen entfernt die Kopien.",
+ "v3anim.own_packs_confirm": "Die Animationspakete des Basisspiels in {mod} kopieren ({mb} MB), damit dessen Aktionen bearbeitet und gespeichert werden können? Einmaliges Rückgängigmachen entfernt die Kopien.",
+ "eng.animpack.own_packs_already": "{mod} hat bereits eigene Animationspakete",
+ "eng.animpack.own_packs_no_base": "die Animationspakete des Basisspiels im Ordner data/animations wurden neben dem Mods-Ordner nicht gefunden",
+ "eng.animpack.own_packs_done": "{mod}: die Animationspakete des Basisspiels wurden kopiert ({mb:.0f} MB), sodass dessen Aktionen bearbeitet und in den Paketen gespeichert werden können"
 }

@@ -15384,5 +15384,11 @@
  "armory.anim_body_shape_note": "Chaque os a la même longueur que l'os correspondant dans le modèle {body} de Divide and Conquer EUR ; chaque membre est orienté comme chez l'homme. Les valeurs d'échelle restent à 1.",
  "eng.animkit.no_body_shape": "{shape} : n'est pas une forme corporelle ou comporte une échelle",
  "eng.factionbring.laid_skins": "battle_models.modeldb : une texture pour {new} dans {n} modèle(s) des unités de cette faction, afin qu'aucune unité ne soit affichée comme invisible au combat",
- "eng.armtargets.already_wear": "La faction {faction} utilise déjà {entry} pour {kind}; descr_character.txt reste inchangé"
+ "eng.armtargets.already_wear": "La faction {faction} utilise déjà {entry} pour {kind}; descr_character.txt reste inchangé",
+ "v3anim.own_packs": "Donner à ce mod ses propres packs d'animation",
+ "v3anim.own_packs_title": "Copie les quatre fichiers de packs d'animation du jeu de base dans ce mod (environ 54 Mo). Le mod joue les mêmes actions, qui peuvent ensuite être modifiées et enregistrées. Une seule action d'annulation supprime les copies.",
+ "v3anim.own_packs_confirm": "Copier les packs d'animation du jeu de base dans {mod} ({mb} Mo) pour que ses actions puissent être modifiées et enregistrées ? Une seule action d'annulation supprime les copies.",
+ "eng.animpack.own_packs_already": "{mod} a déjà ses propres packs d'animation",
+ "eng.animpack.own_packs_no_base": "les packs d'animation du jeu de base dans le dossier data/animations sont introuvables à côté du dossier mods",
+ "eng.animpack.own_packs_done": "{mod} : les packs d'animation du jeu de base ont été copiés ({mb:.0f} Mo), afin que ses actions puissent être modifiées et enregistrées dans les packs"
 }

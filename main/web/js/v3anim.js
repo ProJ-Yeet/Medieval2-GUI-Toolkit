@@ -796,7 +796,7 @@ function v3AnimPlayHtml(){
     ${v3AnimMarksHtml()}
     <div class="count" id="v3aclock">${v3AnimClock()}</div>
     ${a.seqOn ? '' : a.edit ? v3AnimEditHtml()
-      : `<div class="count">${tt('v3anim.played_from_vanillas_pack_this_mod')}</div>`}`;
+      : `<div class="count">${tt('v3anim.played_from_vanillas_pack_this_mod')}</div>${v3AnimOwnPacksHtml()}`}`;
 }
 
 /* The slot's impact frame and events at their frames, and its turn limits. */
@@ -1411,6 +1411,29 @@ function v3AnimRest(){
 
 /* 86: whether an edit to this action can be saved into the mod's own pack -
    a slot of a packed skeleton, in a mod that ships packs of its own. */
+/* 2026-12-14: a mod playing the base game's packs has none of its own to
+   save an edit into, so it had no editor. This gives it its own: the base
+   game's four pack files copied in (animpack.apply_own_copy), one Undo. */
+function v3AnimOwnPacksHtml(){
+  const L = v3 && v3.anim && v3.anim.list;
+  if(!L || L.packs !== 'vanilla' || v3.loose) return '';
+  return `<button class="mini" onclick="v3AnimOwnPacks()" title="${ttA('v3anim.own_packs_title')}">${tt('v3anim.own_packs')}</button>`;
+}
+async function v3AnimOwnPacks(){
+  const mod = v3AnimMod(), key = v3.anim.key, mine = v3;
+  let r;
+  try{ r = await api.post('/api/model/anim/own_packs_plan', {mod}); }catch(e){ return toast(errText(e), 6000); }
+  if(!r.ok) return toast((r.errors || []).join('; ') || r.error || '', 6000);
+  if(!confirm(tt('v3anim.own_packs_confirm', {mod, mb: Math.round(r.bytes / 1e6)}))) return;
+  try{ r = await api.post('/api/model/anim/own_packs_apply', {mod}); }catch(e){ return toast(errText(e), 6000); }
+  if(r.error) return toast(r.error, 6000);
+  if(typeof activity === 'function') activity(tt('v3anim.own_packs'), r.summary);
+  if(v3 !== mine) return;
+  v3.anim.list = null;
+  await v3AnimInit();
+  if(key && v3 === mine) await v3AnimPick(key);
+}
+
 function v3AnimPackable(row){
   const L = v3 && v3.anim && v3.anim.list, sk = v3AnimSk();
   // [util] no_animdb: the game skips the packs and reads the loose files
