@@ -250,6 +250,25 @@ out.pairs={missing:[],dupe:[],split:[],rows:{}};
   gfCard=realCard;
 }
 
+// ---- 2026-12-14: the transfer composer knows what the transfer brings ----
+// A unit whose siege engine and projectile the destination lacks: the transfer
+// copies both (include_engine, include_projectile), so neither line is broken.
+{
+  const u={type:'Troll Throwers',models:['troll_catapult_crew'],mount:'',engine:'orc_tower',mounted_engine:''};
+  Object.assign(state,{editing:u.type,data:{units:[u]},cfg:{}});
+  const c=cfgFor(u.type);
+  c._orig={soldier:'troll_catapult_crew, 6, 0, 1',engine:'orc_tower',
+    stat_pri:'10, 4, cragboulder, 180, 20, siege_missile, siege_missile, piercing, none, 25, 1'};
+  const fields=Object.entries(c._orig);
+  const host=on=>({vocab:{defined:{engine:['catapult'],projectile:['arrow'],model:['troll_catapult_crew']}},
+    fields:()=>fields,removed:()=>false,get:l=>c._orig[l],creates:on?gfComposerCreates:()=>[]});
+  const bad=w=>Object.entries(w).filter(([l,xs])=>xs.some(x=>x.k==='bad')).map(([l])=>l).sort();
+  out.comp={creates:gfComposerCreates().map(String).sort(),
+    withCreates:bad(gfWarnings(host(true))),without:bad(gfWarnings(host(false)))};
+  c.include_engine=false; c.include_projectile=false;
+  out.comp.off=bad(gfWarnings(host(true)));
+}
+
 for(const text of EDU_TEXTS){
   for(const b of text.split(/^(?=type\s)/m)){
     if(!/^type\s/.test(b))continue;
@@ -296,6 +315,14 @@ console.log(JSON.stringify(out));
         check("nearly every line has a guided shape (<0.1% falls back to raw)",
               r["raw"] <= max(20, r["lines"] // 1000))
         print("  lines shown raw:", r["rawKeys"] or "none")
+
+        comp = r["comp"]
+        check("without the transfer's list, the engine and projectile read as broken "
+              f"({comp['without']})", comp["without"] == ["engine", "stat_pri"])
+        check("the composer lists the engine and projectile the transfer brings "
+              f"({comp['creates']})", "orc_tower" in comp["creates"] and "cragboulder" in comp["creates"])
+        check(f"so neither is flagged on the Transfer screen ({comp['withCreates']})", comp["withCreates"] == [])
+        check(f"unless engine and projectile are left behind ({comp['off']})", comp["off"] == ["engine", "stat_pri"])
 
         pairs = r["pairs"]
         rows = pairs["rows"]

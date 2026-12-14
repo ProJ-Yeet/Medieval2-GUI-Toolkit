@@ -767,7 +767,15 @@ function gfComposerCreates(){
   const u=(state.data&&state.data.units||[]).find(x=>x.type===state.editing);
   if(!u)return [];
   // model_names() already covers soldier + officers + armour_ug_models
-  return (u.models||[]).concat(u.mount?[u.mount]:[]).filter(Boolean);
+  const out=(u.models||[]).concat(u.mount?[u.mount]:[]);
+  // 2026-12-14 (a troll catapult's `engine orc_tower` read as broken): the
+  // transfer brings the siege engine and the unit's own projectiles too
+  const c=cfgFor(state.editing);
+  if(c.include_engine!==false)out.push(u.engine,u.mounted_engine);
+  if(c.include_projectile!==false)['stat_pri','stat_sec','stat_ter'].forEach(k=>{
+    const p=((c._orig||{})[k]||'').split(',')[2];
+    if(p&&p.trim().toLowerCase()!=='no')out.push(p.trim());});
+  return out.filter(Boolean);
 }
 // The composer has no per-unit faction list of its own: use the destination mod's,
 // widened by whatever the unit's own ownership/era lines already name.
@@ -829,6 +837,9 @@ function gfWarnings(host){
       .concat(['stat_pri_attr','stat_sec_attr'].flatMap(k=>csv(val(k)).filter(w=>gfIsEx(w,'weapon'))));
     if(ex.length)add(has('attributes')?'attributes':'stat_pri_attr',tt('guided.attr_needs_m2ex',{words:ex.map(esc).join(', ')}));
   }
+  // what this job is about to write: models, and on the Transfer screen the
+  // mount, siege engine and projectiles the transfer brings (host.creates)
+  const coming=new Set((host.creates?host.creates():[]).map(x=>(''+x).trim().toLowerCase()));
   ['stat_pri','stat_sec','stat_ter'].forEach(k=>{
     if(!has(k))return;
     const p=parts(k); if(p.length<11)return;
@@ -839,7 +850,8 @@ function gfWarnings(host){
     if(!missile&&proj!=='no'&&proj)add(k,tt('guided.a_projectile_is_set_but_the_weapon_type_is_type',{type:esc(wt||'none')}));
     if(missile&&!rng)add(k,tt('guided.missile_weapon_with_range_0_so'));
     if(missile&&!ammo)add(k,tt('guided.missile_weapon_with_0_ammunition_so'));
-    if(proj&&proj!=='no'&&!gfHas(gfDefined(host,'projectile'),p[2])&&gfDefined(host,'projectile').length)
+    if(proj&&proj!=='no'&&!gfHas(gfDefined(host,'projectile'),p[2])&&gfDefined(host,'projectile').length
+       &&!coming.has(proj.trim()))
       add(k,tt('guided.projectile_name_is_not_defined_in_this_mods',{name:esc(p[2])}),'bad');
     if(p.length>=12&&(p[9]||'').trim()&&!/^[A-Za-z_][\w]*$/.test(p[9].trim()))
       add(k,tt('guided.the_12_value_form_puts_the_fire_effect_in_slot',{effect:esc(p[9])}));
@@ -871,8 +883,6 @@ function gfWarnings(host){
   else if(has('armour_ug_models')&&lv.length&&md.length&&lv.length>md.length)
     add('armour_ug_models',tt('guided.armour_levels_outnumber_upgrade_models',{levels:lv.length,models:md.length}),'info');
   const defModels=gfDefined(host,'model');
-  // plus whatever this job is about to write into the modeldb - see host.creates
-  const coming=new Set((host.creates?host.creates():[]).map(x=>(''+x).trim().toLowerCase()));
   const knownModel=m=>gfHas(defModels,m)||coming.has((m||'').trim().toLowerCase());
   if(defModels.length){
     md.forEach(m=>{if(!knownModel(m))add('armour_ug_models',tt('guided.name_is_not_an_entry_in_this_mods_modeldb',{name:esc(m)}),'bad');});
