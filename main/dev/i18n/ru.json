@@ -16173,5 +16173,6 @@
  "armory.anim_body_eur": "собственная форма EUR",
  "armory.anim_body_shape_note": "Каждая кость имеет ту же длину, что и соответствующая кость в модели {body} из Divide and Conquer EUR; каждая конечность направлена так же, как у человека. Значения масштаба остаются равными 1.",
  "eng.animkit.no_body_shape": "{shape}: не является формой тела или задан с масштабом",
- "eng.factionbring.laid_skins": "battle_models.modeldb: текстура для {new} в {n} моделях отрядов этой фракции, чтобы ни один отряд не отображался невидимым в бою"
+ "eng.factionbring.laid_skins": "battle_models.modeldb: текстура для {new} в {n} моделях отрядов этой фракции, чтобы ни один отряд не отображался невидимым в бою",
+ "eng.armtargets.already_wear": "Фракция {faction} уже использует {entry} для {kind}; descr_character.txt остаётся без изменений"
 }

@@ -112,6 +112,13 @@ def plan_faction_character(mod, target: dict, entry: str) -> "characters.CharPla
     row = rows[0]
     text = characters._read(mod)
     p = characters.plan(mod, {"values": {str(row["line"]): entry}, "sig": characters._sig(text)})
+    # 2026-12-14: they wear it already - a line to say so, not a refusal that
+    # stopped the whole install writing anything (report R-20261212-DB9491)
+    same = _i18n.msg("eng.characters.nothing_to_change", "nothing to change")
+    if p.errors == [same] and not p.text:
+        p.errors = []
+        p.changes.append(_i18n.msg("eng.armtargets.already_wear", "{faction}'s {kind} already wear {entry}; descr_character.txt is left as it is",
+                                   faction=faction, kind=kind, entry=entry))
     if row["shared"]:
         p.warnings.append(_i18n.msg("eng.armtargets.shared_block",
                                     "the line is shared: {factions} change with it",

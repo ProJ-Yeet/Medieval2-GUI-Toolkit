@@ -346,6 +346,23 @@ class InstallTests(unittest.TestCase):
                     undo(rec["id"])
                 self.assertEqual(path.read_bytes(), before)
 
+    def test_faction_character_target_already_wearing_it_does_not_block(self):
+        # 2026-12-14 (report R-20261212-DB9491): generals already on the entry
+        # showed a red "nothing to change" and Write into the mod wrote nothing
+        path = self.descr_character()
+        before = path.read_bytes()
+        req = dict(self.request(), entry="old", faction_character_target=dict(faction="england", kind="general"))
+        shown = armunit.payload(armunit.plan_install(Mod(self.root), req))
+        self.assertTrue(shown["ok"], shown)
+        step = shown["steps"][-1]
+        self.assertEqual(step["kind"], "faction_character")
+        self.assertFalse(step["errors"])
+        self.assertTrue(any("old" in ln for ln in step["lines"]), step)
+        result = armunit.apply_install(lambda _: Mod(self.root), "mod", req)   # no refusal
+        self.assertEqual(path.read_bytes(), before, "descr_character.txt is left as it is")
+        for rec in reversed(result["records"]):
+            undo(rec["id"])
+
     def test_faction_character_target_without_a_line_is_an_error(self):
         self.descr_character()
         planned = armunit.plan_install(Mod(self.root), self.request(

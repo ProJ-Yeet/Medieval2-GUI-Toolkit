@@ -600,7 +600,8 @@ def apply_install(mod_of, mod_name: str, req: dict, invalidate=None, facts_of=No
             fp = armtargets.plan_faction_character(mod_of(mod_name), req["faction_character_target"], _entry_name(req))
             if fp.errors:
                 raise InstallError("; ".join(fp.errors))
-            records.append(characters.apply(fp)["record"])
+            if fp.text:                     # wearing it already: nothing to write
+                records.append(characters.apply(fp)["record"])
             if invalidate:
                 invalidate(mod_name)
         if req.get("mount_target"):

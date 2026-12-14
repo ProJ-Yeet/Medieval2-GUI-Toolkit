@@ -16046,5 +16046,6 @@
  "armory.anim_body_eur": "kształt właściwy dla EUR",
  "armory.anim_body_shape_note": "Każda kość ma taką samą długość jak odpowiadająca jej kość w modelu {body} z Divide and Conquer EUR; każda kończyna jest skierowana tak jak u człowieka. Wartości skali pozostają równe 1.",
  "eng.animkit.no_body_shape": "{shape}: nie jest kształtem ciała lub podano go ze skalą",
- "eng.factionbring.laid_skins": "battle_models.modeldb: tekstura dla {new} w {n} modelach jednostek tej frakcji, dzięki czemu żadna jednostka nie będzie niewidoczna w bitwie"
+ "eng.factionbring.laid_skins": "battle_models.modeldb: tekstura dla {new} w {n} modelach jednostek tej frakcji, dzięki czemu żadna jednostka nie będzie niewidoczna w bitwie",
+ "eng.armtargets.already_wear": "Frakcja {faction} już używa {entry} dla {kind}; descr_character.txt pozostaje bez zmian"
 }

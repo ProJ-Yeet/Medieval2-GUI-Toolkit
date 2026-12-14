@@ -107,7 +107,7 @@ function armLibRows(){
     const fkey = ui.by + ':' + k;
     const folded = ui.folded.includes(fkey);
     const open = items.find(it => it.id === ui.open);
-    return `<div class="armlibgroup"><button class="armfold" onclick="armLibFold('${esc(fkey).replace(/'/g, '&#39;')}')">${folded ? '▸' : '▾'} ${esc(label)}</button>
+    return `<div class="armlibgroup"><button class="armfold" onclick="armLibFold('${esc(q1(fkey))}')">${folded ? '▸' : '▾'} ${esc(label)}</button>
       <span class="count">${items.length}</span>
       ${folded ? '' : tiles ? `<div class="galgrid">${items.map(armLibTileHtml).join('')}</div>${open ? armLibRowHtml(open) : ''}`
         : items.map(armLibRowHtml).join('')}</div>`;

@@ -15247,5 +15247,6 @@
  "armory.anim_body_eur": "EUR-eigene Form",
  "armory.anim_body_shape_note": "Jeder Knochen ist so lang wie der entsprechende Knochen im Modell {body} aus Divide and Conquer EUR; jedes Glied ist wie beim Menschen ausgerichtet. Die Skalierungswerte bleiben bei 1.",
  "eng.animkit.no_body_shape": "{shape}: keine Körperform oder mit einer Skalierung angegeben",
- "eng.factionbring.laid_skins": "battle_models.modeldb: eine Textur für {new} in {n} Modell(en) der Einheiten dieser Fraktion, damit keine Einheit im Kampf unsichtbar dargestellt wird"
+ "eng.factionbring.laid_skins": "battle_models.modeldb: eine Textur für {new} in {n} Modell(en) der Einheiten dieser Fraktion, damit keine Einheit im Kampf unsichtbar dargestellt wird",
+ "eng.armtargets.already_wear": "Die Fraktion {faction} verwendet für {kind} bereits {entry}; descr_character.txt bleibt unverändert"
 }

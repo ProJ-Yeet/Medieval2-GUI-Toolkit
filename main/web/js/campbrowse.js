@@ -172,7 +172,7 @@ function cbrRowHtml(r, open){
     <div class="cbrnm">
       <b>${esc(r.title || r.leaf)}</b>
       ${open ? `<span class="cpun">${tt('campbrowse.open')}</span>`
-        : `<button onclick="cbrPick('${esc(r.campaign).replace(/'/g, "&#39;")}')"
+        : `<button onclick="cbrPick('${esc(q1(r.campaign))}')"
             title="${ttA('campbrowse.read_this_campaign_instead')}">${tt('campbrowse.open_2')}</button>`}
     </div>
     <div class="count"><code>${esc(r.folder)}</code>${r.default

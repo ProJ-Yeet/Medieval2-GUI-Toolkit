@@ -76,10 +76,10 @@ async function armSessOpen(){
   const rows = v.sessions.map(s => `<div class="armsessrow${s.id === v.current ? ' on' : ''}">
       <b>${esc(s.name)}</b>${s.id === v.current ? ` <span class="pill">${tt('armory.sess_open_now')}</span>` : ''}
       <span class="count">${ttN('armory.sess_facts', s.objects, {when: when(s.saved)})}</span><span style="flex:1"></span>
-      ${s.id === v.current ? '' : `<button class="mini primary" onclick="armSessDo('open','${esc(s.id)}')">${tt('armory.sess_open')}</button>`}
-      <button class="mini" onclick="armSessDo('duplicate','${esc(s.id)}')">${tt('armory.sess_duplicate')}</button>
-      <button class="mini" onclick="armSessRename('${esc(s.id)}','${esc(s.name).replace(/'/g, '&#39;')}')">${tt('armory.sess_rename')}</button>
-      <button class="mini armx" onclick="armSessDelete('${esc(s.id)}','${esc(s.name).replace(/'/g, '&#39;')}')" title="${esc(tt('armory.sess_delete'))}">✕</button></div>`).join('');
+      ${s.id === v.current ? '' : `<button class="mini primary" onclick="armSessDo('open','${esc(q1(s.id))}')">${tt('armory.sess_open')}</button>`}
+      <button class="mini" onclick="armSessDo('duplicate','${esc(q1(s.id))}')">${tt('armory.sess_duplicate')}</button>
+      <button class="mini" onclick="armSessRename('${esc(q1(s.id))}','${esc(q1(s.name))}')">${tt('armory.sess_rename')}</button>
+      <button class="mini armx" onclick="armSessDelete('${esc(q1(s.id))}','${esc(q1(s.name))}')" title="${esc(tt('armory.sess_delete'))}">✕</button></div>`).join('');
   const backs = v.backups.map(b => `<div class="armsessrow"><span>${esc(when(b.time))}</span>
       <span class="count">${ttN('armory.sess_backup_facts', b.objects)}</span><span style="flex:1"></span>
       <button class="mini" onclick="armSessRevert('${esc(q1(b.file))}')">${tt('armory.sess_revert')}</button></div>`).join('');
