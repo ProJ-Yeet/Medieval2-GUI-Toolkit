@@ -861,6 +861,9 @@
   ],
   "eng.crashrules.path_long": [
    "character"
+  ],
+  "eng.ancillaries.picture_unverified": [
+   "ancillary"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personnage détient un accessoire par type ; c’est donc celui que remplace un nouvel accessoire",
@@ -15384,5 +15387,11 @@
  "armory.anim_body_shape_note": "Chaque os a la même longueur que l'os correspondant dans le modèle {body} de Divide and Conquer EUR ; chaque membre est orienté comme chez l'homme. Les valeurs d'échelle restent à 1.",
  "eng.animkit.no_body_shape": "{shape} : n'est pas une forme corporelle ou comporte une échelle",
  "eng.factionbring.laid_skins": "battle_models.modeldb : une texture pour {new} dans {n} modèle(s) des unités de cette faction, afin qu'aucune unité ne soit affichée comme invisible au combat",
- "eng.armtargets.already_wear": "La faction {faction} utilise déjà {entry} pour {kind}; descr_character.txt reste inchangé"
+ "eng.armtargets.already_wear": "La faction {faction} utilise déjà {entry} pour {kind}; descr_character.txt reste inchangé",
+ "eng.ancillaries.pictures_unverified": {
+  "one": "`{image}` ne se trouve pas dans ui/ancillaries. Ce n'est pas un problème s'il s'agit d'une image d'origine du jeu, mais les fichiers .pack du jeu sont introuvables. Indiquez le dossier du jeu dans les Paramètres (ou `vanilla_ancillaries_dir` avec des copies décompressées) pour permettre cette vérification (et {count} accessoire supplémentaire).",
+  "many": "`{image}` ne se trouve pas dans ui/ancillaries. Ce n'est pas un problème s'il s'agit d'une image d'origine du jeu, mais les fichiers .pack du jeu sont introuvables. Indiquez le dossier du jeu dans les Paramètres (ou `vanilla_ancillaries_dir` avec des copies décompressées) pour permettre cette vérification (et {count} accessoires supplémentaires).",
+  "other": "`{image}` ne se trouve pas dans ui/ancillaries. Ce n'est pas un problème s'il s'agit d'une image d'origine du jeu, mais les fichiers .pack du jeu sont introuvables. Indiquez le dossier du jeu dans les Paramètres (ou `vanilla_ancillaries_dir` avec des copies décompressées) pour permettre cette vérification (et {count} accessoires supplémentaires)."
+ },
+ "eng.ancillaries.picture_unverified": "`{image}` ne se trouve pas dans ui/ancillaries. Ce n'est pas un problème s'il s'agit d'une image d'origine du jeu, mais les fichiers .pack du jeu sont introuvables. Indiquez le dossier du jeu dans les Paramètres (ou `vanilla_ancillaries_dir` avec des copies décompressées) pour permettre cette vérification."
 }

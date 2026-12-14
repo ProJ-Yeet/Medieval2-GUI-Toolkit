@@ -33,8 +33,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tests import _tmp
-from unittransfer import ancillaries, codeview, config, keyblock, triggers
+from tests import _realmod, _tmp
+from tests._pack import write_pack
+from unittransfer import ancillaries, codeview, config, gamepack, keyblock, triggers
 from unittransfer.mod import Mod
 
 # Every save and undo here goes to a config of its own, never the real undo log
@@ -44,6 +45,7 @@ from unittransfer.mod import Mod
 cfg = Path(_tmp.mkdtemp(prefix="ut_cfg_"))
 if config.SETTINGS_PATH.is_file():
     shutil.copy2(config.SETTINGS_PATH, cfg / "settings.json")
+config._cache_dir = cfg / "cache"
 config.CONFIG_DIR = cfg; config.BACKUP_DIR = cfg / "backups"
 config.SETTINGS_PATH = cfg / "settings.json"; config.LOG_PATH = cfg / "transfers.json"
 
@@ -281,6 +283,8 @@ check("the types the mod uses are collected for the picker",
 # and asserting a blank slot anyway produced 56 false findings on Third Age
 # Reforged and 2 on DaC. `vanilla_images` is the seam, so the test drives it.
 _real_vanilla = ancillaries.vanilla_images
+_real_packed = ancillaries.packed_images
+ancillaries.packed_images = lambda mod: False       # nor any .pack of the game's
 stock = work.parent / "unpacked_ui"
 stock.mkdir(exist_ok=True)
 
@@ -305,6 +309,51 @@ check("...and the mod's own copy still wins for the one it does ship",
       ancillaries.image_path(mod, "iron_guard.tga")
       == work / "data" / "ui" / "ancillaries" / "iron_guard.tga")
 ancillaries.vanilla_images = _real_vanilla
+ancillaries.packed_images = _real_packed
+
+# The game's own pictures are inside its .pack files, so those are read: a fake
+# game with one stock picture in a pack, and the mod under its mods/.
+fake = work.parent / "fake_game"
+(fake / "packs").mkdir(parents=True)
+write_pack(fake / "packs" / "data_2.pack",
+           {"data/ui/ancillaries/rohan_horn.tga": b"HORN-FROM-PACK"})
+shutil.copytree(work, fake / "mods" / "m")
+packed = Mod(fake / "mods" / "m")
+ancillaries.vanilla_images = lambda: None
+check("a picture only in the game's packs: no finding at all",
+      not any(f["kind"] in ("missing-image", "unverified-image")
+              for f in ancillaries.check_file(af, None, packed)))
+check("...found without reading it out",
+      ancillaries.image_exists(packed, "rohan_horn.tga")
+      and not list(config.cache_dir("gamepack").rglob("rohan_horn.tga")))
+shown = ancillaries.image_path(packed, "Rohan_Horn.tga")
+check("...and shown out of the pack, into the cache",
+      shown is not None and shown.read_bytes() == b"HORN-FROM-PACK"
+      and fake not in shown.parents)
+write_pack(fake / "packs" / "data_2.pack",
+           {"data/ui/ancillaries/other.tga": b"OTHER"})
+check("packs that do not have it: a real missing picture",
+      [f["kind"] for f in ancillaries.check_file(af, None, packed)
+       if f["ancillary"] == "rohan_horn"] == ["missing-image"]
+      and ancillaries.image_path(packed, "rohan_horn.tga") is None)
+(stock / "rohan_horn.tga").write_bytes(b"UNPACKED")
+ancillaries.vanilla_images = lambda: stock
+check("the unpacked folder still overrides the packs",
+      ancillaries.image_path(packed, "rohan_horn.tga") == stock / "rohan_horn.tga")
+ancillaries.vanilla_images = _real_vanilla
+
+G = _realmod.game(required=False)
+if not gamepack.pack_paths(G):
+    print("  SKIPPED the real packs - no packs/ under the install")
+else:
+    class Bare:
+        root = data = work.parent / "no_mod_here"
+    ancillaries.vanilla_images = lambda: None
+    config.save_settings(med2_root=str(G))
+    art = ancillaries.image_path(Bare(), "sex_expensivewoman.tga")
+    check("the reported stock picture is read out of the real game's packs",
+          art is not None and art.stat().st_size > 1000)
+    ancillaries.vanilla_images = _real_vanilla
 
 d = ancillaries.detail(mod, "iron_guard")
 check("detail finds the picture that IS there", d["image_found"] is True)

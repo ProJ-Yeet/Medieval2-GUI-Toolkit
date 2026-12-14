@@ -1278,6 +1278,9 @@
   ],
   "eng.crashrules.path_long": [
    "character"
+  ],
+  "eng.ancillaries.picture_unverified": [
+   "ancillary"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personaje solo puede tener un séquito de cada tipo, así que este es el que sustituiría uno nuevo",
@@ -15765,5 +15768,11 @@
  "armory.anim_body_shape_note": "Cada hueso tiene la misma longitud que el correspondiente en el modelo {body} de Divide and Conquer EUR; cada extremidad está orientada como la del hombre. Los valores de escala se mantienen en 1.",
  "eng.animkit.no_body_shape": "{shape}: no es una forma corporal o se ha proporcionado con una escala",
  "eng.factionbring.laid_skins": "battle_models.modeldb: una textura para {new} en {n} modelo(s) de las unidades de esta facción, para que ninguna unidad aparezca invisible en batalla",
- "eng.armtargets.already_wear": "La facción {faction} ya usa {entry} para {kind}; descr_character.txt se deja sin cambios"
+ "eng.armtargets.already_wear": "La facción {faction} ya usa {entry} para {kind}; descr_character.txt se deja sin cambios",
+ "eng.ancillaries.pictures_unverified": {
+  "one": "`{image}` no está en ui/ancillaries. No pasa nada si es una de las imágenes originales del juego, pero no se encontraron los archivos .pack del juego. Indica la carpeta del juego en Ajustes (o `vanilla_ancillaries_dir` con copias desempaquetadas) para que se pueda comprobar (y {count} séquito más).",
+  "many": "`{image}` no está en ui/ancillaries. No pasa nada si es una de las imágenes originales del juego, pero no se encontraron los archivos .pack del juego. Indica la carpeta del juego en Ajustes (o `vanilla_ancillaries_dir` con copias desempaquetadas) para que se pueda comprobar (y {count} séquitos más).",
+  "other": "`{image}` no está en ui/ancillaries. No pasa nada si es una de las imágenes originales del juego, pero no se encontraron los archivos .pack del juego. Indica la carpeta del juego en Ajustes (o `vanilla_ancillaries_dir` con copias desempaquetadas) para que se pueda comprobar (y {count} séquitos más)."
+ },
+ "eng.ancillaries.picture_unverified": "`{image}` no está en ui/ancillaries. No pasa nada si es una de las imágenes originales del juego, pero no se encontraron los archivos .pack del juego. Indica la carpeta del juego en Ajustes (o `vanilla_ancillaries_dir` con copias desempaquetadas) para que se pueda comprobar."
 }

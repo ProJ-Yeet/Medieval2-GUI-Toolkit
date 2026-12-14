@@ -4153,6 +4153,8 @@
 "eng.ancillaries.is_already_an_ancillary_in_this": "{name} is already an ancillary in this file",
 "eng.ancillaries.is_already_defined_on_line_names": "`{name}` is already defined on line {x} - names must be unique",
 "eng.ancillaries.is_not_an_ancillary_in_this": "{name} is not an ancillary in this file",
+"eng.ancillaries.picture_unverified": "`{image}` is not in ui/ancillaries here. It is fine if it is one of the game's own pictures, but the game's .pack files were not found - set the game folder in Settings (or `vanilla_ancillaries_dir` to unpacked copies) to have this checked",
+"eng.ancillaries.pictures_unverified": {"one": "`{image}` is not in ui/ancillaries here. It is fine if it is one of the game's own pictures, but the game's .pack files were not found - set the game folder in Settings (or `vanilla_ancillaries_dir` to unpacked copies) to have this checked (and {count} other ancillary)", "other": "`{image}` is not in ui/ancillaries here. It is fine if it is one of the game's own pictures, but the game's .pack files were not found - set the game folder in Settings (or `vanilla_ancillaries_dir` to unpacked copies) to have this checked (and {count} other ancillaries)"},
 "eng.ancillaries.line_a_second_line": "line {x}: a second `{head}` line",
 "eng.ancillaries.line_is_not_an_ancillary_line": "line {x}: `{head}` is not an ancillary line",
 "eng.ancillaries.line_this_ancillary_has_no_name": "line {x}: this Ancillary has no name",

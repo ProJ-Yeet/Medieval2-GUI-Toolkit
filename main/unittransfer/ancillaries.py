@@ -39,7 +39,8 @@ mod is over either, so :func:`check` reporting one means something.
 
 **An ancillary has a picture.** ``Image`` names a file under
 ``data/ui/ancillaries``, which the mods here ship unpacked - so it can be shown
-beside the record the way a unit card is.
+beside the record the way a unit card is. A stock one the mod does not ship is
+read out of the game's ``.pack`` files.
 
 Text keys live in ``data/text/export_ancillaries.txt`` rather than
 ``export_VnVs.txt``, and a missing one is an errorless CTD the moment anybody
@@ -51,6 +52,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from . import gamepack
 from . import keyblock as kb
 from . import modflags
 from . import traits as traits_mod
@@ -328,7 +330,7 @@ def check_file(af: AncillaryFile, trigger_file=None, mod=None) -> List[Dict]:
     # Pictures the mod does not ship. Whether that is a defect depends on
     # something outside this file, so they are collected and judged once below
     # instead of each becoming a finding on the way past.
-    checkable = vanilla_images() is not None
+    checkable = mod is not None and _checkable(mod)
     unshipped: List = []
 
     seen: Dict[str, int] = {}
@@ -340,7 +342,7 @@ def check_file(af: AncillaryFile, trigger_file=None, mod=None) -> List[Dict]:
         else:
             seen[a.name] = a.start
         out.extend(check(a, known))
-        if mod is not None and a.get("Image") and image_path(mod, a.get("Image")) is None:
+        if mod is not None and a.get("Image") and not image_exists(mod, a.get("Image")):
             unshipped.append(a)
 
     # With the game's own pictures in view, an absent one really is a blank slot
@@ -350,10 +352,8 @@ def check_file(af: AncillaryFile, trigger_file=None, mod=None) -> List[Dict]:
     if checkable:
         out.extend(_image_finding(a, a.get("Image"), True) for a in unshipped)
     elif unshipped:
-        first = _image_finding(unshipped[0], unshipped[0].get("Image"), False)
-        if len(unshipped) > 1:
-            first["message"] += (f" (and {len(unshipped) - 1} other "
-                                 f"ancillar{'y' if len(unshipped) == 2 else 'ies'})")
+        first = _image_finding(unshipped[0], unshipped[0].get("Image"), False,
+                               len(unshipped) - 1)
         first["ancillaries"] = [a.name for a in unshipped]
         out.append(first)
 
@@ -419,17 +419,34 @@ def image_path(mod, image: str) -> Optional[Path]:
     """Where an ``Image`` line's file actually is, or ``None``.
 
     The mod's own folder first, then the game's own ``ui/ancillaries`` if it has
-    been unpacked - an ancillary that keeps a stock picture names it without
-    shipping it.
+    been unpacked, then the game's ``.pack`` files - an ancillary that keeps a
+    stock picture names it without shipping it. A picture found in a pack is
+    read out into the cache, that one file only.
 
     It used to look in ``config.get_vanilla_ui_root()``, which holds *building*
     art and no ancillary picture at all, so the second candidate could never
     match: every stock-picture ancillary came back missing. 56 of Third Age
     Reforged's 345 and 2 of DaC's, all of them fine in game.
     """
-    name = (image or "").strip().replace("\\", "/").split("/")[-1]
+    name = _image_name(image)
     if not name:
         return None
+    return _unpacked_image(mod, name) or gamepack.lookup(f"{IMAGE_DIR}/{name}", mod)[0]
+
+
+def image_exists(mod, image: str) -> bool:
+    """Whether :func:`image_path` would find it, without reading a pack out."""
+    name = _image_name(image)
+    return bool(name) and (_unpacked_image(mod, name) is not None
+                           or bool(gamepack.exists(f"{IMAGE_DIR}/{name}", mod)))
+
+
+def _image_name(image: str) -> str:
+    return (image or "").strip().replace("\\", "/").split("/")[-1]
+
+
+def _unpacked_image(mod, name: str) -> Optional[Path]:
+    """The picture as a loose file: the mod's, else the unpacked stock one."""
     candidates = [Path(mod.data) / IMAGE_DIR / name]
     vanilla = vanilla_images()
     if vanilla is not None:
@@ -447,8 +464,7 @@ def vanilla_images() -> Optional[Path]:
     """The game's unpacked ``ui/ancillaries``, or ``None`` when there is none.
 
     ``None`` is the normal answer - vanilla keeps these inside its ``.pack``
-    archives - and it means *cannot be checked*, never *the picture is missing*.
-    Every caller below branches on it rather than assuming absence is proof.
+    archives, which :func:`packed_images` looks for.
     """
     try:
         from . import config
@@ -457,18 +473,36 @@ def vanilla_images() -> Optional[Path]:
         return None
 
 
+def packed_images(mod) -> bool:
+    """Whether the game's ``.pack`` files are there with its ancillary pictures."""
+    prefix = f"data/{IMAGE_DIR}/"
+    return any(name.startswith(prefix)
+               for pack in gamepack.packs(gamepack.game_root_of(mod))
+               for name in pack.entries)
+
+
+def _checkable(mod) -> bool:
+    """Whether the game's own pictures can be seen. If not, a picture the mod
+    does not ship is *cannot be checked*, never *the picture is missing*."""
+    return vanilla_images() is not None or packed_images(mod)
+
+
 #: What a missing picture means depends on whether vanilla's own copies are
 #: visible, so both messages live here rather than being written out twice.
-def _image_finding(anc, image: str, checkable: bool) -> Dict:
+def _image_finding(anc, image: str, checkable: bool, others: int = 0) -> Dict:
     return {"kind": "missing-image" if checkable else "unverified-image",
             "ancillary": anc.name,
             "line": anc.lines.get("Image", anc.start) + 1,
             "message": (f"`{image}` is not in {IMAGE_DIR} here or in the game's "
                         "own copies - the character screen shows a blank slot")
             if checkable else
-            (f"`{image}` is not in {IMAGE_DIR} here. It is fine if it is one of "
-             "the game's own pictures, which stay inside its .pack files - "
-             "unpack them and set `vanilla_ancillaries_dir` to have this checked")}
+            _unverified_message(image, others)}
+
+
+def _unverified_message(image: str, others: int) -> str:
+    if not others:
+        return _i18n.msg("eng.ancillaries.picture_unverified", "`{image}` is not in ui/ancillaries here. It is fine if it is one of the game's own pictures, but the game's .pack files were not found - set the game folder in Settings (or `vanilla_ancillaries_dir` to unpacked copies) to have this checked", image=image)
+    return _i18n.msgN("eng.ancillaries.pictures_unverified", others, "`{image}` is not in ui/ancillaries here. It is fine if it is one of the game's own pictures, but the game's .pack files were not found - set the game folder in Settings (or `vanilla_ancillaries_dir` to unpacked copies) to have this checked (and {count} other ancillary)", "`{image}` is not in ui/ancillaries here. It is fine if it is one of the game's own pictures, but the game's .pack files were not found - set the game folder in Settings (or `vanilla_ancillaries_dir` to unpacked copies) to have this checked (and {count} other ancillaries)", image=image)
 
 
 # ---------------------------------------------------------------------------
@@ -534,7 +568,7 @@ def detail(mod, name: str) -> Dict:
     mine = [t for t in tg.triggers
             if any(e.keyword == "AcquireAncillary" and e.args and e.args[0] == name
                    for e in t.effects)]
-    art = image_path(mod, anc.get("Image"))
+    art = image_exists(mod, anc.get("Image"))
     return {
         "mod": getattr(mod, "name", ""), "name": anc.name,
         "label": label(anc, names), "ancillary": anc.as_dict(), "text": block,
@@ -542,10 +576,10 @@ def detail(mod, name: str) -> Dict:
         "loc": {tag: names.get(tag, "") for tag in text_tags(anc)},
         "missing_loc": [tag for tag in text_tags(anc) if tag not in names],
         "has_loc": bool(names),
-        "image_found": art is not None,
+        "image_found": art,
         "findings": check(anc, set(af.by_name())) + (
-            [] if art is not None or not anc.get("Image") else
-            [_image_finding(anc, anc.get("Image"), vanilla_images() is not None)]),
+            [] if art or not anc.get("Image") else
+            [_image_finding(anc, anc.get("Image"), _checkable(mod))]),
         "triggers": [dict(t.as_dict(), text=tg.block_text(t)) for t in mine],
         "lua": luascan.record_mentions(mod, "ancillary", [anc.name]).get(anc.name, [])[:40],
         "known": sorted(af.by_name()),

@@ -634,6 +634,9 @@
   ],
   "builder.wattr_light_spear": [
    "turn"
+  ],
+  "eng.ancillaries.picture_unverified": [
+   "ancillary"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Bir karakter'de tür başına bir ancillary bulunur; dolayısıyla yenisi bunun yerini alır",
@@ -14710,5 +14713,10 @@
  "armory.anim_body_shape_note": "Her kemik, Divide and Conquer EUR içindeki {body} modelindeki karşılık gelen kemikle aynı uzunluktadır; her uzuv insandaki gibi yönlendirilir. Ölçek değerleri 1'de kalır.",
  "eng.animkit.no_body_shape": "{shape}: bir vücut şekli değil veya bir ölçekle verilmiş",
  "eng.factionbring.laid_skins": "battle_models.modeldb: {new} için, bu fraksiyona ait birimlerin {n} modeli için doku eklenir; böylece hiçbiri savaşta görünmez olarak gösterilmez",
- "eng.armtargets.already_wear": "{faction} fraksiyonu {entry} modelini {kind} için zaten kullanıyor; descr_character.txt olduğu gibi bırakılıyor"
+ "eng.armtargets.already_wear": "{faction} fraksiyonu {entry} modelini {kind} için zaten kullanıyor; descr_character.txt olduğu gibi bırakılıyor",
+ "eng.ancillaries.pictures_unverified": {
+  "one": "`{image}` burada ui/ancillaries klasöründe yok. Oyunun kendi resimlerinden biriyse sorun değil, ancak oyunun .pack dosyaları bulunamadı. Bunun denetlenebilmesi için Ayarlar'dan oyun klasörünü belirtin (veya açılmış kopyaların bulunduğu `vanilla_ancillaries_dir` yolunu belirtin) (ve {count} başka ancillary).",
+  "other": "`{image}` burada ui/ancillaries klasöründe yok. Oyunun kendi resimlerinden biriyse sorun değil, ancak oyunun .pack dosyaları bulunamadı. Bunun denetlenebilmesi için Ayarlar'dan oyun klasörünü belirtin (veya açılmış kopyaların bulunduğu `vanilla_ancillaries_dir` yolunu belirtin) (ve {count} başka ancillary)."
+ },
+ "eng.ancillaries.picture_unverified": "`{image}` burada ui/ancillaries klasöründe yok. Oyunun kendi resimlerinden biriyse sorun değil, ancak oyunun .pack dosyaları bulunamadı. Bunun denetlenebilmesi için Ayarlar'dan oyun klasörünü belirtin (veya açılmış kopyaların bulunduğu `vanilla_ancillaries_dir` yolunu belirtin)."
 }

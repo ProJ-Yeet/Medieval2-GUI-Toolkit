@@ -932,6 +932,9 @@
   ],
   "eng.crashrules.path_long": [
    "character"
+  ],
+  "eng.ancillaries.picture_unverified": [
+   "ancillary"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "人物每种类型只能持有一个随从，因此此项决定新随从会替换哪个随从",
@@ -14547,5 +14550,9 @@
  "armory.anim_body_shape_note": "每根骨骼的长度与 Divide and Conquer EUR 中 {body} 模型里对应骨骼的长度相同；每个肢体的朝向与人类相同。缩放数值保持为 1。",
  "eng.animkit.no_body_shape": "{shape}: 不是身体形状，或是使用了缩放值",
  "eng.factionbring.laid_skins": "battle_models.modeldb: 为 {new} 所属部队的 {n} 个模型添加贴图，这样它们在战斗中就不会隐形显示",
- "eng.armtargets.already_wear": "派系 {faction} 的 {kind} 已经使用 {entry}；descr_character.txt 保持不变"
+ "eng.armtargets.already_wear": "派系 {faction} 的 {kind} 已经使用 {entry}；descr_character.txt 保持不变",
+ "eng.ancillaries.pictures_unverified": {
+  "other": "`{image}` 不在这里的 ui/ancillaries 中。如果它是游戏自带的图片，则没有问题，但未找到游戏的 .pack 文件。请在设置中指定游戏文件夹（或将 `vanilla_ancillaries_dir` 设为已解包的副本目录），以便进行检查（另有 {count} 个随从）。"
+ },
+ "eng.ancillaries.picture_unverified": "`{image}` 不在这里的 ui/ancillaries 中。如果它是游戏自带的图片，则没有问题，但未找到游戏的 .pack 文件。请在设置中指定游戏文件夹（或将 `vanilla_ancillaries_dir` 设为已解包的副本目录），以便进行检查。"
 }
