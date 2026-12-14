@@ -388,7 +388,7 @@ def _missing_in_dest(k: Kind, rec, known: Dict[str, set], dest) -> List[str]:
         gone("ancillaries", rec.excluded_ancillaries,
              "its ExcludedAncillaries line names")
         image = (rec.get("Image") or "").strip()
-        if image and ancillaries.image_path(dest, image) is None:
+        if image and not ancillaries.image_exists(dest, image):
             out.append(f"its picture `{image}` is not in "
                        f"{getattr(dest, 'name', 'the destination')} - the port "
                        "does not copy art, so add it with the Images tool")
