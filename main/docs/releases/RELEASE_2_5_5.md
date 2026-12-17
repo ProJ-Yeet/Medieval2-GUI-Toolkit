@@ -21,11 +21,11 @@ The source and every release: [GitHub](https://github.com/ProJ-Yeet/Medieval2-GU
 ## Fixed
 
 * **Most horses in S.S. 6.4 (SSHIP) had their rider sitting behind the saddle**
-  in the card maker. The horse's walk and most of its other actions keep their
-  timing in a way the game plays but the toolkit refused, so no horse action
-  loaded and the rider was never seated. They now read as the game reads them,
-  and if one still will not, the card maker seats the rider using another of
-  the horse's actions.
+  in the card maker. 28 of the 36 animation files of its main horse say their
+  positions are stored further on than they are, and the toolkit refused them,
+  so no horse action loaded and the rider was never seated. All 36 now read,
+  and if a horse's action still will not load, the card maker seats the rider
+  using another of the horse's actions.
 * **Full screen in the unit editor's 3D preview** (and the model browser's):
   the controls no longer start under the model and creep off to the right,
   and the drag bar under the model is gone. The model fills the screen with

@@ -138,6 +138,25 @@ struct.pack_into("<f", mixed, 16, 2.0)                                  # the he
 m = casanim.read_anim_bytes(bytes(mixed), "mixed")
 check("key times that do not rise read, spread evenly over the header's length",
       [round(t, 6) for t in m.key_times] == [0.0, 1.0, 2.0] and m.layout == (2, True))
+# What S.S. 6.4's fs_horse_marka files really hold (2026-12-17, read on the
+# installed mod): no gap at all. Every position offset is too high by the one
+# position block, so it points at the pivots, and the positions follow the
+# rotations straight on. Walk and run also start their times one frame in.
+ref = casanim.read_anim_bytes(good, "good")
+for label, t0 in (("", 0.0), (", and the times start one frame in", 0.05)):
+    past = bytearray(make_anim(names, parents, [t + t0 for t in times], rot, pos))
+    for at in names_at:                               # one position block: 3 keys of 12 bytes
+        struct.pack_into("<I", past, at + 12, struct.unpack_from("<I", past, at + 12)[0] + 36)
+    try:
+        pa = casanim.read_anim_bytes(bytes(past), "past")
+    except casanim.AnimError as e:
+        pa = None
+        print("   ", e)
+    check("positions whose offsets point past them read right after the rotations" + label,
+          pa is not None and [list(t.pos) for t in pa.tracks] == [list(t.pos) for t in ref.tracks]
+          and [t.pivot for t in pa.tracks] == [t.pivot for t in ref.tracks]
+          and all(abs(x - y) < 1e-6 for x, y in zip(pa.key_times, ref.key_times)) and pa.notes)
+
 # a gap before one node's rotations, as before the positions: read where it points
 rgap = 16
 head_at = names_at[2]

@@ -4906,6 +4906,7 @@
 "eng.casanim.not_a_skeleton_from_the_pack": "{x}: not a skeleton from the pack",
 "eng.casanim.not_an_animation_from_the_pack": "{name}: not an animation from the pack",
 "eng.casanim.opens_with_version_g_which_is": "opens with {version:g}, which is not a .cas version",
+"eng.casanim.positions_before_their_offsets": "its position offsets point {gap:,} bytes past its positions; read right after its rotations",
 "eng.casanim.positions_start_after_a_gap": "its positions start {gap:,} bytes after its rotations end; read where its offsets point",
 "eng.casanim.says_it_has_n_nodes":"says it has {n:,} nodes",
 "eng.casanim.the_parent_table_points_at_nodes": "the parent table points at nodes {bad} of {n}",

@@ -16070,5 +16070,6 @@
  "eng.transfer.area_effects_no_list": "w pliku descr_area_effects.xml nie ma </area_effects>, do którego można dodać wpis",
  "eng.transfer.projectile_model_no_texture": "model pocisku {models} nie wskazuje żadnej tekstury dostępnej w {mod}; sprawdź, czy pocisk dystansowy się wyświetla, i skopiuj jego teksturę, jeśli jej brakuje",
  "eng.casanim.key_times_repaired": "jego czasy kluczy nie zaczynają się od 0 i nie rosną; odtwarzane są rozłożone równo na całą długość, tak jak robi to gra",
- "eng.casanim.keys_start_after_a_gap": "klucze węzła {name} zaczynają się {gap:,} bajtów po poprzednim bloku; odczytywane tam, gdzie wskazuje jego przesunięcie"
+ "eng.casanim.keys_start_after_a_gap": "klucze węzła {name} zaczynają się {gap:,} bajtów po poprzednim bloku; odczytywane tam, gdzie wskazuje jego przesunięcie",
+ "eng.casanim.positions_before_their_offsets": "przesunięcia jego pozycji wskazują miejsce o {gap:} bajtów za jego kluczami pozycji; pozycje są odczytywane bezpośrednio po kluczach rotacji"
 }

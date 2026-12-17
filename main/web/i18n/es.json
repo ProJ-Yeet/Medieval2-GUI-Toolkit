@@ -15787,5 +15787,6 @@
  "eng.transfer.area_effects_no_list": "descr_area_effects.xml no tiene un </area_effects> donde añadirlo",
  "eng.transfer.projectile_model_no_texture": "el modelo del proyectil {models} no nombra ninguna textura que se pueda encontrar en {mod}; comprueba que se muestra el modelo del arma a distancia y copia su textura si falta",
  "eng.casanim.key_times_repaired": "sus tiempos de clave no empiezan en 0 ni aumentan; se reproducen repartidos a lo largo de su duración, como lo hace el juego",
- "eng.casanim.keys_start_after_a_gap": "las claves del nodo {name} empiezan {gap:,} bytes después del bloque anterior; se leen donde indica su desplazamiento"
+ "eng.casanim.keys_start_after_a_gap": "las claves del nodo {name} empiezan {gap:,} bytes después del bloque anterior; se leen donde indica su desplazamiento",
+ "eng.casanim.positions_before_their_offsets": "sus desplazamientos de posición apuntan {gap:} bytes más allá de sus claves de posición; se leen justo después de sus claves de rotación"
 }

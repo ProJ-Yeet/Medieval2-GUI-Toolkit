@@ -15406,5 +15406,6 @@
  "eng.transfer.area_effects_no_list": "descr_area_effects.xml ne contient pas de </area_effects> où l'ajouter",
  "eng.transfer.projectile_model_no_texture": "le modèle de projectile {models} ne référence aucune texture trouvée dans {mod} ; vérifiez l'affichage de l'arme de tir et copiez sa texture si elle manque",
  "eng.casanim.key_times_repaired": "ses temps de clé ne commencent pas à 0 et ne croissent pas ; lus répartis sur sa durée, comme le fait le jeu",
- "eng.casanim.keys_start_after_a_gap": "les clés du nœud {name} commencent {gap:,} octets après le bloc précédent ; lues là où pointe son décalage"
+ "eng.casanim.keys_start_after_a_gap": "les clés du nœud {name} commencent {gap:,} octets après le bloc précédent ; lues là où pointe son décalage",
+ "eng.casanim.positions_before_their_offsets": "ses décalages de position pointent {gap:} octets au-delà de ses clés de position ; celles-ci sont lues juste après ses clés de rotation"
 }

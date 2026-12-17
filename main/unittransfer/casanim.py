@@ -403,11 +403,15 @@ def read_anim_bytes(data: bytes, source: str) -> Animation:
     # as the game does: each block where its offset points, the times spread
     # evenly over the length. Every other check still holds, the chunk list
     # landing on the last byte among them, so a wrong layout is still refused.
-    for pad, props in LAYOUTS:
-        try:
-            return _decode(data, source, pad, props, lenient=True)
-        except cas.CasError:
-            pass
+    # The marka files themselves have no gap: their position offsets are one
+    # position block too high, pointing at the pivots, and the positions follow
+    # the rotations. Read that way last, once following the offsets has failed.
+    for straight_on in (False, True):
+        for pad, props in LAYOUTS:
+            try:
+                return _decode(data, source, pad, props, lenient=True, straight_on=straight_on)
+            except cas.CasError:
+                pass
     raise AnimError(str(first))
 
 
@@ -421,7 +425,8 @@ def _even_times(kt, length: float) -> array:
     return array("f", [end * i / max(n - 1, 1) for i in range(n)])
 
 
-def _decode(data: bytes, source: str, pad: int, props: bool, lenient: bool = False) -> Animation:
+def _decode(data: bytes, source: str, pad: int, props: bool, lenient: bool = False,
+            straight_on: bool = False) -> Animation:
     r, scene, recs = _header(data, source, pad, props, lenient)
     out = Animation(source=source, version=scene.version, length=scene.length,
                     key_times=scene.key_times, layout=(pad, props),
@@ -453,11 +458,13 @@ def _decode(data: bytes, source: str, pad: int, props: bool, lenient: bool = Fal
                                 props_raw=recs[i][3], extra=recs[i][0][4]))
 
     pos_run = rot_run
-    # S.S. 6.4's fs_horse_marka_stand_a_idle.cas (report R-20261211-5A9907)
-    # starts its positions 972 bytes after its rotations end. The game reads
-    # them where the offsets point; so does this, for that one gap only.
+    # A gap between the two blocks is read where the offsets point; with
+    # `straight_on` there is none, and the offsets are too high by that much.
     first = next((poff for (_r, npos, _ro, poff, _) in counts if npos), None)
-    if first is not None and first > rot_run and base + first <= len(data):
+    if straight_on and first is not None and first > rot_run:
+        out.notes.append(_i18n.msg("eng.casanim.positions_before_their_offsets", "its position offsets point {gap:,} bytes past its positions; read right after its rotations", gap=first - rot_run))
+        counts = [(nr, np, ro, po - (first - rot_run), pr) for (nr, np, ro, po, pr) in counts]
+    elif first is not None and first > rot_run and base + first <= len(data):
         out.notes.append(_i18n.msg("eng.casanim.positions_start_after_a_gap", "its positions start {gap:,} bytes after its rotations end; read where its offsets point", gap=first - rot_run))
         pos_run = first
     for t, (nrot, npos, roff, poff, _) in zip(out.tracks, counts):

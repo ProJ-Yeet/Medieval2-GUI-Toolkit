@@ -15269,5 +15269,6 @@
  "eng.transfer.area_effects_no_list": "descr_area_effects.xml enthält kein </area_effects>, an das etwas angefügt werden kann",
  "eng.transfer.projectile_model_no_texture": "Das Geschossmodell {models} verweist auf keine Textur, die in {mod} gefunden werden konnte; überprüfe die Fernkampf-Renderdateien und kopiere die Textur, falls sie fehlt",
  "eng.casanim.key_times_repaired": "seine Schlüsselzeiten beginnen nicht bei 0 und steigen nicht an; sie werden gleichmäßig über seine Länge verteilt abgespielt, wie das Spiel es tut",
- "eng.casanim.keys_start_after_a_gap": "die Schlüssel des Knotens {name} beginnen {gap:,} Bytes nach dem Block davor; gelesen wird an der durch seinen Offset angegebenen Stelle"
+ "eng.casanim.keys_start_after_a_gap": "die Schlüssel des Knotens {name} beginnen {gap:,} Bytes nach dem Block davor; gelesen wird an der durch seinen Offset angegebenen Stelle",
+ "eng.casanim.positions_before_their_offsets": "seine Positions-Offsets zeigen {gap:} Bytes hinter seine Positionsschlüssel; gelesen wird direkt nach seinen Rotationsschlüsseln"
 }

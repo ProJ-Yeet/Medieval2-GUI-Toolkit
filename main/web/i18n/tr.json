@@ -14731,5 +14731,6 @@
  "eng.transfer.area_effects_no_list": "descr_area_effects.xml içinde eklenecek bir </area_effects> yok",
  "eng.transfer.projectile_model_no_texture": "mermi modeli {models}, {mod} içinde bulunabilen bir dokunun adını belirtmiyor; atış renderlarını kontrol edin ve dokusu eksikse kopyalayın",
  "eng.casanim.key_times_repaired": "anahtar zamanları 0'dan başlamıyor ve artmıyor; oyunun yaptığı gibi süresine eşit dağıtılarak oynatılır",
- "eng.casanim.keys_start_after_a_gap": "{name} düğümünün anahtarları önceki bloktan {gap:,} bayt sonra başlar; ofsetinin gösterdiği yerden okunur"
+ "eng.casanim.keys_start_after_a_gap": "{name} düğümünün anahtarları önceki bloktan {gap:,} bayt sonra başlar; ofsetinin gösterdiği yerden okunur",
+ "eng.casanim.positions_before_their_offsets": "konum ofsetleri, konum anahtarlarının {gap:} bayt ötesini gösterir; konumlar doğrudan dönüş anahtarlarından sonra okunur"
 }

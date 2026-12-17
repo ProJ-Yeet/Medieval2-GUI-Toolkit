@@ -14567,5 +14567,6 @@
  "eng.transfer.area_effects_no_list": "descr_area_effects.xml 中没有 </area_effects> 可供添加内容",
  "eng.transfer.projectile_model_no_texture": "投射物模型 {models} 未指定任何能在 {mod} 中找到的贴图；请检查远程模型，并在缺少贴图时复制其贴图",
  "eng.casanim.key_times_repaired": "其关键帧时间不是从 0 开始递增；按游戏的方式，在其时长内均匀分布播放",
- "eng.casanim.keys_start_after_a_gap": "节点 {name} 的关键帧在前一块之后 {gap:,} 字节处开始；按其偏移量所指位置读取"
+ "eng.casanim.keys_start_after_a_gap": "节点 {name} 的关键帧在前一块之后 {gap:,} 字节处开始；按其偏移量所指位置读取",
+ "eng.casanim.positions_before_their_offsets": "其位置偏移量指向位置键之后 {gap:} 字节处；位置直接在旋转键之后读取"
 }
