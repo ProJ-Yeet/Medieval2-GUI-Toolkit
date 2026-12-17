@@ -548,10 +548,20 @@ async function armAnimMountLoad(key, slot){
   const sk = ((list && list.skeletons) || {})[(row.skeleton || '').toLowerCase()];
   const r = sk && armAnimMountRow(sk.actions, slot);
   if(!r) return null;
-  const q = r.rel ? `rel=${enc(r.rel)}` : `pack=${enc(r.path)}`;
-  try{ data = await api.get(`/api/model/anim?mod=${enc(asset.mod)}&${q}&skel=${enc(row.skeleton)}` + (r.slot != null ? `&slot=${r.slot}` : '')); }
-  catch(e){ return null; }
-  if(!data || data.error || !data.bones) return null;
+  // 2026-12-17: a horse action the reader refuses left the rider unseated
+  // behind the saddle (S.S. 6.4's fs_horse_marka, report R-20261211-5A9907):
+  // the horse's idle, then any other action of its, carries him instead
+  const rows = (sk.actions || []).filter(x => x.playable);
+  const tries = [r, rows.find(x => x.slot === 0), rows.find(x => x.slot === 686), ...rows]
+    .filter((x, i, all) => x && all.indexOf(x) === i).slice(0, 4);
+  for(const t of tries){
+    const q = t.rel ? `rel=${enc(t.rel)}` : `pack=${enc(t.path)}`;
+    try{ data = await api.get(`/api/model/anim?mod=${enc(asset.mod)}&${q}&skel=${enc(row.skeleton)}` + (t.slot != null ? `&slot=${t.slot}` : '')); }
+    catch(e){ data = null; }
+    if(data && !data.error && data.bones) break;
+    data = null;
+  }
+  if(!data) return null;
   return {key: armAssetKey(asset), data, bind: v3aBind(data), travel: v3aTravel(data),
           hub: data.bones.findIndex(b => b.parent === 0), offset: row.offset || [0, 0, 0]};
 }

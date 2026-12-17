@@ -284,14 +284,26 @@ async function v3Open(mod, entry){
 /* animEntry (2026-11-24, the card maker's unit picker): another entry whose
    skeletons play this one, for an armour upgrade model modeldb gives no riding
    skeleton while the unit's own soldier model has one. */
-async function v3Mount(hostId, mod, entry, animEntry){
-  if(v3 && v3.host === hostId && v3.entry === entry && v3.mod === mod && !v3.loose && (v3.animEntry || '') === (animEntry || '')) return;
+/* factions (2026-12-17): the faction the unit is being looked at from, then
+   others to try; the model opens in the first's skin (v3SkinFor), so Gondor
+   infantry opened from Gondor wears Gondor's sheet and from another owner
+   that owner's. None of them has one: the first skin, as before. */
+async function v3Mount(hostId, mod, entry, animEntry, factions){
+  if(v3 && v3.host === hostId && v3.entry === entry && v3.mod === mod && !v3.loose && (v3.animEntry || '') === (animEntry || '')){
+    const at = factions && factions.length && v3.info ? v3SkinFor(v3.info.skins, factions) : -1;
+    if(at >= 0 && at !== v3.skin){
+      v3SetSkin(at);
+      const sel = document.getElementById('v3skinsel');
+      if(sel) sel.value = String(at);
+    }
+    return;
+  }
   v3Stop();
   v3Back = null; v3 = null;
   const host = document.getElementById(hostId);
   if(!host) return;
   host.innerHTML = `<div class="empty">${tt('viewer3d.reading',{entry:esc(entry)})}</div>`;
-  await v3Begin(mod, entry, hostId, '', '', animEntry);
+  await v3Begin(mod, entry, hostId, '', '', animEntry, factions);
 }
 
 /* A .mesh under unit_models that no entry names, docked the same way. It is
@@ -381,7 +393,7 @@ async function v3MountCas(hostId, mod, rel){
 // requests in flight, and the one that answers last must not be the one drawn
 let v3BeginSeq = 0;
 
-async function v3Begin(mod, entry, host, cas, loose, animEntry){
+async function v3Begin(mod, entry, host, cas, loose, animEntry, factions){
   // Whatever was showing goes first. Two WebGL contexts on one page is two
   // copies of a 30 MB mesh and two animation loops, one of them for a view
   // nobody can see any more.
@@ -400,7 +412,8 @@ async function v3Begin(mod, entry, host, cas, loose, animEntry){
   // `skin` indexes info.skins, because a skin is a PAIR of files now - the
   // main sheet and the attachment sheet a faction uses together - and a pair
   // has no one path to name it by
-  v3 = {mod, entry, info, cas: cas || '', loose: loose || '', host: host || '', lod: 0, skin: 0, animEntry: animEntry || '',
+  const skin0 = factions && factions.length ? Math.max(0, v3SkinFor(info.skins, factions)) : 0;
+  v3 = {mod, entry, info, cas: cas || '', loose: loose || '', host: host || '', lod: 0, skin: skin0, animEntry: animEntry || '',
         geo: null, tex: null, texAtt: null, hidden: {}, variant: {},
         wire: false, spin: false, uv: false,
         // the UV layout pane: whether it is open, how it is framed (null until

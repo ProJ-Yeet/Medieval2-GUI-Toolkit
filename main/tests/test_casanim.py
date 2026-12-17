@@ -125,6 +125,31 @@ g = casanim.read_anim_bytes(bytes(gapped), "gapped")
 check("a gap between the rotation and position blocks reads, at the offsets given, and says so",
       [round(v, 6) for v in g.tracks[1].pos] == [0, 1, 0, 0, 2, 0, 0, 1, 0]
       and g.tracks[0].pivot == (0.0, 0.5, 0.0) and any("972" not in n and "24" in n for n in g.notes))
+# 2026-12-17 (the same report's page log): every other fs_horse_marka action was
+# refused for "its key times do not start at 0 and rise", so the horse stood in
+# its bind pose and the rider behind the saddle. The game plays them; so does
+# this: rising times shifted to 0, others spread evenly over the length.
+late = casanim.read_anim_bytes(make_anim(names, parents, [0.25, 0.75, 1.25], rot, pos), "late")
+check("key times that rise but start late read, shifted to start at 0, and say so",
+      [round(t, 6) for t in late.key_times] == [0.0, 0.5, 1.0] and late.tracks[1].rot_keys == 3
+      and late.notes)
+mixed = bytearray(make_anim(names, parents, [0.0, 1.0, 0.5], rot, pos))
+struct.pack_into("<f", mixed, 16, 2.0)                                  # the header's length
+m = casanim.read_anim_bytes(bytes(mixed), "mixed")
+check("key times that do not rise read, spread evenly over the header's length",
+      [round(t, 6) for t in m.key_times] == [0.0, 1.0, 2.0] and m.layout == (2, True))
+# a gap before one node's rotations, as before the positions: read where it points
+rgap = 16
+head_at = names_at[2]
+rgapped = bytearray(good[:base + 48] + bytes(rgap) + good[base + 48:])
+struct.pack_into("<I", rgapped, head_at + 8, 48 + rgap)
+for at in names_at:
+    struct.pack_into("<I", rgapped, at + 12, struct.unpack_from("<I", rgapped, at + 12)[0] + rgap)
+rg = casanim.read_anim_bytes(bytes(rgapped), "rgapped")
+check("a gap before a node's rotations reads at the offset given, the keys and pivots intact",
+      tuple(round(x, 6) for x in rg.tracks[2].rot) == tuple(round(x, 6) for x in q1)
+      and [round(v, 6) for v in rg.tracks[1].pos] == [0, 1, 0, 0, 2, 0, 0, 1, 0]
+      and rg.tracks[2].pivot == (2.0, 0.5, 0.0))
 
 # ---- 2) sampling -----------------------------------------------------------------
 print("\n2) sample()")

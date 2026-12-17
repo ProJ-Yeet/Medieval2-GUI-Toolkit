@@ -683,7 +683,16 @@
      own background or the page shows through as black */
   .edprev:fullscreen{background:var(--bg);padding:10px;max-height:none;border-radius:0}
   .edprev:fullscreen .edprevbody{max-height:none}
-  .edprev:fullscreen .v3wrap.dock .v3side{max-height:calc(22vh / var(--uiz))}
+  /* 2026-12-17: laid out side by side, as the dialog is: stacked, the controls
+     overflowed the screen's height and wrapped into a second column, which the
+     canvas (sized from itself every frame) pushed right a little each frame,
+     and the grab bar was left under the canvas. !important because the grab
+     bar writes the stacked canvas's height inline. */
+  .edprev:fullscreen .edprevbody,.bmprev:fullscreen .edprevbody{overflow:hidden}
+  .edprev:fullscreen .v3wrap.dock,.bmprev:fullscreen .v3wrap.dock{flex-direction:row;flex-wrap:nowrap;height:100%;min-height:0}
+  .edprev:fullscreen .v3wrap.dock .v3stage,.bmprev:fullscreen .v3wrap.dock .v3stage{flex:1 1 0!important;min-width:0;min-height:0!important}
+  .edprev:fullscreen .v3wrap.dock .v3side,.bmprev:fullscreen .v3wrap.dock .v3side{flex:0 0 360px;max-height:100%;overflow:auto}
+  .edprev:fullscreen .v3wrap.dock .v3grip,.bmprev:fullscreen .v3wrap.dock .v3grip{display:none}
   /* the port picker: one row per record, ticked, with what it brings beside it */
   .portlist{max-height:300px;overflow:auto;border:1px solid var(--edge);border-radius:8px;
     background:var(--panel);margin-top:6px}

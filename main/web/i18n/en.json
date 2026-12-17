@@ -4897,6 +4897,8 @@
 "eng.casanim.is_an_animation_from_the_pack": "{name} is an animation from the pack, not a loose .cas, and reading one needs to know its skeleton",
 "eng.casanim.is_an_animation_from_the_pack_2": "{name} is an animation from the pack, and this mod has no unpacked skeleton {skeleton} (animations/skeleton/{skeleton2}) to give it its bones",
 "eng.casanim.its_key_times_do_not_start": "its key times do not start at 0 and rise",
+"eng.casanim.key_times_repaired": "its key times do not start at 0 and rise; played spread over its length, as the game plays it",
+"eng.casanim.keys_start_after_a_gap": "node {name}'s keys start {gap:,} bytes after the block before them; read where its offset points",
 "eng.casanim.node_has_keys_of_the_files": "node {name} has {max} keys of the file's {keys}; the last one holds",
 "eng.casanim.node_has_rotation_and_position_keys": "node {name} has {nrot} rotation and {npos} position keys, and the file has {keys}",
 "eng.casanim.node_s_positions_start_at_poff": "node {name}'s positions start at {poff:,}, and the block before them ends at {pos_run:,}",

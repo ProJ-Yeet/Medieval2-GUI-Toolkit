@@ -2138,7 +2138,7 @@ function render(){
       <span class="fold">${off?'▸':'▾'}</span>
       <h2>${esc(g)}</h2><span class="n">${tt('core.units',{us_n:us.length})}</span></div>
     ${off?'':`<div class="grid">${us.map(u=>cardHtml(u,fac)).join('')}</div>`}</section>`;}).join('');
-  main.querySelectorAll('.card').forEach(c=>c.onclick=()=>onCard(c.dataset.type));
+  main.querySelectorAll('.card').forEach(c=>c.onclick=()=>onCard(c.dataset.type,c.dataset.fac||''));
 }
 // Custom-battle era slots, in the order the EDU writes them.
 const ERA_KEYS=['0','1','2'];
@@ -2162,17 +2162,17 @@ function cardHtml(u,fac){
   const s=(state.selMode&&state.selected.has(u.type))?'sel':'';
   const own=fac&&(u.card_facs||[]).includes(fac)?fac:'';
   const lent=cardBorrowed(u,fac);
-  return `<div class="card ${s}${lent?' lent':''}" data-type="${esc(u.type)}">
+  return `<div class="card ${s}${lent?' lent':''}" data-type="${esc(u.type)}"${fac?` data-fac="${esc(fac)}"`:''}>
     <div class="tick">✓</div>
     ${lent?`<div class="lentmark" title="${ttA('core.card_borrowed_title',{fac:esc(fac)})}">${tt('core.card_borrowed')}</div>`:''}
     <img loading="lazy" onerror="iconRetry(this)" src="${iconUrl(state.src,u.type,'card',own)}" alt="">
     <div class="meta"><div class="nm">${esc(u.name)}</div><div class="sub">${esc(u.type)}</div>
     <div>${u.eop?`<span class="badge eop" title="${ttA('core.m2tweop_unit_defined_in_rather_than',{eop_file:esc(u.eop_file||tt('core.an_eop_unit_file'))})}">${tt('core.eop')}</span>`:''}${u.mercenary?`<span class="badge merc">${tt('core.merc')}</span>`:''}<span class="badge">${esc(u.kind||u.category||'?')}</span>${u.class?`<span class="badge cls">${esc(u.class)}</span>`:''}</div></div></div>`;
 }
-function onCard(type){
+function onCard(type,fac){
   if(state.selMode){ if(state.selected.has(type))state.selected.delete(type); else state.selected.add(type);
     updateBatchBtn(); markCardSel(type); return; }
-  if(state.mode==='edit') return openEditor(type);
+  if(state.mode==='edit') return openEditor(type,fac);
   openDrawer(type);
 }
 // A unit owned by several factions renders one card per faction group (and the

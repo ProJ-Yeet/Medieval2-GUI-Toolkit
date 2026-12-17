@@ -16068,5 +16068,7 @@
  "eng.transfer.area_effect_differs": "efekt obszarowy '{name}' już istnieje w miejscu docelowym i różni się od wersji źródłowej; zachowano wersję z miejsca docelowego",
  "eng.transfer.area_effect_no_file": "nie można dodać efektu obszarowego '{name}': w miejscu docelowym brak pliku descr_area_effects.xml, a pliku z podstawowej wersji gry nie udało się odczytać",
  "eng.transfer.area_effects_no_list": "w pliku descr_area_effects.xml nie ma </area_effects>, do którego można dodać wpis",
- "eng.transfer.projectile_model_no_texture": "model pocisku {models} nie wskazuje żadnej tekstury dostępnej w {mod}; sprawdź, czy pocisk dystansowy się wyświetla, i skopiuj jego teksturę, jeśli jej brakuje"
+ "eng.transfer.projectile_model_no_texture": "model pocisku {models} nie wskazuje żadnej tekstury dostępnej w {mod}; sprawdź, czy pocisk dystansowy się wyświetla, i skopiuj jego teksturę, jeśli jej brakuje",
+ "eng.casanim.key_times_repaired": "jego czasy kluczy nie zaczynają się od 0 i nie rosną; odtwarzane są rozłożone równo na całą długość, tak jak robi to gra",
+ "eng.casanim.keys_start_after_a_gap": "klucze węzła {name} zaczynają się {gap:,} bajtów po poprzednim bloku; odczytywane tam, gdzie wskazuje jego przesunięcie"
 }

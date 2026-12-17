@@ -347,7 +347,7 @@ def read_packed_bytes(data: bytes, source: str, bones: List[Tuple[str, int, tupl
 LAYOUTS = ((2, True), (1, False), (2, False), (1, True))
 
 
-def _header(data: bytes, source: str, pad: int, props: bool):
+def _header(data: bytes, source: str, pad: int, props: bool, lenient: bool = False):
     """The header and node table in one layout: ``(reader, scene, records)``.
 
     The reader is left on the byte after the last node record, which is where
@@ -371,7 +371,10 @@ def _header(data: bytes, source: str, pad: int, props: bool):
     s.key_times = r.floats(r.count("the key count"))
     kt = list(s.key_times)
     if kt and (abs(kt[0]) > 1e-6 or any(y < x for x, y in zip(kt, kt[1:]))):
-        raise r.fail(_i18n.msg("eng.casanim.its_key_times_do_not_start", "its key times do not start at 0 and rise"))
+        if not lenient:
+            raise r.fail(_i18n.msg("eng.casanim.its_key_times_do_not_start", "its key times do not start at 0 and rise"))
+        s.key_times = _even_times(kt, s.length)
+        s.times_repaired = True
     recs = []
     for _ in range(n):
         at = r.p
@@ -394,14 +397,37 @@ def read_anim_bytes(data: bytes, source: str) -> Animation:
             return _decode(data, source, pad, props)
         except cas.CasError as e:
             first = first or e
+    # 2026-12-17 (S.S. 6.4's fs_horse_marka actions, report R-20261211-5A9907):
+    # the game plays files the strict reading refuses - key times that do not
+    # start at 0 and rise, blocks that start past a gap. Read the second time
+    # as the game does: each block where its offset points, the times spread
+    # evenly over the length. Every other check still holds, the chunk list
+    # landing on the last byte among them, so a wrong layout is still refused.
+    for pad, props in LAYOUTS:
+        try:
+            return _decode(data, source, pad, props, lenient=True)
+        except cas.CasError:
+            pass
     raise AnimError(str(first))
 
 
-def _decode(data: bytes, source: str, pad: int, props: bool) -> Animation:
-    r, scene, recs = _header(data, source, pad, props)
+def _even_times(kt, length: float) -> array:
+    """Key times the game can play when the file's own do not start at 0 and
+    rise: shifted to 0 when they rise, else spread evenly over the length."""
+    n = len(kt)
+    if all(y >= x for x, y in zip(kt, kt[1:])) and all(t == t for t in kt):
+        return array("f", [t - kt[0] for t in kt])
+    end = length if length > 0 else (n - 1) / PACKED_FPS
+    return array("f", [end * i / max(n - 1, 1) for i in range(n)])
+
+
+def _decode(data: bytes, source: str, pad: int, props: bool, lenient: bool = False) -> Animation:
+    r, scene, recs = _header(data, source, pad, props, lenient)
     out = Animation(source=source, version=scene.version, length=scene.length,
                     key_times=scene.key_times, layout=(pad, props),
                     head=data[:cas.NODE_COUNT_AT])
+    if getattr(scene, "times_repaired", False):
+        out.notes.append(_i18n.msg("eng.casanim.key_times_repaired", "its key times do not start at 0 and rise; played spread over its length, as the game plays it"))
     keys = len(scene.key_times)
     counts = [(a, b, c, d, pr) for (a, b, c, d, _zero), pr, _n, _p in recs]
     base = r.p                           # the key block follows the node table
@@ -416,7 +442,10 @@ def _decode(data: bytes, source: str, pad: int, props: bool) -> Animation:
         short = [c for c in (nrot, npos) if c not in (0, 1, keys)]
         if short:
             out.notes.append(_i18n.msg("eng.casanim.node_has_keys_of_the_files", "node {name} has {max} keys of the file's {keys}; the last one holds", name=repr(name), max=max(short), keys=keys))
-        if roff != rot_run:
+        if lenient and nrot and roff > rot_run and base + roff + nrot * ROT_BYTES <= len(data):
+            out.notes.append(_i18n.msg("eng.casanim.keys_start_after_a_gap", "node {name}'s keys start {gap:,} bytes after the block before them; read where its offset points", name=repr(name), gap=roff - rot_run))
+            rot_run = roff
+        if roff != rot_run and not (lenient and not nrot):
             raise r.fail(_i18n.msg("eng.casanim.node_s_rotations_start_at_roff", "node {name}'s rotations start at {roff:,}, and the nodes before it end at {rot_run:,}", name=repr(name), roff=roff, rot_run=rot_run))
         rot_run += nrot * ROT_BYTES
         out.tracks.append(Track(name=name, parent=scene.parents[i], pivot=(),
@@ -432,7 +461,10 @@ def _decode(data: bytes, source: str, pad: int, props: bool) -> Animation:
         out.notes.append(_i18n.msg("eng.casanim.positions_start_after_a_gap", "its positions start {gap:,} bytes after its rotations end; read where its offsets point", gap=first - rot_run))
         pos_run = first
     for t, (nrot, npos, roff, poff, _) in zip(out.tracks, counts):
-        if poff != pos_run:
+        if lenient and npos and poff > pos_run and base + poff + npos * POS_BYTES <= len(data):
+            out.notes.append(_i18n.msg("eng.casanim.keys_start_after_a_gap", "node {name}'s keys start {gap:,} bytes after the block before them; read where its offset points", name=repr(t.name), gap=poff - pos_run))
+            pos_run = poff
+        if poff != pos_run and not (lenient and not npos):
             raise r.fail(_i18n.msg("eng.casanim.node_s_positions_start_at_poff", "node {name}'s positions start at {poff:,}, and the block before them ends at {pos_run:,}", name=repr(t.name), poff=poff, pos_run=pos_run))
         pos_run += npos * POS_BYTES
         t.rot = _floats(r, base + roff, nrot * 4)

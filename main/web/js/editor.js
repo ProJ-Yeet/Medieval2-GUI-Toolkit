@@ -22,7 +22,7 @@ function relInMod(p){
   return s.toLowerCase().startsWith(r.toLowerCase())?s.slice(r.length):s;
 }
 
-async function openEditor(type){
+async function openEditor(type,fac){
   activity(tt('editor.opened_unit'),`${type} in ${state.src}`);
   const modal=document.getElementById('modal');
   modal.className='modal wide'; modal.innerHTML=`<h2>${tt('editor.loading_unit')}</h2>`;
@@ -34,6 +34,8 @@ async function openEditor(type){
   if(d.error){ modal.innerHTML=`<h2>${tt('editor.unit_editor')}</h2><div class="mbody w-bad">${esc(d.error)}</div>
     <div class="foot"><button onclick="closeModal()">${tt('common.close')}</button></div>`; return; }
   state.ed={mod:state.src,unit:type,d,tab:'identity',ov:{},rm:new Set(),
+            // 2026-12-17: the faction the unit was opened from, for the 3D skin
+            viewFac:fac||'',
             loc:Object.assign({},d.loc),newType:'',newDict:'',
             mEdits:{},newModels:[],open:{},form:null,removeOldIcons:false,added:new Set(),
             // replacement card / info card picked off disk, applied on save
@@ -352,6 +354,18 @@ function edPrevBar(){
     <button onclick="edPrevHide()" title="${ttA('editor.hide_the_preview_the_button_at')}">&#10005;</button>`;
 }
 
+/* 2026-12-17: the factions whose skin the 3D preview opens in, best first: the
+   faction group the unit was clicked in, the sidebar's ticked factions that
+   own it, then its owners. Gondor infantry opened from Gondor wears Gondor's
+   sheet; from another owner, that owner's. */
+function edPrevFactions(){
+  const ed = state.ed; if(!ed) return [];
+  const u = state.data && (state.data.units || []).find(x => x.type === ed.unit);
+  const own = (u && u.ownership) || [];
+  const picked = [...((state.sel && state.sel.faction) || [])].filter(f => own.includes(f));
+  return [ed.viewFac, ...picked, ...own].filter((f, i, all) => f && all.indexOf(f) === i);
+}
+
 async function edPrevMount(){
   const host = document.getElementById(ED_PREV_HOST);
   if(!host) return;
@@ -363,7 +377,7 @@ async function edPrevMount(){
     return;
   }
   v3Pause(false);
-  await v3Mount(ED_PREV_HOST, state.ed.mod || state.src, entry);
+  await v3Mount(ED_PREV_HOST, state.ed.mod || state.src, entry, undefined, edPrevFactions());
   if(state.ed && state.ed.prevEngine && v3 && v3.host === ED_PREV_HOST && !v3.crewEngine) edPrevEngineLoad();
 }
 

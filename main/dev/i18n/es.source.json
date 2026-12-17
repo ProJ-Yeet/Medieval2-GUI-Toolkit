@@ -5571,6 +5571,8 @@
  "eng.casanim.is_an_animation_from_the_pack": "c02dd0cd8410",
  "eng.casanim.is_an_animation_from_the_pack_2": "1ddb900d8707",
  "eng.casanim.its_key_times_do_not_start": "4269007db353",
+ "eng.casanim.key_times_repaired": "a0627732a7ff",
+ "eng.casanim.keys_start_after_a_gap": "4aa4be10f7c7",
  "eng.casanim.node_has_keys_of_the_files": "64c65b1b788f",
  "eng.casanim.node_has_rotation_and_position_keys": "df3703e748df",
  "eng.casanim.node_s_positions_start_at_poff": "b5bfe8af33b8",
