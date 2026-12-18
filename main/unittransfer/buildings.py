@@ -1781,6 +1781,8 @@ def plan_edit(mod, body: dict) -> BuildingPlan:
     # two files it writes have to fail together
     if body.get("create"):
         return plan_new_tree(mod, body["create"])
+    if body.get("delete_line"):
+        return plan_delete_tree(mod, str(body["delete_line"]))
     if body.get("temples"):
         t = body["temples"]
         return plan_new_tree(mod, temple_spec(mod, str(t.get("religion") or ""),
@@ -2046,22 +2048,101 @@ TREE_PREFIXES: List[Dict[str, str]] = [
 #: What this module will and will not do to a whole tree, and why. Same
 #: ``ACTIONS``/``REFUSED`` pair the minor-file tabs and the faction roster use,
 #: so the screen can show the reason where the button would be.
-TREE_ACTIONS = {"create": True, "delete": False, "rename": False}
+TREE_ACTIONS = {"create": True, "delete": True, "rename": False}
 
 TREE_REFUSED = {
-    "delete": "A building line is named from outside the EDB - every settlement in "
-              "descr_strat.txt that has one built, the twin line's `convert_to`, "
-              "export_descr_guilds.txt for a guild, and the campaign script. "
-              "Deleting the block here would leave a save game and a campaign start "
-              "pointing at a building that no longer exists, and this tool cannot "
-              "see most of those files. Take the levels out of the settlements "
-              "first, by hand.",
     "rename": "The name is the key its levels list, its twin's `convert_to`, the "
               "settlement plans and every script line that builds it all point at "
               "- the same ruling the text pane already makes.",
 }
 
 _NAME_OK = re.compile(r"^[A-Za-z0-9_]+$")
+
+
+#: Folders whose .txt files never name a building: the mod's own text (the
+#: names and descriptions go with the block, harmlessly) and its art.
+_REF_SKIP = ("text/", "ui/", "unit_models/", "animations/", "sounds/", "banners/")
+#: How many places a refusal lists before it stops counting them out
+_REF_SHOWN = 40
+
+
+def tree_references(mod, bl: BuildingLine) -> List[str]:
+    """Every place outside ``bl``'s own block that names it or one of its levels.
+
+    A building line is named from outside its block: a settlement in
+    descr_strat.txt that has it built, the twin line's ``convert_to``, another
+    line's ``building_present`` clause, export_descr_guilds.txt, the campaign
+    script, trait and ancillary triggers. Deleting the block while any of
+    those stands leaves the campaign start, or a save, pointing at a building
+    that is no longer there. So those are found first, by whole word, in the
+    EDB outside the block and in every other .txt the mod ships, comments left
+    out. ``file:line: text`` each.
+    """
+    names = sorted({bl.name} | set(bl.levels), key=len, reverse=True)
+    word = re.compile(r"(?<![A-Za-z0-9_])(?:" + "|".join(map(re.escape, names))
+                      + r")(?![A-Za-z0-9_])", re.I)
+    hits: List[str] = []
+    for i, line in enumerate(mod.edb.lines):
+        if bl.start <= i < bl.end:
+            continue
+        code = _code(line)
+        if code and word.search(code):
+            hits.append(f"{EDB_REL}:{i + 1}: {code[:100]}")
+    for f in sorted(mod.data.rglob("*.txt")):
+        rel = f.relative_to(mod.data).as_posix()
+        if rel.lower() == EDB_REL.lower() or rel.lower().startswith(_REF_SKIP):
+            continue
+        try:
+            text = f.read_text(encoding="latin-1")
+        except OSError:
+            continue
+        if not word.search(text):
+            continue
+        for i, line in enumerate(text.splitlines()):
+            code = _code(line)
+            if code and word.search(code):
+                hits.append(f"{rel}:{i + 1}: {code[:100]}")
+    return hits
+
+
+def plan_delete_tree(mod, name: str) -> BuildingPlan:
+    """Take a whole building line out of the EDB, when nothing else names it.
+
+    Refused, with every place listed, while :func:`tree_references` finds the
+    line or a level named anywhere else: those are the files to change first.
+    The level names in text/export_buildings.txt and the pictures stay: without
+    the block nothing reads them, and Undo has less to put back.
+    """
+    plan = BuildingPlan(mod=mod, line=name, log_action="building-delete")
+    if not mod.edb_path.exists():
+        plan.errors.append(_i18n.msg("eng.buildings.has_no_data", "{name} has no data/{EDB_REL}", name=mod.name, EDB_REL=EDB_REL))
+        return plan
+    edb = mod.edb
+    bl = edb.get(name)
+    if bl is None:
+        plan.errors.append(_i18n.msg("eng.buildings.has_no_building_line_named", "{name} has no building line named {name2}", name=mod.name, name2=repr(name)))
+        return plan
+    hits = tree_references(mod, bl)
+    if hits:
+        plan.errors.append(_i18n.msg("eng.buildings.delete_still_named", "{name} is still named in {n} place(s) outside its own block. Deleting it now would leave those pointing at a building that is gone, so take them out first", name=name, n=len(hits)))
+        plan.warnings += hits[:_REF_SHOWN]
+        if len(hits) > _REF_SHOWN:
+            plan.warnings.append(_i18n.msg("eng.buildings.delete_and_more", "... and {n} more", n=len(hits) - _REF_SHOWN))
+        return plan
+    end = bl.end
+    # the blank line that separated it from the next block goes with it
+    if end < len(edb.lines) and not edb.lines[end].strip():
+        end += 1
+    text = "".join(edb.lines[:bl.start] + edb.lines[end:])
+    reparsed = parse_text(text)
+    if reparsed.get(name) is not None or len(reparsed.warnings) > len(edb.warnings):
+        plan.errors.append(_i18n.msg("eng.buildings.delete_would_break_edb", "the EDB would not read the same without this block - refusing to write it"))
+        return plan
+    plan.edb_text = text
+    plan.changes.append(f"building {name} removed, with its {len(bl.levels)} level(s): "
+                        + ", ".join(bl.levels))
+    plan.warnings.append(_i18n.msg("eng.buildings.delete_leaves_names", "its names in text/export_buildings.txt and its pictures stay; nothing reads them without the block"))
+    return plan
 
 
 def _tree_indent(edb: EdbFile) -> str:
@@ -2390,6 +2471,232 @@ def card_sizes(mod) -> Dict[str, Tuple[int, int]]:
     for k, c in sizes.items():
         if c:
             out[k] = c.most_common(1)[0][0]
+    return out
+
+
+#: How far in from the edge the game's frame on a big building picture can
+#: reach. Measured on the vanilla pictures: a 19 pixel border along the sides,
+#: 23 along the diagonal where the inner corners round off.
+FRAME_REACH = 24
+FRAME_SIDE = 19
+_FRAME: Dict[str, object] = {}
+
+
+def _art_stems(van, culture: str) -> List[str]:
+    """Every picture stem one vanilla art source holds for one culture."""
+    if isinstance(van, GameUi):
+        own = [k.split("/", 1)[1] for k in van.packed if k.startswith(culture + "/")]
+        return own + list(_index(van.loose / culture / "buildings"))
+    if van.packed:
+        return [k.split("/", 1)[1] for k in van.manifest if k.startswith(culture + "/")]
+    return list(_index(van.root / culture / "buildings"))
+
+
+def constructed_frame(mod, vanilla_root=None):
+    """The border the game draws round every big building picture, as
+    ``(picture, mask)``, or None when no vanilla art can be found.
+
+    The frame is not a separate file: it is painted into each of the game's
+    ``_constructed`` pictures, the same in all of them. So it is taken from
+    them: a few are read, and the pixels near the edge that all of them agree
+    on are the frame. With only one picture to go on, the measured border width
+    stands in.
+    """
+    sources = [v for v in (game_ui(mod), vanilla_ui(vanilla_root)) if v is not None]
+    key = "|".join(str(getattr(v, "root", "")) for v in sources)
+    if key in _FRAME:
+        return _FRAME[key]
+    from collections import Counter
+    from PIL import Image, ImageChops
+    pics = []
+    for van in sources:
+        for culture in van.cultures:
+            for stem in sorted(_art_stems(van, culture)):
+                if not stem.endswith("_constructed"):
+                    continue
+                path = van.lookup(culture, stem)
+                if path is None:
+                    continue
+                try:
+                    with Image.open(path) as im:
+                        pics.append(im.convert("RGBA"))
+                except (OSError, ValueError):
+                    continue
+                if len(pics) >= 4:
+                    break
+            if len(pics) >= 4:
+                break
+        if len(pics) >= 4:
+            break
+    if not pics:
+        _FRAME[key] = None
+        return None
+    size = Counter(p.size for p in pics).most_common(1)[0][0]
+    pics = [p for p in pics if p.size == size]
+    w, h = size
+    near = Image.new("L", size, 0)
+    reach = FRAME_REACH if len(pics) > 1 else FRAME_SIDE
+    near.paste(255, (0, 0, w, h))
+    near.paste(0, (reach, reach, w - reach, h - reach))
+    same = Image.new("L", size, 255)
+    for other in pics[1:]:
+        diff = ImageChops.difference(pics[0], other).convert("L")
+        same = ImageChops.multiply(same, diff.point(lambda v: 255 if v == 0 else 0))
+    mask = ImageChops.multiply(near, same)
+    _FRAME[key] = (pics[0], mask)
+    return _FRAME[key]
+
+
+#: Where a picture for a copy can come from
+ART_FROM = ("mod", "other", "game")
+
+
+def _art_source(mod, src: dict, kind: str, registry=None, vanilla_root=None):
+    """``(path, says)`` for the picture a copy reads, or ``(None, why not)``."""
+    where = str(src.get("where") or "mod")
+    culture = str(src.get("culture") or "")
+    level = str(src.get("level") or "")
+    if where not in ART_FROM or not culture or not level:
+        return None, _i18n.msg("eng.buildings.art_no_culture_or_level", "the picture to copy names no culture or level")
+    stem = icon_stem(culture, level, kind)
+    if where == "game":
+        for van in (game_ui(mod), vanilla_ui(vanilla_root)):
+            if van is None:
+                continue
+            hit = van.lookup(culture, stem)
+            if hit is not None:
+                return hit, _i18n.msg("eng.buildings.art_the_games", "the game's {stem}", stem=stem)
+        return None, _i18n.msg("eng.buildings.art_game_has_no", "the game has no {stem}", stem=stem)
+    other = mod
+    if where == "other":
+        name = str(src.get("mod") or "")
+        if registry is None or name not in registry.names():
+            return None, _i18n.msg("eng.buildings.art_no_mod_called", "no mod called {name}", name=repr(name))
+        other = registry.get(name)
+    hit = _lookup(other.data / "ui" / culture / "buildings", stem)
+    if hit is None:
+        # the mod's own art first; what it shows from its game second, which is
+        # the picture on screen when a mod ships none of its own
+        hit, found = find_icon(other, culture, level, kind, vanilla_root)
+        if hit is not None:
+            return hit, (_i18n.msg("eng.buildings.art_mods_own", "{mod}'s {stem}", mod=other.name, stem=stem) if found == "mod"
+                         else _i18n.msg("eng.buildings.art_from_its_game", "{stem} from the game {mod} shows it from", mod=other.name, stem=stem))
+    if hit is None:
+        return None, _i18n.msg("eng.buildings.art_mod_has_no", "{mod} has no {stem} of its own", mod=other.name, stem=stem)
+    return hit, _i18n.msg("eng.buildings.art_mods_own", "{mod}'s {stem}", mod=other.name, stem=stem)
+
+
+def art_sources(mod, registry=None, other: str = "", vanilla_root=None) -> dict:
+    """What the art copy dialog can pick from: the other mods, the cultures the
+    game's own building art covers (loose and packed), and with ``other`` that
+    mod's cultures."""
+    game = set()
+    for van in (game_ui(mod), vanilla_ui(vanilla_root)):
+        if van is not None:
+            game |= set(van.cultures)
+    out = {"mods": [n for n in (registry.names() if registry else []) if n != mod.name],
+           "game": sorted(game), "other": []}
+    if other and registry is not None and other in registry.names():
+        o = registry.get(other)
+        try:
+            folders = {p.name for p in (o.data / "ui").iterdir() if (p / "buildings").is_dir()}
+        except OSError:
+            folders = set()
+        out["other"] = sorted(folders | set(o.cultures))
+    return out
+
+
+def plan_art_copy(mod, body: dict, registry=None, vanilla_root=None) -> dict:
+    """Copy one level's building pictures into other cultures of this mod.
+
+    ``body``::
+
+        level    the level the pictures are FOR in this mod
+        to       cultures to write
+        kinds    any of small, large
+        from     {where: mod|other|game, mod, culture, level} - the picture to
+                 copy; a level may borrow another level's art
+        fit      cut each picture to the size this mod's cards are
+        frame    lay the game's frame over the big picture
+
+    Each target is ``data/ui/<culture>/buildings/#<culture>_<level>.tga`` (or
+    the mod's own ``.dds`` when the copy is one); a same-stem file with the other
+    extension is removed so only one answers to the name, as for a replaced
+    picture. Planned and written through :mod:`images`, so Undo puts it back.
+    """
+    from . import images
+    out = {"ok": False, "rows": [], "warnings": [], "error": "", "changes": []}
+    level = str(body.get("level") or "")
+    to = [str(c) for c in (body.get("to") or []) if str(c)]
+    kinds = [k for k in (body.get("kinds") or ["small", "large"]) if k in ("small", "large")]
+    if not level or not mod.edb.by_level().get(level):
+        out["error"] = _i18n.msg("eng.buildings.art_no_level", "{mod} has no building level {level}", mod=mod.name, level=repr(level))
+        return out
+    if not to or not kinds:
+        out["error"] = _i18n.msg("eng.buildings.art_pick_one", "pick at least one culture and one picture")
+        return out
+    bad = [c for c in to if not _NAME_OK.match(c)]
+    if bad:
+        out["error"] = _i18n.msg("eng.buildings.art_not_a_culture", "not a culture name: {names}", names=', '.join(bad))
+        return out
+    src = dict(body.get("from") or {})
+    src.setdefault("level", level)
+    sizes = card_sizes(mod) if body.get("fit") else {}
+    frame = constructed_frame(mod, vanilla_root) if body.get("frame") else None
+    if body.get("frame") and frame is None:
+        out["warnings"].append(_i18n.msg("eng.buildings.art_no_frame", "no vanilla building art was found to take the frame from"))
+    for kind in kinds:
+        path, says = _art_source(mod, src, kind, registry, vanilla_root)
+        if path is None:
+            out["warnings"].append(says)
+            continue
+        pick_frame = frame if kind == "large" else None
+        size = sizes.get(kind)
+        native = path.suffix.lower() in images.NATIVE_EXTS
+        redraw = bool(size or pick_frame) or not native
+        ext = ".tga" if redraw else path.suffix.lower()
+        for culture in to:
+            stem = icon_stem(culture, level, kind)
+            if (src.get("where") or "mod") == "mod" and culture == src.get("culture") \
+                    and src["level"] == level:
+                continue                      # a picture onto itself
+            rel = f"ui/{culture}/buildings/{stem}{ext}"
+            other = images._swap_ext(rel, ".dds" if ext == ".tga" else ".tga")
+            row = {"rel": rel, "exists": (mod.data / rel).is_file(),
+                   "drops": [other] if (mod.data / other).is_file() else [],
+                   "src": str(path), "kind": kind, "says": says,
+                   "size": list(size) if size else [], "frame": pick_frame is not None}
+            out["rows"].append(row)
+            out["changes"].append(f"{rel} <- {says}")
+    if not out["rows"]:
+        out["error"] = out["error"] or _i18n.msg("eng.buildings.art_nothing_to_copy", "nothing to copy")
+        return out
+    out["ok"] = True
+    return out
+
+
+def apply_art_copy(mod, body: dict, registry=None, vanilla_root=None) -> dict:
+    """Write what :func:`plan_art_copy` lists. Re-planned here, never trusted."""
+    from . import images
+    p = plan_art_copy(mod, body, registry, vanilla_root)
+    if not p["ok"]:
+        raise ValueError(p["error"])
+    frame = constructed_frame(mod, vanilla_root) if body.get("frame") else None
+    rows = []
+    for r in p["rows"]:
+        src = Path(r["src"])
+        if r["size"] or r["frame"] or src.suffix.lower() not in images.NATIVE_EXTS:
+            data = images.render(src, tuple(r["size"]) or None,
+                                 frame if r["frame"] else None)
+        else:
+            data = None
+        rows.append({"rel": r["rel"], "drops": r["drops"], "src": src, "data": data})
+    level = str(body.get("level") or "")
+    out = images.commit(mod, rows, p["warnings"],
+                        lambda n, d: (_i18n.msg("eng.buildings.art_copied_summary", "building art for {level}: {n} picture(s) copied", level=level, n=n)
+                                      if not d else _i18n.msg("eng.buildings.art_copied_removed_summary", "building art for {level}: {n} picture(s) copied, {d} removed", level=level, n=n, d=d)),
+                        level, action="building-art")
+    out["changes"] = p["changes"]
     return out
 
 

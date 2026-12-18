@@ -703,6 +703,8 @@ function renderBuildingEditor(){
           onchange="state.bld.fixOwnership=this.checked;bldDirtyNote()">
         <span>${tt('buildings.fix_unit_ownership_to_match')}</span></label>
       ${cleanerBoxHtml('building')}
+      ${((b.ov||{}).actions||{}).delete?`<button class="danger" onclick="bldDeleteOpen()"
+        title="${ttA('buildings.delete_help')}">${tt('buildings.delete_building')}</button>`:''}
       <button onclick="bldClose()">${tt('common.close')}</button>
       <button onclick="bldPreview()">${tt('common.probe')}</button>
       <button class="primary" onclick="bldSave()">${tt('common.save_changes')}</button>
@@ -779,6 +781,11 @@ function bldRenderBody(lv,orig){
             ? Object.keys(orig.art).map(c=>`<span class="badge ${c===b.culture?'cls':''}"
                 style="cursor:pointer" onclick="bldSetCulture('${q1(esc(c))}')">${esc(c)}</span>`).join('')
             : `<span class="count">${tt('buildings.none_every_culture_falls_back_to')}</span>`}</div>
+          <div class="sprrow" style="margin-top:8px">
+            <button onclick="bldArtOpen('to')" title="${ttA('buildings.art_copy_to_help')}"
+              >${tt('buildings.art_copy_to')}</button>
+            <button onclick="bldArtOpen('from')" title="${ttA('buildings.art_use_from_help')}"
+              >${tt('buildings.art_use_from')}</button></div>
         </div>
       </div></div>
 
@@ -859,6 +866,22 @@ function bldLocRec(){
                                             name:'',descr:'',descr_short:''});
 }
 function bldLocPick(c){ state.bld.locSel=c; bldTouched(); }
+/* Copy the name and both descriptions on screen into other keys: one culture,
+   the shared key, or every key the level has. Only the working copy changes;
+   Save writes the keys that now differ, like a typed edit. */
+function bldLocCopy(to){
+  if(!to)return;
+  const b=state.bld,lv=b.work.levels[b.lvl],cur=bldLocSel(),rec=bldLocRec();
+  const all=lv.locAll||(lv.locAll={});
+  const targets=to==='*'?Object.keys(all).filter(c=>c!==cur):[to];
+  targets.forEach(c=>{
+    const r=all[c]||(all[c]={key:c?lv.name+'_'+c:lv.name,present:false,
+                              name:'',descr:'',descr_short:''});
+    r.name=rec.name; r.descr=rec.descr; r.descr_short=rec.descr_short;
+  });
+  toast(ttN('buildings.loc_copied',targets.length));
+  bldTouched();
+}
 function bldLocSection(lv,orig){
   const b=state.bld,cur=bldLocSel(),rec=bldLocRec();
   const all=lv.locAll||{};
@@ -873,6 +896,13 @@ function bldLocSection(lv,orig){
         onchange="bldLocPick(this.value)">
         ${Object.keys(all).map(c=>`<option value="${esc(c)}" ${c===cur?'selected':''}
           >${esc(named(c))}</option>`).join('')}
+      </select>
+      <select class="mini" style="flex:0 0 auto;max-width:220px" title="${ttA('buildings.loc_copy_help')}"
+        onchange="bldLocCopy(this.value)">
+        <option value="">${tt('buildings.loc_copy_to')}</option>
+        <option value="*">${tt('buildings.loc_copy_every')}</option>
+        ${Object.keys(all).filter(c=>c!==cur).map(c=>`<option value="${esc(c)}"
+          >${esc(c===''?tt('buildings.shared_every_culture'):c)}</option>`).join('')}
       </select></span></h4>
       <div class="brow"><span class="k">${tt('buildings.name',{x:qm(tt('buildings.name_help',{key:rec.key}),tt('common.name'))})}</span>
         <input data-loc="name" value="${esc(rec.name)}" placeholder="${esc(orig.name)}"></div>
@@ -4306,4 +4336,163 @@ async function bldNtCreate(){
     await openBuilding(name);       // …and the new line opens on top of it
   }catch(e){ toast(tt('buildings.create_failed_error',{error:e}),6000); }
   finally{ if(btn)btn.disabled=false; if(bldNt())bldNt().busy=false; }
+}
+
+/* ---- building art copied between cultures, mods and the game ----
+   Two ways in, one dialog. "Copy to other cultures" starts from the picture on
+   screen and ticks every other culture; "Use art from" starts from the game's
+   own art for the culture on screen and writes only that culture. Either can be
+   turned into the other in the dialog. The server re-plans on Copy and writes
+   through the same backups and log record as a replaced picture. */
+async function bldArtOpen(mode){
+  const b=state.bld,lv=b.work.levels[b.lvl];
+  const here=(b.ov.cultures||[]).slice();
+  b.art={where:mode==='to'?'mod':'game',mod:'',culture:b.culture,level:lv.name,
+         to:new Set(mode==='to'?here.filter(c=>c!==b.culture):[b.culture]),
+         kinds:new Set(['small','large']),fit:mode!=='to',frame:false,
+         here,src:{mods:[],game:[],other:[]},plan:null};
+  try{ b.art.src=await api.post('/api/buildings/art/sources',{mod:b.mod}); }
+  catch(e){ return toast(''+e); }
+  const modal=document.getElementById('modal');
+  if(!b.stash){ b.stashScroll=stashPlace(); b.stash=modal.innerHTML; }
+  bldArtRender();
+  bldArtPlan();
+}
+async function bldArtOther(name){
+  const a=state.bld.art; a.mod=name; a.src.other=[];
+  if(name){
+    try{ a.src.other=(await api.post('/api/buildings/art/sources',
+                                     {mod:state.bld.mod,other:name})).other||[]; }
+    catch(e){ toast(''+e); }
+    if(!a.src.other.includes(a.culture))a.culture=a.src.other[0]||a.culture;
+  }
+  bldArtRender(); bldArtPlan();
+}
+function bldArtSet(key,val){
+  const a=state.bld.art;
+  if(key==='to'||key==='kinds'){ a[key].has(val)?a[key].delete(val):a[key].add(val); }
+  else a[key]=val;
+  if(key==='where'){
+    const list=val==='game'?a.src.game:val==='other'?a.src.other:a.here;
+    if(list.length&&!list.includes(a.culture))a.culture=list[0];
+  }
+  bldArtRender(); bldArtPlan();
+}
+function bldArtBody(){
+  const a=state.bld.art;
+  return {mod:state.bld.mod,level:state.bld.work.levels[state.bld.lvl].name,
+          to:[...a.to],kinds:[...a.kinds],fit:a.fit,frame:a.frame,
+          from:{where:a.where,mod:a.mod,culture:a.culture,level:a.level}};
+}
+let _bldArtSeq=0;
+async function bldArtPlan(){
+  const a=state.bld.art, seq=++_bldArtSeq;
+  let p;
+  try{ p=await api.post('/api/buildings/art/plan',bldArtBody()); }
+  catch(e){ p={ok:false,error:''+e}; }
+  if(seq!==_bldArtSeq||state.bld.art!==a)return;      // a newer pick is on its way
+  a.plan=p;
+  const box=document.getElementById('bldArtPlan');
+  if(box)box.innerHTML=bldArtPlanHtml(p);
+  const go=document.getElementById('bldArtGo');
+  if(go)go.disabled=!p.ok;
+}
+function bldArtPlanHtml(p){
+  if(!p)return '';
+  const warn=(p.warnings||[]).map(w=>`<div class="w-warn">⚠ ${esc(w)}</div>`).join('');
+  if(!p.ok)return `<div class="w-bad">${esc(p.error||'')}</div>${warn}`;
+  return `${warn}<div class="count" style="margin-top:6px">${docPoints(
+      ttN('buildings.art_writes',p.rows.length),
+      p.rows.map(r=>`<code>${esc(r.rel)}</code> ← ${esc(r.says)}`
+        +(r.exists?` <span class="w-warn">${tt('buildings.art_overwrites')}</span>`:'')
+        +(r.drops.length?` <span class="count">${tt('buildings.art_removes',{rel:esc(r.drops.join(', '))})}</span>`:'')))}</div>`;
+}
+function bldArtRender(){
+  const b=state.bld,a=b.art,lv=b.work.levels[b.lvl];
+  const pickFrom=a.where==='game'?a.src.game:a.where==='other'?a.src.other:a.here;
+  const opt=(v,cur,label)=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(label||v)}</option>`;
+  const tick=(key,v,label)=>`<label class="opt"><input type="checkbox" ${a[key].has(v)?'checked':''}
+      onchange="bldArtSet('${key}','${q1(esc(v))}')">${esc(label||v)}</label>`;
+  const flag=(key,label,help)=>`<label class="opt" title="${esc(help)}"><input type="checkbox" ${a[key]?'checked':''}
+      onchange="bldArtSet('${key}',this.checked)">${label}</label>`;
+  document.getElementById('modal').innerHTML=`<h2>${tt('buildings.art_title',{level:esc(b.d.levels[b.lvl].label||lv.name)})}</h2>
+    <div class="mbody">
+      <div class="bsec"><h4>${tt('buildings.art_from')}</h4>
+        <div class="brow"><select onchange="bldArtSet('where',this.value)">
+            ${opt('mod',a.where,tt('buildings.art_from_this_mod'))}
+            ${opt('other',a.where,tt('buildings.art_from_other_mod'))}
+            ${opt('game',a.where,tt('buildings.art_from_game'))}</select>
+          ${a.where==='other'?`<select onchange="bldArtOther(this.value)">
+            ${opt('',a.mod,tt('buildings.art_pick_mod'))}${(a.src.mods||[]).map(m=>opt(m,a.mod)).join('')}</select>`:''}
+          <select onchange="bldArtSet('culture',this.value)">${pickFrom.map(c=>opt(c,a.culture)).join('')
+            ||`<option value="">${tt('buildings.no_culture_folders')}</option>`}</select>
+          <input style="flex:1;min-width:140px" value="${esc(a.level)}" title="${ttA('buildings.art_level_help')}"
+            onchange="bldArtSet('level',this.value.trim())"></div></div>
+      <div class="bsec"><h4>${tt('buildings.art_to')}</h4>
+        <div class="tags">${a.here.map(c=>tick('to',c)).join('')}</div>
+        <div class="brow" style="margin-top:6px">${tick('kinds','small',tt('buildings.art_small'))}
+          ${tick('kinds','large',tt('buildings.art_large'))}</div>
+        <div class="brow">${flag('fit',tt('buildings.art_fit'),tt('buildings.art_fit_help'))}
+          ${flag('frame',tt('buildings.art_frame'),tt('buildings.art_frame_help'))}</div></div>
+      <div id="bldArtPlan">${bldArtPlanHtml(a.plan)}</div>
+    </div>
+    <div class="foot">
+      <button onclick="bldArtCancel()">${tt('common.cancel')}</button>
+      <button class="primary" id="bldArtGo" ${a.plan&&a.plan.ok?'':'disabled'}
+        onclick="bldArtApply()">${tt('buildings.art_copy_go')}</button>
+    </div>`;
+}
+function bldArtCancel(){ state.bld.art=null; bldPickCancel(); }
+async function bldArtApply(){
+  let r;
+  try{ r=await api.post('/api/buildings/art/apply',bldArtBody()); }
+  catch(e){ return toast(''+e); }
+  if(!r||!r.ok)return toast((r&&r.error)||tt('buildings.art_failed'));
+  activity(tt('buildings.art_done'),r.summary||'');
+  bldArtCancel();
+  imgBust();
+  toast(r.summary||tt('buildings.art_done'));
+}
+
+/* ---- deleting a whole building line ----
+   The server looks for every place outside the block that still names the line
+   or one of its levels (the campaign start, other lines' clauses, scripts) and
+   refuses while there are any, listing them. Otherwise the confirm says what
+   goes, and the delete is one log record Undo can put back. */
+async function bldDeleteOpen(){
+  const b=state.bld;
+  if(bldDirty()&&!confirm(tt('buildings.close_without_saving_your_building_changes')))return;
+  let p;
+  try{ p=await api.post('/api/buildings/plan',{mod:b.mod,delete_line:b.line}); }
+  catch(e){ return toast(''+e); }
+  const modal=document.getElementById('modal');
+  if(!b.stash){ b.stashScroll=stashPlace(); b.stash=modal.innerHTML; }
+  const bad=(p.errors||[]).length;
+  modal.innerHTML=`<h2>${tt('buildings.delete_title',{line:esc(b.line)})}</h2>
+    <div class="mbody">
+      ${bad?`<div class="w-bad">${(p.errors||[]).map(esc).join('<br>')}</div>`:''}
+      ${(p.changes||[]).map(c=>`<div>${esc(c)}</div>`).join('')}
+      ${(p.warnings||[]).length?`<div class="count" style="margin-top:8px">${docPoints(
+          bad?tt('buildings.delete_named_in'):'',(p.warnings||[]).map(w=>`<code>${esc(w)}</code>`))}</div>`:''}
+    </div>
+    <div class="foot">
+      <button onclick="bldPickCancel()">${tt('buildings.back')}</button>
+      ${bad?'':`<button class="danger" onclick="bldDeleteGo()">${tt('buildings.delete_go')}</button>`}
+    </div>`;
+}
+async function bldDeleteGo(){
+  const b=state.bld;
+  let r;
+  try{ r=await api.post('/api/buildings/apply',{mod:b.mod,delete_line:b.line}); }
+  catch(e){ return toast(''+e); }
+  if(r.error)return toast(r.error,6000);
+  activity(tt('buildings.delete_done',{line:b.line}),(r.plan&&r.plan.summary)||'');
+  toast(tt('buildings.delete_done',{line:b.line}));
+  b.stash=null; b.stashScroll=null;
+  cvDrop(b.cv); b.cv=null; cvDrop(b.cvKept); b.cvKept=null;
+  b.line=null; b.d=null; b.work=null;
+  closeModal();
+  state.bld.ov=await api.get('/api/buildings?mod='+enc(state.src));
+  _bldFiltersFor='';
+  render();
 }

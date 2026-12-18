@@ -1175,6 +1175,18 @@
   ],
   "eng.ancillaries.picture_unverified": [
    "ancillary"
+  ],
+  "images.frame": [
+   "frame"
+  ],
+  "images.frame_help": [
+   "frame"
+  ],
+  "buildings.art_frame": [
+   "frame"
+  ],
+  "buildings.art_frame_help": [
+   "frame"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Ein Charakter hat pro Typ ein Gefolgsmitglied; das ist also das, was ein neues ersetzt",
@@ -15270,5 +15282,69 @@
  "eng.transfer.projectile_model_no_texture": "Das Geschossmodell {models} verweist auf keine Textur, die in {mod} gefunden werden konnte; überprüfe die Fernkampf-Renderdateien und kopiere die Textur, falls sie fehlt",
  "eng.casanim.key_times_repaired": "seine Schlüsselzeiten beginnen nicht bei 0 und steigen nicht an; sie werden gleichmäßig über seine Länge verteilt abgespielt, wie das Spiel es tut",
  "eng.casanim.keys_start_after_a_gap": "die Schlüssel des Knotens {name} beginnen {gap:,} Bytes nach dem Block davor; gelesen wird an der durch seinen Offset angegebenen Stelle",
- "eng.casanim.positions_before_their_offsets": "seine Positions-Offsets zeigen {gap:} Bytes hinter seine Positionsschlüssel; gelesen wird direkt nach seinen Rotationsschlüsseln"
+ "eng.casanim.positions_before_their_offsets": "seine Positions-Offsets zeigen {gap:} Bytes hinter seine Positionsschlüssel; gelesen wird direkt nach seinen Rotationsschlüsseln",
+ "buildings.art_copy_to": "Bilder in andere Kulturen kopieren…",
+ "buildings.art_copy_to_help": "Bilder dieser Stufe in die anderen Kulturen dieses Mods kopieren",
+ "buildings.art_use_from": "Bilder verwenden aus…",
+ "buildings.art_use_from_help": "Ein Bild aus diesem Mod, einem anderen Mod oder aus den Spieldateien (einschließlich Packs) für diese Stufe übernehmen",
+ "buildings.art_title": "Gebäudebilder für {level}",
+ "buildings.art_from": "Kopieren aus",
+ "buildings.art_from_this_mod": "diesem Mod",
+ "buildings.art_from_other_mod": "einem anderen Mod",
+ "buildings.art_from_game": "den Originalbildern des Spiels",
+ "buildings.art_pick_mod": "Mod auswählen",
+ "buildings.art_level_help": "Die Stufe, deren Bild kopiert wird. Es kann eine andere Stufe sein, sodass ein neues Gebäude die Bilder eines bestehenden übernehmen kann.",
+ "buildings.art_to": "In diese Kulturen",
+ "buildings.art_small": "kleines Bild",
+ "buildings.art_large": "Bild des fertiggestellten Gebäudes",
+ "buildings.art_fit": "An die Kartengröße dieses Mods anpassen",
+ "buildings.art_fit_help": "Jedes Bild skalieren und ungefähr mittig zuschneiden, damit es der Größe der Gebäudekarten dieses Mods entspricht. Das Spiel skaliert UI-Bilder nicht neu.",
+ "buildings.art_writes": {
+  "one": "Schreibt {count} Datei in data/ des Mods; zuvor wird eine Sicherungskopie erstellt:",
+  "other": "Schreibt {count} Dateien in data/ des Mods; zuvor wird jeweils eine Sicherungskopie erstellt:"
+ },
+ "buildings.art_overwrites": "überschreibt",
+ "buildings.art_removes": "entfernt {rel}",
+ "buildings.art_copy_go": "Kopieren",
+ "buildings.art_failed": "Die Bilder konnten nicht kopiert werden",
+ "buildings.art_done": "Gebäudebilder kopiert",
+ "buildings.loc_copy_to": "Diesen Text kopieren nach…",
+ "buildings.loc_copy_help": "Den Namen und beide Beschreibungen auf dem Bildschirm in den Schlüssel einer anderen Kultur, den gemeinsamen Schlüssel oder alle Schlüssel kopieren. Speichern übernimmt sie.",
+ "buildings.loc_copy_every": "jeden anderen Schlüssel",
+ "buildings.loc_copied": {
+  "one": "In {count} Schlüssel kopiert; Speichern schreibt ihn",
+  "other": "In {count} Schlüssel kopiert; Speichern schreibt sie"
+ },
+ "images.fit_to": "An {w}x{h} anpassen",
+ "images.fit_help": "Das Bild skalieren und ungefähr mittig auf die Größe des Bildes zuschneiden, das es ersetzt. Das Spiel skaliert UI-Bilder nicht neu.",
+ "buildings.delete_building": "Gebäude löschen…",
+ "buildings.delete_help": "Diese gesamte Gebäudereihe aus dem EDB entfernen. Wird verweigert, solange sie noch irgendwo anders genannt wird.",
+ "buildings.delete_title": "{line} löschen",
+ "buildings.delete_named_in": "Genannt in:",
+ "buildings.delete_go": "Löschen",
+ "buildings.delete_done": "{line} gelöscht",
+ "buildings.art_frame": "Rahmen zum Bild des fertiggestellten Gebäudes hinzufügen",
+ "images.frame": "Rahmen aus dem Spiel hinzufügen",
+ "images.frame_help": "Den Rahmen, den jedes Vanilla-Bild eines fertiggestellten Gebäudes hat, über dieses Bild legen; er stammt aus den Originalbildern des Spiels",
+ "buildings.art_frame_help": "Den Rahmen, den jedes Vanilla-Bild eines fertiggestellten Gebäudes hat, über die Kopie legen; er stammt aus den Originalbildern des Spiels",
+ "eng.buildings.delete_leaves_names": "Die Namen in text/export_buildings.txt und die Bilder bleiben erhalten; ohne den Block werden sie von nichts eingelesen",
+ "eng.images.could_not_remove": "data/{rel} konnte nicht entfernt werden: {exc}",
+ "eng.buildings.delete_still_named": "{name} steht noch an {n} Stelle(n) außerhalb seines eigenen Blocks. Wenn es jetzt gelöscht wird, verweisen diese Einträge auf ein nicht mehr vorhandenes Gebäude. Entferne sie daher zuerst",
+ "eng.buildings.delete_and_more": "... und {n} weitere",
+ "eng.buildings.delete_would_break_edb": "Ohne diesen Block würde die EDB anders eingelesen werden. Das Schreiben wird verweigert",
+ "eng.buildings.art_no_culture_or_level": "Das Bild zum Kopieren nennt weder eine Kultur noch eine Stufe",
+ "eng.buildings.art_the_games": "das {stem} des Spiels",
+ "eng.buildings.art_game_has_no": "Im Spiel gibt es kein {stem}",
+ "eng.buildings.art_no_mod_called": "kein Mod namens {name}",
+ "eng.buildings.art_mods_own": "{stem} von {mod}",
+ "eng.buildings.art_from_its_game": "Das {stem} aus dem Spiel {mod} dient als Vorlage",
+ "eng.buildings.art_mod_has_no": "{mod} hat kein eigenes {stem}",
+ "eng.buildings.art_no_level": "{mod} hat keine Gebäudestufe {level}",
+ "eng.buildings.art_pick_one": "Wähle mindestens eine Kultur und ein Bild aus",
+ "eng.buildings.art_not_a_culture": "Kein Kulturname: {names}",
+ "eng.buildings.art_no_frame": "Es wurde keine Vanilla-Gebäudegrafik gefunden, deren Frame übernommen werden kann",
+ "eng.buildings.art_nothing_to_copy": "Nichts zum Kopieren",
+ "eng.buildings.art_copied_summary": "Gebäudegrafiken für {level}: {n} Bild(er) kopiert",
+ "eng.buildings.art_copied_removed_summary": "Gebäudegrafiken für {level}: {n} Bild(er) kopiert, {d} entfernt",
+ "eng.images.fit_warning": "{w}x{h} wird skaliert und ungefähr mittig auf {tw}x{th} zugeschnitten, die Größe des Bildes, das es ersetzt"
 }

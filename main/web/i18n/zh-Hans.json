@@ -935,6 +935,21 @@
   ],
   "eng.ancillaries.picture_unverified": [
    "ancillary"
+  ],
+  "images.frame": [
+   "frame"
+  ],
+  "images.frame_help": [
+   "frame"
+  ],
+  "buildings.art_frame": [
+   "frame"
+  ],
+  "buildings.art_frame_help": [
+   "frame"
+  ],
+  "eng.buildings.art_no_frame": [
+   "frame"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "人物每种类型只能持有一个随从，因此此项决定新随从会替换哪个随从",
@@ -14568,5 +14583,67 @@
  "eng.transfer.projectile_model_no_texture": "投射物模型 {models} 未指定任何能在 {mod} 中找到的贴图；请检查远程模型，并在缺少贴图时复制其贴图",
  "eng.casanim.key_times_repaired": "其关键帧时间不是从 0 开始递增；按游戏的方式，在其时长内均匀分布播放",
  "eng.casanim.keys_start_after_a_gap": "节点 {name} 的关键帧在前一块之后 {gap:,} 字节处开始；按其偏移量所指位置读取",
- "eng.casanim.positions_before_their_offsets": "其位置偏移量指向位置键之后 {gap:} 字节处；位置直接在旋转键之后读取"
+ "eng.casanim.positions_before_their_offsets": "其位置偏移量指向位置键之后 {gap:} 字节处；位置直接在旋转键之后读取",
+ "buildings.art_copy_to": "将美术资源复制到其他文化…",
+ "buildings.art_copy_to_help": "将此模组此等级的图片复制到其他文化",
+ "buildings.art_use_from": "使用来自…的美术资源",
+ "buildings.art_use_from_help": "为此等级从此模组、另一个模组或游戏自带的美术资源（包括资源包）中取用图片",
+ "buildings.art_title": "等级 {level} 的建筑美术资源",
+ "buildings.art_from": "复制来自",
+ "buildings.art_from_this_mod": "此模组",
+ "buildings.art_from_other_mod": "另一个模组",
+ "buildings.art_from_game": "游戏自带的美术资源",
+ "buildings.art_pick_mod": "选择模组",
+ "buildings.art_level_help": "要复制图片的等级。可以选择另一个等级，这样新建筑就能借用现有建筑的美术资源。",
+ "buildings.art_to": "复制到这些文化",
+ "buildings.art_small": "小图片",
+ "buildings.art_large": "建成图片",
+ "buildings.art_fit": "适配此模组的卡片尺寸",
+ "buildings.art_fit_help": "缩放每张图片，并从大致中间裁切，使其适配此模组的建筑卡片尺寸。游戏不会重新缩放界面美术资源。",
+ "buildings.art_frame_help": "从游戏自带的美术资源中取出原版建成图片的边框，覆盖到复制的图片上",
+ "buildings.art_overwrites": "覆盖",
+ "buildings.art_removes": "删除 {rel}",
+ "buildings.art_copy_go": "复制",
+ "buildings.art_failed": "无法复制美术资源",
+ "buildings.art_done": "已复制建筑美术资源",
+ "buildings.loc_copy_to": "将此文本复制到…",
+ "buildings.loc_copy_help": "将显示的名称和两段描述复制到另一种文化的键、共用键或所有键。保存后写入。",
+ "buildings.loc_copy_every": "所有其他键",
+ "images.fit_to": "适配到 {w}x{h}",
+ "images.fit_help": "缩放图片，并从大致中间裁切，使其适配被替换图片的尺寸。游戏不会重新缩放界面美术资源。",
+ "images.frame_help": "从游戏自带的美术资源中取出原版建成建筑图片的边框，覆盖到此图片上",
+ "buildings.delete_building": "删除建筑…",
+ "buildings.delete_help": "将整条建筑链从 EDB 中删除。如果仍有其他内容命名引用它，则无法删除。",
+ "buildings.delete_title": "删除 {line}",
+ "buildings.delete_named_in": "命名引用位于：",
+ "buildings.delete_go": "删除",
+ "buildings.delete_done": "已删除 {line}",
+ "buildings.art_frame": "为建成图片添加游戏的边框",
+ "buildings.art_writes": {
+  "other": "将写入 {count} 个文件到模组的 data/ 目录，并先备份每个文件："
+ },
+ "buildings.loc_copied": {
+  "other": "已复制到 {count} 个键，保存后写入"
+ },
+ "images.frame": "添加游戏的边框",
+ "eng.buildings.delete_leaves_names": "其名称仍保留在 text/export_buildings.txt 中，图片也会保留；没有这个块记录时，没有内容会读取它们",
+ "eng.images.could_not_remove": "无法移除 data/{rel}：{exc}",
+ "eng.buildings.delete_still_named": "{name} 在自身块记录之外仍有 {n} 处引用。现在删除会让这些引用指向一个不存在的建筑，请先移除这些引用",
+ "eng.buildings.delete_and_more": "…以及另外 {n} 个",
+ "eng.buildings.delete_would_break_edb": "没有这个块记录时，EDB 的读取结果会改变，因此拒绝写入",
+ "eng.buildings.art_no_culture_or_level": "要复制的图片名称中没有文化或等级",
+ "eng.buildings.art_the_games": "原版游戏的 {stem}",
+ "eng.buildings.art_game_has_no": "游戏中没有 {stem}",
+ "eng.buildings.art_no_mod_called": "没有名为 {name} 的模组",
+ "eng.buildings.art_mods_own": "{mod} 的 {stem}",
+ "eng.buildings.art_from_its_game": "来自游戏 {mod} 的 {stem}",
+ "eng.buildings.art_mod_has_no": "{mod} 自身没有 {stem}",
+ "eng.buildings.art_no_level": "{mod} 没有建筑等级 {level}",
+ "eng.buildings.art_pick_one": "至少选择一种文化和一张图片",
+ "eng.buildings.art_not_a_culture": "不是文化名称：{names}",
+ "eng.buildings.art_nothing_to_copy": "没有可复制的内容",
+ "eng.buildings.art_copied_summary": "等级 {level} 的建筑图片：已复制 {n} 张",
+ "eng.buildings.art_copied_removed_summary": "等级 {level} 的建筑图片：已复制 {n} 张，已移除 {d} 张",
+ "eng.images.fit_warning": "{w}x{h} 的图片将缩放并从中间裁剪，以匹配被替换图片的尺寸 {tw}x{th}",
+ "eng.buildings.art_no_frame": "没有找到可用来提取边框的原版建筑图片"
 }

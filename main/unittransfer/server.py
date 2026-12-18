@@ -752,6 +752,7 @@ Buildings mode (export_descr_buildings.txt, see :mod:`unittransfer.buildings`)
                                  -> the small / constructed icon, falling back to
                                     unpacked vanilla art, then to a placeholder
   POST /api/buildings/plan|/apply-> preview then write EDB + building-name edits
+  POST /api/buildings/art/plan|/apply -> copy a level's pictures into other cultures
                                     (backups + undo, same as a transfer). `also`
                                     carries edits to further building lines, saved
                                     in the same pass - mirroring into the castle
@@ -3296,9 +3297,11 @@ class Handler(BaseHTTPRequestHandler):
                 mod = self.registry.get(name)
                 van = config.get_vanilla_ui_root()
                 try:
+                    fit, frame = bool(body.get("fit")), bool(body.get("frame"))
                     if u.path == "/api/image/plan":
                         return self._json(images.plan(
-                            mod, body.get("url") or "", body.get("src") or "", van))
+                            mod, body.get("url") or "", body.get("src") or "", van,
+                            fit, frame))
                     if u.path == "/api/image/reveal":
                         spot = images.reveal_target(mod, body.get("url") or "", van)
                         if spot["ok"]:
@@ -3308,7 +3311,8 @@ class Handler(BaseHTTPRequestHandler):
                                 spot["error"] = "that folder could not be opened"
                         return self._json(spot)
                     out = images.apply(
-                        mod, body.get("url") or "", body.get("src") or "", van)
+                        mod, body.get("url") or "", body.get("src") or "", van,
+                        fit, frame)
                 except ValueError as exc:
                     return self._json({"ok": False, "error": str(exc)})
                 self.registry.invalidate(name)  # the art on disk changed under us
@@ -4261,6 +4265,26 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(_building_payload(buildings.plan_edit(mod, body)))
             if u.path == "/api/buildings/apply":
                 return self._json(self._buildings_apply(body))
+            if u.path in ("/api/buildings/art/plan", "/api/buildings/art/apply",
+                          "/api/buildings/art/sources"):
+                # one level's pictures copied into other cultures, from this mod,
+                # another mod or the game's own art (packs included)
+                name = body.get("mod") or ""
+                if name not in self.registry.names():
+                    return self._err(404, "unknown mod")
+                mod = self.registry.get(name)
+                van = config.get_vanilla_ui_root()
+                if u.path.endswith("/sources"):
+                    return self._json(buildings.art_sources(
+                        mod, self.registry, str(body.get("other") or ""), van))
+                if u.path.endswith("/plan"):
+                    return self._json(buildings.plan_art_copy(mod, body, self.registry, van))
+                try:
+                    out = buildings.apply_art_copy(mod, body, self.registry, van)
+                except ValueError as exc:
+                    return self._json({"ok": False, "error": str(exc)})
+                self.registry.invalidate(name)
+                return self._json(out)
             if u.path in ("/api/buildings/hidden/plan", "/api/buildings/hidden/apply"):
                 return self._json(self._buildings_hidden(u.path.rsplit("/", 1)[-1], body))
             if u.path == "/api/buildings/ownership":

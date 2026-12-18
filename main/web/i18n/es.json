@@ -1281,6 +1281,21 @@
   ],
   "eng.ancillaries.picture_unverified": [
    "ancillary"
+  ],
+  "images.frame": [
+   "frame"
+  ],
+  "images.frame_help": [
+   "frame"
+  ],
+  "buildings.art_frame": [
+   "frame"
+  ],
+  "buildings.art_frame_help": [
+   "frame"
+  ],
+  "eng.buildings.art_no_frame": [
+   "frame"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personaje solo puede tener un séquito de cada tipo, así que este es el que sustituiría uno nuevo",
@@ -15788,5 +15803,71 @@
  "eng.transfer.projectile_model_no_texture": "el modelo del proyectil {models} no nombra ninguna textura que se pueda encontrar en {mod}; comprueba que se muestra el modelo del arma a distancia y copia su textura si falta",
  "eng.casanim.key_times_repaired": "sus tiempos de clave no empiezan en 0 ni aumentan; se reproducen repartidos a lo largo de su duración, como lo hace el juego",
  "eng.casanim.keys_start_after_a_gap": "las claves del nodo {name} empiezan {gap:,} bytes después del bloque anterior; se leen donde indica su desplazamiento",
- "eng.casanim.positions_before_their_offsets": "sus desplazamientos de posición apuntan {gap:} bytes más allá de sus claves de posición; se leen justo después de sus claves de rotación"
+ "eng.casanim.positions_before_their_offsets": "sus desplazamientos de posición apuntan {gap:} bytes más allá de sus claves de posición; se leen justo después de sus claves de rotación",
+ "buildings.art_copy_to": "Copiar arte a otras culturas…",
+ "buildings.art_copy_to_help": "Copiar las imagenes de este nivel a las otras culturas de este mod",
+ "buildings.art_use_from": "Usar arte de…",
+ "buildings.art_use_from_help": "Tomar una imagen de este mod, de otro mod o del propio arte del juego (incluidos los paquetes) para este nivel",
+ "buildings.art_title": "Arte del edificio para {level}",
+ "buildings.art_from": "Copiar de",
+ "buildings.art_from_this_mod": "este mod",
+ "buildings.art_from_other_mod": "otro mod",
+ "buildings.art_from_game": "el propio arte del juego",
+ "buildings.art_pick_mod": "elegir un mod",
+ "buildings.art_level_help": "El nivel cuya imagen se copia. Puede ser otro nivel, asi que un edificio nuevo puede reutilizar el arte de uno existente.",
+ "buildings.art_to": "A estas culturas",
+ "buildings.art_small": "imagen pequena",
+ "buildings.art_large": "imagen del edificio construido",
+ "buildings.art_fit": "Ajustar al tamano de las tarjetas de este mod",
+ "buildings.art_fit_help": "Ajusta cada imagen y recortala aproximadamente por el centro al tamano de las tarjetas de edificios de este mod. El juego no cambia la escala del arte de la interfaz.",
+ "buildings.art_frame_help": "Superponer a la copia el borde que tienen todas las imagenes vanilla de edificios construidos, tomado del propio arte del juego",
+ "buildings.art_overwrites": "sobrescribe",
+ "buildings.art_removes": "elimina {rel}",
+ "buildings.art_copy_go": "Copiar",
+ "buildings.art_failed": "no se pudo copiar el arte",
+ "buildings.art_done": "Arte del edificio copiado",
+ "buildings.loc_copy_to": "Copiar este texto a…",
+ "buildings.loc_copy_help": "Copiar el nombre y ambas descripciones que aparecen en pantalla a la clave de otra cultura, a la clave compartida o a todas ellas. Guardar escribe los cambios.",
+ "buildings.loc_copy_every": "todas las demas claves",
+ "images.fit_to": "Ajustar a {w}x{h}",
+ "images.fit_help": "Ajusta la imagen y recortala aproximadamente por el centro al tamano de la imagen a la que sustituye. El juego no cambia la escala del arte de la interfaz.",
+ "images.frame_help": "Superponer a esta imagen el borde que tienen todas las imagenes vanilla de edificios construidos, tomado del propio arte del juego",
+ "buildings.delete_building": "Eliminar edificio…",
+ "buildings.delete_help": "Eliminar del EDB toda esta linea de edificios. Se rechaza mientras cualquier otra cosa siga haciendo referencia a ella.",
+ "buildings.delete_title": "Eliminar {line}",
+ "buildings.delete_named_in": "Mencionado en:",
+ "buildings.delete_go": "Eliminar",
+ "buildings.delete_done": "Se elimino {line}",
+ "buildings.art_frame": "Anadir el borde del juego a la imagen del edificio construido",
+ "buildings.art_writes": {
+  "one": "Escribe {count} archivo en data/ del mod; primero se hace una copia de seguridad de cada uno:",
+  "other": "Escribe {count} archivos en data/ del mod; primero se hace una copia de seguridad de cada uno:",
+  "many": "Escribe {count} archivos en data/ del mod; primero se hace una copia de seguridad de cada uno:"
+ },
+ "buildings.loc_copied": {
+  "one": "Copiado en {count} clave - Guardar guarda el cambio",
+  "other": "Copiado en {count} claves - Guardar guarda los cambios",
+  "many": "Copiado en {count} claves - Guardar guarda los cambios"
+ },
+ "images.frame": "Anadir el borde del juego",
+ "eng.buildings.delete_leaves_names": "sus nombres en text/export_buildings.txt y sus imágenes permanecen; nada los lee sin el bloque",
+ "eng.images.could_not_remove": "no se pudo eliminar data/{rel}: {exc}",
+ "eng.buildings.delete_still_named": "{name} aún aparece nombrado en {n} lugar(es) fuera de su propio bloque. Si lo eliminas ahora, esas referencias apuntarán a un edificio que ya no existe; quítalas primero",
+ "eng.buildings.delete_and_more": "... y {n} más",
+ "eng.buildings.delete_would_break_edb": "el EDB no se leería igual sin este bloque; se rechaza la escritura",
+ "eng.buildings.art_no_culture_or_level": "la imagen que se va a copiar no especifica ninguna cultura ni nivel",
+ "eng.buildings.art_the_games": "el {stem} del juego",
+ "eng.buildings.art_game_has_no": "el juego no tiene {stem}",
+ "eng.buildings.art_no_mod_called": "no hay ningún mod llamado {name}",
+ "eng.buildings.art_mods_own": "el {stem} propio de {mod}",
+ "eng.buildings.art_from_its_game": "el {stem} del juego {mod} indica desde qué juego se muestra",
+ "eng.buildings.art_mod_has_no": "{mod} no tiene un {stem} propio",
+ "eng.buildings.art_no_level": "{mod} no tiene un nivel de edificio {level}",
+ "eng.buildings.art_pick_one": "elige al menos una cultura y una imagen",
+ "eng.buildings.art_not_a_culture": "no es un nombre de cultura: {names}",
+ "eng.buildings.art_nothing_to_copy": "nada que copiar",
+ "eng.buildings.art_copied_summary": "arte del edificio para {level}: se copiaron {n} imagen(es)",
+ "eng.buildings.art_copied_removed_summary": "arte del edificio para {level}: se copiaron {n} imagen(es) y se eliminaron {d}",
+ "eng.images.fit_warning": "{w}x{h} se escala y recorta aproximadamente por el centro hasta {tw}x{th}, el tamaño de la imagen a la que sustituye",
+ "eng.buildings.art_no_frame": "no se encontró arte de edificio vanilla del que tomar el marco"
 }

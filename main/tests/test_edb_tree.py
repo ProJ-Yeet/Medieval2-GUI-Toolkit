@@ -234,10 +234,10 @@ else:
           any("convert_to" in w
               for w in warns({"name": "zz_c", "convert_to": "zz_nothing",
                               "levels": [{"name": "zz_c1"}]})))
-    check("a create cannot delete or rename a tree",
-          B.TREE_ACTIONS["create"] and not B.TREE_ACTIONS["delete"]
+    check("a tree can be created and deleted, never renamed",
+          B.TREE_ACTIONS["create"] and B.TREE_ACTIONS["delete"]
           and not B.TREE_ACTIONS["rename"]
-          and set(B.TREE_REFUSED) == {"delete", "rename"})
+          and set(B.TREE_REFUSED) == {"rename"})
 
     # ---- the defaults come from the mod, not from vanilla ----
     spec = B.new_tree_spec(mod, {"name": "zz_forge", "settlement": "city",

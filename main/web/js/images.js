@@ -152,18 +152,39 @@ async function imgPick(url, after){
   }catch(e){ return toast(''+e); }
   finally{ waiting = false; clearInterval(nagger); }
   if(!f.path) return;
+  /* Fit is on by default when the picked file is not the size of the one it
+     replaces: the game does not rescale UI art, so a wrong size is almost never
+     what was wanted. The dialog can turn it off. */
+  imgOpts = {fit:false, frame:false};
   let q;
   try{ q = await api.post('/api/image/plan', {mod, url, src:f.path}); }
   catch(e){ return toast(''+e); }
+  const inc = q.incoming || {};
+  if(q.ok && (q.fit_to||[]).length && inc.ok
+     && (q.fit_to[0] !== inc.width || q.fit_to[1] !== inc.height)){
+    imgOpts.fit = true;
+    try{ q = await api.post('/api/image/plan', {mod, url, src:f.path, fit:true}); }
+    catch(e){ return toast(''+e); }
+  }
   imgDialog(url, mod, f.path, q, after || '');
 }
+let imgOpts = {fit:false, frame:false};
+async function imgOpt(url, mod, src, key, on){
+  imgOpts[key] = on;
+  let q;
+  try{ q = await api.post('/api/image/plan', Object.assign({mod, url, src}, imgOpts)); }
+  catch(e){ return toast(''+e); }
+  imgDialog(url, mod, src, q, imgBack ? imgBack.after : '', true);
+}
 
-function imgDialog(url, mod, src, p, after){
+function imgDialog(url, mod, src, p, after, again){
   const modal = document.getElementById('modal');
   const overlay = document.getElementById('overlay');
   const wasOpen = overlay.classList.contains('open');
-  imgBack = wasOpen ? {html: modal.innerHTML, cls: modal.className,
-                       scroll: stashPlace(), after} : {after};
+  // `again`: the dialog redrawn over itself for a changed option, so what it
+  // opened over is still the thing to put back
+  if(!again) imgBack = wasOpen ? {html: modal.innerHTML, cls: modal.className,
+                                  scroll: stashPlace(), after} : {after};
   const cur = p.current || {}, inc = p.incoming || {};
   const dim = d => (d && d.ok) ? `${d.width}x${d.height}`
                                : `<span class="w-warn">${tt('images.size_unknown')}</span>`;
@@ -185,6 +206,13 @@ function imgDialog(url, mod, src, p, after){
           <figcaption>${tt('images.the_new_one',{x:dim(inc),x2:kb(inc),src:esc(src)})}</figcaption>
         </figure>
       </div>
+      ${(p.fit_to||[]).length || p.can_frame ? `<div class="brow" style="margin-top:10px">
+        ${(p.fit_to||[]).length ? `<label class="opt" title="${ttA('images.fit_help')}"><input type="checkbox"
+          ${imgOpts.fit?'checked':''} onchange="imgOpt('${q1(esc(url))}','${q1(esc(mod))}','${q1(esc(src))}','fit',this.checked)"
+          >${tt('images.fit_to',{w:p.fit_to[0],h:p.fit_to[1]})}</label>` : ''}
+        ${p.can_frame ? `<label class="opt" title="${ttA('images.frame_help')}"><input type="checkbox"
+          ${imgOpts.frame?'checked':''} onchange="imgOpt('${q1(esc(url))}','${q1(esc(mod))}','${q1(esc(src))}','frame',this.checked)"
+          >${tt('images.frame')}</label>` : ''}</div>` : ''}
       ${p.note ? `<div class="count" style="margin-top:10px">${esc(p.note)}</div>` : ''}
       ${(p.warnings||[]).map(w =>
         `<div class="w-warn" style="margin-top:8px">⚠ ${esc(w)}</div>`).join('')}
@@ -220,7 +248,7 @@ function imgCancel(){
 
 async function imgApply(url, mod, src){
   let r;
-  try{ r = await api.post('/api/image/replace', {mod, url, src}); }
+  try{ r = await api.post('/api/image/replace', Object.assign({mod, url, src}, imgOpts)); }
   catch(e){ return toast(''+e); }
   if(!r || !r.ok) return toast((r && r.error) || tt('images.the_picture_could_not_be_replaced'));
   activity(tt('images.replaced_a_picture'), r.summary || url);

@@ -1064,6 +1064,18 @@
   ],
   "eng.ancillaries.picture_unverified": [
    "ancillary"
+  ],
+  "images.frame": [
+   "frame"
+  ],
+  "images.frame_help": [
+   "frame"
+  ],
+  "buildings.art_frame": [
+   "frame"
+  ],
+  "buildings.art_frame_help": [
+   "frame"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Postać może mieć po jednym akcesorium każdego typu. Nowe akcesorium zastąpi więc właśnie to.",
@@ -16071,5 +16083,73 @@
  "eng.transfer.projectile_model_no_texture": "model pocisku {models} nie wskazuje żadnej tekstury dostępnej w {mod}; sprawdź, czy pocisk dystansowy się wyświetla, i skopiuj jego teksturę, jeśli jej brakuje",
  "eng.casanim.key_times_repaired": "jego czasy kluczy nie zaczynają się od 0 i nie rosną; odtwarzane są rozłożone równo na całą długość, tak jak robi to gra",
  "eng.casanim.keys_start_after_a_gap": "klucze węzła {name} zaczynają się {gap:,} bajtów po poprzednim bloku; odczytywane tam, gdzie wskazuje jego przesunięcie",
- "eng.casanim.positions_before_their_offsets": "przesunięcia jego pozycji wskazują miejsce o {gap:} bajtów za jego kluczami pozycji; pozycje są odczytywane bezpośrednio po kluczach rotacji"
+ "eng.casanim.positions_before_their_offsets": "przesunięcia jego pozycji wskazują miejsce o {gap:} bajtów za jego kluczami pozycji; pozycje są odczytywane bezpośrednio po kluczach rotacji",
+ "buildings.art_copy_to_help": "Skopiuj grafiki tego poziomu do pozostałych kultur tego moda",
+ "buildings.art_use_from": "Użyj grafiki z…",
+ "buildings.art_use_from_help": "Użyj na tym poziomie grafiki z tego moda, innego moda lub z samej gry (włącznie z pakietami)",
+ "buildings.art_title": "Grafika budynku dla poziomu {level}",
+ "buildings.art_from": "Kopiuj z",
+ "buildings.art_from_this_mod": "tego moda",
+ "buildings.art_from_other_mod": "innego moda",
+ "buildings.art_from_game": "samej gry",
+ "buildings.art_pick_mod": "wybierz mod",
+ "buildings.art_level_help": "Poziom, z którego kopiowana jest grafika. Może to być inny poziom, więc nowy budynek może korzystać z grafiki już istniejącego.",
+ "buildings.art_to": "Do tych kultur",
+ "buildings.art_small": "mała grafika",
+ "buildings.art_large": "grafika budynku",
+ "buildings.art_fit": "Dopasuj do rozmiaru kart tego moda",
+ "buildings.art_fit_help": "Przeskaluj każdą grafikę i przytnij ją mniej więcej na środku do rozmiaru kart budynków w tym modzie. Gra nie skaluje ponownie grafiki interfejsu.",
+ "buildings.art_frame_help": "Nałóż na kopię ramkę, którą ma każda grafika budynku w oryginalnej grze. Ramka zostanie pobrana z grafiki samej gry.",
+ "buildings.art_overwrites": "nadpisuje",
+ "buildings.art_removes": "usuwa {rel}",
+ "buildings.art_copy_go": "Kopiuj",
+ "buildings.art_failed": "nie udało się skopiować grafiki",
+ "buildings.art_done": "Skopiowano grafikę budynku",
+ "buildings.loc_copy_to": "Skopiuj ten tekst do…",
+ "buildings.loc_copy_help": "Skopiuj wyświetlaną nazwę i oba opisy do klucza innej kultury, wspólnego klucza lub wszystkich kluczy. Zapisz zmiany.",
+ "buildings.loc_copy_every": "każdego innego klucza",
+ "images.fit_to": "Dopasuj do {w}x{h}",
+ "images.fit_help": "Przeskaluj grafikę i przytnij ją mniej więcej na środku do rozmiaru zastępowanej grafiki. Gra nie skaluje ponownie grafiki interfejsu.",
+ "images.frame_help": "Nałóż na tę grafikę ramkę, którą ma każda grafika budynku w oryginalnej grze. Ramka zostanie pobrana z grafiki samej gry.",
+ "buildings.delete_building": "Usuń budynek…",
+ "buildings.delete_help": "Usuń całą linię budynków z EDB. Operacja jest blokowana, dopóki inne wpisy nadal się do niej odwołują.",
+ "buildings.delete_title": "Usuń {line}",
+ "buildings.delete_named_in": "Występuje w:",
+ "buildings.delete_go": "Usuń",
+ "buildings.delete_done": "Usunięto {line}",
+ "buildings.art_frame": "Dodaj ramkę z gry do grafiki budynku",
+ "buildings.art_writes": {
+  "one": "Zapisze {count} plik w katalogu data/ moda; najpierw utworzy jego kopię zapasową:",
+  "other": "Zapisze {count} plików w katalogu data/ moda; najpierw utworzy ich kopie zapasowe:",
+  "few": "Zapisze {count} pliki w katalogu data/ moda; najpierw utworzy ich kopie zapasowe:",
+  "many": "Zapisze {count} plików w katalogu data/ moda; najpierw utworzy ich kopie zapasowe:"
+ },
+ "buildings.loc_copied": {
+  "one": "Skopiowano do {count} klucza - Zapisz, aby zapisać zmiany",
+  "other": "Skopiowano do {count} kluczy - Zapisz, aby zapisać zmiany",
+  "few": "Skopiowano do {count} kluczy - Zapisz, aby zapisać zmiany",
+  "many": "Skopiowano do {count} kluczy - Zapisz, aby zapisać zmiany"
+ },
+ "images.frame": "Dodaj ramkę z gry",
+ "buildings.art_copy_to": "Kopiuj grafikę do innych kultur…",
+ "eng.buildings.delete_leaves_names": "jego nazwy w text/export_buildings.txt i obrazki pozostaja; bez tego bloku nic ich nie odczytuje",
+ "eng.images.could_not_remove": "nie mozna usunac data/{rel}: {exc}",
+ "eng.buildings.delete_still_named": "{name} jest nadal wymieniony w {n} miejscu/miejscach poza swoim blokiem. Usuniecie go teraz sprawiloby, ze te wpisy wskazywalyby na nieistniejacy budynek. Najpierw je usun",
+ "eng.buildings.delete_and_more": "... i jeszcze {n}",
+ "eng.buildings.delete_would_break_edb": "bez tego bloku EDB nie zostalby odczytany tak samo - odmowa zapisu",
+ "eng.buildings.art_no_culture_or_level": "nazwa obrazka do skopiowania nie wskazuje kultury ani poziomu",
+ "eng.buildings.art_the_games": "{stem} z gry",
+ "eng.buildings.art_game_has_no": "gra nie ma {stem}",
+ "eng.buildings.art_no_mod_called": "nie ma moda o nazwie {name}",
+ "eng.buildings.art_mods_own": "{stem} moda {mod}",
+ "eng.buildings.art_from_its_game": "{stem} z gry {mod} pokazuje go z",
+ "eng.buildings.art_mod_has_no": "mod {mod} nie ma wlasnego {stem}",
+ "eng.buildings.art_no_level": "mod {mod} nie ma budynku na poziomie {level}",
+ "eng.buildings.art_pick_one": "wybierz przynajmniej jedna kulture i jeden obrazek",
+ "eng.buildings.art_not_a_culture": "to nie jest nazwa kultury: {names}",
+ "eng.buildings.art_no_frame": "nie znaleziono grafiki budynku z oryginalnej gry, z ktorej mozna pobrac klatke",
+ "eng.buildings.art_nothing_to_copy": "nie ma nic do skopiowania",
+ "eng.buildings.art_copied_summary": "grafika budynku dla poziomu {level}: skopiowano {n} obrazkow",
+ "eng.buildings.art_copied_removed_summary": "grafika budynku dla poziomu {level}: skopiowano {n} obrazkow, usunieto {d}",
+ "eng.images.fit_warning": "obraz {w}x{h} zostanie przeskalowany i przyciety mniej wiecej na srodku do rozmiaru {tw}x{th}, takiego jak obrazek, ktory zastepuje"
 }

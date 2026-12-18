@@ -864,6 +864,21 @@
   ],
   "eng.ancillaries.picture_unverified": [
    "ancillary"
+  ],
+  "images.frame": [
+   "frame"
+  ],
+  "images.frame_help": [
+   "frame"
+  ],
+  "buildings.art_frame": [
+   "frame"
+  ],
+  "buildings.art_frame_help": [
+   "frame"
+  ],
+  "eng.buildings.art_no_frame": [
+   "frame"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personnage détient un accessoire par type ; c’est donc celui que remplace un nouvel accessoire",
@@ -15407,5 +15422,71 @@
  "eng.transfer.projectile_model_no_texture": "le modèle de projectile {models} ne référence aucune texture trouvée dans {mod} ; vérifiez l'affichage de l'arme de tir et copiez sa texture si elle manque",
  "eng.casanim.key_times_repaired": "ses temps de clé ne commencent pas à 0 et ne croissent pas ; lus répartis sur sa durée, comme le fait le jeu",
  "eng.casanim.keys_start_after_a_gap": "les clés du nœud {name} commencent {gap:,} octets après le bloc précédent ; lues là où pointe son décalage",
- "eng.casanim.positions_before_their_offsets": "ses décalages de position pointent {gap:} octets au-delà de ses clés de position ; celles-ci sont lues juste après ses clés de rotation"
+ "eng.casanim.positions_before_their_offsets": "ses décalages de position pointent {gap:} octets au-delà de ses clés de position ; celles-ci sont lues juste après ses clés de rotation",
+ "buildings.art_copy_to": "Copier les illustrations vers d'autres cultures…",
+ "buildings.art_copy_to_help": "Copier les images de ce niveau dans les autres cultures de ce mod",
+ "buildings.art_use_from": "Utiliser les illustrations de…",
+ "buildings.art_use_from_help": "Prendre une image de ce mod, d'un autre mod ou du jeu d'origine (extensions comprises) pour ce niveau",
+ "buildings.art_title": "Illustrations du bâtiment pour {level}",
+ "buildings.art_from": "Copier depuis",
+ "buildings.art_from_this_mod": "ce mod",
+ "buildings.art_from_other_mod": "un autre mod",
+ "buildings.art_from_game": "les illustrations du jeu",
+ "buildings.art_pick_mod": "choisir un mod",
+ "buildings.art_level_help": "Niveau dont l'image est copiée. Il peut s'agir d'un autre niveau, ainsi un nouveau bâtiment peut reprendre les illustrations d'un bâtiment existant.",
+ "buildings.art_to": "Vers ces cultures",
+ "buildings.art_small": "petite image",
+ "buildings.art_large": "image du bâtiment construit",
+ "buildings.art_fit": "Adapter à la taille des cartes de ce mod",
+ "buildings.art_fit_help": "Redimensionner chaque image et la recadrer vers le milieu aux dimensions des cartes de bâtiment de ce mod. Le jeu ne redimensionne pas les illustrations de l'interface.",
+ "buildings.art_overwrites": "remplace",
+ "buildings.art_removes": "supprime {rel}",
+ "buildings.art_copy_go": "Copier",
+ "buildings.art_failed": "impossible de copier les illustrations",
+ "buildings.art_done": "Illustrations du bâtiment copiées",
+ "buildings.loc_copy_to": "Copier ce texte vers…",
+ "buildings.loc_copy_help": "Copier le nom et les deux descriptions affichés dans la clé d'une autre culture, dans la clé partagée ou dans toutes ces clés. Enregistrer applique les modifications.",
+ "buildings.loc_copy_every": "toutes les autres clés",
+ "images.fit_to": "Adapter à {w}x{h}",
+ "images.fit_help": "Redimensionner l'image et la recadrer vers le milieu aux dimensions de celle qu'elle remplace. Le jeu ne redimensionne pas les illustrations de l'interface.",
+ "buildings.delete_building": "Supprimer le bâtiment…",
+ "buildings.delete_help": "Retirer toute cette lignée de bâtiments de l'EDB. L'opération est refusée tant qu'un autre élément la référence.",
+ "buildings.delete_title": "Supprimer {line}",
+ "buildings.delete_named_in": "Référencé dans :",
+ "buildings.delete_go": "Supprimer",
+ "buildings.delete_done": "Ligne {line} supprimée",
+ "buildings.art_frame": "Ajouter la bordure du jeu à l'image du bâtiment construit",
+ "images.frame": "Ajouter la bordure du jeu",
+ "images.frame_help": "Superposer à cette image la bordure présente sur chaque image vanilla de bâtiment construit, extraite des illustrations du jeu",
+ "buildings.art_frame_help": "Superposer à la copie la bordure présente sur chaque image vanilla de bâtiment construit, extraite des illustrations du jeu",
+ "buildings.art_writes": {
+  "one": "Écrit {count} fichier dans data/ du mod, après en avoir d'abord créé une sauvegarde :",
+  "many": "Écrit {count} fichiers dans data/ du mod, après en avoir d'abord créé une sauvegarde :",
+  "other": "Écrit {count} fichiers dans data/ du mod, après en avoir d'abord créé une sauvegarde :"
+ },
+ "buildings.loc_copied": {
+  "one": "Copié dans {count} clé. Enregistrer l'appliquera.",
+  "many": "Copié dans {count} clés. Enregistrer les appliquera.",
+  "other": "Copié dans {count} clés. Enregistrer les appliquera."
+ },
+ "eng.buildings.delete_leaves_names": "ses noms dans text/export_buildings.txt et ses images restent ; sans le bloc, rien ne les lit",
+ "eng.images.could_not_remove": "impossible de supprimer data/{rel} : {exc}",
+ "eng.buildings.delete_still_named": "{name} est encore nommé à {n} endroit(s) hors de son propre bloc. Le supprimer maintenant laisserait ces endroits pointer vers un bâtiment disparu : retirez-les d'abord",
+ "eng.buildings.delete_and_more": "... et {n} de plus",
+ "eng.buildings.delete_would_break_edb": "l'EDB ne serait plus lu de la même façon sans ce bloc ; écriture annulée",
+ "eng.buildings.art_no_culture_or_level": "l'image à copier ne nomme aucune culture ni aucun niveau",
+ "eng.buildings.art_the_games": "le {stem} du jeu",
+ "eng.buildings.art_game_has_no": "le jeu ne contient aucun {stem}",
+ "eng.buildings.art_no_mod_called": "aucun mod nommé {name}",
+ "eng.buildings.art_mods_own": "le {stem} propre au mod {mod}",
+ "eng.buildings.art_from_its_game": "le {stem} du jeu {mod} montre son apparence d'origine",
+ "eng.buildings.art_mod_has_no": "le mod {mod} n'a pas de {stem} propre",
+ "eng.buildings.art_pick_one": "sélectionnez au moins une culture et une image",
+ "eng.buildings.art_not_a_culture": "noms de culture invalides : {names}",
+ "eng.buildings.art_nothing_to_copy": "rien à copier",
+ "eng.images.fit_warning": "{w}x{h} sera redimensionnée et recadrée autour du centre en {tw}x{th}, aux dimensions de l'image remplacée",
+ "eng.buildings.art_no_level": "{mod} n'a pas de niveau de bâtiment {level}",
+ "eng.buildings.art_no_frame": "aucune image vanilla de bâtiment n'a été trouvée pour en reprendre le cadre",
+ "eng.buildings.art_copied_summary": "images de bâtiment pour {level} : {n} image(s) copiée(s)",
+ "eng.buildings.art_copied_removed_summary": "images de bâtiment pour {level} : {n} image(s) copiée(s), {d} supprimée(s)"
 }

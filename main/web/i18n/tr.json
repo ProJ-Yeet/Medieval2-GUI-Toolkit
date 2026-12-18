@@ -637,6 +637,21 @@
   ],
   "eng.ancillaries.picture_unverified": [
    "ancillary"
+  ],
+  "images.frame": [
+   "frame"
+  ],
+  "images.frame_help": [
+   "frame"
+  ],
+  "buildings.art_frame": [
+   "frame"
+  ],
+  "buildings.art_frame_help": [
+   "frame"
+  ],
+  "eng.buildings.art_no_frame": [
+   "frame"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Bir karakter'de tür başına bir ancillary bulunur; dolayısıyla yenisi bunun yerini alır",
@@ -14732,5 +14747,69 @@
  "eng.transfer.projectile_model_no_texture": "mermi modeli {models}, {mod} içinde bulunabilen bir dokunun adını belirtmiyor; atış renderlarını kontrol edin ve dokusu eksikse kopyalayın",
  "eng.casanim.key_times_repaired": "anahtar zamanları 0'dan başlamıyor ve artmıyor; oyunun yaptığı gibi süresine eşit dağıtılarak oynatılır",
  "eng.casanim.keys_start_after_a_gap": "{name} düğümünün anahtarları önceki bloktan {gap:,} bayt sonra başlar; ofsetinin gösterdiği yerden okunur",
- "eng.casanim.positions_before_their_offsets": "konum ofsetleri, konum anahtarlarının {gap:} bayt ötesini gösterir; konumlar doğrudan dönüş anahtarlarından sonra okunur"
+ "eng.casanim.positions_before_their_offsets": "konum ofsetleri, konum anahtarlarının {gap:} bayt ötesini gösterir; konumlar doğrudan dönüş anahtarlarından sonra okunur",
+ "buildings.art_copy_to": "Görseli diğer kültürlere kopyala…",
+ "buildings.art_copy_to_help": "Bu seviyenin resimlerini bu modun diğer kültürlerine kopyala",
+ "buildings.art_use_from": "Görseli şuradan kullan…",
+ "buildings.art_use_from_help": "Bu seviye için bu moddan, başka bir moddan veya oyunun kendi görsellerinden (paketler dahil) bir resim al",
+ "buildings.art_title": "{level} için bina görselleri",
+ "buildings.art_from": "Şuradan kopyala",
+ "buildings.art_from_this_mod": "bu mod",
+ "buildings.art_from_other_mod": "başka bir mod",
+ "buildings.art_from_game": "oyunun kendi görselleri",
+ "buildings.art_pick_mod": "bir mod seç",
+ "buildings.art_level_help": "Resminin kopyalandığı seviye. Başka bir seviye de olabilir; böylece yeni bir bina mevcut bir binanın görsellerini kullanabilir.",
+ "buildings.art_to": "Bu kültürlere",
+ "buildings.art_small": "küçük resim",
+ "buildings.art_large": "İnşa edilmiş bina resmi",
+ "buildings.art_fit": "Bu modun kart boyutuna sığdır",
+ "buildings.art_fit_help": "Her resmi ölçeklendirilip yaklaşık ortasından kırparak bu modun bina kartlarının boyutuna getirir. Oyun, arayüz görsellerini yeniden ölçeklendirmez.",
+ "buildings.art_writes": {
+  "one": "Modun data/ klasörüne, önce yedeği alınan {count} dosya yazılır:",
+  "other": "Modun data/ klasörüne, önce yedeği alınan {count} dosya yazılır:"
+ },
+ "buildings.art_overwrites": "üzerine yazar",
+ "buildings.art_removes": "{rel} kaldırılır",
+ "buildings.art_copy_go": "Kopyala",
+ "buildings.art_failed": "Görseller kopyalanamadı",
+ "buildings.art_done": "Bina görselleri kopyalandı",
+ "buildings.loc_copy_to": "Bu metni şuraya kopyala…",
+ "buildings.loc_copy_help": "Ekranda görünen adı ve iki açıklamayı başka bir kültür anahtarına, ortak anahtara veya tüm anahtarlara kopyala. Kaydet'e basınca yazılır.",
+ "buildings.loc_copy_every": "diğer tüm anahtarlar",
+ "buildings.loc_copied": {
+  "one": "{count} anahtara kopyalandı. Kaydet'e basınca yazılır.",
+  "other": "{count} anahtara kopyalandı. Kaydet'e basınca yazılır."
+ },
+ "images.fit_to": "{w}x{h} boyutuna sığdır",
+ "images.fit_help": "Resmi ölçeklendirilip yaklaşık ortasından kırparak yerine geçeceği resmin boyutuna getirir. Oyun, arayüz görsellerini yeniden ölçeklendirmez.",
+ "buildings.delete_building": "Binayı sil…",
+ "buildings.delete_help": "Bu bina zincirini EDB'den tamamen kaldır. Başka bir yerde adı geçiyorsa işlem reddedilir.",
+ "buildings.delete_title": "{line} sil",
+ "buildings.delete_named_in": "Şuralarda adı geçiyor:",
+ "buildings.delete_go": "Sil",
+ "buildings.delete_done": "{line} silindi",
+ "buildings.art_frame": "İnşa edilmiş resme oyunun çerçevesini ekle",
+ "images.frame": "Oyunun çerçevesini ekle",
+ "images.frame_help": "Her vanilla inşa edilmiş bina resminde bulunan çerçeveyi, oyunun kendi görsellerinden alarak bu resmin üzerine yerleştir.",
+ "buildings.art_frame_help": "Her vanilla inşa edilmiş bina resminde bulunan çerçeveyi, oyunun kendi görsellerinden alarak kopyanın üzerine yerleştir.",
+ "eng.buildings.delete_leaves_names": "isimleri text/export_buildings.txt dosyasında, resimleri de yerinde kalır; blok olmadan bunları hiçbir şey okumaz",
+ "eng.images.could_not_remove": "data/{rel} kaldırılamadı: {exc}",
+ "eng.buildings.delete_and_more": "... ve {n} tane daha",
+ "eng.buildings.delete_would_break_edb": "bu blok olmadan EDB aynı şekilde okunamaz; yazma işlemi reddedildi",
+ "eng.buildings.art_no_culture_or_level": "kopyalanacak resmin adında kültür veya seviye yok",
+ "eng.buildings.art_the_games": "oyunun {stem} dosyası",
+ "eng.buildings.art_game_has_no": "oyunda {stem} yok",
+ "eng.buildings.art_no_mod_called": "{name} adında bir mod yok",
+ "eng.buildings.art_mods_own": "{mod} modunun {stem} dosyası",
+ "eng.buildings.art_from_its_game": "{mod} oyununun {stem} dosyası bunu şöyle gösteriyor:",
+ "eng.buildings.art_mod_has_no": "{mod} modunun kendine ait {stem} dosyası yok",
+ "eng.buildings.art_no_level": "{mod} modunda {level} bina seviyesi yok",
+ "eng.buildings.art_pick_one": "en az bir kültür ve bir resim seçin",
+ "eng.buildings.art_not_a_culture": "kültür adı değil: {names}",
+ "eng.buildings.art_nothing_to_copy": "kopyalanacak bir şey yok",
+ "eng.buildings.art_copied_summary": "{level} için bina resimleri: {n} resim kopyalandı",
+ "eng.buildings.art_copied_removed_summary": "{level} için bina resimleri: {n} resim kopyalandı, {d} resim kaldırıldı",
+ "eng.images.fit_warning": "{w}x{h} boyutundaki resim, yerine geçtiği resmin boyutu olan {tw}x{th} boyutuna ölçeklendirilip ortasından kesilecek",
+ "eng.buildings.art_no_frame": "çerçeveyi alabileceğimiz vanilla bina resmi bulunamadı",
+ "eng.buildings.delete_still_named": "{name}, kendi bloğu dışında {n} yerde hâlâ adı geçiyor. Şimdi silmek, bu yerlerin artık var olmayan bir binaya işaret etmesine yol açar; önce bu adları kaldırın"
 }

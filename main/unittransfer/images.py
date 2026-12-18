@@ -115,6 +115,47 @@ def encode(src: Path, ext: str) -> Optional[bytes]:
         return buf.getvalue()
 
 
+def fit_image(im, size: Tuple[int, int]):
+    """``im`` scaled to cover ``size`` and cut to it about the middle.
+
+    Cover rather than contain: UI art has no letterbox, and a strip of empty
+    alpha down one side of a building card reads as a broken file. What is lost
+    is an even sliver off the two long edges.
+    """
+    from PIL import Image
+    w, h = size
+    sw, sh = im.size
+    if (sw, sh) == (w, h):
+        return im
+    k = max(w / sw, h / sh)
+    nw, nh = max(w, round(sw * k)), max(h, round(sh * k))
+    im = im.resize((nw, nh), Image.LANCZOS)
+    x, y = (nw - w) // 2, (nh - h) // 2
+    return im.crop((x, y, x + w, y + h))
+
+
+def render(src: Path, size: Optional[Tuple[int, int]] = None, frame=None) -> bytes:
+    """``src`` as a 32-bit TGA, fitted to ``size`` and with ``frame`` laid on top.
+
+    ``frame`` is ``(picture, mask)`` from ``buildings.constructed_frame``: the
+    game's own picture and an ``L`` mask that is 255 on its border. The border's
+    pixels, alpha and all, replace the art's under them, so the soft shadow
+    outside the game's frame comes through as the game has it.
+    """
+    from PIL import Image
+    with Image.open(src) as im:
+        out = im.convert("RGBA")
+    if size:
+        out = fit_image(out, size)
+    if frame is not None:
+        pic, mask = frame
+        out = fit_image(out, pic.size)          # a frame only fits its own size
+        out.paste(pic, (0, 0), mask)
+    buf = BytesIO()
+    out.save(buf, format="TGA")
+    return buf.getvalue()
+
+
 # --------------------------------------------------------------- locating ----
 def parse_url(url: str) -> Dict[str, str]:
     """Pull the query off one of the two image URLs the page builds.
@@ -329,12 +370,38 @@ def reveal_target(mod, url: str, vanilla_root=None) -> Dict:
 
 
 # ------------------------------------------------------------- the report ----
-def plan(mod, url: str, src_path: str, vanilla_root=None) -> Dict:
+def _fit_size(mod, out: Dict) -> Optional[Tuple[int, int]]:
+    """The size a replacement should be cut to: the picture's own, or for
+    building art with nothing readable showing, the size the mod's cards are."""
+    cur = out["current"]
+    if cur["ok"]:
+        return (cur["width"], cur["height"])
+    if out["kind"] == "building":
+        from . import buildings
+        big = "_constructed" in (out["targets"][0] if out["targets"] else "")
+        return buildings.card_sizes(mod)["large" if big else "small"]
+    return None
+
+
+def _frame_for(mod, out: Dict, vanilla_root=None):
+    """The game's frame for a big building picture, or None where there is none."""
+    if out["kind"] != "building" or not any("_constructed" in t for t in out["targets"]):
+        return None
+    from . import buildings
+    return buildings.constructed_frame(mod, vanilla_root)
+
+
+def plan(mod, url: str, src_path: str, vanilla_root=None,
+         fit: bool = False, frame: bool = False) -> Dict:
     """Everything the confirm dialog needs: before, after, and what is off.
 
     Split from :func:`apply` so the user sees the warnings *before* the write
     rather than in a toast afterwards, and so the same numbers can be shown
     while the picked file is still only a preview.
+
+    ``fit`` scales and cuts the picked picture to the size of the one it
+    replaces (:func:`fit_image`); ``frame`` lays the game's own border over a
+    big building picture. Either one means the file is re-encoded as a TGA.
     """
     out = locate(mod, url, vanilla_root)
     out["incoming"] = probe(None)
@@ -366,10 +433,16 @@ def plan(mod, url: str, src_path: str, vanilla_root=None) -> Dict:
 
     inc = probe(src)
     out["incoming"] = inc
+    size = _fit_size(mod, out)
+    out["fit_to"] = list(size) if size else []
+    out["can_frame"] = _frame_for(mod, out, vanilla_root) is not None
+    out["fit"] = bool(fit and size)
+    out["frame"] = bool(frame and out["can_frame"])
     native = src.suffix.lower() in NATIVE_EXTS
-    ext = src.suffix.lower() if native else ".tga"
+    redraw = out["fit"] or out["frame"]
+    ext = src.suffix.lower() if native and not redraw else ".tga"
     out["targets"] = [_swap_ext(rel, ext) for rel in out["targets"]]
-    out["converted"] = not native
+    out["converted"] = not native or redraw
     if not native:
         out["warnings"].append(
             f"a {src.suffix} cannot be read by the game, so it is saved as a "
@@ -381,7 +454,9 @@ def plan(mod, url: str, src_path: str, vanilla_root=None) -> Dict:
 
     # the resolution check the whole feature was asked for
     cur = out["current"]
-    if cur["ok"] and (cur["width"], cur["height"]) != (inc["width"], inc["height"]):
+    if out["fit"] and size != (inc["width"], inc["height"]):
+        out["warnings"].append(_i18n.msg("eng.images.fit_warning", "{w}x{h} is scaled and cut about the middle to {tw}x{th}, the size of the picture it replaces", w=inc['width'], h=inc['height'], tw=size[0], th=size[1]))
+    elif cur["ok"] and (cur["width"], cur["height"]) != (inc["width"], inc["height"]):
         out["warnings"].append(
             f"the picture on disk is {cur['width']}x{cur['height']} and this one "
             f"is {inc['width']}x{inc['height']} - the game does not rescale UI "
@@ -413,26 +488,50 @@ def plan(mod, url: str, src_path: str, vanilla_root=None) -> Dict:
 
 
 # -------------------------------------------------------------- the write ----
-def apply(mod, url: str, src_path: str, vanilla_root=None) -> Dict:
+def apply(mod, url: str, src_path: str, vanilla_root=None,
+          fit: bool = False, frame: bool = False) -> Dict:
     """Write the replacement, with the backups and log record Undo needs.
 
     Re-plans rather than trusting a plan handed back by the page: the file could
     have moved between the dialog opening and the button being clicked, and the
     page is not where a write should be authorised from anyway.
     """
-    from . import config
-    p = plan(mod, url, src_path, vanilla_root)
+    p = plan(mod, url, src_path, vanilla_root, fit, frame)
     if not p["ok"]:
         raise ValueError(p["error"] or "that picture cannot be replaced")
     if not src_path:
         raise ValueError(_i18n.msg("eng.images.no_image_was_picked", "no image was picked"))
     src = Path(src_path)
     ext = Path(p["targets"][0]).suffix.lower()
-    data = encode(src, ext)
+    if p["fit"] or p["frame"]:
+        data = render(src, tuple(p["fit_to"]) if p["fit"] else None,
+                      _frame_for(mod, p, vanilla_root) if p["frame"] else None)
+    else:
+        data = encode(src, ext)
 
+    rows = [dict(row, src=src, data=data) for row in p["replaces"]]
+    out = commit(mod, rows, p["warnings"],
+                 lambda n, d: (f"{p['label']}: replaced with {src.name} in {n} file(s)"
+                               + (f", {d} removed" if d else "")),
+                 p["targets"][0])
+    out.update(converted=p.get("converted", False), incoming=p["incoming"],
+               label=p["label"])
+    return out
+
+
+def commit(mod, rows: List[Dict], warnings: List[str], summarise, what: str,
+           action: str = "replace") -> Dict:
+    """Write picture files into the mod, with the backups and log record Undo needs.
+
+    ``rows`` are ``{"rel", "drops", "src", "data"}``: the path under ``data/``,
+    the same-stem siblings to remove, and either the bytes to write or ``None``
+    to copy ``src`` as it is. ``summarise(written, dropped)`` words the log line.
+    """
+    from . import config
     tid = config.new_transfer_id()
     backup_root = config.backup_root_for(tid)
     manifest: Dict[str, List[str]] = {"backed_up": [], "created": []}
+    warnings = list(warnings)
 
     def keep(rel: str) -> Path:
         target = Path(mod.data) / rel
@@ -450,15 +549,16 @@ def apply(mod, url: str, src_path: str, vanilla_root=None) -> Dict:
 
     written: List[str] = []
     dropped: List[str] = []
-    for row in p["replaces"]:
+    for row in rows:
         target = keep(row["rel"])
+        src, data = Path(row["src"]), row["data"]
         if data is None:
             shutil.copy2(src, target)
             stamp_written(target)
             file_op("COPY", target, f"from {src}")
         else:
             target.write_bytes(data)
-            file_op("CONVERT", target, f"{src.suffix} -> {ext} from {src}")
+            file_op("CONVERT", target, f"{src.suffix} -> {target.suffix} from {src}")
         written.append(row["rel"])
         for rel in row["drops"]:
             old = keep(rel)
@@ -468,26 +568,23 @@ def apply(mod, url: str, src_path: str, vanilla_root=None) -> Dict:
                 dropped.append(rel)
                 file_op("DELETE", old, "same name, other extension - Undo puts it back")
             except OSError as exc:
-                p["warnings"].append(f"could not remove data/{rel}: {exc}")
+                warnings.append(_i18n.msg("eng.images.could_not_remove", "could not remove data/{rel}: {exc}", rel=rel, exc=exc))
 
-    summary = (f"{p['label']}: replaced with {src.name} in {len(written)} file(s)"
-               + (f", {len(dropped)} removed" if dropped else ""))
+    summary = summarise(len(written), len(dropped))
     rec = {
         "id": tid,
         "when": time.strftime("%Y-%m-%d %H:%M:%S"),
         "mode": "image",
-        "action": "replace",
+        "action": action,
         "source": mod.name, "source_root": str(mod.root),
         "dest": mod.name, "dest_root": str(mod.root),
-        "unit_type": p["targets"][0], "resolved_type": p["targets"][0],
+        "unit_type": what, "resolved_type": what,
         "options": {}, "applied": True, "undone": False, "note": "",
-        "summary": summary, "warnings": list(p["warnings"]),
+        "summary": summary, "warnings": list(warnings),
         "manifest": manifest, "backup_root": str(backup_root),
     }
     config.append_log(rec)
-    log.info("IMAGE  replace %s in %s - %d file(s), id=%s",
-             p["targets"][0], mod.name, len(written), tid)
+    log.info("IMAGE  %s %s in %s - %d file(s), id=%s",
+             action, what, mod.name, len(written), tid)
     return {"ok": True, "id": tid, "written": written, "dropped": dropped,
-            "warnings": p["warnings"], "summary": summary, "record": rec,
-            "converted": p.get("converted", False),
-            "incoming": p["incoming"], "label": p["label"]}
+            "warnings": warnings, "summary": summary, "record": rec}
