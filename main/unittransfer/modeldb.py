@@ -351,6 +351,37 @@ class _Reader:
                      f"glued to the 0 after an attachment texture")
         raise e
 
+    def _blank_name(self, length: int) -> bool:
+        """True, and past it, if this name is the whitespace after its length.
+
+        The game reads a name the Boost way: the length, ONE separating
+        character, then exactly that many characters, whatever they are. This
+        reader skips all whitespace before a name instead, which is the same
+        thing for every name that is a word. It is not when a hand edit leaves a
+        length with only spaces and the line break after it (WOTW writes
+        ``19 MTW2_HR_Sword_Slash 2`` with two trailing spaces): the game takes
+        the blank as the name and reads on, this reader took the next line's
+        number as the name and fell out of step.
+
+        So only when the usual read would end inside a word or take a space
+        into the name, and the blank run
+        after the separator is long enough to hold the whole name (a line break
+        is two characters on disk), is the name the blank. The file is read with
+        its line breaks folded to one character, hence the count.
+        """
+        k = j = self.i
+        while j < self.n and self.s[j].isspace():
+            j += 1
+        end = j + length
+        if j - k < 2 or end >= self.n or (self.s[end].isspace() and
+                                          not any(c.isspace() for c in self.s[j:end])):
+            return False
+        run = self.s[k + 1:j]
+        if length > len(run) + run.count("\n"):
+            return False
+        self.i = j
+        return True
+
     def get_string(self) -> str:
         self._skip_ws()
         at, tok = self.i, self.token()
@@ -359,7 +390,7 @@ class _Reader:
         except ValueError:
             raise _Desync(
                 at, f"expected the length of a name here and found {tok!r}") from None
-        if length <= 0:
+        if length <= 0 or self._blank_name(length):
             return ""
         self._skip_ws()
         if self.i + length > self.n:
@@ -863,7 +894,7 @@ class _SpanReader(_Reader):
         self._skip_ws()
         start = self.i
         length = int(self.token())
-        if length <= 0:
+        if length <= 0 or self._blank_name(length):
             return (start, self.i, "")
         self._skip_ws()
         val = self.s[self.i:self.i + length]
