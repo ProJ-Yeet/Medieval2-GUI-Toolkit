@@ -14811,5 +14811,13 @@
  "eng.buildings.art_copied_removed_summary": "{level} için bina resimleri: {n} resim kopyalandı, {d} resim kaldırıldı",
  "eng.images.fit_warning": "{w}x{h} boyutundaki resim, yerine geçtiği resmin boyutu olan {tw}x{th} boyutuna ölçeklendirilip ortasından kesilecek",
  "eng.buildings.art_no_frame": "çerçeveyi alabileceğimiz vanilla bina resmi bulunamadı",
- "eng.buildings.delete_still_named": "{name}, kendi bloğu dışında {n} yerde hâlâ adı geçiyor. Şimdi silmek, bu yerlerin artık var olmayan bir binaya işaret etmesine yol açar; önce bu adları kaldırın"
+ "eng.buildings.delete_still_named": "{name}, kendi bloğu dışında {n} yerde hâlâ adı geçiyor. Şimdi silmek, bu yerlerin artık var olmayan bir binaya işaret etmesine yol açar; önce bu adları kaldırın",
+ "bmdb.gallery_skin": "Fraksiyon dokusu",
+ "bmdb.gallery_skin_title": "Bu fraksiyonun dokusundaki tüm modelleri göster",
+ "bmdb.gallery_skin_first": "Doku: listelenen ilk",
+ "bmdb.gallery_no_skin": "{faction} için doku yok",
+ "eng.transfer.mount_skin_reused": "BİNEK DOKUSU: hedefteki '{mount}' binek türünün {owners} için dokusu yok, bu nedenle olduğu gibi bırakılıyor. BMDB Editor içinde bir tane ekleyin.",
+ "eng.transfer.mount_skin_given": "BİNEK DOKUSU: '{mount}' binek türünün {owners} için dokusu yok. '{entry}' için {faction} fraksiyonunun dokusu kullanılıyor.",
+ "transfer.mount_skin_legend": "Binek dokusu",
+ "transfer.mount_skin_lead": "'{mount}' binek türünün bu fraksiyonlar için kendine ait dokusu yok. Her birinin kullanacağı dokuyu seçin."
 }

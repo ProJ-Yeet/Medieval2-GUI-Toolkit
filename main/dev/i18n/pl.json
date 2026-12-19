@@ -16151,5 +16151,13 @@
  "eng.buildings.art_nothing_to_copy": "nie ma nic do skopiowania",
  "eng.buildings.art_copied_summary": "grafika budynku dla poziomu {level}: skopiowano {n} obrazkow",
  "eng.buildings.art_copied_removed_summary": "grafika budynku dla poziomu {level}: skopiowano {n} obrazkow, usunieto {d}",
- "eng.images.fit_warning": "obraz {w}x{h} zostanie przeskalowany i przyciety mniej wiecej na srodku do rozmiaru {tw}x{th}, takiego jak obrazek, ktory zastepuje"
+ "eng.images.fit_warning": "obraz {w}x{h} zostanie przeskalowany i przyciety mniej wiecej na srodku do rozmiaru {tw}x{th}, takiego jak obrazek, ktory zastepuje",
+ "bmdb.gallery_skin": "Tekstura frakcji",
+ "bmdb.gallery_skin_title": "Pokaż wszystkie modele z teksturą tej frakcji",
+ "bmdb.gallery_skin_first": "Tekstura: pierwsza na liście",
+ "bmdb.gallery_no_skin": "Brak tekstury dla {faction}",
+ "eng.transfer.mount_skin_reused": "TEKSTURA WIERZCHOWCA: docelowy wierzchowiec '{mount}' nie ma tekstury dla {owners} i pozostaje bez zmian. Dodaj ją w BMDB Editor.",
+ "eng.transfer.mount_skin_given": "TEKSTURA WIERZCHOWCA: '{mount}' nie ma tekstury dla {owners}. Używana jest tekstura frakcji {faction} z '{entry}'.",
+ "transfer.mount_skin_legend": "Tekstura wierzchowca",
+ "transfer.mount_skin_lead": "'{mount}' nie ma własnej tekstury dla tych frakcji. Wybierz, którą teksturę każda z nich ma nosić."
 }

@@ -15346,5 +15346,13 @@
  "eng.buildings.art_nothing_to_copy": "Nichts zum Kopieren",
  "eng.buildings.art_copied_summary": "Gebäudegrafiken für {level}: {n} Bild(er) kopiert",
  "eng.buildings.art_copied_removed_summary": "Gebäudegrafiken für {level}: {n} Bild(er) kopiert, {d} entfernt",
- "eng.images.fit_warning": "{w}x{h} wird skaliert und ungefähr mittig auf {tw}x{th} zugeschnitten, die Größe des Bildes, das es ersetzt"
+ "eng.images.fit_warning": "{w}x{h} wird skaliert und ungefähr mittig auf {tw}x{th} zugeschnitten, die Größe des Bildes, das es ersetzt",
+ "bmdb.gallery_skin": "Fraktionsskin",
+ "bmdb.gallery_skin_title": "Alle Modelle mit dem Skin dieser Fraktion anzeigen",
+ "bmdb.gallery_skin_first": "Skin: zuerst aufgeführt",
+ "bmdb.gallery_no_skin": "Kein Skin für {faction}",
+ "eng.transfer.mount_skin_reused": "REITTIER-SKIN: Das Reittier '{mount}' am Ziel hat keinen Skin für {owners} und bleibt unverändert. Füge einen im BMDB Editor hinzu.",
+ "eng.transfer.mount_skin_given": "REITTIER-SKIN: '{mount}' hat keinen Skin für {owners}. Der Skin der Fraktion {faction} von '{entry}' wird verwendet.",
+ "transfer.mount_skin_legend": "Reittier-Skin",
+ "transfer.mount_skin_lead": "'{mount}' hat keinen eigenen Skin für diese Fraktionen. Wähle aus, welchen Skin jede Fraktion tragen soll."
 }

@@ -1301,6 +1301,21 @@ def add_texture_factions(raw: str, factions, prefer: Optional[str] = None,
     return out
 
 
+def add_texture_record(raw: str, faction: str, main: Texture,
+                       attach: Optional[Texture] = None, pad: bool = False) -> str:
+    """``faction`` given a skin record of its own, its files those of ``main``
+    (and of ``attach`` in a filled attachment group). A group that already has
+    the faction is left alone. ``pad`` - see :func:`entry_path_spans`."""
+    out = raw
+    for g, t in reversed(list(zip(_texture_group_spans(raw, pad=pad), (main, attach)))):
+        if t is None or not g["records"] or faction in {r["fac"].lower() for r in g["records"]}:
+            continue
+        rec = "".join(f"\n{len(v)} {v}" if v else "\n0" for v in (faction, t.texture, t.normal, t.sprite))
+        out = out[:g["group_end"]] + rec + out[g["group_end"]:]
+        out = out[:g["cnt_start"]] + str(g["count"] + 1) + out[g["cnt_end"]:]
+    return out
+
+
 def add_attach_records(raw: str, texture: str, normal: str, pad: bool = False) -> str:
     """Give an entry with no attachment records one per main-texture faction.
 

@@ -72,13 +72,31 @@ function galBarInner(){
     ${on?`<button class="${galSpinOn()?'on':''}" onclick="galToggle('gallery_spin')"
         title="${ttA('bmdb.gallery_spin_title')}">${tt('bmdb.gallery_spin')}</button>
       <button class="${galVaryOn()?'on':''}" onclick="galToggle('gallery_vary')"
-        title="${ttA('bmdb.gallery_vary_title')}">${tt('bmdb.gallery_vary')}</button>`:''}
+        title="${ttA('bmdb.gallery_vary_title')}">${tt('bmdb.gallery_vary')}</button>
+      ${galFacHtml()}`:''}
     ${units?`<button class="${galSoldierOn()?'on':''}" onclick="galToggle('gallery_show_soldier')"
         title="${ttA('bmdb.show_soldier_title')}">${tt('bmdb.show_soldier')}</button>`:''}`;
 }
 function galBarPaint(){
   const el = document.getElementById('galBar');
   if(el) el.innerHTML = galBarInner();
+}
+
+/* 2026-12-19: the faction whose skin the tiles wear, picked in the bar of the
+   Models editor's gallery and Unit Transfer's two. '' is each model's first
+   skin. A model with none for it keeps the first and says so on its tile. */
+function galFac(){
+  return (state.factionNames || {})[state.galFac] !== undefined ? state.galFac : '';
+}
+function galFacHtml(){
+  const at = galFac(), facs = Object.keys(state.factionNames || {}).sort((a, b) => facLabel(a).localeCompare(facLabel(b)));
+  return `<select class="mini" aria-label="${ttA('bmdb.gallery_skin')}" title="${ttA('bmdb.gallery_skin_title')}" onchange="galFacSet(this.value)">
+    <option value="">${tt('bmdb.gallery_skin_first')}</option>${facs.map(f =>
+    `<option value="${esc(f)}"${f === at ? ' selected' : ''}>${esc(facLabel(f))}</option>`).join('')}</select>`;
+}
+function galFacSet(f){
+  state.galFac = f;
+  if(gal && gal.remount) gal.remount();
 }
 
 /* ---- the tiles ---------------------------------------------------------- */
@@ -110,17 +128,20 @@ function galUnitsHtml(units, showing, known){
    every time, the models behind them are not. A model is held by its mod and
    name, so the import dialog of Armory Studio (99g) draws any installed mod's
    entries, and its library several mods' at once, through the same context:
-   the mod is the tile's own data-mod, else the one given, else the open mod. */
-function galMount(host, onPick, mod){
+   the mod is the tile's own data-mod, else the one given, else the open mod.
+   `fac` gives the faction whose skin they wear, asked again by galFacSet. */
+function galMount(host, onPick, mod, fac){
   galStart();
   if(!gal) return;
   mod = mod || state.src;
   if(gal.watch) gal.watch.disconnect();
+  gal.remount = () => { if(host.isConnected) galMount(host, onPick, mod, fac); };
+  const wear = fac ? fac() : '';
   gal.tiles = new Map();
   gal.watch = new IntersectionObserver(seen => {
     for(const s of seen){
       const t = s.target, from = t.dataset.mod || mod;
-      if(s.isIntersecting){ gal.tiles.set(t, galWant(from, t.dataset.name)); }
+      if(s.isIntersecting){ gal.tiles.set(t, galWant(from, t.dataset.name, wear)); }
       else gal.tiles.delete(t);
     }
     gal.dirty = true;
@@ -129,6 +150,7 @@ function galMount(host, onPick, mod){
   }, {rootMargin: '300px 0px'});
   host.querySelectorAll('.gtile[data-name]').forEach(t => {
     gal.watch.observe(t);
+    t.dataset.noskin = wear ? tt('bmdb.gallery_no_skin', {faction: facLabel(wear)}) : '';
     t.onclick = () => onPick(t.dataset.name, t);
   });
 }
@@ -171,11 +193,11 @@ function galFree(m){
 
 /* ---- loading ------------------------------------------------------------ */
 
-function galWant(mod, name){
-  const key = mod + '|' + name;
+function galWant(mod, name, fac){
+  const key = mod + '|' + name + (fac ? '|' + fac : '');
   let m = gal.models.get(key);
   if(!m){
-    m = {key, mod, name, status: 'queued', used: 0};
+    m = {key, mod, name, fac: fac || '', status: 'queued', used: 0};
     gal.models.set(key, m);
     gal.queue.push(m);
   }else if(m.status === 'idle'){
@@ -294,7 +316,9 @@ async function galLoad(m, seq){
     const r = await fetch(`/api/model/geometry?${q}&lod=${lod}`);
     if(!r.ok) throw new Error(String(r.status));
     const geo = v3Parse(await r.arrayBuffer());
-    const skin = (info.skins || []).find(s => s.exists) || null;
+    const own = m.fac ? v3SkinFor(info.skins, [m.fac]) : -1;
+    const skin = own >= 0 ? info.skins[own] : (info.skins || []).find(s => s.exists) || null;
+    m.noSkin = !!m.fac && own < 0;
     const img = rel => galImage(`/model_texture?mod=${enc(mod)}&rel=${enc(rel)}&small=1`);
     const tex = skin ? await img(skin.rel) : null;
     const glued = skin && skin.attach && skin.attach_exists && skin.attach.toLowerCase() !== skin.rel.toLowerCase();
@@ -421,6 +445,7 @@ function galFrame(now){
       if(!m) return;
       m.used = now;
       tile.classList.toggle('gnone', m.status === 'none');
+      tile.classList.toggle('gnoskin', m.status === 'ready' && !!m.noSkin);
       if(m.status === 'ready') galDraw(m, tile.querySelector('canvas'));
     });
   }

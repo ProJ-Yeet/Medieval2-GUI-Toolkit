@@ -90,6 +90,10 @@ class TransferOptions:
     # folders: {source code: destination code}, "" leaving it out. A faction
     # not named takes the plan's proposal (see `_plan_faction_map`).
     faction_map: Dict[str, str] = field(default_factory=dict)
+    # The skin a mount wears for an owner its battle model has none for:
+    # {source faction: "<source entry>|<faction whose skin>"}. An owner not
+    # named takes the plan's proposal (see `_mount_owner_skins`).
+    mount_skins: Dict[str, str] = field(default_factory=dict)
     # Bring the projectiles' effect sets on a destination NOT marked M2EX too,
     # the user having been told the plain engine's effect table may drop them.
     # An M2EX destination brings them whatever this says.
@@ -407,6 +411,8 @@ class TransferPlan:
     faction_map: Dict[str, str] = field(default_factory=dict)
     faction_rows: List[Dict] = field(default_factory=list)
     faction_source: Dict[str, str] = field(default_factory=dict)
+    # one row per owner the mount's battle model has no skin for
+    mount_skin_rows: List[Dict] = field(default_factory=list)
     mercenary: bool = False         # unit is being turned into a mercenary
     merc_icons: bool = False         # card/info card pinned to the mercs/merc folders
     # voice bank (export_descr_sounds_units_voice.txt). See `_resolve_sound`.
@@ -2953,6 +2959,10 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
     for nm, e in dest_models.items():
         dest_by_content.setdefault(ckey(e), nm)
 
+    # the entry a unit being written rides: its owners each need a skin in it
+    mount_entry = (source.mount_model(effective_mount)
+                   if effective_mount and not models else None)
+
     for name in included:
         entry = source.modeldb.get(name)
         if entry is None:
@@ -2961,6 +2971,16 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
 
         key = ckey(entry)
         alt = dest_by_content.get(key)
+        if name == mount_entry:
+            dressed = _mount_owner_skins(plan, source, unit, entry)
+            if alt is not None:
+                _mount_skin_reused(plan, dest_models[alt])
+            elif dressed is not entry:
+                entry = dressed
+                key = ckey(entry)
+                alt = dest_by_content.get(key)
+                if alt is not None:
+                    plan.mount_skin_rows = []       # an earlier transfer settled it
         if alt is not None:
             # identical content already in the destination (same OR different name) -
             # point the EDU/mount refs at it and copy nothing.
@@ -3018,6 +3038,8 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
                     _packed_sprite_sheets(plan, source, dest, rel)
             else:
                 plan.missing_assets.append(rel)
+
+    _mount_skin_warnings(plan)
 
     # the mount was brought across on a base unit's ticket - its animations are
     # the one thing the destination may not have, so they come from the base's
@@ -3762,6 +3784,104 @@ def _plan_faction_map(plan: "TransferPlan", source: Mod, dest: Mod, unit) -> Non
             "eng.transfer.factions_check_map",
             "FACTIONS: check where {factions} land in the destination; the same code can be another faction there, and a faction it has not got is left out.",
             factions=", ".join(unsure)))
+
+
+def _mount_owner_skins(plan: "TransferPlan", source: Mod, unit, entry):
+    """``entry``, the unit's mount, with a skin for every faction that rides it.
+
+    S.S.H.I.M.'s Dievas Guard are Lithuania's alone and ride a horse with skins
+    for nineteen factions, Lithuania not one of them: they showed on England's,
+    the first listed, and nothing said so. The game has no skin to fall back on
+    there. An owner with none takes, in this order, the one picked
+    (``options.mount_skins``), its own skin off another mount drawn on the same
+    sheets (one that wears the same texture as this for some faction), the
+    mercenaries', the first that is not the rebels'.
+
+    The owners of every unit on this mount are given one, not this unit's only,
+    so that the next unit to come across finds the same entry and reuses it.
+    This unit's are the rows of ``plan.mount_skin_rows``.
+    """
+    mine = {t.faction.lower(): t for t in entry.main_textures}
+    if not mine or "default" in mine:
+        return entry
+    cultures = {c.lower() for c in source.faction_cultures.values() if c}
+    models = {m.type.lower(): m.model.lower() for m in source.mount_file.mounts if m.model}
+
+    def lacking(u) -> List[str]:
+        # a mercenary_unit wears `merc` whoever owns it
+        if "mercenary_unit" in [a.lower() for a in u.attributes]:
+            return [] if "merc" in mine else ["merc"]
+        return [o for o in dict.fromkeys(x.lower() for x in u.ownership)
+                if o not in mine and o not in cultures and o != "all"]
+
+    here = [o for o in lacking(unit) if plan.faction_map.get(o, o)]
+    riders = [u for u in source.edu.units
+              if models.get((u.mount or "").lower()) == entry.name.lower()]
+    owners = list(dict.fromkeys(here + sorted({o for u in riders for o in lacking(u)})))
+    if not owners:
+        return entry
+    path = lambda t: modeldb.path_key(t.texture)  # noqa: E731
+    kin = []
+    for nm in dict.fromkeys(models.values()):
+        e = source.modeldb.get(nm)
+        if (e is not None and nm != entry.name.lower()
+                and bool(e.attach_textures) == bool(entry.attach_textures)
+                and any(t.faction.lower() in mine and path(mine[t.faction.lower()]) == path(t)
+                        for t in e.main_textures)):
+            kin.append(e)
+    raw = entry.raw
+    for owner in sorted(owners):
+        found, seen = {}, set()
+        for e, facs in [(k, {owner}) for k in kin] + [(entry, set(mine))]:
+            for t in e.main_textures:
+                if t.faction.lower() in facs and path(t) not in seen:
+                    seen.add(path(t))
+                    found[f"{e.name.lower()}|{t.faction.lower()}"] = (e, t)
+        merc = [k for k, (_e, t) in found.items() if "merc" in mine and path(t) == path(mine["merc"])]
+        key = plan.options.mount_skins.get(owner, "")
+        if key not in found:
+            key = ([k for k in found if k.endswith(f"|{owner}")] or merc
+                   or [k for k in found if not k.endswith("|slave")] or list(found))[0]
+        e, t = found[key]
+        raw = modeldb.add_texture_record(
+            raw, owner, t, next((a for a in e.attach_textures if a.faction == t.faction), None),
+            pad=entry.first_entry_pad)
+        if owner in here:
+            plan.mount_skin_rows.append({
+                "owner": owner, "entry": entry.name, "skin": key, "reused": False,
+                "choices": [{"key": k, "entry": c.name, "faction": x.faction, "texture": x.texture}
+                            for k, (c, x) in found.items()]})
+    new = modeldb.parse_entry_text(raw, pad=entry.first_entry_pad)
+    new.raw = raw
+    new.first_entry_pad = entry.first_entry_pad
+    return new
+
+
+def _mount_skin_reused(plan: "TransferPlan", have) -> None:
+    """The destination has this very mount and keeps it: the rows left are the
+    owners it has no skin for, with nothing to choose."""
+    there = {t.faction.lower() for t in have.main_textures}
+    plan.mount_skin_rows = [dict(r, reused=True, skin="", choices=[]) for r in plan.mount_skin_rows
+                            if plan.faction_map.get(r["owner"], r["owner"]) not in there]
+
+
+def _mount_skin_warnings(plan: "TransferPlan") -> None:
+    given: Dict[str, List[str]] = {}
+    for r in plan.mount_skin_rows:
+        given.setdefault(r["skin"], []).append(r["owner"])
+    for skin, owners in given.items():
+        mount = plan.mount_skin_rows[0]["entry"]
+        if not skin:
+            plan.warnings.append(_i18n.msg(
+                "eng.transfer.mount_skin_reused",
+                "MOUNT SKIN: the destination's '{mount}' has no skin for {owners} and is left as it is. Add one in the BMDB Editor.",
+                mount=mount, owners=", ".join(owners)))
+            continue
+        entry, fac = skin.rsplit("|", 1)
+        plan.warnings.append(_i18n.msg(
+            "eng.transfer.mount_skin_given",
+            "MOUNT SKIN: '{mount}' has no skin for {owners}. The {faction} skin of '{entry}' is used.",
+            mount=mount, owners=", ".join(owners), faction=fac, entry=entry))
 
 
 def _map_block_factions(plan: "TransferPlan", block: str) -> str:

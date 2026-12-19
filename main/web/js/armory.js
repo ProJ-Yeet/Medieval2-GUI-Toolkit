@@ -1858,7 +1858,7 @@ function armImportRows(){
   if(total > shown) html += `<div class="count">${ttN('armory.more_rows', total - shown)}</div>`;
   el.innerHTML = html || `<div class="count">${tt('armory.nothing_matches')}</div>`;
   el.classList.toggle('armimpgal', tiles);
-  if(tiles && typeof galMount === 'function') galMount(el, (name, t) => armImpTilePick(t, imp.picked), imp.mod);
+  if(tiles && typeof galMount === 'function') galMount(el, (name, t) => armImpTilePick(t, imp.picked), imp.mod, () => (imp.filt || {}).fac || '');
 }
 function armCharKindLabel(kind){
   return tt({general: 'armory.kind_general', captain: 'armory.kind_captain', leader: 'armory.character_leader',

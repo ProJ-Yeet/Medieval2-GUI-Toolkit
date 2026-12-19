@@ -15869,5 +15869,13 @@
  "eng.buildings.art_copied_summary": "arte del edificio para {level}: se copiaron {n} imagen(es)",
  "eng.buildings.art_copied_removed_summary": "arte del edificio para {level}: se copiaron {n} imagen(es) y se eliminaron {d}",
  "eng.images.fit_warning": "{w}x{h} se escala y recorta aproximadamente por el centro hasta {tw}x{th}, el tamaño de la imagen a la que sustituye",
- "eng.buildings.art_no_frame": "no se encontró arte de edificio vanilla del que tomar el marco"
+ "eng.buildings.art_no_frame": "no se encontró arte de edificio vanilla del que tomar el marco",
+ "bmdb.gallery_skin": "Textura de facción",
+ "bmdb.gallery_skin_title": "Mostrar todos los modelos con la textura de esta facción",
+ "bmdb.gallery_skin_first": "Textura: primera de la lista",
+ "bmdb.gallery_no_skin": "No hay textura para {faction}",
+ "eng.transfer.mount_skin_reused": "TEXTURA DE MONTURA: La montura de destino '{mount}' no tiene textura para {owners} y se deja tal como está. Añade una en BMDB Editor.",
+ "eng.transfer.mount_skin_given": "TEXTURA DE MONTURA: '{mount}' no tiene textura para {owners}. Se usa la textura de la facción {faction} de '{entry}'.",
+ "transfer.mount_skin_legend": "Textura de montura",
+ "transfer.mount_skin_lead": "'{mount}' no tiene textura propia para estas facciones. Elige cuál debe usar cada una."
 }

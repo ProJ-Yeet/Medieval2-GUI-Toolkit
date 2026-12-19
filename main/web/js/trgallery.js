@@ -86,14 +86,14 @@ async function trGalRender(){
       : `<div class="empty">${tt('armory.nothing_matches')}</div>`}
     ${rows.length > TR_GAL_CAP ? `<div class="count">${ttN('armory.more_rows', rows.length - TR_GAL_CAP)}</div>` : ''}`;
   const grid = main.querySelector('.trgal');
-  if(grid) galMount(grid, (name, t) => trGalPick(t), mod);
+  if(grid) galMount(grid, (name, t) => trGalPick(t), mod, galFac);
 }
 function trGalBarInner(){
   const n = trPicked().size;
   return `<span class="count">${ttN(trView() === 'mounts' ? 'transfer.gal_mounts_picked' : 'transfer.gal_entries_picked', n)}</span>
     <button onclick="trGalClear()"${n ? '' : ' disabled'}>${tt('app.clear')}</button>
     <button class="primary" onclick="trGalImport()"${n ? '' : ' disabled'}>${tt('transfer.gal_import', {dst: esc(state.dst)})}</button>
-    <span style="flex:1"></span>${galBarSwitchesHtml()}`;
+    <span style="flex:1"></span>${galFacHtml()}${galBarSwitchesHtml()}`;
 }
 // the gallery's spin and variation switches, without its list/gallery toggle
 function galBarSwitchesHtml(){

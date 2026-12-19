@@ -85,7 +85,7 @@ function renderBmdb(){
     </div>
   </div>`;
   main.querySelectorAll('.dbrow').forEach(r=>r.onclick=()=>openBmdbEntry(r.dataset.name));
-  if(galOn())galMount(main,bmPrevOpen);
+  if(galOn())galMount(main,bmPrevOpen,'',galFac);
   bmPrevAttach();
 }
 /* 95a: what Model entries filters on beyond the search box, each a list per
@@ -633,7 +633,7 @@ function bmImpMount(){
 // the dialog took the one gallery over: Model entries' own tiles are watched again
 function bmImpClose(){
   closeModal();
-  if(state.mode === 'bmdb' && typeof galOn === 'function' && galOn() && !galUnits()) galMount(main, bmPrevOpen);
+  if(state.mode === 'bmdb' && typeof galOn === 'function' && galOn() && !galUnits()) galMount(main, bmPrevOpen, '', galFac);
 }
 
 const bmImpFileNote = f => ({new: tt('bmdb.imp_file_new'), same: tt('bmdb.imp_file_same'),

@@ -15488,5 +15488,13 @@
  "eng.buildings.art_no_level": "{mod} n'a pas de niveau de bâtiment {level}",
  "eng.buildings.art_no_frame": "aucune image vanilla de bâtiment n'a été trouvée pour en reprendre le cadre",
  "eng.buildings.art_copied_summary": "images de bâtiment pour {level} : {n} image(s) copiée(s)",
- "eng.buildings.art_copied_removed_summary": "images de bâtiment pour {level} : {n} image(s) copiée(s), {d} supprimée(s)"
+ "eng.buildings.art_copied_removed_summary": "images de bâtiment pour {level} : {n} image(s) copiée(s), {d} supprimée(s)",
+ "bmdb.gallery_skin": "Texture de faction",
+ "bmdb.gallery_skin_first": "Texture : première de la liste",
+ "bmdb.gallery_no_skin": "Aucune texture pour {faction}",
+ "eng.transfer.mount_skin_reused": "TEXTURE DE MONTURE : la monture de destination '{mount}' n'a pas de texture pour {owners} et reste inchangée. Ajoutez-en une dans BMDB Editor.",
+ "eng.transfer.mount_skin_given": "TEXTURE DE MONTURE : '{mount}' n'a pas de texture pour {owners}. La texture de la faction {faction} de '{entry}' est utilisée.",
+ "transfer.mount_skin_legend": "Texture de monture",
+ "transfer.mount_skin_lead": "'{mount}' n'a pas de texture propre pour ces factions. Choisissez celle que chacune doit porter.",
+ "bmdb.gallery_skin_title": "Afficher tous les modèles avec la texture de cette faction"
 }

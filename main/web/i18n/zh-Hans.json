@@ -14645,5 +14645,13 @@
  "eng.buildings.art_copied_summary": "等级 {level} 的建筑图片：已复制 {n} 张",
  "eng.buildings.art_copied_removed_summary": "等级 {level} 的建筑图片：已复制 {n} 张，已移除 {d} 张",
  "eng.images.fit_warning": "{w}x{h} 的图片将缩放并从中间裁剪，以匹配被替换图片的尺寸 {tw}x{th}",
- "eng.buildings.art_no_frame": "没有找到可用来提取边框的原版建筑图片"
+ "eng.buildings.art_no_frame": "没有找到可用来提取边框的原版建筑图片",
+ "bmdb.gallery_skin": "派系贴图",
+ "bmdb.gallery_skin_title": "显示所有使用该派系贴图的模型",
+ "bmdb.gallery_skin_first": "贴图：列表中的第一个",
+ "bmdb.gallery_no_skin": "{faction}没有贴图",
+ "eng.transfer.mount_skin_reused": "坐骑贴图：目标中的坐骑类型 '{mount}' 没有适用于 {owners} 的贴图，将保持不变。请在 BMDB Editor 中添加。",
+ "eng.transfer.mount_skin_given": "坐骑贴图：'{mount}' 没有适用于 {owners} 的贴图。将使用 '{entry}' 的 {faction} 派系贴图。",
+ "transfer.mount_skin_legend": "坐骑贴图",
+ "transfer.mount_skin_lead": "'{mount}' 没有适用于这些派系的自有贴图。选择每个派系要使用的贴图。"
 }

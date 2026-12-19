@@ -1174,6 +1174,7 @@ function optsPayload(type){const c=cfgFor(type);
     own_skins_only:!!c.own_skins_only,
     // the picks saved for this pair of mods first, then this unit's own
     faction_map:Object.assign({},trFacSaved(),c.faction_map||{}),
+    mount_skins:Object.assign({},c.mount_skins||{}),
     import_effects:!!c.import_effects,
     set_recruitment:!!c.set_recruitment,
     asset_conflict:c.asset_conflict||'mod_folder',
@@ -1569,10 +1570,11 @@ async function doPreview(){
   html+=eopUI(type,r);
   html+=bannerUI(type,r);
   html+=factionsUI(type,r);
+  html+=mountSkinsUI(r);
   html+=skinsUI(type,r);
   html+=recruitUI(type,r);
   html+=assetConflictUI(type,r);
-  box.innerHTML=html; wireConflict(type); wireEop(type); wireBanner(type); wireSkins(type); wireFactions(type); wireRecruit(type); wireAssetConflict(type);
+  box.innerHTML=html; wireConflict(type); wireEop(type); wireBanner(type); wireSkins(type); wireFactions(type); wireMountSkins(type); wireRecruit(type); wireAssetConflict(type);
   return r;
 }
 /* Missing animations, shown against the row that can fix them.
@@ -1799,6 +1801,25 @@ async function trFacView(fac){
   if(typeof v3==='undefined'||!v3||!v3.info) return;
   const k=(v3.info.skins||[]).findIndex(s=>(s.factions||[]).includes(fac));
   if(k>=0&&v3.skin!==k) v3SetSkin(k);
+}
+/* 2026-12-19: the owners the unit's mount has no skin for, and the one each is
+   given (transfer._mount_owner_skins). Nothing to show where there is only the
+   one to give, or the destination's own entry is kept: the plan's text says it. */
+function mountSkinsUI(r){
+  const rows=(r.mount_skin_rows||[]).filter(x=>x.choices.length>1); if(!rows.length) return '';
+  const body=rows.map(x=>`<tr><td>${esc(facLabel(x.owner))}</td><td>&rarr;</td>
+    <td><select class="trMountSkin" data-fac="${esc(x.owner)}" aria-label="${ttA('transfer.mount_skin_legend')}">${x.choices.map(k=>
+      `<option value="${esc(k.key)}"${k.key===x.skin?' selected':''}>${esc(facLabel(k.faction))} · ${esc(k.texture.split('/').pop())}</option>`).join('')}</select></td>
+    <td>${x.choices.filter(k=>k.key===x.skin).map(k=>
+      `<img class="trmountskin" src="/model_texture?mod=${enc(state.src)}&rel=${enc(k.texture)}&small=1" alt="">`).join('')}</td></tr>`).join('');
+  return `<fieldset class="assetconf" style="margin-top:10px">
+    <legend>${tt('transfer.mount_skin_legend')}</legend>
+    <div class="count w-warn">${tt('transfer.mount_skin_lead',{mount:esc(rows[0].entry)})}</div>
+    <table class="trfactable">${body}</table></fieldset>`;
+}
+function wireMountSkins(type){const c=cfgFor(type);
+  document.querySelectorAll('.trMountSkin').forEach(s=>s.onchange=()=>{
+    c.mount_skins=Object.assign({},c.mount_skins,{[s.dataset.fac]:s.value});doPreview();});
 }
 /* 92c: only the skins the new owners wear. Off by default; the plan states
    what it saved. */

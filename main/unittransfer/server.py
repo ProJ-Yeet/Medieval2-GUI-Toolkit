@@ -1733,6 +1733,7 @@ def _options_from(d: dict) -> TransferOptions:
         banner_mode=("swap" if d.get("banner_mode") == "swap" else "port"),
         own_skins_only=bool(d.get("own_skins_only")),
         faction_map={str(k): str(v or "") for k, v in (d.get("faction_map") or {}).items()},
+        mount_skins={str(k).lower(): str(v or "").lower() for k, v in (d.get("mount_skins") or {}).items()},
         import_effects=bool(d.get("import_effects")),
         set_recruitment=bool(d.get("set_recruitment")),
         on_conflict=d.get("on_conflict", "rename"),
@@ -1833,6 +1834,7 @@ def _plan_payload(plan) -> dict:
         # which destination faction each source faction lands as, and the
         # destination's factions to pick from, both with their in-game names
         "faction_rows": plan.faction_rows,
+        "mount_skin_rows": plan.mount_skin_rows,
         "dest_factions": [{"code": f, "name": plan.dest.faction_names.get(f.lower(), "")}
                           for f in (plan.dest.faction_cultures if plan.faction_rows else [])],
         # 92c
