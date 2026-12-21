@@ -14819,5 +14819,6 @@
  "eng.transfer.mount_skin_reused": "BİNEK DOKUSU: hedefteki '{mount}' binek türünün {owners} için dokusu yok, bu nedenle olduğu gibi bırakılıyor. BMDB Editor içinde bir tane ekleyin.",
  "eng.transfer.mount_skin_given": "BİNEK DOKUSU: '{mount}' binek türünün {owners} için dokusu yok. '{entry}' için {faction} fraksiyonunun dokusu kullanılıyor.",
  "transfer.mount_skin_legend": "Binek dokusu",
- "transfer.mount_skin_lead": "'{mount}' binek türünün bu fraksiyonlar için kendine ait dokusu yok. Her birinin kullanacağı dokuyu seçin."
+ "transfer.mount_skin_lead": "'{mount}' binek türünün bu fraksiyonlar için kendine ait dokusu yok. Her birinin kullanacağı dokuyu seçin.",
+ "eng.factionbring.laid_banners": "descr_banners_new.xml: {new} fraksiyonuna ait {n} sancak görseli, {frame} fraksiyonuna ait sancak görsellerinin yerine"
 }

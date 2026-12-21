@@ -369,6 +369,38 @@ if TEUT is not None and (TEUT / "packs").is_dir() and gamepack.pack_paths(GAME):
           f"of the {len(owned)} models its units wear has a skin for it ({len(bare)} without: {bare[:4]})",
           tpl["ok"] and art >= 100 and skinned is not None and not bare
           and not any("neither mod" in w or "9 of the 9" in w for w in tpl["warnings"]))
+    # 2026-12-20 (report R-20261220-C2105E): units seen, but the captain
+    # invisible or a riderless horse, and Russia's banners. The officers, the
+    # mounts and the generals' battle_model are models the faction shows too,
+    # and its banner rows should name the banner art brought for it.
+    import re  # noqa: E402
+    dest = Mod(groot / "mods" / "Dest")
+    mine = [u for u in edumod.parse_text(twr["export_descr_unit.txt"].text).units
+            if "novgorodx" in [o.strip().lower() for o in u.ownership]]
+    chars, facs = set(), []
+    for line in kb.to_newline(twr["descr_character.txt"].text, "\n").split("\n"):
+        w = line.split(None, 1)
+        if w and w[0] == "faction":
+            facs = [x.strip().lower() for x in w[1].split(",")] if len(w) > 1 else []
+        elif w and w[0] == "battle_model" and "novgorodx" in facs and len(w) > 1:
+            chars.add(w[1].strip().lower())
+    worn = ({o.lower() for u in mine for o in u.officers}
+            | {dest.mount_model(u.mount) for u in mine if u.mount} | chars) - {None}
+    worn &= {e.name.lower() for e in skinned.entries}
+    bare2 = sorted(e.name for e in skinned.entries if e.name.lower() in worn
+                   and not any(t.faction.lower() == "novgorodx" for t in e.main_textures))
+    check(f"its officers, mounts and generals' models have a skin for it too: {len(worn)} model(s), "
+          f"{len(bare2)} without: {bare2[:4]}", worn and not bare2)
+    rows = re.findall(r'<[^>]*\bFaction\s*=\s*"novgorodx"[^>]*>',
+                      twr["descr_banners_new.xml"].text if "descr_banners_new.xml" in twr else "", re.I)
+    laid_banners = [a.dst.lower() for a in tp.clone.assets if a.root and a.dst.lower().startswith("banners/")]
+    fr = re.escape(tp.frame)
+    frame_named = [r for r in rows
+                   if any(re.sub(r"(?i)" + fr, "novgorodx", m.lower().replace("\\", "/")) in laid_banners
+                          for m in re.findall(r'"([^"]*banner_' + fr + r'[^"]*)"', r, re.I))]
+    check(f"its banner rows name the banner art brought for it ({len(rows)} row(s), "
+          f"{len(laid_banners)} banner file(s) brought, {len(frame_named)} still the frame's)",
+          rows and laid_banners and not frame_named)
 else:
     print("  (Kingdoms' teutonic is not installed here: the real-files check is skipped)")
 

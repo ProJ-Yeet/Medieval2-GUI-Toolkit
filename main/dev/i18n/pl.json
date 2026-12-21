@@ -16159,5 +16159,6 @@
  "eng.transfer.mount_skin_reused": "TEKSTURA WIERZCHOWCA: docelowy wierzchowiec '{mount}' nie ma tekstury dla {owners} i pozostaje bez zmian. Dodaj ją w BMDB Editor.",
  "eng.transfer.mount_skin_given": "TEKSTURA WIERZCHOWCA: '{mount}' nie ma tekstury dla {owners}. Używana jest tekstura frakcji {faction} z '{entry}'.",
  "transfer.mount_skin_legend": "Tekstura wierzchowca",
- "transfer.mount_skin_lead": "'{mount}' nie ma własnej tekstury dla tych frakcji. Wybierz, którą teksturę każda z nich ma nosić."
+ "transfer.mount_skin_lead": "'{mount}' nie ma własnej tekstury dla tych frakcji. Wybierz, którą teksturę każda z nich ma nosić.",
+ "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} grafik sztandaru frakcji {new} w miejsce sztandaru frakcji {frame}"
 }

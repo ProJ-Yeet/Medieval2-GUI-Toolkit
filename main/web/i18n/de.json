@@ -15354,5 +15354,6 @@
  "eng.transfer.mount_skin_reused": "REITTIER-SKIN: Das Reittier '{mount}' am Ziel hat keinen Skin für {owners} und bleibt unverändert. Füge einen im BMDB Editor hinzu.",
  "eng.transfer.mount_skin_given": "REITTIER-SKIN: '{mount}' hat keinen Skin für {owners}. Der Skin der Fraktion {faction} von '{entry}' wird verwendet.",
  "transfer.mount_skin_legend": "Reittier-Skin",
- "transfer.mount_skin_lead": "'{mount}' hat keinen eigenen Skin für diese Fraktionen. Wähle aus, welchen Skin jede Fraktion tragen soll."
+ "transfer.mount_skin_lead": "'{mount}' hat keinen eigenen Skin für diese Fraktionen. Wähle aus, welchen Skin jede Fraktion tragen soll.",
+ "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} eigene Bannerbilder von {new} anstelle der Bannerbilder von {frame}"
 }

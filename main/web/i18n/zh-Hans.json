@@ -14653,5 +14653,6 @@
  "eng.transfer.mount_skin_reused": "坐骑贴图：目标中的坐骑类型 '{mount}' 没有适用于 {owners} 的贴图，将保持不变。请在 BMDB Editor 中添加。",
  "eng.transfer.mount_skin_given": "坐骑贴图：'{mount}' 没有适用于 {owners} 的贴图。将使用 '{entry}' 的 {faction} 派系贴图。",
  "transfer.mount_skin_legend": "坐骑贴图",
- "transfer.mount_skin_lead": "'{mount}' 没有适用于这些派系的自有贴图。选择每个派系要使用的贴图。"
+ "transfer.mount_skin_lead": "'{mount}' 没有适用于这些派系的自有贴图。选择每个派系要使用的贴图。",
+ "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} 张 {new} 阵营的旗帜图片，替代 {frame} 阵营的旗帜图片"
 }

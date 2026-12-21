@@ -15496,5 +15496,6 @@
  "eng.transfer.mount_skin_given": "TEXTURE DE MONTURE : '{mount}' n'a pas de texture pour {owners}. La texture de la faction {faction} de '{entry}' est utilisée.",
  "transfer.mount_skin_legend": "Texture de monture",
  "transfer.mount_skin_lead": "'{mount}' n'a pas de texture propre pour ces factions. Choisissez celle que chacune doit porter.",
- "bmdb.gallery_skin_title": "Afficher tous les modèles avec la texture de cette faction"
+ "bmdb.gallery_skin_title": "Afficher tous les modèles avec la texture de cette faction",
+ "eng.factionbring.laid_banners": "descr_banners_new.xml : {n} images des bannières de {new} à la place de celles de {frame}"
 }

@@ -15877,5 +15877,6 @@
  "eng.transfer.mount_skin_reused": "TEXTURA DE MONTURA: La montura de destino '{mount}' no tiene textura para {owners} y se deja tal como está. Añade una en BMDB Editor.",
  "eng.transfer.mount_skin_given": "TEXTURA DE MONTURA: '{mount}' no tiene textura para {owners}. Se usa la textura de la facción {faction} de '{entry}'.",
  "transfer.mount_skin_legend": "Textura de montura",
- "transfer.mount_skin_lead": "'{mount}' no tiene textura propia para estas facciones. Elige cuál debe usar cada una."
+ "transfer.mount_skin_lead": "'{mount}' no tiene textura propia para estas facciones. Elige cuál debe usar cada una.",
+ "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} imágenes de los estandartes propios de {new} en lugar de los de {frame}"
 }

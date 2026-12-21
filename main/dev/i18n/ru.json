@@ -16289,5 +16289,6 @@
  "transfer.mount_skin_lead": "У '{mount}' нет собственной текстуры для этих фракций. Выберите, какую текстуру будет использовать каждая фракция.",
  "eng.transfer.mount_skin_reused": "ТЕКСТУРА, верховое животное: у '{mount}' в моде назначения нет текстуры для {owners}, запись остаётся без изменений. Добавьте текстуру в BMDB Editor.",
  "eng.transfer.mount_skin_given": "ТЕКСТУРА, верховое животное: у '{mount}' нет текстуры для {owners}. Используется текстура фракции {faction} из '{entry}'.",
- "transfer.mount_skin_legend": "Текстура: верховое животное"
+ "transfer.mount_skin_legend": "Текстура: верховое животное",
+ "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} изображений знамени фракции {new} вместо изображений знамени фракции {frame}"
 }

@@ -526,6 +526,63 @@ def _packed_art(src_mod, faction: str, slots) -> List[fc.AssetCopy]:
 
 
 _MODELDB = "unit_models/battle_models.modeldb"
+_CHARACTERS = "descr_character.txt"
+_BANNERS = "descr_banners_new.xml"
+
+
+def _character_models(text: str, slot: str) -> set:
+    """The ``battle_model`` names descr_character.txt gives ``slot``: a
+    general's own model in battle, which the engine draws in its faction's
+    skin as it does a unit's."""
+    out, facs = set(), []
+    for line in text.splitlines():
+        w = line.split(None, 1)
+        if not w:
+            continue
+        if w[0].lower() == "faction":
+            facs = [x.strip().lower() for x in w[1].split(",")] if len(w) > 1 else []
+        elif w[0].lower() == "battle_model" and slot in facs and len(w) > 1:
+            out.add(w[1].split(";")[0].strip().lower())
+    return out
+
+
+def _lay_banners(p: BringPlan) -> None:
+    """The new faction's rows in descr_banners_new.xml name the banner art
+    brought for it. The clone copied its frame's rows, and kept the frame's
+    pictures there because the faction's own were not in this mod yet; they
+    come out of the other mod after (2026-12-20, R-20261220-C2105E: Novgorod
+    flew Russia's banners)."""
+    text = _working(p, _BANNERS, fc.ENCODING)
+    if text is None:
+        return
+    laid = {a.dst.lower() for a in p.clone.assets if a.root}
+    tok = re.compile(fc._key_tok(p.frame), re.I)
+    row = re.compile(r'<[^>]*\bFaction\s*=\s*"' + re.escape(p.new) + r'"[^>]*>', re.I)
+    done = 0
+
+    def swap(m):
+        nonlocal done
+        value = m.group(2)
+        name = value.replace("\\", "/").rsplit("/", 1)[-1]
+        if not tok.search(name):
+            return m.group(0)
+        head = value[:len(value) - len(name)]
+        renamed = head + tok.sub(lambda t: p.new.upper() if t.group(0).isupper() else p.new, name)
+        rel = renamed.replace("\\", "/").lower()
+        if rel.startswith("data/"):
+            rel = rel[len("data/"):]
+        if rel not in laid:
+            return m.group(0)
+        done += 1
+        return m.group(1) + renamed + m.group(3)
+
+    out = row.sub(lambda r: re.sub(r'(\w+Map\s*=\s*")([^"]*)(")', swap, r.group(0)), text)
+    if done:
+        _store(p, _BANNERS, "Battle banners", out, fc.ENCODING)
+        p.laid.append(_i18n.msg(
+            "eng.factionbring.laid_banners",
+            "descr_banners_new.xml: {n} banner picture(s) of {new}'s own in place of {frame}'s",
+            n=done, new=p.new, frame=p.frame))
 
 
 def _lay_skins(p: BringPlan) -> None:
@@ -546,6 +603,12 @@ def _lay_skins(p: BringPlan) -> None:
     for u in edumod.parse_text(edu_text).units:
         if p.new in [o.strip().lower() for o in u.ownership]:
             names.update(n.lower() for n in [u.soldier_model] + list(u.armour_ug_models or []) if n)
+            # 2026-12-20 (R-20261220-C2105E): the captain and the horse are
+            # drawn in the faction's skin as well, or the captain is invisible
+            names.update(n.lower() for n in u.officers if n)
+            if u.mount:
+                names.add(p.mod.mount_model(u.mount) or "")
+    names.update(_character_models(_working(p, _CHARACTERS, fac.ENCODING) or "", p.new))
     db = mdb.parse_text(text)
     done = 0
     for e in db.entries:
@@ -679,6 +742,7 @@ def plan(mod, src_mod, body: dict) -> BringPlan:
     _lay_figures(p)
     if want_art:
         _lay_art(p, src_rf)
+        _lay_banners(p)
     _lay_units(p, bool(body.get("units", True)), bool(body.get("frame_units", False)))
     _lay_skins(p)
     p.notes.append(_i18n.msg(
