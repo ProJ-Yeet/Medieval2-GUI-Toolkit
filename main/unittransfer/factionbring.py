@@ -118,7 +118,7 @@ def _find(rf, slot: str):
 
 
 def _texts(mod) -> Dict[str, str]:
-    text = _read(mod, _EXPANDED, LOC_ENCODING)
+    text = _strings(mod, _EXPANDED)
     if text is not None:
         return dict(stringsbin.from_txt(text))
     try:
@@ -414,7 +414,8 @@ def _lay_shields(p: BringPlan, srcrec) -> None:
 
 def _lay_text(p: BringPlan, label: str) -> None:
     text = _working(p, _EXPANDED, LOC_ENCODING)
-    theirs = _read(p.src_mod, _EXPANDED, LOC_ENCODING)
+    # 2026-12-21: a Kingdoms campaign has only the compiled one, in its packs
+    theirs = _strings(p.src_mod, _EXPANDED)
     if text is None or theirs is None:
         return
     src_texts = dict(stringsbin.from_txt(theirs))
@@ -680,12 +681,19 @@ def _character_models(text: str, slot: str) -> set:
     return out
 
 
+#: a faction's banner picture by kind, whichever slot it is named after:
+#: ``Faction_banner_<slot>[_trans].texture``, ``royal_banner_<slot>.texture``
+_BANNER_KIND = re.compile(r"^(faction_banner|royal_banner)_(.+?)(_trans)?(\.\w+)$", re.I)
+
+
 def _lay_banners(p: BringPlan) -> None:
     """The new faction's rows in descr_banners_new.xml name the banner art
     brought for it. The clone copied its frame's rows, and kept the frame's
     pictures there because the faction's own were not in this mod yet; they
     come out of the other mod after (2026-12-20, R-20261220-C2105E: Novgorod
-    flew Russia's banners)."""
+    flew Russia's banners). A picture named after another slot, as SSHIM's
+    cumans fly ``Faction_banner_aztecs``, is matched by its kind instead: a
+    faction or royal banner, or its translucency map."""
     text = _working(p, _BANNERS, fc.ENCODING)
     if text is None:
         return
@@ -694,18 +702,23 @@ def _lay_banners(p: BringPlan) -> None:
     row = re.compile(r'<[^>]*\bFaction\s*=\s*"' + re.escape(p.new) + r'"[^>]*>', re.I)
     done = 0
 
+    def laid_as(path: str) -> bool:
+        rel = path.replace("\\", "/").lower()
+        return (rel[len("data/"):] if rel.startswith("data/") else rel) in laid
+
     def swap(m):
         nonlocal done
         value = m.group(2)
         name = value.replace("\\", "/").rsplit("/", 1)[-1]
-        if not tok.search(name):
-            return m.group(0)
         head = value[:len(value) - len(name)]
-        renamed = head + tok.sub(lambda t: p.new.upper() if t.group(0).isupper() else p.new, name)
-        rel = renamed.replace("\\", "/").lower()
-        if rel.startswith("data/"):
-            rel = rel[len("data/"):]
-        if rel not in laid:
+        kind = _BANNER_KIND.match(name)
+        if tok.search(name):
+            renamed = head + tok.sub(lambda t: p.new.upper() if t.group(0).isupper() else p.new, name)
+        elif kind and kind.group(2).lower() != "trans":
+            renamed = f"{head}{kind.group(1)}_{p.new}{kind.group(3) or ''}{kind.group(4)}"
+        else:
+            return m.group(0)
+        if not laid_as(renamed):
             return m.group(0)
         done += 1
         return m.group(1) + renamed + m.group(3)

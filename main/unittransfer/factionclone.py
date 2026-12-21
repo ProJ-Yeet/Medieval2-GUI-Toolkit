@@ -1045,9 +1045,20 @@ def review_mentions(mod, src: str) -> List[Dict]:
     return out
 
 
+def _compiled_text(rel: str, mod) -> Optional[str]:
+    """``data/<rel>.strings.bin`` as the game reads it for ``mod`` (its own,
+    its packs', its game folder's), back as text; None when there is none."""
+    from . import gamepack, stringsbin
+    path = gamepack.lookup_own(rel + ".strings.bin", mod)
+    try:
+        return stringsbin.to_txt(stringsbin.read(path)) if path else None
+    except (OSError, ValueError, stringsbin.StringsBinError):
+        return None
+
+
 def clone_file(data: Path, job: Job, src: str, new: str, label: str = "",
                overlay: Optional[Dict[str, str]] = None,
-               text_opts: Optional[Dict] = None) -> FileEdit:
+               text_opts: Optional[Dict] = None, mod=None) -> FileEdit:
     """One job's cloner run over one file: the new text, or why there is none.
 
     Shared by the clone and by 21's repair (:mod:`unittransfer.factionaudit`),
@@ -1063,8 +1074,13 @@ def clone_file(data: Path, job: Job, src: str, new: str, label: str = "",
     path = data / job.rel
     ahead = (overlay or {}).get(job.rel)
     if ahead is None and not path.is_file():
-        return FileEdit(job.rel, job.label, note=job.note,
-                        skipped="this mod has no such file")
+        # 2026-12-21 (R-20261220-C2105E): a mod with no expanded.txt of its own
+        # shows the compiled one it or its game ships; the clone starts from
+        # that, and apply writes the .txt and its .strings.bin into the mod
+        ahead = _compiled_text(job.rel, mod) if job.how == "expanded" and mod is not None else None
+        if ahead is None:
+            return FileEdit(job.rel, job.label, note=job.note,
+                            skipped="this mod has no such file")
     try:
         original = ahead if ahead is not None else kb.read_text(path, job.encoding)
         # Every cloner below anchors on `$`, and in a CRLF file `$` sits
@@ -1200,7 +1216,7 @@ def plan(mod, body: dict, overlay: Optional[Dict[str, str]] = None) -> ClonePlan
                  "titles": body.get("titles") if isinstance(body.get("titles"), dict) else None,
                  "art": want_art, "logos": logos}
     for job in jobs_for(mod) + campaign_jobs(mod):
-        edit = clone_file(data, job, src, new, label, overlay, text_opts)
+        edit = clone_file(data, job, src, new, label, overlay, text_opts, mod=mod)
         p.edits.append(edit)
         if edit.skipped and job.required and not edit.count:
             if not (data / job.rel).is_file() and job.rel not in (overlay or {}):

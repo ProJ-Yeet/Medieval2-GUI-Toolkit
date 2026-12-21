@@ -219,23 +219,10 @@ def game_bytes(mod, rel: str) -> Optional[bytes]:
     A mod that is in no game folder gets nothing past its own: the settings'
     install is another game, and not evidence of what this one reads."""
     from . import gamepack
-    data = Path(getattr(mod, "data", "") or "")
-    if (data / rel).is_file():
-        try:
-            return (data / rel).read_bytes()
-        except OSError:
-            return None
+    path = gamepack.lookup_own(rel, mod)
     try:
-        path, found = gamepack.own_packed(rel, mod)
-        if found:
-            return Path(path).read_bytes() if path else None
-        root = Path(getattr(mod, "root", "") or "")
-        up = root.parent.parent if root.parent.name.lower() == "mods" else None
-        if up is None or not ((up / "packs").is_dir() or (up / "data").is_dir()):
-            return None
-        path, _ = gamepack.lookup(rel, None, root=up)
         return Path(path).read_bytes() if path else None
-    except (OSError, ValueError):
+    except OSError:
         return None
 
 

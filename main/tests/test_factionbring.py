@@ -421,6 +421,14 @@ if TEUT is not None and (TEUT / "packs").is_dir() and gamepack.pack_paths(GAME):
     roster = kb.to_newline(twr["descr_sm_factions.txt"].text, "\n")
     check(f"Teutonic's own Novgorod shields come onto the base game's sheets ({drawn})",
           drawn == [True, True] and "FACTION_LOGO_NOVGORODX" in roster)
+    # its shown name and event texts are Teutonic's, read out of its packs
+    theirs = dict(stringsbin.from_txt(fb._strings(Mod(groot / "mods" / "teutonic"), "text/expanded.txt")))
+    shown = dict(stringsbin.from_txt(twr["text/expanded.txt"].text)) if "text/expanded.txt" in twr else {}
+    emt = [k for k in theirs if k.startswith("EMT_NOVGOROD_")]
+    same = [k for k in emt if shown.get(k.replace("EMT_NOVGOROD_", "EMT_NOVGORODX_")) == theirs[k]]
+    check(f"its shown name and event texts are Teutonic's (name {shown.get('NOVGORODX')!r}, "
+          f"{len(same)} of {len(emt)} event texts)",
+          theirs.get("NOVGOROD") and shown.get("NOVGORODX") == theirs["NOVGOROD"] and emt and len(same) == len(emt))
 else:
     print("  (Kingdoms' teutonic is not installed here: the real-files check is skipped)")
 

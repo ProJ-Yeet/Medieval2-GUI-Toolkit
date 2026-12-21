@@ -171,14 +171,40 @@ STRAT_PAGE, SHARED_PAGE = src_page(64, 64, BIG), src_page(32, 32, SMALL)
 COMMON = {"descr_religions.txt": "religions\n{\n    catholic\n}\n",
           "descr_cultures.txt": "culture southern_european\n{\n}\nculture northern_european\n{\n}\n",
           "descr_character.txt": "type spy\nfaction sicily\nstrat_model sm_spy\n",
-          "text/expanded.txt": "{SICILY}\tSicily\n", "text/names.txt": "{Ruggiero}Ruggiero\n",
+          "text/names.txt": "{Ruggiero}Ruggiero\n",
           "descr_names.txt": "faction: sicily\n\n\tcharacters\n\t\tRuggiero\n"}
+# The shown names: Here has no expanded.txt of its own, so the game reads its
+# own compiled one, as Big_Map does (R-20261220-C2105E, "this mod has no
+# expanded.txt"); the other mod names aragon.
+from unittransfer import stringsbin  # noqa: E402
+GAME_TEXT = "{SICILY}\tSicily\n{EMT_SICILY_FACTION_DESTROYED}\tSicily is no more\n{OTHER_KEY}\tKept\n"
+write(game / "data", {"text/expanded.txt.strings.bin": stringsbin.encode(stringsbin.compile_txt(crlf(GAME_TEXT)))})
+# Its banners, as SSHIM's cumans: art named after another slot (aztecs), and a
+# shared translucency map that names none (R-20261220-C2105E, on the SSHIM copy)
+BANNERS = """<Banners>
+  <FactionBanners>
+    <Banner Name="main_spear" MainMesh="a.mesh">
+      <Textures>
+        <Texture Faction="Sicily" DiffuseMap="banners\\textures\\Faction_banner_aztecs.texture" TranslucencyMap="banners\\textures\\Faction_banner_aztecs_trans.texture"/>
+      </Textures>
+    </Banner>
+  </FactionBanners>
+  <RoyalBanners>
+    <Banner Name="royal"><MeshesAndTextures>
+      <MeshAndTexture Faction="Sicily" Mesh="data\\banners\\main_royal.mesh" DiffuseMap="banners\\textures\\royal_banner_aztecs.texture" TranslucencyMap="banners\\textures\\royal_banner_trans.texture"/>
+    </MeshesAndTextures></Banner>
+  </RoyalBanners>
+</Banners>
+"""
 here_data = game / "mods" / "Here" / "data"
-write(here_data, {**COMMON, "descr_sm_factions.txt": record("sicily", "FACTION_LOGO_SICILY", "SMALL_FACTION_LOGO_SICILY"),
+write(here_data, {**COMMON, "descr_banners_new.xml": BANNERS, "descr_sm_factions.txt": record("sicily", "FACTION_LOGO_SICILY", "SMALL_FACTION_LOGO_SICILY"),
                   "export_descr_unit.txt": unit("Sicilian Spearmen", "sicily")})
 other_data = tmp / "elsewhere" / "Other" / "data"
 write(other_data, {**COMMON, "descr_sm_factions.txt": record("aragon", "FACTION_LOGO_ARAGON", "SMALL_FACTION_LOGO_ARAGON"),
                    "export_descr_unit.txt": unit("Almogavars", "aragon"),
+                   "banners/textures/faction_banner_aragon.texture": b"FLAG", "banners/textures/faction_banner_aragon_trans.texture": b"TRANS",
+                   "banners/textures/royal_banner_aragon.texture": b"ROYAL",
+                   "text/expanded.txt": "{ARAGON}\tCrown of Aragon\n{EMT_ARAGON_FACTION_DESTROYED}\tAragon is no more\n",
                    "ui/strategy.sd": O_STRAT, "ui/shared.sd": O_SHARED,
                    "ui/southern_european/interface/stratpage_other.tga": tga(STRAT_PAGE),
                    "ui/southern_european/interface/sharedpage_other.tga": tga(SHARED_PAGE)})
@@ -230,6 +256,21 @@ roster = fac.parse_text(edits["descr_sm_factions.txt"].text)
 rec = next(r for r in roster.records if fac.slot_of(r.name) == "aragon")
 check("the roster names the brought shields",
       rec.get("logo_index") == "FACTION_LOGO_ARAGON" and rec.get("small_logo_index") == "SMALL_FACTION_LOGO_ARAGON")
+ex = edits.get("text/expanded.txt")
+shown = dict(stringsbin.from_txt(ex.text)) if ex is not None and ex.text else {}
+check("a mod on the game's compiled text gets its own expanded.txt, the game's keys and aragon's name in it",
+      shown.get("ARAGON") == "Crown of Aragon" and shown.get("SICILY") == "Sicily" and shown.get("OTHER_KEY") == "Kept"
+      and "EMT_ARAGON_FACTION_DESTROYED" in shown
+      and not any("expanded.txt" in w for w in p.payload()["warnings"]))
+import re  # noqa: E402
+bx = edits.get("descr_banners_new.xml")
+rows = re.findall(r'<[^>]*Faction="Aragon"[^>]*>', bx.text if bx is not None and bx.text else "")
+maps = [m.replace("\\", "/").lower() for r in rows for m in re.findall(r'Map="([^"]+)"', r)]
+check(f"aragon flies its own banners, though the stand-in's art is named after another slot ({maps})",
+      len(rows) == 2 and "banners/textures/faction_banner_aragon.texture" in maps
+      and "banners/textures/faction_banner_aragon_trans.texture" in maps
+      and "banners/textures/royal_banner_aragon.texture" in maps
+      and "banners/textures/royal_banner_trans.texture" in maps)
 check("the plan says what it laid", any("FACTION_LOGO_ARAGON" in x for x in p.payload().get("laid", [])))
 
 # a destination that already draws the name keeps its own
@@ -251,6 +292,9 @@ w = ss.parse((data / "ui/strategy.sd").read_bytes()) if (data / "ui/strategy.sd"
 check("the mod now has its own sheets, with the shields",
       w is not None and w.find("FACTION_LOGO_ARAGON") is not None
       and (data / "ui/northern_european/interface" / w.pages[-1]).is_file())
+check("and the game reads it: the compiled text is written beside it",
+      (data / "text/expanded.txt.strings.bin").is_file()
+      and dict(stringsbin.from_txt(stringsbin.to_txt(stringsbin.read(data / "text/expanded.txt.strings.bin")))).get("ARAGON") == "Crown of Aragon")
 transfer.undo(res["id"])
 after = {p_.relative_to(here.root).as_posix(): p_.read_bytes() for p_ in Path(here.root).rglob("*") if p_.is_file()}
 check("undo puts every file back and removes the sheets and pages it made",

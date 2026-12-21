@@ -779,7 +779,7 @@ def repair_plan(mod, body: dict) -> fc.ClonePlan:
         # faction form's name box is filled - the same placeholder factions.py
         # writes for a missing key
         edit = fc.clone_file(data, job, template, faction,
-                             label=faction if cid == "text" else "")
+                             label=faction if cid == "text" else "", mod=mod)
         if not edit.text:
             p.warnings.append(f"{chk.label}: {edit.skipped or 'nothing to copy'}")
             continue

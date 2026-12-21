@@ -396,6 +396,27 @@ def lookup(rel: str, mod=None, root=None, *, as_path: bool = True) -> Tuple[Opti
     return (extract(clean, root) if as_path else None), PACK
 
 
+def lookup_own(rel: str, mod) -> Optional[Path]:
+    """``data/<rel>`` as the game finds it for ``mod``, from the mod itself, its
+    own packs, or the game folder the mod sits in (``<game>/mods/<name>``).
+    Never the install the settings name: a mod outside any game folder is
+    evidence only of itself (2026-12-21, the sheet and text a mod leans on)."""
+    root = Path(getattr(mod, "root", "") or "")
+    up = root.parent.parent if root.parent.name.lower() == "mods" else None
+    if up is not None and not ((up / "packs").is_dir() or (up / "data").is_dir()):
+        up = None
+    try:
+        own = Path(getattr(mod, "data", "") or "") / rel
+        if own.is_file():
+            return own
+        path, found = own_packed(rel, mod)
+        if found:
+            return path
+        return lookup(rel, None, root=up)[0] if up is not None else None
+    except (OSError, ValueError):
+        return None
+
+
 def exists(rel: str, mod=None, root=None) -> str:
     """Where ``data/<rel>`` would be found (``mod``/``game``/``pack``), or ``""``."""
     return lookup(rel, mod, root, as_path=False)[1]
