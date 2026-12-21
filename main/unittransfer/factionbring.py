@@ -13,10 +13,12 @@ writes through the clone's own writer, so one Undo takes the faction out again.
 from __future__ import annotations
 
 import re
+import struct
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
+from . import config
 from . import factionclone as fc
 from . import factions as fac
 from . import gamepack
@@ -276,6 +278,138 @@ def _lay_record(p: BringPlan, srcrec) -> None:
     p.laid.append(_i18n.msg(
         "eng.factionbring.laid_record", "{rel}: {keys} - {faction}'s own",
         rel=fac.REL, keys=", ".join(edits), faction=faction))
+
+
+#: the base game's cultures, where a page is looked for when the mods name none
+_CULTURES = ("northern_european", "southern_european", "eastern_european", "greek",
+             "middle_eastern", "mesoamerican")
+
+
+def _source_page(p: BringPlan, page: str, culture: str):
+    """The source mod's picture of ``page`` as the game would find it: the
+    faction's culture first, then the mod's others (a Kingdoms campaign keeps
+    its extra pages under one culture only and the engine falls back to it)."""
+    from PIL import Image
+    seen = []
+    for c in [culture] + minorfiles.culture_names(p.src_mod) + list(_CULTURES):
+        if not c or c in seen:
+            continue
+        seen.append(c)
+        try:
+            path, _ = gamepack.lookup(f"ui/{c}/interface/{page}", p.src_mod)
+            if path is not None:
+                return Image.open(path).convert("RGBA")
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+def _blank(w: int, h: int):
+    from PIL import Image
+    return Image.new("RGBA", (w, h), (0, 0, 0, 0))
+
+
+def _pow2(n: int) -> int:
+    k = 1
+    while k < n:
+        k <<= 1
+    return k
+
+
+def _lay_shields(p: BringPlan, srcrec) -> None:
+    """The faction's own shields, out of the source mod's sheets into the
+    sheets the game reads for this mod (2026-12-21, R-20261220-C2105E: Novgorod
+    brought onto the base game's sheets had no shield on the end-turn scroll or
+    the faction summary, which draw ``logo_index`` / ``small_logo_index`` by
+    name). Each shield goes on a page of its own: its box cut out of the source
+    page into ``ui/<culture>/interface/<sheet>page_<new>.tga`` for every culture
+    this mod has, its click mask the source's bits, appended to the sheet so no
+    page or sprite moves (:func:`spritesheet.add_page_sprite`). The roster then
+    names it. A sheet that already draws the name keeps its own picture."""
+    from . import spritesheet as ss
+    data_rf = fac.parse_text(_working(p, fac.REL, fac.ENCODING) or "")
+    rec = _find(data_rf, p.new)
+    if rec is None:
+        return
+    cultures = list(dict.fromkeys(minorfiles.culture_names(p.mod)
+                                  + [r.get("culture") for r in data_rf.records if r.get("culture")]))
+    values: Dict[str, str] = {}
+    for key, rel in ss.SHEET_OF.items():
+        theirs = (srcrec.get(key) or "").strip()
+        want = ss.PREFIX[key] + p.new.upper()
+        mine_raw = ss.game_bytes(p.mod, rel)
+        src_raw = ss.game_bytes(p.src_mod, rel)
+        if not theirs or theirs[:1].isdigit() or mine_raw is None or src_raw is None:
+            continue
+        try:
+            mine, src = ss.parse(mine_raw), ss.parse(src_raw)
+        except ss.SheetError:
+            continue
+        if mine.find(want) is not None:
+            values[key] = want
+            continue
+        sp = src.find(theirs)
+        if sp is None or not 0 <= sp.page < len(src.pages):
+            continue
+        pic = _source_page(p, src.pages[sp.page], srcrec.get("culture") or "")
+        if pic is None:
+            p.warnings.append(_i18n.msg(
+                "eng.factionbring.shield_page_missing",
+                "{name} is on {page} in {mod}, which none of its cultures has, so {new} keeps {frame}'s shield there",
+                name=theirs, page=src.pages[sp.page], mod=p.src_mod.name, new=p.new, frame=p.frame))
+            continue
+        w, h = max(1, sp.right - sp.left), max(1, sp.bottom - sp.top)
+        pw, ph = _pow2(w), _pow2(h)
+        page = _blank(pw, ph)
+        page.paste(pic.crop((sp.left, sp.top, sp.left + w, sp.top + h)), (0, 0))
+        smeta = src.page_meta[sp.page]
+        mask = bytearray((pw * ph >> 3) + 1)
+        for y in range(h):
+            for x in range(w):
+                i = (sp.top + y) * smeta.width + sp.left + x
+                if (i >> 3) < len(smeta.mask):
+                    on = smeta.mask[i >> 3] & (1 << (i & 7))
+                else:
+                    on = page.getpixel((x, y))[3]
+                if on:
+                    j = y * pw + x
+                    mask[j >> 3] |= 1 << (j & 7)
+        name = f"{rel.rsplit('/', 1)[-1].split('.')[0]}page_{p.new}.tga"
+        while name in mine.pages:
+            name = name[:-4] + "_b.tga"
+        like = ss.Sprite(want, 0, 0, w, 0, h, struct.pack("<5h", 0, 0, w, 0, h) + sp.raw[10:])
+        try:
+            body = ss.add_page_sprite(mine_raw, want, name, ss.Page(smeta.force32, pw, ph, bytes(mask)), like)
+        except ss.SheetError as e:
+            p.warnings.append(f"{rel}: {e}")
+            continue
+        out = config.cache_dir("bring_shields") / p.new
+        out.mkdir(parents=True, exist_ok=True)
+        page.save(out / name, "TGA")
+        size = (out / name).stat().st_size
+        for c in cultures:
+            dst = f"ui/{c}/interface/{name}"
+            if not any(a.dst == dst for a in p.clone.assets):
+                p.clone.assets.append(fc.AssetCopy(name, dst, False, 1, size, root=str(out)))
+        e = _edit_for(p, rel)
+        note = f"{want}, {p.faction}'s own shield from {p.src_mod.name}"
+        if e is None:
+            p.clone.edits.append(fc.FileEdit(rel, fc.LOGO_LABELS[key], data=body, encoding="", count=1, note=note))
+        else:
+            e.data, e.note, e.skipped, e.count = body, note, "", 1
+        values[key] = want
+        p.laid.append(_i18n.msg(
+            "eng.factionbring.laid_shield",
+            "{rel}: {name}, {faction}'s own shield, on a page of its own for {n} culture(s)",
+            rel=rel, name=want, faction=p.faction, n=len(cultures)))
+    edits = {k: v for k, v in values.items() if rec.get(k) != v}
+    if not edits:
+        return
+    try:
+        block = fac.render_block(data_rf.block_text(rec), edits)
+    except fac.FactionError:
+        return
+    _store(p, fac.REL, "Faction roster", data_rf.replace(rec.start, rec.end, block), fac.ENCODING)
 
 
 def _lay_text(p: BringPlan, label: str) -> None:
@@ -743,12 +877,13 @@ def plan(mod, src_mod, body: dict) -> BringPlan:
     if want_art:
         _lay_art(p, src_rf)
         _lay_banners(p)
+        _lay_shields(p, srcrec)
     _lay_units(p, bool(body.get("units", True)), bool(body.get("frame_units", False)))
     _lay_skins(p)
     p.notes.append(_i18n.msg(
         "eng.factionbring.not_brought",
-        "Not brought from {mod}: {faction}'s towns, armies and family (give {new} a place in descr_strat.txt), scripts and events naming it, traits only it has, and its shield pictures on the logo sheets ({frame}'s stand in).",
-        mod=src_mod.name, faction=p.faction, new=p.new, frame=p.frame))
+        "Not brought from {mod}: {faction}'s towns, armies and family (give {new} a place in descr_strat.txt), scripts and events naming it, and traits only it has.",
+        mod=src_mod.name, faction=p.faction, new=p.new))
     return p
 
 

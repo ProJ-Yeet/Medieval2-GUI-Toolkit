@@ -682,7 +682,7 @@ def audit(mod, campaign: str = "") -> Dict:
 # the repair
 
 
-def _repair_logos(p: fc.ClonePlan, c: Census, data: Path, faction: str,
+def _repair_logos(p: fc.ClonePlan, c: Census, faction: str,
                   template: str) -> None:
     """91's repair: each shield name the faction has and its sheet does not is
     added to the sheet, drawn as the template's shield. The roster is left as
@@ -695,7 +695,9 @@ def _repair_logos(p: fc.ClonePlan, c: Census, data: Path, faction: str,
             continue
         like = c.logos[template][key]
         try:
-            raw = (data / rel).read_bytes()
+            raw = ss.game_bytes(c.mod, rel)
+            if raw is None:
+                raise OSError(_i18n.msg("eng.menusheets.sheet_missing", "{rel} is in neither the mod nor the game", rel=rel))
             body = ss.add_alias(raw, value, like)
         except (OSError, ss.SheetError) as e:
             p.warnings.append(f"{rel}: {e}")
@@ -769,7 +771,7 @@ def repair_plan(mod, body: dict) -> fc.ClonePlan:
             p.warnings.append(_i18n.msg("eng.factionaudit.has_none_either_so_there_is", "{label}: {template_} has none either, so there is nothing to copy", label=chk.label, template_=template))
             continue
         if cid == "logos":
-            _repair_logos(p, c, data, faction, template)
+            _repair_logos(p, c, faction, template)
             continue
         job = JOB_BY_REL[chk.rel]
         # the shown name is the one value not copied: two factions both called

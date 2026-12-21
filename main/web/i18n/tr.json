@@ -11236,7 +11236,7 @@
  "eng.factionbring.names_no_text": "{faction} adlarından {n}, her iki modda da bir metin içermez ve ham belirteçleri olarak gösterilir: {names}",
  "eng.factionbring.no_names": "{faction}'nin {mod}'de ad listesi yoktur, dolayısıyla {new}, {frame}'yi tutar.",
  "eng.factionbring.no_units": "{mod}'deki hiçbir birim {faction}'yi kendi mülkiyetinde adlandırmaz, dolayısıyla {new}, {frame}'nin birimlerini korur.",
- "eng.factionbring.not_brought": "{mod}'den getirilmemiş : {faction}'nin kasabaları, ordu ve ailesi ({new}'ye descr_strat.txt'de bir yer verin), script ve olay adlarını verin, yalnızca özellik var ve logo sayfalarında kalkan resimleri ({frame}'nin yeri).",
+ "eng.factionbring.not_brought": "{mod} kaynağından aktarılmadı: {faction} fraksiyonunun kasabaları, orduları ve ailesi ({new} için descr_strat.txt içinde yer açın), fraksiyondan söz eden script ve olaylar ve yalnızca kendisine özgü özellikler.",
  "eng.factionbring.not_in_source": "{faction}, {mod}'deki bir fraksiyon değil",
  "eng.factionbring.religion_missing": "{faction}'nin dini {religion} bu modda yok, dolayısıyla {new}, {frame}'yi koruyor.",
  "eng.factionbring.units_follow": "{n} {faction}'lerin birim (leri)'si, {new} yazıldıktan sonra birim aktarım tarafından gelir, Günlükte her biri kendi girdi'sine sahiptir: {list}",
@@ -14820,5 +14820,7 @@
  "eng.transfer.mount_skin_given": "BİNEK DOKUSU: '{mount}' binek türünün {owners} için dokusu yok. '{entry}' için {faction} fraksiyonunun dokusu kullanılıyor.",
  "transfer.mount_skin_legend": "Binek dokusu",
  "transfer.mount_skin_lead": "'{mount}' binek türünün bu fraksiyonlar için kendine ait dokusu yok. Her birinin kullanacağı dokuyu seçin.",
- "eng.factionbring.laid_banners": "descr_banners_new.xml: {new} fraksiyonuna ait {n} sancak görseli, {frame} fraksiyonuna ait sancak görsellerinin yerine"
+ "eng.factionbring.laid_banners": "descr_banners_new.xml: {new} fraksiyonuna ait {n} sancak görseli, {frame} fraksiyonuna ait sancak görsellerinin yerine",
+ "eng.factionbring.laid_shield": "{rel}: {name}, {faction} fraksiyonunun kendine ait arması, {n} kültür için ayrı bir sayfada",
+ "eng.factionbring.shield_page_missing": "{name}, {mod} içinde {page} sayfasında yer alıyor; kültürlerinin hiçbirinde bu sayfa yok, bu yüzden {new} orada {frame} fraksiyonunun armasını koruyor"
 }

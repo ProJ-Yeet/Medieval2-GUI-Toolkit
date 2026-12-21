@@ -12406,7 +12406,7 @@
  "eng.factionbring.names_no_text": "Imiona frakcji {faction} bez tekstu w obu modach (liczba: {n}) będą wyświetlane jako surowe identyfikatory: {names}",
  "eng.factionbring.no_names": "{faction} nie ma listy nazw w {mod}, więc {new} zachowuje {frame}.",
  "eng.factionbring.no_units": "Żadna jednostka w {mod} nie posiada własności {faction}, więc {new} utrzymuje jednostki {frame}.",
- "eng.factionbring.not_brought": "Nie przeniesiono z {mod}: miast, armii i rodziny frakcji {faction} (przydziel {new} miejsce w descr_strat.txt), skryptów i wydarzeń odwołujących się do niej, cech dostępnych tylko dla niej oraz obrazów tarcz na arkuszach logo (zastępują je obrazy frakcji {frame}).",
+ "eng.factionbring.not_brought": "Nie przeniesiono z {mod}: miast, armii i rodziny frakcji {faction} (przydziel {new} miejsce w descr_strat.txt), skryptów i wydarzeń, które ją wymieniają, oraz cech, które ma tylko ona.",
  "eng.factionbring.not_in_source": "{faction} nie jest frakcją w {mod}",
  "eng.factionbring.religion_missing": "Religia {faction} {religion} nie jest w tym modzie, więc {new} zachowuje {frame}.",
  "eng.factionbring.units_follow": "Jednostki frakcji {faction} (liczba: {n}) zostaną przeniesione przez Przenoszenie jednostek po zapisaniu {new}, każda z osobnym wpisem w Dzienniku: {list}",
@@ -16160,5 +16160,7 @@
  "eng.transfer.mount_skin_given": "TEKSTURA WIERZCHOWCA: '{mount}' nie ma tekstury dla {owners}. Używana jest tekstura frakcji {faction} z '{entry}'.",
  "transfer.mount_skin_legend": "Tekstura wierzchowca",
  "transfer.mount_skin_lead": "'{mount}' nie ma własnej tekstury dla tych frakcji. Wybierz, którą teksturę każda z nich ma nosić.",
- "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} grafik sztandaru frakcji {new} w miejsce sztandaru frakcji {frame}"
+ "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} grafik sztandaru frakcji {new} w miejsce sztandaru frakcji {frame}",
+ "eng.factionbring.laid_shield": "{rel}: {name}, własny herb frakcji {faction}, na osobnej stronie dla {n} kultur",
+ "eng.factionbring.shield_page_missing": "Frakcja {name} widnieje na stronie {page} w {mod}, ale żadna z jej kultur nie ma takiej strony, więc {new} zachowuje tam herb frakcji {frame}"
 }

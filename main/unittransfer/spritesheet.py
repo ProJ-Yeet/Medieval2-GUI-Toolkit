@@ -74,9 +74,22 @@ class Sprite:
 
 
 @dataclass
+class Page:
+    """A page's record past its name: force 32-bit, its size, and its click
+    mask, one bit a pixel at ``y * width + x``, the low bit first."""
+    force32: int
+    width: int
+    height: int
+    mask: bytes = b""
+
+
+@dataclass
 class Sheet:
     pages: List[str] = field(default_factory=list)
     sprites: List[Sprite] = field(default_factory=list)
+    page_meta: List[Page] = field(default_factory=list)
+    #: the byte the sprites start at, where another page record goes
+    pages_end: int = 0
 
     def names(self) -> List[str]:
         return [s.name for s in self.sprites]
@@ -124,11 +137,14 @@ def parse(raw: bytes) -> Sheet:
     sheet = Sheet()
     for _ in range(npages):
         sheet.pages.append(text())
-        o += 1 + 8                     # force-32-bit, width, height
+        force = card("<B")
+        width, height = card("<I"), card("<I")
         mask = card("<I")
         if o + mask > len(raw):
             raise SheetError(_i18n.msg("eng.spritesheet.a_page_mask_runs_past", "a page mask runs past the end, at byte {o}", o=o))
+        sheet.page_meta.append(Page(force, width, height, raw[o:o + mask]))
         o += mask
+    sheet.pages_end = o
     for _ in range(nsprites):
         name = text()
         if o + DESCRIPTOR > len(raw):
@@ -171,3 +187,64 @@ def add_alias(raw: bytes, name: str, like: str) -> bytes:
     enc = name.encode("latin-1")
     return (raw[:8] + struct.pack("<I", count + 1) + raw[12:]
             + struct.pack("<I", len(enc)) + enc + src.raw)
+
+
+def add_page_sprite(raw: bytes, name: str, page: str, meta: Page, like: Sprite) -> bytes:
+    """``raw`` with one more page, ``page``, and one more sprite, ``name``, on
+    it: ``like``'s sixteen bytes with the new page's index (2026-12-21, a
+    brought faction's own shield). The page record goes after the last page
+    and the sprite after the last sprite, each count raised by one, so every
+    page and sprite keeps its index. A ``meta.mask`` short of the page is
+    padded with clear bits: the engine tests a click against it without a
+    bounds check."""
+    sheet = parse(raw)
+    if not name or not all(33 <= ord(ch) < 127 for ch in name):
+        raise SheetError(_i18n.msg("eng.spritesheet.is_not_a_sprite_name", "`{name}` is not a sprite name", name=name))
+    if sheet.find(name) is not None:
+        raise SheetError(_i18n.msg("eng.spritesheet.is_already_in_the_sheet", "{name} is already in the sheet", name=name))
+    mask = meta.mask.ljust((meta.width * meta.height >> 3) + 1, b"\0")
+    npages, nsprites = struct.unpack_from("<2I", raw, 4)
+    enc = page.encode("latin-1")
+    record = (struct.pack("<I", len(enc)) + enc + struct.pack("<BII", meta.force32, meta.width, meta.height)
+              + struct.pack("<I", len(mask)) + mask)
+    body = struct.pack("<h", npages) + like.raw[2:]
+    sprite = struct.pack("<I", len(name)) + name.encode("latin-1") + body
+    return (raw[:4] + struct.pack("<2I", npages + 1, nsprites + 1) + raw[12:sheet.pages_end]
+            + record + raw[sheet.pages_end:] + sprite)
+
+
+def game_bytes(mod, rel: str) -> Optional[bytes]:
+    """The sheet the game reads for ``mod``: its own loose file, else its own
+    packs', else the one of the game folder the mod is in (loose or packed).
+    A mod that is in no game folder gets nothing past its own: the settings'
+    install is another game, and not evidence of what this one reads."""
+    from . import gamepack
+    data = Path(getattr(mod, "data", "") or "")
+    if (data / rel).is_file():
+        try:
+            return (data / rel).read_bytes()
+        except OSError:
+            return None
+    try:
+        path, found = gamepack.own_packed(rel, mod)
+        if found:
+            return Path(path).read_bytes() if path else None
+        root = Path(getattr(mod, "root", "") or "")
+        up = root.parent.parent if root.parent.name.lower() == "mods" else None
+        if up is None or not ((up / "packs").is_dir() or (up / "data").is_dir()):
+            return None
+        path, _ = gamepack.lookup(rel, None, root=up)
+        return Path(path).read_bytes() if path else None
+    except (OSError, ValueError):
+        return None
+
+
+def read_game(mod, rel: str) -> Optional[Sheet]:
+    """:func:`game_bytes` parsed, or None."""
+    raw = game_bytes(mod, rel)
+    if raw is None:
+        return None
+    try:
+        return parse(raw)
+    except SheetError:
+        return None

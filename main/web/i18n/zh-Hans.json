@@ -11150,7 +11150,7 @@
  "eng.factionbring.names_no_text": "{faction} 的 {n} 个名称在两个模组中均无文本，将显示原始标记：{names}",
  "eng.factionbring.no_names": "{faction} 在 {mod} 中没有名称列表，因此 {new} 保留 {frame} 的列表。",
  "eng.factionbring.no_units": "{mod} 中没有部队在 ownership 中列出 {faction}，因此 {new} 保留 {frame} 的部队。",
- "eng.factionbring.not_brought": "未从 {mod} 导入：{faction} 的城镇、军队和家庭（请在 descr_strat.txt 中安置 {new}）、引用它的脚本和事件、专属特质，以及标志图集上的盾徽图片（暂用 {frame} 的图片）。",
+ "eng.factionbring.not_brought": "未从 {mod} 带入：{faction} 的城镇、军队和家族（在 descr_strat.txt 中为 {new} 留出位置）、提及它的脚本和事件，以及仅属于它的特质。",
  "eng.factionbring.not_in_source": "{faction} 不是 {mod} 中的派系",
  "eng.factionbring.religion_missing": "此模组没有 {faction} 的宗教 {religion}，因此 {new} 保留 {frame} 的宗教。",
  "eng.factionbring.units_follow": "{new} 写入后，{faction} 的 {n} 种部队将通过部队转移导入，每种部队在日志中各有独立条目：{list}",
@@ -14654,5 +14654,7 @@
  "eng.transfer.mount_skin_given": "坐骑贴图：'{mount}' 没有适用于 {owners} 的贴图。将使用 '{entry}' 的 {faction} 派系贴图。",
  "transfer.mount_skin_legend": "坐骑贴图",
  "transfer.mount_skin_lead": "'{mount}' 没有适用于这些派系的自有贴图。选择每个派系要使用的贴图。",
- "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} 张 {new} 阵营的旗帜图片，替代 {frame} 阵营的旗帜图片"
+ "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} 张 {new} 阵营的旗帜图片，替代 {frame} 阵营的旗帜图片",
+ "eng.factionbring.laid_shield": "{rel}：{name}，{faction} 专属的纹章，为 {n} 种文化单独占用一页",
+ "eng.factionbring.shield_page_missing": "{name} 在 {mod} 中位于 {page}，但其任何一种文化都没有这一页，因此 {new} 会在此保留 {frame} 的纹章"
 }

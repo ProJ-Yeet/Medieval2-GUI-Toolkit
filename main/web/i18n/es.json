@@ -12254,7 +12254,7 @@
  "eng.factionbring.names_no_text": "{n} nombres de {faction} no tienen texto en ninguno de los dos mods y se verán como su identificador sin traducir: {names}",
  "eng.factionbring.no_names": "{faction} no tiene listas de nombres en {mod}, así que {new} conserva las de {frame}.",
  "eng.factionbring.no_units": "Ninguna unidad de {mod} nombra a {faction} en su ownership, así que {new} conserva las unidades de {frame}.",
- "eng.factionbring.not_brought": "No se trae de {mod}: las ciudades, ejércitos y familia de {faction} (dale a {new} un sitio en descr_strat.txt), los scripts y eventos que la nombran, los rasgos que solo ella tiene y sus imágenes de escudo en las hojas de logos (las de {frame} ocupan su lugar).",
+ "eng.factionbring.not_brought": "No se trae de {mod}: las ciudades, los ejércitos y la familia de {faction} (asigna un lugar a {new} en descr_strat.txt), los scripts y eventos que la mencionan, y los rasgos que solo ella tiene.",
  "eng.factionbring.not_in_source": "{faction} no es una facción de {mod}",
  "eng.factionbring.religion_missing": "La religión {religion} de {faction} no está en este mod, así que {new} conserva la de {frame}.",
  "eng.factionbring.units_follow": "{n} unidad(es) de {faction} llegan por la transferencia de unidades una vez escrita {new}, cada una con su propia entrada en el registro: {list}",
@@ -15878,5 +15878,7 @@
  "eng.transfer.mount_skin_given": "TEXTURA DE MONTURA: '{mount}' no tiene textura para {owners}. Se usa la textura de la facción {faction} de '{entry}'.",
  "transfer.mount_skin_legend": "Textura de montura",
  "transfer.mount_skin_lead": "'{mount}' no tiene textura propia para estas facciones. Elige cuál debe usar cada una.",
- "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} imágenes de los estandartes propios de {new} en lugar de los de {frame}"
+ "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} imágenes de los estandartes propios de {new} en lugar de los de {frame}",
+ "eng.factionbring.laid_shield": "{rel}: {name}, escudo propio de {faction}, en una página propia para {n} cultura(s)",
+ "eng.factionbring.shield_page_missing": "{name} está en {page} en {mod}, pero ninguna de sus culturas tiene esa página, así que {new} conserva allí el escudo de {frame}"
 }

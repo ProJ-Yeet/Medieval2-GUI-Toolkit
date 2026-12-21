@@ -401,6 +401,26 @@ if TEUT is not None and (TEUT / "packs").is_dir() and gamepack.pack_paths(GAME):
     check(f"its banner rows name the banner art brought for it ({len(rows)} row(s), "
           f"{len(laid_banners)} banner file(s) brought, {len(frame_named)} still the frame's)",
           rows and laid_banners and not frame_named)
+    # and its own shields, out of Teutonic's sheets onto the base game's: the
+    # end-turn scroll and the faction summary draw them by name (2026-12-21)
+    from PIL import Image  # noqa: E402
+    from unittransfer import spritesheet as ss  # noqa: E402
+    drawn = []
+    for rel, theirs in (("ui/strategy.sd", "FACTION_LOGO_NOVGOROD"), ("ui/shared.sd", "SMALL_FACTION_LOGO_NOVGOROD")):
+        e = twr.get(rel)
+        sh = ss.parse(e.data) if e is not None and e.data else None
+        sp = sh.find(theirs + "X") if sh else None
+        a = next((x for x in tp.clone.assets if sp and x.dst.endswith("/interface/" + sh.pages[sp.page])), None)
+        src = ss.parse(ss.game_bytes(Mod(groot / "mods" / "teutonic"), rel))
+        ssp = src.find(theirs)
+        tpic = fb._source_page(tp, src.pages[ssp.page], "eastern_european")
+        if a is not None:
+            got = Image.open(Path(a.root) / a.src).convert("RGBA").crop((sp.left, sp.top, sp.right, sp.bottom))
+            want = tpic.crop((ssp.left, ssp.top, ssp.right, ssp.bottom))
+            drawn.append(got.tobytes() == want.tobytes() and got.getextrema()[3][1] > 0)
+    roster = kb.to_newline(twr["descr_sm_factions.txt"].text, "\n")
+    check(f"Teutonic's own Novgorod shields come onto the base game's sheets ({drawn})",
+          drawn == [True, True] and "FACTION_LOGO_NOVGORODX" in roster)
 else:
     print("  (Kingdoms' teutonic is not installed here: the real-files check is skipped)")
 

@@ -466,14 +466,15 @@ def art_path(mod, rel: str) -> Optional[Path]:
 
 
 def logo_sheets(mod) -> Dict[str, "spritesheet.Sheet"]:
-    """``logo_index`` / ``small_logo_index`` -> the mod's own loose sheet that
-    names it. A key whose sheet is packed is left out: the game reads the one in
-    its packs, and a check with no evidence reports nothing (91)."""
+    """``logo_index`` / ``small_logo_index`` -> the sheet the game reads for
+    the mod: its own loose one, else its packs', else its game folder's
+    (2026-12-21: a name the base game's sheet lacks went unreported, R-20261220-C2105E).
+    A key with no sheet found is left out: a check with no evidence reports
+    nothing (91)."""
     from . import spritesheet
-    data = Path(getattr(mod, "data", "") or "")
     out = {}
     for key, rel in spritesheet.SHEET_OF.items():
-        sheet = spritesheet.read(data, rel)
+        sheet = spritesheet.read_game(mod, rel)
         if sheet is not None:
             out[key] = sheet
     return out

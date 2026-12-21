@@ -11769,7 +11769,7 @@
  "eng.factionbring.names_no_text": "{n} Namen von {faction} haben in keiner der beiden Mods einen Text und erscheinen als ihr roher Bezeichner: {names}",
  "eng.factionbring.no_names": "{faction} hat in {mod} keine Namenslisten, daher behält {new} die von {frame}.",
  "eng.factionbring.no_units": "Keine Einheit in {mod} nennt {faction} in ihrer ownership, daher behält {new} die Einheiten von {frame}.",
- "eng.factionbring.not_brought": "Nicht aus {mod} übernommen: die Städte, Armeen und Familie von {faction} (geben Sie {new} einen Platz in descr_strat.txt), Skripte und Ereignisse, die sie nennen, Eigenschaften, die nur sie hat, und ihre Wappenbilder auf den Logo-Sheets (die von {frame} stehen dafür).",
+ "eng.factionbring.not_brought": "Nicht aus {mod} übernommen: Städte, Armeen und Familie von {faction} (weise {new} einen Platz in descr_strat.txt zu), Skripte und Ereignisse, in denen sie genannt wird, sowie Eigenschaften, die nur sie hat.",
  "eng.factionbring.not_in_source": "{faction} ist keine Fraktion in {mod}",
  "eng.factionbring.religion_missing": "Die Religion {religion} von {faction} gibt es in dieser Mod nicht, daher behält {new} die von {frame}.",
  "eng.factionbring.units_follow": "{n} Einheit(en) von {faction} kommen per Einheitenübertragung, sobald {new} geschrieben ist, jede als eigener Eintrag im Log: {list}",
@@ -15355,5 +15355,7 @@
  "eng.transfer.mount_skin_given": "REITTIER-SKIN: '{mount}' hat keinen Skin für {owners}. Der Skin der Fraktion {faction} von '{entry}' wird verwendet.",
  "transfer.mount_skin_legend": "Reittier-Skin",
  "transfer.mount_skin_lead": "'{mount}' hat keinen eigenen Skin für diese Fraktionen. Wähle aus, welchen Skin jede Fraktion tragen soll.",
- "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} eigene Bannerbilder von {new} anstelle der Bannerbilder von {frame}"
+ "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} eigene Bannerbilder von {new} anstelle der Bannerbilder von {frame}",
+ "eng.factionbring.laid_shield": "{rel}: {name}, das eigene Wappen von {faction}, auf einer eigenen Seite für {n} Kultur(en)",
+ "eng.factionbring.shield_page_missing": "{name} befindet sich in {mod} auf {page}, aber keine Kultur der Fraktion hat diese Seite. Daher behält {new} dort das Wappen von {frame}"
 }

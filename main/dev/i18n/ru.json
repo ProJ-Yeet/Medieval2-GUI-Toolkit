@@ -12127,7 +12127,7 @@
  "eng.factionbring.names_no_text": "У имен фракции {faction} ({n}) нет текста ни в одном моде, поэтому они будут отображаться как исходные идентификаторы: {names}",
  "eng.factionbring.no_names": "У {faction} нет списков имен в {mod}, поэтому {new} сохраняет списки {frame}.",
  "eng.factionbring.no_units": "Ни у одного отряда в {mod} фракция {faction} не указана среди владельцев, поэтому {new} сохраняет отряды {frame}.",
- "eng.factionbring.not_brought": "Из мода {mod} не перенесены города, армии и семья фракции {faction} (добавьте {new} в descr_strat.txt), скрипты и события с ее упоминанием, ее уникальные черты и изображения щита на листах логотипов (вместо них используются изображения {frame}).",
+ "eng.factionbring.not_brought": "Не перенесены из {mod}: города, армии и семья фракции {faction} (выделите {new} место в descr_strat.txt), скрипты и события, в которых она упоминается, а также черты, имеющиеся только у неё.",
  "eng.factionbring.not_in_source": "{faction} не является фракцией в {mod}",
  "eng.factionbring.religion_missing": "Религии {religion} фракции {faction} нет в этом моде, поэтому {new} сохраняет религию {frame}.",
  "eng.factionbring.units_follow": "Отряды фракции {faction} ({n}) будут перенесены через Unit Transfer после записи {new}, каждый с отдельным элементом в журнале: {list}",
@@ -16290,5 +16290,7 @@
  "eng.transfer.mount_skin_reused": "ТЕКСТУРА, верховое животное: у '{mount}' в моде назначения нет текстуры для {owners}, запись остаётся без изменений. Добавьте текстуру в BMDB Editor.",
  "eng.transfer.mount_skin_given": "ТЕКСТУРА, верховое животное: у '{mount}' нет текстуры для {owners}. Используется текстура фракции {faction} из '{entry}'.",
  "transfer.mount_skin_legend": "Текстура: верховое животное",
- "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} изображений знамени фракции {new} вместо изображений знамени фракции {frame}"
+ "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} изображений знамени фракции {new} вместо изображений знамени фракции {frame}",
+ "eng.factionbring.laid_shield": "{rel}: {name}, собственный герб фракции {faction}, на отдельной странице для {n} культур",
+ "eng.factionbring.shield_page_missing": "{name} находится на странице {page} в {mod}, но ни у одной из её культур нет такой страницы, поэтому {new} сохраняет там герб фракции {frame}"
 }
