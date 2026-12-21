@@ -42,7 +42,6 @@ lines, 30 factions; DaC 1 707 lines, 31):
 """
 from __future__ import annotations
 
-import hashlib
 import re
 import shutil
 import time
@@ -51,6 +50,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
 from . import keyblock as kb
+from .keyblock import finding, sig as _sig
 from . import i18n as _i18n
 
 REL = "descr_character.txt"
@@ -70,16 +70,6 @@ class CharError(Exception):
     def __init__(self, message: str):
         super().__init__(message)
         self.message = message
-
-
-def _sig(text: str) -> str:
-    return hashlib.sha1(text.encode("utf-8", "surrogatepass")).hexdigest()[:16]
-
-
-def finding(code: str, severity: str, message: str, key: str, line: int) -> Dict:
-    """``line`` is 0-based; the finding's is 1-based."""
-    return {"code": code, "severity": severity, "fatal": severity == "fatal",
-            "message": message, "key": key, "line": line + 1}
 
 
 @dataclass

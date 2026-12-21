@@ -70,8 +70,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
 from . import (campfiles, campmap, campstrat, cleaner, config, factionclone,
-               factions as fac, keyblock as kb, modeldb as mdb, stringsbin,
-               winconds)
+               factions as fac, keyblock as kb, modeldb as mdb, winconds)
 from .logutil import file_op, log
 from . import i18n as _i18n
 

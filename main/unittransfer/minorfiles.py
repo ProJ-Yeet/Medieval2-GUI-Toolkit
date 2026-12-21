@@ -274,11 +274,6 @@ def rebel_loc(mod) -> Dict[str, str]:
     return _loc(mod, REBELS_LOC_REL)
 
 
-def resource_loc(mod) -> Dict[str, str]:
-    """``{tag: text}`` from ``text/strat.txt``, where resource names live."""
-    return _loc(mod, RESOURCES_LOC_REL)
-
-
 #: the three resources whose ``strat.txt`` tag is SINGULAR where their `type` is
 #: plural, so ``SMT_RESOURCE_<NAME>`` does not find them.
 #:
@@ -2257,8 +2252,9 @@ def _plan_culture_needs(p: MinorPlan, mod, source: str) -> None:
         return
     new, src = p.name.upper(), source.upper()
     loc = _loc(mod, "text/expanded.txt")
-    keys = sorted((k for k in loc if k == src or re.fullmatch(
-        rf"EMT_{re.escape(src)}_PRIEST(_\d+)?", k)), key=lambda k: (len(k), k))
+    priest = re.compile(rf"EMT_{re.escape(src)}_PRIEST(_\d+)?")
+    keys = sorted((k for k in loc if k == src or priest.fullmatch(k)),
+                  key=lambda k: (len(k), k))
     for k in keys:
         want = new + k[len(src):] if k == src else k.replace(f"EMT_{src}_", f"EMT_{new}_", 1)
         have = want in loc

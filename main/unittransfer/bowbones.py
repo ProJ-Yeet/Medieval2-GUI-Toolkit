@@ -95,7 +95,7 @@ def to_rigid(m: mesh.MeshFile) -> int:
     ids = bytearray(m.bone_ids)
     moved = 0
     for v in range(min(len(m.weights) // 2, len(ids) // 4)):
-        w0, w1 = m.weights[v * 2], m.weights[v * 2 + 1]
+        w1 = m.weights[v * 2 + 1]
         a, b = ids[v * 4 + 2], ids[v * 4 + 1]
         na = names[a] if a < len(names) else ""
         nb = names[b] if b < len(names) and w1 > 0 else ""

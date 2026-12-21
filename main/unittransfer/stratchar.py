@@ -77,9 +77,8 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import campmap, campstrat, stratedit
 from .campstrat import CHARACTER_TYPES, LEADERSHIP, Node, StratFile
-from .stratedit import (assemble, comment_of, faction_of, finding, indent_of,
-                        is_int, move_lines, rewrite_line, serialise,
-                        split_block)
+from .stratedit import (assemble, faction_of, finding, is_int, move_lines,
+                        rewrite_line, serialise, split_block)
 from . import i18n as _i18n
 
 #: The two ranks a character line may carry. Neither is required and only one
@@ -146,19 +145,6 @@ def find_character(sf: StratFile, faction: str, name: str,
     """
     fac = sf.faction(faction) if faction else None
     pool = characters_of(sf, fac) if fac is not None else sf.of_kind("character")
-    if line:
-        hit = next((n for n in pool if n.start + 1 == line), None)
-        if hit is not None:
-            return hit
-    low = name.strip().lower()
-    return next((n for n in pool if n.name.strip().lower() == low), None)
-
-
-def find_record(sf: StratFile, faction: str, name: str,
-                line: int = 0) -> Optional[Node]:
-    fac = sf.faction(faction) if faction else None
-    pool = (records_of(sf, fac) if fac is not None
-            else sf.of_kind("character_record"))
     if line:
         hit = next((n for n in pool if n.start + 1 == line), None)
         if hit is not None:

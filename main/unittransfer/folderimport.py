@@ -36,7 +36,7 @@ import re
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from . import edit, gamepack, loosemesh, meshfolder, modeldb
+from . import edit, gamepack, loosemesh, meshfolder
 from . import i18n as _i18n
 
 

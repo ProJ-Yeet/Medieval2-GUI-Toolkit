@@ -27,7 +27,6 @@ The editing half is one body shape for both files:
 """
 from __future__ import annotations
 
-import hashlib
 import re
 import shutil
 import time
@@ -36,9 +35,13 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
 from . import keyblock as kb
+from .keyblock import finding
 from . import i18n as _i18n
 
 ENCODING = "latin-1"
+
+#: Content signature an edit is checked against (shared with the .txt readers).
+sig = kb.sig
 
 _TAG = re.compile(r"<!--.*?-->|<\?.*?\?>|<(/?)([A-Za-z_][\w.-]*)"
                   r"((?:\s+[\w:.-]+\s*=\s*\"[^\"]*\")*)\s*(/?)>", re.S)
@@ -52,10 +55,6 @@ class LeafError(Exception):
     def __init__(self, message: str):
         super().__init__(message)
         self.message = message
-
-
-def sig(text: str) -> str:
-    return hashlib.sha1(text.encode("utf-8", "surrogatepass")).hexdigest()[:16]
 
 
 @dataclass
@@ -180,12 +179,6 @@ def leaves(doc: Doc, n: Node, stop: Tuple[str, ...] = ()) -> List[Dict]:
                             "attrs": {k: v for k, (v, _s) in c.attrs.items()}})
     walk(n, "")
     return out
-
-
-def finding(code: str, severity: str, message: str, key: str, line: int) -> Dict:
-    """``line`` is 0-based, as a node carries it; the finding is 1-based."""
-    return {"code": code, "severity": severity, "fatal": severity == "fatal",
-            "message": message, "key": key, "line": line + 1}
 
 
 def xml_findings(doc: Doc) -> List[Dict]:

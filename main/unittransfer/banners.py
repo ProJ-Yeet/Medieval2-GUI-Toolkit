@@ -50,7 +50,6 @@ tabs, its comments and its line endings.
 """
 from __future__ import annotations
 
-import hashlib
 import re
 import shutil
 import time
@@ -59,6 +58,8 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from . import keyblock as kb
+from .keyblock import finding, sig as _sig
+from .leafxml import lev as _lev
 from . import i18n as _i18n
 
 REL = "descr_banners_new.xml"
@@ -88,10 +89,6 @@ class BannerError(Exception):
     def __init__(self, message: str):
         super().__init__(message)
         self.message = message
-
-
-def _sig(text: str) -> str:
-    return hashlib.sha1(text.encode("utf-8", "surrogatepass")).hexdigest()[:16]
 
 
 @dataclass
@@ -241,11 +238,6 @@ def settings(doc: Doc) -> List[Dict]:
 # checking
 
 
-def finding(code: str, severity: str, message: str, key: str, line: int) -> Dict:
-    return {"code": code, "severity": severity, "fatal": severity == "fatal",
-            "message": message, "key": key, "line": line + 1}
-
-
 def _roster(mod) -> List[str]:
     from . import factions as fa
     try:
@@ -268,20 +260,6 @@ def _edu_banners(mod) -> List[Tuple[str, str, str, List[str]]]:
             out.append((u.type, kind.lower(), name,
                         [o.strip().lower() for o in u.ownership if o.strip()]))
     return out
-
-
-def _lev(a: str, b: str, cap: int = 3) -> int:
-    if abs(len(a) - len(b)) >= cap:
-        return cap
-    prev = list(range(len(b) + 1))
-    for i, ca in enumerate(a, 1):
-        cur = [i]
-        for j, cb in enumerate(b, 1):
-            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
-        if min(cur) >= cap:
-            return cap
-        prev = cur
-    return prev[-1]
 
 
 def _path_file(data: Path, value: str) -> Path:

@@ -134,9 +134,10 @@ def uses(data: Path) -> Dict[str, List[Dict]]:
         except OSError:
             continue
         who = ""
+        head_re = re.compile(rf"^[ \t]*{head}[ \t]+(\S+)")
         for i, ln in enumerate(text.splitlines(), 1):
             code = ln.split(";", 1)[0]
-            m = re.match(rf"^[ \t]*{head}[ \t]+(\S+)", code)
+            m = head_re.match(code)
             if m:
                 who = m.group(1)
                 continue

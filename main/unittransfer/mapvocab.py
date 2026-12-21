@@ -183,11 +183,6 @@ def feature(code: str) -> Optional[dict]:
     return _FEATURE_BY_CODE.get(code)
 
 
-def is_sea_ground(rgb: Rgb) -> bool:
-    g = ground_at(rgb)
-    return bool(g and g["code"] in SEA_GROUND)
-
-
 def is_sea_height(rgb: Rgb) -> bool:
     """**A tile is sea iff its height pixel is not greyscale, or is black.**
 

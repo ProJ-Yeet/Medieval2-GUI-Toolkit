@@ -72,6 +72,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 from . import config, edit, gamepack, keyblock as kb, luascan
+from .bmdb import _resolve_target  # same export-folder rule as the battle-model cleanup
 from .logutil import counted, file_op, fingerprint, log
 from .mod import Mod
 from . import i18n as _i18n
@@ -952,22 +953,6 @@ class CleanupPlan:
         lines += ["  " + c for c in self.changes]
         lines += ["  ! " + w for w in self.warnings]
         return "\n".join(lines)
-
-
-def _resolve_target(mod: Mod, raw: str) -> Tuple[Optional[Path], str]:
-    """The export folder as an absolute path, refusing anywhere inside the mod."""
-    if not raw:
-        return None, "choose a folder to move the unused assets into"
-    try:
-        target = Path(raw).expanduser().resolve()
-    except OSError as exc:
-        return None, f"bad destination: {exc}"
-    if target == mod.root.resolve() or mod.root.resolve() in target.parents:
-        return None, (f"'{target}' is inside {mod.name} - pick a folder outside the mod, "
-                      "otherwise the files never actually leave it")
-    if target.exists() and not target.is_dir():
-        return None, f"'{target}' is a file, not a folder"
-    return target, ""
 
 
 def plan_cleanup(mod: Mod, req: CleanupRequest) -> CleanupPlan:

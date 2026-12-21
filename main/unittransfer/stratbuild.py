@@ -24,7 +24,6 @@ entry copied from one the mod already has, all undone by Log's Undo.
 """
 from __future__ import annotations
 
-import io
 import re
 import shutil
 import time

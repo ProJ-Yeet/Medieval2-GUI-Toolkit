@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 from . import luascan
+from .luascan import _line_starts
 
 # The identifier characters a name may not sit against. Same shape as the token
 # rule the rest of the tool uses, so "gondor_archer" is not found inside
@@ -51,10 +52,6 @@ _BOUND = r"[A-Za-z0-9_]"
 
 # Folders that hold copies rather than the mod the game runs.
 SKIP_DIRS = {".git", ".svn", "__pycache__", "node_modules", "backup", "backups"}
-
-# `data/text/` is UTF-16 and keyed by `dictionary`, not by `type` - nothing in it
-# names a unit type, and reading it as latin-1 would only waste time.
-SKIP_DATA_SUBDIRS = {"text"}
 
 # Rewritten by the EDU/EOP layer itself, never here: this module would otherwise
 # fight the block edit for the same bytes.
@@ -159,13 +156,6 @@ def _covered(text: str, start: int, end: int, rivals: Sequence[re.Pattern]) -> b
             if m.start() <= start and m.end() >= end and (m.end() - m.start()) > (end - start):
                 return True
     return False
-
-
-def _line_starts(text: str) -> List[int]:
-    starts = [0]
-    for m in re.finditer(r"\n", text):
-        starts.append(m.end())
-    return starts
 
 
 def _line_of(starts: List[int], pos: int) -> int:

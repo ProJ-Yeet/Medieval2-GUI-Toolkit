@@ -31,15 +31,14 @@ tabs line up on the new campaign at once.
 """
 from __future__ import annotations
 
-import math
 import re
 from collections import deque
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import List, Optional, Sequence, Tuple
 
 from PIL import Image, ImageChops, ImageFilter
 
 from . import campmap, campstrat, mapgen, mapvocab, namekeys, osmmap
-from .mapnew import (SEA_HEIGHT, SEA_REGION, NewMapError, NewMapPlan, Province, _CARD,
+from .mapnew import (SEA_REGION, NewMapError, NewMapPlan, Province, _CARD,
                      _check_size, _finish, _grow, _hand_out, _int, _names_free, _seed_tiles,
                      _setup, _terrain, corner_view, region_colours)
 from . import i18n as _i18n

@@ -179,11 +179,6 @@ def harvest(text: str) -> Dict[str, Tuple[str, str]]:
     return out
 
 
-def harvest_tiers(text: str) -> Dict[str, str]:
-    """``{unit type: tier}`` - the tier half of :func:`harvest`."""
-    return {t: tier for t, (_, tier) in harvest(text).items() if tier}
-
-
 def apply_tiers(text: str, tiers: Dict[str, str]) -> str:
     """Write ``{unit type: tier}`` onto each unit's marker line."""
     if not tiers:
@@ -732,8 +727,6 @@ def plan(mod, *, banners: bool = True, tidy: bool = True, group: bool = True,
          marks: Optional[Dict[str, Dict[str, str]]] = None,
          style: Optional[Dict] = None) -> SortPlan:
     """What a cleanup would do to this mod's EDU, without doing any of it."""
-    from . import factions
-
     p = SortPlan(mod=mod)
     path = path_for(mod)
     if not path.is_file():

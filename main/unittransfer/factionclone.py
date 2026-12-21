@@ -1285,7 +1285,7 @@ def apply(p: ClonePlan) -> Dict:
     """Write a planned clone, with the same backups and undo as any other job."""
     import time
 
-    from . import cleaner, config, stringsbin
+    from . import cleaner, config
     from .logutil import file_op, log
 
     if p.errors:
@@ -1477,8 +1477,10 @@ def export_files(mod, art_for: Sequence[str] = ()) -> List[str]:
     here to take."""
     data = Path(mod.data)
     out: List[str] = []
+    seen = set()                    # ``out`` in order; this for the membership test
     for rel in [j.rel for j in JOBS] + list(EXPORT_EXTRA):
-        if rel not in out and (data / rel).is_file():
+        if rel not in seen and (data / rel).is_file():
+            seen.add(rel)
             out.append(rel)
     if art_for:
         path = fac.path_for(mod)
@@ -1494,7 +1496,8 @@ def export_files(mod, art_for: Sequence[str] = ()) -> List[str]:
                 files = sorted(f for f in src.rglob("*") if f.is_file()) if a.is_dir else [src]
                 for f in files:
                     rel = f.relative_to(data).as_posix()
-                    if rel not in out:
+                    if rel not in seen:
+                        seen.add(rel)
                         out.append(rel)
     return out
 

@@ -52,7 +52,6 @@ signature of the copy it was read from, and a file changed since is refused.
 """
 from __future__ import annotations
 
-import hashlib
 import re
 import shutil
 import time
@@ -61,6 +60,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from . import keyblock as kb
+from .keyblock import finding, sig as _sig
 from . import i18n as _i18n
 
 ANIMALS_REL = "descr_animals.txt"
@@ -94,10 +94,6 @@ class SideError(Exception):
 
 def _code(line: str) -> str:
     return line.split(";", 1)[0].strip()
-
-
-def _sig(text: str) -> str:
-    return hashlib.sha1(text.encode("utf-8", "surrogatepass")).hexdigest()[:16]
 
 
 def _tok_sub(line: str, index: int, value: str) -> str:
@@ -150,11 +146,6 @@ def _on_disk(data: Path, rel: str) -> bool:
         rel = rel[5:]
     p = data / rel
     return (p.is_file() and p.stat().st_size > 0) or Path(str(p) + ".dds").is_file()
-
-
-def finding(code: str, severity: str, message: str, key: str, line: int) -> Dict:
-    return {"code": code, "severity": severity, "fatal": severity == "fatal",
-            "message": message, "key": key, "line": line + 1}
 
 
 def _read(mod, rel: str) -> str:

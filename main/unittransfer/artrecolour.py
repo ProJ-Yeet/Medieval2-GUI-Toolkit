@@ -31,7 +31,7 @@ import re
 import shutil
 import time
 from pathlib import Path, PurePosixPath
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -378,16 +378,6 @@ def _plain_part(look, src, diffs):
     for _ in range(2):
         part = _grow(part) & cand
     return _solid(part)
-
-
-def _box_mean(mask, r):
-    """Fraction of set pixels in the (2r+1) square round each pixel."""
-    a = np.pad(mask.astype(np.float32), r, mode="constant")
-    c = np.cumsum(np.cumsum(a, axis=0), axis=1)
-    c = np.pad(c, ((1, 0), (1, 0)))
-    n = 2 * r + 1
-    tot = c[n:, n:] - c[:-n, n:] - c[n:, :-n] + c[:-n, :-n]
-    return tot / float(n * n)
 
 
 def _solid(mask, per=25000):

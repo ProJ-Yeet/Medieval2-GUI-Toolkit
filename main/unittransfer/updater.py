@@ -23,7 +23,7 @@ import zipfile
 
 from . import __version__, config
 from . import i18n as _i18n
-from .update_worker import MANIFEST, COMPONENTS, digest, relative_file, verify, update_locked
+from .update_worker import MANIFEST, relative_file, verify, update_locked
 
 REPO = 'ProJ-Yeet/Medieval2-GUI-Toolkit'
 RELEASES = 'https://api.github.com/repos/' + REPO + '/releases/latest'

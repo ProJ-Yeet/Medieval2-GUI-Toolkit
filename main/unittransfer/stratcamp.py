@@ -568,12 +568,6 @@ def read_row_shape(line: str, kind: str) -> RowShape:
     return shape
 
 
-def row_shapes(sf: StratFile, kind: str, faction: str) -> List[RowShape]:
-    """The shape of every line a faction's row is written on today."""
-    return [read_row_shape(sf.lines[n.start], kind)
-            for n in rows_of(sf, kind, faction)]
-
-
 def _shape_at(shapes: Sequence[RowShape], at: int, kind: str) -> RowShape:
     """The shape for the ``at``-th line of a row, when the row grew.
 
