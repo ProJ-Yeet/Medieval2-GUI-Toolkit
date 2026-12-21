@@ -1921,10 +1921,6 @@ function bldFacName(code){
   if(c)return tt('buildings.culture',{x:c.name?c.name+' ':'',code:c.code});
   return code;
 }
-function bldEventName(name){
-  const e=(bldVocab().events||[]).find(x=>x.name===name);
-  return e&&e.title?`${e.title} (${e.name})`:name;
-}
 // The JS side of Condition.text() in unittransfer/buildings.py. Kept in step
 // with it because the page previews a clause before the server ever emits one;
 // the server's version is what actually gets written.
@@ -2452,12 +2448,9 @@ function bldFacDone(){
    that faction in its EDU `ownership`, and its battle model needs a texture for
    it, or the building trains nothing / trains something untextured. Both fail
    silently in game, so they are checked as soon as a faction is ticked. */
-async function bldOwnCheck(unit,factions){
-  return (await bldOwnChecks([unit],factions))[0]||null;
-}
-// The same question for a whole bulk selection, asked in ONE request: the
-// endpoint already takes a list of checks, and a hundred round trips for a
-// hundred ticked units is a hundred round trips.
+// Asked for a whole bulk selection in ONE request: the endpoint already takes
+// a list of checks, and a hundred round trips for a hundred ticked units is a
+// hundred round trips.
 async function bldOwnChecks(units,factions){
   const b=state.bld,facs=[...factions].sort();
   const key=u=>u+'|'+facs.join(',');
@@ -2727,7 +2720,6 @@ function bldAddPoolRow(type,lvIndex,nums,conds){
   lv.caps.push(row);
   return row;
 }
-function bldAddPool(type){ bldAddPicked([type]); }
 /* Commit the picker's ticks. The rows land ticked in bulk edit as well, because
    the thing you do straight after adding twelve units is give all twelve the
    same requires clause - and hunting them back down in a list of three hundred
@@ -3205,7 +3197,6 @@ function bldAlsoCount(){
   return Object.values(also).reduce((n,byLevel)=>
     n+Object.values(byLevel).reduce((m,rows)=>m+rows.length,0),0);
 }
-function bldAlsoLines(){ return Object.keys((state.bld.work||{}).also||{}); }
 // Whether the twin building already trains a unit at one of its levels - a
 // mirror that duplicates what is there is exactly the "same unit twice" mistake
 // the checks panel above flags.

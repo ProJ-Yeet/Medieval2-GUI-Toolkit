@@ -192,14 +192,6 @@ function ugNextLevel(levels){
   const n=ugNums(levels);
   return n.length?Math.max(...n)+1:1;
 }
-// fewer levels than models: one more level per model, each one past the highest
-function ugTopUpLevels(host,modelCount){
-  const levels=csv(host.get('armour_ug_levels')||'');
-  if(levels.length>=modelCount)return false;
-  while(levels.length<modelCount)levels.push(String(ugNextLevel(levels)));
-  host.set('armour_ug_levels',ugSortLevels(levels).join(', '));
-  return true;
-}
 function gfUgLevelsWidget(host,label,cur){
   const items=ugSortLevels(csv(cur));
   const was=gfListWas(host,label);

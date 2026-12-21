@@ -43,12 +43,7 @@ async function loadCards(){
       <div class="count" style="margin-top:10px">${tt('cards.every_card_is_hashed_so_the')}</div>
     </div>`;
   state.cardsJob=job;
-  (async()=>{ while(state.cardsJob===job){
-    await new Promise(r=>setTimeout(r,300));
-    if(state.cardsJob!==job)break;
-    let p=null; try{p=await api.get('/api/progress?job='+enc(job),1);}catch(e){}
-    if(state.cardsJob===job&&p&&typeof p.pct==='number')jobPaint(p.pct,p.label||'');
-  }})();
+  jobWatch(job,()=>state.cardsJob===job);
   let a;
   try{ a=await api.get(`/api/cards/audit?mod=${enc(mod)}&job=${enc(job)}`); }
   catch(e){ state.cardsJob=null; if(stale('cards',mod))return;
@@ -340,17 +335,11 @@ function cdPayload(){
     consolidate:per(p=>[...p.cons]),
     choose:per(p=>({...p.choose}))};
 }
-async function cdPreview(){
-  const box=document.getElementById('cdPreview'); if(!box)return null;
-  box.innerHTML=`<div class="preview">${tt('common.planning')}</div>`;
-  const r=await api.post('/api/cards/plan',cdPayload());
-  if(r.error){box.innerHTML=`<div class="preview w-bad">${esc(r.error)}</div>`;return null;}
-  state.cards.plan=r;
-  box.innerHTML=cdPlanHtml(r); return r;
+function cdPreview(){
+  return planPreview('cdPreview','/api/cards/plan',cdPayload,r=>{state.cards.plan=r;},cdPlanHtml);
 }
 function cdPlanHtml(r){
-  const li=(cls,items)=>items.map(x=>`<div class="srow ${cls}"><span class="sicon">${
-      cls==='bad'?'✗':cls==='warn'?'!':'·'}</span><span class="stext">${esc(x)}</span></div>`).join('');
+  const li=srowsHtml;
   return `<div class="sum" style="margin-top:10px">
     <div class="srow shead"><span class="sicon">🧹</span><span class="stext">${tt('cards.what_this_does')}</span></div>
     ${li('',r.changes)}

@@ -27,13 +27,7 @@ async function loadBmdb(){
         <span id="jobStep">${tt('bmdb.reading_s_battle_models_modeldb',{mod:esc(mod)})}</span></div>
     </div>`;
   state.bmdbJob=job;
-  (async()=>{ while(state.bmdbJob===job){
-    await new Promise(r=>setTimeout(r,300));
-    if(state.bmdbJob!==job)break;
-    // one try, no retries: a dropped poll just means the next one paints instead
-    let p=null; try{p=await api.get('/api/progress?job='+enc(job),1);}catch(e){}
-    if(state.bmdbJob===job&&p&&typeof p.pct==='number')jobPaint(p.pct,p.label||'');
-  }})();
+  jobWatch(job,()=>state.bmdbJob===job);
   try{ state.bmdb=await api.get(`/api/bmdb/entries?mod=${enc(mod)}&job=${enc(job)}`); }
   catch(e){ state.bmdbJob=null; if(stale('bmdb',mod))return;
     main.innerHTML=`<div class="empty">${tt('bmdb.couldnt_read_the_modeldb')}<br>
@@ -893,8 +887,6 @@ async function openBmdbEntry(name){
    everything after. The pane therefore refuses such text - naming the line and
    the number it should be - and offers ⟲ Fix lengths, which is the only kind
    with a repair. */
-const bmCvEdited=()=>{const cv=state.ed&&state.ed.cv;
-  return !!(cv&&cv.kind==='bmdb'&&cv.loaded&&cv.owns);};
 function bmCvToggleHtml(){
   return `<button class="${state.ed.cv?'on':''}" title="${ttA('bmdb.show_this_entry_exactly_as_battle')}"
     onclick="bmCvToggle()">${tt('common.code_view')}</button>`;
@@ -1192,13 +1184,8 @@ function ownPayload(){
     // so the server works on every entry it finds rather than on the capped page.
     ...(all?{}:{entries:[...o.picked]})};
 }
-async function ownPreview(){
-  const box=document.getElementById('ownPreview'); if(!box)return null;
-  box.innerHTML=`<div class="preview">${tt('common.planning')}</div>`;
-  const r=await api.post('/api/bmdb/ownership_plan',ownPayload());
-  if(r.error){box.innerHTML=`<div class="preview w-bad">${esc(r.error)}</div>`;return null;}
-  state.own.plan=r;
-  box.innerHTML=ownPlanHtml(r); return r;
+function ownPreview(){
+  return planPreview('ownPreview','/api/bmdb/ownership_plan',ownPayload,r=>{state.own.plan=r;},ownPlanHtml);
 }
 /* The edit planner reports one line per entry, and this is a job that touches a
    thousand of them - so the plan box shows the shape and a sample rather than

@@ -442,21 +442,28 @@ function osmBoxDownload(){
   a.href = URL.createObjectURL(new Blob([k.st.file], {type: 'text/plain'}));
   a.download = 'bbox_coords.txt';
   a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
 /* ---------- the coastline ---------- */
+
+//: The server's progress on k.job onto the panel while one of the fetches below
+//: runs; the caller clears it when the fetch is done.
+function osmJobPoll(k){
+  return setInterval(async () => {
+    try{
+      const p = await api.get(`/api/progress?job=${enc(k.job)}`);
+      if(p && p.label){ k.pct = p.pct; k.label = p.label; osmPaint(); }
+    }catch(e){}
+  }, 800);
+}
 
 async function osmCoast(){
   const k = state.osm, c = state.cmap;
   if(!k || k.busy) return;
   k.busy = true; k.err = ''; k.job = 'osm' + Date.now(); k.pct = 0; k.label = '';
   osmPaint();
-  const poll = setInterval(async () => {
-    try{
-      const p = await api.get(`/api/progress?job=${enc(k.job)}`);
-      if(p && p.label){ k.pct = p.pct; k.label = p.label; osmPaint(); }
-    }catch(e){}
-  }, 800);
+  const poll = osmJobPoll(k);
   let r;
   try{ r = await api.post('/api/osm/coast', {mod: c.mod, job: k.job},
                           {label: tt('osmmap.fetching_the_coastline')}); }
@@ -497,12 +504,7 @@ async function osmWater(){
   if(!k || k.busy) return;
   k.busy = true; k.err = ''; k.job = 'osmw' + Date.now(); k.pct = 0; k.label = '';
   osmPaint();
-  const poll = setInterval(async () => {
-    try{
-      const p = await api.get(`/api/progress?job=${enc(k.job)}`);
-      if(p && p.label){ k.pct = p.pct; k.label = p.label; osmPaint(); }
-    }catch(e){}
-  }, 800);
+  const poll = osmJobPoll(k);
   let r;
   try{ r = await api.post('/api/osm/water', Object.assign({mod: c.mod, job: k.job}, osmWaterBody()),
                           {label: tt('osmmap.fetching_the_water')}); }
@@ -634,12 +636,7 @@ async function osmHist(){
   if(!k || k.busy || !osmHistTags().length) return;
   k.busy = true; k.err = ''; k.job = 'osmh' + Date.now(); k.pct = 0; k.label = '';
   osmPaint();
-  const poll = setInterval(async () => {
-    try{
-      const p = await api.get(`/api/progress?job=${enc(k.job)}`);
-      if(p && p.label){ k.pct = p.pct; k.label = p.label; osmPaint(); }
-    }catch(e){}
-  }, 800);
+  const poll = osmJobPoll(k);
   let r;
   try{ r = await api.post('/api/osm/historic', {mod: c.mod, job: k.job, tags: osmHistTags()},
                           {label: tt('osmmap.fetching_the_historic_sites')}); }

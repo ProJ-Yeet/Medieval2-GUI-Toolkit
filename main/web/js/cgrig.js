@@ -115,15 +115,6 @@ function crToEuler(r){
   if(Math.abs(sy) < 0.99999) return [Math.atan2(r[7], r[8]), y, Math.atan2(r[3], r[0])];
   return [Math.atan2(-r[5], r[4]), y, 0];
 }
-function crToQuat(r){
-  const tr = r[0] + r[4] + r[8];
-  let w, x, y, z;
-  if(tr > 0){ const s = Math.sqrt(tr + 1) * 2; w = s/4; x = (r[7]-r[5])/s; y = (r[2]-r[6])/s; z = (r[3]-r[1])/s; }
-  else if(r[0] > r[4] && r[0] > r[8]){ const s = Math.sqrt(1 + r[0] - r[4] - r[8]) * 2; w = (r[7]-r[5])/s; x = s/4; y = (r[1]+r[3])/s; z = (r[2]+r[6])/s; }
-  else if(r[4] > r[8]){ const s = Math.sqrt(1 + r[4] - r[0] - r[8]) * 2; w = (r[2]-r[6])/s; x = (r[1]+r[3])/s; y = s/4; z = (r[5]+r[7])/s; }
-  else{ const s = Math.sqrt(1 + r[8] - r[0] - r[4]) * 2; w = (r[3]-r[1])/s; x = (r[2]+r[6])/s; y = (r[5]+r[7])/s; z = s/4; }
-  return [w, x, y, z];
-}
 
 /* --- the rig ------------------------------------------------------------------ */
 

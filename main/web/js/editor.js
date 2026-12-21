@@ -1578,7 +1578,6 @@ function edAddArmourTier(src){
    textures that every faction inherits, the faction checklist (with a per-faction
    override panel where a faction needs its own skin), and the folder its files
    live in. */
-const TEX_KINDS=['texture','normal','sprite','attach_texture','attach_normal'];
 // the sub-folder the standard layout keeps a model's textures in - mirrors
 // edit.TEXTURE_SUBDIR, and the two have to agree or the preview lies
 const TEX_SUBDIR='textures';
@@ -2033,7 +2032,6 @@ function edRename(name,idx,v){
   const hint=document.getElementById('edmns'+idx);
   if(hint)hint.innerHTML=edNameHint(m,v);
 }
-function edSetPath(name,i,v){const me=edTouch(name);me.paths[i]=v;}
 function edResetPath(name,i){const me=edTouch(name);delete me.paths[i];
   me.copies=(me.copies||[]).filter(c=>c.i!==i); edRenderTab();}
 async function edImportPath(name,i,kind){
@@ -2281,8 +2279,7 @@ function edStale(){const e=state.ed;
   if(e&&e.plan&&!e.planStale){e.planStale=true;
   const b=document.getElementById('edPreview'); if(b)b.innerHTML=edPlanHtml(e.plan,true);}}
 function edPlanHtml(r,stale){
-  const li=(cls,items)=>items.map(x=>`<div class="srow ${cls}"><span class="sicon">${
-      cls==='bad'?'✗':cls==='warn'?'!':'·'}</span><span class="stext">${esc(x)}</span></div>`).join('');
+  const li=srowsHtml;
   return `<div class="sum" style="margin-top:10px">
     <div class="srow shead"><span class="sicon">✎</span><span class="stext">${tt('editor.pending_changes',{stale:stale?` <span class="w-warn">${tt('editor.edited_since_this_probe_press_probe')}</span>`:''})}</span></div>
     ${li('',r.changes.length?r.changes:['no changes'])}

@@ -1983,16 +1983,21 @@ function jobPaint(pct,label){
   document.getElementById('jobPct').textContent=pct+'%';
   document.getElementById('jobStep').textContent=label||'';
 }
+// The server's progress for `job`, into jobPaint's bar every 300 ms for as
+// long as live() says the job is still the one on screen.
+async function jobWatch(job,live){
+  while(live()){
+    await new Promise(r=>setTimeout(r,300));
+    if(!live())break;
+    // one try, no retries: a dropped poll just means the next one paints instead
+    let p=null; try{p=await api.get('/api/progress?job='+enc(job),1);}catch(e){}
+    if(live()&&p&&typeof p.pct==='number')jobPaint(p.pct,p.label||'');
+  }
+}
 async function runJob(job,title,note,run){
   let done=false;
   jobBox(title,note);
-  (async()=>{while(!done){
-    await new Promise(r=>setTimeout(r,300));
-    if(done)break;
-    // one try, no retries: a dropped poll just means the next one paints instead
-    let p=null; try{p=await api.get('/api/progress?job='+enc(job),1);}catch(e){}
-    if(!done&&p&&typeof p.pct==='number')jobPaint(p.pct,p.label||'');
-  }})();
+  jobWatch(job,()=>!done);
   try{ return await run(); } finally{ done=true; }
 }
 async function doApply(){

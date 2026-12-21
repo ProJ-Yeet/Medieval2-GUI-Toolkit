@@ -262,15 +262,20 @@ function armTexWatch(path){
   ARM.texWatch.add(path);
   if(ARM.texTimer) return;
   ARM.texTimer = setInterval(async () => {
-    if(state.mode !== 'armory' || !ARM.texWatch.size) return;
-    for(const path of ARM.texWatch){
-      let r;
-      try{ r = await api.get('/api/armory/sheet/stamp?path=' + enc(path)); }catch(e){ continue; }
-      if(!r || !r.stamp) continue;
-      const was = ARM.sheetStamp[path];
-      ARM.sheetStamp[path] = r.stamp;
-      if(was && was !== r.stamp) armTexReload(path);
-    }
+    // one round at a time: a slow answer let the next tick ask the same stamps
+    // again and could reload a changed sheet twice
+    if(state.mode !== 'armory' || !ARM.texWatch.size || ARM.texAsking) return;
+    ARM.texAsking = true;
+    try{
+      for(const path of ARM.texWatch){
+        let r;
+        try{ r = await api.get('/api/armory/sheet/stamp?path=' + enc(path)); }catch(e){ continue; }
+        if(!r || !r.stamp) continue;
+        const was = ARM.sheetStamp[path];
+        ARM.sheetStamp[path] = r.stamp;
+        if(was && was !== r.stamp) armTexReload(path);
+      }
+    }finally{ ARM.texAsking = false; }
   }, 1500);
 }
 
