@@ -35,7 +35,6 @@ import os
 import sys
 import threading
 import time
-import traceback
 import webbrowser
 from pathlib import Path
 
@@ -344,7 +343,7 @@ def _run_server(log, port: int, verbose: bool, keep_console: bool,
                f"{hint[0].upper()}{hint[1:]}.\n\nDetails: {startup.server_log_path()}")
         return 1
     except Exception:
-        log.error("Medieval 2 GUI Toolkit crashed:\n%s", traceback.format_exc())
+        log.exception("Medieval 2 GUI Toolkit crashed:")
         _alert(f"Medieval 2 GUI Toolkit crashed.\n\nSee {startup.server_log_path()} "
                "for the traceback.")
         return 1

@@ -44,7 +44,6 @@ Two deliberate refusals, both of them "we cannot prove this is safe":
 from __future__ import annotations
 
 import hashlib
-import logging
 import re
 import shutil
 import time
@@ -53,7 +52,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
 from . import config, edit, luascan
-from .logutil import counted, file_op, fingerprint, log
+from .logutil import block, counted, file_op, fingerprint, log
 from .mod import Mod
 from . import i18n as _i18n
 
@@ -102,7 +101,7 @@ def _reporter(progress: Progress) -> Callable[[float, str], None]:
         try:
             progress(max(0, min(100, int(pct))), label)
         except Exception:
-            logging.getLogger(__name__).debug("progress sink raised", exc_info=True)
+            log.debug("progress sink raised", exc_info=True)
     return report
 
 
@@ -639,12 +638,10 @@ def apply_cleanup(plan: CleanupPlan, progress: Progress = None) -> Dict:
 
 def _log_cleanup_plan(plan: CleanupPlan) -> None:
     log.info("  removing the art of %d dictionary/ies nothing claims", plan.removed)
-    log.info("  folding %d card(s) into the merc folder", plan.consolidated)
-    for _src, rel in plan.copies[:200]:
-        log.info("    + %s", rel)
-    log.info("  taking %d file(s) out, freeing %.1f MB",
-             len(plan.deletes), plan.freed / 1048576)
-    for rel in plan.deletes[:200]:
-        log.info("    - %s", rel)
+    # each list on screen up to logutil's limit, in the file in full
+    block(f"  folding {plan.consolidated} card(s) into the merc folder",
+          [f"+ {rel}" for _src, rel in plan.copies])
+    block(f"  taking {len(plan.deletes)} file(s) out, freeing {plan.freed / 1048576:.1f} MB",
+          [f"- {rel}" for rel in plan.deletes])
     for w in plan.warnings:
         log.warning("  ! %s", w)

@@ -35,6 +35,9 @@ from .logutil import log
 #: like everything else this tool writes).
 _CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
 
+#: cache keys of art already reported as undecodable this session
+_WARNED: set = set()
+
 # 1x1 transparent PNG
 _BLANK_PNG = (
     b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
@@ -191,8 +194,14 @@ class IconCache:
             # Present and undecodable. The measurement costs a stat and, at
             # worst, a second failed open on a file that has just proved it
             # fails fast - and it is the sentence that goes on the panel.
-            why = fault(src) or "will not decode"
-            log.warning("ICON   %s %s", src, why)
+            # Said once per file as it now is (``cached`` is keyed on its size
+            # and mtime): the blank is not cached, so every view of a grid asks
+            # again, and a warning each time flooded the console.
+            first = cached not in _WARNED
+            why = (fault(src) or "will not decode") if (first or strict) else ""
+            if first:
+                _WARNED.add(cached)
+                log.warning("ICON   %s %s", src, why)
             if strict:
                 raise ArtUnreadable(src, why)
             # Deliberately NOT cached. The blank is a stand-in for a file that

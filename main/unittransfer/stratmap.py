@@ -63,7 +63,6 @@ it all back - the same contract :mod:`unittransfer.bmdb` makes.
 """
 from __future__ import annotations
 
-import logging
 import re
 import shutil
 import time
@@ -73,7 +72,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 from . import config, edit, gamepack, keyblock as kb, luascan
 from .bmdb import _resolve_target  # same export-folder rule as the battle-model cleanup
-from .logutil import counted, file_op, fingerprint, log
+from .logutil import block, counted, file_op, fingerprint, log
 from .mod import Mod
 from . import i18n as _i18n
 
@@ -146,7 +145,7 @@ def _reporter(progress: Progress) -> Callable[[float, str], None]:
         try:
             progress(max(0, min(100, int(pct))), label)
         except Exception:                       # a sink must never break the job
-            logging.getLogger(__name__).debug("progress sink raised", exc_info=True)
+            log.debug("progress sink raised", exc_info=True)
     return report
 
 
@@ -825,12 +824,15 @@ def _log_audit(mod: Mod, a: dict) -> None:
              "%d orphan file(s) totalling %d bytes, %d .lua scanned",
              mod.name, a["entry_count"], a["name_count"], len(a["unused"]),
              len(a["mentioned"]), len(a["orphans"]), a["orphan_bytes"], a["lua_files"])
-    for u in a["unused"]:
-        log.info("  unused  %-32s %d file(s), %d on disk", u["entry"],
-                 len(u["files"]), u["on_disk"])
-    for m in a["mentioned"][:200]:
-        log.info("  kept    %-32s named in %s%s", m["entry"], m["file"],
-                 " (in a comment)" if m["in_comment"] else "")
+    # each list on screen up to logutil's limit, in the file in full
+    if a["unused"]:
+        block(f"  unused ({len(a['unused'])}):",
+              [f"{u['entry']:<32} {len(u['files'])} file(s), {u['on_disk']} on disk"
+               for u in a["unused"]])
+    if a["mentioned"]:
+        block(f"  kept, mentioned only ({len(a['mentioned'])}):",
+              [f"{m['entry']:<32} named in {m['file']}"
+               f"{' (in a comment)' if m['in_comment'] else ''}" for m in a["mentioned"]])
 
 
 def overview(mod: Mod, progress: Progress = None) -> dict:
@@ -1199,16 +1201,13 @@ def apply_cleanup(plan: CleanupPlan, progress: Progress = None) -> Dict:
 
 def _log_cleanup_plan(plan: CleanupPlan) -> None:
     """Exactly what the cleanup is about to remove and move - by name."""
-    log.info("  removing %d strat model(s) from %s", len(plan.entry_deletes), REL)
-    for name in plan.entry_deletes:
-        log.info("    - %s", name)
-    log.info("  exporting %d file(s), %d of them named by nothing",
-             len(plan.exports), plan.orphan_count)
-    for _src, rel in plan.exports[:200]:
-        log.info("    > %s", rel)
+    # each list on screen up to logutil's limit, in the file in full
+    block(f"  removing {len(plan.entry_deletes)} strat model(s) from {REL}",
+          [f"- {name}" for name in plan.entry_deletes])
+    block(f"  exporting {len(plan.exports)} file(s), {plan.orphan_count} of them named by nothing",
+          [f"> {rel}" for _src, rel in plan.exports])
     if plan.kept_files:
-        log.info("  leaving %d shared file(s) in place", len(plan.kept_files))
-        for rel in plan.kept_files[:100]:
-            log.info("    = %s", rel)
+        block(f"  leaving {len(plan.kept_files)} shared file(s) in place",
+              [f"= {rel}" for rel in plan.kept_files])
     for w in plan.warnings:
         log.warning("  ! %s", w)

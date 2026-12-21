@@ -45,7 +45,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import config, gamepack, mesh
-from .logutil import log
+from .logutil import caught, log
 from .cas import CasError as _CasError
 from . import i18n as _i18n
 
@@ -175,12 +175,12 @@ def catalogue(mod) -> dict:
     try:
         chars = armtargets.character_rows(mod)
     except Exception as exc:                 # a broken descr_strat must not hide the units
-        log.warning("ARMORY character models of %s not listed: %s", mod.name, exc)
+        caught("ARMORY character models of %s not listed: %s", mod.name, exc)
         chars = []
     try:
         mounts = armtargets.mount_rows(mod)
     except Exception as exc:
-        log.warning("ARMORY mounts of %s not listed: %s", mod.name, exc)
+        caught("ARMORY mounts of %s not listed: %s", mod.name, exc)
         mounts = []
     for row in chars + mounts:
         row["missing"] = row["entry"] not in known
@@ -188,7 +188,7 @@ def catalogue(mod) -> dict:
     try:
         siege = armengine.rows(mod)
     except Exception as exc:
-        log.warning("ARMORY siege engines of %s not listed: %s", mod.name, exc)
+        caught("ARMORY siege engines of %s not listed: %s", mod.name, exc)
         siege = []
     return {"mod": mod.name, "entries": entries, "units": units,
             "characters": chars, "mounts": mounts, "engines": siege}

@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import logging
 import os
 from pathlib import Path
 import re
@@ -23,6 +22,7 @@ import zipfile
 
 from . import __version__, config
 from . import i18n as _i18n
+from .logutil import caught
 from .update_worker import MANIFEST, relative_file, verify, update_locked
 
 REPO = 'ProJ-Yeet/Medieval2-GUI-Toolkit'
@@ -30,7 +30,6 @@ RELEASES = 'https://api.github.com/repos/' + REPO + '/releases/latest'
 MAX_DOWNLOAD = 256 * 1024 * 1024
 MAX_EXPANDED = 1024 * 1024 * 1024
 CHECK_INTERVAL = 6 * 60 * 60
-log = logging.getLogger(__name__)
 
 
 def version(text):
@@ -207,7 +206,7 @@ class UpdateManager:
                 if stage and not complete and stage.resolve().is_relative_to(self.folder.resolve()) and stage.resolve() != self.folder.resolve():
                     shutil.rmtree(stage, ignore_errors=True)
         except Exception as exc:
-            log.warning('Update check/download failed: %s', exc)
+            caught('Update check/download failed: %s', exc)
             self.report(phase='error', error=str(exc))
         finally:
             with self.lock:
@@ -274,6 +273,6 @@ def apply_on_launch(root, port, no_browser=False):
                          cwd=worker, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         return True
     except Exception as exc:
-        log.warning('Update installation postponed: %s', exc)
+        caught('Update installation postponed: %s', exc)
         config._write_json(root / 'config/updates/state.json', {'phase': 'error', 'error': str(exc)})
         return False
