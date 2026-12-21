@@ -652,7 +652,7 @@ async function cgPeekV3(pk){
   const from = await cgRideEntry(pk.info, pk.entry);
   if(CG_UNIT.peek !== pk) return;
   pk.from = from; cgPeekHead();
-  await v3Mount('cgPeekV3', state.src, pk.entry, from);
+  await v3Mount('cgPeekV3', state.src, pk.entry, from, cgOwnersOf(pk.info));
   if(CG_UNIT.peek !== pk || !cgPeekLive()) return;
   // the owner's own sheet, as the card (cgOwnerSkin)
   const v = cgPeekLive(), skins = (v.info && v.info.skins) || [], f = cgOwnerSkin(pk.info, skins);
@@ -927,8 +927,12 @@ function cgTexHtml(){
   const c = cg();
   // 2026-11-25: one choice a texture, its factions said beside it, not every faction a choice
   const at = c.texFaction ? cgSkinOf(c.texFaction) : -1;
+  // 2026-12-21: a choice stands for the unit's owner wearing that sheet, else its first
+  // faction: the mount follows it, and SSHIM's kievan_rus horse is not hungary's (D44E19)
+  const owners = cgOwnersOf(((CG_UNIT.units || {}).list || []).find(x => x.type === CG_UNIT.unit) || {});
+  const rep = k => owners.find(f => k.factions.some(x => x.toLowerCase() === f)) || k.factions[0];
   return cgField(tt('cards.gen_tex'), `<select onchange="cgTexPick(this.value)"><option value="">${tt('cards.gen_tex_default')}</option>
-    ${(CG_UNIT.skins || []).map((k,i) => k.exists === false || !(k.factions || []).length ? '' : `<option value="${esc(k.factions[0])}"${at === i ? ' selected' : ''}>${esc(cgTexLabel(k, i))}</option>`).join('')}</select>`, tt('cards.gen_tex_title'));
+    ${(CG_UNIT.skins || []).map((k,i) => k.exists === false || !(k.factions || []).length ? '' : `<option value="${esc(rep(k))}"${at === i ? ' selected' : ''}>${esc(cgTexLabel(k, i))}</option>`).join('')}</select>`, tt('cards.gen_tex_title'));
 }
 /* "Texture 2: england, france, ..." */
 function cgTexLabel(k, i){
@@ -945,10 +949,11 @@ function cgPeekTexHtml(){
 const cgSkinOf = f => f ? Math.max(0, (CG_UNIT.skins || []).findIndex(k => (k.factions || []).includes(f))) : 0;
 /* The first of the unit's owners (rebels and mercenaries last) that a sheet of
    the model lists, '' when only one sheet is drawn. */
+const cgOwnersOf = u => ((u && u.factions) || []).map(f => f.toLowerCase()).sort((x, y) => Number(['slave','merc'].includes(x)) - Number(['slave','merc'].includes(y)));
 function cgOwnerSkin(u, skins){
   skins = (skins || CG_UNIT.skins || []).filter(k => k.exists !== false);
   if(skins.length < 2) return '';
-  const owners = (u.factions || []).map(f => f.toLowerCase()).sort((x, y) => Number(['slave','merc'].includes(x)) - Number(['slave','merc'].includes(y)));
+  const owners = cgOwnersOf(u);
   return owners.find(f => skins.some(k => (k.factions || []).map(x => x.toLowerCase()).includes(f))) || '';
 }
 async function cgTexPick(f){

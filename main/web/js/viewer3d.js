@@ -290,6 +290,7 @@ async function v3Open(mod, entry){
    that owner's. None of them has one: the first skin, as before. */
 async function v3Mount(hostId, mod, entry, animEntry, factions){
   if(v3 && v3.host === hostId && v3.entry === entry && v3.mod === mod && !v3.loose && (v3.animEntry || '') === (animEntry || '')){
+    if(factions && factions.length) v3.factions = factions;
     const at = factions && factions.length && v3.info ? v3SkinFor(v3.info.skins, factions) : -1;
     if(at >= 0 && at !== v3.skin){
       v3SetSkin(at);
@@ -413,7 +414,7 @@ async function v3Begin(mod, entry, host, cas, loose, animEntry, factions){
   // main sheet and the attachment sheet a faction uses together - and a pair
   // has no one path to name it by
   const skin0 = factions && factions.length ? Math.max(0, v3SkinFor(info.skins, factions)) : 0;
-  v3 = {mod, entry, info, cas: cas || '', loose: loose || '', host: host || '', lod: 0, skin: skin0, animEntry: animEntry || '',
+  v3 = {mod, entry, info, cas: cas || '', loose: loose || '', host: host || '', lod: 0, skin: skin0, animEntry: animEntry || '', factions: factions || [],
         geo: null, tex: null, texAtt: null, hidden: {}, variant: {},
         wire: false, spin: false, uv: false,
         // the UV layout pane: whether it is open, how it is framed (null until

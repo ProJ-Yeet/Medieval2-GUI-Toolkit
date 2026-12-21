@@ -1195,7 +1195,11 @@ function v3AnimCrewStep(g, root){
    skin's factions the mount has a sheet for (v3SkinFor), else the first the
    mod ships. */
 function v3AnimMountSkin(info){
-  const skins = (info && info.skins) || [], at = v3SkinFor(skins, ((v3 && v3Skin()) || {}).factions);
+  // 2026-12-21: a sheet several factions share rides the horse of the one the
+  // model is looked at from (v3.factions), before the sheet's first (D44E19)
+  const mine = ((v3 && v3Skin()) || {}).factions || [], low = mine.map(f => (f || '').toLowerCase());
+  const own = ((v3 && v3.factions) || []).filter(f => low.includes((f || '').toLowerCase()));
+  const skins = (info && info.skins) || [], at = v3SkinFor(skins, own.concat(mine));
   return at >= 0 ? skins[at] : skins.find(s => s.exists) || null;
 }
 
