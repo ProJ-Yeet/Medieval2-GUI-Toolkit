@@ -12287,7 +12287,6 @@
 "eng.sheets.extract_the_edb_into_the_mod_before_applying_balance_changes": "Extract the EDB into the mod before applying balance changes",
 "eng.sheets.the_edb_changed_after_preview": "The EDB changed after preview",
 "eng.sheets.multipliers_must_be_positive": "multipliers must be positive",
-"eng.sheets.invalid_balance_override": "invalid balance override",
 "eng.sheets.override_must_select_a_unit_building_or_level": "override must select a unit, building or level",
 "eng.sheets.invalid_multiplier_value1": "invalid multiplier: {value1}",
 "sheets.recruitment": "EDB recruitment",

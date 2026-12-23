@@ -562,10 +562,14 @@ game, from its packs, and the build refuses an archive with a stale
 ## Command-line transfer
 
 ```bash
-python main/transfer_cli.py --from "<source mod>" --to "<dest mod>" --unit "Unit Name" --out transfers/out
+python main/transfer_cli.py --from "<source mod>" --to "<dest mod>" --unit "Unit Name"
 ```
 
-`--list` shows the source mod's unit types. `--dry-run` plans without writing.
+It writes into the destination mod as the app does, with backups and an entry in
+the app's Log to undo it, and asks first (`--yes` skips the question). `--list`
+shows the source mod's unit types. `--dry-run` plans without writing. When the
+destination has a unit of that name the copy is renamed; `--replace` writes over
+it instead.
 
 ## Tests
 

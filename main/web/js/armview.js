@@ -378,21 +378,12 @@ function armXformUpdate(){
       const a1 = Math.atan2(x.mouse[1] - x.centre[1], x.mouse[0] - x.centre[0]);
       deg = (a1 - a0) * 180 / Math.PI;
     }
-    if(x.hinge && x.axis == null){
-      // the way the pointer goes round, whichever end of the hinge faces the viewer
-      v = m3about(x.hinge, typed != null || v3Dot(x.hinge, armCamAxes().fwd) < 0 ? deg : -deg);
-      x.value = `${tt('armory.hinge')} ${deg.toFixed(1)}°`;
-      for(const s of x.snap){ s.o.t = s.t.slice(); s.o.r = s.r.slice(); s.o.s = s.s.slice(); }
-      armGroupApply(x.snap, x.c, x.kind, v);
-      armFrame();
-      return;
-    }
-    const axis = x.axis == null ? x.viewAxis : x.axis;
-    // the page mirrors x: a turn the mouse makes one way on screen is the
-    // other way in the game's space about y and z; a typed angle is the
-    // game's own
-    v = m3axis(axis, typed != null || axis === 0 ? deg : -deg);
-    x.value = `${ARM_AXIS_NAME[axis]} ${deg.toFixed(1)}°`;
+    const hinge = x.hinge && x.axis == null, axis = x.axis == null ? x.viewAxis : x.axis;
+    const u = hinge ? x.hinge : [0, 1, 2].map(k => k === axis ? 1 : 0);
+    // the way the pointer goes round, whichever end of the axis faces the
+    // viewer; a typed angle is the game's own
+    v = m3about(u, typed != null || v3Dot(u, armCamAxes().fwd) < 0 ? deg : -deg);
+    x.value = `${hinge ? tt('armory.hinge') : ARM_AXIS_NAME[axis]} ${deg.toFixed(1)}°`;
   }else{
     let f = 1;
     if(typed != null) f = typed;

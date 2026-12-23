@@ -137,7 +137,7 @@ def lookup_index(project):
 def overrides(project,stage,row,explain=None):
     candidates=[]
     for i,rule in enumerate(project.get('balance_overrides',[])):
-        if not isinstance(rule,dict) or rule.get('stage') not in STAGES:sheets.fail(_i18n.msg('eng.sheets.invalid_balance_override','invalid balance override'))
+        if not isinstance(rule,dict) or rule.get('stage') not in STAGES:sheets.fail(_i18n.msg('eng.sheets.invalid_balance_override','Each override requires a stage, selector and value'))
         keys=[k for k in ('unit','building','level') if rule.get(k)]
         if not keys:sheets.fail(_i18n.msg('eng.sheets.override_must_select_a_unit_building_or_level','override must select a unit, building or level'))
         if rule['stage']==stage and all(rule[k]==row[k] for k in keys):candidates.append((len(keys),i,rule['value']))
