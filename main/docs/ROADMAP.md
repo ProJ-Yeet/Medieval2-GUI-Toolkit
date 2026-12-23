@@ -951,6 +951,30 @@ rows, which became Phases 56-73 and 25-27. Their write-ups are in
 `ROADMAP_ARCHIVE.md`, with how the ratings were reconciled with the 2026-09-05
 triage board.
 
+## Phases 132 to 141 - from M2EX Total Mod, planned 2026-12-23
+
+Planned only, on the user's word ("just document it and mark all the changes
+that we can do in stages and dont directly go onto it"): **none of these starts
+until the user names it.** Source, licence (MIT, plus the author's own yes), the
+full comparison and the reasons are in `upstream/M2EX_TOTAL_MOD.md`. Sizes: S is
+a sitting, M a feature, L several features. In the recommended order:
+
+| Phase | Stage | Pieces | Size | Needs |
+|---|---|---|---|---|
+| **132** | Fixes and checks the comparison found | **a** two requests unpacking one packed file no longer fail (`gamepack.extract`); **b** M2EX `soldiers { }` units read with all their models, in the EDU reader, the model cleaner, Transfer and the viewer; **c** Health: a hireable unit's model without a `merc` skin, officers on a `soldiers { }` unit, its models on different skeletons, two units with the same card, more than 33 recruits in one town; **d** a gun, siege or elephant unit missing from `descr_sounds_weapons.txt`, checked and carried by Transfer; **e** a modeldb with one broken entry still opens to look at; **f** where a new ancillary is written | M | - |
+| **133** | Every armour level side by side | the levels in one view with captions, one action on all of them; officers the same way | M | - |
+| **134** | Units that look the same | one row per visible mesh, across mods; "same body, other weapons"; stand-in models named | M | - |
+| **135** | Mark now, apply later | to delete, same as the previous level, drop this level's model, a comment; one plan, one Undo; the skeleton check before a soldier line changes | M | 133 |
+| **136** | Unit library | a mod's units kept without the mod: gather, check, browse and transfer from it | M | - |
+| **137** | Stats from tags | tags on Unit Sheets, guesses, tables, reasons, prices, outliers, back to the first values | L | 134, a decision |
+| **138** | Weapon swap in Armory | a weapon from one model into another's hands, its art packed into free space; gunmen as the first recipe | L | - |
+| **139** | Map helpers | **a** land a town cannot reach; **b** carve a province out of its neighbours; **c** smooth a coast; **d** split a mercenary pool by province; **e** starting buildings by size | L | - |
+| **140** | M2EX add-ons | **a** army sort; **b** upcoming events; **c** recruitment filter; **d** recruiting for forts; **e** unit upgrades; **f** map tint | L | M2EX to test on |
+| **141** | Wider battle settlements | towns and castles stretched for large units | L | a decision, and its provenance settled |
+
+132a and 132b are bugs in what ships today, so they come first whatever else is
+picked.
+
 ## Phase 119 - Keyforce Tools ported, through a hidden Blender
 
 The user's Keyforce Tools add-on (Blender 5.2; source, docs and tuning
