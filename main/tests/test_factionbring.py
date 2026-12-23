@@ -429,6 +429,72 @@ if TEUT is not None and (TEUT / "packs").is_dir() and gamepack.pack_paths(GAME):
     check(f"its shown name and event texts are Teutonic's (name {shown.get('NOVGORODX')!r}, "
           f"{len(same)} of {len(emt)} event texts)",
           theirs.get("NOVGOROD") and shown.get("NOVGORODX") == theirs["NOVGOROD"] and emt and len(same) == len(emt))
+    # 2026-12-23 (R-20261222-7F0F63): a mod on M2EX's text models with the base
+    # game's own units (none shared) and one model that already names novgorod.
+    # Its campaign armies and captains were invisible, its city banner black
+    # and its army banners Russia's.
+    from unittransfer import modeltext as mt  # noqa: E402
+    from unittransfer import sidefiles as sf  # noqa: E402
+    textd = groot / "mods" / "TextDest" / "data"
+    for pk in gamepack.packs(GAME):
+        for name in pk.entries:
+            rel = name[5:] if name.startswith("data/") else ""
+            if rel.endswith((".txt", ".xml")) and not rel.startswith(("animations/", "sounds/")):
+                (textd / rel).parent.mkdir(parents=True, exist_ok=True)
+                (textd / rel).write_bytes(gamepack.read_bytes(rel, GAME))
+    (textd / "unit_models").mkdir(parents=True, exist_ok=True)
+    (textd / "unit_models" / "battle_models.modeldb").write_bytes(
+        gamepack.read_bytes("unit_models/battle_models.modeldb", GAME))
+    listed = mt.text_from_db(Mod(textd.parent).modeldb)
+    listed += ("\r\ntype leftover\r\nskeleton MTW2_Swordsman\r\nmesh a/b.mesh, 80\r\n"
+               "texture novgorod, a/b.texture, a/n.texture, a/s.spr\r\n")
+    (textd / mt.TEXT_REL).write_bytes(listed.encode("latin-1"))
+    (textd / mt.CAPS_REL).write_bytes(b"model_battle_source text\r\n")
+    tm = Mod(textd.parent)
+    xp = fb.plan(tm, Mod(groot / "mods" / "teutonic"), {"faction": "novgorod", "new": "novgorod"})
+    xw = {e.rel: e for e in xp.clone.written()}
+    skins = {e.name: {t.faction.lower() for t in e.main_textures}
+             for e in mt.parse(xw[mt.TEXT_REL].text if mt.TEXT_REL in xw else listed)}
+    russian = [n for n, f in skins.items() if "russia" in f]
+    unskinned = [n for n in russian if "novgorod" not in skins[n]]
+    check(f"text models: every one of the {len(russian)} models {xp.frame} wears is skinned for it "
+          f"({len(unskinned)} not: {unskinned[:3]}), {len(xp.shared)} unit(s) shared",
+          tm.text_models and not xp.shared and len(russian) > 50 and not unskinned)
+    check("text models: the .modeldb the game does not read is left alone",
+          "unit_models/battle_models.modeldb" not in xw)
+    # a captain's model the frame has no record in: only the skin step reaches it
+    bare_cap = re.sub(r"(?im)^texture(_attachments)?[ \t]+russia[ \t]*,.*\r?\n", "",
+                      listed[listed.index("northern_captain"):].split("\r\n\r\n")[0])
+    cut = listed.index("northern_captain")
+    rest = listed[cut:]
+    (textd / mt.TEXT_REL).write_bytes(
+        (listed[:cut] + bare_cap + rest[len(rest.split("\r\n\r\n")[0]):]).encode("latin-1"))
+    cp = fb.plan(Mod(textd.parent), Mod(groot / "mods" / "teutonic"), {"faction": "novgorod", "new": "novgorod"})
+    cw = {e.rel: e for e in cp.clone.written()}
+    cap = next(e for e in mt.parse(cw[mt.TEXT_REL].text) if e.name == "northern_captain")
+    check("text models: a captain's model with no skin for the frame gets one in the text file",
+          not any(t.faction == "russia" for t in cap.main_textures)
+          and [t.faction for t in cap.main_textures].count("novgorod") == 1
+          and "unit_models/battle_models.modeldb" not in cw)
+    dsts = [a.dst.lower() for a in xp.clone.assets]
+    check("the campaign symbol's own banner texture comes with it",
+          "models_strat/symbol_novgorod.cas" in dsts
+          and "models_strat/textures/#banner_symbol_novgorod.tga" in dsts)
+    std = [r for r in sf.parse_standards(kb.to_newline(xw["descr_standards.txt"].text, "\n"))[1]
+           if r.kind == "symbols"] if "descr_standards.txt" in xw else []
+    fsheets = [r.values[0] for r in std if r.section == "factions"]
+    rec26 = fb._find(fb.fac.parse_text(xw[fb.fac.REL].text), "novgorod")
+    check(f"its army banner's symbol sheet is added after the mod's six and picked "
+          f"({len(fsheets)} sheets, index {rec26.get('standard_index')})",
+          len(fsheets) == 7 and len(std) == 9 and rec26.get("standard_index") == "26"
+          and fsheets[6].lower() in dsts)
+    # a roster already counting past its own sheets (DaC) is not shifted
+    ros = (textd / fb.fac.REL).read_bytes()
+    (textd / fb.fac.REL).write_bytes(re.sub(rb"(?m)^(standard_index\s+)12\b", rb"\g<1>25", ros, count=1))
+    sp = fb.plan(Mod(textd.parent), Mod(groot / "mods" / "teutonic"), {"faction": "novgorod", "new": "novgorod"})
+    sw = {e.rel: e for e in sp.clone.written()}
+    check("a roster that counts past its own sheets gets a warning, not a new sheet",
+          "descr_standards.txt" not in sw and any("standard_index" in w for w in sp.warnings))
 else:
     print("  (Kingdoms' teutonic is not installed here: the real-files check is skipped)")
 

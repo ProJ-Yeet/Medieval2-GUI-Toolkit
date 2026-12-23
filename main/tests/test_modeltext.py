@@ -264,6 +264,13 @@ cl, n5 = _fc.clone_text_models(kb.to_newline(TEXT5, "\n"), "england", "wales")
 check(f"a faction clone copies both kinds of texture line ({n5})",
       n5 == 4 and "texture_attachments\t\twales, u/a.texture, u/an.texture" in cl
       and _fc.clone_text_models(cl, "england", "wales")[1] == 0)
+# 2026-12-23 (R-20261222-7F0F63): one model that already named the new faction
+# was read as "already cloned", and no other model got a skin
+held = "type\t\tkeep\ntexture\t\twales, k.texture, kn.texture, k.spr\n\n" + kb.to_newline(TEXT5, "\n")
+cl2, n52 = _fc.clone_text_models(held, "england", "wales")
+check(f"a model that already has the new faction does not stop the others being skinned ({n52})",
+      n52 == 4 and cl2.count("wales, k.texture") == 1
+      and _fc.clone_text_models(cl2, "england", "wales") == (cl2, 0))
 
 print("\n6) a .modeldb mod switched to text models (modeltext.convert)")
 d6 = tmp / "six"
