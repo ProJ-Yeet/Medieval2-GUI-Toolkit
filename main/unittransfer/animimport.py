@@ -33,7 +33,7 @@ import math
 import struct
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Tuple
 
 from . import animconvert, casanim
 from . import i18n as _i18n

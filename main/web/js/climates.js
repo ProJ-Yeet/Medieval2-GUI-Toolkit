@@ -137,11 +137,6 @@ function cclSetHex(hex){
   cclSet('rgb', [(n >> 16) & 255, (n >> 8) & 255, n & 255]);
 }
 
-function cclHex(rgb){
-  return '#' + (rgb || [0, 0, 0]).map(
-    v => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, '0')).join('');
-}
-
 function cclBody(){
   const k = state.ccl;
   return {mod: k.mod, campaign: k.campaign, code: k.code.trim(),
@@ -239,7 +234,7 @@ function cclSlotsHtml(d){
       s.spare ? ' spare' : ''}"
     onclick="cclPick('${esc(s.code)}')"
     title="${ttA('climates.index_heat',{code:esc(s.code),index:s.index,heat:s.heat,winter:s.winter ? tt('climates.winter_of_its_own') : tt('climates.drawn_in_its_summer_textures_all'),aerial:s.aerial ? tt('climates.ground_types',{grounds:s.grounds}) : tt('climates.no_texture_block')})}">
-    <span class="cclsw" style="background:${cclHex(s.rgb)}"></span>
+    <span class="cclsw" style="background:${cmapHex(s.rgb)}"></span>
     <span class="cclnm">${esc(s.label || s.code)}${
       s.spare ? `<span class="cclfree">${tt('climates.spare')}</span>` : ''}</span>
     <span class="count">${ttN(s.aerial ? 'climates.tile_count' : 'climates.tile_count_no_textures',s.tiles)}</span>
@@ -279,7 +274,7 @@ function cclFormHtml(k, d){
         oninput="cclSet('label', this.value)"></span></div>
     <div class="cmtrow"><span class="cmtval">
       <span class="cmtnm">${tt('climates.colour_in_map_climates_tga')}</span>
-      <input type="color" value="${cclHex(k.rgb)}"
+      <input type="color" value="${cmapHex(k.rgb)}"
         oninput="cclSetHex(this.value)">
       <span class="count">${k.rgb.join(' ')}</span></span></div>
     <div class="cmtrow"><span class="cmtval">

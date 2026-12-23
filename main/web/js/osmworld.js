@@ -410,6 +410,7 @@ function owpHit(sx, sy){
   return '';
 }
 
+let owpResizeWired = false;
 function owpBind(){
   const cv = document.getElementById('owpCanvas');
   if(!cv) return;
@@ -485,7 +486,12 @@ function owpBind(){
     const [sx, sy] = at(e);
     owpZoomAbout(state.owp.view.z + (e.deltaY > 0 ? -0.5 : 0.5), sx, sy);
   }, {passive: false});
-  window.addEventListener('resize', () => { if(state.owp && state.owp.open) owpDraw(); });
+  // the window's listener is the page's, not the canvas's: added on every open,
+  // it drew the map once more per time the dialog had ever been opened
+  if(!owpResizeWired){
+    owpResizeWired = true;
+    window.addEventListener('resize', () => { if(state.owp && state.owp.open) owpDraw(); });
+  }
 }
 
 //: the latitude and longitude under the pointer, in the corner

@@ -36,12 +36,7 @@ async function loadStratmap(){
         <span id="jobStep">${tt('stratmap.reading_s_descr_model_strat_txt',{mod:esc(mod)})}</span></div>
     </div>`;
   state.stmJob=job;
-  (async()=>{ while(state.stmJob===job){
-    await new Promise(r=>setTimeout(r,300));
-    if(state.stmJob!==job)break;
-    let p=null; try{p=await api.get('/api/progress?job='+enc(job),1);}catch(e){}
-    if(state.stmJob===job&&p&&typeof p.pct==='number')jobPaint(p.pct,p.label||'');
-  }})();
+  jobWatch(job,()=>state.stmJob===job);
   try{ state.stm=await api.get(`/api/stratmap/entries?mod=${enc(mod)}&job=${enc(job)}`); }
   catch(e){ state.stmJob=null; if(stale('stratmap',mod))return;
     main.innerHTML=`<div class="empty">${tt('stratmap.couldnt_read_the_strat_map_models')}<br>
@@ -450,13 +445,8 @@ function stmPayload(){
   return {mod:c.a.mod,target:c.target,
     entries:[...c.entries],orphans:[...c.orphans]};
 }
-async function stmPreview(){
-  const box=document.getElementById('stmPreview'); if(!box)return null;
-  box.innerHTML=`<div class="preview">${tt('common.planning')}</div>`;
-  const r=await api.post('/api/stratmap/cleanup_plan',stmPayload());
-  if(r.error){box.innerHTML=`<div class="preview w-bad">${esc(r.error)}</div>`;return null;}
-  state.strclean.plan=r;
-  box.innerHTML=clPlanHtml(r); return r;
+function stmPreview(){
+  return planPreview('stmPreview','/api/stratmap/cleanup_plan',stmPayload,r=>{state.strclean.plan=r;},clPlanHtml);
 }
 async function stmApply(){
   const c=state.strclean;

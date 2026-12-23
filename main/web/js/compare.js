@@ -176,7 +176,6 @@ function edCmpClear(){
   if(edCmpDirty()&&!confirm(tt('compare.discard_the_unsaved_changes_to',{unit:e.cmp.unit})))return;
   e.cmp=null; edRenderTab();
 }
-function edCmpSetQ(v){ state.ed.cmpQ=v; }
 function edCmpToggleSame(on){ state.ed.cmpSame=on; edRenderTab(); }
 
 function edCmpHead(m){

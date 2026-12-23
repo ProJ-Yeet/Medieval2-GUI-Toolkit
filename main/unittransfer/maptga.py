@@ -51,7 +51,7 @@ That promise is the shape and the pixels, and **not** byte-for-byte, because RLE
 has more than one legal packing of the same row. Byte-for-byte is what usually
 falls out of it - all ten of DaC's layers, and nine of vanilla's ten - and there
 is one case in the wild where it does not: vanilla's ``map_fog.tga`` writes a
-five-pixel literal packet where :func:`_rle_row` starts a run, so what comes
+five-pixel literal packet where :func:`rle_rows` starts a run, so what comes
 back out is 11,327 bytes against 12,009, pixel for pixel identical, and settled
 (a second pass produces the same bytes again). Both files are valid TGA and the
 engine reads either. Said here rather than left for somebody to find as a failing
@@ -385,13 +385,6 @@ def write(path: Path, image: Image.Image, info: TgaInfo) -> int:
     data = encode(image, info)
     Path(path).write_bytes(data)
     return len(data)
-
-
-def _rle_row(row: bytes, stride: int) -> bytes:
-    """One scanline, run-length encoded: :func:`rle_rows` on a single row."""
-    if np is None or len(row) < 2 * stride:
-        return _rle_row_py(row, stride)
-    return rle_rows(row, len(row) // stride, stride)
 
 
 def rle_rows(pixels: bytes, width: int, stride: int) -> bytes:

@@ -47,6 +47,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
 from . import leafxml as lx
+from .areaeffects import _projectiles
 from . import i18n as _i18n
 
 REL = "descr_hero_abilities.xml"
@@ -81,10 +82,6 @@ _USE = re.compile(r"hero_ability\s+([^\s,;]+)", re.I)
 _CHAR = re.compile(r"character\s+([^,]+),", re.I)
 
 finding = lx.finding
-
-
-class HeroError(lx.LeafError):
-    pass
 
 
 def parse(text: str) -> lx.Doc:
@@ -174,17 +171,6 @@ def _sound_events(data: Path) -> Optional[Set[str]]:
     except OSError:
         return None
     return {m.lower() for m in re.findall(r"^[ \t]*event[ \t]+(\S+)", text, re.M)}
-
-
-def _projectiles(data: Path) -> Optional[Set[str]]:
-    p = data / "descr_projectile.txt"
-    if not p.is_file():
-        return None
-    try:
-        text = p.read_text(encoding="latin-1")
-    except OSError:
-        return None
-    return {m.lower() for m in re.findall(r"^[ \t]*projectile[ \t]+(\S+)", text, re.M)}
 
 
 class Refs:

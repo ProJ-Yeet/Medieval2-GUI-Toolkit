@@ -33,8 +33,13 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from . import keyblock as kb
+from .keyblock import line_kv as _line_kv
 
 ENCODING = "latin-1"
+
+#: A projectile name not already used in the destination (one helper for all three
+#: descr_* readers; see :func:`unittransfer.keyblock.unique_name`).
+unique_projectile_name = kb.unique_name
 
 # The projectile fields that reference an effect-set (and thus get the placeholder
 # treatment when the destination doesn't define them).
@@ -43,19 +48,6 @@ EFFECT_KEYS = (
     "end_shatter_effect", "end_shatter_man_effect", "end_shatter_package_effect",
 )
 PLACEHOLDER = "invisible_placeholder_set"
-
-
-def _strip_comment(s: str) -> str:
-    return s.split(";", 1)[0].rstrip()
-
-
-def _line_kv(line: str):
-    """(key, value) for one line; ('', '') for blanks/comments."""
-    body = _strip_comment(line).strip()
-    if not body:
-        return "", ""
-    parts = body.split(None, 1)
-    return parts[0], (parts[1].strip() if len(parts) > 1 else "")
 
 
 @dataclass
@@ -178,19 +170,6 @@ def parse_file(path: str | Path) -> ProjectileFile:
     # ships one) came back longer than it went in, which is the one thing these
     # modules promise not to do.
     return parse_text(kb.read_text(p, ENCODING))
-
-
-def unique_projectile_name(base: str, taken, tag: str = "") -> str:
-    """A projectile name not already used in the destination."""
-    existing = {t.lower() for t in taken}
-    if base.lower() not in existing:
-        return base
-    cand = f"{base}_{tag}" if tag else f"{base}_copy"
-    i = 2
-    while cand.lower() in existing:
-        cand = f"{base}_{tag}_{i}" if tag else f"{base}_copy_{i}"
-        i += 1
-    return cand
 
 
 def rewrite_projectile_raw(raw: str, *, name_new: Optional[str] = None,

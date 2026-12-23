@@ -34,7 +34,6 @@ except a block the user scaled or one given a free turn.
 from __future__ import annotations
 
 import io
-import logging
 import math
 import re
 import struct
@@ -48,8 +47,7 @@ from PIL import Image
 
 from . import armory, bowbones, mesh
 from . import i18n as _i18n
-
-log = logging.getLogger(__name__)
+from .logutil import caught
 
 #: the sheet sizes offered, smallest first
 SIZES = (512, 1024, 2048, 4096)
@@ -1889,7 +1887,7 @@ def preview(project: dict, mod_of, settings: Optional[dict] = None, image_of: Im
             try:
                 arts = arts_of(v) or {}
             except Exception as exc:   # one unreadable skin must not hide the rest
-                log.warning("ARMORY faction skin %s not drawn: %s", v["id"], exc)
+                caught("ARMORY faction skin %s not drawn: %s", v["id"], exc)
             if v["default"]:
                 base = arts
             rows.append((v, arts))

@@ -245,9 +245,6 @@ class EduFile:
     def by_type(self) -> Dict[str, Unit]:
         return {u.type: u for u in self.units}
 
-    def by_dictionary(self) -> Dict[str, Unit]:
-        return {u.dictionary: u for u in self.units if u.dictionary}
-
     @property
     def main_units(self) -> List[Unit]:
         """Units that live in data/export_descr_unit.txt."""
@@ -749,16 +746,27 @@ def set_field(block: str, key: str, value: str) -> str:
     return "".join(out)
 
 
-def remove_field(block: str, key: str) -> str:
-    """Remove every occurrence of ``key`` from an EDU block.
+def remove_field(block: str, key: str, occurrence: Optional[int] = None) -> str:
+    """Delete ``key`` lines outright: every one by default, or only the
+    ``occurrence``-th (1-based; no-op if there is no such line).
 
     Empty era lines are not harmless placeholders in EDU: the game attempts to
     parse them as an ownership list and can crash.  Transfer uses this helper
-    when an era override has been cleared instead of writing ``era N`` with no
-    value.
+    (removing every occurrence) when an era override has been cleared instead
+    of writing ``era N`` with no value.
+
+    Blanking a field's value is NOT the same as removing it - the game still
+    parses the empty line - so the editor needs a real delete; it passes
+    ``occurrence`` to reach one of a repeated field (``officer`` #2/#3).
     """
-    return "".join(line for line in block.splitlines(keepends=True)
-                   if line_key(line) != key)
+    lines = block.splitlines(keepends=True)
+    if occurrence is None:
+        return "".join(line for line in lines if line_key(line) != key)
+    idxs = [i for i, line in enumerate(lines) if line_key(line) == key]
+    if occurrence < 1 or occurrence > len(idxs):
+        return block
+    del lines[idxs[occurrence - 1]]
+    return "".join(lines)
 
 
 def strip_trailing_filler(block: str) -> str:
@@ -922,20 +930,6 @@ def set_field_indexed(block: str, key: str, occurrence: int, value: str) -> str:
     ws = after_key[:len(after_key) - len(after_key.lstrip())] or "\t"
     _, comment = _split_comment(after_key[len(ws):])
     lines[i] = f"{indent}{key}{ws}{value}{(' ' + comment) if comment else ''}{eol}"
-    return "".join(lines)
-
-
-def remove_field(block: str, key: str, occurrence: int = 1) -> str:
-    """Delete the ``occurrence``-th ``key`` line outright (no-op if absent).
-
-    Blanking a field's value is NOT the same as removing it - the game still
-    parses the empty line - so the editor needs a real delete.
-    """
-    lines = block.splitlines(keepends=True)
-    idxs = _line_indices(block, key)
-    if occurrence < 1 or occurrence > len(idxs):
-        return block
-    del lines[idxs[occurrence - 1]]
     return "".join(lines)
 
 

@@ -44,8 +44,6 @@
    otherwise.
    ===================================================================== */
 
-//: How wide the palette swatch grid gets before it scrolls instead.
-const CPAINT_PAL_MAX = 520;
 //: Tools that use the size slider. The bucket and the pipette are a click.
 const CPAINT_SIZED = ['brush', 'water'];
 

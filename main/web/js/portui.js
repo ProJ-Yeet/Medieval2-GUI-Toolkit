@@ -202,9 +202,7 @@ async function portPreview(){
 }
 
 function portPlanHtml(pl){
-  const li = (cls, items) => (items||[]).map(x =>
-    `<div class="srow ${cls}"><span class="sicon">${
-      cls==='bad'?'✗':cls==='warn'?'!':'·'}</span><span class="stext">${esc(x)}</span></div>`).join('');
+  const li = srowsHtml;
   const changes = (pl.changes||[]).slice(0, 20);
   return `<div class="sum" style="margin-top:10px">
     <div class="srow shead"><span class="sicon">⇩</span><span class="stext">${tt('common.what_this_writes')}</span></div>

@@ -33,7 +33,7 @@ from . import (config, edu as edu_mod, effects as effects_mod,
                modeldb, mounts, projectiles as projectiles_mod, sounds)
 from . import animloose, animpack
 from . import keyblock as kb
-from .logutil import block, counted, file_op, fingerprint, log
+from .logutil import block, caught, counted, file_op, fingerprint, log
 from .mod import Mod
 from . import i18n as _i18n
 
@@ -4611,7 +4611,7 @@ def _drop_orphan_pools(rec: Dict) -> int:
         if texts:
             unitrefs.write_refs(texts, Path(rec.get("backup_root", "")) / "undo_pools", {})
     except Exception as e:                                   # noqa: BLE001
-        log.warning("UNDO   could not check the pools naming %r: %s", unit_type, e)
+        caught("UNDO   could not check the pools naming %r: %s", unit_type, e)
         return 0
     if dropped:
         log.info("UNDO   %d recruitment line(s) naming %r taken out", len(dropped), unit_type)

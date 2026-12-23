@@ -21,6 +21,10 @@
    ========================================================================= */
 const HC_DELAY = 350, HC_SMALL = 120;
 let hcTimer = 0, hcFor = null, hcAsk = 0;
+//: the object URLs the card shows now. Each hover made two and none was let
+//: go, so every picture ever hovered stayed in memory until the page closed;
+//: now the card holds its own and lets them go when the next one replaces it.
+let hcUrls = [];
 
 function hcEl(){
   let el = document.getElementById('hoverCard');
@@ -70,7 +74,9 @@ async function hcShow(img, x, y){
       parts = [[small, tt('hovercard.small')], [big, tt('hovercard.constructed')]];
     }
   }catch(e){ return; }
-  if(ask !== hcAsk) return;
+  if(ask !== hcAsk){ parts.forEach(([p]) => URL.revokeObjectURL(p.url)); return; }
+  hcUrls.forEach(x => URL.revokeObjectURL(x));
+  hcUrls = parts.map(([p]) => p.url);
   const el = hcEl();
   el.innerHTML = `<div class="hctitle">${esc(title)}</div><div class="hcrow">${parts.map(([p, label]) =>
     `<figure><img src="${p.url}" alt=""><figcaption>${esc(label)}<br><span class="count">${

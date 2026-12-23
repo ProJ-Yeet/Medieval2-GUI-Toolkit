@@ -61,7 +61,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Sequence, Tuple
 
 from . import campevents, campmap, campstrat, factions, mapsnap, stratchar
 from . import keyblock as kb

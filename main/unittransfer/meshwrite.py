@@ -53,8 +53,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from . import mesh as _mesh
-from .mesh import BOOST_SIGNATURE, MeshError, MeshFile, MeshGroup
+from .mesh import BOOST_SIGNATURE, MeshError, MeshFile
 from . import i18n as _i18n
 
 #: ``(tracking, version)`` each class writes the first time it turns up.
@@ -121,9 +120,6 @@ class MeshLayout:
     lod_class: int = CHARACTER_LOD
     lod_name: str = "characterlod0"
     lod_body: bytes = CHARACTER_LOD_BODY
-
-    def stream_types(self) -> List[int]:
-        return [t for fam in self.families for t, _s, _w in fam]
 
 
 def _hash(values) -> str:

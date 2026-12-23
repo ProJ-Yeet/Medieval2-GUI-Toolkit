@@ -150,8 +150,7 @@ async function dupPreview(){
   box.innerHTML=dupPlanHtml(r.plan); return r;
 }
 function dupPlanHtml(p){
-  const li=(cls,items)=>items.map(x=>`<div class="srow ${cls}"><span class="sicon">${
-      cls==='bad'?'✗':cls==='warn'?'!':'·'}</span><span class="stext">${esc(x)}</span></div>`).join('');
+  const li=srowsHtml;
   return `<div class="sum" style="margin-top:10px">
     <div class="srow shead"><span class="sicon">🧬</span><span class="stext">${tt('common.what_this_writes')}</span></div>
     ${li('',p.changes)}${li('warn',p.warnings)}${li('bad',p.errors)}</div>`;

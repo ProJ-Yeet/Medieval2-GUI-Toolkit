@@ -53,6 +53,7 @@ from typing import Dict, List, Optional, Tuple
 from . import animedit, animloose, animpack, casanim, modeldb, skelslots
 from . import i18n as _i18n
 from . import modeltext
+from .animedit import _qmul
 
 DEFAULT_SLOT = animpack.SKELETON_SLOTS - 1
 FRAME_TIME = animloose.FRAME_TIME
@@ -283,13 +284,6 @@ def _move_root(root: casanim.Track, src_pivot, k: float) -> None:
         return
     root.pos = array("f", [(src_pivot[j % 3] + root.pos[j]) * k - root.pivot[j % 3]
                            for j in range(len(root.pos))])
-
-
-def _qmul(a, b):
-    ax, ay, az, aw = a
-    bx, by, bz, bw = b
-    return (aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx,
-            aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz)
 
 
 def _qrot(q, v):

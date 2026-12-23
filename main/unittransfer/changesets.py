@@ -700,7 +700,7 @@ def _assemble(port: Port, rel: str, picks: Dict[int, str]) -> Optional[bytes]:
     file the result should not have.
     """
     sides = port.files[rel]
-    base, mine, theirs = sides["base"], sides["mine"], sides["theirs"]
+    mine, theirs = sides["mine"], sides["theirs"]
     items = [i for i in port.items if i.rel == rel and i.id in picks]
     if not items:
         return theirs

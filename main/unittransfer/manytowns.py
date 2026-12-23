@@ -26,7 +26,7 @@ and mercenaries are not a garrison and are not bought.
 from __future__ import annotations
 
 import re
-from typing import Dict, List, Optional, Tuple
+from typing import List, Tuple
 
 from . import campstrat, stratchar, stratedit
 from . import i18n as _i18n

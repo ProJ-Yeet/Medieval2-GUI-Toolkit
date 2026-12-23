@@ -34,10 +34,10 @@ import shutil
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Optional
 
 from . import config, edu as edu_mod, edit, luarun, transfer
-from .logutil import log
+from .logutil import caught
 from .mod import Mod
 from . import i18n as _i18n
 
@@ -1430,7 +1430,7 @@ def _take_back(records: List[dict]) -> None:
         try:
             transfer.undo(r["id"])
         except Exception as e:  # noqa: BLE001 - keep putting back the rest
-            log.warning("LUA    could not undo %s: %s", r.get("id"), e)
+            caught("LUA    could not undo %s: %s", r.get("id"), e)
     _drop([r["id"] for r in records])
     for r in records:
         shutil.rmtree(r.get("backup_root") or "", ignore_errors=True)

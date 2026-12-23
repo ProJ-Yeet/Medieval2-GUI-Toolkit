@@ -446,7 +446,7 @@ function cevListHtml(){
       : tt('campevents.every_years',{frequency:esc(r.frequency || '?')});
     const pos = (r.positions || []).length;
     return `<div class="cxrow${k.sel === name && !k.adding ? ' on' : ''}"
-      onclick="cevPick('${esc(name).replace(/'/g, "\\'")}')">
+      onclick="cevPick('${q1(esc(name))}')">
       <b>${esc(name || '(unnamed)')}</b>
       <span class="count">${where}${pos ? ttN('campevents.position_count', pos) : ''}</span>
       ${bad ? `<span class="w-bad">${bad}</span>`

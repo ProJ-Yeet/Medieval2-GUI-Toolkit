@@ -1645,9 +1645,10 @@ function cmapTerrainDraw(x, s0, t0, s1, t1){
 }
 
 //: `#rrggbb` for an `<input type="color">`, and back. The screen keeps a triple
-//: because everything else about a map colour is one.
+//: because everything else about a map colour is one. The climate and recolour
+//: forms use it too; no colour yet is black.
 function cmapHex(rgb){
-  return '#' + rgb.map(v => Math.max(0, Math.min(255, v | 0))
+  return '#' + (rgb || [0, 0, 0]).map(v => Math.max(0, Math.min(255, v | 0))
     .toString(16).padStart(2, '0')).join('');
 }
 function cmapUnhex(hex){

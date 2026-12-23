@@ -205,7 +205,9 @@ function i18nFromServer(obj){
     if(d>12||!v||typeof v!=='object')return;
     for(const k of Object.keys(v)){
       const x=v[k];
-      if(typeof x==='string'){if(marks[x])v[k]=swap(x);}
+      // own keys only: a reply holding the word "constructor" found Object's own
+      // function under marks[x], and swap() threw on it
+      if(typeof x==='string'){if(Object.prototype.hasOwnProperty.call(marks,x))v[k]=swap(x);}
       else if(x&&typeof x==='object')walk(x,d+1);
     }
   };

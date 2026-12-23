@@ -19,6 +19,26 @@ function appLog(kind, what, extra){
   if(APP_LOG.length > APP_LOG_MAX) APP_LOG.splice(0, APP_LOG.length - APP_LOG_MAX);
 }
 
+/* Polls ask the same thing every second or so for as long as a job runs or a
+   file is watched (a bake's progress, a sheet open in a paint program), and at
+   one row each they pushed everything else out of the last APP_LOG_MAX within
+   minutes. A poll that went fine counts on its own latest row instead; one that
+   failed, or said so, is logged like any other request. */
+const APP_LOG_POLLS = [/\/api\/progress\?/, /\/api\/armory\/sheet\/stamp\?/, /\/api\/armory\/keyforce\/status$/,
+  /\/api\/vegtext\/status\?/, /\/api\/updates$/];
+const APP_LOG_POLL_BACK = 40;            // how far back its own row is looked for
+function appLogPoll(kind, what, ms){
+  const end = Math.max(0, APP_LOG.length - APP_LOG_POLL_BACK);
+  for(let i = APP_LOG.length - 1; i >= end; i--){
+    const row = APP_LOG[i];
+    if(row.kind === kind && row.what === what && row.x && row.x.polls){
+      row.x.polls++; row.x.ms = ms; row.x.last = new Date().toISOString().slice(11, 23);
+      return;
+    }
+  }
+  appLog(kind, what, {ms, polls: 1});
+}
+
 /* The requests, by wrapping api's two calls; a body is noted by its size,
    never kept (a model or a mod's text would crowd everything else out). */
 (function(){
@@ -26,10 +46,16 @@ function appLog(kind, what, extra){
     const real = api[name];
     api[name] = async function(u, b, o){
       const t0 = performance.now();
-      const size = name === 'post' && b ? (() => { try{ return JSON.stringify(b).length; }catch(e){ return -1; } })() : undefined;
+      // api.post measures the body it sends, before its first await, so the
+      // size is known here without serialising a model a second time
+      api.postSize = -1;
+      const call = real.apply(this, arguments);
+      const size = name === 'post' && b ? api.postSize : undefined;
       try{
-        const out = await real.apply(this, arguments);
-        appLog(name, u, {ms: Math.round(performance.now() - t0), size, error: out && out.error ? String(out.error).slice(0, 300) : undefined,
+        const out = await call;
+        const ms = Math.round(performance.now() - t0);
+        if(!(out && (out.error || out.detail)) && APP_LOG_POLLS.some(re => re.test(u))){ appLogPoll(name, u, ms); return out; }
+        appLog(name, u, {ms, size, error: out && out.error ? String(out.error).slice(0, 300) : undefined,
           detail: out && out.detail ? String(out.detail).slice(0, 300) : undefined});
         return out;
       }catch(e){
@@ -41,6 +67,14 @@ function appLog(kind, what, extra){
   wrap('get'); wrap('post');
   const realToast = toast;
   toast = function(m, ms){ appLog('toast', m); return realToast.apply(this, arguments); };
+  // What the person did (core.js's activity: a screen opened, a mod picked, a
+  // field changed) went only to the server's log, so this log's requests had
+  // no clicks between them to say why they were made
+  const realActivity = activity;
+  activity = function(what, detail){
+    appLog('did', what, detail == null || detail === '' ? undefined : {detail: String(detail).slice(0, 300)});
+    return realActivity.apply(this, arguments);
+  };
   // 2026-11-24: "ResizeObserver loop ..." is the browser saying a layout took
   // two frames to settle (a page fitting itself to the window), not a fault
   window.addEventListener('error', e => { if(e.message && !/ResizeObserver loop/.test(e.message)){ appLog('error', e.message, {at: `${(e.filename || '').split('/').pop()}:${e.lineno}`}); uiBugBar(e.message); } });

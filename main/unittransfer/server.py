@@ -780,7 +780,7 @@ from typing import Dict, List, Optional
 
 from . import (bmdb, buildings, cards, cleaner, codeview, config, dupes, edit,
                modflags, modfiles, sounds, stratmap)
-from . import mapgen, mapnew, mapresize, modfork, vanilla, gamelog, modreport, rehearse, voices, emblem, mapdraw, artbrowse, unittypical, bannermaker, artrecolour, stratfamily, scripts
+from . import mapgen, mapnew, mapresize, modfork, gamelog, modreport, rehearse, voices, emblem, mapdraw, artbrowse, unittypical, bannermaker, artrecolour, stratfamily, scripts
 from . import armengine, armory, armbake, armlib, armreskin, armtargets, armunit, flagbearer, stratbuild, folderimport, loosemesh, meshfolder, modeldb, modeltext
 from . import report, vegtext, culturechange, campscript
 from . import animkit
@@ -849,6 +849,9 @@ _DEAD_MAN = 300.0
 #: launch asks "are you already running", and answering it is not evidence that
 #: anyone still has the page open.
 _NOT_ALIVE = ("/api/ping", "/api/bye")
+
+#: (mod, unit, kind) whose missing card art the log has already noted
+_NO_ART_LOGGED: set = set()
 
 
 def note_request(path: str) -> None:
@@ -1384,8 +1387,8 @@ class Registry:
             # a session painting a campaign's own map is not this object's
             if (held is not None and held.cm.home is None and held.cm is not cm
                     and not held.rebase(mod, cm)):
-                log.info("MAP    %s: a painted layer changed on disk; the "
-                         "unsaved strokes cannot follow the re-read", name)
+                log.warning("MAP    %s: a painted layer changed on disk; the "
+                            "unsaved strokes cannot follow the re-read", name)
         log.info("MAP    %s: %dx%d, %s, read in %.2fs", name,
                  cm.terrain.width, cm.terrain.height,
                  f"{regions} regions" if regions >= 0 else "no index (see above)",
@@ -1530,8 +1533,9 @@ def build_units_response(m: Mod) -> dict:
     factions = sorted({f for u in m.edu.units for f in u.ownership})
     # Which units have no card is worth saying plainly: a blank card in the grid
     # is either "this mod ships no art for it" or "the conversion failed", and
-    # those look identical on screen.
-    cardless = [u.type for u in m.edu.units if not m.find_unit_card(u)]
+    # those look identical on screen. Read off the payloads, which have just
+    # looked every card up - not a second find_unit_card per unit for a log line.
+    cardless = [p["type"] for p in units if not p["has_card"]]
     log.info("UNITS  %s: %d units, %d with a card, %d factions in %.2fs",
              m.name, len(units), len(units) - len(cardless), len(factions),
              time.perf_counter() - started)
@@ -1903,6 +1907,15 @@ def _plan_payload(plan) -> dict:
     }
 
 
+def _log_summary(summary: str) -> None:
+    """A finished job's plan summary under its own log line: every line but
+    the first (the job's name, which the caller has just logged), indented."""
+    for line in summary.splitlines()[1:]:
+        line = line.strip()
+        if line:
+            log.info("   %s", line)
+
+
 class Handler(BaseHTTPRequestHandler):
     registry: Registry = None
     # 2026-11-25: HTTP/1.1, the connection kept for the next request. One
@@ -1917,6 +1930,26 @@ class Handler(BaseHTTPRequestHandler):
     # An idle kept connection is let go after this long; the browser drops
     # its own sooner (5 min), so it is normally the one that closes.
     timeout = 600
+
+    #: Requests the page makes by the dozen (scripts, pictures, unit cards, map
+    #: tiles) or on a timer (progress polls, heartbeats, the activity batches).
+    #: A line for each of these buried everything else in server.log and
+    #: rotated the run that went wrong out of it, so only their failures are
+    #: written; every other request keeps its line.
+    QUIET_PATHS = frozenset({"/favicon.ico", "/icon", "/api/progress",
+                             "/api/heartbeat", "/api/ping", "/api/activity"})
+    QUIET_PREFIXES = ("/js/", "/vendor/", "/img/", "/i18n/", "/api/osm/tile/")
+
+    def log_request(self, code="-", size="-"):
+        try:
+            ok = int(code) < 400
+        except (TypeError, ValueError):
+            ok = False
+        if ok:
+            path = getattr(self, "path", "").split("?", 1)[0]
+            if path in self.QUIET_PATHS or path.startswith(self.QUIET_PREFIXES):
+                return
+        super().log_request(code, size)
 
     def log_message(self, fmt, *args):
         # http.server's per-request line. Icons are dozens per page view, so keep
@@ -2273,7 +2306,7 @@ class Handler(BaseHTTPRequestHandler):
                         out["general_models"] = [r for r in armtargets.character_rows(mod)
                                                  if r["faction"].lower() in own and r["kind"] != "captain"]
                     except Exception as exc:
-                        log.warning("EDIT   general models of %s not listed: %s", utype, exc)
+                        logutil.caught("EDIT   general models of %s not listed: %s", utype, exc)
                 return self._json(out)
             if u.path == "/api/progress":
                 return self._json(_progress_read((q.get("job") or [""])[0]))
@@ -4382,9 +4415,7 @@ class Handler(BaseHTTPRequestHandler):
                  f" (base={plan.options.base_type})" if plan.options.base_type else "")
         rec = apply_transfer(plan)
         self.registry.invalidate(body["dest"])   # dest files changed on disk
-        for line in plan.summary().splitlines()[1:]:
-            if line.strip():
-                log.info("   %s", line.strip())
+        _log_summary(plan.summary())
         log.info("APPLY  done id=%s  (%s)", rec.get("id"),
                  "skipped" if plan.skipped else f"type={plan.resolved_type!r}")
         out = {"record": rec, "plan": _plan_payload(plan)}
@@ -4459,9 +4490,7 @@ class Handler(BaseHTTPRequestHandler):
                  "delete" if plan.request.delete else "edit")
         rec = edit.apply_edit(plan)
         self.registry.invalidate(body["mod"])       # files changed on disk
-        for line in plan.summary().splitlines()[1:]:
-            if line.strip():
-                log.info("   %s", line.strip())
+        _log_summary(plan.summary())
         log.info("EDIT   done id=%s", rec.get("id"))
         out = {"record": rec, "plan": _edit_payload(plan)}
         if _strings_bin_wanted(body):
@@ -4546,9 +4575,7 @@ class Handler(BaseHTTPRequestHandler):
         log.info("VOICE  %d edit(s) in %s", len(plan.ops), mod.name)
         rec = sounds.apply_sounds(plan)
         self.registry.invalidate(body["mod"])       # files changed on disk
-        for line in plan.summary().splitlines()[1:]:
-            if line.strip():
-                log.info("   %s", line.strip())
+        _log_summary(plan.summary())
         log.info("VOICE  done id=%s", rec.get("id"))
         out = {"record": rec, "plan": _sound_payload(plan)}
         # a voice change can move the `accent` / `voice_type` lines in the EDU,
@@ -4569,9 +4596,7 @@ class Handler(BaseHTTPRequestHandler):
         log.info("BUILD  %r in %s (%d change(s))", plan.line, mod.name, len(plan.changes))
         rec = buildings.apply_edit(plan)
         self.registry.invalidate(body["mod"])       # files changed on disk
-        for line in plan.summary().splitlines()[1:]:
-            if line.strip():
-                log.info("   %s", line.strip())
+        _log_summary(plan.summary())
         log.info("BUILD  done id=%s", rec.get("id"))
         out = {"record": rec, "plan": _building_payload(plan)}
         # a renamed building writes text/export_buildings.txt, whose compiled
@@ -6565,9 +6590,7 @@ class Handler(BaseHTTPRequestHandler):
             # stopped during the copy-out: the mod was never touched
             return rec
         self.registry.invalidate(body["mod"])
-        for line in plan.summary().splitlines()[1:]:
-            if line.strip():
-                log.info("   %s", line.strip())
+        _log_summary(plan.summary())
         out = {"record": rec, "plan": _cleanup_payload(plan)}
         if _strings_bin_wanted(body):
             if sink:
@@ -6601,9 +6624,7 @@ class Handler(BaseHTTPRequestHandler):
                  len(plan.deletes))
         rec = cards.apply_cleanup(plan, progress=sink)
         self.registry.invalidate(body["mod"])
-        for line in plan.summary().splitlines()[1:]:
-            if line.strip():
-                log.info("   %s", line.strip())
+        _log_summary(plan.summary())
         return {"record": rec, "plan": _cards_payload(plan)}
 
     # ---- strat-map mode ----
@@ -6617,9 +6638,7 @@ class Handler(BaseHTTPRequestHandler):
                  plan.target, len(plan.entry_deletes), len(plan.exports))
         rec = stratmap.apply_cleanup(plan, progress=sink)
         self.registry.invalidate(body["mod"])
-        for line in plan.summary().splitlines()[1:]:
-            if line.strip():
-                log.info("   %s", line.strip())
+        _log_summary(plan.summary())
         return {"record": rec, "plan": _strat_payload(plan)}
 
     def _base_fields(self, q):
@@ -7730,7 +7749,12 @@ class Handler(BaseHTTPRequestHandler):
                         # sees a path: a blank card is normal (the mod ships no art
                         # and the game falls back to its own), and the log has to
                         # tell that apart from a conversion that failed.
-                        log.debug("ICON   %s has no %s art in %s", utype, kind, name)
+                        # Once per unit and kind: the grid asks again on every
+                        # view, and the answer does not change.
+                        seen = (name, utype, kind)
+                        if seen not in _NO_ART_LOGGED:
+                            _NO_ART_LOGGED.add(seen)
+                            log.debug("ICON   %s has no %s art in %s", utype, kind, name)
                     # 96f: whose picture this is, for the hover card - the path
                     # under the mod's data/, `game` for one the game's own data
                     # supplies, or nothing when there is none
@@ -7743,7 +7767,13 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, self.registry.icons.png_bytes(src), "image/png",
                                       {"X-Picture": where})
             self._send(200, self.registry.icons.png_bytes(src), "image/png")
+        except ConnectionError:
+            # the page dropped the request (scrolled past, switched screen):
+            # nobody is left to answer, and it is not a fault
+            log.debug("ICON   %s: the page closed the connection", self.path)
         except Exception:
+            # still a blank card on screen, but no longer a silent one
+            log.debug("ICON   %s failed", self.path, exc_info=True)
             try:
                 self._send(200, self.registry.icons.png_bytes(None), "image/png")
             except Exception:

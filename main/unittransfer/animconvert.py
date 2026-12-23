@@ -45,6 +45,7 @@ from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 from . import casanim
+from .animedit import _qmul
 from . import i18n as _i18n
 
 MS3D_MAGIC = b"MS3D000000"
@@ -56,15 +57,6 @@ class ConvertError(ValueError):
 
 # ---------------------------------------------------------------------------
 # rotations
-
-def _qmul(a, b):
-    ax, ay, az, aw = a
-    bx, by, bz, bw = b
-    return (aw * bx + ax * bw + ay * bz - az * by,
-            aw * by - ax * bz + ay * bw + az * bx,
-            aw * bz + ax * by - ay * bx + az * bw,
-            aw * bw - ax * bx - ay * by - az * bz)
-
 
 def quat_from_euler(e) -> Tuple[float, float, float, float]:
     """MilkShape Euler angles (radians, X then Y then Z) as a quaternion."""

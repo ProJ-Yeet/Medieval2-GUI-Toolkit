@@ -14,7 +14,6 @@ template with a pattern of up to three colours and an optional symbol.
 from __future__ import annotations
 
 import base64
-import binascii
 import io
 import os
 import re

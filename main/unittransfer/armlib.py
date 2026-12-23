@@ -18,7 +18,7 @@ assets panel already takes, 95e): a model copied into a second mod is caught.
 from __future__ import annotations
 
 import json
-from typing import Dict, List
+from typing import Dict
 
 from . import armory
 from . import i18n as _i18n

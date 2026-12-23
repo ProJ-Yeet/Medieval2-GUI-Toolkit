@@ -28,6 +28,8 @@ here so every mode records it the same way:
 * :func:`file_op` - one line per file written / backed up / copied / skipped.
   Called from every mode's write helper, so "what files got moved" is answerable
   from the log alone.
+* :func:`caught` - an ``except`` that carries on: its one line where it always
+  went, its traceback in the file only.
 
 Because the file now carries real detail it is rotated rather than appended to
 forever: a log a user cannot attach to a message is no better than no log.
@@ -37,6 +39,7 @@ from __future__ import annotations
 import logging
 import os
 import platform
+import stat
 import sys
 import tempfile
 import time
@@ -67,7 +70,26 @@ class SharedRotatingFileHandler(RotatingFileHandler):
     def shouldRollover(self, record):
         if time.time() < self._retry_at:
             return False
-        return super().shouldRollover(record)
+        # The stdlib's own test formats every record a second time just to
+        # measure it, and the file handler sees every line the tool logs. The
+        # message's length is the same test give or take the line's prefix,
+        # which a 4 MB limit does not notice.
+        if self.stream is None:
+            self.stream = self._open()
+        if self.maxBytes <= 0:
+            return False
+        try:
+            # to the end first, as Python up to 3.10 did: another process
+            # appends to this same file, and our own position does not see it
+            self.stream.seek(0, 2)
+            pos = self.stream.tell()
+        except (OSError, ValueError):            # a pipe, not a file
+            return False
+        if not pos or pos + len(record.getMessage()) + 1 < self.maxBytes:
+            return False
+        # as the stdlib: never "rotate" something that is not a plain file
+        return not (os.path.exists(self.baseFilename)
+                    and not os.path.isfile(self.baseFilename))
 
     def doRollover(self):
         try:
@@ -223,7 +245,7 @@ def _stat_line(path: Path) -> str:
         st = path.stat()
     except OSError as exc:
         return f"MISSING ({exc.__class__.__name__})"
-    if not path.is_file():
+    if not stat.S_ISREG(st.st_mode):             # the stat in hand, not a second one
         return "not a file"
     return (f"{_fmt_size(st.st_size)}  "
             f"{time.strftime('%Y-%m-%d %H:%M', time.localtime(st.st_mtime))}")
@@ -371,10 +393,14 @@ def file_op(verb: str, path, note: str = "", size: Optional[int] = None) -> None
     helpers rather than alongside them - a path that never reaches a helper never
     reaches the disk either, and the two cannot drift apart.
     """
+    global _changesets
     p = Path(path)
     if size is None:
+        # one stat, not is_file() and then stat(): this runs once per file of
+        # every job, thousands of times in a cleanup
         try:
-            size = p.stat().st_size if p.is_file() else None
+            st = p.stat()
+            size = st.st_size if stat.S_ISREG(st.st_mode) else None
         except OSError:
             size = None
     tail = f"  ({_fmt_size(size)})" if size is not None else ""
@@ -382,8 +408,29 @@ def file_op(verb: str, path, note: str = "", size: Optional[int] = None) -> None
     # Phase 52: this is the one place every write passes, so it is where a
     # mod's change set records a file's original (BACKUP, before the write)
     # and your version of it (WRITE and friends, after). It never raises.
-    from . import changesets
-    changesets.capture(verb, p)
+    # Imported on the first file and then kept, rather than an import
+    # statement run for every file; still lazy so loading the logger does not
+    # load the change-set machinery.
+    if _changesets is None:
+        from . import changesets as _changesets
+    _changesets.capture(verb, p)
+
+
+#: :mod:`changesets`, once :func:`file_op` has first needed it
+_changesets = None
+
+
+def caught(msg: str, *args, level: int = logging.WARNING) -> None:
+    """For an ``except`` that logs and carries on: ``msg`` at ``level`` as
+    before, then the traceback at DEBUG, so the file keeps it and the console
+    (and the launcher's mirror of warnings) stays one readable line.
+
+    ``"%s", exc`` says what failed but not where; a broad ``except Exception``
+    that keeps a screen working also swallows a plain bug, and without the
+    traceback the log cannot tell the two apart. Call it only inside ``except``.
+    """
+    log.log(level, msg, *args)
+    log.debug("  (traceback of the line above)", exc_info=True)
 
 
 def counted(manifest: dict, extra: Sequence[str] = ()) -> None:
