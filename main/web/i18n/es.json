@@ -15880,5 +15880,18 @@
  "transfer.mount_skin_lead": "'{mount}' no tiene textura propia para estas facciones. Elige cuál debe usar cada una.",
  "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} imágenes de los estandartes propios de {new} en lugar de los de {frame}",
  "eng.factionbring.laid_shield": "{rel}: {name}, escudo propio de {faction}, en una página propia para {n} cultura(s)",
- "eng.factionbring.shield_page_missing": "{name} está en {page} en {mod}, pero ninguna de sus culturas tiene esa página, así que {new} conserva allí el escudo de {frame}"
+ "eng.factionbring.shield_page_missing": "{name} está en {page} en {mod}, pero ninguna de sus culturas tiene esa página, así que {new} conserva allí el escudo de {frame}",
+ "armory.exp_tex_main": "Texturas principales",
+ "armory.exp_tex_attach": "Texturas de elementos acoplados",
+ "armory.exp_sheet_name": "Nombre de textura",
+ "armory.exp_sheet_normal": "Nombre del mapa de normales",
+ "armory.pivot": "Establecer pivote",
+ "armory.pivot_reset": "Restablecer pivote",
+ "armory.hinge": "Bisagra",
+ "eng.armunit.sheet_name_twice": "dos texturas se guardarían como {name}: asigna un nombre distinto a cada una",
+ "v3anim.bones_title": "Dibuja el esqueleto sobre el modelo. El hueso seleccionado en el editor aparece en azul.",
+ "armory.pivot_title": "Gira y escala este objeto alrededor de la selección, por ejemplo una bisagra, en lugar de hacerlo alrededor de su propio centro. Las aristas o vértices alineados también forman el eje alrededor del cual R lo gira.",
+ "armory.pivot_reset_title": "Vuelve a girar y escalar este objeto alrededor de su centro. El objeto permanece en su sitio.",
+ "armory.pivot_set": "Pivote establecido. Pulsa R para girar el objeto alrededor de él.",
+ "armory.hinge_set": "Bisagra establecida. Pulsa R para girar el objeto alrededor de ella y luego X, Y o Z para usar otro eje."
 }

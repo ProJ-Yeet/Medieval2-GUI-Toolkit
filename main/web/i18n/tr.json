@@ -14822,5 +14822,18 @@
  "transfer.mount_skin_lead": "'{mount}' binek türünün bu fraksiyonlar için kendine ait dokusu yok. Her birinin kullanacağı dokuyu seçin.",
  "eng.factionbring.laid_banners": "descr_banners_new.xml: {new} fraksiyonuna ait {n} sancak görseli, {frame} fraksiyonuna ait sancak görsellerinin yerine",
  "eng.factionbring.laid_shield": "{rel}: {name}, {faction} fraksiyonunun kendine ait arması, {n} kültür için ayrı bir sayfada",
- "eng.factionbring.shield_page_missing": "{name}, {mod} içinde {page} sayfasında yer alıyor; kültürlerinin hiçbirinde bu sayfa yok, bu yüzden {new} orada {frame} fraksiyonunun armasını koruyor"
+ "eng.factionbring.shield_page_missing": "{name}, {mod} içinde {page} sayfasında yer alıyor; kültürlerinin hiçbirinde bu sayfa yok, bu yüzden {new} orada {frame} fraksiyonunun armasını koruyor",
+ "armory.exp_tex_main": "Ana dokular",
+ "armory.exp_tex_attach": "Eklenti dokuları",
+ "armory.exp_sheet_name": "Doku adı",
+ "armory.exp_sheet_normal": "Normal haritasının adı",
+ "armory.pivot": "Pivotu ayarla",
+ "armory.pivot_reset": "Pivotu sıfırla",
+ "armory.hinge": "Menteşe",
+ "eng.armunit.sheet_name_twice": "dokulardan ikisi {name} adıyla kaydedilecek: her birine ayrı bir ad verin",
+ "v3anim.bones_title": "İskeleti modelin üzerinde gösterin. Editörde seçili kemik mavidir.",
+ "armory.pivot_title": "Nesneyi kendi merkezi yerine seçili öğe (örneğin menteşe) etrafında döndürüp ölçeklendirin. Aynı doğru üzerindeki kenarlar veya köşe noktaları, R tuşunun nesneyi döndüreceği ekseni de belirler.",
+ "armory.pivot_reset_title": "Nesneyi yeniden kendi merkezi etrafında döndürüp ölçeklendirin. Nesne yerinde kalır.",
+ "armory.pivot_set": "Pivot ayarlandı. Nesneyi pivot etrafında döndürmek için R'ye basın.",
+ "armory.hinge_set": "Menteşe ayarlandı. Nesneyi menteşe etrafında döndürmek için R'ye, ardından başka bir eksen için X, Y veya Z'ye basın."
 }

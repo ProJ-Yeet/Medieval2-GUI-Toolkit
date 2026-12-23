@@ -140,7 +140,8 @@ def _back(o: dict, om, final: List[tuple], moved: Dict[int, tuple], assets, mod_
     a = [[r[i][j] * s[j] for j in range(3)] for i in range(3)]
     ai = _inv3(a)
     flat = om.flat
-    c = tuple(sum(final[i][k] for i in flat) / len(flat) - t[k] for k in range(3)) if flat else (0.0, 0.0, 0.0)
+    c = armory.own_pivot(o) or (
+        tuple(sum(final[i][k] for i in flat) / len(flat) - t[k] for k in range(3)) if flat else (0.0, 0.0, 0.0))
     src = o.get("src") or []
     xfi: Dict[int, tuple] = {}
     mesh_of: Dict[int, object] = {}

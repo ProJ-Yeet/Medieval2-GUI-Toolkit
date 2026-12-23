@@ -123,7 +123,8 @@ function armKey(e){
     case 'copy': if(!ARM.detail) armCopy(); break;
     case 'paste': if(!ARM.detail) armPaste(); break;
     case 'grab': case 'rotate': case 'scale':
-      if(sel.length && !ARM.detail) armXformStart(act);
+      // the detail view turns the object about the pivot set there (armPivotSet)
+      if(sel.length && (!ARM.detail || (act === 'rotate' && sel[0].pivot))) armXformStart(act);
       break;
     case 'hide': sel.forEach(o => { o.hidden = true; }); ARM.sel.clear(); armRepaint(); break;
     case 'unhideAll': armProj().objects.forEach(o => { o.hidden = false; }); armRepaint(); break;
@@ -302,7 +303,9 @@ function armToScreen(p){
 }
 
 function armXformStart(kind){
-  const objs = armXformSet();
+  // one object with a pivot of its own turns about that alone, Head as one or not
+  const own = armSelected().length === 1 && armSelected()[0].pivot && kind !== 'grab' ? armSelected()[0] : null;
+  const objs = own ? [own] : armXformSet();
   if(!objs.length) return;
   const snap = armSnapshot(objs);
   const c = armMedian(snap);
@@ -310,9 +313,18 @@ function armXformStart(kind){
   // R with no axis turns about whichever of x, y and z faces the viewer most
   const f = ax.fwd.map(Math.abs);
   const viewAxis = f.indexOf(Math.max(...f));
-  ARM.xform = {kind, snap, c, axis: null, viewAxis, typed: '', mouse: ARM.lastMouse || null,
+  ARM.xform = {kind, snap, c, axis: null, viewAxis, hinge: own && kind === 'rotate' ? armHinge(own) : null, typed: '', mouse: ARM.lastMouse || null,
                start: ARM.lastMouse || null, centre: armToScreen(c), value: null};
   armXformUpdate();
+}
+/* An object's hinge as it stands now: turned and scaled with it. */
+function armHinge(o){
+  return o.hinge ? v3Norm(m3vec(m3(...o.r), o.hinge.map((v, k) => v * o.s[k]))) : null;
+}
+/* A turn of `deg` about any line, the way m3axis turns about x, y or z. */
+function m3about(u, deg){
+  const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), [x, y, z] = u, t = 1 - c;
+  return [[t*x*x + c, t*x*y - s*z, t*x*z + s*y], [t*x*y + s*z, t*y*y + c, t*y*z - s*x], [t*x*z - s*y, t*y*z + s*x, t*z*z + c]];
 }
 function armPointerDown(e){
   if(!ARM.xform) return false;
@@ -365,6 +377,15 @@ function armXformUpdate(){
       const a0 = Math.atan2(x.start[1] - x.centre[1], x.start[0] - x.centre[0]);
       const a1 = Math.atan2(x.mouse[1] - x.centre[1], x.mouse[0] - x.centre[0]);
       deg = (a1 - a0) * 180 / Math.PI;
+    }
+    if(x.hinge && x.axis == null){
+      // the way the pointer goes round, whichever end of the hinge faces the viewer
+      v = m3about(x.hinge, typed != null || v3Dot(x.hinge, armCamAxes().fwd) < 0 ? deg : -deg);
+      x.value = `${tt('armory.hinge')} ${deg.toFixed(1)}°`;
+      for(const s of x.snap){ s.o.t = s.t.slice(); s.o.r = s.r.slice(); s.o.s = s.s.slice(); }
+      armGroupApply(x.snap, x.c, x.kind, v);
+      armFrame();
+      return;
     }
     const axis = x.axis == null ? x.viewAxis : x.axis;
     // the page mirrors x: a turn the mouse makes one way on screen is the
@@ -583,8 +604,31 @@ function armOverlay95g(ctx, w, h){
     }
   }
   ctx.restore();
+  armPivotDraw(ctx, w);
   armBonesDraw(ctx, w, h);
   armGizmoDraw(ctx, w, h);
+}
+
+/* A pivot set by hand on a selected object: a ring, and the hinge through it. */
+function armPivotDraw(ctx, w){
+  const r = ARM.view.getBoundingClientRect(), dpr = w / (r.width || w);
+  const at = p => { const s = armToScreen(p); return [(s[0] - r.left) * dpr, (s[1] - r.top) * dpr]; };
+  for(const o of armSelected()){
+    if(!o.pivot) continue;
+    const p = armOrigin(o, o.t), c = at(p), u = armHinge(o);
+    ctx.save();
+    ctx.strokeStyle = ctx.fillStyle = '#4fd1ff';
+    ctx.lineWidth = 2 * dpr;
+    if(u){
+      const L = ARM.cam.dist * 0.12, a = at(p.map((v, k) => v - u[k] * L)), b = at(p.map((v, k) => v + u[k] * L));
+      ctx.setLineDash([6 * dpr, 4 * dpr]);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.beginPath(); ctx.arc(c[0], c[1], 6 * dpr, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(c[0], c[1], 1.8 * dpr, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
 }
 
 /* The skeleton an action plays, as lines from each bone to its parent: on its

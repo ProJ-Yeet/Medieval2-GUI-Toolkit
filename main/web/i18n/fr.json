@@ -15499,5 +15499,18 @@
  "bmdb.gallery_skin_title": "Afficher tous les modèles avec la texture de cette faction",
  "eng.factionbring.laid_banners": "descr_banners_new.xml : {n} images des bannières de {new} à la place de celles de {frame}",
  "eng.factionbring.laid_shield": "{rel} : {name}, le blason propre de {faction}, sur une page dédiée pour {n} culture(s)",
- "eng.factionbring.shield_page_missing": "{name} se trouve sur {page} dans {mod}, mais aucune de ses cultures ne possède cette page. {new} y conserve donc le blason de {frame}"
+ "eng.factionbring.shield_page_missing": "{name} se trouve sur {page} dans {mod}, mais aucune de ses cultures ne possède cette page. {new} y conserve donc le blason de {frame}",
+ "armory.exp_tex_main": "Textures principales",
+ "armory.exp_sheet_name": "Nom de la texture",
+ "armory.exp_sheet_normal": "Nom de la normal map",
+ "armory.pivot": "Définir le pivot",
+ "armory.pivot_title": "Fait pivoter et met à l'échelle cet objet autour de la sélection, une charnière par exemple, plutôt qu'autour de son propre centre. Des arêtes ou des sommets alignés définissent aussi l'axe autour duquel R le fait pivoter.",
+ "armory.pivot_reset": "Réinitialiser le pivot",
+ "armory.pivot_reset_title": "Fait pivoter et met à nouveau à l'échelle cet objet autour de son propre centre. Il reste à sa place.",
+ "armory.pivot_set": "Pivot défini. Appuyez sur R pour faire pivoter l'objet autour de lui.",
+ "armory.hinge_set": "Charnière définie. Appuyez sur R pour faire pivoter l'objet autour d'elle, puis sur X, Y ou Z pour un autre axe.",
+ "armory.hinge": "Charnière",
+ "eng.armunit.sheet_name_twice": "deux des textures seraient enregistrées sous le nom {name} : donnez à chacune son propre nom",
+ "armory.exp_tex_attach": "Textures des éléments attachés",
+ "v3anim.bones_title": "Affiche le squelette par-dessus le modèle. L'os choisi dans l'éditeur est en bleu."
 }

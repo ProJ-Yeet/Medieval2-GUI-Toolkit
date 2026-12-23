@@ -1044,6 +1044,7 @@ function v3AnimStep(){
     v3AnimCrewStep(g, root);
   }
   v3aSkin(g, pose, a.bind, a.map, a.pos, a.nrm, shift);
+  a.bonePts = pose.map(b => b.p.map((v, k) => v + shift[k]));
   v3AnimTwinStep(g);
   const gl = v3.gl;
   gl.bindBuffer(gl.ARRAY_BUFFER, v3.bPos);
@@ -1060,6 +1061,50 @@ function v3AnimStep(){
     const c = document.getElementById('v3aclock');
     if(c) c.textContent = v3AnimClock();
   }
+}
+
+/* 2026-12-23: the bones over the model while Bones is on, each a line to its
+   parent, the one picked in the editor in blue. Drawn with the backdrop's kind
+   of small program of its own, over everything. */
+const V3A_BONE_VERT = `attribute vec3 aPos; uniform mat4 uProj, uView; uniform float uSize;
+void main(){ gl_Position = uProj * uView * vec4(-aPos.x, aPos.y, aPos.z, 1.0); gl_PointSize = uSize; }`;
+const V3A_BONE_FRAG = `precision mediump float; uniform vec3 uCol; void main(){ gl_FragColor = vec4(uCol, 1.0); }`;
+function v3AnimBonesDraw(proj, view){
+  const a = v3.anim, P = a && a.data && a.bonePts;
+  if(!v3.bones || !P || P.length !== a.data.bones.length) return;
+  const gl = v3.gl;
+  if(v3.boneGl !== gl){
+    v3.boneProg = v3Program(gl, V3A_BONE_VERT, V3A_BONE_FRAG); v3.boneBuf = gl.createBuffer(); v3.boneGl = gl;
+  }
+  const pr = v3.boneProg;
+  if(!pr) return;
+  const lines = [], dots = [], hotL = [], hotD = [];
+  const pick = a.edit && a.edit.open ? a.edit.bone || (a.orig.bones.map(b => b.name).find(x => !/^scene root$/i.test(x)) || '') : '';
+  a.data.bones.forEach((b, i) => {
+    if(!i) return;                       // the scene root stands at the origin
+    const hot = b.name === pick;
+    (hot ? hotD : dots).push(...P[i]);
+    if(b.parent > 0 && b.parent < i) (hot ? hotL : lines).push(...P[b.parent], ...P[i]);
+  });
+  gl.useProgram(pr);
+  gl.uniformMatrix4fv(gl.getUniformLocation(pr, 'uProj'), false, proj);
+  gl.uniformMatrix4fv(gl.getUniformLocation(pr, 'uView'), false, view);
+  const loc = gl.getAttribLocation(pr, 'aPos'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  gl.disable(gl.DEPTH_TEST);
+  gl.bindBuffer(gl.ARRAY_BUFFER, v3.boneBuf);
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
+  const draw = (mode, pts, col, size) => {
+    if(!pts.length) return;
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.DYNAMIC_DRAW);
+    gl.uniform3fv(gl.getUniformLocation(pr, 'uCol'), col);
+    gl.uniform1f(gl.getUniformLocation(pr, 'uSize'), size * dpr);
+    gl.drawArrays(mode, 0, pts.length / 3);
+  };
+  const gold = [0.95, 0.76, 0.42], blue = [0.31, 0.82, 1];
+  draw(gl.LINES, lines, gold, 1); draw(gl.POINTS, dots, gold, 5);
+  draw(gl.LINES, hotL, blue, 1); draw(gl.POINTS, hotD, blue, 9);
+  gl.enable(gl.DEPTH_TEST);
 }
 
 /* --- the mount and the twin (80b) -----------------------------------------
@@ -1492,7 +1537,8 @@ function v3AnimEditHtml(){
   const a = v3.anim, e = a.edit;
   if(!e) return '';
   const n = v3AnimEditCount(), keys = (a.orig.times || []).length;
-  const head = `<button class="v3aedbtn ${e.open ? 'on' : ''}" onclick="v3AnimEditFold()">${tt('v3anim.edit_this_action_edits',{edits:n ? ttN('v3anim.edit_count',n) : ''})}</button>`;
+  const head = `<button class="v3aedbtn ${e.open ? 'on' : ''}" onclick="v3AnimEditFold()">${tt('v3anim.edit_this_action_edits',{edits:n ? ttN('v3anim.edit_count',n) : ''})}</button>
+    <button id="v3bones" class="${v3.bones ? 'on' : ''}" onclick="v3Toggle('bones')" title="${ttA('v3anim.bones_title')}">${tt('armory.bones')}</button>`;
   if(!e.open) return `<div class="v3btns">${head}</div>`;
   const bones = a.orig.bones.map(b => b.name).filter(x => !/^scene root$/i.test(x));
   const bone = e.bone || bones[0] || '';

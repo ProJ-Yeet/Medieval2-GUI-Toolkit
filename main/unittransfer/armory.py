@@ -1333,6 +1333,12 @@ def asset_mesh(asset: dict, mod_of) -> mesh.MeshFile:
     return m
 
 
+def own_pivot(obj: dict) -> Optional[Tuple[float, float, float]]:
+    """The pivot set by hand on an object, before its own move, or None."""
+    p = obj.get("pivot")
+    return (float(p[0]), float(p[1]), float(p[2])) if p and len(p) == 3 else None
+
+
 def rotation(rx: float, ry: float, rz: float) -> List[List[float]]:
     """Z * Y * X, degrees, the order ``armRot`` in armory.js multiplies in."""
     a, b, c = (math.radians(v) for v in (rx, ry, rz))
@@ -1501,9 +1507,12 @@ def object_mesh(obj: dict, assets: Dict[str, dict], mod_of) -> mesh.MeshFile:
                 weights.extend((0.0, 0.0))
                 ids += bytes(4)
         flat_all.extend(remap[i] for i in flat)
-    # the object's own move, turn and scale, about the centre of what it
-    # holds counted by index, as armPivots counts it
-    if flat_all:
+    # the object's own move, turn and scale, about the pivot set on it in the
+    # detail view (2026-12-23), else the centre of what it holds counted by
+    # index, as armPivot counts it
+    if own_pivot(obj):
+        cx, cy, cz = own_pivot(obj)
+    elif flat_all:
         cx = sum(pts[i][0] for i in flat_all) / len(flat_all)
         cy = sum(pts[i][1] for i in flat_all) / len(flat_all)
         cz = sum(pts[i][2] for i in flat_all) / len(flat_all)

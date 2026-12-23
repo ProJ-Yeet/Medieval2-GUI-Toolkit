@@ -836,6 +836,8 @@ function armPieceEach(live, pc, fn, step){
    pieces' indices where they stand, the way armory.object_mesh counts it. */
 const ARM_PIVOT = new WeakMap();
 function armPivot(o){
+  // 2026-12-23: set by hand in the detail view, before the object's own move
+  if(o.pivot) return o.pivot;
   const sig = JSON.stringify(o.src || []);
   const hit = ARM_PIVOT.get(o);
   if(hit && hit.sig === sig && hit.ready) return hit.p;

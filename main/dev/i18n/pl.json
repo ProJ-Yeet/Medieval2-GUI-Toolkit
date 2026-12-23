@@ -16162,5 +16162,18 @@
  "transfer.mount_skin_lead": "'{mount}' nie ma własnej tekstury dla tych frakcji. Wybierz, którą teksturę każda z nich ma nosić.",
  "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} grafik sztandaru frakcji {new} w miejsce sztandaru frakcji {frame}",
  "eng.factionbring.laid_shield": "{rel}: {name}, własny herb frakcji {faction}, na osobnej stronie dla {n} kultur",
- "eng.factionbring.shield_page_missing": "Frakcja {name} widnieje na stronie {page} w {mod}, ale żadna z jej kultur nie ma takiej strony, więc {new} zachowuje tam herb frakcji {frame}"
+ "eng.factionbring.shield_page_missing": "Frakcja {name} widnieje na stronie {page} w {mod}, ale żadna z jej kultur nie ma takiej strony, więc {new} zachowuje tam herb frakcji {frame}",
+ "armory.exp_tex_main": "Tekstury główne",
+ "armory.exp_tex_attach": "Tekstury elementów dołączonych",
+ "armory.exp_sheet_name": "Nazwa tekstury",
+ "armory.exp_sheet_normal": "Nazwa mapy normalnych",
+ "armory.pivot": "Ustaw punkt obrotu",
+ "armory.pivot_reset": "Resetuj punkt obrotu",
+ "armory.hinge": "Zawias",
+ "eng.armunit.sheet_name_twice": "dwie tekstury zostałyby zapisane jako {name}: nadaj każdej własną nazwę",
+ "v3anim.bones_title": "Wyświetlaj szkielet na modelu. Kość wybrana w edytorze jest niebieska.",
+ "armory.pivot_title": "Obracaj i skaluj ten obiekt wokół zaznaczenia, na przykład zawiasu, zamiast wokół jego środka. Krawędzie lub wierzchołki leżące na jednej linii wyznaczają też oś, wokół której obraca go R.",
+ "armory.pivot_reset_title": "Obracaj i skaluj ten obiekt ponownie wokół jego środka. Pozostanie na miejscu.",
+ "armory.pivot_set": "Ustawiono punkt obrotu. Naciśnij R, aby obrócić obiekt wokół niego.",
+ "armory.hinge_set": "Ustawiono zawias. Naciśnij R, aby obrócić obiekt wokół niego, a potem X, Y albo Z, aby wybrać inną oś."
 }

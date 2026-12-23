@@ -140,6 +140,12 @@ class NewModel:
     # {texture_src, normal_src, attach_texture_src, attach_normal_src}}. Those
     # factions' records point at these; every other faction at the slots above.
     faction_textures: Dict[str, Dict[str, str]] = field(default_factory=dict)
+    # 2026-12-23: folders of their own for the main and the attachment sheets,
+    # taken as they are; "" is <dest_dir>/textures
+    texture_dir: str = ""
+    attach_dir: str = ""
+    # {absolute source: the file name its copy gets}; a source not here keeps its own
+    rename: Dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -312,6 +318,9 @@ def request_from_dict(d: dict) -> EditRequest:
                              faction_textures={str(f).strip().lower(): {k: str(v) for k, v in (t or {}).items() if v}
                                                for f, t in (n.get("faction_textures") or {}).items()
                                                if str(f).strip()},
+                             texture_dir=(n.get("texture_dir") or "").strip(),
+                             attach_dir=(n.get("attach_dir") or "").strip(),
+                             rename={str(k): str(v) for k, v in (n.get("rename") or {}).items() if k and v},
                              replace=bool(n.get("replace", False)))
                     for n in (d.get("new_models") or [])],
         card_src=(d.get("card_src") or "").strip(),
@@ -1000,8 +1009,9 @@ def me_dest_dir(me: ModelEdit, idx: int) -> str:
     return cur.rsplit("/", 1)[0] if "/" in cur else "unit_models"
 
 
-def _plan_file_copy(plan: EditPlan, mod: Mod, src: Path, dest_dir: str) -> Optional[str]:
-    """Queue a copy of ``src`` into ``data/<dest_dir>/`` and return its rel path."""
+def _plan_file_copy(plan: EditPlan, mod: Mod, src: Path, dest_dir: str, name: str = "") -> Optional[str]:
+    """Queue a copy of ``src`` into ``data/<dest_dir>/``, called ``name`` when
+    one is given, and return its rel path."""
     rel_dir = _rel_under_data(mod, dest_dir)
     if rel_dir is None:
         plan.errors.append(_i18n.msg("eng.edit.destination_is_outside_the_mods_data", "destination '{dest_dir}' is outside the mod's data folder", dest_dir=dest_dir))
@@ -1012,7 +1022,8 @@ def _plan_file_copy(plan: EditPlan, mod: Mod, src: Path, dest_dir: str) -> Optio
     if not src.is_file():
         plan.errors.append(_i18n.msg("eng.edit.source_file_not_found", "source file not found: {src}", src=src))
         return None
-    rel = f"{rel_dir}/{src.name}" if rel_dir else src.name
+    name = name or src.name
+    rel = f"{rel_dir}/{name}" if rel_dir else name
     target = mod.data / rel
     if target.exists() and target.resolve() == src.resolve():
         return rel                                   # already the file in place
@@ -1618,15 +1629,17 @@ def _plan_new_model(plan: EditPlan, mod: Mod, nm: NewModel,
     # 98e: the meshes in the folder, the textures in its textures/, as the form
     # says. Every texture used to land beside the mesh, and an entry made that
     # way was where the stray copies a player found had come from.
-    tex_dir = _texture_dir_of(nm.dest_dir)
+    tex_dir = nm.texture_dir or _texture_dir_of(nm.dest_dir)
+    att_dir = nm.attach_dir or tex_dir
+
+    def sheet(src: str, folder: str) -> Optional[str]:
+        return _plan_file_copy(plan, mod, Path(src), folder, nm.rename.get(src, "")) if src else None
     mesh_rel = _plan_file_copy(plan, mod, Path(nm.mesh_src), nm.dest_dir) if nm.mesh_src else None
-    tex_rel = _plan_file_copy(plan, mod, Path(nm.texture_src), tex_dir) if nm.texture_src else None
-    norm_rel = _plan_file_copy(plan, mod, Path(nm.normal_src), tex_dir) if nm.normal_src else None
+    tex_rel = sheet(nm.texture_src, tex_dir)
+    norm_rel = sheet(nm.normal_src, tex_dir)
     spr_rel = _plan_file_copy(plan, mod, Path(nm.sprite_src), nm.dest_dir) if nm.sprite_src else None
-    att_tex_rel = (_plan_file_copy(plan, mod, Path(nm.attach_texture_src), tex_dir)
-                   if nm.attach_texture_src else None)
-    att_norm_rel = (_plan_file_copy(plan, mod, Path(nm.attach_normal_src), tex_dir)
-                    if nm.attach_normal_src else None)
+    att_tex_rel = sheet(nm.attach_texture_src, att_dir)
+    att_norm_rel = sheet(nm.attach_normal_src, att_dir)
 
     # 95k: an attachment sheet needs records to sit in. A clone with none (every
     # horse) is given one per faction - before the paths are written, so a
@@ -1646,11 +1659,11 @@ def _plan_new_model(plan: EditPlan, mod: Mod, nm: NewModel,
         (nm.texture_src, tex_rel), (nm.normal_src, norm_rel),
         (nm.attach_texture_src, att_tex_rel), (nm.attach_normal_src, att_norm_rel)) if src and rel}
 
-    def copy_once(src: str) -> Optional[str]:
+    def copy_once(slot: str, src: str) -> Optional[str]:
         if src not in copied:
-            copied[src] = _plan_file_copy(plan, mod, Path(src), tex_dir)
+            copied[src] = sheet(src, att_dir if slot.startswith("attach") else tex_dir)
         return copied[src]
-    fac_rel = {f: {k: copy_once(v) for k, v in t.items()} for f, t in nm.faction_textures.items()}
+    fac_rel = {f: {k: copy_once(k, v) for k, v in t.items()} for f, t in nm.faction_textures.items()}
     if fac_rel:
         have = {s["faction"].lower() for s in slots if s["faction"]}
         if any(s["group"] == "attach" for s in slots) is False and any(

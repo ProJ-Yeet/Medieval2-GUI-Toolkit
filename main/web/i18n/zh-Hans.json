@@ -14656,5 +14656,18 @@
  "transfer.mount_skin_lead": "'{mount}' 没有适用于这些派系的自有贴图。选择每个派系要使用的贴图。",
  "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} 张 {new} 阵营的旗帜图片，替代 {frame} 阵营的旗帜图片",
  "eng.factionbring.laid_shield": "{rel}：{name}，{faction} 专属的纹章，为 {n} 种文化单独占用一页",
- "eng.factionbring.shield_page_missing": "{name} 在 {mod} 中位于 {page}，但其任何一种文化都没有这一页，因此 {new} 会在此保留 {frame} 的纹章"
+ "eng.factionbring.shield_page_missing": "{name} 在 {mod} 中位于 {page}，但其任何一种文化都没有这一页，因此 {new} 会在此保留 {frame} 的纹章",
+ "armory.exp_tex_main": "主贴图",
+ "armory.exp_tex_attach": "附件贴图",
+ "armory.exp_sheet_name": "贴图名称",
+ "armory.exp_sheet_normal": "法线贴图名称",
+ "armory.hinge": "铰链",
+ "eng.armunit.sheet_name_twice": "有两张贴图会以 {name} 作为名称导出；请为它们分别命名",
+ "armory.pivot": "设置轴心",
+ "armory.pivot_title": "将对象绕所选位置（例如铰链）而非自身中心旋转和缩放。沿同一直线的边或顶点也会成为 R 键旋转所绕的轴线。",
+ "armory.pivot_reset": "重置轴心",
+ "armory.pivot_reset_title": "将对象恢复为绕自身中心旋转和缩放。对象位置保持不变。",
+ "armory.pivot_set": "轴心已设置。按 R 键绕轴心旋转对象。",
+ "armory.hinge_set": "铰链已设置。按 R 键绕其旋转，再按 X、Y 或 Z 键切换到其他轴。",
+ "v3anim.bones_title": "在模型上绘制骨架。编辑器中选中的骨骼显示为蓝色。"
 }

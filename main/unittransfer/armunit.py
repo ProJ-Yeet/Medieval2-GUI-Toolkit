@@ -249,11 +249,68 @@ def _new_model(req: dict, templates: Dict[str, dict], assign: str = "") -> dict:
           "assign_to": assign, "replace": bool(req.get("replace"))}
     nm.update(baked_files(req.get("bake_folder") or "", req.get("stem") or ""))
     nm["faction_textures"] = faction_sheets(req.get("bake_folder") or "", req.get("stem") or "")
+    if req.get("texture_folder") or req.get("attach_folder"):
+        nm["texture_dir"], nm["attach_dir"] = _sheet_dirs(req)
+    nm["rename"] = sheet_names(req, nm, nm["faction_textures"])
     if req.get("mesh_src"):
         nm["mesh_src"] = req["mesh_src"]             # the bow made rigid for its skeleton
     if req.get("skeletons"):
         nm["skeletons"] = dict(req["skeletons"])
     return nm
+
+
+#: the four sheets a bake writes: the install request's name for each, and
+#: what the bake adds to the stem
+SHEET_NAMES = (("texture_src", "texture_name", ""), ("normal_src", "normal_name", "_normal"),
+               ("attach_texture_src", "attach_name", "_attach"),
+               ("attach_normal_src", "attach_normal_name", "_attach_normal"))
+
+
+def sheet_names(req: dict, sheets: Dict[str, str], factions: Dict[str, Dict[str, str]]) -> Dict[str, str]:
+    """``{source: file name}`` for the sheets named by hand (2026-12-23).
+
+    A sheet left blank keeps the bake's name, but a normal left blank follows
+    the colour sheet it belongs to. A faction's own sheet the bake named after
+    the stem takes the new name and keeps its ending; one the user named on the
+    faction screen is left alone."""
+    stem = bake_stem(req.get("stem") or "")
+    named = {}
+    for _slot, key, _end in SHEET_NAMES:
+        n = re.sub(r"\.(texture|dds|tga)$", "", (req.get(key) or "").strip(), flags=re.I)
+        named[key] = bake_stem(n) if n else ""
+    for colour, normal in (("texture_name", "normal_name"), ("attach_name", "attach_normal_name")):
+        if named[colour] and not named[normal]:
+            named[normal] = named[colour] + "_normal"
+    out: Dict[str, str] = {}
+    for slot, key, _end in SHEET_NAMES:
+        if named[key] and sheets.get(slot):
+            out[sheets[slot]] = named[key] + ".texture"
+    for files in factions.values():
+        for slot, key, end in SHEET_NAMES:
+            src = files.get(slot)
+            if not src or src in out or not named[key]:
+                continue
+            base = Path(src).stem
+            if end and base.endswith(end):
+                base = base[:-len(end)]
+            if base.startswith(stem + "_"):
+                out[src] = named[key] + base[len(stem):] + ".texture"
+    used: Dict[str, str] = {}
+    main, attach = _sheet_dirs(req)
+    for slot, src in [(s, f[s]) for f in (sheets, *factions.values()) for s, _k, _e in SHEET_NAMES if f.get(s)]:
+        name = out.get(src) or Path(src).name
+        if used.setdefault(f"{attach if slot.startswith('attach') else main}/{name}".lower(), src) != src:
+            raise InstallError(_i18n.msg("eng.armunit.sheet_name_twice", "two of the textures would be written as {name}: give each its own name", name=name))
+    return out
+
+
+def _sheet_dirs(req: dict) -> Tuple[str, str]:
+    """Where the main and the attachment sheets go, under ``data/``."""
+    name = (req.get("name") or "").strip().lower()
+    folder = (req.get("folder") or "").strip().strip("/\\") or f"unit_models/_units/armory/{name}"
+    clean = lambda k: (req.get(k) or "").replace("\\", "/").strip().strip("/")
+    main = clean("texture_folder") or edit._texture_dir_of(folder)
+    return main, clean("attach_folder") or main
 
 
 def _path_note(req: dict) -> str:
@@ -264,8 +321,12 @@ def _path_note(req: dict) -> str:
     name = (req.get("name") or "").strip().lower()
     if not name:
         return ""
-    folder = (req.get("folder") or "").strip().strip("/\\") or f"unit_models/_units/armory/{name}"
-    path = f"{folder}/textures/{name}_attach_normal.texture"     # the longest the entry gets
+    main, attach = _sheet_dirs(req)
+    # the longest the entry gets: a sheet's own name when it was given one
+    path = max((f"{d}/{(req.get(k) or '').strip() or name + end}.texture"
+                for d, k, end in ((main, "texture_name", ""), (main, "normal_name", "_normal"),
+                                  (attach, "attach_name", "_attach"), (attach, "attach_normal_name", "_attach_normal"))),
+               key=len)
     if not crashrules.path_severity(path):
         return ""
     return _i18n.msg("eng.armunit.path_long", "the entry's longest path, {path}, is {n} characters. A 127 character path crashed the battle that loaded its model, and 120 loaded: shorten the entry name or the folder.", path=path, n=len(path))

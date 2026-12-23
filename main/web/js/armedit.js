@@ -727,6 +727,48 @@ function armFlipFaces(){
   armSave(); armPaintDetailBar(); armFrame();
 }
 
+/* 2026-12-23: the object turns and scales about the middle of what is
+   selected, a hinge say, in place of its own middle, and keeps its place.
+   Vertices or edges along one line give it that line to turn about too, which
+   R then uses. Both are kept in the object's own space, as its vertices are. */
+function armPivotSet(){
+  const d = ARM.detail, o = d && armObj(d.id), T = d && armEditTopo();
+  if(!o || !T || !d.sv.size) return;
+  const pts = [...d.sv].map(i => {
+    const {pi, v} = T.verts[i], pc = o.src[pi], P = armPieceP(ARM.assets.get(pc.asset), pc), m = pc.xf;
+    const p = [P[v*3], P[v*3+1], P[v*3+2]];
+    return m ? [0, 1, 2].map(k => m[k]*p[0] + m[4+k]*p[1] + m[8+k]*p[2] + m[12+k]) : p;
+  });
+  const old = armPivot(o);
+  o.pivot = [0, 1, 2].map(k => armRound(pts.reduce((s, p) => s + p[k], 0) / pts.length, 1e6));
+  const line = d.sf.size ? null : armPivotLine(pts);
+  if(line) o.hinge = line.map(v => armRound(v, 1e6)); else delete o.hinge;
+  armFixPivot(o, old);
+  toast(tt(line ? 'armory.hinge_set' : 'armory.pivot_set'));
+  armPivotDone();
+}
+/* The direction of the line the points lie along, or null when they do not. */
+function armPivotLine(pts){
+  let a = null, b = null, far = 0;
+  for(const p of pts) for(const q of pts){
+    const n = Math.hypot(q[0]-p[0], q[1]-p[1], q[2]-p[2]);
+    if(n > far){ far = n; a = p; b = q; }
+  }
+  if(far < 1e-5) return null;
+  const u = [0, 1, 2].map(k => (b[k] - a[k]) / far);
+  const off = p => { const w = [0, 1, 2].map(k => p[k] - a[k]), t = v3Dot(w, u); return Math.hypot(...w.map((x, k) => x - t * u[k])); };
+  return pts.every(p => off(p) <= far * 0.1) ? u : null;
+}
+function armPivotReset(){
+  const o = ARM.detail && armObj(ARM.detail.id);
+  if(!o || !o.pivot) return;
+  const old = o.pivot;
+  delete o.pivot; delete o.hinge;
+  armFixPivot(o, old);
+  armPivotDone();
+}
+function armPivotDone(){ armSave(); armPaintDetailBar(); armPaintSliders(); armFrame(); }
+
 /* Drawn once per object; after that only its counts and buttons change, so
    the name being typed for a split is never repainted under the cursor. */
 function armPaintDetailBar(){
@@ -748,6 +790,8 @@ function armPaintDetailBar(){
       <span class="count" id="armEditCount"></span>
       <button class="mini" id="armFlipFaces" onclick="armFlipFaces()" title="${esc(tt('armory.flip_faces_title'))}">${tt('armory.flip_faces')}</button>
       <label class="armcheck" title="${esc(tt('armory.face_orientation_title'))}"><input type="checkbox" id="armDetailOrient" onchange="armToggle('faceOrient')"> ${tt('armory.face_orientation')}</label>
+      <button class="mini" id="armPivotSet" onclick="armPivotSet()" title="${esc(tt('armory.pivot_title'))}">${tt('armory.pivot')}</button>
+      <button class="mini" id="armPivotReset" onclick="armPivotReset()" title="${esc(tt('armory.pivot_reset_title'))}">${tt('armory.pivot_reset')}</button>
       <span class="armsplit"><input id="armSplitName" value="${esc(d.splitName)}" title="${esc(tt('armory.split_name'))}"
           oninput="ARM.detail.splitName=this.value" onkeydown="event.stopPropagation();if(event.key==='Enter')armSplit(false)">
         <button class="mini primary" id="armSplitCut" onclick="armSplit(false)" title="${esc(tt('armory.split_cut_title'))}">${tt('armory.split_cut')}</button>
@@ -764,6 +808,8 @@ function armPaintDetailBar(){
   document.getElementById('armSplitCut').disabled = !nF;
   document.getElementById('armSplitCopy').disabled = !nF;
   document.getElementById('armFlipFaces').disabled = !nF;
+  document.getElementById('armPivotSet').disabled = !d.sv.size;
+  document.getElementById('armPivotReset').style.display = o && o.pivot ? '' : 'none';
   document.getElementById('armDetailOrient').checked = !!ARM.faceOrient;
 }
 

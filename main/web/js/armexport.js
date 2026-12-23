@@ -924,9 +924,10 @@ async function armExpUnitFolders(){
   }catch(err){ if(m.target === target && m.unit === unit) m.folders=[]; }
   if(armExp().step === 'mod') armExportPaint();
 }
-async function armExpModBrowse(){
+async function armExpModBrowse(key){
   try{
     const r=await api.post('/api/armory/install/folder',{mod:armExpMod().target});
+    if(key){ if(r.path != null) armExpModSet(key,r.path); return; }
     if(r.path != null){ armExpModSet('folder',r.path); armExpRememberFolder(); armExportPaint(); }
   }catch(err){ toast(errText(err),6000); }
 }
@@ -1195,6 +1196,7 @@ function armExpModHtml(){
         onchange="armExpModSet('replace', this.checked)"> ${tt('armory.exp_replace_entry')}</label>
       ${d.entries.includes(m.name.trim().toLowerCase()) && !m.replace ? `<span class="armexpwarn">${tt('armory.exp_entry_taken', {name: esc(m.name.trim().toLowerCase())})}</span>` : ''}
       ${armExpSharedHtml()}</div>
+    ${armExpSheetsHtml()}
     <div class="armexprow"><label class="armcheck" title="${ttA('armory.exp_flagbearer_title')}"><input type="checkbox"${armProj().flagbearer ? ' checked' : ''}
         onchange="armExpFlagToggle(this.checked)"> ${tt('armory.exp_flagbearer')}</label></div>`);
   if(m.choice !== 'skip'){
@@ -1248,6 +1250,23 @@ function armExpModHtml(){
   if(m.written) write += `<div class="armissue ok">${tt('armory.exp_written_mod', {mod: m.written.mod, name: m.written.name})}</div>`;
   main += armExpSec('write', tt('armory.exp_sec_write'), write);
   return `<div class="armexpmod"><div class="armexpmodmain">${main}</div><div class="armexpside" id="armExpSide"></div></div>`;
+}
+/* 2026-12-23: the main and the attachment textures named and filed apart, for
+   a mod with a naming convention or a folder for each. Blank keeps the bake's
+   name and the entry folder's textures/, shown greyed in the box. */
+function armExpSheetsHtml(){
+  const m = armExpMod(), e = armExp(), stem = e.stem || m.name;
+  const folder = m.folder.trim().replace(/\\/g, '/').replace(/\/+$/, '') || `unit_models/_units/armory/${m.name}`;
+  const dir = /(^|\/)textures$/i.test(folder) ? folder : folder + '/textures';
+  const box = (key, ph, cls) => `<input class="${cls || ''}" value="${esc(m[key] || '')}" placeholder="${esc(ph)}" spellcheck="false"
+      oninput="armExpModSet('${key}', this.value, true)" onchange="armExportPaint()">`;
+  const row = (label, dirKey, dirPh, name, namePh, normal, normalPh) => `<div class="armexprow armexptex"><b>${label}</b>
+      <label>${tt('armory.exp_sheet_name')}${box(name, namePh)}</label>
+      <label>${tt('armory.exp_sheet_normal')}${box(normal, normalPh)}</label>
+      <label>${tt('armory.exp_entry_folder')}${box(dirKey, dirPh, 'armwide')}</label>
+      <button onclick="armExpModBrowse('${dirKey}')">${tt('armory.browse')}</button></div>`;
+  return row(tt('armory.exp_tex_main'), 'texture_folder', dir, 'texture_name', stem, 'normal_name', ((m.texture_name || '').trim() || stem) + '_normal')
+    + row(tt('armory.exp_tex_attach'), 'attach_folder', m.texture_folder || dir, 'attach_name', stem + '_attach', 'attach_normal_name', ((m.attach_name || '').trim() || stem + '_attach') + '_normal');
 }
 /* Overwrite on an entry other units wear: who else gets the new model. */
 function armExpSharedHtml(){
@@ -1434,6 +1453,7 @@ function armExpMineDraw(cv){
 function armExpModBody(){
   const m = armExpMod(), e = armExp(), src = armExpSrc();
   return {mod: m.target, choice: m.choice, name: m.name.trim().toLowerCase(), folder: m.folder.trim(),
+          ...Object.fromEntries(['texture_folder', 'texture_name', 'normal_name', 'attach_folder', 'attach_name', 'attach_normal_name'].map(k => [k, (m[k] || '').trim()])),
           // the unit's own soldier is the plan's default: neither a role nor an entry
           template: src === 'role' ? m.template : '', clone_from: src === 'unit' ? '' : (m.clone_from || '').trim().toLowerCase(),
           unit: m.unit, assign_to: m.assign_to || armExpAssignDefault(), replace: !!m.replace, character_target: m.characterTarget || null,

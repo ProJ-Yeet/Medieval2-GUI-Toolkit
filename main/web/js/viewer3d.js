@@ -1949,9 +1949,10 @@ function v3Draw(){
   }
 
   gl.useProgram(v3.prog);
-  gl.uniformMatrix4fv(v3.loc.uProj, false,
-    v3Perspective(fovY, aspect, Math.max(0.01, v3.dist/100), v3.dist*10));
-  gl.uniformMatrix4fv(v3.loc.uView, false, v3LookAt(eye, v3.centre, [0,1,0]));
+  const proj = v3Perspective(fovY, aspect, Math.max(0.01, v3.dist/100), v3.dist*10);
+  const view = v3LookAt(eye, v3.centre, [0,1,0]);
+  gl.uniformMatrix4fv(v3.loc.uProj, false, proj);
+  gl.uniformMatrix4fv(v3.loc.uView, false, view);
   // X negated: M2TW models are LEFT-handed (right +X, up +Y, forward +Z, the
   // Direct3D convention) and this camera is right-handed. Handed over as they
   // are, every soldier came out mirrored - shield arm and sword arm swapped.
@@ -2028,6 +2029,7 @@ function v3Draw(){
   if(typeof v3AnimExtras === 'function') v3AnimExtras().forEach(v3DrawExtra);
   // 96f: a crew's siege engine, laid beside them by the unit preview
   if(v3.crewEngine) v3DrawExtra(v3.crewEngine);
+  if(typeof v3AnimBonesDraw === 'function') v3AnimBonesDraw(proj, view);
 }
 
 /* --- a second model (80b) -------------------------------------------------

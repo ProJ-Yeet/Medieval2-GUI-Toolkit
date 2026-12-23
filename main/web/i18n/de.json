@@ -15357,5 +15357,18 @@
  "transfer.mount_skin_lead": "'{mount}' hat keinen eigenen Skin für diese Fraktionen. Wähle aus, welchen Skin jede Fraktion tragen soll.",
  "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} eigene Bannerbilder von {new} anstelle der Bannerbilder von {frame}",
  "eng.factionbring.laid_shield": "{rel}: {name}, das eigene Wappen von {faction}, auf einer eigenen Seite für {n} Kultur(en)",
- "eng.factionbring.shield_page_missing": "{name} befindet sich in {mod} auf {page}, aber keine Kultur der Fraktion hat diese Seite. Daher behält {new} dort das Wappen von {frame}"
+ "eng.factionbring.shield_page_missing": "{name} befindet sich in {mod} auf {page}, aber keine Kultur der Fraktion hat diese Seite. Daher behält {new} dort das Wappen von {frame}",
+ "armory.exp_tex_main": "Haupttexturen",
+ "armory.exp_tex_attach": "Attachment-Texturen",
+ "armory.exp_sheet_name": "Texturname",
+ "armory.exp_sheet_normal": "Name der Normalmap",
+ "armory.pivot": "Drehpunkt festlegen",
+ "armory.pivot_reset": "Drehpunkt zurücksetzen",
+ "armory.hinge": "Scharnier",
+ "eng.armunit.sheet_name_twice": "Zwei Texturen würden als {name} gespeichert. Gib jeder einen eigenen Namen.",
+ "v3anim.bones_title": "Zeichne das Skelett über das Modell. Der im Editor ausgewählte Knochen ist blau.",
+ "armory.pivot_title": "Drehe und skaliere dieses Objekt um die Auswahl, zum Beispiel ein Scharnier, statt um seine Mitte. Kanten oder Vertices auf einer Linie legen zudem die Achse fest, um die R das Objekt dreht.",
+ "armory.pivot_reset_title": "Drehe und skaliere dieses Objekt wieder um seine Mitte. Es bleibt an seiner Position.",
+ "armory.pivot_set": "Drehpunkt gesetzt. Drücke R, um das Objekt darum herum zu drehen.",
+ "armory.hinge_set": "Scharnier gesetzt. Drücke R, um das Objekt darum herum zu drehen, danach X, Y oder Z für eine andere Achse."
 }
