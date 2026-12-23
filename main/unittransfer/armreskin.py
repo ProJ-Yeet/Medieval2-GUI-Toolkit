@@ -20,7 +20,7 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 from PIL import Image, ImageDraw
 
-from . import armory, config, edit, gamepack, sprites
+from . import armory, edit, gamepack, sprites
 from . import i18n as _i18n
 
 

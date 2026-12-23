@@ -43,7 +43,7 @@ import math
 import re
 import struct
 from pathlib import Path
-from typing import List, Optional, Sequence, Tuple
+from typing import List, Optional, Sequence
 
 from . import animpack, casanim, skelslots
 from . import i18n as _i18n

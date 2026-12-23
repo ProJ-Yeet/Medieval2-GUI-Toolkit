@@ -72,7 +72,6 @@ def lzo1x_decompress(src: bytes, out_len: int) -> bytes:
     """
     out = bytearray()
     ip = 0
-    n = len(src)
 
     def match(dist: int, length: int) -> None:
         start = len(out) - dist

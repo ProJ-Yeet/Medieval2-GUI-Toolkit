@@ -62,11 +62,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
-from PIL import Image
-
 from . import campmap, mapvocab
 from .campmap import (BASE_REL, ENCODING, LAYER_BY_CODE, REGIONS_REL, RWM_REL,
-                      CampaignMap, MapError, Rgb, key)
+                      CampaignMap, MapError, key)
 from .maptga import encode
 from .mapvocab import PORT_RGB, SETTLEMENT_RGB, unkey
 from . import i18n as _i18n

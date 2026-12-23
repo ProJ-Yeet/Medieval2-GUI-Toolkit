@@ -118,11 +118,6 @@ def unit_skeleton(mod, unit) -> str:
     return armunit._skeleton(mod, unit.soldier_model)[0]
 
 
-def unit_cultures(mod, factions: Iterable[str]) -> List[str]:
-    fc = {k.lower(): v for k, v in (mod.faction_cultures or {}).items()}
-    return sorted({fc[f.lower()] for f in factions if f.lower() in fc})
-
-
 def skeletons(mod) -> List[dict]:
     """The mod's skeletons, most units first: each with how many units play
     it and one of them."""

@@ -39,6 +39,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from . import keyblock as kb
+from .keyblock import finding
 from . import i18n as _i18n
 from . import vanilla
 
@@ -162,11 +163,6 @@ def read(mod) -> Tuple[MechFile, str]:
 
 # ---------------------------------------------------------------------------
 # checks
-
-
-def finding(code: str, severity: str, message: str, key: str, line: int) -> Dict:
-    return {"code": code, "severity": severity, "fatal": severity == "fatal",
-            "message": message, "key": key, "line": line + 1}
 
 
 def check_value(key: str, value: str) -> str:

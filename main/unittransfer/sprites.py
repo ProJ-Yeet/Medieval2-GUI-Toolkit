@@ -132,9 +132,6 @@ def texture_to_dds(tex: bytes) -> bytes:
 # ---------------------------------------------------------------------------
 # naming contract
 
-_SPRITE_RE = re.compile(r"^(?P<faction>[a-z0-9_]+?)_(?P<model>[a-z0-9_]+)_sprite$", re.I)
-
-
 def sprite_stem(faction: str, model: str) -> str:
     """``<faction>_<model>_sprite`` - the name the engine derives, not a choice.
 
@@ -188,17 +185,6 @@ def _real_names(entry: "modeldb.ModelEntry", faction: str) -> Tuple[str, str]:
         if t.faction.lower() == faction.lower():
             return t.faction, model
     return faction, model
-
-
-def split_sprite_stem(stem: str) -> Optional[Tuple[str, str]]:
-    """``milan_guardofthecaves_sprite`` -> ``("milan", "guardofthecaves")``.
-
-    Ambiguous by construction (both halves may contain underscores), so the
-    caller is expected to disambiguate against real model names - see
-    :func:`_match_stem`.
-    """
-    m = _SPRITE_RE.match(stem)
-    return (m.group("faction"), m.group("model")) if m else None
 
 
 def _match_stem(stem: str, models: Iterable[str]) -> Optional[Tuple[str, str]]:

@@ -47,6 +47,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import keyblock as kb
+from .keyblock import indent_of as _indent_of, sub_head as _sub_head
 from typing import Dict, List, Optional, Tuple
 from . import i18n as _i18n
 
@@ -411,10 +412,6 @@ def describe(requires: List[List[str]]) -> str:
 # editing: splices, so untouched lines stay untouched
 
 
-def _indent_of(line: str) -> str:
-    return line[: len(line) - len(line.lstrip())]
-
-
 def render_block(base: str, edits: Optional[Dict] = None) -> str:
     """Apply GUI edits to one trigger block and give back its text.
 
@@ -445,25 +442,10 @@ def render_block(base: str, edits: Optional[Dict] = None) -> str:
             eff = trig.effects[i]
             args = [str(a) for a in (e.get("args") or eff.args)]
             kw = str(e.get("keyword") or eff.keyword)
-            lines[eff.line] = _keep_comment(lines[eff.line],
-                                            _indent_of(lines[eff.line])
-                                            + " ".join([kw] + args))
+            lines[eff.line] = kb.keep_comment(lines[eff.line],
+                                              _indent_of(lines[eff.line])
+                                              + " ".join([kw] + args))
     return ("\r\n" if crlf else "\n").join(lines)
-
-
-def _sub_head(line: str, keyword: str, value: str) -> str:
-    """Replace a ``<keyword> <value>`` line's value, keeping indent and comment."""
-    return _keep_comment(line, _indent_of(line) + keyword + (f" {value}" if value else ""))
-
-
-def _keep_comment(line: str, new_code: str) -> str:
-    """``new_code`` plus whatever comment the old line carried."""
-    code, sep, comment = line.partition(";")
-    if not sep:
-        return new_code
-    # keep the spacing that sat before the ';' so a column of comments stays a column
-    pad = code[len(code.rstrip()):]
-    return new_code + pad + ";" + comment
 
 
 def _splice_conditions(lines: List[str], trig: Trigger, wanted: List[Dict]) -> List[str]:
@@ -495,7 +477,7 @@ def _splice_conditions(lines: List[str], trig: Trigger, wanted: List[Dict]) -> L
         head = "Condition " if i == 0 else ""
         body = new.text().strip()
         code = _indent_of(lines[cond.line]) + (head + body if i == 0 else body)
-        out[cond.line] = _keep_comment(lines[cond.line], code)
+        out[cond.line] = kb.keep_comment(lines[cond.line], code)
 
     if len(wanted) > len(old):             # clauses added
         extra = []

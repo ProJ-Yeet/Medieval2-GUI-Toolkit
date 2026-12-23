@@ -68,7 +68,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple, Union
 from . import config, edit, eop, luascan, modeldb
 from . import edu as edu_mod
 from . import mounts as mounts_mod
-from .logutil import block, counted, file_op, fingerprint, log
+from .logutil import block, caught, counted, file_op, fingerprint, log
 from .mod import Mod
 from . import i18n as _i18n
 from . import modeltext
@@ -1930,7 +1930,7 @@ def removed_entries(rec: dict) -> List[str]:
             now = {e.name for e in modeldb.parse_file(live).entries}
             return sorted(was - now)
         except Exception as exc:
-            log.info("BMDB   recheck: could not diff %s: %s", backup, exc)
+            caught("BMDB   recheck: could not diff %s: %s", backup, exc)
     return []
 
 

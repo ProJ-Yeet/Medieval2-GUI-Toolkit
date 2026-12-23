@@ -17,7 +17,6 @@
    on it unchanged. There is no separate "import" screen to keep in step with
    the transfer one, because the import IS a transfer.
    ========================================================================= */
-const MBs=n=>(n/1048576).toFixed(1)+' MB';
 async function packExport(types){
   if(!types.length)return toast(tt('packs.tick_some_units_first'));
   const modal=document.getElementById('modal');
@@ -49,7 +48,7 @@ function packExportRender(){
         ${p.engines.length?`<div class="srow"><span class="sicon">•</span><span class="stext">
           ${ttN('packs.engines_list',p.engines.length,{list:p.engines.map(m=>`<code>${esc(m)}</code>`).join(', ')})}</span></div>`:''}
         <div class="srow"><span class="sicon">→</span><span class="stext">
-          ${tt('packs.about_of_art_before_compression',{x:MBs(p.bytes)})}</span></div>
+          ${tt('packs.about_of_art_before_compression',{x:MB(p.bytes)})}</span></div>
         ${(p.missing||[]).map(t=>`<div class="srow bad"><span class="sicon">✕</span>
           <span class="stext">${tt('packs.is_not_in_this_mod',{x:esc(t)})}</span></div>`).join('')}
         ${(p.warnings||[]).map(w=>`<div class="srow warn"><span class="sicon">!</span>
@@ -80,7 +79,7 @@ async function packWrite(){
   const rec=r.record;
   box.innerHTML=`<div class="sum" style="margin-top:10px">
     <div class="srow good"><span class="sicon">✓</span><span class="stext">
-      ${tt('packs.wrote_file_s',{path:esc(rec.path),files:rec.files,x:MBs(rec.bytes)})}</span></div></div>`;
+      ${tt('packs.wrote_file_s',{path:esc(rec.path),files:rec.files,x:MB(rec.bytes)})}</span></div></div>`;
   toast(tt('packs.pack_written',{path:rec.path}),5000);
 }
 
@@ -106,7 +105,7 @@ function packImportRender(){
   document.getElementById('modal').innerHTML=`<h2>${tt('packs.import_a_unit_pack')}</h2>
     <div class="mbody">
       <div class="count" style="margin-bottom:8px">
-        <code>${esc(r.path)}</code> · ${MBs(r.bytes)}${
+        <code>${esc(r.path)}</code> · ${MB(r.bytes)}${
         m.source_mod?` ${tt('packs.made_from')} <b>${esc(m.source_mod)}</b>`:''}${
         m.created?` on ${esc(m.created)}`:''}</div>
       ${r.has_manifest?'':`<div class="warnbox">${tt('packs.this_zip_carries_no_unitpack_json')}</div>`}
@@ -471,17 +470,11 @@ function clPayload(){
     mounts:[...c.mounts],
     orphans:[...c.orphans]};
 }
-async function clPreview(){
-  const box=document.getElementById('clPreview'); if(!box)return null;
-  box.innerHTML=`<div class="preview">${tt('common.planning')}</div>`;
-  const r=await api.post('/api/bmdb/cleanup_plan',clPayload());
-  if(r.error){box.innerHTML=`<div class="preview w-bad">${esc(r.error)}</div>`;return null;}
-  state.clean.plan=r;
-  box.innerHTML=clPlanHtml(r); return r;
+function clPreview(){
+  return planPreview('clPreview','/api/bmdb/cleanup_plan',clPayload,r=>{state.clean.plan=r;},clPlanHtml);
 }
 function clPlanHtml(r){
-  const li=(cls,items)=>items.map(x=>`<div class="srow ${cls}"><span class="sicon">${
-      cls==='bad'?'✗':cls==='warn'?'!':'·'}</span><span class="stext">${esc(x)}</span></div>`).join('');
+  const li=srowsHtml;
   const sample=r.exports.slice(0,12);
   return `<div class="sum" style="margin-top:10px">
     <div class="srow shead"><span class="sicon">🧹</span><span class="stext">${tt('packs.what_this_moves')}</span></div>

@@ -39,7 +39,6 @@ against, and a file changed since is refused.
 """
 from __future__ import annotations
 
-import hashlib
 import re
 import shutil
 import time
@@ -48,6 +47,8 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from . import keyblock as kb
+from .keyblock import finding, sig as _sig
+from .sidefiles import _splice, _tok_sub
 from . import i18n as _i18n
 
 LBC_REL = "descr_lbc_db.txt"
@@ -64,19 +65,6 @@ class SiteError(Exception):
 
 def _code(line: str) -> str:
     return line.split(";", 1)[0].strip()
-
-
-def _tok_sub(line: str, index: int, value: str) -> str:
-    """The ``index``-th token of a line's code replaced, everything around it -
-    tabs, spacing, a comment - kept."""
-    code_end = line.find(";") if ";" in line else len(line)
-    spans = [m.span() for m in re.finditer(r"\S+", line[:code_end])]
-    s, e = spans[index]
-    return line[:s] + value + line[e:]
-
-
-def _sig(text: str) -> str:
-    return hashlib.sha1(text.encode("utf-8", "surrogatepass")).hexdigest()[:16]
 
 
 # ---------------------------------------------------------------------------
@@ -198,11 +186,6 @@ def _read(mod, rel: str) -> str:
     return kb.read_text(path, ENCODING)
 
 
-def finding(code: str, severity: str, message: str, key: str, line: int) -> Dict:
-    return {"code": code, "severity": severity, "fatal": severity == "fatal",
-            "message": message, "key": key, "line": line + 1}
-
-
 def check_lbc(pops: List[Populace], roster: List[str]) -> List[Dict]:
     out: List[Dict] = []
     seen: Dict[str, int] = {}
@@ -308,16 +291,6 @@ class SitePlan:
         return {"files": sorted(self.texts), "changes": list(self.changes),
                 "warnings": list(self.warnings), "errors": list(self.errors),
                 "ok": not self.errors and bool(self.texts)}
-
-
-def _splice(lines: List[str], rewrites: Dict[int, str], drops: set,
-            inserts: Dict[int, List[str]]) -> List[str]:
-    out: List[str] = []
-    for i, ln in enumerate(lines):
-        if i not in drops:
-            out.append(rewrites.get(i, ln))
-        out += inserts.get(i, [])
-    return out
 
 
 def _plan_lbc(p: SitePlan, mod, lbc: Dict, roster: List[str]) -> None:

@@ -62,12 +62,8 @@ function rclSet(i, value){
 }
 
 //: The picker and the three numbers are one value, the same ruling the climate
-//: form makes: a colour typed as three numbers is a colour nobody can see.
-function rclHex(rgb){
-  return '#' + rgb.map(v => Math.max(0, Math.min(255, v | 0))
-    .toString(16).padStart(2, '0')).join('');
-}
-
+//: form makes: a colour typed as three numbers is a colour nobody can see. The
+//: picker's `#rrggbb` is campmap.js's cmapHex.
 function rclFromHex(hex){
   const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
   if(!m) return;
@@ -128,7 +124,7 @@ function rclHtml(){
       <div class="rclrow">
         <span class="rclsw" style="background:rgb(${k.was.join(',')})"></span>
         ${tt('recolour.now',{was:k.was.join(' '),rgb:k.rgb.join(',')})}
-        <input type="color" value="${rclHex(k.rgb)}"
+        <input type="color" value="${cmapHex(k.rgb)}"
           oninput="rclFromHex(this.value)">
         ${[0, 1, 2].map(i => `<input type="number" min="0" max="255"
           value="${k.rgb[i]}" oninput="rclSet(${i}, this.value)">`).join('')}

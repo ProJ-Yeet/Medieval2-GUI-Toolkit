@@ -206,14 +206,6 @@ def rel_to_root(mod, path) -> str:
 # reading
 
 
-@dataclass
-class EopFile:
-    """One parsed EOP unit file."""
-    path: Path
-    preamble: str                                    # text before the first `type`
-    units: List["edu_mod.Unit"] = field(default_factory=list)
-
-
 def parse(mod) -> Tuple[List["edu_mod.Unit"], Dict[str, str]]:
     """``(units, {file: preamble})`` for every EOP unit this mod defines.
 

@@ -171,7 +171,7 @@ function armFoldHtml(key, name, objs, coll){
   const p = armProj();
   const shut = p.ui.folded.includes(key);
   const allHidden = coll ? coll.hidden : objs.length && objs.every(o => o.hidden);
-  const k = esc(key).replace(/'/g, "\\'");
+  const k = q1(esc(key));
   return `<div class="armfoldbox${coll ? ' coll' : ''}">
     <div class="armfoldhead" data-drop="${esc(key)}">
       <button class="armfold" onclick="armFold('${k}')">${shut ? '▸' : '▾'}</button>
@@ -398,12 +398,6 @@ function armCollDelete(id){
     p.objects = p.objects.filter(o => o.coll !== id);
   else objs.forEach(o => { o.coll = null; });
   p.collections = p.collections.filter(x => x.id !== id);
-  armRepaint();
-}
-function armSetCollection(id, v){
-  const o = armObj(id); if(!o) return;
-  if(v === 'new'){ ARM.sel = new Set([id]); return armNewCollection(); }
-  o.coll = v ? +v : null;
   armRepaint();
 }
 

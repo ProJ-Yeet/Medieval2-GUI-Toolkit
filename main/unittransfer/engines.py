@@ -42,8 +42,13 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from . import keyblock as kb
+from .keyblock import line_kv as _line_kv
 
 ENCODING = "latin-1"
+
+#: An engine name not already used in the destination (one helper for all three
+#: descr_* readers; see :func:`unittransfer.keyblock.unique_name`).
+unique_engine_name = kb.unique_name
 
 #: Engine keys whose value names a file, relative to the mod's ``data/`` folder.
 #: ``engine_mesh`` is ``"<path>, <distance>"``; the rest are a bare path.
@@ -51,19 +56,6 @@ FILE_KEYS = ("reference_points", "pathfinding_data", "engine_bone_map",
              "engine_collision", "engine_mesh")
 #: values that mean "no file here"
 NO_FILE = {"", "none", "no"}
-
-
-def _strip_comment(s: str) -> str:
-    return s.split(";", 1)[0].rstrip()
-
-
-def _line_kv(line: str) -> Tuple[str, str]:
-    """(key, value) for one line; ('', '') for blanks/comments."""
-    body = _strip_comment(line).strip()
-    if not body:
-        return "", ""
-    parts = body.split(None, 1)
-    return parts[0], (parts[1].strip() if len(parts) > 1 else "")
 
 
 def data_rel(path: str) -> str:
@@ -472,19 +464,6 @@ def rewrite_engine_skeleton_raw(raw: str, *,
             return type_new
         return None
     return _rewrite_lines(raw, decide)
-
-
-def unique_engine_name(base: str, taken, tag: str = "") -> str:
-    """An engine (or engine-skeleton) name not already used in the destination."""
-    existing = {t.lower() for t in taken}
-    if base.lower() not in existing:
-        return base
-    cand = f"{base}_{tag}" if tag else f"{base}_copy"
-    i = 2
-    while cand.lower() in existing:
-        cand = f"{base}_{tag}_{i}" if tag else f"{base}_copy_{i}"
-        i += 1
-    return cand
 
 
 # --------------------------------------------------------------------------

@@ -47,24 +47,16 @@ function renderCultures(){
 
 //: The server names each tab's thing in English (`rebel faction`); this is the
 //: same word in the page's language, one catalogue entry per tab.
-function mfNoun(tab){
+function mfNoun(tab, n = 1){
   switch(tab){
-    case 'rebels': return ttN('minorfiles.noun_rebel_faction', 1);
-    case 'religions': return ttN('minorfiles.noun_religion', 1);
-    case 'resources': return ttN('minorfiles.noun_resource', 1);
-    case 'cultures': return ttN('minorfiles.noun_culture', 1);
-    default: return ttN('minorfiles.noun_faction', 1);
+    case 'rebels': return ttN('minorfiles.noun_rebel_faction', n);
+    case 'religions': return ttN('minorfiles.noun_religion', n);
+    case 'resources': return ttN('minorfiles.noun_resource', n);
+    case 'cultures': return ttN('minorfiles.noun_culture', n);
+    default: return ttN('minorfiles.noun_faction', n);
   }
 }
-function mfNouns(tab){
-  switch(tab){
-    case 'rebels': return ttN('minorfiles.noun_rebel_faction', 2);
-    case 'religions': return ttN('minorfiles.noun_religion', 2);
-    case 'resources': return ttN('minorfiles.noun_resource', 2);
-    case 'cultures': return ttN('minorfiles.noun_culture', 2);
-    default: return ttN('minorfiles.noun_faction', 2);
-  }
-}
+const mfNouns = tab => mfNoun(tab, 2);
 
 async function loadMinor(){
   const mod = state.src, mode = state.mode;

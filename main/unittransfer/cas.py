@@ -133,7 +133,7 @@ import sys
 from array import array
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import List, Optional, Sequence, Tuple
 
 from unittransfer import mesh
 from . import i18n as _i18n

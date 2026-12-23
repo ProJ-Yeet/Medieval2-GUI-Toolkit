@@ -55,11 +55,6 @@ NATIVE_EXTS = (".tga", ".dds")
 #: the card preview accepts, so a file that previews can always be imported.
 IMPORT_EXTS = (".tga", ".dds", ".png", ".jpg", ".jpeg", ".bmp", ".gif")
 
-#: The filter string for the native file dialog, kept here so every caller in
-#: the UI offers the same list.
-IMPORT_FILTER = ("Images (*.tga;*.dds;*.png;*.jpg;*.jpeg;*.bmp)|"
-                 "*.tga;*.dds;*.png;*.jpg;*.jpeg;*.bmp|All files (*.*)|*.*")
-
 #: Bigger than any real piece of M2TW UI art by a wide margin; a guard against
 #: pointing the importer at a 400 MB scan rather than a card.
 MAX_IMPORT_BYTES = 64 * 1024 * 1024
@@ -256,7 +251,7 @@ def locate(mod, url: str, vanilla_root=None) -> Dict:
     it *creates* the mod's own copy rather than overwriting anything. Undo then
     deletes the new file rather than restoring an old one, which is right.
     """
-    from . import ancillaries, buildings, factions
+    from . import ancillaries, buildings
     q = parse_url(url)
     out: Dict = {"ok": False, "kind": "", "label": "", "showing": "",
                  "source": "", "targets": [], "note": "", "error": "",

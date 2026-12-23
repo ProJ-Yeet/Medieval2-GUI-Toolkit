@@ -35,10 +35,11 @@ list because 128 real traits write ``greek,  noldor`` with two spaces.
 from __future__ import annotations
 
 import difflib
+import hashlib
 import re
 from collections import defaultdict
 from pathlib import Path
-from typing import Dict, List, Sequence
+from typing import Dict, List, Sequence, Tuple
 from . import i18n as _i18n
 
 
@@ -160,6 +161,44 @@ def and_list(items) -> str:
     if len(items) < 2:
         return "".join(f"`{i}`" for i in items)
     return ", ".join(f"`{i}`" for i in items[:-1]) + f" and `{items[-1]}`"
+
+
+def line_kv(line: str) -> Tuple[str, str]:
+    """``(key, value)`` of one ``key value`` line; ``('', '')`` for a blank or
+    comment-only line. Shared by the descr_engine / descr_mount /
+    descr_projectile readers."""
+    body = line.split(";", 1)[0].strip()
+    if not body:
+        return "", ""
+    parts = body.split(None, 1)
+    return parts[0], (parts[1].strip() if len(parts) > 1 else "")
+
+
+def unique_name(base: str, taken, tag: str = "") -> str:
+    """A name (engine, mount, projectile...) not already used in the
+    destination: ``base``, else ``base_<tag>`` / ``base_copy``, numbered on."""
+    existing = {t.lower() for t in taken}
+    if base.lower() not in existing:
+        return base
+    cand = f"{base}_{tag}" if tag else f"{base}_copy"
+    i = 2
+    while cand.lower() in existing:
+        cand = f"{base}_{tag}_{i}" if tag else f"{base}_copy_{i}"
+        i += 1
+    return cand
+
+
+def finding(code: str, severity: str, message: str, key: str, line: int) -> Dict:
+    """One check result. ``line`` is 0-based, as the readers carry it; the
+    finding's is 1-based."""
+    return {"code": code, "severity": severity, "fatal": severity == "fatal",
+            "message": message, "key": key, "line": line + 1}
+
+
+def sig(text: str) -> str:
+    """A short content signature: an edit posted against text that has since
+    changed is refused rather than spliced into the wrong lines."""
+    return hashlib.sha1(text.encode("utf-8", "surrogatepass")).hexdigest()[:16]
 
 
 # ---------------------------------------------------------------------------

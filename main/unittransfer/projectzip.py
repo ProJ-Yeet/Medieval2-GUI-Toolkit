@@ -39,7 +39,7 @@ import time
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 from . import fileswap
 from . import i18n as _i18n
@@ -137,7 +137,7 @@ def export_campaign(mod, campaign: str = "", everything: bool = False) -> tuple:
             "load it with the toolkit, which says what each file would replace first.",
             "map.rwm is not included: the game builds it again from these files.", "",
             f"{len(files)} file(s):"] + [f"  data/{f['rel']}" for f in files]
-            + ([f"", f"{len(left)} file(s) left out:"] + [f"  data/{r} - {w}" for r, w in left]
+            + (["", f"{len(left)} file(s) left out:"] + [f"  data/{r} - {w}" for r, w in left]
                if left else [])) + "\r\n")
     return buf.getvalue(), manifest
 

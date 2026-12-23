@@ -43,8 +43,6 @@ async function openEduTidy(){
   eduTidyPlan();
 }
 
-function eduTidyRender(){renderEduTidy();}
-
 function renderEduTidy(){
   const t=eduTidy,p=t.plan;
   const tab=(k,label)=>`<button class="${t.view===k?'on':''}"

@@ -31,7 +31,6 @@ states, and each finding names the file it came from:
 """
 from __future__ import annotations
 
-import configparser
 import json
 import re
 import struct

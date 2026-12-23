@@ -222,6 +222,7 @@ const api={
   post:async(u,b,opts)=>{
     const o=opts||{};
     const tries=o.tries||4, body=JSON.stringify(b||{});
+    api.postSize=body.length;     // for the page's own log (applog.js)
     loadbar.opened(u,o.label);
     try{
       for(let i=0;;i++){
@@ -2203,6 +2204,21 @@ function openDrawer(type){
   d.classList.add('open');
 }
 const row=(k,v)=>`<div class="row"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+// The lines of a plan's summary box, one per item: '' plain, 'warn' marked !,
+// 'bad' marked ✗. Every "what this writes" box draws its lists with this.
+const srowsHtml=(cls,items)=>(items||[]).map(x=>`<div class="srow ${cls}"><span class="sicon">${
+  cls==='bad'?'✗':cls==='warn'?'!':'·'}</span><span class="stext">${esc(x)}</span></div>`).join('');
+// A clean-up screen's plan box: "Planning…", then what the server planned or
+// why it would not. `body` is read after the box says so; `keep` stores the
+// plan where the screen's Apply looks for it, and `paint` draws it.
+async function planPreview(boxId,url,body,keep,paint){
+  const box=document.getElementById(boxId); if(!box)return null;
+  box.innerHTML=`<div class="preview">${tt('common.planning')}</div>`;
+  const r=await api.post(url,body());
+  if(r.error){box.innerHTML=`<div class="preview w-bad">${esc(r.error)}</div>`;return null;}
+  keep(r);
+  box.innerHTML=paint(r); return r;
+}
 
 /* ---------- which build this is ----------
    The server knows; nothing on screen used to say it except the credits dialog,

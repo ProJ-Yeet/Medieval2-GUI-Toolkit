@@ -41,10 +41,11 @@ def parse_document(text, category):
                 heading = s
         return records
     fields = 'Identifier|Parameters|Description|Sample use|Class|Implemented|Trigger requirements|Battle or Strat|Event|Exports'
+    field_re = re.compile(r'^\s*(' + fields + r')\s*:\s*(.*)$')
     for chunk in re.split(r'-{10,}', text):
         values, last = {}, None
         for line in chunk.splitlines():
-            m = re.match(r'^\s*(' + fields + r')\s*:\s*(.*)$', line)
+            m = field_re.match(line)
             if m:
                 last = m[1]
                 values[last] = m[2].strip()

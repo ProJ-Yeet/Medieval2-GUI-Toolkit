@@ -585,7 +585,7 @@ def _parse_record(lines: List[str], start: int, end: int) -> RegionRecord:
     # anything left in front of them is the resource list, blank or not
     nums = [(n, ln, s) for n, (ln, s) in enumerate(tail) if _NUM_LINE.match(s)]
     if len(nums) >= 2:
-        (n_t, ln_t, s_t), (n_f, ln_f, s_f) = nums[-2], nums[-1]
+        (n_t, ln_t, s_t), (_, ln_f, s_f) = nums[-2], nums[-1]
         rec.triumph, rec.triumph_line = int(s_t), ln_t
         rec.farming, rec.farming_line = int(s_f), ln_f
         rest = tail[:n_t]
@@ -700,9 +700,6 @@ class RegionIndex:
         if not (0 <= x < self.width and 0 <= y < self.height):
             return None
         return self.by_key.get(key(self.colours[self.labels[y * self.width + x]]))
-
-    def label_at(self, x: int, y: int) -> int:
-        return self.labels[y * self.width + x]
 
 
 def _label_image(rgb: Image.Image) -> Tuple[Sequence[int], List[Rgb], List[int]]:
@@ -1069,7 +1066,6 @@ def _number_regions(index: RegionIndex, sea: bytes, region_keys) -> None:
     the wrong province.
     """
     labels, colours = index.labels, index.colours
-    width = index.width
     marker_keys = {key(SETTLEMENT_RGB), key(PORT_RGB)}
     seen = set()
     order: List[int] = []
