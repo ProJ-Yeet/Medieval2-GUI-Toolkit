@@ -879,8 +879,8 @@ def model_roles(mod: Mod) -> Dict[str, set]:
         # for that reason dropped models the unit visibly switches between out of
         # "pick armour upgrades" - they need a sprite like every other level. A
         # one-entry list is not a ladder, so that one stays a soldier model.
-        if len(u.armour_ug_models) > 1:
-            for a in u.armour_ug_models:
+        if len(u.upgrade_models) > 1:
+            for a in u.upgrade_models:
                 add(a, "armour")
     for model in (mod.mounts or {}).values():
         add(model, "mount")

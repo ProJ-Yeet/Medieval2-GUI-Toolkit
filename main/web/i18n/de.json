@@ -1187,6 +1187,24 @@
   ],
   "buildings.art_frame_help": [
    "frame"
+  ],
+  "eng.crashrules.mixed_officers": [
+   "soldier"
+  ],
+  "eng.crashrules.weapon_unlisted": [
+   "unit"
+  ],
+  "eng.transfer.weapon_sound_no_place": [
+   "unit"
+  ],
+  "eng.edit.mixed_unit_lines": [
+   "soldier"
+  ],
+  "eng.edit.soldier_misfit": [
+   "upgrade"
+  ],
+  "unitlib.intro": [
+   "transfer"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Ein Charakter hat pro Typ ein Gefolgsmitglied; das ist also das, was ein neues ersetzt",
@@ -15379,5 +15397,201 @@
  "armory.pivot_title": "Drehe und skaliere dieses Objekt um die Auswahl, zum Beispiel ein Scharnier, statt um seine Mitte. Kanten oder Vertices auf einer Linie legen zudem die Achse fest, um die R das Objekt dreht.",
  "armory.pivot_reset_title": "Drehe und skaliere dieses Objekt wieder um seine Mitte. Es bleibt an seiner Position.",
  "armory.pivot_set": "Drehpunkt gesetzt. Drücke R, um das Objekt darum herum zu drehen.",
- "armory.hinge_set": "Scharnier gesetzt. Drücke R, um das Objekt darum herum zu drehen, danach X, Y oder Z für eine andere Achse."
+ "armory.hinge_set": "Scharnier gesetzt. Drücke R, um das Objekt darum herum zu drehen, danach X, Y oder Z für eine andere Achse.",
+ "eng.crashrules.merc_no_skin": "{model} hat keine `merc`-Textur, und {units} können als Söldner angeheuert werden. Beim Anheuern werden die Soldaten ohne Textur dargestellt, und M2EX kann abstürzen. Füge dem Modell eine `merc`-Textur hinzu.",
+ "eng.crashrules.same_card": "{units} haben dasselbe Bild auf ihren Einheitenkarten, sehen in der Schlacht aber unterschiedlich aus.",
+ "eng.crashrules.mixed_skeletons": "{unit}: Jeder Soldat verwendet die Animationen von {lead} ({skeleton}), aber {models} ist für ein anderes Skelett gemacht und kann sich deshalb falsch bewegen. Verwende Modelle mit demselben Skelett oder entferne die `skeleton`-Zeile.",
+ "eng.crashrules.town_recruits": "{region} kann mit den Gebäuden, mit denen es startet ({camp}), {n} verschiedene Einheiten rekrutieren; das Rekrutierungsfenster zeigt {limit}.",
+ "eng.modeldb.view_not_saved": "battle_models.modeldb enthält Einträge, die nicht gelesen werden können. Die Datei kann angezeigt, aber nicht gespeichert werden. Repariere sie zuerst.",
+ "bmdb.entries_not_read": {
+  "one": "{count} Eintrag in battle_models.modeldb kann nicht gelesen werden und wurde ausgelassen: {names}. Die Liste kann angezeigt werden; Speichern ist erst möglich, wenn die Datei repariert ist.",
+  "other": "{count} Einträge in battle_models.modeldb können nicht gelesen werden und wurden ausgelassen: {names}. Die Liste kann angezeigt werden; Speichern ist erst möglich, wenn die Datei repariert ist."
+ },
+ "editor.soldiers_replace": "ersetze {model} (Rüstungsstufe {level})",
+ "editor.soldiers_skeleton_replace": "ersetze {model}, das Skelettmodell",
+ "eng.crashrules.mixed_officers": "{unit} hat einen `soldiers`-Block und {n} Offizierszeile(n). M2EX-Versionen vom August 2026 stürzen damit beim Start ab; spätere Versionen können sie lesen. Entferne die Offiziere, wenn der Mod mit einer älteren Version laufen muss.",
+ "eng.crashrules.weapon_unlisted": "{unit} steht in keiner `unit`-Zeile von {rel}, daher spielt die Waffe den Standardsound ab. {like} hat dieselbe Waffe und steht in Zeile {x}: Füge {unit}{qualifier} dort hinzu.",
+ "eng.transfer.weapon_sound_no_place": "{unit} hat in {source} einen eigenen Waffensound, und in {dest} gibt es in {rel} keinen passenden Eintrag. Daher spielt die Waffe den Standardsound ab. Füge sie dort von Hand zu einer `unit`-Zeile hinzu.",
+ "eng.edit.mixed_unit_lines": "{unit} ist eine gemischte Einheit: Ihr `soldiers`-Block enthält ihre Modelle und Rüstungsstufen, und das Spiel stürzt bei einer benachbarten {line}-Zeile ab. Ändere stattdessen die Modelle im Block.",
+ "editor.line_levels": "Alle Rüstungsstufen",
+ "editor.line_levels_title": "Die Modelle aller Rüstungsstufen nebeneinander, alle führen dieselbe Aktion aus",
+ "editor.line_officers": "Alle Offiziere",
+ "editor.line_officers_title": "Alle Offiziere nebeneinander, alle führen dieselbe Aktion aus",
+ "editor.line_level": "Rüstung {n}",
+ "editor.line_officer": "Offizier {n}",
+ "eng.edit.misfit_no_second": "{model} hat kein Skelett für die zweite Waffe der Einheit",
+ "eng.edit.misfit_no_rider": "{model} hat keine Animationen zum Reiten",
+ "eng.edit.misfit_only_rider": "{model} hat nur Animationen zum Reiten",
+ "eng.edit.misfit_melee": "{skeleton} wird hier nur von Nahkampfeinheiten verwendet, aber diese Einheit schießt",
+ "eng.edit.misfit_missile": "{skeleton} wird hier nur von Fernkampfeinheiten verwendet, aber diese Einheit schießt nicht",
+ "app.same_look": "⌕ Gleicher Look",
+ "app.same_look_title": "Einheiten finden, die mit demselben Modell oder mit demselben Körper und anderen Waffen dargestellt werden",
+ "lookalike.title": "Einheiten mit gleichem Aussehen",
+ "lookalike.reading": "Modelle der Einheiten werden verglichen",
+ "lookalike.intro": "Bewertet anhand des ersten Modells, in dem jede Einheit erscheint. Schiffe und Belagerungsbesatzungen werden ausgelassen. Klicke auf eine Einheit dieses Mods, um sie zu öffnen.",
+ "lookalike.also_in": "Vergleichen mit:",
+ "lookalike.find": "Einheit oder Modell suchen...",
+ "lookalike.tab_same": "Gleiches Modell",
+ "lookalike.tab_bodies": "Gleicher Körper, andere Waffen",
+ "lookalike.tab_standins": "Ersatzmodelle",
+ "lookalike.about_same": "Jede Zeile steht für ein Mesh, unabhängig von Namen der Einträge und Dateien. Die Texturen können trotzdem abweichen.",
+ "lookalike.about_bodies": "Jede Zeile steht für einen Körper mit einer Textur; Waffen, Schilde oder Ausrüstung unterscheiden sich.",
+ "lookalike.about_standins": "Mindestens zehn Einheiten verwenden dieses Soldatenmodell, und der Mod enthält ein nach der Einheit benanntes Modell, das ihr nicht zugewiesen ist.",
+ "lookalike.wears": "verwendet {model}, ebenso wie {n} Einheiten; {own} ist im Mod",
+ "lookalike.checked": {
+  "one": "{count} Einheit verglichen.",
+  "other": "{count} Einheiten verglichen."
+ },
+ "lookalike.unread": {
+  "one": "{count} Einheit hat kein lesbares Mesh.",
+  "other": "{count} Einheiten haben kein lesbares Mesh."
+ },
+ "lookalike.more": {
+  "one": "{count} weitere Zeile; suche, um die Liste einzugrenzen.",
+  "other": "{count} weitere Zeilen; suche, um die Liste einzugrenzen."
+ },
+ "marks.later": "Später:",
+ "marks.bar_title": "Markierungen ändern nichts am Mod. Wende sie gesammelt über die Schaltfläche Markierungen oben an.",
+ "marks.delete": "⚑ Diese Einheit löschen",
+ "marks.level": "{level}: soll aussehen wie {other}",
+ "marks.level_title": "Verwende {other} anstelle von {model}. Die Rüstungsstufe selbst bleibt erhalten.",
+ "marks.note": "Kommentar für später...",
+ "marks.badge_title": "Diese Einheit ist für später markiert",
+ "marks.button": "⚑ Markierungen ({n})",
+ "marks.button_title": "Deine Markierungen für spätere Änderungen, gesammelt angewendet",
+ "marks.title": "Markierungen",
+ "marks.checking": "Ermittle, was sich durch die Markierungen ändern würde...",
+ "marks.intro": "Hier wurde noch nichts gespeichert. Beim Anwenden werden alle unten aufgeführten Änderungen auf einmal ausgeführt; Kommentare bleiben erhalten, bis du sie leerst.",
+ "marks.opt_models": "nicht mehr verwendete Modelleinträge entfernen",
+ "marks.opt_assets": "sowie ihre Mesh- und Texturdateien",
+ "marks.opt_icons": "Karten einer gelöschten Einheit entfernen",
+ "marks.is_gone": "nicht mehr im Mod",
+ "marks.is_delete": "löschen",
+ "marks.is_note": "nur Kommentar",
+ "marks.is_levels": {
+  "one": "{count} Rüstungsstufe",
+  "other": "{count} Rüstungsstufen"
+ },
+ "marks.open": "Öffnen",
+ "marks.unmark": "Markierung entfernen",
+ "marks.one_undo": "Ein Eintrag im Protokoll mit einer Rückgängig-Aktion.",
+ "marks.entries_go": {
+  "one": "{count} Modelleitrag wird aus den Stufen entfernt: {names}",
+  "other": "{count} Modelleinträge werden aus den Stufen entfernt: {names}"
+ },
+ "marks.apply": {
+  "one": "{count} Änderung anwenden",
+  "other": "{count} Änderungen anwenden"
+ },
+ "marks.applied": {
+  "one": "{count} Einheit geändert. Rückgängig im Protokoll.",
+  "other": "{count} Einheiten geändert. Rückgängig im Protokoll."
+ },
+ "eng.marks.no_unit": "{unit} ist keine Einheit von {mod}",
+ "eng.marks.none_left": "jede Stufe ist markiert; dadurch hätte die Einheit kein eigenes Modell mehr",
+ "eng.marks.changed": "Die Markierungen oder Mod-Dateien haben sich seit der Prüfung geändert; erneut prüfen",
+ "eng.marks.nothing": "Keine Markierung hier bewirkt eine Änderung",
+ "eng.marks.stale": "Die Markierung für {model} passt nicht mehr: Die Rüstungsmodelle der Einheit wurden inzwischen geändert",
+ "eng.marks.soldier_kept": "Die Soldatenzeile bleibt bei {model}: {why}",
+ "eng.marks.no_level": "{unit} hat dort keine eigene Rüstungsstufe",
+ "eng.edit.soldier_misfit": "Die Soldatenzeile würde die Einheit mit {model} animieren: {why}. Lass dort das alte Modell und gib ihr den neuen Look über die Rüstungsaufwertungen.",
+ "eng.modfork.library_read_only": "Eine Kopie in der Einheitenbibliothek ist schreibgeschützt: Übertrage die Einheit in einen Mod und ändere sie dort ({path})",
+ "editor.line_pick_one": "ein Modell...",
+ "eng.unitlib.is_a_copy": "{mod} ist bereits eine Bibliothekskopie",
+ "eng.unitlib.no_room": "Es würden {need} GB kopiert, aber auf diesem Laufwerk sind nur {free} GB frei; 1 GB bleibt immer frei",
+ "eng.unitlib.no_copy": "Es gibt keine Bibliothekskopie namens {name}",
+ "eng.unitlib.not_whole": "Die Kopie ist unvollständig ({n} fehlen: {names}) und wurde deshalb nicht behalten",
+ "eng.unitlib.no_list": "Für {name} gibt es keine Dateiliste; erfasse sie erneut",
+ "unitlib.open": "Einheiten behalten",
+ "unitlib.open_title": "Kopiere die Einheiten dieses Mods und alles, was sie benötigen, in die Einheitenbibliothek, damit du sie auch ohne den Mod übertragen kannst",
+ "unitlib.title": "Einheiten eines Mods behalten",
+ "unitlib.badge": "Einheitenbibliothek",
+ "unitlib.sizing": "Ermittle, was die Einheiten von {mod} benötigen...",
+ "unitlib.keeping": "Kopiere und prüfe die Einheiten von {mod}...",
+ "unitlib.replaces": "In der Bibliothek liegt eine Kopie vom {when}. Diese ersetzt sie, sobald sie geprüft ist.",
+ "unitlib.row_units": "Einheiten",
+ "unitlib.row_files": "Dateien",
+ "unitlib.files_size": "{n} Dateien, {gb} GB",
+ "unitlib.row_disk": "Derzeit benötigter Speicherplatz",
+ "unitlib.disk": "{need} GB von {free} GB freiem Speicherplatz",
+ "unitlib.row_folder": "Bibliotheksordner",
+ "unitlib.full": "Vollständige Kopien statt Verknüpfungen",
+ "unitlib.links_why": "Modelle und Texturen sind verknüpft: eine Datei mit zwei Namen, die keinen zusätzlichen Speicherplatz belegt, solange der Mod vorhanden ist, und beim Löschen des Mods erhalten bleibt. Wenn ein anderes Programm die Datei des Mods ändert, ändert sich auch die Datei in der Bibliothek.",
+ "unitlib.full_why": "Jede Datei wird kopiert, sodass Änderungen am Mod die Bibliothek nicht erreichen können.",
+ "unitlib.no_links": "Die Bibliothek liegt auf einem anderen Laufwerk, deshalb wird jede Datei kopiert.",
+ "unitlib.lost": {
+  "one": "{count} Datei, auf die diese Einheiten verweisen, gibt es weder im Mod noch im Spiel; sie kann daher nicht behalten werden.",
+  "other": "{count} Dateien, auf die diese Einheiten verweisen, gibt es weder im Mod noch im Spiel; sie können daher nicht behalten werden."
+ },
+ "unitlib.keep": "Einheiten behalten",
+ "unitlib.kept": {
+  "one": "{count} Einheit wurde unter {name} behalten und geprüft.",
+  "other": "{count} Einheiten wurden unter {name} behalten und geprüft."
+ },
+ "unitlib.card": {
+  "one": "{count} Einheit aus {source}, behalten am {when} ({gb} GB).",
+  "other": "{count} Einheiten aus {source}, behalten am {when} ({gb} GB)."
+ },
+ "unitlib.source_gone": "Der Mod selbst ist nicht mehr installiert.",
+ "unitlib.check": "Prüfen",
+ "unitlib.check_title": "Prüfe, ob jede Datei dieser Kopie noch vorhanden ist und die gespeicherte Größe hat",
+ "unitlib.check_ok": "Alle {n} Dateien sind vorhanden.",
+ "unitlib.check_bad": {
+  "one": "{count} Datei fehlt oder wurde geändert: {names}",
+  "other": "{count} Dateien fehlen oder wurden geändert: {names}"
+ },
+ "unitlib.again": "Aus dem Mod aktualisieren",
+ "unitlib.again_title": "Erstelle die Kopie erneut aus dem aktuellen Stand des Mods",
+ "unitlib.remove": "Kopie löschen",
+ "unitlib.removed": "{name} wurde aus der Bibliothek gelöscht.",
+ "unitlib.remove_ask": "{name} aus der Einheitenbibliothek löschen? Der Mod {source} bleibt unverändert. Diese Aktion kann nicht rückgängig gemacht werden.",
+ "unitlib.remove_ask_last": "{name} aus der Einheitenbibliothek löschen? {source} ist nicht mehr installiert, daher könnte diese Kopie die einzige verbliebene Kopie seiner Einheiten sein. Diese Aktion kann nicht rückgängig gemacht werden.",
+ "eng.unitlib.no_folder": "Lege zuerst den Ordner von Medieval II fest, damit die Bibliothek einen Speicherort hat",
+ "unitlib.intro": "Alles, was die Einheiten dieses Mods benötigen, kommt in die Einheitenbibliothek: ihre Werte und Texte, Modelle, Texturen, Sprites, Animationen, Karten, Belagerungsmaschinen und Sprachausgabe. Die Kopie dient dann in Unit Transfer als Quelle, auch ohne den Mod. Der Mod selbst wird nicht geändert.",
+ "eng.sheettags.bad_model": "Die Tags oder ihre Tabellen haben ein Format, das nicht gelesen werden kann.",
+ "eng.sheettags.too_few": "Tagge zuerst mindestens 5 Einheiten: Die Tabellen werden anhand dieser Einheiten berechnet.",
+ "eng.sheettags.nothing": "Keine dieser Einheiten würde sich ändern.",
+ "sheettags.title": "Werte aus Tags",
+ "sheettags.open_title": "Einheiten mit ihrer Rüstung, Ausbildung und ihrem Volk taggen und ihre Werte anhand von Tabellen berechnen",
+ "sheettags.intro": "Tagge einige Einheiten mit ihren Merkmalen und lass daraus die Tabellen berechnen. Sieh dir dann an, welche Einheiten auffallen. Halte den Mauszeiger auf eine Zahl, um zu sehen, wie sie sich zusammensetzt. Vorbereitete Zahlen werden zu Entwürfen im Datenblatt, wo sie geprüft und eingetragen werden.",
+ "sheettags.guess": "Aus denselben Körpern ableiten",
+ "sheettags.guess_title": "Weise nicht getaggten Einheiten die Tags von Einheiten mit demselben Körper und den Wert von Unit Race aus dem Datenblatt als ihr Volk zu. Ein von dir ausgewähltes Tag hat immer Vorrang.",
+ "sheettags.fit": "Tabellen berechnen",
+ "sheettags.fit_title": "Der Wert jedes Tags, berechnet anhand der bisher getaggten Einheiten und ihrer Werte in der Mod.",
+ "sheettags.fit_again": "Tabellen erneut berechnen? Dabei werden die von dir geänderten Zahlen ersetzt.",
+ "sheettags.fitted": "Die Tabellen wurden anhand der Einheiten dieser Mod ausgefüllt.",
+ "sheettags.prices": "auch Kosten und Unterhalt, nach der Preisskala dieser Mod",
+ "sheettags.tables": "Wert jedes Tags",
+ "sheettags.no_tables": "Noch nichts: Tagge mindestens 5 Einheiten und klicke dann auf Tabellen berechnen.",
+ "sheettags.base": "Grundwert pro Mann",
+ "sheettags.find": "Einheit oder Tag suchen...",
+ "sheettags.only_all": "alle Einheiten",
+ "sheettags.only_untagged": "nicht getaggt",
+ "sheettags.only_tagged": "getaggt",
+ "sheettags.only_differs": "würde sich ändern",
+ "sheettags.sort_off": "zuerst am weitesten von den Tabellenwerten entfernt",
+ "sheettags.sort_name": "nach Name",
+ "sheettags.unit": "Einheit",
+ "sheettags.tag_as": "Markierte Einheiten taggen:",
+ "sheettags.value": "Wert",
+ "sheettags.set": "Tag setzen",
+ "sheettags.clear": "Tag entfernen",
+ "sheettags.group_new": "Neue Tag-Art",
+ "sheettags.group_ask": "Name der neuen Tag-Art (zum Beispiel Schild oder Glaube):",
+ "sheettags.tick_first": "Markiere zuerst mindestens eine Einheit.",
+ "sheettags.by_scale": "nach der Preisskala der Mod",
+ "sheettags.guess_from": "Abgeleitet von {from}",
+ "sheettags.guessing": "Einheitenmodelle werden verglichen. Beim ersten Mal dauert es eine Weile.",
+ "sheettags.guessed": {
+  "one": "{count} Tag abgeleitet.",
+  "other": "{count} Tags abgeleitet."
+ },
+ "sheettags.stage": "Markierte Einheiten vorbereiten",
+ "sheettags.stage_title": "Die Tabellenwerte als Entwürfe in das Datenblatt übernehmen. Noch nichts wird in die Mod geschrieben.",
+ "sheettags.first": "Ursprüngliche Werte wiederherstellen",
+ "sheettags.first_title": "Den markierten Einheiten die Werte geben, die sie vor ihrer ersten Übernahme hier hatten.",
+ "sheettags.staged": {
+  "one": "{count} Einheit vorbereitet. In Unit Sheets prüfen und eintragen.",
+  "other": "{count} Einheiten vorbereitet. In Unit Sheets prüfen und eintragen."
+ }
 }

@@ -395,6 +395,7 @@ async function v3AnimInit(){
   v3AnimPanel();
   v3ExportPanel();
   if(want) v3AnimWantPlay();
+  if(v3.line) v3LineIdle();
 }
 
 /* 2026-12-09, the Models editor's Animations tab (animtab.js): the set that
@@ -1045,6 +1046,7 @@ function v3AnimStep(){
   }
   v3aSkin(g, pose, a.bind, a.map, a.pos, a.nrm, shift);
   a.bonePts = pose.map(b => b.p.map((v, k) => v + shift[k]));
+  if(v3.line) v3LineStep(pose, shift, !!root);
   v3AnimTwinStep(g);
   const gl = v3.gl;
   gl.bindBuffer(gl.ARRAY_BUFFER, v3.bPos);
@@ -1122,7 +1124,7 @@ function v3AnimExtras(){
   const c = a.crewMen;
   if(c && m && m.on && m.data && c.xs) out.push(...c.xs);
   const t = a.twin;
-  if(t && t.x && t.x.pos && t.data && !a.seqOn && !(m && m.on)) out.push(t.x);
+  if(t && t.x && t.x.pos && t.data && !a.seqOn && !(m && m.on) && !v3.line) out.push(t.x);
   return out;
 }
 
@@ -1327,6 +1329,7 @@ function v3AnimFrameMounted(){
   const long = h.max[2] - h.min[2];
   v3.centre = [0, g.min[1] + tall / 2, (h.max[2] + h.min[2]) / 2];
   v3.dist = Math.max(tall, long / 2) * 1.2;
+  if(v3.line) v3LineFrame();
   m.framed = true;
 }
 function v3AnimFrameBack(){
@@ -1448,6 +1451,7 @@ function v3AnimRest(){
     gl.bindBuffer(gl.ARRAY_BUFFER, v3.bNormal);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, g.normals);
   }
+  if(v3.line) v3LineRest();
   if(v3.anim) v3.anim.geo = null;
 }
 

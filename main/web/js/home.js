@@ -179,12 +179,13 @@ function homeCardHtml(m){
         <div class="nm">${esc(m.name)}</div>
         <div class="sub" title="${esc(m.root)}">${esc(m.root)}</div>
       </div>
-      ${m.base?`<span class="badge">${tt(m.pack?'home.base_game':'home.base_game_editable')}</span>`:m.pack?`<span class="badge">${tt('home.mounted_pack')}</span>`:''}
+      ${m.base?`<span class="badge">${tt(m.pack?'home.base_game':'home.base_game_editable')}</span>`:m.library?`<span class="badge">${tt('unitlib.badge')}</span>`:m.pack?`<span class="badge">${tt('home.mounted_pack')}</span>`:''}
     </div>
-    ${m.base ? `<div class="count" style="margin:6px 0">${tt(m.pack?'home.base_game_note':'home.base_game_editable_note')}</div>
+    ${m.library ? ulCardHtml(m) : m.base ? `<div class="count" style="margin:6px 0">${tt(m.pack?'home.base_game_note':'home.base_game_editable_note')}</div>
       <div class="hcfork"><button onclick="homeFork('', true)" title="${ttA('home.fork_game_title')}">${tt('home.fork_game')}</button></div>`
       : `${homeM2exHtml(m)}${m.pack ? '' : `<div class="hcfork"><button onclick="homeFork('${q1(esc(m.name))}')"
-      title="${ttA('home.fork_title')}">${tt('home.fork')}</button></div>`}`}
+      title="${ttA('home.fork_title')}">${tt('home.fork')}</button>
+      <button onclick="ulOpen('${q1(esc(m.name))}')" title="${ttA('unitlib.open_title')}">${tt('unitlib.open')}</button></div>`}`}
     <div class="hcmods">${homeModulesHtml(m, r)}</div>
     <div class="hcfiles">${homeLaunchHtml(m, r)}${homePacksHtml(m)}${homeFilesHtml(m, r)}</div>
   </section>`;
@@ -293,7 +294,8 @@ async function homeFork(base, game){
 function homeModulesHtml(m, r){
   if(!r) return `<span class="count">${tt('home.reading_the_mods_files')}</span>`;
   if(r.error) return `<span class="w-bad">✗ ${esc(r.error)}</span>`;
-  return menuModes().filter(d => d.id !== 'home').map(d => {
+  // a library copy holds units: something to transfer from, and models to look at
+  return menuModes().filter(d => d.id !== 'home').filter(d => !m.library || ['transfer', 'bmdb'].includes(d.id)).map(d => {
     const s = r.modules[d.id];
     if(!s) return '';
     const why = s.ready

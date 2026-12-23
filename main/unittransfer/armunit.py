@@ -489,7 +489,7 @@ def _unit_request(mod, unit_type: str, req: dict, templates: Dict[str, dict],
     d = {"unit": unit_type, "field_overrides": dict(fields or {}),
          "card_src": req.get("card_src") or "", "info_src": req.get("info_src") or ""}
     assign = req.get("assign_to") or "soldier"
-    if not re.fullmatch(r"soldier|officer(?:#[1-9][0-9]*)?|armour_ug_models#[1-9][0-9]*", assign):
+    if not re.fullmatch(r"soldier|soldiers#[1-9][0-9]*|officer(?:#[1-9][0-9]*)?|armour_ug_models#[1-9][0-9]*", assign):
         raise InstallError(_i18n.msg("eng.armunit.invalid_slot", "choose a soldier, officer or armour tier slot"))
     u = mod.edu.by_type()[unit_type]
     name = req.get("entry") or (req.get("name") or "").strip().lower()

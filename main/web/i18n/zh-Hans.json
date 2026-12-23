@@ -950,6 +950,30 @@
   ],
   "eng.buildings.art_no_frame": [
    "frame"
+  ],
+  "eng.crashrules.weapon_unlisted": [
+   "unit"
+  ],
+  "eng.crashrules.same_card": [
+   "battle"
+  ],
+  "eng.transfer.weapon_sound_no_place": [
+   "unit"
+  ],
+  "marks.bar_title": [
+   "mod"
+  ],
+  "eng.crashrules.mixed_officers": [
+   "soldier"
+  ],
+  "unitlib.intro": [
+   "transfer"
+  ],
+  "eng.modfork.library_read_only": [
+   "transfer"
+  ],
+  "eng.edit.mixed_unit_lines": [
+   "soldier"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "人物每种类型只能持有一个随从，因此此项决定新随从会替换哪个随从",
@@ -14678,5 +14702,187 @@
  "armory.pivot_reset_title": "将对象恢复为绕自身中心旋转和缩放。对象位置保持不变。",
  "armory.pivot_set": "轴心已设置。按 R 键绕轴心旋转对象。",
  "armory.hinge_set": "铰链已设置。按 R 键绕其旋转，再按 X、Y 或 Z 键切换到其他轴。",
- "v3anim.bones_title": "在模型上绘制骨架。编辑器中选中的骨骼显示为蓝色。"
+ "v3anim.bones_title": "在模型上绘制骨架。编辑器中选中的骨骼显示为蓝色。",
+ "eng.crashrules.town_recruits": "{region} 利用初始建筑 ({camp}) 可以招募 {n} 种不同部队，招募面板显示 {limit}。",
+ "eng.modeldb.view_not_saved": "battle_models.modeldb 中有无法读取的条目，因此可以查看，但无法保存。请先修复文件。",
+ "bmdb.entries_not_read": {
+  "other": "battle_models.modeldb 中有 {count} 个条目无法读取，已忽略：{names}。可以查看列表；在修复文件之前无法保存任何内容。"
+ },
+ "eng.crashrules.weapon_unlisted": "{unit} 没有出现在 {rel} 的任何 `unit` 行中，因此武器会播放默认音效。{like} 使用相同武器，并且位于第 {x} 行：请在那里添加 {unit}{qualifier}。",
+ "eng.crashrules.same_card": "{units} 的部队卡使用同一张图片，但在战场上外观不同。",
+ "eng.transfer.weapon_sound_no_place": "{unit} 在 {source} 中有自己的武器音效，但 {dest} 的 {rel} 中没有与之匹配的项，因此武器会播放默认音效。请手动将它添加到那里的 `unit` 行。",
+ "editor.line_levels": "所有护甲等级",
+ "editor.line_officers": "所有军官",
+ "editor.line_officers_title": "所有军官并排显示，全部执行相同动作",
+ "editor.line_officer": "军官 {n}",
+ "eng.edit.misfit_no_rider": "{model}没有骑乘动画",
+ "eng.edit.misfit_only_rider": "{model}只有骑乘动画",
+ "app.same_look": "⌕ 相同外观",
+ "lookalike.also_in": "比较对象：",
+ "lookalike.tab_same": "相同模型",
+ "lookalike.tab_bodies": "相同身体，不同武器",
+ "lookalike.tab_standins": "替代模型",
+ "lookalike.unread": {
+  "other": "{count} 个单位没有可读取的网格。"
+ },
+ "lookalike.more": {
+  "other": "还有 {count} 行；搜索可缩小列表。"
+ },
+ "marks.later": "稍后：",
+ "marks.level": "{level}：外观改为 {other}",
+ "marks.note": "稍后的备注...",
+ "marks.button": "⚑ 标记 ({n})",
+ "marks.button_title": "已标记的待办事项，一起应用",
+ "marks.title": "标记",
+ "marks.checking": "正在计算标记会带来的变更...",
+ "marks.intro": "这里还没有写入任何内容。应用会一次完成下面的所有变更；清空备注前会一直保留。",
+ "marks.opt_models": "移除不再使用的模型条目",
+ "marks.is_delete": "删除",
+ "marks.is_note": "仅备注",
+ "marks.open": "打开",
+ "marks.unmark": "取消标记",
+ "marks.apply": {
+  "other": "应用 {count} 项变更"
+ },
+ "eng.marks.nothing": "这里的标记都不会带来变更",
+ "eng.marks.soldier_kept": "士兵行保留为 {model}：{why}",
+ "marks.bar_title": "标记不会改动 mod。点击顶部的“标记”按钮一次性应用。",
+ "eng.crashrules.merc_no_skin": "{model} 没有 `merc` 贴图，而 {units} 可以作为雇佣兵招募。招募后，其士兵会在没有贴图的情况下被绘制，M2EX 可能会停止运行。请为模型添加 `merc` 贴图。",
+ "eng.crashrules.mixed_skeletons": "{unit}：所有士兵都使用 {lead} 的动画（{skeleton}），但 {models} 是为另一种骨架制作的，因此动作可能异常。请统一使用同一种骨架的模型，或移除 `skeleton` 行。",
+ "editor.soldiers_replace": "替换 {model}（盔甲等级 {level}）",
+ "editor.soldiers_skeleton_replace": "替换 {model}，即骨架模型",
+ "editor.line_levels_title": "并排查看每个盔甲等级的模型，并让它们播放相同动作",
+ "editor.line_level": "盔甲等级 {n}",
+ "editor.line_pick_one": "一个模型...",
+ "lookalike.about_same": "每行代表一个网格体，无论其条目和文件叫什么。贴图仍可能不同。",
+ "lookalike.about_bodies": "每行代表使用同一贴图的一个身体；武器、盾牌或装备有所不同。",
+ "marks.level_title": "用 {other} 替换 {model}。盔甲等级本身保持不变。",
+ "marks.opt_assets": "以及它们的网格体和贴图文件",
+ "marks.is_gone": "已不在模组中",
+ "marks.is_levels": {
+  "other": "{count} 个盔甲等级"
+ },
+ "marks.entries_go": {
+  "other": "从等级中移除 {count} 个模型条目：{names}"
+ },
+ "eng.marks.changed": "自检查后，标记或模组文件已发生变化；请重新检查",
+ "eng.marks.no_level": "{unit} 在该处没有自己的盔甲等级",
+ "eng.unitlib.no_folder": "请先设置 Medieval II 文件夹，以便确定库的存放位置",
+ "eng.unitlib.is_a_copy": "{mod} 已经是库副本",
+ "eng.unitlib.no_room": "将复制 {need} GB，该磁盘有 {free} GB 可用空间；始终保留 1 GB",
+ "eng.unitlib.no_copy": "库中没有名为 {name} 的副本",
+ "eng.unitlib.not_whole": "副本不完整（缺少 {n} 个文件：{names}），因此未予保留",
+ "eng.unitlib.no_list": "{name} 没有文件列表；请重新收集",
+ "unitlib.replaces": "库中有一个保留于 {when} 的副本。此副本检查完成后会将其替换。",
+ "unitlib.row_files": "文件",
+ "unitlib.files_size": "{n} 个文件，{gb} GB",
+ "unitlib.row_disk": "当前占用空间",
+ "unitlib.disk": "可用 {free} GB 中需要 {need} GB",
+ "unitlib.row_folder": "库文件夹",
+ "unitlib.full": "使用完整副本而非链接",
+ "unitlib.links_why": "模型和贴图使用链接：同一个文件有两个名称，模组存在时不会额外占用空间，删除模组后文件仍会保留。如果其他程序写入模组中的文件，库中的文件也会随之改变。",
+ "unitlib.full_why": "每个文件都会被复制，因此对模组的任何操作都不会影响库。",
+ "unitlib.no_links": "库位于另一块磁盘上，因此每个文件都会复制。",
+ "unitlib.source_gone": "该模组本身已不再安装。",
+ "unitlib.check": "检查",
+ "unitlib.check_title": "检查此副本的每个文件是否存在，且大小是否与保留时一致",
+ "unitlib.check_ok": "{n} 个文件全部存在。",
+ "unitlib.check_bad": {
+  "other": "{count} 个文件缺失或已更改：{names}"
+ },
+ "unitlib.again": "从模组更新",
+ "unitlib.again_title": "根据模组当前状态重新生成副本",
+ "unitlib.remove": "删除副本",
+ "unitlib.removed": "已从库中删除 {name}。",
+ "eng.crashrules.mixed_officers": "{unit} 有 `soldiers` 区块和 {n} 条军官行。2026 年 8 月的 M2EX 版本会在启动时因此停止；较新的版本可以读取。若模组需要兼容旧版本，请移除军官行。",
+ "eng.modfork.library_read_only": "部队的库副本为只读：将部队转移到模组中，并在那里修改 ({path})",
+ "eng.edit.misfit_no_second": "{model} 没有适用于部队第二种武器的骨架",
+ "eng.edit.misfit_melee": "此处只有近战部队会使用 {skeleton}，而该部队会射击",
+ "eng.edit.misfit_missile": "此处只有远程部队会使用 {skeleton}，而该部队不会射击",
+ "eng.edit.soldier_misfit": "士兵行会让部队使用模型 {model} 播放动画：{why}。请保留原模型，并通过盔甲升级改变外观。",
+ "app.same_look_title": "查找使用相同模型，或使用相同身体但武器不同的部队",
+ "lookalike.title": "外观相同的部队",
+ "lookalike.reading": "正在比较部队模型",
+ "lookalike.find": "查找部队或模型...",
+ "lookalike.about_standins": "至少十支部队共用此士兵模型，而且模组中有一个以部队命名、但没有被任何内容使用的模型。",
+ "lookalike.wears": "使用 {model}，共有 {n} 支部队如此；模组中有 {own}",
+ "lookalike.checked": {
+  "other": "已比较 {count} 支部队。"
+ },
+ "marks.delete": "⚑ 删除此部队",
+ "marks.badge_title": "此部队已标记，供稍后处理",
+ "marks.opt_icons": "移除已删除部队的卡片",
+ "marks.one_undo": "日志中只有一个条目，可一次撤销。",
+ "marks.applied": {
+  "other": "已更改 {count} 支部队。可在日志中撤销。"
+ },
+ "eng.marks.no_unit": "{unit} 不是 {mod} 中的部队",
+ "eng.marks.none_left": "所有等级都已标记，这会导致该部队没有自己的模型",
+ "eng.marks.stale": "对 {model} 的标记已不再适用：部队的盔甲模型后来发生了变化",
+ "unitlib.open": "保留其部队",
+ "unitlib.open_title": "将此模组的部队及其所需内容复制到部队库，以便在没有该模组时也能转移",
+ "unitlib.title": "保留模组的部队",
+ "unitlib.badge": "部队库",
+ "unitlib.intro": "此模组部队所需的一切都会放入部队库：属性和文本、模型、贴图、精灵图、动画、卡片、攻城器械和语音。之后，这个副本会成为 Unit Transfer 的来源，即使没有该模组也能使用。模组本身不会改变。",
+ "unitlib.sizing": "正在计算 {mod} 的部队需要哪些内容...",
+ "unitlib.keeping": "正在复制并检查 {mod} 的部队...",
+ "unitlib.row_units": "部队",
+ "unitlib.lost": {
+  "other": "这些部队引用的 {count} 个文件既不在模组中，也不在游戏中，因此无法保留。"
+ },
+ "unitlib.keep": "保留部队",
+ "unitlib.kept": {
+  "other": "已将 {count} 支部队作为 {name} 保留并检查。"
+ },
+ "unitlib.card": {
+  "other": "来自 {source} 的 {count} 支部队，保留于 {when}（{gb} GB）。"
+ },
+ "unitlib.remove_ask": "要从部队库中删除 {name} 吗？不会改动模组 {source}。此操作无法撤销。",
+ "unitlib.remove_ask_last": "要从部队库中删除 {name} 吗？{source} 已不再安装，因此此副本可能是其部队仅存的副本。此操作无法撤销。",
+ "eng.edit.mixed_unit_lines": "{unit} 是混合部队：其 `soldiers` 区块保存模型及其盔甲等级，游戏会在旁边的 {line} 行停止运行。请改为在该区块中修改模型。",
+ "lookalike.intro": "根据每支部队首次出现时的模型进行判断。排除船只和围攻部队。点击此模组中的部队即可打开。",
+ "eng.sheettags.bad_model": "标签或其表格的格式无法读取。",
+ "eng.sheettags.too_few": "请先为至少 5 支部队添加标签：表格会根据这些部队计算。",
+ "eng.sheettags.nothing": "这些部队都不会改变。",
+ "sheettags.title": "根据标签计算属性",
+ "sheettags.intro": "为几支部队添加描述其特征的标签，让表格据此计算，然后查看哪些部队偏离明显。将鼠标悬停在数字上可查看其构成。暂存的数字会成为工作表草稿，可在其中检查并写入。",
+ "sheettags.guess": "根据相同模型推断",
+ "sheettags.guess_title": "为未标记的部队指定相同模型部队的标签，并采用工作表 Unit Race 中的族群。你手动选择的标签始终优先。",
+ "sheettags.fit": "计算表格",
+ "sheettags.fit_title": "每个标签的价值，根据目前已标记的部队及其在模组中的统计数据计算。",
+ "sheettags.fit_again": "要重新计算表格吗？你修改过的数字会被替换。",
+ "sheettags.fitted": "已根据此模组中的部队填充表格。",
+ "sheettags.prices": "还包括费用和维护费，采用此模组自己的价格尺度",
+ "sheettags.tables": "每个标签的价值",
+ "sheettags.no_tables": "还没有数据：请至少为 5 支部队添加标签，然后点击计算表格。",
+ "sheettags.base": "每名士兵的基础值",
+ "sheettags.find": "查找部队或标签...",
+ "sheettags.only_all": "所有部队",
+ "sheettags.only_untagged": "未标记",
+ "sheettags.only_tagged": "已标记",
+ "sheettags.only_differs": "将会改变",
+ "sheettags.sort_off": "最偏离表格数值的排在前面",
+ "sheettags.sort_name": "按名称",
+ "sheettags.unit": "部队",
+ "sheettags.tag_as": "为勾选的部队添加标签：",
+ "sheettags.value": "数值",
+ "sheettags.set": "设置标签",
+ "sheettags.clear": "清除标签",
+ "sheettags.group_new": "新建标签类别",
+ "sheettags.group_ask": "新标签类别的名称（例如盾牌或信仰）：",
+ "sheettags.tick_first": "请先勾选至少一支部队。",
+ "sheettags.by_scale": "按模组自己的价格尺度",
+ "sheettags.guess_from": "根据 {from} 推断",
+ "sheettags.guessing": "正在比较部队模型。首次运行需要一些时间。",
+ "sheettags.guessed": {
+  "other": "已推断出 {count} 个标签。"
+ },
+ "sheettags.stage": "暂存勾选的部队",
+ "sheettags.stage_title": "将表格数值放入工作表草稿。此时还不会向模组写入任何内容。",
+ "sheettags.first": "恢复最初的数值",
+ "sheettags.first_title": "将勾选的部队恢复为首次在此暂存之前所拥有的数值。",
+ "sheettags.staged": {
+  "other": "已暂存 {count} 支部队。请在 Unit Sheets 中检查并写入。"
+ },
+ "sheettags.open_title": "为部队添加其盔甲、训练和族群标签，并通过表格计算部队的属性"
 }

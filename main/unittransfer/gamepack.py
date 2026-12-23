@@ -306,6 +306,9 @@ def read_bytes(rel: str, root) -> Optional[bytes]:
     return pack.read(_key(rel)) if pack else None
 
 
+_EXTRACT_LOCK = threading.Lock()
+
+
 def extract(rel: str, root, prefix: str = "data/") -> Optional[Path]:
     """``data/<rel>`` read out of its pack into the cache, and its path there.
 
@@ -322,10 +325,21 @@ def extract(rel: str, root, prefix: str = "data/") -> Optional[Path]:
     out = config.cache_dir("gamepack") / tag / key.rsplit("/", 1)[-1]
     if out.is_file() and out.stat().st_size == pack.size_of(key):
         return out
-    out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_name(out.name + f".{os.getpid()}.part")
-    tmp.write_bytes(pack.read(key))
-    os.replace(tmp, out)
+    # The page asks for one file from several request threads at once: one at a
+    # time writes it, and whoever waited finds it done.
+    with _EXTRACT_LOCK:
+        if out.is_file() and out.stat().st_size == pack.size_of(key):
+            return out
+        out.parent.mkdir(parents=True, exist_ok=True)
+        tmp = out.with_name(out.name + f".{os.getpid()}.part")
+        tmp.write_bytes(pack.read(key))
+        try:
+            os.replace(tmp, out)
+        except PermissionError:
+            # another toolkit process finished it first and is reading it
+            if not (out.is_file() and out.stat().st_size == pack.size_of(key)):
+                raise
+            tmp.unlink(missing_ok=True)
     return out
 
 

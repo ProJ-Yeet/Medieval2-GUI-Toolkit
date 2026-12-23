@@ -187,10 +187,12 @@ def entry_users(mod: Mod) -> Dict[str, Dict[str, List[str]]]:
             slot[kind].append(who)
 
     for u in mod.edu.units:
-        add(u.soldier_model, "soldier", u.type)
+        # a mixed unit has no soldier line to point somewhere else, so its
+        # skeleton model is held like the rest of its block
+        add(u.soldier_model, "armour" if u.soldier_tiers else "soldier", u.type)
         for o in u.officers:
             add(o, "officer", u.type)
-        for a in u.armour_ug_models:
+        for a in u.upgrade_models:
             add(a, "armour", u.type)
     for mount_name, model in (mod.mounts or {}).items():
         add(model, "mount", f"mount:{mount_name}")
@@ -919,7 +921,7 @@ def name_counts(mod: Mod) -> Dict[str, int]:
     the copy count, rather than pretending they are separate models.
     """
     out: Dict[str, int] = {}
-    for e in mod.modeldb.entries:
+    for e in mod.model_view.entries:
         out[e.name] = out.get(e.name, 0) + 1
     return out
 
@@ -933,7 +935,7 @@ def overview(mod: Mod, progress: Progress = None) -> dict:
     """
     report = _reporter(progress)
     report(4, "parsing battle_models.modeldb")
-    entries = mod.modeldb.entries
+    entries = mod.model_view.entries
     report(30, "finding what uses each entry")
     users = entry_users(mod)
     report(60, "scanning the files that name entries by string")
@@ -989,10 +991,12 @@ def overview(mod: Mod, progress: Progress = None) -> dict:
               "class": (getattr(u, "class_type", "") or "").lower(),
               "soldier": (u.soldier_model or "").lower(),
               "officers": [o.lower() for o in u.officers],
-              "upgrades": [a.lower() for a in u.armour_ug_models]}
+              "upgrades": [a.lower() for a in u.upgrade_models]}
              for u in mod.edu.units if u.soldier_model]
     return {"mod": mod.name, "count": len(entries), "names": len(rows),
-            "entries": rows, "units": units, "all_factions": edit.all_mod_factions(mod)}
+            "entries": rows, "units": units, "all_factions": edit.all_mod_factions(mod),
+            # entries that do not read, when the file is only good to look at
+            "skipped": getattr(mod.model_view, "skipped", [])}
 
 
 def skeleton_index(mod: Mod) -> dict:
@@ -1032,7 +1036,9 @@ def skeleton_index(mod: Mod) -> dict:
 
 def entry_detail(mod: Mod, name: str) -> dict:
     """One entry in the shape the editor's model card renders."""
-    entry = mod.modeldb.by_name().get((name or "").lower())
+    # a file that only opens to look at still shows its entry; saving it is refused
+    view = mod.model_view
+    entry = view.by_name().get((name or "").lower())
     if entry is None:
         raise KeyError(_i18n.msg("eng.bmdb.model_entry_not_found_in", "model entry {name} not found in {name2}", name=repr(name), name2=mod.name))
     slots = entry_users(mod).get(entry.name) or {k: [] for k in SLOT_KINDS}
@@ -1045,14 +1051,14 @@ def entry_detail(mod: Mod, name: str) -> dict:
     return {
         "mod": mod.name,
         "model": payload,
-        "model_names": sorted(mod.modeldb.by_name().keys()),
-        "skeleton_names": sorted(mod.modeldb.all_skeletons()),
+        "model_names": sorted(view.by_name().keys()),
+        "skeleton_names": sorted(view.all_skeletons()),
         "all_factions": all_factions,
         "faction_names": {f: mod.faction_names.get(f.lower(), "") for f in all_factions},
         # tokens the roster does not define: still offered (they are in the file)
         # but marked, rather than passed off as factions the mod has
         "unknown_factions": edit.unknown_mod_factions(mod),
-        "entry_count": len(mod.modeldb.entries),
+        "entry_count": len(view.entries),
     }
 
 

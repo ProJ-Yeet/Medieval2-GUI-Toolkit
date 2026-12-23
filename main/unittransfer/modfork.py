@@ -32,6 +32,8 @@ PACKED_EXT = (".modeldb", ".db")
 
 # folder prefixes (absolute, forward slashes, lower case, trailing "/") no write may land in
 READ_ONLY: list = []
+# and those of them that are the unit library's (unitlib.py)
+LIBRARY: list = []
 
 
 class ForkError(Exception):
@@ -314,6 +316,11 @@ def install_write_guard():
                     norm = ""
                 if norm:
                     for pre in list(READ_ONLY):
+                        if norm.startswith(pre) and pre in LIBRARY:
+                            raise ReadOnlyError(_i18n.msg(
+                                "eng.modfork.library_read_only",
+                                "a unit library copy is read only: transfer the unit into a mod and change it there ({path})",
+                                path=p))
                         if norm.startswith(pre):
                             raise ReadOnlyError(_i18n.msg(
                                 "eng.modfork.base_game_read_only",

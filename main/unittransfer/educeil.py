@@ -68,7 +68,8 @@ def finding(kind: str, name: str, message: str, source: str, **extra) -> Dict:
 def _fields(raw: str) -> Dict[str, List[List[str]]]:
     """``{key: [values of each line with that key]}`` - officer is on many lines."""
     out: Dict[str, List[List[str]]] = {}
-    for line in raw.splitlines():
+    for line in edu_mod.field_lines(raw):
+        line = line.split("\n", 1)[0]          # a mixed unit's block: its numbers
         s = line.strip()
         if not s or s.startswith(";"):
             continue
@@ -93,12 +94,14 @@ def unit_findings(raw: str, name: str = "") -> List[Dict]:
         out.append(finding("unit-ceiling", name, message, source,
                            field=field, value=value, limit=limit))
 
-    soldier = (f.get("soldier") or [[]])[0]
+    # a mixed unit's `soldiers` line has no model before the count
+    line = "soldiers" if "soldiers" in f else "soldier"
+    soldier = [""] + f["soldiers"][0] if line == "soldiers" else (f.get("soldier") or [[]])[0]
     men = _num(soldier[1]) if len(soldier) > 1 else None
     if men is not None and men > MEN_MAX:
-        add("soldier", f"{men:g} men, over the engine's {MEN_MAX}", GUIDE, men, MEN_MAX)
+        add(line, f"{men:g} men, over the engine's {MEN_MAX}", GUIDE, men, MEN_MAX)
     elif men is not None and men < MEN_MIN:
-        add("soldier", f"{men:g} men, under the engine's {MEN_MIN}", GUIDE, men, MEN_MIN)
+        add(line, f"{men:g} men, under the engine's {MEN_MIN}", GUIDE, men, MEN_MIN)
 
     for field, label in (("stat_pri", "primary"), ("stat_sec", "secondary")):
         vals = (f.get(field) or [[]])[0]

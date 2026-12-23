@@ -879,6 +879,27 @@
   ],
   "eng.buildings.art_no_frame": [
    "frame"
+  ],
+  "eng.crashrules.mixed_officers": [
+   "soldier"
+  ],
+  "eng.crashrules.weapon_unlisted": [
+   "unit"
+  ],
+  "eng.transfer.weapon_sound_no_place": [
+   "unit"
+  ],
+  "eng.edit.mixed_unit_lines": [
+   "soldier"
+  ],
+  "eng.crashrules.same_card": [
+   "battle"
+  ],
+  "unitlib.intro": [
+   "transfer"
+  ],
+  "eng.modfork.library_read_only": [
+   "transfer"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personnage détient un accessoire par type ; c’est donc celui que remplace un nouvel accessoire",
@@ -15521,5 +15542,215 @@
  "armory.hinge": "Charnière",
  "eng.armunit.sheet_name_twice": "deux des textures seraient enregistrées sous le nom {name} : donnez à chacune son propre nom",
  "armory.exp_tex_attach": "Textures des éléments attachés",
- "v3anim.bones_title": "Affiche le squelette par-dessus le modèle. L'os choisi dans l'éditeur est en bleu."
+ "v3anim.bones_title": "Affiche le squelette par-dessus le modèle. L'os choisi dans l'éditeur est en bleu.",
+ "eng.crashrules.merc_no_skin": "{model} n'a pas de texture `merc`, et {units} peuvent être recrutées comme mercenaires. Une fois recrutés, leurs soldats sont affichés sans texture, et M2EX peut s'arrêter. Ajoutez une texture `merc` au modèle.",
+ "eng.crashrules.mixed_skeletons": "{unit} : chaque soldat utilise les animations de {lead} ({skeleton}), mais {models} est fait pour un autre squelette et risque donc de bouger incorrectement. Utilisez des modèles avec le même squelette ou retirez la ligne `skeleton`.",
+ "eng.crashrules.town_recruits": "{region} peut recruter {n} unités différentes avec les bâtiments dont elle dispose au départ ({camp}), et le panneau de recrutement affiche {limit}.",
+ "eng.modeldb.view_not_saved": "battle_models.modeldb contient des entrées impossibles à lire ; le fichier peut donc être consulté, mais pas enregistré. Réparez-le d'abord.",
+ "editor.soldiers_replace": "remplacer {model} (niveau d'armure {level})",
+ "editor.soldiers_skeleton_replace": "remplacer {model}, le modèle du squelette",
+ "eng.crashrules.mixed_officers": "{unit} a un bloc `soldiers` et {n} ligne(s) d'officier. Les versions de M2EX d'août 2026 s'arrêtent au démarrage dans ce cas ; les versions ultérieures peuvent le lire. Retirez les officiers si le mod doit fonctionner avec une version plus ancienne.",
+ "eng.crashrules.weapon_unlisted": "{unit} n'apparaît dans aucune ligne `unit` de {rel}, donc son arme joue le son par défaut. {like} a la même arme et figure à la ligne {x} : ajoutez {unit}{qualifier} à cet endroit.",
+ "eng.transfer.weapon_sound_no_place": "{unit} a un son d'arme propre dans {source}, et rien dans {rel} de {dest} ne lui correspond ; son arme joue donc le son par défaut. Ajoutez-la manuellement à une ligne `unit` dans ce fichier.",
+ "eng.edit.mixed_unit_lines": "{unit} est une unité mixte : son bloc `soldiers` contient ses modèles et leurs niveaux d'armure, et le jeu s'arrête sur une ligne {line} voisine. Modifiez plutôt les modèles du bloc.",
+ "editor.line_levels": "Tous les niveaux d'armure",
+ "editor.line_levels_title": "Les modèles de chaque niveau d'armure côte à côte, effectuant tous la même action",
+ "editor.line_officers": "Tous les officiers",
+ "editor.line_officers_title": "Tous les officiers côte à côte, effectuant la même action",
+ "editor.line_level": "Armure {n}",
+ "editor.line_officer": "Officier {n}",
+ "eng.edit.misfit_no_second": "{model} n'a pas de squelette pour la seconde arme de l'unité",
+ "eng.edit.misfit_no_rider": "{model} n'a pas d'animations pour chevaucher",
+ "eng.edit.misfit_only_rider": "{model} n'a que des animations pour chevaucher",
+ "eng.edit.misfit_melee": "Ici, {skeleton} n'est utilisé que par les unités de mêlée, mais cette unité tire",
+ "eng.edit.misfit_missile": "Ici, {skeleton} n'est utilisé que par les unités de tir, mais cette unité ne tire pas",
+ "eng.edit.soldier_misfit": "La ligne de soldats ferait animer l'unité par {model} : {why}. Garde l'ancien modèle à cet endroit et donne-lui cet aspect avec les améliorations d'armure.",
+ "app.same_look": "⌕ Même apparence",
+ "app.same_look_title": "Trouver les unités représentées par le même modèle, ou par le même corps avec d'autres armes",
+ "lookalike.title": "Unités à l'apparence identique",
+ "lookalike.reading": "Comparaison des modèles des unités",
+ "lookalike.intro": "Comparaison fondée sur le premier modèle dans lequel chaque unité apparaît. Les navires et les équipages de siège sont exclus. Clique sur une unité de ce mod pour l'ouvrir.",
+ "lookalike.also_in": "Comparer avec :",
+ "lookalike.find": "Rechercher une unité ou un modèle...",
+ "lookalike.tab_same": "Même modèle",
+ "lookalike.tab_bodies": "Même corps, autres armes",
+ "lookalike.tab_standins": "Modèles de remplacement",
+ "lookalike.about_same": "Chaque ligne correspond à un maillage, quels que soient les noms de ses entrées et fichiers. Les textures peuvent quand même différer.",
+ "lookalike.about_bodies": "Chaque ligne correspond à un corps sous une texture ; les armes, boucliers ou équipements diffèrent.",
+ "lookalike.about_standins": "Au moins dix unités partagent ce modèle de soldat, et le mod contient un modèle portant le nom de l'unité qui ne lui est pas attribué.",
+ "lookalike.wears": "utilise {model}, comme {n} unités ; {own} est dans le mod",
+ "lookalike.checked": {
+  "one": "{count} unité comparée.",
+  "many": "{count} unités comparées.",
+  "other": "{count} unités comparées."
+ },
+ "lookalike.unread": {
+  "one": "{count} n'a pas de maillage lisible.",
+  "many": "{count} n'ont pas de maillage lisible.",
+  "other": "{count} n'ont pas de maillage lisible."
+ },
+ "lookalike.more": {
+  "one": "{count} ligne supplémentaire ; recherche pour réduire la liste.",
+  "many": "{count} lignes supplémentaires ; recherche pour réduire la liste.",
+  "other": "{count} lignes supplémentaires ; recherche pour réduire la liste."
+ },
+ "marks.later": "Plus tard :",
+ "marks.bar_title": "Les marques ne changent rien au mod. Applique-les toutes ensemble avec le bouton Marques en haut.",
+ "marks.delete": "⚑ Supprimer cette unité",
+ "marks.level": "{level} : ressembler à {other}",
+ "marks.level_title": "Utiliser {other} à la place de {model}. Le niveau d'armure reste le même.",
+ "marks.note": "Commentaire pour plus tard...",
+ "marks.badge_title": "Cette unité est marquée pour plus tard",
+ "marks.button": "⚑ Marques ({n})",
+ "marks.button_title": "Appliquer ensemble les tâches marquées pour plus tard",
+ "marks.title": "Marques",
+ "marks.checking": "Calcul des changements qu'entraîneraient les marques...",
+ "marks.intro": "Rien n'a encore été enregistré ici. L'application effectue tous les changements ci-dessous en une seule fois ; les commentaires restent jusqu'à ce que tu les effaces.",
+ "marks.opt_models": "supprimer les entrées de modèle qui ne sont plus utilisées",
+ "marks.opt_assets": "ainsi que leurs fichiers de maillage et de texture",
+ "marks.opt_icons": "supprimer les cartes d'une unité supprimée",
+ "marks.is_gone": "n'est plus dans le mod",
+ "marks.is_delete": "supprimer",
+ "marks.is_note": "commentaire uniquement",
+ "marks.is_levels": {
+  "one": "{count} niveau d'armure",
+  "many": "{count} niveaux d'armure",
+  "other": "{count} niveaux d'armure"
+ },
+ "marks.open": "Ouvrir",
+ "marks.unmark": "Retirer la marque",
+ "marks.one_undo": "Une entrée dans le journal, avec une action d'annulation.",
+ "marks.entries_go": {
+  "one": "{count} entrée de modèle quitte les niveaux : {names}",
+  "many": "{count} entrées de modèle quittent les niveaux : {names}",
+  "other": "{count} entrées de modèle quittent les niveaux : {names}"
+ },
+ "marks.apply": {
+  "one": "Appliquer {count} modification",
+  "many": "Appliquer {count} modifications",
+  "other": "Appliquer {count} modifications"
+ },
+ "marks.applied": {
+  "one": "{count} unité modifiée. Annulation possible dans le journal.",
+  "many": "{count} unités modifiées. Annulation possible dans le journal.",
+  "other": "{count} unités modifiées. Annulation possible dans le journal."
+ },
+ "eng.marks.no_unit": "{unit} n'est pas une unité de {mod}",
+ "eng.marks.none_left": "tous les niveaux sont marqués, ce qui laisserait l'unité sans modèle propre",
+ "eng.marks.changed": "Les marques ou les fichiers du mod ont changé depuis cette vérification ; vérifie à nouveau",
+ "eng.marks.nothing": "Aucune marque ici ne change quoi que ce soit",
+ "eng.marks.stale": "La marque sur {model} ne convient plus : les modèles d'armure de l'unité ont changé depuis",
+ "eng.marks.soldier_kept": "La ligne de soldats reste sur {model} : {why}",
+ "eng.marks.no_level": "{unit} n'a pas de niveau d'armure propre à cet endroit",
+ "bmdb.entries_not_read": {
+  "one": "{count} entrée de battle_models.modeldb est illisible et est ignorée : {names}. La liste permet de consulter les données ; rien ne peut être enregistré tant que le fichier n'est pas réparé.",
+  "many": "{count} entrées de battle_models.modeldb sont illisibles et sont ignorées : {names}. La liste permet de consulter les données ; rien ne peut être enregistré tant que le fichier n'est pas réparé.",
+  "other": "{count} entrées de battle_models.modeldb sont illisibles et sont ignorées : {names}. La liste permet de consulter les données ; rien ne peut être enregistré tant que le fichier n'est pas réparé."
+ },
+ "editor.line_pick_one": "un modèle...",
+ "eng.unitlib.no_folder": "Définis d'abord le dossier Medieval II afin que la bibliothèque ait un emplacement",
+ "eng.unitlib.is_a_copy": "{mod} est déjà une copie de bibliothèque",
+ "eng.unitlib.no_room": "{need} Go seraient copiés et {free} Go sont libres sur ce disque ; 1 Go reste toujours libre",
+ "eng.unitlib.no_copy": "Il n'y a pas de copie de bibliothèque nommée {name}",
+ "eng.unitlib.not_whole": "La copie est incomplète ({n} manquants : {names}), elle n'a donc pas été conservée",
+ "eng.unitlib.no_list": "{name} n'a pas de liste de ses fichiers ; rassemble-la à nouveau",
+ "unitlib.open": "Conserver ses unités",
+ "unitlib.open_title": "Copie les unités de ce mod et tout ce dont elles ont besoin dans la bibliothèque d'unités afin de pouvoir les transférer même sans le mod",
+ "unitlib.title": "Conserver les unités d'un mod",
+ "unitlib.badge": "bibliothèque d'unités",
+ "unitlib.sizing": "Calcul des besoins des unités de {mod}...",
+ "unitlib.keeping": "Copie et vérification des unités de {mod}...",
+ "unitlib.replaces": "La bibliothèque contient une copie datant de {when}. Celle-ci la remplacera une fois vérifiée.",
+ "unitlib.row_units": "Unités",
+ "unitlib.row_files": "Fichiers",
+ "unitlib.files_size": "{n} fichiers, {gb} Go",
+ "unitlib.row_disk": "Espace occupé actuellement",
+ "unitlib.disk": "{need} Go sur les {free} Go libres",
+ "unitlib.row_folder": "Dossier de la bibliothèque",
+ "unitlib.full": "Copies complètes au lieu de liens",
+ "unitlib.links_why": "Les modèles et textures sont liés : un seul fichier portant deux noms, sans espace supplémentaire tant que le mod est là, et conservé si tu le supprimes. Si un autre programme écrit dans le fichier du mod, celui de la bibliothèque change aussi.",
+ "unitlib.full_why": "Chaque fichier est copié, donc rien de ce qui est fait au mod ne peut atteindre la bibliothèque.",
+ "unitlib.no_links": "La bibliothèque se trouve sur un autre disque, donc chaque fichier est copié.",
+ "unitlib.lost": {
+  "one": "{count} fichier nommé par ces unités ne se trouve ni dans le mod ni dans le jeu ; il ne peut donc pas être conservé.",
+  "many": "Les {count} fichiers nommés par ces unités ne se trouvent ni dans le mod ni dans le jeu ; ils ne peuvent donc pas être conservés.",
+  "other": "Les {count} fichiers nommés par ces unités ne se trouvent ni dans le mod ni dans le jeu ; ils ne peuvent donc pas être conservés."
+ },
+ "unitlib.keep": "Conserver les unités",
+ "unitlib.kept": {
+  "one": "{count} unité conservée sous le nom {name} et vérifiée.",
+  "many": "{count} unités conservées sous le nom {name} et vérifiées.",
+  "other": "{count} unités conservées sous le nom {name} et vérifiées."
+ },
+ "unitlib.card": {
+  "one": "{count} unité de {source}, conservée le {when} ({gb} Go).",
+  "many": "{count} unités de {source}, conservées le {when} ({gb} Go).",
+  "other": "{count} unités de {source}, conservées le {when} ({gb} Go)."
+ },
+ "unitlib.source_gone": "Le mod lui-même n'est plus installé.",
+ "unitlib.check": "Vérifier",
+ "unitlib.check_title": "Vérifie la présence de chaque fichier de cette copie et sa taille au moment de sa sauvegarde",
+ "unitlib.check_ok": "Les {n} fichiers sont tous présents.",
+ "unitlib.check_bad": {
+  "one": "{count} fichier manque ou a changé : {names}",
+  "many": "{count} fichiers manquent ou ont changé : {names}",
+  "other": "{count} fichiers manquent ou ont changé : {names}"
+ },
+ "unitlib.again": "Mettre à jour depuis le mod",
+ "unitlib.again_title": "Recrée la copie à partir de l'état actuel du mod",
+ "unitlib.remove": "Supprimer la copie",
+ "unitlib.removed": "{name} a été supprimé de la bibliothèque.",
+ "unitlib.remove_ask": "Supprimer {name} de la bibliothèque d'unités ? Le mod {source} n'est pas modifié. Cette action est irréversible.",
+ "unitlib.remove_ask_last": "Supprimer {name} de la bibliothèque d'unités ? {source} n'est plus installé, cette copie pourrait donc être la seule restante de ses unités. Cette action est irréversible.",
+ "eng.crashrules.same_card": "{units} ont la même image sur leurs cartes d'unité, mais ont un aspect différent au combat.",
+ "eng.modfork.library_read_only": "Une copie de la bibliothèque d'unités est en lecture seule : transfère l'unité dans un mod et modifie-la là ({path})",
+ "unitlib.intro": "Tout ce dont les unités de ce mod ont besoin va dans la bibliothèque d'unités : leurs statistiques et textes, modèles, textures, sprites, animations, cartes, engins de siège et voix. La copie devient alors une source dans Unit Transfer, même sans le mod. Le mod lui-même n'est pas modifié.",
+ "eng.sheettags.bad_model": "Les balises ou leurs tableaux ont un format illisible.",
+ "eng.sheettags.too_few": "Balisez d'abord au moins 5 unités : les tableaux sont calculés à partir de celles-ci.",
+ "eng.sheettags.nothing": "Aucune de ces unités ne changerait.",
+ "sheettags.title": "Statistiques d'après les balises",
+ "sheettags.open_title": "Balisez les unités avec leur armure, leur entraînement et leur peuple, puis calculez leurs statistiques à partir des tableaux",
+ "sheettags.intro": "Balisez quelques unités avec leurs caractéristiques et laissez les tableaux se calculer à partir de celles-ci. Voyez ensuite quelles unités se distinguent. Survolez un nombre pour voir sa composition. Les nombres préparés deviennent des brouillons de la fiche, où ils sont vérifiés et inscrits.",
+ "sheettags.guess": "Déduire d'après les mêmes corps",
+ "sheettags.guess_title": "Attribuez aux unités sans balise les balises d'unités ayant le même corps, ainsi que la valeur Unit Race de la fiche comme peuple. Une balise choisie par vos soins est toujours prioritaire.",
+ "sheettags.fit": "Calculer les tableaux",
+ "sheettags.fit_title": "Valeur de chaque balise, calculée d'après les unités balisées jusqu'ici et leurs statistiques dans le mod.",
+ "sheettags.fit_again": "Recalculer les tableaux ? Les nombres que vous avez modifiés seront remplacés.",
+ "sheettags.fitted": "Les tableaux sont remplis à partir des unités de ce mod.",
+ "sheettags.prices": "aussi le coût et l'entretien, selon l'échelle de prix du mod",
+ "sheettags.tables": "Valeur de chaque balise",
+ "sheettags.no_tables": "Rien pour l'instant : balisez au moins 5 unités, puis cliquez sur Calculer les tableaux.",
+ "sheettags.base": "valeur de base par homme",
+ "sheettags.find": "Rechercher une unité ou une balise...",
+ "sheettags.only_all": "toutes les unités",
+ "sheettags.only_untagged": "sans balise",
+ "sheettags.only_tagged": "balisées",
+ "sheettags.only_differs": "qui changeraient",
+ "sheettags.sort_off": "les plus éloignées des valeurs des tableaux en premier",
+ "sheettags.sort_name": "par nom",
+ "sheettags.unit": "Unité",
+ "sheettags.tag_as": "Baliser les unités cochées :",
+ "sheettags.value": "valeur",
+ "sheettags.set": "Définir la balise",
+ "sheettags.clear": "Effacer la balise",
+ "sheettags.group_new": "Nouveau type de balise",
+ "sheettags.group_ask": "Nom du nouveau type de balise (par exemple Bouclier ou Foi) :",
+ "sheettags.tick_first": "Cochez d'abord au moins une unité.",
+ "sheettags.by_scale": "selon l'échelle de prix du mod",
+ "sheettags.guess_from": "Déduit d'après {from}",
+ "sheettags.guessing": "Comparaison des modèles des unités. La première fois, cela prend un moment.",
+ "sheettags.guessed": {
+  "one": "{count} balise déduite.",
+  "many": "{count} balises déduites.",
+  "other": "{count} balises déduites."
+ },
+ "sheettags.stage": "Préparer les unités cochées",
+ "sheettags.stage_title": "Placer les nombres des tableaux dans les brouillons de la fiche. Rien n'est encore écrit dans le mod.",
+ "sheettags.first": "Rétablir les valeurs initiales",
+ "sheettags.first_title": "Redonner aux unités cochées les nombres qu'elles avaient avant leur première préparation ici.",
+ "sheettags.staged": {
+  "one": "{count} unité préparée. Vérifiez-la et inscrivez-la dans Unit Sheets.",
+  "many": "{count} unités préparées. Vérifiez-les et inscrivez-les dans Unit Sheets.",
+  "other": "{count} unités préparées. Vérifiez-les et inscrivez-les dans Unit Sheets."
+ }
 }

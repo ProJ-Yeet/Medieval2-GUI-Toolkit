@@ -851,7 +851,7 @@ def _lay_skins(p: BringPlan) -> None:
     names = set()
     for u in edumod.parse_text(edu_text).units:
         if p.new in [o.strip().lower() for o in u.ownership]:
-            names.update(n.lower() for n in [u.soldier_model] + list(u.armour_ug_models or []) if n)
+            names.update(n.lower() for n in [u.soldier_model] + u.upgrade_models if n)
             # 2026-12-20 (R-20261220-C2105E): the captain and the horse are
             # drawn in the faction's skin as well, or the captain is invisible
             names.update(n.lower() for n in u.officers if n)

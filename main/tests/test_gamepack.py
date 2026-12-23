@@ -33,6 +33,7 @@ def check(label, cond):
 
 cfg = Path(_tmp.mkdtemp(prefix="ut_cfg_"))
 config.CONFIG_DIR = cfg; config.SETTINGS_PATH = cfg / "settings.json"
+config._cache_dir = Path(_tmp.mkdtemp(prefix="ut_cache_"))   # never the toolkit's own
 tmp = Path(_tmp.mkdtemp(prefix="ut_gamepack_"))
 
 print("a pack written here")
@@ -66,6 +67,24 @@ path, where = gamepack.lookup("unit_models/A/One.texture", m)
 check("a pack file is found whatever its case, and read out of it",
       where == "pack" and path.read_bytes() == b"ONE-FROM-PACK")
 check("nothing anywhere is ''", gamepack.exists("unit_models/a/none.texture", m) == "")
+print("\nmany requests after one packed file at once (132a)")
+import threading
+errors, got = [], []
+for _ in range(20):
+    shutil.rmtree(config.cache_dir("gamepack"), ignore_errors=True)
+    gate = threading.Barrier(12)
+    def ask():
+        gate.wait()
+        try:
+            got.append(gamepack.extract("unit_models/a/big.mesh", game).read_bytes() == big)
+        except OSError as e:
+            errors.append(e)
+    crowd = [threading.Thread(target=ask) for _ in range(12)]
+    for t in crowd: t.start()
+    for t in crowd: t.join()
+check(f"none of {len(got) + len(errors)} fails", not errors and all(got))
+check("and no half-written file is left", not list(config.cache_dir("gamepack").rglob("*.part")))
+
 
 print("\na Kingdoms campaign: its own packs, named mods/<campaign>/data/...")
 (mod_root / "packs").mkdir()

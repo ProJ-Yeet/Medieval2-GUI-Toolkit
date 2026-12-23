@@ -397,6 +397,24 @@ class Mod:
             "opened without it. " + self._PACKED)
 
     @cached_property
+    def model_view(self) -> modeldb.ModelDb:
+        """:attr:`modeldb` to look at: when an entry does not read, every other
+        one, with ``skipped`` naming what was left out. Nothing may be saved
+        from it, so whatever writes asks for :attr:`modeldb`."""
+        try:
+            return self.modeldb
+        except ModDataError as err:
+            if self.text_models or not isinstance(err.__cause__, ValueError):
+                raise
+            try:
+                view = modeldb.parse_view(self.modeldb_path.read_text(encoding=modeldb.ENCODING))
+            except (OSError, ValueError):
+                raise err from None
+            if not view.entries:
+                raise
+            return view
+
+    @cached_property
     def strat_models(self):
         """Parsed data/descr_model_strat.txt (blocks kept verbatim).
 

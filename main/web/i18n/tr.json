@@ -652,6 +652,21 @@
   ],
   "eng.buildings.art_no_frame": [
    "frame"
+  ],
+  "eng.crashrules.mixed_officers": [
+   "soldier"
+  ],
+  "eng.crashrules.weapon_unlisted": [
+   "unit"
+  ],
+  "eng.transfer.weapon_sound_no_place": [
+   "unit"
+  ],
+  "eng.edit.mixed_unit_lines": [
+   "soldier"
+  ],
+  "unitlib.intro": [
+   "transfer"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Bir karakter'de tür başına bir ancillary bulunur; dolayısıyla yenisi bunun yerini alır",
@@ -14844,5 +14859,201 @@
  "armory.pivot_title": "Nesneyi kendi merkezi yerine seçili öğe (örneğin menteşe) etrafında döndürüp ölçeklendirin. Aynı doğru üzerindeki kenarlar veya köşe noktaları, R tuşunun nesneyi döndüreceği ekseni de belirler.",
  "armory.pivot_reset_title": "Nesneyi yeniden kendi merkezi etrafında döndürüp ölçeklendirin. Nesne yerinde kalır.",
  "armory.pivot_set": "Pivot ayarlandı. Nesneyi pivot etrafında döndürmek için R'ye basın.",
- "armory.hinge_set": "Menteşe ayarlandı. Nesneyi menteşe etrafında döndürmek için R'ye, ardından başka bir eksen için X, Y veya Z'ye basın."
+ "armory.hinge_set": "Menteşe ayarlandı. Nesneyi menteşe etrafında döndürmek için R'ye, ardından başka bir eksen için X, Y veya Z'ye basın.",
+ "eng.crashrules.merc_no_skin": "{model} modelinde `merc` dokusu yok, ancak {units} paralı asker olarak kiralanabilir. Kiralandıklarında askerleri doku olmadan çizilir ve M2EX durabilir. Modele bir `merc` dokusu ekleyin.",
+ "eng.crashrules.same_card": "{units} birim kartlarında aynı resme sahip, ancak savaşta farklı görünüyor.",
+ "eng.crashrules.mixed_skeletons": "{unit}: Her asker {lead}'in animasyonlarını ({skeleton}) kullanıyor, ancak {models} başka bir iskelet için yapılmış ve yanlış hareket edebilir. Aynı iskelete ait modeller kullanın veya `skeleton` satırını kaldırın.",
+ "eng.crashrules.town_recruits": "{region}, başlangıçta sahip olduğu binalarla ({camp}) {n} farklı birimi devşirebilir ve asker alma paneli {limit} gösterir.",
+ "eng.modeldb.view_not_saved": "battle_models.modeldb dosyasında okunamayan girdiler var; dosya görüntülenebilir ama kaydedilemez. Önce dosyayı onarın.",
+ "bmdb.entries_not_read": {
+  "one": "battle_models.modeldb içindeki {count} girdi okunamıyor ve atlandı: {names}. Liste görüntülenebilir; dosya onarılana kadar hiçbir şey kaydedilemez.",
+  "other": "battle_models.modeldb içindeki {count} girdi okunamıyor ve atlandı: {names}. Liste görüntülenebilir; dosya onarılana kadar hiçbir şey kaydedilemez."
+ },
+ "editor.soldiers_replace": "{model} modelini değiştir (zırh seviyesi {level})",
+ "editor.soldiers_skeleton_replace": "{model} modelini, iskelet modelini değiştir",
+ "eng.crashrules.mixed_officers": "{unit} bir `soldiers` bloğu ve {n} subay satırı içeriyor. Ağustos 2026 tarihli M2EX sürümleri bu durumda başlangıçta duruyor; daha yenileri okuyabiliyor. Modun eski bir sürümde çalışması gerekiyorsa subayları kaldırın.",
+ "eng.crashrules.weapon_unlisted": "{unit}, {rel} içindeki hiçbir `unit` satırında yok, bu nedenle silahı varsayılan sesi çalıyor. {like} aynı silaha sahip ve {x} satırında bulunuyor: {unit}{qualifier} öğesini oraya ekleyin.",
+ "eng.transfer.weapon_sound_no_place": "{unit}, {source} içinde kendine ait bir silah sesine sahip, ancak {dest} içindeki {rel} dosyasında buna benzer bir ses yok; bu nedenle silahı varsayılan sesi çalıyor. Elle oradaki bir `unit` satırına ekleyin.",
+ "eng.edit.mixed_unit_lines": "{unit} karma bir birimdir: `soldiers` bloğu modellerini ve zırh seviyelerini içerir; oyun yanındaki bir {line} satırında durur. Bunun yerine bloktaki modelleri değiştirin.",
+ "editor.line_levels": "Tüm zırh seviyeleri",
+ "editor.line_levels_title": "Tüm zırh seviyelerinin modelleri yan yana, hepsi aynı hareketi yapıyor",
+ "editor.line_officers": "Tüm subaylar",
+ "editor.line_officers_title": "Tüm subaylar yan yana, hepsi aynı hareketi yapıyor",
+ "editor.line_level": "Zırh {n}",
+ "editor.line_officer": "Subay {n}",
+ "eng.edit.misfit_no_second": "{model}, birimin ikinci silahı için iskelete sahip değil",
+ "eng.edit.misfit_no_rider": "{model}, binme animasyonlarına sahip değil",
+ "eng.edit.misfit_only_rider": "{model} yalnızca binme animasyonlarına sahip",
+ "eng.edit.misfit_melee": "{skeleton} burada yalnızca yakın dövüş birimlerince kullanılıyor, bu birim ise ateş ediyor",
+ "eng.edit.misfit_missile": "{skeleton} burada yalnızca atış birimlerince kullanılıyor, bu birim ise ateş etmiyor",
+ "eng.edit.soldier_misfit": "Asker satırı birimi {model} ile canlandırır: {why}. Eski modeli orada bırak ve görünümü zırh yükseltmeleriyle ver.",
+ "app.same_look": "⌕ Aynı görünüm",
+ "app.same_look_title": "Aynı modelle ya da aynı beden ve farklı silahlarla çizilen birimleri bul",
+ "lookalike.title": "Aynı görünümlü birimler",
+ "lookalike.reading": "Birimlerin modelleri karşılaştırılıyor",
+ "lookalike.intro": "Her birimin göründüğü ilk modele göre değerlendirilir. Gemiler ve kuşatma ekipleri liste dışı bırakılır. Açmak için bu moddaki bir birime tıkla.",
+ "lookalike.also_in": "Şununla karşılaştır:",
+ "lookalike.find": "Birim veya model bul...",
+ "lookalike.tab_same": "Aynı model",
+ "lookalike.tab_bodies": "Aynı beden, farklı silahlar",
+ "lookalike.tab_standins": "Yedek modeller",
+ "lookalike.about_same": "Her satır, girdileri ve dosyalarının adları ne olursa olsun, tek bir mesh'i temsil eder. Dokular farklı olabilir.",
+ "lookalike.about_bodies": "Her satır, tek doku altında bir bedeni temsil eder; silahlar, kalkanlar veya teçhizat farklıdır.",
+ "lookalike.about_standins": "On veya daha fazla birim bu asker modelini kullanıyor ve modda birimin adını taşıyan ama ona atanmamış bir model var.",
+ "lookalike.wears": "{model} modelini kullanıyor; {n} birim de aynısını yapıyor; {own} modda",
+ "lookalike.checked": {
+  "one": "{count} birim karşılaştırıldı.",
+  "other": "{count} birim karşılaştırıldı."
+ },
+ "lookalike.unread": {
+  "one": "{count} birimin okunabilir bir mesh'i yok.",
+  "other": "{count} birimin okunabilir bir mesh'i yok."
+ },
+ "lookalike.more": {
+  "one": "{count} satır daha; listeyi daraltmak için ara.",
+  "other": "{count} satır daha; listeyi daraltmak için ara."
+ },
+ "marks.later": "Daha sonra:",
+ "marks.bar_title": "İşaretler modda değişiklik yapmaz. Hepsini üstteki İşaretler düğmesinden birlikte uygula.",
+ "marks.delete": "⚑ Bu birimi sil",
+ "marks.level": "{level}: {other} gibi görünsün",
+ "marks.level_title": "{model} yerine {other} kullan. Zırh seviyesi aynı kalır.",
+ "marks.note": "Daha sonra için not...",
+ "marks.badge_title": "Bu birim daha sonra için işaretlendi",
+ "marks.button": "⚑ İşaretler ({n})",
+ "marks.button_title": "Daha sonra yapılmak üzere işaretlenenler birlikte uygulanır",
+ "marks.title": "İşaretler",
+ "marks.checking": "İşaretlerin neleri değiştireceği hesaplanıyor...",
+ "marks.intro": "Henüz hiçbir şey yazılmadı. Uygula, aşağıdaki tüm değişiklikleri bir kerede yapar; yorumlar onları temizleyene kadar kalır.",
+ "marks.opt_models": "artık kullanılmayan model girdilerini kaldır",
+ "marks.opt_assets": "ve mesh ile doku dosyalarını",
+ "marks.opt_icons": "silinen birimin kartlarını kaldır",
+ "marks.is_gone": "artık modda yok",
+ "marks.is_delete": "sil",
+ "marks.is_note": "yalnızca yorum",
+ "marks.is_levels": {
+  "one": "{count} zırh seviyesi",
+  "other": "{count} zırh seviyesi"
+ },
+ "marks.open": "Aç",
+ "marks.unmark": "İşareti kaldır",
+ "marks.one_undo": "Günlükte bir girdi ve bir Geri Al işlemi.",
+ "marks.entries_go": {
+  "one": "{count} model girdisi seviyelerden kaldırılıyor: {names}",
+  "other": "{count} model girdisi seviyelerden kaldırılıyor: {names}"
+ },
+ "marks.apply": {
+  "one": "{count} değişikliği uygula",
+  "other": "{count} değişikliği uygula"
+ },
+ "marks.applied": {
+  "one": "{count} birim değiştirildi. Günlükte geri alabilirsin.",
+  "other": "{count} birim değiştirildi. Günlükte geri alabilirsin."
+ },
+ "eng.marks.no_unit": "{unit}, {mod} modunda bir birim değil",
+ "eng.marks.none_left": "tüm seviyeler işaretli; böylece birimin kendine ait modeli kalmaz",
+ "eng.marks.changed": "Bu denetimden beri işaretler veya mod dosyaları değişti; yeniden denetle",
+ "eng.marks.nothing": "Buradaki hiçbir işaret bir şeyi değiştirmiyor",
+ "eng.marks.stale": "{model} için işaret artık uymuyor: birimin zırh modelleri o zamandan beri değişti",
+ "eng.marks.soldier_kept": "Asker satırı {model} üzerinde kalır: {why}",
+ "eng.marks.no_level": "{unit} orada kendine ait bir zırh seviyesine sahip değil",
+ "eng.modfork.library_read_only": "Birim kütüphanesi kopyası salt okunurdur: birimi bir moda aktarın ve orada değiştirin ({path})",
+ "editor.line_pick_one": "bir model...",
+ "eng.unitlib.no_folder": "Kütüphanenin yeri olması için önce Medieval II klasörünü belirleyin",
+ "eng.unitlib.is_a_copy": "{mod} zaten bir kütüphane kopyası",
+ "eng.unitlib.no_room": "{need} GB kopyalanacak ve diskte {free} GB boş alan var; her zaman 1 GB boş bırakılır",
+ "eng.unitlib.no_copy": "{name} adlı bir kütüphane kopyası yok",
+ "eng.unitlib.not_whole": "Kopya eksik ({n} dosya eksik: {names}), bu yüzden saklanmadı",
+ "eng.unitlib.no_list": "{name} kopyasının dosya listesi yok; yeniden toplayın",
+ "unitlib.open": "Birimlerini sakla",
+ "unitlib.open_title": "Bu modun birimlerini ve ihtiyaç duydukları her şeyi birim kütüphanesine kopyalayın; böylece mod olmadan da aktarabilirsiniz",
+ "unitlib.title": "Bir modun birimlerini sakla",
+ "unitlib.badge": "birim kütüphanesi",
+ "unitlib.sizing": "{mod} birimlerinin ihtiyaçları hesaplanıyor...",
+ "unitlib.keeping": "{mod} birimleri kopyalanıyor ve denetleniyor...",
+ "unitlib.replaces": "Kütüphanede {when} tarihli bir kopya var. Bu kopya denetlendikten sonra onun yerini alır.",
+ "unitlib.row_units": "Birimler",
+ "unitlib.row_files": "Dosyalar",
+ "unitlib.files_size": "{n} dosya, {gb} GB",
+ "unitlib.row_disk": "Şimdi kapladığı alan",
+ "unitlib.disk": "Boş {free} GB alanın {need} GB'ı",
+ "unitlib.row_folder": "Kütüphane klasörü",
+ "unitlib.full": "Bağlantı yerine tam kopyalar",
+ "unitlib.links_why": "Modeller ve dokular bağlantılıdır: iki adı olan tek bir dosya, mod oradayken yer kaplamaz ve mod silinse de kalır. Başka bir program moddaki dosyaya yazarsa kütüphanedeki dosya da değişir.",
+ "unitlib.full_why": "Her dosya kopyalanır; bu nedenle modda yapılanlar kütüphaneyi etkileyemez.",
+ "unitlib.no_links": "Kütüphane başka bir diskte olduğundan her dosya kopyalanır.",
+ "unitlib.lost": {
+  "one": "Bu birimlerin adını verdiği {count} dosya ne modda ne de oyunda var; bu nedenle saklanamaz.",
+  "other": "Bu birimlerin adını verdiği {count} dosya ne modda ne de oyunda var; bu nedenle saklanamaz."
+ },
+ "unitlib.keep": "Birimleri sakla",
+ "unitlib.kept": {
+  "one": "{count} birim {name} olarak saklandı ve denetlendi.",
+  "other": "{count} birim {name} olarak saklandı ve denetlendi."
+ },
+ "unitlib.card": {
+  "one": "{source} kaynağından {count} birim, {when} tarihinde saklandı ({gb} GB).",
+  "other": "{source} kaynağından {count} birim, {when} tarihinde saklandı ({gb} GB)."
+ },
+ "unitlib.source_gone": "Modun kendisi artık yüklü değil.",
+ "unitlib.check": "Denetle",
+ "unitlib.check_title": "Bu kopyadaki her dosyayı ve saklandığı sıradaki boyutunu denetle",
+ "unitlib.check_ok": "{n} dosyanın tümü yerinde.",
+ "unitlib.check_bad": {
+  "one": "{count} dosya eksik veya değişmiş: {names}",
+  "other": "{count} dosya eksik veya değişmiş: {names}"
+ },
+ "unitlib.again": "Moddan güncelle",
+ "unitlib.again_title": "Kopyayı modun şimdiki durumundan yeniden oluştur",
+ "unitlib.remove": "Kopyayı sil",
+ "unitlib.removed": "{name} kütüphaneden silindi.",
+ "unitlib.remove_ask": "{name}, birim kütüphanesinden silinsin mi? {source} modu etkilenmez. Bu işlem geri alınamaz.",
+ "unitlib.remove_ask_last": "{name}, birim kütüphanesinden silinsin mi? {source} artık yüklü değil; bu nedenle bu kopya, birimlerinin kalan tek kopyası olabilir. Bu işlem geri alınamaz.",
+ "unitlib.intro": "Bu modun birimlerinin ihtiyaç duyduğu her şey birim kütüphanesine kopyalanır: istatistikleri ve metinleri, modelleri, dokuları, sprite'ları, animasyonları, kartları, kuşatma araçlarını ve seslendirmeleri. Kopya, mod olmadan da Unit Transfer'da kaynak olur. Modun kendisi değiştirilmez.",
+ "eng.sheettags.bad_model": "Etiketlerin veya tabloların biçimi okunamıyor.",
+ "eng.sheettags.too_few": "Önce en az 5 birimi etiketleyin: tablolar bunlara göre hesaplanır.",
+ "eng.sheettags.nothing": "Bu birimlerin hiçbiri değişmez.",
+ "sheettags.title": "Etiketlerden istatistikler",
+ "sheettags.open_title": "Birimleri zırh, eğitim ve halk bilgileriyle etiketleyin, istatistiklerini tablolardan hesaplayın",
+ "sheettags.intro": "Birkaç birimi özelliklerine göre etiketleyin ve tabloların bunlardan hesaplanmasını sağlayın. Ardından hangi birimlerin öne çıktığına bakın. Bir sayının nasıl oluştuğunu görmek için üzerine gelin. Hazırlanan sayılar, incelenip yazıldıkları sayfanın taslakları olur.",
+ "sheettags.guess": "Aynı modellerden tahmin et",
+ "sheettags.guess_title": "Etiketsiz birimlere aynı modeldeki birimlerin etiketlerini ve sayfanın Unit Race halk bilgisini verin. Seçtiğiniz etiket her zaman önceliklidir.",
+ "sheettags.fit": "Tabloları hesapla",
+ "sheettags.fit_title": "Her etiketin değeri, şimdiye kadar etiketlenen birimlere ve moddaki istatistiklerine göre hesaplanır.",
+ "sheettags.fit_again": "Tablolar yeniden hesaplansın mı? Değiştirdiğiniz sayılar yenileriyle değiştirilir.",
+ "sheettags.fitted": "Tablolar bu modun birimlerine göre dolduruldu.",
+ "sheettags.prices": "maliyeti ve bakımı da modun kendi fiyat ölçeğine göre",
+ "sheettags.tables": "Her etiketin değeri",
+ "sheettags.no_tables": "Henüz bir şey yok: en az 5 birimi etiketleyin, ardından Tabloları hesapla düğmesine basın.",
+ "sheettags.base": "temel asker",
+ "sheettags.find": "Birim veya etiket bul...",
+ "sheettags.only_all": "tüm birimler",
+ "sheettags.only_untagged": "etiketsiz",
+ "sheettags.only_tagged": "etiketli",
+ "sheettags.only_differs": "değişecek",
+ "sheettags.sort_off": "tablo değerlerinden en uzak olanlar önce",
+ "sheettags.sort_name": "ada göre",
+ "sheettags.unit": "Birim",
+ "sheettags.tag_as": "Seçili birimleri etiketle:",
+ "sheettags.value": "değer",
+ "sheettags.set": "Etiket ata",
+ "sheettags.clear": "Etiketi temizle",
+ "sheettags.group_new": "Yeni etiket türü",
+ "sheettags.group_ask": "Yeni etiket türünün adı (örneğin Kalkan veya İnanç):",
+ "sheettags.tick_first": "Önce en az bir birim seçin.",
+ "sheettags.by_scale": "modun kendi fiyat ölçeğine göre",
+ "sheettags.guess_from": "Tahmin kaynağı: {from}",
+ "sheettags.guessing": "Birim modelleri karşılaştırılıyor. İlk seferinde biraz zaman alır.",
+ "sheettags.guessed": {
+  "one": "{count} etiket tahmin edildi.",
+  "other": "{count} etiket tahmin edildi."
+ },
+ "sheettags.stage": "Seçili birimleri hazırla",
+ "sheettags.stage_title": "Tablo sayılarını sayfanın taslaklarına aktarın. Henüz moda hiçbir şey yazılmaz.",
+ "sheettags.first": "İlk değerlere dön",
+ "sheettags.first_title": "Seçili birimlere burada ilk kez hazırlanmadan önce sahip oldukları sayıları geri verin.",
+ "sheettags.staged": {
+  "one": "{count} birim hazırlandı. Unit Sheets içinde inceleyip yazın.",
+  "other": "{count} birim hazırlandı. Unit Sheets içinde inceleyip yazın."
+ }
 }

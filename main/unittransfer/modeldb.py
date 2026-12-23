@@ -18,6 +18,7 @@ untouched entries are never re-serialized.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -445,6 +446,17 @@ class ModelDb:
         Path(path).write_text(self.to_text(), encoding=ENCODING)
 
 
+class ModelDbView(ModelDb):
+    """A file with broken entries, read past them: to look at, never to save."""
+
+    def __init__(self, entries: List[ModelEntry], skipped: List[str]):
+        super().__init__([], "", entries)
+        self.skipped = skipped
+
+    def to_text(self) -> str:
+        raise ValueError(_i18n.msg("eng.modeldb.view_not_saved", "battle_models.modeldb has entries that do not read, so it can be looked at and not saved. Repair it first."))
+
+
 def _whole_name(g: _Reader) -> Optional[Tuple[int, str]]:
     """The next name and where it starts, if its length ends it on whitespace."""
     g._skip_ws()
@@ -769,6 +781,62 @@ def parse_text(text: str) -> ModelDb:
     trailing = text[prev_end:]
     header_raw = text[:body_start]
     return ModelDb(header_ints, blank_raw, entries, body_start, trailing, header_raw)
+
+
+_ENTRY_START = re.compile(r"(?<=\s)(\d{1,3}) (\S+)(?=\s)")
+
+
+def parse_view(text: str) -> ModelDbView:
+    """Every entry that reads, of a file :func:`parse_text` refuses.
+
+    An editor has to stop at the first entry it cannot follow, or its save would
+    write at the wrong place. Somebody only looking loses 1,800 good models to
+    one bad one. After a bad entry the read goes on at the next place where two
+    entries in a row read cleanly (from M2EX Total Mod's unit viewer, MIT)."""
+    r = _Reader(text)
+    r.i = next((len(m) for m in kb.BOMS if text.startswith(m)), 0)
+    if r.get_string() != ARCHIVE_MAGIC:
+        raise ValueError(_i18n.msg("eng.modeldb.not_a_modeldb_archive_magic", "not a modeldb archive (magic={magic})", magic=repr(text[:24])))
+    count = [r.get_int() for _ in range(8)][5]
+
+    def entry_at(at: int, pad: bool = False) -> Optional[ModelEntry]:
+        r.i = at
+        try:
+            entry = _read_entry(r, pad=pad)
+        except ValueError:
+            return None
+        entry.raw = text[at:r.i]
+        return entry
+
+    r._skip_ws()
+    entries: List[ModelEntry] = []
+    skipped: List[str] = []
+    n, at = 0, r.i
+    if r.get_string().lower() == "blank":
+        r.skip_blank_fields(39)
+        n, at = 1, r.i
+    first = n == 0
+    while at < len(text) and text[at:at + 400].strip() and n < count:
+        entry = entry_at(at, pad=first)
+        first = False
+        n += 1
+        if entry is not None:
+            entries.append(entry)
+            at = r.i
+            continue
+        r.i = at
+        try:
+            skipped.append(r.get_string().lower() or f"#{n}")
+        except ValueError:
+            skipped.append(f"#{n}")
+        for m in _ENTRY_START.finditer(text, at + 1):
+            if (int(m.group(1)) == len(m.group(2)) and entry_at(m.start())
+                    and (not text[r.i:].strip() or entry_at(r.i))):
+                at = m.start()
+                break
+        else:
+            break
+    return ModelDbView(entries, skipped)
 
 
 def parse_file(path: str | Path) -> ModelDb:

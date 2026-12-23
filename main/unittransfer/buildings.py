@@ -1654,7 +1654,7 @@ def ownership_report(mod, checks) -> List[dict]:
 
 def _unit_entries(unit) -> List[str]:
     """The battle-model entries a unit's own soldiers use (not mount or crew)."""
-    names = [unit.soldier_model] + list(unit.armour_ug_models)
+    names = [unit.soldier_model] + unit.upgrade_models
     return [n for n in dict.fromkeys(names) if n]
 
 

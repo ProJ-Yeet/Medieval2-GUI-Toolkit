@@ -56,6 +56,8 @@ def numbers(unit) -> Dict[str, Optional[float]]:
         and (_n(pri, 3) or 0) > 0
     melee = sec if shoots else pri
     soldier, armour = _line(raw, "soldier"), _line(raw, "stat_pri_armour")
+    # a mixed unit's `soldiers` line has no model before the count
+    soldier = soldier or [""] + _line(raw, "soldiers")
     mental, cost = _line(raw, "stat_mental"), _line(raw, "stat_cost")
     return {"men": _n(soldier, 1), "attack": _n(melee, 0), "charge": _n(melee, 1),
             "missile": _n(pri, 0) if shoots else None,

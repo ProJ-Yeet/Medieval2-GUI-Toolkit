@@ -35,10 +35,12 @@ and both play.
 """
 from __future__ import annotations
 
+import hashlib
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, List, Tuple
+from typing import Callable, Dict, List, Tuple
 
 from . import keyblock as kb
 from . import i18n as _i18n
@@ -370,6 +372,209 @@ def _unknown_recruits(mod) -> List[Finding]:
                 file=rel, line=i + 1, what=f"{rel}|{unit.lower()}", when="campaign",
                 name=unit))
     return out
+
+
+EDU_REL = "export_descr_unit.txt"
+MERC_SKIN = "merc"
+
+
+def _units(mod) -> list:
+    """The mod's units; none when the unit file does not read."""
+    from .mod import ModDataError
+    try:
+        return mod.edu.units
+    except ModDataError:
+        return []
+
+
+def _models(mod) -> dict:
+    """The battle models by name; none when the file does not read at all,
+    which is another check's finding."""
+    from .mod import ModDataError
+    try:
+        return mod.model_view.by_name()
+    except ModDataError:
+        return {}
+
+
+@rule("unit.merc_no_skin", "A unit for hire with a model that has no mercenary skin", "warn",
+      "a hired unit is drawn in the `merc` skin. Measured: none on Divide and Conquer, "
+      "2 models on SSHIM, which plays, so a warning", "battle", "bmdb")
+def _merc_no_skin(mod) -> List[Finding]:
+    from . import renames
+    hired = set()
+    for p in [Path(mod.data) / MERC_REL] + [c / "descr_mercenaries.txt" for c in renames.campaign_dirs(mod)]:
+        for line in (_read(p).splitlines() if p.is_file() else ()):
+            m = _MERC.match(_code(line))
+            if m:
+                hired.add(m.group(1).strip().lower())
+    entries = _models(mod)
+    bare: Dict[str, List[str]] = {}
+    for u in _units(mod):
+        if not (u.mercenary_unit or u.type.lower() in hired):
+            continue
+        worn = (u.upgrade_models or [u.soldier_model]) + u.officers
+        if u.mount:
+            worn = worn + [mod.mount_model(u.mount) or ""]
+        for name in dict.fromkeys(n.lower() for n in worn if n):
+            e = entries.get(name)
+            if e is not None and MERC_SKIN not in {t.faction.lower() for t in e.main_textures}:
+                bare.setdefault(name, []).append(u.type)
+    return [Finding(
+        "unit.merc_no_skin", "warn",
+        _i18n.msg("eng.crashrules.merc_no_skin", "{model} has no `merc` skin, and {units} can be hired as mercenaries. Hired, its men are drawn without a texture, and M2EX can stop. Add a `merc` skin to the model.", model=name, units=", ".join(units[:4]) + (f" (+{len(units) - 4})" if len(units) > 4 else "")),
+        file=MODELDB_REL, what=name, when="battle", name=name) for name, units in sorted(bare.items())]
+
+
+@rule("unit.mixed_officers", "Officers on a unit with a `soldiers` block", "warn",
+      "M2EX's builds of August 2026 stop at the start of the game on an officer line in a "
+      "mixed unit; its later builds read them", "launch", "edit")
+def _mixed_officers(mod) -> List[Finding]:
+    return [Finding(
+        "unit.mixed_officers", "warn",
+        _i18n.msg("eng.crashrules.mixed_officers", "{unit} has a `soldiers` block and {n} officer line(s). M2EX builds of August 2026 stop at startup on that; later ones read it. Take the officers out if the mod has to run on an older build.", unit=u.type, n=len(u.officers)),
+        file=EDU_REL, what=u.type, when="launch", name=u.type)
+        for u in _units(mod) if u.soldier_tiers and u.officers]
+
+
+@rule("unit.mixed_skeletons", "A `soldiers` block whose models move on different skeletons", "warn",
+      "the block's `skeleton` line names the one model whose animations every man plays", "battle", "edit")
+def _mixed_skeletons(mod) -> List[Finding]:
+    from . import edu
+    entries = _models(mod)
+
+    def body(name: str) -> str:
+        e = entries.get(name.lower())
+        return e.animations[0].primary_skeleton.lower() if e is not None and e.animations else ""
+
+    out = []
+    for u in _units(mod):
+        if not u.soldier_tiers or not any(s["level"] is None for s in edu.soldier_slots(u.raw)):
+            continue                     # with no skeleton line each man plays his own
+        lead = body(u.soldier_model)
+        odd = [m for m in dict.fromkeys(u.upgrade_models) if lead and body(m) and body(m) != lead]
+        if odd:
+            out.append(Finding(
+                "unit.mixed_skeletons", "warn",
+                _i18n.msg("eng.crashrules.mixed_skeletons", "{unit}: every man plays {lead}'s animations ({skeleton}), and {models} is made for another skeleton, so it can move wrongly. Use models of one skeleton, or take the `skeleton` line out.", unit=u.type, lead=u.soldier_model, skeleton=lead, models=", ".join(odd[:4]) + (f" (+{len(odd) - 4})" if len(odd) > 4 else "")),
+                file=EDU_REL, what=u.type, when="battle", name=u.type))
+    return out
+
+
+@rule("unit.same_card", "Different units with the same picture on their cards", "note",
+      "measured: units in the same model share a card on purpose (a garrison copy), so only "
+      "units that look different count", "campaign", "cards")
+def _same_card(mod) -> List[Finding]:
+    folders: Dict[str, Dict[str, Tuple[Path, int]]] = {}
+
+    def folder(name: str) -> Dict[str, Tuple[Path, int]]:
+        # one listing gives every name and size; asking per unit and faction
+        # took 20 seconds on SSHIM
+        if name not in folders:
+            try:
+                with os.scandir(Path(mod.data) / "ui" / "units" / name) as it:
+                    folders[name] = {f.name.lower(): (Path(f.path), f.stat().st_size) for f in it if f.is_file()}
+            except OSError:
+                folders[name] = {}
+        return folders[name]
+
+    sizes: Dict[int, Dict[str, Tuple[Path, object]]] = {}
+    for u in _units(mod):
+        want = f"#{u.dictionary.lower()}.tga"
+        hit = next((folder(d)[want] for d in u.card_dirs() if want in folder(d)), None)
+        if hit:
+            sizes.setdefault(hit[1], {}).setdefault(u.dictionary.lower(), (hit[0], u))
+    same: Dict[bytes, list] = {}
+    for rows in sizes.values():
+        for path, u in (rows.values() if len(rows) > 1 else ()):
+            same.setdefault(hashlib.md5(path.read_bytes()).digest(), []).append((path, u))
+    out = []
+    for rows in same.values():
+        if len({(u.upgrade_models or [u.soldier_model])[0].lower() for _p, u in rows}) < 2:
+            continue
+        types = sorted(u.type for _p, u in rows)
+        out.append(Finding(
+            "unit.same_card", "note",
+            _i18n.msg("eng.crashrules.same_card", "{units} have the same picture on their unit cards and look different in battle.", units=", ".join(types[:5]) + (f" (+{len(types) - 5})" if len(types) > 5 else "")),
+            file=rows[0][0].relative_to(Path(mod.data)).as_posix(), what="|".join(types),
+            when="campaign", name=types[0]))
+    return out
+
+
+#: the cards the recruitment panel shows, M2EX's too; the rest are out of reach
+PANEL_CARDS = 33
+
+
+@rule("town.recruits_past_panel", "A town that trains more units than the panel shows", "note",
+      "the recruitment panel shows 33 cards. Counted on the buildings a town starts with, every "
+      "condition but the faction and the hidden resources taken as met", "play", "campmap")
+def _town_recruits(mod) -> List[Finding]:
+    from . import buildings, campstrat, edbvocab
+    cultures = mod.faction_cultures or {}
+    if not cultures or not Path(mod.edb_path).is_file():
+        return []
+    edb = mod.edb
+    levels = {b.name.lower(): (line, i) for line in edb.buildings for i, b in enumerate(line.blocks)}
+    regions = {r["region"].lower(): {h.lower() for h in r["hidden_resources"]}
+               for r in edbvocab.regions(mod, edb.hidden_resources)}
+
+    # the same few clauses and levels, thousands of times over
+    terms: Dict[str, list] = {}
+    pools: Dict[int, list] = {}
+
+    def met(clause: str, faction: str, hidden: set) -> bool:
+        ok = None
+        if clause not in terms:
+            terms[clause] = buildings.parse_clause(clause or "")
+        for c in terms[clause]:
+            if c.kind == "factions":
+                low = {v.strip().lower() for v in c.values}
+                hit = bool(low & {"all", faction, cultures.get(faction, "")}) != c.negate
+            elif c.kind == "hidden_resource":
+                hit = ((c.values or [""])[0].lower() in hidden) != c.negate
+            else:
+                hit = True
+            ok = hit if ok is None else (ok or hit) if c.join == "or" else (ok and hit)
+        return ok is not False
+
+    out = []
+    for camp in campstrat.campaign_paths(mod):
+        try:
+            sf = campstrat.read_strat(mod, camp)
+        except (OSError, ValueError):
+            continue
+        rel = campstrat.strat_path(mod, camp).relative_to(Path(mod.data)).as_posix()
+        for fac in sf.of_kind("faction"):
+            slot = (fac.name or "").lower()
+            for town in sf.children_of(fac, "settlement"):
+                region = str(town.get("region") or "")
+                hidden = regions.get(region.lower(), set())
+                units = set()
+                for b in sf.children_of(town, "building"):
+                    line, at = levels.get(str(b.get("level") or "").lower(), (None, 0))
+                    blk = line.blocks[at] if line is not None else None
+                    if blk is not None and met(blk.requires, slot, hidden):
+                        if id(blk) not in pools:
+                            pools[id(blk)] = [(p.unit.lower(), p.requires) for p in blk.recruits]
+                        units |= {unit for unit, needs in pools[id(blk)] if met(needs, slot, hidden)}
+                if len(units) > PANEL_CARDS:
+                    out.append(Finding(
+                        "town.recruits_past_panel", "note",
+                        _i18n.msg("eng.crashrules.town_recruits", "{region} can train {n} different units with the buildings it starts {camp} with, and the recruitment panel shows {limit}.", region=region, n=len(units), camp=camp, limit=PANEL_CARDS),
+                        file=rel, line=town.start + 1, what=f"{camp}|{region}", when="play", name=region))
+    return out
+
+
+@rule("sound.weapon_unlisted", "A gun, siege engine or beast the weapon sounds leave out", "warn",
+      "a unit on no `unit` line of descr_sounds_weapons.txt plays the default sound. Measured: 22 "
+      "on Divide and Conquer and 2 on SSHIM, each beside a listed unit with the same weapon", "battle", "rawtext")
+def _weapon_unlisted(mod) -> List[Finding]:
+    from . import weaponsounds
+    return [Finding(
+        "sound.weapon_unlisted", "warn",
+        _i18n.msg("eng.crashrules.weapon_unlisted", "{unit} is on no `unit` line of {rel}, so its weapon plays the default sound. {like} has the same weapon and is on line {x}: add {unit}{qualifier} there.", unit=u.type, rel=weaponsounds.REL, like=p.like, x=p.line + 1, qualifier=p.qualifier),
+        file=weaponsounds.REL, line=p.line + 1, what=u.type, when="battle", name=u.type)
+        for u, p in (weaponsounds.missing(mod) if _units(mod) else ())]
 
 
 def run(mod) -> Tuple[List[Tuple[Rule, Finding]], List[dict]]:

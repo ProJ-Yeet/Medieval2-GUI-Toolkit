@@ -218,7 +218,8 @@ def first_mounts(mod) -> Dict[str, str]:
             continue
         low = u.mount.lower()
         kind = "camel" if "camel" in low else "elephant" if "elephant" in low else "horse"
-        for m in [u.soldier_model] + list(getattr(u, "officers", []) or []):
+        pools = [m for _level, pool in getattr(u, "soldier_tiers", ()) for m in pool]
+        for m in [u.soldier_model] + list(getattr(u, "officers", []) or []) + pools:
             if m:
                 out.setdefault(m.lower(), kind)
     return out

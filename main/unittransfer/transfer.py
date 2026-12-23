@@ -34,6 +34,7 @@ from . import (config, edu as edu_mod, effects as effects_mod,
 from . import animloose, animpack
 from . import keyblock as kb
 from .logutil import block, caught, counted, file_op, fingerprint, log
+from . import weaponsounds
 from .mod import Mod
 from . import i18n as _i18n
 
@@ -426,6 +427,9 @@ class TransferPlan:
     # the compiled events files that go so the game rebuilds them
     sound_files: List[Tuple[str, bytes]] = field(default_factory=list)
     sound_compiled: List[str] = field(default_factory=list)
+    # 132d: (a unit of the destination, ":pri" / ":sec" / "") per `unit` line of
+    # descr_sounds_weapons.txt the new unit joins, so its gun or engine is heard
+    weapon_sounds: List[Tuple[str, str]] = field(default_factory=list)
     # 1 if this transfer adds a NEW unit type to the destination EDU, else 0
     # (overwrite/skip add none) - drives the 500 vanilla unit-limit warning. A
     # unit written as an M2TWEOP unit adds none either: the cap is a property of
@@ -758,6 +762,9 @@ class TransferPlan:
             L.append("  ! voice: " + self.sound_detail)
         elif self.sound_action == "none" and self.sound_detail:
             L.append("  voice: " + self.sound_detail)
+        for like, qualifier in self.weapon_sounds:
+            L.append(f"  weapon sound: added beside '{like}{qualifier}' in {weaponsounds.REL}; "
+                     "the game builds its compiled sounds again on its next start")
         if self.options.field_overrides:
             L.append("  field overrides: " + ", ".join(sorted(self.options.field_overrides)))
         if self.skipped:
@@ -966,6 +973,10 @@ def model_slots_for(source: Mod, unit, base_groups=(), mount_name=None) -> Dict[
     if "armour_ug_models" not in base_groups:
         for m in unit.armour_ug_models:
             put(m, "armour")
+    if "soldier" not in base_groups:      # a mixed unit's pools go with its soldier model
+        for _level, pool in getattr(unit, "soldier_tiers", ()):
+            for m in pool:
+                put(m, "armour")
     for m in getattr(unit, "picked", ()):
         put(m, "entry")
     return slots
@@ -983,6 +994,7 @@ class PickedModels:
     mount: str = ""
     dictionary: str = ""
     soldier_model: str = ""
+    soldier_tiers: List[tuple] = field(default_factory=list)
     officers: List[str] = field(default_factory=list)
     armour_ug_models: List[str] = field(default_factory=list)
     ownership: List[str] = field(default_factory=list)
@@ -1085,6 +1097,7 @@ def _secondary_model_names(source: Mod, unit, opts: TransferOptions,
 
     if unit.soldier_model and "soldier" not in base_groups:
         included.append(unit.soldier_model.lower())
+        included += [m.lower() for _level, pool in unit.soldier_tiers for m in pool]
     if "armour_ug_models" not in base_groups:
         for m in unit.armour_ug_models:
             included.append(m.lower())
@@ -2002,16 +2015,44 @@ def _resolve_own_voice(plan: "TransferPlan", dest: Mod) -> None:
             continue
         plan.sound_files.append((rel[5:] if rel.lower().startswith("data/") else rel, raw))
     if plan.sound_files:
-        sdir = voices._ci(Path(dest.data), "sounds")
-        for name in ("events.dat", "events.idx"):
-            got = voices._ci(sdir, name) if sdir else None
-            if got:
-                plan.sound_compiled.append(os.path.relpath(got, dest.data).replace("\\", "/"))
+        plan.sound_compiled = _compiled_sounds(dest)
     if lost:
         plan.warnings.append(_i18n.msg(
             "eng.transfer.own_voice_files_lost",
             "voice: {n} sound file(s) its entry names are in neither mod nor the game, so they stay silent: {files}",
             n=len(lost), files=", ".join(lost[:3])))
+
+
+def _compiled_sounds(dest: Mod) -> List[str]:
+    """The compiled events files of ``dest``: the game plays these, not the
+    texts, until they are gone and it builds them again."""
+    from . import voices
+    sdir = voices._ci(Path(dest.data), "sounds")
+    found = [voices._ci(sdir, name) if sdir else None for name in ("events.dat", "events.idx")]
+    return [os.path.relpath(got, dest.data).replace("\\", "/") for got in found if got]
+
+
+def _resolve_weapon_sound(plan: "TransferPlan", source: Mod, dest: Mod, unit, block: str) -> None:
+    """132d: the unit's place on the destination's weapon sound lines.
+
+    First by what the block to be written uses (an engine, a shot or a mount
+    the destination's listed units use too), then, for a unit the source mod
+    itself lists, by the kind of engine or gun."""
+    lines = weaponsounds.lists(weaponsounds.read(dest))
+    if not lines or plan.resolved_type.lower() in weaponsounds.named(lines):
+        return
+    written = edu_mod.parse_text(block).units[0]
+    found = weaponsounds.places(dest, written, lines)
+    if not found and unit.type.lower() in weaponsounds.named(weaponsounds.lists(weaponsounds.read(source))):
+        found = weaponsounds.places(dest, unit, lines, home=source)
+        if not found:
+            plan.warnings.append(_i18n.msg(
+                "eng.transfer.weapon_sound_no_place",
+                "{unit} has its own weapon sound in {source}, and nothing in {dest}'s {rel} is like it, so its weapon plays the default sound. Add it to a `unit` line there by hand.",
+                unit=plan.resolved_type, source=source.name, dest=dest.name, rel=weaponsounds.REL))
+    plan.weapon_sounds = [(p.like, p.qualifier) for p in found]
+    if found:
+        plan.sound_compiled = plan.sound_compiled or _compiled_sounds(dest)
 
 
 def _resolve_sound(plan: "TransferPlan", dest: Mod) -> None:
@@ -2235,6 +2276,9 @@ def compose_with_base(unit_raw: str, base_raw: str, groups: List[str],
                                         copy_keys or edu_mod.BASE_COPY_KEYS)
     for key in dict.fromkeys(groups):
         block = edu_mod.copy_field_group(block, base_raw, key)
+    if edu_mod.soldier_slots(block):       # M2EX: the pools are the armour levels
+        for key in ("armour_ug_levels", "armour_ug_models"):
+            block = edu_mod.remove_field(block, key)
     return block
 
 
@@ -3318,6 +3362,7 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
     if not models and not plan.base_error and not plan.skipped:
         try:
             block = _build_unit_block(plan, unit)
+            _resolve_weapon_sound(plan, source, dest, unit, block)
             _plan_banners(plan, source, dest, block)
             if plan.options.own_skins_only:
                 _plan_own_skins(plan, block)
@@ -4366,6 +4411,12 @@ def _apply_writes(plan: TransferPlan, tid: str, backup_root: Path, manifest: Dic
     # ---- 3e) voice bank ----
     if plan.sound_text:
         write_text(sounds.EDS_REL, plan.sound_text, sounds.ENCODING)
+    if plan.weapon_sounds:
+        # off the file as it is now: a batch adds one unit after another
+        text = weaponsounds.read(dest)
+        for like, qualifier in plan.weapon_sounds:
+            text = weaponsounds.add(text, plan.resolved_type, like, qualifier)
+        write_text(weaponsounds.REL, text, weaponsounds.ss.ENCODING, exact=True)
     for rel, raw in plan.sound_files:
         target = backup_and(rel)
         target.parent.mkdir(parents=True, exist_ok=True)

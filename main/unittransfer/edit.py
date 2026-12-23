@@ -56,7 +56,7 @@ from . import modeltext
 # A unit block *is* its `type` line (that's where parsing starts), the game finds
 # its name/icons through `dictionary`, and it needs a body model - removing any of
 # these doesn't edit the unit, it corrupts the file.
-PROTECTED_FIELDS = {"type", "dictionary", "soldier"}
+PROTECTED_FIELDS = {"type", "dictionary", "soldier", "soldiers"}
 
 # In a modeldb with no leading `blank` sentinel the FIRST entry carries the extra
 # reserved int-pairs the game expects there (see modeldb._read_entry's ``pad``).
@@ -458,6 +458,51 @@ def _model_users(mod: Mod, skip_unit: str = "") -> Dict[str, List[str]]:
     return users
 
 
+def _shoots(unit) -> bool:
+    return len(unit.stat_pri) > 2 and unit.stat_pri[2].strip().lower() not in ("", "no")
+
+
+def _primary_skeletons(entry, mounted: bool) -> List[str]:
+    """The body skeletons ``entry`` plays on foot, or on a mount."""
+    return [a.primary_skeleton.lower() for a in entry.animations if (a.mount_type.lower() != "none") == mounted]
+
+
+def skeleton_misfit(mod: Mod, unit, model: str) -> str:
+    """Why ``unit``'s soldier line should not follow to ``model``, or "".
+
+    The soldier line's model animates every man of the unit, so a new one has to
+    move like the weapons it is given: a bowman on a spearman's skeleton stands
+    and does nothing, and a sidearm with no skeleton of its own stops the
+    battle. Told by the mod's own units, never by a skeleton's name (measured
+    2026-12-23: of 28 and 32 skeletons missile units play, 0 and 3 are also some
+    melee unit's). Only what the change would lose is said: a unit that has
+    always broken a rule here is its author's business."""
+    entries = mod.modeldb.by_name()
+    old, new = entries.get(unit.soldier_model.lower()), entries.get(model.lower())
+    if old is None or new is None or old.skeletons() == new.skeletons():
+        return ""
+    mounted = bool(unit.mount)
+    was, now = _primary_skeletons(old, mounted), _primary_skeletons(new, mounted)
+    if was and not now:
+        return (_i18n.msg("eng.edit.misfit_no_rider", "{model} has no animations for riding", model=model) if mounted
+                else _i18n.msg("eng.edit.misfit_only_rider", "{model} only has animations for riding", model=model))
+    second = bool(unit.stat_sec) and unit.stat_sec[0].strip() not in ("", "0")
+    if second and any(a.secondary_skeleton for a in old.animations) and not any(a.secondary_skeleton for a in new.animations):
+        return _i18n.msg("eng.edit.misfit_no_second", "{model} has no skeleton for the unit's second weapon", model=model)
+    if set(was) & set(now):
+        return ""
+    kinds: Dict[bool, set] = {True: set(), False: set()}
+    for u in mod.edu.units:
+        e = entries.get(u.soldier_model.lower())
+        if e is not None and u.type != unit.type:
+            kinds[_shoots(u)].update(_primary_skeletons(e, bool(u.mount)))
+    shoots = _shoots(unit)
+    if now and not set(now) & kinds[shoots] and set(now) & kinds[not shoots]:
+        return (_i18n.msg("eng.edit.misfit_melee", "{skeleton} is only played by melee units here, and this unit shoots", skeleton=now[0]) if shoots
+                else _i18n.msg("eng.edit.misfit_missile", "{skeleton} is only played by missile units here, and this unit does not shoot", skeleton=now[0]))
+    return ""
+
+
 # The game only reads these for a card; anything else a user picks in the browse
 # dialog gets converted rather than copied to a name the engine will ignore.
 ICON_NATIVE_EXTS = (".tga", ".dds")
@@ -842,6 +887,17 @@ def plan_edit(mod: Mod, req: EditRequest) -> EditPlan:
         plan.changes.append(f"dictionary '{unit.dictionary}' -> '{req.new_dictionary}'")
 
     plan.edu_block = block
+    # 135: a soldier line that now names another entry animates the men by it
+    lead = edu_mod.parse_text(block).units
+    if lead and lead[0].soldier_model.lower() not in (unit.soldier_model.lower(), *plan.entry_renames.values()):
+        why = skeleton_misfit(mod, unit, lead[0].soldier_model)
+        if why:
+            plan.warnings.append(_i18n.msg("eng.edit.soldier_misfit", "the soldier line would animate the unit by {model}: {why}. Keep the old model there and give the look through the armour upgrades.", model=lead[0].soldier_model, why=why))
+    if edu_mod.soldier_slots(block):
+        extra = [k for k in ("soldier", "armour_ug_levels", "armour_ug_models")
+                 if k in dict(edu_mod.block_fields(block))]
+        if extra:
+            plan.errors.append(_i18n.msg("eng.edit.mixed_unit_lines", "{unit} is a mixed unit: its `soldiers` block holds its models and their armour levels, and the game stops on a {line} line beside it. Change the models in the block instead.", unit=unit.type, line=", ".join(extra)))
     # 39: the engine's ceilings, as warnings and only the ones this save
     # introduces - a unit already past one is somebody else's decision, and
     # saying so on every save of an unrelated field would bury the ones that
@@ -2185,7 +2241,10 @@ def unit_detail(mod: Mod, unit_type: str) -> dict:
 
     models = []
     slots_for: Dict[str, List[str]] = {}
-    if unit.soldier_model:
+    pools = edu_mod.soldier_slots(unit.raw)      # a mixed unit names its models in a block
+    for s in pools:
+        slots_for.setdefault(s["model"].lower(), []).append(s["slot"])
+    if unit.soldier_model and not pools:
         slots_for.setdefault(unit.soldier_model.lower(), []).append("soldier")
     for i, o in enumerate(unit.officers, 1):
         slots_for.setdefault(o.lower(), []).append(f"officer#{i}")
@@ -2215,6 +2274,8 @@ def unit_detail(mod: Mod, unit_type: str) -> dict:
         "eop": unit.is_eop,
         "eop_file": eop.rel_to_root(mod, unit.eop_file) if unit.is_eop else "",
         "fields": edu_mod.block_fields(unit.raw),
+        # M2EX: the models of a `soldiers` block, each with its armour level
+        "soldier_slots": pools,
         # the toolkit's own note, kept apart from `fields` because it is not one:
         # no game file has it and the engine never reads it
         "tier": unit.tier,
@@ -2346,7 +2407,7 @@ def all_mod_factions(mod: Mod) -> List[str]:
     tells them apart on screen.
     """
     slots = mod_faction_slots(mod)
-    used = {t.faction.lower() for e in mod.modeldb.entries for t in e.main_textures}
+    used = {t.faction.lower() for e in mod.model_view.entries for t in e.main_textures}
     if not slots:                           # no roster - fall back to what is used
         return sorted(used | {f.lower() for u in mod.edu.units for f in u.ownership})
     return sorted(set(slots) | used | set(MODELDB_SPECIAL))

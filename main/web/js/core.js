@@ -741,6 +741,7 @@ async function loadSource(){
   if(loadStale(gen)||mod!==state.src)return;   // a later load owns the screen now
   state.data=r;
   state.factionNames=state.data.faction_names||{};
+  mkButton();
   // Keep whatever is ticked. Saving a unit or finishing a transfer reloads this
   // list, and re-ticking the same filters every time was maddening. Only values
   // this mod doesn't have are dropped - a filter that can never match would hide
@@ -1887,6 +1888,8 @@ function wire(){
   packBtn.onclick=()=>packExport([...state.selected]); importPackBtn.onclick=packImport;
   unusedUnitsBtn.onclick=openUnusedUnits;
   unrecruitableUnitsBtn.onclick=openUnrecruitableUnits;
+  document.getElementById('lookalikeBtn').onclick=openLookalike;
+  document.getElementById('marksBtn').onclick=openMarks;
   cleanBtn.onclick=()=>cleanupFor(state.mode)(); unusedOnly.onchange=render;
   ownBtn.onclick=()=>openOwnership('units'); allFacBtn.onclick=()=>openOwnership('all');
   sndBtn.onclick=sndApply;
@@ -1950,6 +1953,8 @@ function applyMode(persist){
   newUnitBtn.style.display=edit?'inline-block':'none';
   unusedUnitsBtn.style.display=edit?'inline-block':'none';
   unrecruitableUnitsBtn.style.display=edit?'inline-block':'none';
+  document.getElementById('lookalikeBtn').style.display=edit?'inline-block':'none';
+  mkButton();
   tidyEduBtn.style.display=edit?'inline-block':'none';
   document.getElementById('unitSheetsBtn').style.display=(edit||bld)?'inline-block':'none';
   const stm=state.mode==='stratmap', crd=state.mode==='cards', cas=state.mode==='casmodels'||state.mode==='armory'||state.mode==='texconv'||state.mode==='animtab',
@@ -2168,7 +2173,7 @@ function cardHtml(u,fac){
     ${lent?`<div class="lentmark" title="${ttA('core.card_borrowed_title',{fac:esc(fac)})}">${tt('core.card_borrowed')}</div>`:''}
     <img loading="lazy" onerror="iconRetry(this)" src="${iconUrl(state.src,u.type,'card',own)}" alt="">
     <div class="meta"><div class="nm">${esc(u.name)}</div><div class="sub">${esc(u.type)}</div>
-    <div>${u.eop?`<span class="badge eop" title="${ttA('core.m2tweop_unit_defined_in_rather_than',{eop_file:esc(u.eop_file||tt('core.an_eop_unit_file'))})}">${tt('core.eop')}</span>`:''}${u.mercenary?`<span class="badge merc">${tt('core.merc')}</span>`:''}<span class="badge">${esc(u.kind||u.category||'?')}</span>${u.class?`<span class="badge cls">${esc(u.class)}</span>`:''}</div></div></div>`;
+    <div>${state.mode==='edit'?mkBadge(u):''}${u.eop?`<span class="badge eop" title="${ttA('core.m2tweop_unit_defined_in_rather_than',{eop_file:esc(u.eop_file||tt('core.an_eop_unit_file'))})}">${tt('core.eop')}</span>`:''}${u.mercenary?`<span class="badge merc">${tt('core.merc')}</span>`:''}<span class="badge">${esc(u.kind||u.category||'?')}</span>${u.class?`<span class="badge cls">${esc(u.class)}</span>`:''}</div></div></div>`;
 }
 function onCard(type,fac){
   if(state.selMode){ if(state.selected.has(type))state.selected.delete(type); else state.selected.add(type);

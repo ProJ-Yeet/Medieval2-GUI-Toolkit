@@ -220,6 +220,8 @@ def _harvest(mod) -> Dict[str, List[str]]:
                 got["voice_type"].append(value.strip())
             elif key in ("category", "class"):
                 got[key].append(value.strip())
+            elif key == "soldiers":
+                got["model"] += [unit.soldier_model] + unit.upgrade_models
             elif key in ("soldier", "officer", "armour_ug_models"):
                 got["model"] += _csv(value) if key != "soldier" else _csv(value)[:1]
             elif key == "formation":

@@ -129,6 +129,7 @@ function unitSheetsPaint(){
  <p>${tt('sheets.help_edits')}</p><p>${tt('sheets.help_example')}</p>
  <p>${tt('sheets.help_interchange')}</p><p>${tt('sheets.help_limits')}</p></details>
  <div class="barrow">${tabs.map(([id,label])=>`<button class="mini${u.view===id?' primary':''}" onclick="unitSheetsTab('${id}')">${label}</button>`).join('')}
+ <button class="mini" onclick="sheetTagsOpen()" title="${ttA('sheettags.open_title')}">${tt('sheettags.title')}</button>
  <button class="mini" onclick="unitSheetsRequest('load')">${tt('sheets.refresh')}</button>
  <button class="mini" onclick="unitSheetsUndo(false)"${u.past.length?'':' disabled'}>↶</button><button class="mini" onclick="unitSheetsUndo(true)"${u.future.length?'':' disabled'}>↷</button></div>
  ${d.stale_drafts&&d.stale_drafts.length?`<div class="w-bad">${u.view==='recruitment'?tt('sheets.stale_recruit'):tt('sheets.stale_drafts')} ${esc(d.stale_drafts.join(', '))}</div>`:''}

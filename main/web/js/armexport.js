@@ -952,6 +952,8 @@ function armExpModStepTitle(st, m){
 
 function armExpAssignSlots(){
   const m=armExpMod(), fields=(m.unitData || {}).fields || [];
+  const mixed=(m.unitData || {}).soldier_slots || [];
+  if(mixed.length) return soldiersSlots(mixed);
   const out=[{v:'soldier',t:tt('editor.soldier_replace')}];
   let officers=0;
   fields.forEach(([label])=>{
@@ -970,6 +972,8 @@ function armExpAssignSlots(){
    has that line, else its soldier model; the slot list can choose another. */
 function armExpAssignDefault(){
   const fields = (armExpMod().unitData || {}).fields || [];
+  const mixed = (armExpMod().unitData || {}).soldier_slots || [];
+  if(mixed.length) return (mixed.find(s => s.level !== null) || mixed[0]).slot;
   // a flagbearer (2026-12-06): the unit's flag officer, else a new officer
   if(armProj().flagbearer){
     const officers = fields.filter(([key]) => key.replace(/#\d+$/, '') === 'officer');

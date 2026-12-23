@@ -10,6 +10,7 @@ Field reference: ModdingTool ``UnitDb.AssignFields``. Comments start with ``;``.
 from __future__ import annotations
 
 import copy
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -72,6 +73,105 @@ def _split_fields(line: str) -> tuple[str, List[str]]:
     return key, values
 
 
+# --- M2EX's mixed units ---------------------------------------------------
+# In place of the `soldier` line, M2EX takes a block:
+#
+#     soldiers  60, 0, 2            men, extras, mass (radius, height)
+#     {
+#         skeleton  <model>         optional: its skeleton drives every man;
+#                                   without it each man plays his own model's
+#         default   { <model> ... }
+#         armour 1  { <model> ... } the pool from that armour level up
+#     }
+#
+# Everything else in the EDU is one field to a line, and every helper here works
+# line by line. So the block is handled as ONE line that has line breaks in it:
+# `field_lines` hands it out whole, under the key `soldiers`, and nothing inside
+# it is ever read as a field of its own.
+_SOLDIERS_HEAD = re.compile(r"[ \t]*soldiers(?=\s|$)")
+_SOLDIERS_TOKEN = re.compile(r";[^\r\n]*|[{}]|[^\s{};,]+")
+
+
+def field_lines(block: str) -> List[str]:
+    """``block`` split into lines, ends kept, a ``soldiers`` block as one."""
+    lines = block.splitlines(keepends=True)
+    if not any(_SOLDIERS_HEAD.match(l) for l in lines):
+        return lines
+    out: List[str] = []
+    i = 0
+    while i < len(lines):
+        j = i + 1
+        if _SOLDIERS_HEAD.match(lines[i]):
+            depth, opened = 0, False
+            for k in range(i, len(lines)):
+                code = lines[k].split(";", 1)[0]
+                if k > i and not opened and code.strip() and not code.lstrip().startswith("{"):
+                    break                                   # no block after the count
+                depth += code.count("{") - code.count("}")
+                opened = opened or "{" in code
+                if opened:
+                    j = k + 1
+                    if depth <= 0:
+                        break
+        out.append("".join(lines[i:j]))
+        i = j
+    return out
+
+
+def _head(line: str) -> tuple[str, str]:
+    """A field line and what follows its first line break (a block's body)."""
+    cut = line.find("\n") + 1
+    return (line[:cut], line[cut:]) if cut else (line, "")
+
+
+def _soldier_names(line: str) -> List[tuple]:
+    """``(armour level, model, start, end)`` for every model the ``soldiers``
+    line names, in file order. The skeleton's level is None."""
+    head, _body = _head(line)
+    at = line.find("{") if "{" in head.split(";", 1)[0] else len(head)
+    out: List[tuple] = []
+    level, want = 0, ""
+    for m in _SOLDIERS_TOKEN.finditer(line, at):
+        word = m.group(0)
+        if word[0] in ";{":
+            continue
+        if word == "}":
+            want = ""
+        elif want == "skeleton":
+            out.append((None, word, m.start(), m.end()))
+            want = ""
+        elif want == "armour":
+            level, want = (int(word) if word.isdigit() else 0), "pool"
+        elif want == "pool":
+            out.append((level, word, m.start(), m.end()))
+        elif word in ("skeleton", "armour"):
+            want = word
+        elif word == "default":
+            level, want = 0, "pool"
+    return out
+
+
+def _soldier_pools(line: str) -> tuple[str, List[tuple]]:
+    """``(the model whose skeleton drives the men, the pools)`` of a mixed unit."""
+    names = _soldier_names(line)
+    pools: Dict[int, List[str]] = {}
+    for level, model, _a, _b in names:
+        if level is not None:
+            pools.setdefault(level, []).append(model)
+    lead = next((n[1] for n in names if n[0] is None), names[0][1] if names else "")
+    return lead, [(level, tuple(models)) for level, models in pools.items()]
+
+
+def soldier_slots(block: str) -> List[Dict]:
+    """The places in a mixed unit's block that name a model, as
+    :func:`set_model_slot` takes them: ``soldiers#1`` is the first."""
+    for line in field_lines(block):
+        if line_key(line) == "soldiers":
+            return [{"slot": f"soldiers#{i}", "level": level, "model": model}
+                    for i, (level, model, _a, _b) in enumerate(_soldier_names(line), 1)]
+    return []
+
+
 def _slot6(vals: List[str]) -> str:
     """6th CSV value of a stat_pri/stat_sec line, lowercased ('' if absent).
 
@@ -91,7 +191,12 @@ class Unit:
     era0: List[str] = field(default_factory=list)
     era1: List[str] = field(default_factory=list)
     era2: List[str] = field(default_factory=list)
-    soldier_model: str = ""              # first CSV token of `soldier`
+    soldier_model: str = ""              # first CSV token of `soldier`; in a `soldiers` block
+                                         # (see soldier_tiers) the model whose skeleton drives the men
+    #: M2EX's mixed unit, ``soldiers N, extras, mass { ... }`` in place of the
+    #: ``soldier`` line: ``(armour level, (model, ...))`` per pool, in file
+    #: order. Empty for every other unit.
+    soldier_tiers: List[tuple] = field(default_factory=list)
     officers: List[str] = field(default_factory=list)
     mount: str = ""
     ship: str = ""
@@ -156,13 +261,19 @@ class Unit:
             return "Infantry"
         return self.category or ""
 
+    @property
+    def upgrade_models(self) -> List[str]:
+        """The models the men wear by armour level: ``armour_ug_models``, or
+        every model of a mixed unit's pools."""
+        return self.armour_ug_models or [m for _level, pool in self.soldier_tiers for m in pool]
+
     def model_names(self) -> List[str]:
         """All battle-model names this unit references (lowercased, deduped)."""
         names: List[str] = []
         if self.soldier_model:
             names.append(self.soldier_model)
         names.extend(self.officers)
-        names.extend(self.armour_ug_models)
+        names.extend(self.upgrade_models)
         seen, out = set(), []
         for n in names:
             k = n.lower()
@@ -323,7 +434,7 @@ def set_marker(raw: str, **fields: str) -> str:
 #: callers set fields on the units they get.
 _BLOCKS: dict = {}
 _BLOCKS_MAX = 20000
-_LISTS = ("ownership", "era0", "era1", "era2", "officers", "armour_ug_models",
+_LISTS = ("ownership", "era0", "era1", "era2", "officers", "armour_ug_models", "soldier_tiers",
           "attributes", "stat_pri", "stat_sec")
 
 
@@ -345,7 +456,7 @@ def _read_block(raw: str) -> Unit:
     u.tier, u.variant = meta.get("tier", ""), meta.get("variant", "")
     u.special = meta.get("special", "")
     u.order = meta.get("order", "")
-    for line in raw.splitlines():
+    for line in field_lines(raw):
         s = line.strip()
         if not s or s.startswith(";"):
             continue
@@ -363,6 +474,8 @@ def _read_block(raw: str) -> Unit:
             u.class_type = v0
         elif key == "soldier":
             u.soldier_model = v0
+        elif key == "soldiers":
+            u.soldier_model, u.soldier_tiers = _soldier_pools(line)
         elif key == "officer":
             if v0:
                 u.officers.append(v0)
@@ -460,7 +573,12 @@ def rewrite_block(raw: str, *, type_new: str | None = None,
     """
     model_map = {k.lower(): v for k, v in (model_map or {}).items()}
     out_lines = []
-    for line in raw.splitlines(keepends=True):
+    for line in field_lines(raw):
+        if line_key(line) == "soldiers":
+            for _level, model, a, b in reversed(_soldier_names(line)):
+                line = line[:a] + model_map.get(model.lower(), model) + line[b:]
+            out_lines.append(line)
+            continue
         body = line.rstrip("\r\n")
         eol = line[len(body):]
         m = _FIELD_RE.match(body)
@@ -507,7 +625,8 @@ def block_fields(raw: str):
     """
     pairs = []
     counts: dict[str, int] = {}
-    for line in raw.splitlines():
+    for line in field_lines(raw):
+        line = _head(line)[0]              # a `soldiers` block reads as its numbers
         s = line.strip()
         if not s or s.startswith(";"):
             continue
@@ -529,15 +648,17 @@ def block_spans(raw: str) -> Dict[str, List[List[int]]]:
     """Map each :func:`block_fields` label to the block line(s) it occupies.
 
     Lines are 1-based and inclusive, counted from the start of the block, and a
-    span is ``[first, last]`` - one line per EDU field today, but the shape is a
-    range because Code View is shared with formats whose fields wrap.
+    span is ``[first, last]``: one line per EDU field, all of a ``soldiers``
+    block's.
 
     This is the other half of :func:`block_fields`: same labels, same skipping of
     comments and blanks, so the two can be zipped by label without a second parse.
     """
     spans: Dict[str, List[List[int]]] = {}
     counts: dict[str, int] = {}
-    for i, line in enumerate(raw.splitlines(), 1):
+    at = 1
+    for line in field_lines(raw):
+        i, at = at, at + max(1, len(line.splitlines()))
         s = line.strip()
         if not s or s.startswith(";"):
             continue
@@ -546,7 +667,7 @@ def block_spans(raw: str) -> Dict[str, List[List[int]]]:
             continue
         counts[k] = counts.get(k, 0) + 1
         label = k if counts[k] == 1 else f"{k}#{counts[k]}"
-        spans.setdefault(label, []).append([i, i])
+        spans.setdefault(label, []).append([i, at - 1])
     return spans
 
 
@@ -592,12 +713,12 @@ def apply_base_template(unit_block: str, base_block: str,
     """
     keys = set(copy_keys)
     base_lines: dict[str, str] = {}
-    for line in base_block.splitlines(keepends=True):
+    for line in field_lines(base_block):
         k = line_key(line)
         if k in keys:
             base_lines[k] = line          # last occurrence wins
     out, inserted = [], set()
-    for line in unit_block.splitlines(keepends=True):
+    for line in field_lines(unit_block):
         k = line_key(line)
         if k in keys:
             if k in base_lines and k not in inserted:
@@ -619,7 +740,7 @@ def apply_base_template(unit_block: str, base_block: str,
 def _key_order(block: str) -> List[str]:
     """Field keys in the order they first appear in a block."""
     order: List[str] = []
-    for line in block.splitlines(keepends=True):
+    for line in field_lines(block):
         k = line_key(line)
         if k and k not in order:
             order.append(k)
@@ -675,12 +796,14 @@ def copy_field_group(unit_block: str, base_block: str, key: str) -> str:
     If the unit has no such field, the base's lines are inserted after the last
     real field line (never after the block's trailing blanks).
     """
+    # a mixed unit's `soldiers` block stands where the soldier line would
+    keys = ("soldier", "soldiers") if key == "soldier" else (key,)
     base_lines = [l if l.endswith("\n") else l + "\n"
-                  for l in base_block.splitlines(keepends=True) if line_key(l) == key]
+                  for l in field_lines(base_block) if line_key(l) in keys]
     out: List[str] = []
     found = inserted = False
-    for line in unit_block.splitlines(keepends=True):
-        if line_key(line) == key:
+    for line in field_lines(unit_block):
+        if line_key(line) in keys:
             found = True
             if not inserted:
                 out.extend(base_lines)
@@ -701,7 +824,7 @@ def add_attribute(block: str, attr: str) -> str:
     ``attributes`` line at all, one is created.
     """
     out, done = [], False
-    for line in block.splitlines(keepends=True):
+    for line in field_lines(block):
         if not done and line_key(line) == "attributes":
             _, vals = _split_fields(line)
             if attr in vals:
@@ -726,15 +849,16 @@ def set_field(block: str, key: str, value: str) -> str:
     Whitespace after the key is preserved when the field already exists.
     """
     out, done = [], False
-    for line in block.splitlines(keepends=True):
+    for line in field_lines(block):
         if not done and line_key(line) == key:
+            line, rest = _head(line)
             body = line.rstrip("\r\n"); eol = line[len(body):] or "\n"
             # preserve leading indent + key + following whitespace
             stripped = body.lstrip()
             indent = body[:len(body) - len(stripped)]
             after_key = stripped[len(key):]
             ws = after_key[:len(after_key) - len(after_key.lstrip())] or "\t"
-            out.append(f"{indent}{key}{ws}{value}{eol}")
+            out.append(f"{indent}{key}{ws}{value}{eol}{rest}")
             done = True
         else:
             out.append(line)
@@ -759,7 +883,7 @@ def remove_field(block: str, key: str, occurrence: Optional[int] = None) -> str:
     parses the empty line - so the editor needs a real delete; it passes
     ``occurrence`` to reach one of a repeated field (``officer`` #2/#3).
     """
-    lines = block.splitlines(keepends=True)
+    lines = field_lines(block)
     if occurrence is None:
         return "".join(line for line in lines if line_key(line) != key)
     idxs = [i for i, line in enumerate(lines) if line_key(line) == key]
@@ -879,7 +1003,7 @@ def rewrite_stat_projectile(block: str, name_map: dict) -> str:
 # modder would expect, instead of dumping it at the bottom of the block.
 CANONICAL_ORDER = [
     "type", "dictionary", "category", "class", "voice_type", "accent",
-    "banner faction", "banner holy", "soldier", "officer", "ship", "engine",
+    "banner faction", "banner holy", "soldier", "soldiers", "officer", "ship", "engine",
     "mounted_engine", "animal", "mount", "mount_effect", "attributes",
     "move_speed_mod", "formation", "stat_health", "stat_pri", "stat_pri_ex",
     "stat_pri_attr", "stat_sec", "stat_sec_ex", "stat_sec_attr", "stat_ter",
@@ -906,8 +1030,7 @@ def split_label(label: str) -> tuple[str, int]:
 
 
 def _line_indices(block: str, key: str) -> List[int]:
-    lines = block.splitlines(keepends=True)
-    return [i for i, l in enumerate(lines) if line_key(l) == key]
+    return [i for i, l in enumerate(field_lines(block)) if line_key(l) == key]
 
 
 def set_field_indexed(block: str, key: str, occurrence: int, value: str) -> str:
@@ -917,25 +1040,26 @@ def set_field_indexed(block: str, key: str, occurrence: int, value: str) -> str:
     Indent, the whitespace after the key and any trailing comment are preserved;
     an absent field is added via :func:`add_field`.
     """
-    lines = block.splitlines(keepends=True)
+    lines = field_lines(block)
     idxs = _line_indices(block, key)
     if occurrence < 1 or occurrence > len(idxs):
         return add_field(block, key, value)
     i = idxs[occurrence - 1]
-    body = lines[i].rstrip("\r\n")
-    eol = lines[i][len(body):] or "\n"
+    line, rest = _head(lines[i])
+    body = line.rstrip("\r\n")
+    eol = line[len(body):] or "\n"
     stripped = body.lstrip()
     indent = body[:len(body) - len(stripped)]
     after_key = stripped[len(key):]
     ws = after_key[:len(after_key) - len(after_key.lstrip())] or "\t"
     _, comment = _split_comment(after_key[len(ws):])
-    lines[i] = f"{indent}{key}{ws}{value}{(' ' + comment) if comment else ''}{eol}"
+    lines[i] = f"{indent}{key}{ws}{value}{(' ' + comment) if comment else ''}{eol}{rest}"
     return "".join(lines)
 
 
 def add_field(block: str, key: str, value: str) -> str:
     """Insert a field the block doesn't have, in its canonical EDU position."""
-    out = block.splitlines(keepends=True)
+    out = field_lines(block)
     _insert_positioned(out, key, [f"{key}\t\t\t{value}"], CANONICAL_ORDER)
     return "".join(out)
 
@@ -971,12 +1095,28 @@ def set_model_slot(block: str, slot: str, name: str) -> str:
     ``slot`` is ``soldier``, ``officer`` / ``officer#2``… or
     ``armour_ug_models#N`` (N = position in the CSV list; a position past the
     end appends). Everything else on the line is preserved.
+
+    In a mixed unit's block, ``soldiers#N`` is the Nth model it names
+    (:func:`soldier_slots`), and ``soldier`` its soldier model wherever the
+    block names that: such a unit has no soldier line and must not be given one.
     """
     key, occ = split_label(slot)
+    named = soldier_slots(block) if key in ("soldier", "soldiers") else []
+    if named and key == "soldier":
+        lead = next((n["model"] for n in named if n["level"] is None), named[0]["model"])
+        return rewrite_block(block, model_map={lead: name})
+    if named:
+        if not 1 <= occ <= len(named):
+            return block
+        lines = field_lines(block)
+        i = _line_indices(block, key)[0]
+        _level, _model, a, b = _soldier_names(lines[i])[occ - 1]
+        lines[i] = lines[i][:a] + name + lines[i][b:]
+        return "".join(lines)
     if key == "officer":
         idxs = _line_indices(block, key)
         if idxs and occ > len(idxs):
-            lines = block.splitlines(keepends=True)
+            lines = field_lines(block)
             i = idxs[-1]
             body = lines[i].rstrip("\r\n")
             eol = lines[i][len(body):] or "\n"
@@ -987,7 +1127,7 @@ def set_model_slot(block: str, slot: str, name: str) -> str:
     idxs = _line_indices(block, key)
     if not idxs:
         return add_field(block, key, name)
-    lines = block.splitlines(keepends=True)
+    lines = field_lines(block)
     i = idxs[0]
     body = lines[i].rstrip("\r\n")
     eol = lines[i][len(body):] or "\n"

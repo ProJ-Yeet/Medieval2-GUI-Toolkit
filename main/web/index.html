@@ -616,6 +616,40 @@
     pointer-events:none;text-shadow:0 1px 2px #000}
   .v3msg{position:absolute;left:10px;top:8px;right:10px;font-size:12px;
     pointer-events:none;text-shadow:0 1px 2px #000}
+  /* 137: stats from tags */
+  .tgtable input{width:58px}
+  .tgtable td,.tgtable th{padding:2px 6px;text-align:left}
+  .tgguess{color:var(--dim);font-style:italic}
+  .tgup{color:#7ecb7e;white-space:nowrap}
+  .tgdown{color:#e2907a;white-space:nowrap}
+  /* 135: marks, set under the unit's name and applied from their list */
+  .mkbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 14px}
+  .mkbar button{font-size:12px;padding:3px 9px}
+  .mkbar input{flex:1 1 180px;min-width:120px;font-size:12px;padding:4px 8px}
+  .mkrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+  .mkrow img{width:36px;height:48px;object-fit:cover;border-radius:3px;flex:0 0 auto}
+  .mkmain{flex:1;min-width:0}
+  .mkmain ul{margin:4px 0 0 18px;padding:0;font-size:12px;color:var(--dim)}
+  .mknote{font-style:italic;margin-top:3px}
+  .mkbtns{display:flex;gap:6px;flex:0 0 auto}
+  /* 134: units that look the same, a row a look */
+  .hxtabs button.on .count{color:inherit}
+  .lkmods{margin:6px 0;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .lkgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+  .lkunit{display:flex;gap:8px;align-items:center;text-align:left;padding:4px 8px 4px 4px;width:230px}
+  .lkunit:disabled{opacity:.85;cursor:default}
+  .lkunit img{width:36px;height:48px;object-fit:cover;flex:0 0 auto;border-radius:3px}
+  .lkunit span{min-width:0;display:block}
+  .lkunit b,.lkunit small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lkunit small{color:var(--dim)}
+  .lkunit .lkmod{color:var(--gold,#e3b04b)}
+  /* 133: what each model of a line-up is, under its feet */
+  .v3caps{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  .v3cap{position:absolute;transform:translate(-50%,0);text-align:center;font-size:11px;
+    line-height:1.25;color:var(--dim);text-shadow:0 1px 2px #000;max-width:150px}
+  .v3cap b{display:block;color:#fff;font-size:12px}
+  .v3cap span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .v3cap.bad span{color:var(--bad,#e66)}
   /* The UV layout, beside the model: the sheet with the mesh's islands over it.
      It is always in the markup and hidden here, so opening it is a class flip
      rather than a rebuild - a rebuild would take the WebGL context with it. */
@@ -4187,6 +4221,8 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   <button data-i18n="app.log" data-i18n-title="app.log_undo" id="logBtn" title="Log + undo">🕑 Log</button>
   <button data-i18n="app.report" data-i18n-title="app.report_title" id="reportBtn" title="Report a problem or suggest an idea; the author's answers come back here">🐞 Report</button>
   <button data-i18n="app.find_unrecruitable" data-i18n-title="app.find_unrecruitable_title" id="unrecruitableUnitsBtn" style="display:none" title="Find units that no building recruit pool can train">⌕ Find unrecruitable</button>
+  <button data-i18n="app.same_look" data-i18n-title="app.same_look_title" id="lookalikeBtn" style="display:none" title="Find units drawn with the same model, or in the same body with other weapons">⌕ Same look</button>
+  <button id="marksBtn" class="primary" data-i18n-title="marks.button_title" style="display:none" title="What you marked to do later, applied together"></button>
   <button class="buildtag" id="buildTag" hidden></button>
   <span class="count" id="count"></span>
   <span class="topkofi" id="topKofi"></span>
@@ -4311,6 +4347,9 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 <script src="js/stratmap.js"></script>
 <script src="js/cards.js"></script>
 <script src="js/packs.js"></script>
+<script src="js/lookalike.js"></script>
+<script src="js/marks.js"></script>
+<script src="js/unitlib.js"></script>
 <script src="js/dupes.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/guided.js"></script>
@@ -4407,9 +4446,12 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 <script src="js/cgrig.js"></script>
 <!-- 55b: after viewer3d.js, whose v3 state and tick it hooks into. -->
 <script src="js/v3anim.js"></script>
+<!-- 133: after both, whose drawing and posing it uses. -->
+<script src="js/v3line.js"></script>
 <!-- M18: after viewer3d.js, which owns the matrix helpers it shares. -->
 <script src="js/map3d.js"></script>
 <script src="js/unitsheets.js"></script>
+<script src="js/sheettags.js"></script>
 <script src="js/boot.js"></script>
 </body>
 </html>

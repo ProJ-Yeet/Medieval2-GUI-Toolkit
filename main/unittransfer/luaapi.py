@@ -1302,8 +1302,9 @@ def _sha(p: Path) -> Optional[str]:
 
 
 def _fold(mod: Mod, records: List[dict], script_name: str, edits: List[str],
-          warnings: List[str]) -> dict:
-    """One Log record for every apply in a run. Per file, the first record
+          warnings: List[str], head: Optional[dict] = None) -> dict:
+    """One Log record for every apply in a run (or, with ``head``, for another
+    job made of several, whose own fields it gives). Per file, the first record
     that touched it says what it was before the run: its backup, or "did not
     exist". The record's backups are copied under one new backup folder, the
     run's own records leave the Log and their folders go."""
@@ -1358,6 +1359,7 @@ def _fold(mod: Mod, records: List[dict], script_name: str, edits: List[str],
         "applied": True, "undone": False, "note": "",
         "summary": summary,
         "warnings": list(warnings), "manifest": man, "backup_root": str(root),
+        **(head or {}),
     }
     ids = {r["id"] for r in records}
     entries = [e for e in config.load_log() if e.get("id") not in ids]

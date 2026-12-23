@@ -15427,3 +15427,131 @@ Tests: `test_builder_calculator` (25, `test_phase131_mass_health_mount_and_check
 `_contract`, `_mercs`, the sheet suites green (`test_sheet_pipeline` stops on
 this machine's refused socket). Tried in the app on DaC: every piece above,
 including a new horse ridden and deleted. Not tried: the game.
+
+## Phase 132 - fixes and checks from the M2EX Total Mod comparison
+
+Built 2026-12-23 (the user: "ok do till 135 you can do parallely if needed"),
+from `upstream/M2EX_TOTAL_MOD.md`; its MIT notice is in `NOTICE`.
+
+* **132a.** `gamepack.extract` takes a lock, so many requests after one packed
+  file no longer collide on its temporary name; another process finishing it
+  first is not a failure. `test_gamepack` asks for one file from 12 threads, 20
+  times over (240 calls, most of which failed before).
+* **132b.** M2EX's mixed unit, `soldiers N, extras, mass { skeleton X, default
+  { .. }, armour N { .. } }`, is read: `Unit.soldier_tiers` (armour level, models),
+  `soldier_model` the skeleton line's or the first model, `upgrade_models` for
+  whoever asks what the men wear. The rest of the EDU code works line by line, so
+  `edu.field_lines` hands the block out as ONE line with breaks in it, and nothing
+  inside it is ever taken for a field. Renames, slots (`soldiers#N`,
+  `edu.soldier_slots`), a base unit's men, the model cleaner, Transfer, Armory,
+  sprites, banners, the men count. A `soldier` or `armour_ug_*` line beside a block
+  is refused in the Unit Editor. No installed mod has such a unit: tested on
+  written ones only.
+* **132c.** Health: `unit.merc_no_skin` (none on DaC, 2 models on SSHIM, so a
+  warning, not the stop the guide says), `unit.mixed_officers` (a warning: M2EX's
+  August 2026 build stops on it and later ones read it), `unit.mixed_skeletons`,
+  `unit.same_card` (a note, only between units that look different: 12 on DaC, 4 on
+  SSHIM; a garrison copy shares its card on purpose), `town.recruits_past_panel`
+  (over 33, on a town's starting buildings: 3 on SSHIM).
+* **132d.** `weaponsounds.py`: a unit on no `unit` line of `descr_sounds_weapons.txt`
+  while one with the same engine, gunpowder shot or beast is. By that company, not
+  by kind: "every elephant" would name DaC's wolves and wagons. 22 on DaC, 2 on
+  SSHIM. Health says it, and a transfer adds the unit beside its like and takes the
+  compiled `events.dat` / `.idx` out, all under the transfer's Undo.
+* **132e.** `Mod.model_view`: when an entry of `battle_models.modeldb` does not
+  read, every other one, for the Models list, an entry's page and the 3D viewer. It
+  refuses to be written; every editor still asks for `Mod.modeldb`.
+* **132f.** A new ancillary already went last; held by a test.
+
+`test_edu_soldiers` 29, `test_phase132` 29, `test_gamepack`.
+
+## Phase 133 - every armour level side by side
+
+Built 2026-12-23. The Unit Editor's 3D column has *All levels* and *All officers*:
+`v3line.js` stands the unit's other models beside the viewer's own as second models
+(`v3DrawExtra`), captioned, in the same faction's skin, all playing one action (the
+soldier line's skeleton, as in a battle) from the standing idle. Parts switched off
+and Randomize reach the whole line; mounted, each has the horse under him. Levels
+in a row that share a model are one ("Armour 4, 5"). A mixed unit shows its pools.
+`test_v3line_ui.js` 9. Looked at in the app on DaC: Territorial Guardsmen (four
+levels, two officers), Territorial Cavalry on their horses.
+
+## Phase 134 - units that look the same
+
+Built 2026-12-23. The Unit Editor's *Same look* (`lookalike.py`, `lookalike.js`,
+`GET /api/units/lookalike`): units whose first model is one mesh file, across any
+mods ticked; units in one body with other weapons (the vertices on the main sheet,
+and a main texture of the same name); stand-in soldier models. DaC: 901 units, 128
+groups of one model and 82 of one body, 20 s the first time and 0.2 s after (the
+fingerprints are kept in the cache by path, size and time). Units on different
+beasts are kept apart: DaC's wolves and trolls all wear one elephant crew. Neither
+installed mod has a stand-in by the rule. It reads only.
+
+## Phase 135 - mark now, apply later
+
+Built 2026-12-23. Under a unit's name: *Delete this unit*, one button per armour
+level ("Armour 3: look like Armour 2"; the first takes the next one's), a comment.
+A mark is kept in `config/unit_marks.json` by mod folder and writes nothing.
+*Marks (n)* lists what each would do; *Apply* does the levels in one edit and each
+deletion through the Unit Editor's planner, folded into one Log entry
+(`luaapi._fold`), all of it or none. "Same as the previous" and "drop this level's
+model" are one mark: both leave the level and give it the look beside it.
+
+**The skeleton check** (`edit.skeleton_misfit`) runs before a soldier line follows a
+new model, there and in the Unit Editor: riders stay riders, a second weapon needs a
+second skeleton, a missile unit a skeleton missile units play. Told by the mod's own
+units, not by names: of the 28 and 32 skeletons missile units play on SSHIM and DaC,
+0 and 3 are also a melee unit's.
+
+`test_phase134_135` 31. In the app on DaC: marked and planned; Apply was run on a
+test mod only. Not tried: the game.
+
+## Phase 136 - the unit library
+
+Built 2026-12-23 (the user: "work till 137"). Home > *Keep its units* on a mod's
+card (`unitlib.py`, `unitlib.js`, `POST /api/library/plan | gather | check | remove`):
+what its units need, laid out as a mod in `<Medieval II>/UnitLibrary/<mod>_library`
+(or the folder set in the dialog, `library_dir`). The copy is a source in Unit
+Transfer and opens in the Models editor; the write guard refuses every write into it.
+
+* **Decided:** the library sits beside `mods`, on the same disk, so art goes in as
+  hard links: nothing on disk while the mod is there, and the files stay when it is
+  deleted. Text is always copied; *Full copies* copies all of it. The toolkit gives a
+  linked file its own copy before writing into the mod; another program that writes
+  in place changes both, and the dialog says so. 1 GB is always left free. **Nothing
+  here deletes a mod.**
+* Kept: text at the top of `data/` and in `data/text`, what the models, mounts,
+  engines, projectiles, effects and banners name, cards, sprites, animations, engine
+  and missile art, voices, EOP unit files. A packed Kingdoms campaign's come out of
+  its packs. What the base game has is left to it.
+* Checked twice before it takes an old copy's place: every planned file at its size,
+  then the mod asked for each unit's cards and model files again.
+
+`test_unitlib` 26. On the installed SSHIM through the app: 495 units, 16,805 files,
+6 GB, 0.04 GB of it copied, 11 s to size up and 60 s to keep; a transfer planned out
+of the copy reads as the one out of the mod; the copy was then deleted.
+
+## Phase 137 - stats from tags
+
+Built 2026-12-23. A tab of Unit Sheets, *Stats from tags* (`sheet_tags.py`,
+`sheettags.js`, `/api/unit_sheets/tags_*`), kept in the sheet's own project.
+
+* **Decided:** inside Unit Sheets, as recommended, so one place writes stats: what is
+  staged here is an ordinary sheet draft, with the sheet's review, apply and Undo.
+* Tags: armour, helmet, training, class, homeland, people, and kinds of one's own.
+  Weapon, way of fighting and mount are read off the unit. *Guess from the same
+  bodies* fills in what every tagged unit in one body agrees on (134), and the
+  sheet's Unit Race as the people; a pick always wins.
+* *Work the tables out*: what each tag is worth by least squares over the tagged
+  units, a freak unit weighed down, a rare tag held near 0. The commonest value of
+  each kind is 0, so a row reads "this much more than most". Then they are edited.
+* Every number says what it is made of. The list opens on the units furthest from
+  the tables. A shield or a second weapon is never invented.
+* Cost and upkeep on the mod's own scale (a man's price against his power, foot,
+  horse, melee and missile apart; more never costs less). *Back to the first values*.
+* Not taken: M2EX Total Mod's own tables (they are Stainless Steel's), and tags per
+  armour level, which no EDU stat reads.
+
+`test_sheet_tags` 30, on units made from known tables, which the fit finds again.
+Tried in the app on DaC with tags given by unit name (577 taggings), nothing staged.
+Not tried: the game.

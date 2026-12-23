@@ -359,7 +359,7 @@ def mounts_for(mod, entry, mount: str = "") -> dict:
     for u in mod.edu.units:
         if (u.soldier_model or "").lower() == me and u.mount:
             ridden.setdefault(u.mount.lower(), []).append(u.type)
-    db = mod.modeldb.by_name()
+    db = mod.model_view.by_name()
     rows = []
     for m in mod.mount_file.mounts:
         units = ridden.get(m.type.lower(), [])

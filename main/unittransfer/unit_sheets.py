@@ -76,6 +76,10 @@ def validate_project(project):
         if not isinstance(project['balance_profile'],dict):fail(_i18n.msg('eng.sheets.invalid_balance_profile','Balance profile must be an object'))
         from . import edb_balance
         edb_balance.profile_of(project)
+    if 'tag_model' in project:
+        if not isinstance(project['tag_model'],dict):fail(_i18n.msg('eng.sheettags.bad_model','the tags or their tables are not in a shape this reads'))
+        from . import sheet_tags
+        sheet_tags.validate(sheet_tags.model_of(project))
     if not isinstance(project.get('balance_overrides',[]),list):fail(_i18n.msg('eng.sheets.invalid_balance_overrides','Balance overrides must be a list'))
     for rule in project.get('balance_overrides',[]):
         if not isinstance(rule,dict) or rule.get('stage') not in RULE_KEYS or not any(rule.get(k) for k in ('unit','building','level')) or 'value' not in rule:
@@ -333,6 +337,9 @@ def service(mod,action,body=None,cancelled=None):
     """Sheet API. Everything here writes project config only, never game data."""
     from . import sheet_ops
     body=body or {}
+    if action.startswith('tags_'):
+        from . import sheet_tags
+        return sheet_tags.service(mod,action,body)
     if action=='import' and body.get('kind','csv') not in ('project','edb_json'):
         from . import sheet_interchange
         sheet_interchange.refuse('explicit_mapping_required')

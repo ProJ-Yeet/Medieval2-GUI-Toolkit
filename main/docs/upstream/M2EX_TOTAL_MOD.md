@@ -1,9 +1,8 @@
 # M2EX Total Mod (SS6.3) - comparison and staged plan
 
-Reviewed 2026-12-23 for planning only. **Nothing is ported yet**, on the user's
-word ("for now just document it and mark all the changes that we can do in
-stages and dont directly go onto it"). The stages are Phases 132 to 141 in
-`ROADMAP.md`; this file holds the evidence behind them.
+Reviewed 2026-12-23 for planning. Phases 132 to 137 were built from it the same
+day (`ROADMAP_ARCHIVE.md`); 138 to 141 are in `ROADMAP.md`. This file holds the
+evidence behind them, as it stood at the review.
 
 ## Source and permission
 

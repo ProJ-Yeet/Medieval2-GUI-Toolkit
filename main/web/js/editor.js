@@ -218,6 +218,7 @@ function renderEditor(){
             ? tt('editor.m2tweop_unit_saves_are_written_to',{eop_file:esc(d.eop_file)})
             : tt('editor.defined_in_data_export_descr_unit')}</div></div>
       </div>
+      <div class="mkbar" id="edMarks">${mkBarHtml()}</div>
       <div class="tabs">${tab('identity',tt('editor.identity_text'))}${tab('fields',tt('editor.edu_fields'))}
         ${tab('models',tt('editor.battle_models_bmdb'))}${tab('recruit',edRecTabLabel())}${
         tab('compare',tt('editor.compare'))}${betaOn()?tab('designer',tt('builder.entry')):''}</div>
@@ -342,10 +343,11 @@ function edPrevBar(){
   el.innerHTML = `<b>3D</b>
     ${list.length > 1
       ? `<select title="${ttA('editor.which_of_this_units_battle_model')}"
-           onchange="edPrevPick(this.value)">${list.map(n =>
-           `<option value="${esc(n)}"${n===cur?' selected':''}>${esc(n)}</option>`).join('')}</select>`
+           onchange="edPrevPick(this.value)">${edPrevLineOn() ? `<option value="" selected disabled>${tt('editor.line_pick_one')}</option>` : ''}${list.map(n =>
+           `<option value="${esc(n)}"${n===cur&&!edPrevLineOn()?' selected':''}>${esc(n)}</option>`).join('')}</select>`
       : `<span class="count" title="${esc(cur)}">${esc(cur || tt('editor.no_entry'))}</span>`}
-    ${edPrevArmourHtml(cur)}
+    ${edPrevLineOn() ? '' : edPrevArmourHtml(cur)}
+    ${edPrevLineHtml()}
     ${edPrevEngineHtml()}
     <span class="sp"></span>
     <button onclick="edPrevFull()" title="${ttA('editor.full_screen_esc_comes_back')}">&#10530;</button>
@@ -370,15 +372,62 @@ async function edPrevMount(){
   const host = document.getElementById(ED_PREV_HOST);
   if(!host) return;
   if(state.ed && state.ed.prevMin){ v3Pause(true); return; }
-  const entry = edPrevEntry();
+  const line = edPrevLineOn();
+  const entry = line ? line[0].entry : edPrevEntry();
   if(!entry){
     if(v3 && v3.host === ED_PREV_HOST) v3Unmount();
     host.innerHTML = `<div class="empty">${tt('editor.this_unit_names_no_battle_model')}</div>`;
     return;
   }
   v3Pause(false);
-  await v3Mount(ED_PREV_HOST, state.ed.mod || state.src, entry, undefined, edPrevFactions());
+  // the men of a line are animated by the soldier line, as in a battle
+  const plays = line && state.ed.prevLine === 'levels' ? edPrevSoldier() : undefined;
+  await v3Mount(ED_PREV_HOST, state.ed.mod || state.src, entry, plays, edPrevFactions());
+  if(v3 && v3.host === ED_PREV_HOST) v3LineSet(line);
   if(state.ed && state.ed.prevEngine && v3 && v3.host === ED_PREV_HOST && !v3.crewEngine) edPrevEngineLoad();
+}
+
+/* 133: every armour level, or every officer, side by side (v3line.js). Read off
+   the boxes, so a tier just added stands there too. Levels in a row that share
+   a model are one, as they look the same: "Armour 0, 1". */
+function edPrevLine(what){
+  if(!state.ed || !state.ed.d) return [];
+  const d = state.ed.d, known = new Set(edPrevEntries().concat((d.models || []).filter(m => !m.missing).map(m => m.name)));
+  if(what === 'officers')
+    return d.fields.map(([l]) => l).filter(l => l.replace(/#\d+$/, '') === 'officer')
+      .map((l, i) => ({entry: (edFieldVal(l) || '').trim().toLowerCase(), label: tt('editor.line_officer', {n: i + 1})}))
+      .filter(w => known.has(w.entry));
+  const mixed = (d.soldier_slots || []).filter(s => s.level !== null);
+  const lv = csv(edFieldVal('armour_ug_levels'));
+  const rows = mixed.length ? mixed.map(s => [s.model, s.level])
+    : csv(edFieldVal('armour_ug_models')).map((m, i) => [m, lv[i] === undefined ? '?' : lv[i]]);
+  const out = [];
+  rows.map(([m, n]) => [m.toLowerCase(), n]).filter(([m]) => known.has(m)).forEach(([entry, n]) => {
+    const last = out[out.length - 1];
+    if(last && last.entry === entry) last.levels.push(n);
+    else out.push({entry, levels: [n]});
+  });
+  return out.map(w => ({entry: w.entry, label: tt('editor.line_level', {n: [...new Set(w.levels)].join(', ')})}));
+}
+/* The line on show, or null. */
+function edPrevLineOn(){
+  const what = state.ed && state.ed.prevLine, line = what ? edPrevLine(what) : [];
+  return line.length > 1 ? line : null;
+}
+function edPrevSoldier(){
+  const s = ((state.ed.d.soldier_slots || [])[0] || {}).model || (edFieldVal('soldier').split(',')[0] || '');
+  return s.trim().toLowerCase();
+}
+function edPrevLineHtml(){
+  if(!state.ed || !state.ed.d) return '';
+  return [['levels', 'editor.line_levels', 'editor.line_levels_title'], ['officers', 'editor.line_officers', 'editor.line_officers_title']].map(([what, id, title]) => edPrevLine(what).length > 1
+    ? `<button class="${state.ed.prevLine === what ? 'on' : ''}" onclick="edPrevLineGo('${what}')" title="${ttA(title)}">${tt(id)}</button>` : '').join('');
+}
+function edPrevLineGo(what){
+  if(!state.ed) return;
+  state.ed.prevLine = state.ed.prevLine === what ? '' : what;
+  edPrevBar();
+  edPrevMount();
 }
 
 /* 96f: an Armour button that steps through the unit's armour_ug_models in
@@ -459,6 +508,7 @@ async function edPrevEngineLoad(){
 function edPrevPick(name){
   if(!state.ed) return;
   state.ed.prevEntry = name;
+  state.ed.prevLine = '';
   edPrevMount();
 }
 function edPrevMin(){
@@ -2094,6 +2144,8 @@ function edEditNew(i){
    added earlier in this same session counts. */
 function edAssignSlots(){
   const e=state.ed;
+  if((e.d.soldier_slots||[]).length)
+    return [{v:'',t:tt('editor.dont_change_the_unit')},...soldiersSlots(e.d.soldier_slots)];
   const out=[{v:'',t:tt('editor.dont_change_the_unit')},{v:'soldier',t:tt('editor.soldier_replace')}];
   e.d.fields.forEach(([l])=>{
     if(l.replace(/#\d+$/,'')!=='officer')return;
@@ -2107,11 +2159,16 @@ function edAssignSlots(){
     t:tt('editor.armour_ug_models_add_as_a',{tiers:tiers.length+1})});
   return out;
 }
+/* M2EX's mixed unit names its models in a `soldiers` block: each of them is a
+   place, and it has no soldier line and no armour_ug_models to add to. */
+const soldiersSlots=slots=>slots.map(s=>({v:s.slot,t:s.level===null
+  ?tt('editor.soldiers_skeleton_replace',{model:s.model})
+  :tt('editor.soldiers_replace',{level:s.level,model:s.model})}));
 // The slot a new entry points at unless you say otherwise: the tier after the
 // last one. A new entry is nearly always an upgrade of the model it was cloned
 // from, and defaulting to `soldier` made every one of them replace the unit's
 // body model instead.
-const edNextTierSlot=()=>
+const edNextTierSlot=()=>(state.ed.d.soldier_slots||[]).length?'':
   `armour_ug_models#${csv(edFieldVal('armour_ug_models')).length+1}`;
 function edNewModelForm(){
   const e=state.ed,f=e.form;

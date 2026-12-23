@@ -114,7 +114,7 @@ def _mod_index(mod) -> Dict[str, dict]:
             if fac and fac.lower() != "merc":
                 s["faction"].add(fac.lower())
     for u in mod.edu.units:
-        models = [u.soldier_model] + list(u.officers or []) + list(u.armour_ug_models or [])
+        models = [u.soldier_model] + list(u.officers or []) + u.upgrade_models
         for m in models:
             if not m:
                 continue

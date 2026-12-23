@@ -47,6 +47,9 @@ Unit packs (see :mod:`unittransfer.pack`)
   GET  /api/units?mod=NAME       -> {mod, factions, categories, classes, units}
   GET  /api/units/unused?mod=&sounds=1 -> full-mod text-reference audit
   GET  /api/units/unrecruitable?mod= -> EDU types absent from all recruit pools
+  GET  /api/units/lookalike?mod=&also=a|b&job= -> units drawn with the same model or body
+  POST /api/library/plan|gather|check|remove -> the unit library, a mod's units kept without it
+  POST /api/marks/set|plan|apply -> marks on units (delete, a level's look, a comment), applied as one job
   POST /api/units/delete_unused  -> delete unused units, re-scanning between passes
   POST /api/units/delete         -> delete selected units through the edit planner
   GET  /icon?mod=&type=&kind=    -> image/png
@@ -790,7 +793,7 @@ from . import stratscene
 from . import manytowns
 from . import packdupes
 from . import ancillaries, areaeffects, campimport, edbimport, mapbundle, osmmap, osmsites, settlemodel, heroabilities, hordestart, walls, characters, charmodels, projectzip, campaint, campdb, campevents, campfiles, campmap, campnew, campstrat, cas, casanim, animedit, animpack, animslot, animview, modelexport, launchcheck, packhouse, settlemech, fileswap, factionsites, sidefiles, banners, changesets, health, climatenew, guilds, mapcheck, mapfe, mapquery, mapterrain, mercpools, regiondel, edusort, factionaudit, factionbring, factionclone, factions, images, mesh, minorfiles, namekeys, portrecords, rawtext, rebelpools, renames, soundbanks, soundscripts, spawns, sprites, stratcamp, stratchar, stratedit, stratobj, strings, traits, triggers, winconds
-from . import unrecruitable, unusedunits
+from . import lookalike, marks, unitlib, unrecruitable, unusedunits
 from . import eop as _eop
 from . import logutil
 from . import i18n
@@ -1052,6 +1055,7 @@ class Registry:
         self._sigs: Dict[str, tuple] = {}      # name -> on-disk signature when cached
         # name -> extracted root, for unit packs mounted this session
         self._packs: Dict[str, Path] = {}
+        self._libraries: Dict[str, Path] = {}
         # ThreadingHTTPServer serves the ~dozens of icon requests of one page
         # concurrently; Mod's cached_property parsers and this dict are not
         # thread-safe, so serialise mod resolution + first-parse behind a lock.
@@ -1115,6 +1119,14 @@ class Registry:
         for name, root in self._packs.items():
             if (root / "data").is_dir():
                 out[name] = root
+        # 136: the unit library's copies, sources that take no write
+        self._libraries = unitlib.copies()
+        guard = [os.path.abspath(p / "data").replace("\\", "/").lower() + "/" for p in self._libraries.values()]
+        if guard != modfork.LIBRARY:
+            modfork.READ_ONLY[:] = [x for x in modfork.READ_ONLY if x not in modfork.LIBRARY] + guard
+            modfork.LIBRARY[:] = guard
+        for name, root in self._libraries.items():
+            out.setdefault(name, root)
         # The base game itself, read only: a source for transfers and a roster
         # and buildings to look at, its files read out of its packs as the
         # Kingdoms campaigns' are. Its data/ refuses every write (the write
@@ -1184,6 +1196,9 @@ class Registry:
         shutil.rmtree(root, ignore_errors=True)
         log.info("PACK   unmounted %s", name)
         return True
+
+    def is_library(self, name: str) -> bool:
+        return name in self._libraries
 
     def is_pack(self, name: str) -> bool:
         return name in self._packs
@@ -1555,6 +1570,8 @@ def build_units_response(m: Mod) -> dict:
         # "categories" is the refined kind (cavalry split into Cavalry /
         # Cavalry_Lance / Cavalry_Archer) - it drives the filter and the base picker.
         "categories": sorted({u.kind() for u in m.edu.units if u.kind()}),
+        # 135: what has been marked to do later, by unit type
+        "marks": marks.load(m),
         "classes": sorted({u.class_type for u in m.edu.units if u.class_type}),
         "units": units,
     }
@@ -2178,7 +2195,8 @@ class Handler(BaseHTTPRequestHandler):
                 # before anything is read.
                 return self._json([{"name": n, "root": str(p),
                                     # the base game is not a destination either, unless unlocked
-                                    "pack": self.registry.is_pack(n) or (self.registry.is_base(n)
+                                    "library": unitlib.info(p) if self.registry.is_library(n) else None,
+                                    "pack": self.registry.is_pack(n) or self.registry.is_library(n) or (self.registry.is_base(n)
                                                                          and self.registry.base_locked()),
                                     "base": self.registry.is_base(n),
                                     "m2ex": modflags.is_m2ex(p),
@@ -2206,6 +2224,13 @@ class Handler(BaseHTTPRequestHandler):
                 if not name or name not in self.registry.names():
                     return self._err(404, "unknown mod")
                 return self._json(unrecruitable.scan(self.registry.get(name)))
+            if u.path == "/api/units/lookalike":
+                names = [n for n in dict.fromkeys(
+                    [(q.get("mod") or [""])[0]] + (q.get("also") or [""])[0].split("|")) if n]
+                if not names or any(n not in self.registry.names() for n in names):
+                    return self._err(404, "unknown mod")
+                return self._json(lookalike.look([self.registry.get(n) for n in names],
+                                                 progress=_progress_sink((q.get("job") or [""])[0])))
             if u.path == "/api/unit_models":
                 # Every battle-model entry this unit is affiliated with, and the
                 # folder each one's files live in - what the composer's
@@ -2299,6 +2324,9 @@ class Handler(BaseHTTPRequestHandler):
                 # 2026-12-04: a general's bodyguard - the general himself wears his
                 # character model (descr_character / descr_strat), not this soldier
                 unit = mod.edu.by_type().get(utype)
+                if isinstance(out, dict) and unit is not None:       # 135
+                    out["mark"] = marks.load(mod).get(utype, {})
+                    out["mark_levels"] = marks.levels_of(unit)
                 if isinstance(out, dict) and unit is not None and any(
                         a.lower() in ("general_unit", "general_unit_upgrade") for a in unit.attributes):
                     own = {f.lower() for f in unit.ownership}
@@ -3957,6 +3985,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(self._edit_plan(body))
             if u.path == "/api/edit/apply":
                 return self._json(self._edit_apply(body))
+            if u.path in ("/api/library/plan", "/api/library/gather", "/api/library/check", "/api/library/remove"):
+                return self._json(self._library(u.path.rsplit("/", 1)[-1], body))
+            if u.path in ("/api/marks/set", "/api/marks/plan", "/api/marks/apply"):
+                return self._json(self._marks(u.path.rsplit("/", 1)[-1], body))
             if u.path == "/api/units/delete_unused":
                 return self._json(self._delete_unused_units(body))
             if u.path == "/api/units/delete":
@@ -4540,6 +4572,54 @@ class Handler(BaseHTTPRequestHandler):
         return {"deleted": deleted, "warnings": warnings,
                 "remaining": [row for row in unusedunits.scan(self.registry.get(name), sounds)["units"]
                               if row["unused"]]}
+
+    #: the plan the dialog showed: (mod, when, plan), for the gather that follows
+    _library_plan = ("", 0.0, None)
+
+    def _library(self, action: str, body) -> dict:
+        """The unit library (136): size a mod up, keep it, check a copy, delete a copy."""
+        try:
+            if action == "check":
+                return unitlib.check(str(body.get("name") or ""))
+            if action == "remove":
+                name = str(body.get("name") or "")
+                self.registry.invalidate(name)
+                return unitlib.remove(name)
+            name = body.get("mod") or ""
+            if name not in self.registry.names() or self.registry.is_pack(name) or self.registry.is_library(name):
+                return {"error": _i18n.msg("eng.server.unknown_mod", "unknown mod")}
+            mod, sink = self.registry.get(name), _progress_sink(body.get("job") or "")
+            if action == "plan":
+                p = unitlib.plan(mod, sink)
+                type(self)._library_plan = (name, time.time(), p)
+                return unitlib.payload(mod, p)
+            held, when, p = self._library_plan
+            type(self)._library_plan = ("", 0.0, None)
+            return unitlib.gather(mod, full=body.get("full") is True, progress=sink,
+                                  p=p if held == name and time.time() - when < 600 else None)
+        except (unitlib.LibraryError, OSError) as e:
+            return {"error": str(e)}
+
+    def _marks(self, action: str, body) -> dict:
+        """Marks on units (135): set one, look at them all, apply them."""
+        name = body.get("mod") or ""
+        if name not in self.registry.names():
+            return {"error": _i18n.msg("eng.server.unknown_mod", "unknown mod")}
+        mod = self.registry.get(name)
+        try:
+            if action == "set":
+                return {"mark": marks.put(mod, str(body.get("unit") or ""), delete=body.get("delete"), note=body.get("note"),
+                                          level=body.get("level"), on=body.get("on", True) is not False,
+                                          clear=body.get("clear") is True)}
+            opts = marks.options(body.get("options"))
+            if action == "plan":
+                return marks.plan(mod, opts)
+            try:
+                return marks.apply(mod, opts, str(body.get("token") or ""))
+            finally:
+                self.registry.invalidate(name)
+        except marks.MarkError as e:
+            return {"error": str(e)}
 
     def _delete_units(self, body):
         """Apply the regular unit-delete planner to an explicit selection."""
@@ -7100,11 +7180,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, mesh.geometry_payload(decoded),
                               "application/octet-stream")
 
-        entry = mod.modeldb.by_name().get((q.get("entry") or [""])[0].lower())
+        view = mod.modeldb if meshfolder.is_folder(name) else mod.model_view
+        entry = view.by_name().get((q.get("entry") or [""])[0].lower())
         if path == "/api/model/anims" and (q.get("unit") or [""])[0]:
             # a model pulled from a unit moves as the unit's soldier line does
             soldier = animview.soldier_of(mod, (q.get("unit") or [""])[0])
-            entry = (mod.modeldb.by_name().get(soldier) if soldier else None) or entry
+            entry = (view.by_name().get(soldier) if soldier else None) or entry
         if entry is None:
             return self._err(404, f"no model entry {(q.get('entry') or [''])[0]!r}"
                                   f" in {name}")

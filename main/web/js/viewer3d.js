@@ -551,6 +551,7 @@ function v3Render(){
         <div class="v3gl">
           <canvas id="v3canvas"></canvas>
           <div class="v3hint">${tt('viewer3d.drag_to_turn_wheel_to_zoom')}</div>
+          <div class="v3caps" id="v3caps"></div>
           <div class="v3msg" id="v3msg"></div>
         </div>
         <div class="v3uvpane">
@@ -824,6 +825,7 @@ function v3Randomize(){
     v3.variant[p.key] = p.list[Math.floor(Math.random() * p.list.length)].idx;
     v3.hidden[p.key] = v3SlotHidden(p.key) || (p.optional && Math.random() < 0.5);
   });
+  if(v3.line) v3LineRoll();
   v3Parts();
   v3UvEdDraw();
 }
@@ -1111,6 +1113,7 @@ function v3SetSkin(v){
   // the mount he rides changes into the same faction's sheet
   const m = v3.anim && v3.anim.mount, s = m && m.x && v3AnimMountSkin(m.x.info);
   if(s) v3AnimExtraSkin(m.x, s, v3);
+  if(v3.line) v3LineSkin();
 }
 
 /* A model opened out of a folder that is not a mod (meshfolder.py). Its skins,
@@ -1681,6 +1684,7 @@ function v3Frame(){
   const span = Math.max(tall, wide/2) || 1;
   v3.dist = span * 1.12;
   v3.yaw = 0.6; v3.pitch = 0.25;
+  if(v3.line) v3LineFrame();
 }
 
 /* Which group indices to draw: one variant per part, minus the parts that are
@@ -2029,6 +2033,7 @@ function v3Draw(){
   if(typeof v3AnimExtras === 'function') v3AnimExtras().forEach(v3DrawExtra);
   // 96f: a crew's siege engine, laid beside them by the unit preview
   if(v3.crewEngine) v3DrawExtra(v3.crewEngine);
+  if(v3.line) v3LineDraw(proj, view);        // 133: the unit's other levels or officers
   if(typeof v3AnimBonesDraw === 'function') v3AnimBonesDraw(proj, view);
 }
 

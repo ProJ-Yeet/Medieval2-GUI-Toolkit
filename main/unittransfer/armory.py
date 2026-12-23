@@ -162,7 +162,7 @@ def catalogue(mod) -> dict:
         models += [{"name": o.lower(), "role": "officer", "n": i + 1}
                    for i, o in enumerate(u.officers)]
         models += [{"name": a.lower(), "role": "upgrade", "n": i + 1}
-                   for i, a in enumerate(u.armour_ug_models)]
+                   for i, a in enumerate(u.upgrade_models)]
         for row in models:
             row["missing"] = row["name"] not in known
         units.append({"type": u.type, "category": (u.category or "").lower(),
