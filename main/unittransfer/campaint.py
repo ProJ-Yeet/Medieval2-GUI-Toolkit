@@ -423,6 +423,10 @@ class Stroke:
     px: Dict[str, array] = field(default_factory=dict)
     #: code -> array("i") of x, y, before-packed triples, tile coordinates
     tiles: Dict[str, array] = field(default_factory=dict)
+    #: 139: the colour each of those became, where one stroke writes several
+    #: (:func:`patch`): one value per triple of ``px`` and of ``tiles``
+    px_to: Dict[str, array] = field(default_factory=dict)
+    tiles_to: Dict[str, array] = field(default_factory=dict)
     protected: int = 0
     when: float = field(default_factory=time.time)
 
@@ -444,9 +448,18 @@ def _xy(a: array) -> List[int]:
 
 
 def _painted(stroke: Stroke) -> dict:
-    """The stroke as the browser applies it: one colour and a tile list."""
-    return {c: {"rgb": stroke.rgb[c], "xy": _xy(a)}
-            for c, a in stroke.tiles.items()}
+    """The stroke as the browser applies it: one colour and a tile list, or
+    for a :func:`patch` one list for each colour."""
+    out: Dict[str, dict] = {}
+    for c, a in stroke.tiles.items():
+        if c not in stroke.tiles_to:
+            out[c] = {"rgb": stroke.rgb[c], "xy": _xy(a)}
+            continue
+        by: Dict[int, List[int]] = {}
+        for i, k in enumerate(stroke.tiles_to[c]):
+            by.setdefault(k, []).extend((a[i * 3], a[i * 3 + 1]))
+        out[c] = {"runs": [{"rgb": k, "xy": v} for k, v in by.items()]}
+    return out
 
 
 def _reverted(stroke: Stroke) -> dict:
@@ -579,7 +592,13 @@ class PaintSession:
         """
         for code, a in stroke.px.items():
             buf, stride, width = self.buffer(code)
-            if forward:
+            if forward and code in stroke.px_to:
+                for i, rgb in enumerate(stroke.px_to[code]):
+                    p = (a[i * 3 + 1] * width + a[i * 3]) * stride
+                    buf[p] = (rgb >> 16) & 255
+                    buf[p + 1] = (rgb >> 8) & 255
+                    buf[p + 2] = rgb & 255
+            elif forward:
                 rgb = stroke.rgb[code]
                 r, g, b = (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255
                 for i in range(0, len(a), 3):
@@ -965,6 +984,39 @@ def _stroke_over(sess: PaintSession, tiles, colours: Dict[str, int],
             "state": sess.state()}
 
 
+def patch(sess: PaintSession, layers: Dict[str, "object"], label: str, note: str = "") -> dict:
+    """139: whole layers as somebody worked them out, as one undoable stroke.
+
+    ``layers`` is ``{code: packed colours}``, a numpy array of the layer's own
+    size; only the pixels that differ go into the stroke. What a map helper
+    (:mod:`maphelpers`) decides is what the pixels become; the undo, the save
+    and what the page is told are the brush's own.
+    """
+    import numpy as np
+    stroke = Stroke(tool="patch", label=label)
+    for code, new in layers.items():
+        buf, stride, width = sess.buffer(code)
+        old = np.frombuffer(bytes(buf), "u1").reshape(-1, width, stride)[..., :3].astype("i4")
+        old = old[..., 0] << 16 | old[..., 1] << 8 | old[..., 2]
+        ys, xs = np.nonzero(old != new)
+        if not len(ys):
+            continue
+        # a centre layer's tile is what the engine samples: the odd, odd pixel
+        step = 2 if LAYER_BY_CODE[code]["size"] == "centre" else 1
+        on = (ys % 2 == 1) & (xs % 2 == 1) if step == 2 else np.ones(len(ys), bool)
+        for x, y, was, to, a, b in ((xs, ys, old[ys, xs], new[ys, xs], stroke.px, stroke.px_to),
+                                    (xs[on] // step, ys[on] // step, old[ys[on], xs[on]], new[ys[on], xs[on]],
+                                     stroke.tiles, stroke.tiles_to)):
+            a[code] = array("i", np.stack([x, y, was], 1).astype("i4").tobytes())
+            b[code] = array("i", np.asarray(to).astype("i4").tobytes())
+    if not stroke.px:
+        return {"ok": True, "changed": {}, "tiles": 0, "note": note, "state": sess.state()}
+    sess.apply_px(stroke, True)
+    sess.push(stroke)
+    return {"ok": True, "changed": _painted(stroke), "tiles": stroke.tile_count,
+            "label": label, "note": note, "state": sess.state()}
+
+
 def undo_stroke(sess: PaintSession) -> dict:
     if not sess.undo:
         raise MapError(_i18n.msg("eng.campaint.there_is_nothing_to_undo", "there is nothing to undo"))
@@ -1052,7 +1104,7 @@ def map_campaigns(mod) -> List[dict]:
 #: what puts pixels on the map on the screen. A session holding strokes on one
 #: campaign's map refuses these from a campaign showing another map (server
 #: ``_paint``); undo, redo, save and discard act on the map that was painted.
-PAINTS = ("paint", "region_start")
+PAINTS = ("paint", "region_start", "paint_give", "paint_carve", "paint_coast")
 
 
 def paints_for(mod, campaign: str, action: str = "paint") -> str:

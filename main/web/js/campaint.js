@@ -154,7 +154,7 @@ async function cpaintPost(action, body){
 //: no stroke in progress.
 function cpaintTrail(){
   const p = state.cpaint;
-  return (p && p.painting && p.trail) ? p.trail : null;
+  return (p && (p.painting || p.showing) && p.trail) ? p.trail : null;
 }
 
 function cpaintTrailCanvas(){
@@ -179,8 +179,9 @@ function cpaintTrailColour(){
 function cpaintDown(tile){
   const p = state.cpaint, c = state.cmap;
   if(!p || !c) return;
+  if(p.carve){ cpaintCarveAt(tile); return; }
   if(p.tool === 'pipette'){ cpaintPipette(tile); return; }
-  p.painting = true;
+  p.painting = true; p.showing = false;
   p.samples = [];
   const x = cpaintTrailCanvas();
   x.clearRect(0, 0, p.trail.width, p.trail.height);
@@ -511,7 +512,7 @@ async function cpaintWizCancel(){
   const p = state.cpaint;
   if(p.st.new_region && !confirm(tt('campaint.drop_the_new_region_confirm'))) return;
   await cpaintPost('region_cancel', {});
-  p.wiz = null; p.wizOpen = false; p.prog = null; p.marker = '';
+  p.wiz = null; p.wizOpen = false; p.prog = null; p.marker = ''; p.carve = false;
   cpaintPaint();
 }
 
@@ -578,6 +579,7 @@ function cpaintHtml(){
     ${cpaintChosenHtml()}
     <div class="count">${tt('campaint.the_layer_and_its_colours_are')}</div>
     ${cpaintWizHtml()}
+    ${cpaintHelpersHtml()}
     ${cpaintFootHtml()}
   </div>`;
 }
@@ -887,6 +889,10 @@ function cpaintWizHtml(){
       : `<span class="w-bad" title="${ttA('campaint.the_game_asserts_on_a_province')}">${tt('campaint.a_shown_name_is_missing')}</span>`)}
     ${step(2, pr.tiles > 0, tt('campaint.paint_the_province'),
       `<span class="count">${ttN('campaint.tile_count',pr.tiles)}</span>`)}
+    ${pr.tiles ? '' : `<div class="cprow"><button id="cpCarve" class="${p.carve ? 'on' : ''}" onclick="cpaintCarve()"
+        title="${ttA('campaint.carve_title')}">${tt(p.carve ? 'campaint.carve_click' : 'campaint.carve')}</button>
+      <select onchange="state.cpaint.share=+this.value">${[[0.5, tt('campaint.carve_small')], [1, tt('campaint.carve_fair')], [1.5, tt('campaint.carve_large')]].map(([v, t]) =>
+        `<option value="${v}"${(p.share || 1) === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`}
     ${step(3, !!pr.settlement, tt('campaint.place_the_settlement_pixel'),
       `<button class="cpmk${p.marker === 'settlement' ? ' on' : ''}"
         data-marker="settlement">${pr.settlement
@@ -901,6 +907,84 @@ function cpaintWizHtml(){
       <button onclick="cpaintProgress()" title="${ttA('campaint.count_the_pixels_again')}">${tt('campaint.recheck')}</button>
     </div>
   </div>`;
+}
+
+/* ---------- 139: the map helpers (maphelpers.py) ----------
+
+   Each is worked out by the server and comes back as one stroke, so it is on
+   the map at once, Ctrl+Z takes it off and Save the map writes it. */
+
+function cpaintHelpersHtml(){
+  const p = state.cpaint, r = p.reach, open = p.helpOpen;
+  const rows = !r ? '' : !r.length ? `<div class="count">${tt('campaint.reach_none')}</div>`
+    : `<div class="cpreach">${r.map((x, i) => `<div class="cprow">
+        <button class="rebgo" onclick="cpaintReachShow(${i})" title="${ttA('campaint.reach_show')}">${esc(x.region)}</button>
+        <span class="count">${ttN('campaint.tile_count', x.tiles)}</span><span style="flex:1"></span>
+        ${x.to ? `<button onclick="cpaintGive(${i})" title="${ttA('campaint.reach_give_title')}">${tt('campaint.reach_give', {region: esc(x.to)})}</button>`
+          : `<span class="count">${esc(x.why)}</span>`}</div>`).join('')}</div>
+      ${r.filter(x => x.to).length > 1 ? `<div class="cprow"><button onclick="cpaintGive()">${ttN('campaint.reach_give_all', r.filter(x => x.to).length)}</button></div>` : ''}`;
+  return `<details class="cpwiz cphelp"${open ? ' open' : ''} ontoggle="state.cpaint.helpOpen=this.open"><summary class="k">${tt('campaint.helpers')}</summary>
+    <div class="cprow"><button id="cpReach" onclick="cpaintReach()"${p.busy ? ' disabled' : ''} title="${ttA('campaint.reach_title')}">${tt('campaint.reach')}</button></div>
+    ${rows}
+    <div class="cprow"><button id="cpCoast" onclick="cpaintCoast()"${p.busy ? ' disabled' : ''} title="${ttA('campaint.coast_title')}">${tt('campaint.coast')}</button>
+      <select onchange="state.cpaint.coast=this.value">${[['light', tt('campaint.coast_light')], ['medium', tt('campaint.coast_medium')], ['strong', tt('campaint.coast_strong')]].map(([v, t]) =>
+        `<option value="${v}"${(p.coast || 'medium') === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
+      <label class="cptg"><input type="checkbox"${p.even ? '' : ' checked'} onchange="state.cpaint.even=!this.checked"> ${tt('campaint.coast_ragged')}</label></div>
+  </details>`;
+}
+/* One helper's stroke onto the page's copy of the map; what it says, said. */
+async function cpaintHelp(action, body, said){
+  const r = await cpaintPost(action, body);
+  if(!r) return null;
+  if(r.error){ toast('✗ ' + r.error, 8000); cpaintPaint(); return null; }
+  if(r.changed) cpaintApply(r.changed);
+  if(said) toast(said(r), 7000);
+  return r;
+}
+async function cpaintReach(){
+  const r = await cpaintHelp('paint_reach', {});
+  if(r){ state.cpaint.reach = r.pieces; cpaintPaint(); }
+}
+/* A piece brought to the middle and coloured in, the Paint tab left open. */
+function cpaintReachShow(i){
+  const p = state.cpaint, x = p.reach && p.reach[i], v = state.cmap.view;
+  if(!x) return;
+  const [w, h] = cmapCanvasSize(), g = cpaintTrailCanvas();
+  g.clearRect(0, 0, p.trail.width, p.trail.height);
+  g.fillStyle = '#ff7a1a';
+  for(let k = 0; k < x.cells.length; k += 2) g.fillRect(x.cells[k], x.cells[k + 1], 1, 1);
+  p.showing = true;
+  v.zoom = Math.max(v.zoom, 10);
+  v.ox = w / 2 - (x.at[0] + 0.5) * v.zoom; v.oy = h / 2 - (x.at[1] + 0.5) * v.zoom; v.fitted = true;
+  cmapPaint(); cmapLocate(x.at);
+}
+async function cpaintGive(i){
+  const p = state.cpaint;
+  p.showing = false;
+  const r = await cpaintHelp('paint_give', i == null ? {} : {pieces: [p.reach[i].at]}, x => x.label);
+  if(r) await cpaintReach();
+}
+/* The part of the map on the screen is the part it smooths: what changes is
+   what is being looked at. */
+async function cpaintCoast(){
+  const p = state.cpaint, [w, h] = cmapCanvasSize();
+  const [x0, y0] = cmapTileAt(0, 0), [x1, y1] = cmapTileAt(w, h);
+  await cpaintHelp('paint_coast', {box: [x0, y0, x1, y1], strength: p.coast || 'medium', ragged: !p.even}, x => x.note || x.label);
+  cpaintPaint();
+}
+function cpaintCarve(){
+  const p = state.cpaint;
+  p.carve = !p.carve; p.marker = '';
+  if(p.carve) toast(tt('campaint.carve_click'), 5000);
+  cpaintPaint();
+}
+async function cpaintCarveAt(tile){
+  const p = state.cpaint;
+  while(p.busy) await new Promise(ok => setTimeout(ok, 100));     // the wizard may still be counting
+  const r = await cpaintHelp('paint_carve', {at: tile, share: p.share || 1}, x => x.note ? x.label + '. ' + x.note : x.label);
+  if(!r) return;
+  p.carve = false;
+  cpaintProgress();
 }
 
 function cpaintFootHtml(){

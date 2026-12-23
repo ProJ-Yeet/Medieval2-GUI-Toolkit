@@ -15590,3 +15590,39 @@ the entry alone, with one Undo.
 
 `test_weaponswap` 42. In the app on SSHIM and DaC: looked at and planned; Write was
 run on a test mod only. Not tried: the game.
+
+## Phase 139 - map helpers
+
+Built 2026-12-23. The first three are strokes of the paint session
+(`maphelpers.py`, `campaint.patch`: one stroke of many colours), so each is on the
+map at once, Ctrl+Z takes it off and *Save the map* writes it.
+
+* **Land a town cannot reach** (Campaign Map > Paint > *Helpers*): pieces of four
+  tiles and more, joined to their province by land and walled off from its town,
+  shown on the map and given one by one or all together to the province whose town
+  can walk there. Walls are impassable land, both kinds of mountains and dense
+  forest: none of the 911 characters, forts and watchtowers of SSHIM, DaC and the
+  Teutonic campaign starts on one. Rivers are not walls (fords, bridges). SSHIM has
+  48 pieces, 15 with a taker; DaC 112 and 25; Teutonic none. The source counts low
+  mountains as open ground, and so finds other pieces.
+* **Carve a province out** (the new region's second step): click where the town
+  should stand. A tile goes over when the way to the new town is so many times
+  shorter than to its own (a ratio closes round the town; the source's difference
+  ran away in arms), until it has 0.85 of its neighbours' mean size. Neighbours keep
+  their town, their port and a three-tile way between them, and stay whole.
+* **Smooth the coast in view**: at the heights layer's resolution, twice the tiles'.
+  A pixel changes sides only where that joins and cuts nothing, on the pixels and on
+  the tiles the game reads from them, so no strait, islet or land bridge comes or
+  goes; the source mends that afterwards. Towns, ports, rivers and all a campaign
+  places keep their ground. The change in the tiles is small, in the drawn coast not.
+* **Split by province** (Mercenaries): one pool for each province, in the old one's
+  place. The stock is shared out so the map keeps its total, the men it starts with
+  dealt out one province at a time; a pool holds at least one of each, and the plan
+  says how much that adds. Or each gets the whole stock.
+* **Typical for its size** (Settlement): the building lines at least half of the
+  campaign's settlements of that kind and size have, among those whose owner may
+  build them, at the level most have. The campaign is the list: the source's lists
+  name Stainless Steel's buildings. Nothing is taken away.
+
+`test_phase139` 43. In the app on SSHIM and DaC: each one run and undone or only
+planned. Not tried: a save on an installed mod, the game.

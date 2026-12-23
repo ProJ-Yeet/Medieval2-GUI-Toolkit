@@ -346,6 +346,12 @@ show the unsaved map rather than the one on disk.
   POST /api/map/recolour_cancel -> forget the pending recolour; the pixels
                                     stay on the undo stack
   POST /api/map/paint_undo|_redo -> one step of the unlimited stack
+  POST /api/map/paint_reach      -> land a province's town cannot walk to, and who could have it;
+                                    paint_give {pieces?} hands it over, paint_carve {at,share?}
+                                    grows the wizard's province there, paint_coast {box,strength,
+                                    ragged} smooths a coast: each one stroke (maphelpers.py)
+  POST /api/map/settlement_typical -> {region,kind,level,owner} -> the buildings most of
+                                    the campaign's settlements of that kind and size start with
   POST /api/map/paint_state      -> what is unsaved, without changing anything
   POST /api/map/paint_discard    -> throw the session away and re-read the disk
   GET  /api/map/spawns?mod=&campaign=\n                                 -> 37a. Everything the campaign script\n                                    spawns and where: the armies, their\n                                    units, the province each lands in and\n                                    which are at sea. Read-only\n  POST /api/map/spawn_export     -> the same list as a CSV in the cache\n                                    folder. The script is never written\n  GET  /api/map/rebels?mod=&campaign=
@@ -796,7 +802,7 @@ from . import menusheets
 from . import stratscene
 from . import manytowns
 from . import packdupes
-from . import ancillaries, areaeffects, campimport, edbimport, mapbundle, osmmap, osmsites, settlemodel, heroabilities, hordestart, walls, characters, charmodels, projectzip, campaint, campdb, campevents, campfiles, campmap, campnew, campstrat, cas, casanim, animedit, animpack, animslot, animview, modelexport, launchcheck, packhouse, settlemech, fileswap, factionsites, sidefiles, banners, changesets, health, climatenew, guilds, mapcheck, mapfe, mapquery, mapterrain, mercpools, regiondel, edusort, factionaudit, factionbring, factionclone, factions, images, mesh, minorfiles, namekeys, portrecords, rawtext, rebelpools, renames, soundbanks, soundscripts, spawns, sprites, stratcamp, stratchar, stratedit, stratobj, strings, traits, triggers, winconds
+from . import ancillaries, areaeffects, campimport, edbimport, mapbundle, maphelpers, osmmap, osmsites, settlemodel, heroabilities, hordestart, walls, characters, charmodels, projectzip, campaint, campdb, campevents, campfiles, campmap, campnew, campstrat, cas, casanim, animedit, animpack, animslot, animview, modelexport, launchcheck, packhouse, settlemech, fileswap, factionsites, sidefiles, banners, changesets, health, climatenew, guilds, mapcheck, mapfe, mapquery, mapterrain, mercpools, regiondel, edusort, factionaudit, factionbring, factionclone, factions, images, mesh, minorfiles, namekeys, portrecords, rawtext, rebelpools, renames, soundbanks, soundscripts, spawns, sprites, stratcamp, stratchar, stratedit, stratobj, strings, traits, triggers, winconds
 from . import lookalike, marks, unitlib, unrecruitable, unusedunits
 from . import eop as _eop
 from . import logutil
@@ -4266,6 +4272,14 @@ class Handler(BaseHTTPRequestHandler):
             if u.path in ("/api/map/settlement_plan", "/api/map/settlement_apply"):
                 return self._json(self._settlement(
                     u.path.rsplit("_", 1)[-1], body))
+            if u.path == "/api/map/settlement_typical":
+                # 139: what a settlement of this kind and size starts with here
+                try:
+                    facts = self.registry.map_facts(body["mod"], body.get("campaign") or "")
+                    return self._json(stratedit.typical_buildings(facts, str(body.get("region") or ""), str(body.get("kind") or "city"),
+                                                                  str(body.get("level") or ""), str(body.get("owner") or "")))
+                except (KeyError, campmap.MapError, ModDataError, OSError) as e:
+                    return self._json({"error": str(e)})
             if u.path in ("/api/map/character_plan", "/api/map/character_apply"):
                 return self._json(self._character(
                     u.path.rsplit("_", 1)[-1], body))
@@ -6023,6 +6037,14 @@ class Handler(BaseHTTPRequestHandler):
                 out = osmmap.paint_boundary(sess, body)
             elif action == "osm_water":
                 out = osmmap.paint_water(sess, body)
+            elif action == "paint_reach":                  # 139: the map helpers
+                out = maphelpers.unreachable(sess)
+            elif action == "paint_give":
+                out = maphelpers.give_away(sess, body)
+            elif action == "paint_carve":
+                out = maphelpers.carve(sess, body)
+            elif action == "paint_coast":
+                out = maphelpers.smooth_coast(sess, body)
             elif action in ("paint_plan", "paint_apply"):
                 plan = campaint.plan_paint(sess)
                 out = {"plan": plan.payload(), "state": sess.state()}

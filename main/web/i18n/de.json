@@ -1205,6 +1205,15 @@
   ],
   "unitlib.intro": [
    "transfer"
+  ],
+  "campaint.carve_title": [
+   "port_verb"
+  ],
+  "eng.maphelpers.no_port": [
+   "port_verb"
+  ],
+  "eng.maphelpers.at_a_port": [
+   "port_verb"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Ein Charakter hat pro Typ ein Gefolgsmitglied; das ist also das, was ein neues ersetzt",
@@ -15650,5 +15659,61 @@
  "eng.weaponswap.one_look": "{unit} hat {n} Aussehen für seine Rüstungsstufen; alle werden zu diesem Modell",
  "eng.weaponswap.too_many": "Das Modell hätte mehr als die 65,536 Vertices, die ein .mesh enthalten kann",
  "eng.weaponswap.other_size": "{donor} ist für einen Körper anderer Größe als {entry} gebaut: Er bewegt sich wie dieser Körper und wird verzogen. Nimm die Waffe von jemandem gleicher Größe",
- "armory.swap_fits_attach": "Das Bild der Waffe liegt nun auf freiem Platz des Attachment-Blatts."
+ "armory.swap_fits_attach": "Das Bild der Waffe liegt nun auf freiem Platz des Attachment-Blatts.",
+ "campaint.helpers": "Helfer",
+ "campaint.reach": "Land, das eine Stadt nicht erreichen kann",
+ "campaint.reach_title": "Findet Land einer Provinz, das ihre eigene Stadt nicht zu Fuß erreichen kann, weil unpassierbares Gelände, Berge oder dichter Wald dazwischenliegen. Flüsse zählen nicht: Furten und Brücken führen über sie hinweg.",
+ "campaint.reach_none": "Jede Stadt kann das ganze Land ihrer Provinz erreichen.",
+ "campaint.reach_show": "Auf der Karte anzeigen",
+ "campaint.reach_give": "An {region} geben",
+ "campaint.reach_give_title": "Dieses Land geht an die Provinz, deren Stadt es erreichen kann. Ein Zug: Rückgängig macht ihn rückgängig.",
+ "campaint.reach_give_all": {
+  "one": "{count} Stück Land an den Nachbarn geben",
+  "other": "Alle {count} Stücke Land an ihre Nachbarn geben"
+ },
+ "campaint.coast": "Küste in der Ansicht glätten",
+ "campaint.coast_title": "Zeichnet die Küste, die auf dem Bildschirm ist, ohne ihre Stufen neu, und zwar in den Ebenen Regionen, Höhen, Bodentypen und Klima. Städte, Häfen, Flüsse, Armeen, Forts und Ressourcen behalten ihren Boden, und keine Meerenge, Insel oder Landbrücke entsteht oder verschwindet.",
+ "campaint.coast_light": "leicht",
+ "campaint.coast_medium": "deutlich",
+ "campaint.coast_strong": "stark",
+ "campaint.coast_ragged": "kleine Buchten und Landspitzen",
+ "campaint.carve": "Für mich herausschneiden",
+ "campaint.carve_click": "Klicke auf der Karte, wo die Stadt stehen soll",
+ "campaint.carve_small": "eine halbe passende Größe",
+ "campaint.carve_fair": "eine passende Größe",
+ "campaint.carve_large": "eineinhalb passende Größen",
+ "stratedit.typical": "Typisch für diese Größe",
+ "stratedit.typical_title": "Fügt Gebäude hinzu, mit denen mindestens die Hälfte der Siedlungen dieser Art und Größe in dieser Kampagne beginnt, und zwar auf der Stufe, die die meisten haben. Nichts wird entfernt.",
+ "stratedit.typical_none": {
+  "one": "Nur {count} andere Siedlung dieser Art und Größe in dieser Kampagne: zu wenige als Vergleich.",
+  "other": "Die {count} anderen Siedlungen dieser Art und Größe in dieser Kampagne haben kein gemeinsames Gebäude als Vergleich."
+ },
+ "stratedit.typical_done": "{added} hinzugefügt und {raised} verbessert, basierend auf {of} anderen Siedlungen dieser Art und Größe. Prüfe das Ergebnis und speichere dann.",
+ "mercs.split": "Nach Provinz aufteilen",
+ "mercs.split_title": "Ein Pool pro Provinz, jeder mit all ihren Einheiten. So leert eine Anwerbung in einer Provinz nicht mehr die anderen Pools.",
+ "mercs.split_share": "Beim Aufteilen Vorrat verteilen",
+ "mercs.split_share_title": "Teilt die Anzahl und die Wiederauffüllungsgeschwindigkeit durch die Zahl der Provinzen, sodass es auf der ganzen Karte ungefähr so viele gibt wie zuvor. Aus: Jeder neue Pool erhält den vollen Vorrat des alten Pools.",
+ "mercs.split_what": "{pool} nach Provinz aufteilen",
+ "eng.maphelpers.carved": "{name} aus {donors} herausgeschnitten",
+ "eng.maphelpers.smoothed": "Küste geglättet, {land} Kacheln zu Land und {sea} zu Meer gemacht",
+ "eng.maphelpers.no_way_in": "Keine Stadt einer Provinz kann dorthin gelangen",
+ "eng.maphelpers.nothing_to_give": "Es gibt kein solches Landstück zum Abgeben; suche erneut danach",
+ "eng.maphelpers.open_the_record": "Öffne zuerst den Datensatz der neuen Region: Das Land braucht eine Farbe zum Anmalen",
+ "eng.maphelpers.painted_already": "{name} hat bereits Land: Mache das zuerst rückgängig oder fahre mit dem Pinsel fort",
+ "eng.maphelpers.no_seat": "Keine Kachel nahe {x},{y} eignet sich für eine Stadt: Sie braucht freies Land innerhalb einer Provinz und muss {gap} Kacheln von der nächsten Stadt entfernt sein",
+ "eng.maphelpers.no_land": "Dort ist kein Platz für eine Provinz: Die Städte und Häfen ringsum behalten ihr eigenes Land",
+ "eng.maphelpers.box_too_small": "Dieser Kartenausschnitt ist zu klein: mindestens 5 mal 5 Kacheln",
+ "eng.maphelpers.smooth_already": "Dort gibt es nichts zu glätten: Die Küste ist bereits gleichmäßig, oder alles ist von Städten, Häfen, Flüssen und Armeen belegt",
+ "eng.maphelpers.click_the_town": "Klicke auf die Kachel, wo die Stadt stehen soll",
+ "eng.maphelpers.no_box": "Wähle den Kartenausschnitt zum Glätten",
+ "eng.mercpools.one_province_only": "{name} umfasst nur eine oder keine Provinz: Es gibt nichts aufzuteilen",
+ "eng.mercpools.split_reads_back": "Abgelehnt: Die aufgeteilten Pools würden beim erneuten Einlesen nicht jeweils als eine Provinz erkannt",
+ "eng.mercpools.split_holds_more": "Ein Pool enthält mindestens eine Einheit jeder Art. Zusammen können die neuen Pools daher {now} Einheiten fassen, während der alte {was} fasste",
+ "eng.maphelpers.gave": {
+  "one": "{count} Stück Land, das seine Stadt nicht erreichen konnte, an einen Nachbarn gegeben",
+  "other": "{count} Stücke Land, die ihre Städte nicht erreichen konnten, an Nachbarn gegeben"
+ },
+ "campaint.carve_title": "Klicke, wo die Stadt stehen soll: Die Provinz wächst aus ihren Nachbarn auf eine passende Größe und Stadt und Hafen werden platziert. Die Nachbarn behalten ihre Städte, Häfen und den Weg zwischen ihnen.",
+ "eng.maphelpers.no_port": "Keine Küste nahe der Stadt eignet sich für einen Hafen: Platziere einen von Hand oder verzichte darauf",
+ "eng.maphelpers.at_a_port": "Es steht an einem Hafen, dessen Land ihm selbst gehört"
 }

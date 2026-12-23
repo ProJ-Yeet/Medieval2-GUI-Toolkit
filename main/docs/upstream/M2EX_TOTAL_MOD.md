@@ -1,7 +1,7 @@
 # M2EX Total Mod (SS6.3) - comparison and staged plan
 
-Reviewed 2026-12-23 for planning. Phases 132 to 138 were built from it the same
-day (`ROADMAP_ARCHIVE.md`); 139 to 141 are in `ROADMAP.md`. This file holds the
+Reviewed 2026-12-23 for planning. Phases 132 to 139 were built from it the same
+day (`ROADMAP_ARCHIVE.md`); 140 and 141 are in `ROADMAP.md`. This file holds the
 evidence behind them, as it stood at the review.
 
 ## Source and permission

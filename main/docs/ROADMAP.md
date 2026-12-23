@@ -958,7 +958,7 @@ rows, which became Phases 56-73 and 25-27. Their write-ups are in
 `ROADMAP_ARCHIVE.md`, with how the ratings were reconciled with the 2026-09-05
 triage board.
 
-## Phases 139 to 141 - from M2EX Total Mod, planned 2026-12-23
+## Phases 140 and 141 - from M2EX Total Mod, planned 2026-12-23
 
 Planned only, on the user's word ("just document it and mark all the changes
 that we can do in stages and dont directly go onto it"): **none of these starts
@@ -968,11 +968,10 @@ a sitting, M a feature, L several features. In the recommended order:
 
 | Phase | Stage | Pieces | Size | Needs |
 |---|---|---|---|---|
-| **139** | Map helpers | **a** land a town cannot reach; **b** carve a province out of its neighbours; **c** smooth a coast; **d** split a mercenary pool by province; **e** starting buildings by size | L | - |
 | **140** | M2EX add-ons | **a** army sort; **b** upcoming events; **c** recruitment filter; **d** recruiting for forts; **e** unit upgrades; **f** map tint | L | M2EX to test on |
 | **141** | Wider battle settlements | towns and castles stretched for large units | L | a decision, and its provenance settled |
 
-132 to 138 were built on 2026-12-23 and are in the archive.
+132 to 139 were built on 2026-12-23 and are in the archive.
 
 ## Phase 119 - Keyforce Tools ported, through a hidden Blender
 

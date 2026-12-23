@@ -1097,6 +1097,15 @@
   ],
   "eng.weaponswap.too_many": [
    "mesh"
+  ],
+  "campaint.carve_title": [
+   "port_verb"
+  ],
+  "eng.maphelpers.no_port": [
+   "port_verb"
+  ],
+  "eng.maphelpers.at_a_port": [
+   "port_verb"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Postać może mieć po jednym akcesorium każdego typu. Nowe akcesorium zastąpi więc właśnie to.",
@@ -16486,5 +16495,67 @@
  "eng.weaponswap.no_shot": "{mod} nie ma pocisku {name}, którym strzela {unit}",
  "eng.weaponswap.one_look": "{unit} ma {n} wyglądów dla poziomów pancerza; wszystkie staną się tym modelem",
  "eng.weaponswap.other_size": "{donor} jest zbudowany dla ciała o innym rozmiarze niż {entry}: będzie poruszać się jak to ciało i ulegnie zniekształceniu. Weź broń od kogoś tego samego rozmiaru",
- "eng.weaponswap.too_many": "Model miałby więcej niż 65,536 wierzchołków, które może zawierać .mesh"
+ "eng.weaponswap.too_many": "Model miałby więcej niż 65,536 wierzchołków, które może zawierać .mesh",
+ "campaint.helpers": "Narzędzia",
+ "campaint.reach": "Teren, do którego miasto nie może dotrzeć",
+ "campaint.reach_title": "Wyszukuje teren prowincji, do którego jej własne miasto nie może dojść, bo oddzielają je nieprzebyte obszary, góry lub gęsty las. Rzeki się nie liczą: można je przekroczyć brodem lub mostem.",
+ "campaint.reach_none": "Każde miasto może dojść do całego terenu swojej prowincji.",
+ "campaint.reach_show": "Pokaż na mapie",
+ "campaint.reach_give": "Przekaż do {region}",
+ "campaint.reach_give_title": "Ten teren trafi do prowincji, której miasto może do niego dojść. Jeden ruch: Cofnij przywraca poprzedni stan.",
+ "campaint.reach_give_all": {
+  "one": "Przekaż {count} kawałek sąsiadce",
+  "few": "Przekaż {count} kawałki sąsiadkom",
+  "many": "Przekaż {count} kawałków sąsiadkom",
+  "other": "Przekaż {count} kawałka sąsiadkom"
+ },
+ "campaint.coast": "Wygładź widoczne wybrzeże",
+ "campaint.coast_title": "Rysuje od nowa, bez schodków, wybrzeże widoczne na ekranie: w warstwach regionów, wysokości, rodzajów podłoża i klimatów. Miasta, porty, rzeki, armie, forty i surowce zachowują swój grunt, a żadna cieśnina, wyspa ani przesmyk nie powstaje i nie znika.",
+ "campaint.coast_light": "lekko",
+ "campaint.coast_medium": "wyraźnie",
+ "campaint.coast_strong": "mocno",
+ "campaint.coast_ragged": "małe zatoki i przylądki",
+ "campaint.carve": "Wytnij za mnie",
+ "campaint.carve_click": "Kliknij na mapie miejsce, w którym ma stanąć miasto",
+ "campaint.carve_small": "połowa odpowiedniego rozmiaru",
+ "campaint.carve_fair": "odpowiedni rozmiar",
+ "campaint.carve_large": "półtora odpowiedniego rozmiaru",
+ "stratedit.typical": "Typowe dla tego rozmiaru",
+ "stratedit.typical_title": "Dodaje budynki początkowe, które ma co najmniej połowa osad tego samego rodzaju i rozmiaru w tej kampanii, na poziomie posiadanym przez większość. Niczego nie usuwa.",
+ "stratedit.typical_none": {
+  "one": "Tylko {count} inna osada tego rodzaju i rozmiaru w tej kampanii: za mało, by posłużyć za punkt odniesienia.",
+  "few": "Pozostałe {count} osady tego rodzaju i rozmiaru w tej kampanii nie mają wspólnego budynku, który mógłby posłużyć za punkt odniesienia.",
+  "many": "Pozostałych {count} osad tego rodzaju i rozmiaru w tej kampanii nie ma wspólnego budynku, który mógłby posłużyć za punkt odniesienia.",
+  "other": "Pozostałe {count} osad tego rodzaju i rozmiaru w tej kampanii nie mają wspólnego budynku, który mógłby posłużyć za punkt odniesienia."
+ },
+ "stratedit.typical_done": "Dodano {added}, a {raised} ulepszono, na podstawie {of} innych osad tego rodzaju i rozmiaru. Sprawdź wynik, a potem zapisz.",
+ "mercs.split": "Podziel według prowincji",
+ "mercs.split_title": "Jedna pula na prowincję, każda z wszystkimi swoimi jednostkami, dzięki czemu wynajęcie z jednej nie uszczupla już pozostałych.",
+ "mercs.split_share": "przy podziale rozdziel zapasy",
+ "mercs.split_share_title": "Dzieli liczbę jednostek i tempo ich odnawiania przez liczbę prowincji, aby na całej mapie było ich mniej więcej tyle co wcześniej. Wył.: każda nowa pula otrzymuje pełne zapasy starej puli.",
+ "mercs.split_what": "podziel {pool} według prowincji",
+ "eng.maphelpers.carved": "{name} wycięto z {donors}",
+ "eng.maphelpers.smoothed": "wygładzono wybrzeże, {land} kafelki zamieniono w ląd, a {sea} w morze",
+ "eng.maphelpers.no_way_in": "żadne miasto z żadnej prowincji nie może tam dojść",
+ "eng.maphelpers.nothing_to_give": "nie ma takiego kawałka terenu do przekazania; wyszukaj go ponownie",
+ "eng.maphelpers.open_the_record": "najpierw otwórz rekord nowego regionu: teren potrzebuje koloru, by go pomalować",
+ "eng.maphelpers.painted_already": "{name} ma już teren: najpierw cofnij tę czynność albo kontynuuj pędzlem",
+ "eng.maphelpers.no_seat": "żaden kafelek w pobliżu {x},{y} nie nadaje się pod miasto: potrzebny jest wolny teren w prowincji, w odległości {gap} kafelków od najbliższego miasta",
+ "eng.maphelpers.no_land": "nie ma tam miejsca na prowincję: okoliczne miasta i porty zachowują swój teren",
+ "eng.maphelpers.box_too_small": "ten obszar mapy jest za mały: potrzeba co najmniej 5 na 5 kafelków",
+ "eng.maphelpers.smooth_already": "nie ma tu czego wygładzać: wybrzeże jest już równe albo całe zajmują miasta, porty, rzeki i armie",
+ "eng.maphelpers.click_the_town": "kliknij kafelek, na którym ma stanąć miasto",
+ "eng.maphelpers.no_box": "wybierz obszar mapy do wygładzenia",
+ "eng.mercpools.one_province_only": "{name} obejmuje tylko jedną prowincję albo żadnej: nie ma czego dzielić",
+ "eng.mercpools.split_reads_back": "odrzucono: po ponownym odczycie podzielone pule nie byłyby rozpoznawane jako po jednej prowincji",
+ "eng.mercpools.split_holds_more": "pula zawiera co najmniej jedną jednostkę każdego rodzaju, więc nowe pule mogą pomieścić razem {now}, podczas gdy stara mieściła {was}",
+ "eng.maphelpers.gave": {
+  "one": "{count} kawałek terenu, do którego miasto nie mogło dojść, przekazano sąsiadce",
+  "few": "{count} kawałki terenu, do których miasta nie mogły dojść, przekazano sąsiadkom",
+  "many": "{count} kawałków terenu, do których miasta nie mogły dojść, przekazano sąsiadkom",
+  "other": "{count} kawałka terenu, do których miasta nie mogły dojść, przekazano sąsiadkom"
+ },
+ "campaint.carve_title": "Kliknij miejsce, w którym ma stanąć miasto: prowincja rozrasta się kosztem sąsiadek do odpowiednich rozmiarów, a jej miasto i port zostają umieszczone. Sąsiadki zachowują swoje miasta, porty oraz przejście między nimi.",
+ "eng.maphelpers.no_port": "żadne wybrzeże w pobliżu miasta nie nadaje się pod port: umieść go ręcznie albo z niego zrezygnuj",
+ "eng.maphelpers.at_a_port": "znajduje się przy porcie, którego teren pozostaje jego własnością"
 }

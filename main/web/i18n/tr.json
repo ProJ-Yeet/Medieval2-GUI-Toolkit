@@ -670,6 +670,15 @@
   ],
   "eng.weaponswap.too_many": [
    "vertex"
+  ],
+  "campaint.carve_title": [
+   "port_verb"
+  ],
+  "eng.maphelpers.no_port": [
+   "port_verb"
+  ],
+  "eng.maphelpers.at_a_port": [
+   "port_verb"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Bir karakter'de tür başına bir ancillary bulunur; dolayısıyla yenisi bunun yerini alır",
@@ -15115,5 +15124,61 @@
  "armory.swap_done_unit": "{entry} model girdisi yazıldı; {unit} artık onu kullanıyor",
  "armory.swap_choice_skip": "Yalnızca model girdisi, şimdilik birim yok",
  "eng.weaponswap.no_entry": "{mod} modunda {entry} model girdisi yok",
- "eng.weaponswap.name_taken": "{mod} modunda {entry} model girdisi zaten var"
+ "eng.weaponswap.name_taken": "{mod} modunda {entry} model girdisi zaten var",
+ "campaint.helpers": "Araçlar",
+ "campaint.reach": "Bir şehrin ulaşamadığı arazi",
+ "campaint.reach_title": "Arada geçilmez arazi, dağlar veya yoğun orman bulunduğu için bir eyaletin kendi şehrinin ulaşamadığı arazisini bulur. Nehirler sayılmaz: sığlıklar ve köprülerle geçilebilirler.",
+ "campaint.reach_none": "Her şehir kendi eyaletindeki tüm araziye ulaşabilir.",
+ "campaint.reach_show": "Haritada göster",
+ "campaint.reach_give": "{region} bölgesine ver",
+ "campaint.reach_give_title": "Bu arazi, şehri oraya ulaşabilen eyalete geçer. Tek hamle: Geri al ile geri alınır.",
+ "campaint.reach_give_all": {
+  "one": "{count} arazi parçasını komşusuna ver",
+  "other": "{count} arazi parçasını komşularına ver"
+ },
+ "campaint.coast": "Görünen kıyıyı düzleştir",
+ "campaint.coast_title": "Ekranda görünen kıyıyı basamakları olmadan yeniden çizer; bölge, yükseklik, zemin türü ve iklim katmanlarını birlikte değiştirir. Şehirler, limanlar, nehirler, ordular, hisarlar ve kaynaklar kendi zemininde kalır; hiçbir boğaz, ada ya da kara köprüsü oluşmaz veya kaybolmaz.",
+ "campaint.coast_light": "biraz",
+ "campaint.coast_medium": "belirgin biçimde",
+ "campaint.coast_strong": "büyük ölçüde",
+ "campaint.coast_ragged": "küçük koylar ve burunlar",
+ "campaint.carve": "Benim için oluştur",
+ "campaint.carve_click": "Haritada şehrin kurulacağı yere tıkla",
+ "campaint.carve_small": "uygun büyüklüğün yarısı",
+ "campaint.carve_fair": "uygun büyüklük",
+ "campaint.carve_large": "uygun büyüklüğün bir buçuğu",
+ "stratedit.typical": "Büyüklüğüne göre tipik",
+ "stratedit.typical_done": "{of} başka yerleşime göre {added} eklendi, {raised} yükseltildi. Sonucu gözden geçir, sonra kaydet.",
+ "mercs.split": "Eyalete göre böl",
+ "mercs.split_title": "Her eyalet için, tüm birimlerini içeren ayrı bir havuz oluşturur. Böylece bir eyalette kiralananlar diğerlerinin stokunu azaltmaz.",
+ "mercs.split_share": "bölerken stoğu paylaştır",
+ "mercs.split_share_title": "Miktarı ve yenilenme hızını eyalet sayısına böler; böylece haritanın genelinde öncekine yakın sayıda birim kalır. Kapalı: her yeni havuza eski havuzun tüm stoğu verilir.",
+ "mercs.split_what": "{pool} eyaletlere göre böl",
+ "eng.maphelpers.carved": "{name}, {donors} içinden oluşturuldu",
+ "eng.maphelpers.smoothed": "kıyı düzleştirildi, {land} karo karaya ve {sea} karo denize dönüştü",
+ "eng.maphelpers.no_way_in": "hiçbir eyaletin hiçbir şehri oraya ulaşamıyor",
+ "eng.maphelpers.nothing_to_give": "verilecek böyle bir arazi parçası yok; yeniden ara",
+ "eng.maphelpers.open_the_record": "önce yeni bölgenin kaydını aç: araziyi boyamak için bir renge ihtiyacı var",
+ "eng.maphelpers.painted_already": "{name} zaten araziye sahip: önce bu işlemi geri al ya da fırçayla devam et",
+ "eng.maphelpers.no_seat": "{x},{y} yakınında şehir kurulabilecek karo yok: eyalet içinde açık arazi ve en yakın şehirden {gap} karo uzaklık gerekir",
+ "eng.maphelpers.no_land": "orada eyalet için yer yok: çevredeki şehirler ve limanlar kendi arazilerini korur",
+ "eng.maphelpers.box_too_small": "haritanın bu kısmı çok küçük: en az 5'e 5 karo olmalı",
+ "eng.maphelpers.smooth_already": "burada düzleştirilecek bir şey yok: kıyı zaten düzgün ya da tamamı şehirler, limanlar, nehirler ve ordular tarafından kaplı",
+ "eng.maphelpers.click_the_town": "Şehrin kurulacağı karoya tıkla",
+ "eng.maphelpers.no_box": "düzleştirilecek harita kısmını seç",
+ "eng.mercpools.one_province_only": "{name} yalnızca bir eyaleti kapsıyor ya da hiçbirini: bölecek bir şey yok",
+ "eng.mercpools.split_reads_back": "reddedildi: bölünen havuzlar yeniden okunduğunda her biri tek bir eyalet olarak tanınamaz",
+ "eng.mercpools.split_holds_more": "bir havuz her birim türünden en az bir tane içerir; bu nedenle yeni havuzlar toplamda {now} birim alabilir, eski havuz ise {was} alabiliyordu",
+ "eng.maphelpers.gave": {
+  "one": "Şehrinin ulaşamadığı {count} arazi parçası komşuya verildi",
+  "other": "Şehirlerinin ulaşamadığı {count} arazi parçası komşulara verildi"
+ },
+ "campaint.carve_title": "Şehrin kurulacağı yere tıkla: eyalet komşularından pay alarak uygun büyüklüğe ulaşır, şehri ve limanı yerleştirilir. Komşular şehirlerini, limanlarını ve aralarındaki geçişi korur.",
+ "eng.maphelpers.no_port": "şehrinin yakınında liman kurulabilecek kıyı yok: limanı elle yerleştir ya da onsuz devam et",
+ "eng.maphelpers.at_a_port": "bir limanda bulunuyor; limanın arazisi kendisine ait kalır",
+ "stratedit.typical_title": "Bu kampanyada aynı tür ve büyüklükteki yerleşimlerin en az yarısında başlangıçta bulunan binaları, çoğunluğun sahip olduğu seviyede ekler. Hiçbir şey kaldırılmaz.",
+ "stratedit.typical_none": {
+  "one": "Bu kampanyada bu tür ve büyüklükte yalnızca {count} başka yerleşim var: karşılaştırmak için çok az.",
+  "other": "Bu kampanyada bu tür ve büyüklükteki diğer {count} yerleşimin ortak bir binası yok."
+ }
 }

@@ -277,11 +277,14 @@ function mcpProvinceHtml(d){
 }
 
 function mcpPoolsHtml(d){
-  return `<div class="reblist">${(d.pools || []).map(p => {
+  return `<label class="count" title="${ttA('mercs.split_share_title')}"><input type="checkbox"${state.mcp.whole ? '' : ' checked'}
+      onchange="state.mcp.whole=!this.checked"> ${tt('mercs.split_share')}</label>
+    <div class="reblist">${(d.pools || []).map(p => {
     const hire = p.units.filter(u => u.hire === 'yes').length;
     return `<div class="rebrow" style="flex-wrap:wrap">
       <span class="rebnm">${esc(p.name)}</span>
       <span class="count">${tt('mercs.provinces_and_lines',{provinces:ttN('mercs.province_count',p.regions.length),lines:ttN('mercs.line_count',p.units.length),x:state.mcp.faction ? tt('mercs.hireable_now',{hire}) : ''})}</span>
+      ${p.regions.length > 1 ? `<button class="mini" onclick="mcpSplit('${q1(esc(p.name))}')" title="${ttA('mercs.split_title')}">${tt('mercs.split')}</button>` : ''}
       <div style="flex:1 0 100%">${p.regions.map(r => `<button class="rebgo"
         onclick="mcpGo('${q1(esc(r))}')">${esc(r)}</button>`).join(' ')}</div>
     </div>`;
@@ -496,6 +499,11 @@ function mcpRegionName(d, low){
 async function mcpKeepIn(region, pool){
   await mcpWrite({action: 'region_move', region, pool},
                  tt('mercs.keep_in_alone',{region,pool}));
+}
+
+//: 139: one pool for each of its provinces, the stock shared out unless unticked
+async function mcpSplit(pool){
+  await mcpWrite({action: 'pool_split', pool, share: !state.mcp.whole}, tt('mercs.split_what', {pool}));
 }
 
 async function mcpSave(){

@@ -492,6 +492,69 @@ def settlement_detail(facts, region: str) -> dict:
     }
 
 
+#: 139: a building is typical where this share of the towns that could have it do
+TYPICAL = 0.5
+
+
+def typical_buildings(facts, region: str, kind: str, level: str, owner: str) -> dict:
+    """139: what a settlement of this kind and size starts with, by the
+    campaign's own habit: the building lines at least half of the others of its
+    kind and size have, each at the level most of them have it at.
+
+    A line counts only among those whose owner may build it (a mosque says
+    nothing about Christian towns), a harbour only among those with a port. The
+    level is one the owner may build at this size; where the usual one is not,
+    the best below it. M2EX Total Mod's ``settlement_presets.py`` (MIT) is the
+    idea; its lists were Stainless Steel's, so here the campaign is the list.
+    """
+    from . import buildings as edb_mod
+    from .campmap import MapError
+    sf = getattr(facts, "strat", None)
+    if sf is None:
+        raise MapError(_i18n.msg("eng.stratedit.could_not_be_read_so_this", "{strat_rel} could not be read, so this map has no campaign to edit", strat_rel=facts.strat_rel))
+    voc = Vocabulary(facts, sf)
+    cultures = {k.lower(): v for k, v in (facts.mod.faction_cultures or {}).items()}
+    blocks = {b.name: b for line in (facts.mod.edb.buildings if voc.have_edb else []) for b in line.blocks}
+    order = {line.name: [b.name for b in line.blocks] for line in (facts.mod.edb.buildings if voc.have_edb else [])}
+
+    def may(lvl: str, who: str) -> bool:
+        b = blocks.get(lvl)
+        return b is None or not cultures or who.lower() in edb_mod._pool_factions(b.requires, cultures)
+    index = facts.cm.index if getattr(facts, "cm", None) is not None else None
+    ports = {r.name.lower() for r in index.regions if r.port} if index is not None else set()
+    group, ashore = [], {}
+    for n in sf.of_kind("settlement"):
+        name = str(n.get("region") or "")
+        for b in sf.children_of(n, "building"):
+            ashore[b.name] = ashore.get(b.name, True) and name.lower() in ports
+        if name.lower() == region.strip().lower() or str(n.get("level")) != level or str(n.get("settlement_type") or "city") != kind:
+            continue
+        f = faction_of(sf, n)
+        group.append((str(f.get("name") or f.name) if f else "", name.lower() in ports,
+                      {b.name: str(b.get("level") or "") for b in sf.children_of(n, "building")}))
+    rows = []
+    for line in dict.fromkeys(k for _o, _p, have in group for k in have):
+        holders = [g for g in group if line in g[2]]
+        harbour = ashore[line]                             # nowhere on the map without a port
+        if harbour and region.strip().lower() not in ports:
+            continue
+        could = [g for g in group if line in g[2] or
+                 (any(may(l, g[0]) for l in order.get(line, [])) and (g[1] or not harbour))]
+        if len(holders) < 2 or len(holders) < TYPICAL * len(could):
+            continue
+        levels: Dict[str, int] = {}
+        for g in holders:
+            levels[g[2][line]] = levels.get(g[2][line], 0) + 1
+        ladder = order.get(line, [])
+        usual = max(levels, key=lambda l: (levels[l], -ladder.index(l) if l in ladder else 0))
+        fits = [l for l in ladder[:ladder.index(usual) + 1] if may(l, owner) and not
+                any(f["code"] in ("building.pin", "building.min", "building.max") for f in check_settlement(voc, kind, level, 0, 0, [(line, l)]))] \
+            if usual in ladder else [usual]
+        if fits:
+            rows.append({"line": line, "level": fits[-1], "have": len(holders), "of": len(could)})
+    return {"ok": True, "buildings": rows, "of": len(group), "order": order}
+
+
 #: The castle names ``descr_settlement_mechanics.xml`` gives each rung of the
 #: ladder (a castle has no village). Vanilla's file spells the first one
 #: ``moot_and_bailey``, so both spellings are looked for.

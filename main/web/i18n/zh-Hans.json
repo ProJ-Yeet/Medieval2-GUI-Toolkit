@@ -977,6 +977,15 @@
   ],
   "eng.weaponswap.too_many": [
    "mesh"
+  ],
+  "eng.maphelpers.no_port": [
+   "port_verb"
+  ],
+  "eng.maphelpers.at_a_port": [
+   "port_verb"
+  ],
+  "campaint.carve_title": [
+   "port_verb"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "人物每种类型只能持有一个随从，因此此项决定新随从会替换哪个随从",
@@ -14944,5 +14953,58 @@
  "eng.weaponswap.too_many": "模型的顶点数会超过 .mesh 可容纳的 65,536 个",
  "armory.swap_from_mod": "来自模组",
  "eng.weaponswap.no_skeleton": "{mod} 没有使用骨架 {skeletons} 动作的模型。请先用 Unit Transfer 转移一个使用该骨架的部队。",
- "eng.weaponswap.no_shot": "{mod} 没有 {unit} 发射的投射物 {name}"
+ "eng.weaponswap.no_shot": "{mod} 没有 {unit} 发射的投射物 {name}",
+ "campaint.helpers": "工具",
+ "campaint.reach": "城镇无法到达的地块",
+ "campaint.reach_show": "在地图上显示",
+ "campaint.reach_give": "移交给{region}",
+ "campaint.reach_give_all": {
+  "other": "将{count}块地全部移交给相邻行省"
+ },
+ "campaint.coast": "平滑当前视图中的海岸",
+ "campaint.coast_title": "去除阶梯状边缘，重新绘制屏幕上的海岸，同时修改地区、高度、地形类型和气候图层。城镇、港口、河流、军队、要塞和资源所在的地面保持不变，也不会出现或消失任何海峡、岛屿或陆桥。",
+ "campaint.coast_light": "稍微",
+ "campaint.coast_medium": "适度",
+ "campaint.coast_strong": "显著",
+ "campaint.coast_ragged": "小海湾和岬角",
+ "campaint.carve": "自动划出",
+ "campaint.carve_click": "在地图上点击城镇应该建在的位置",
+ "campaint.carve_small": "合适大小的一半",
+ "campaint.carve_fair": "合适大小",
+ "campaint.carve_large": "合适大小的一倍半",
+ "stratedit.typical": "符合该规模的常规",
+ "stratedit.typical_title": "添加本次战役中至少一半同类同规模定居点开局拥有的建筑，等级取多数定居点的等级。不会移除任何内容。",
+ "stratedit.typical_none": {
+  "other": "本次战役中其他{count}个同类同规模定居点没有可供参考的共有建筑。"
+ },
+ "stratedit.typical_done": "参照{of}个其他同类同规模定居点，添加了{added}个，升级了{raised}个。检查无误后保存。",
+ "mercs.split_share": "拆分时分配库存",
+ "eng.maphelpers.carved": "{name}由{donors}划分出",
+ "eng.maphelpers.nothing_to_give": "没有这样的地块可供转让；请重新查找",
+ "eng.maphelpers.open_the_record": "请先打开新地区的记录：地块需要设置颜色才能上色",
+ "eng.maphelpers.painted_already": "{name}已经拥有地块：请先撤销，或用画笔继续",
+ "eng.maphelpers.smooth_already": "那里无需平滑：海岸已经平整，或者已被城镇、港口、河流和军队占据",
+ "eng.maphelpers.no_box": "选择要平滑的地图区域",
+ "eng.mercpools.split_holds_more": "每个佣兵池都至少包含一支各类部队，因此新池合计可容纳{now}支，而旧池原本只能容纳{was}支",
+ "eng.maphelpers.gave": {
+  "other": "已将{count}块城镇无法到达的地块移交给相邻行省"
+ },
+ "eng.maphelpers.no_port": "城镇附近没有适合建港口的海岸：请手动放置港口，或者不建",
+ "eng.maphelpers.at_a_port": "它位于港口，该港口所在的地盘归它自己",
+ "campaint.reach_title": "找出行省内城镇无法步行到达的地块，原因是中间有无法通行的地形、山脉或密林。河流不算：可以通过浅滩和桥梁渡过。",
+ "campaint.reach_none": "每座城镇都能步行到本行省的所有地块。",
+ "campaint.reach_give_title": "这块地将归属城镇能到达它的行省。一步操作：撤销可以恢复。",
+ "mercs.split": "按行省拆分",
+ "mercs.split_title": "每个行省建立一个佣兵池，其中包含该行省的所有部队，因此在一个行省雇用部队不会再消耗其他行省的库存。",
+ "mercs.split_share_title": "按行省的数量分摊部队数量和补充速度，使整张地图上的总数与以前大致相同。关闭：每个新佣兵池都获得旧池的全部库存。",
+ "mercs.split_what": "按行省拆分{pool}",
+ "eng.maphelpers.smoothed": "已平滑海岸，{land}个图块改为陆地，{sea}个图块改为海洋",
+ "eng.maphelpers.no_way_in": "没有任何行省的城镇能到达那里",
+ "eng.maphelpers.no_seat": "{x},{y}附近没有适合建城镇的图块：需要行省内空地，且离最近的城镇有{gap}个图块",
+ "eng.maphelpers.no_land": "那里没有可用地块来划分行省：周围的城镇和港口会保留各自的地盘",
+ "eng.maphelpers.box_too_small": "该地图区域太小：至少需要 5×5 个图块",
+ "eng.maphelpers.click_the_town": "点击城镇应该建在的图块",
+ "eng.mercpools.one_province_only": "{name}只包含一个行省或者不包含任何行省：没有可拆分的内容",
+ "eng.mercpools.split_reads_back": "已拒绝：拆分后的佣兵池重新读取时无法被识别为每池正好属于一个行省",
+ "campaint.carve_title": "点击城镇应该建在的位置：该行省会从相邻行省扩张到合适的大小，并放置城镇和港口。相邻行省会保留各自的城镇、港口和之间的通道。"
 }

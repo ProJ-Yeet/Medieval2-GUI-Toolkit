@@ -579,6 +579,43 @@ def delete_pool(mf: MercFile, name: str) -> str:
     return _result(mf, sp)
 
 
+def split_pool(mf: MercFile, name: str, share: bool = True) -> Tuple[str, List[str]]:
+    """139: one pool for each province of ``name``, in its place, and their names.
+
+    With ``share`` the stock is divided: replenishment by the number of
+    provinces, the men it starts with dealt out one province at a time, so the
+    map as a whole has as many as before. A pool holds at least one of each
+    unit, which is where a small pool grows. M2EX Total Mod's
+    ``gen_merc_pools.py`` (MIT) is the idea.
+    """
+    p = _need_pool(mf, name)
+    n = len(p.regions)
+    if n < 2:
+        raise MercError(_i18n.msg("eng.mercpools.one_province_only", "{name} covers one province or none: there is nothing to split", name=name))
+    taken = {q.name.lower() for q in mf.pools}
+    names, block = [], []
+    for i, region in enumerate(p.regions):
+        stem = re.sub(r"\s+", "_", name) + "_" + re.sub(r"_(province|region)$", "", region, flags=re.I)
+        new, k = stem, 2
+        while new.lower() in taken:
+            new, k = f"{stem}_{k}", k + 1
+        taken.add(new.lower())
+        names.append(new)
+        block += [""] if i else []
+        block.append(f"pool {new}")
+        block.append(set_regions(mf.lines[p.regions_lines[0]], [region]))
+        for u in p.units:
+            raw = mf.lines[u.line]
+            if share and not u.fault:
+                lo, hi = (max(0.001, r / n) if r else 0 for r in u.replenish)
+                most = max(1, round(u.max / n)) if u.max else 0
+                raw = set_field(raw, "replenish", [f"{v:.3f}".rstrip("0").rstrip(".") for v in (lo, hi)])
+                raw = set_field(raw, "max", most)
+                raw = set_field(raw, "initial", min(most, u.initial // n + (1 if i < u.initial % n else 0)))
+            block.append(raw)
+    return _join(mf.lines[:p.line] + block + mf.lines[p.end + 1:], mf.newline, mf.trailing_newline), names
+
+
 # ---------------------------------------------------------------------------
 # the view
 
@@ -606,7 +643,7 @@ def overview(mod, campaign: str) -> Dict:
 
 
 ACTIONS = ("unit_edit", "unit_add", "unit_delete", "pool_add", "pool_delete",
-           "region_move")
+           "region_move", "pool_split")
 
 
 @dataclass
@@ -707,6 +744,19 @@ def plan(mod, body: dict) -> MercPlan:
             if q.regions:
                 p.warnings.append(_i18n.msg("eng.mercpools.province_s_are_left_in_no", "{regions_n} province(s) are left in no pool, so no mercenary is recruitable there", regions_n=len(q.regions)))
             expect = {(pool, j): None for j in range(len(q.units))}
+        elif p.action == "pool_split":
+            q = _need_pool(mf, pool)
+            text, made = split_pool(mf, pool, body.get("share", True) is not False)
+            p.changes.append(f"pool {pool}: one pool for each of its {len(made)} provinces: {', '.join(made)}")
+            again = parse_text(text)
+            expect = {(pool, j): None for j in range(len(q.units))}
+            expect.update({(nm, j): u.record() for nm in made for j, u in enumerate(again.pool(nm).units)})
+            if [again.pool(nm).regions for nm in made] != [[r] for r in q.regions]:
+                raise MercError(_i18n.msg("eng.mercpools.split_reads_back", "refused: the split pools would not read back as one province each"))
+            most = sum(u.max or 0 for nm in made for u in again.pool(nm).units)
+            if most > sum(u.max or 0 for u in q.units) and body.get("share", True) is not False:
+                p.warnings.append(_i18n.msg("eng.mercpools.split_holds_more", "a pool holds at least one of each unit, so together the new pools can hold {now} where the old one held {was}",
+                                            now=most, was=sum(u.max or 0 for u in q.units)))
         else:
             region = str(body.get("region") or "").strip()
             if not region:
@@ -736,6 +786,9 @@ def plan(mod, body: dict) -> MercPlan:
         names.append(str(body.get("name") or pool).strip())
     elif p.action == "pool_delete":
         names.remove(pool)
+    elif p.action == "pool_split":
+        i = names.index(pool)
+        names[i:i + 1] = made
     if [q.name for q in after.pools] != names:
         p.errors.append(_i18n.msg("eng.mercpools.refused_the_save_would_change_which", "refused: the save would change which pools the file has"))
         return p

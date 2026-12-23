@@ -1314,6 +1314,15 @@
   ],
   "eng.weaponswap.too_many": [
    "mesh"
+  ],
+  "campaint.carve_title": [
+   "port_verb"
+  ],
+  "eng.maphelpers.no_port": [
+   "port_verb"
+  ],
+  "eng.maphelpers.at_a_port": [
+   "port_verb"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personaje solo puede tener un séquito de cada tipo, así que este es el que sustituiría uno nuevo",
@@ -16187,5 +16196,64 @@
  "eng.weaponswap.no_shot": "{mod} no tiene el proyectil {name} que dispara {unit}",
  "eng.weaponswap.one_look": "{unit} tiene {n} apariencias para sus niveles de armadura; todas pasan a ser este modelo",
  "eng.weaponswap.other_size": "{donor} está hecho para un cuerpo de tamaño distinto al de {entry}: se moverá como ese cuerpo y se deformará. Toma el arma de alguien de su mismo tamaño",
- "eng.weaponswap.too_many": "El modelo tendría más de los 65,536 vértices que puede contener un .mesh"
+ "eng.weaponswap.too_many": "El modelo tendría más de los 65,536 vértices que puede contener un .mesh",
+ "campaint.helpers": "Herramientas",
+ "campaint.reach": "Terreno al que una ciudad no puede llegar",
+ "campaint.reach_title": "Busca terreno de una provincia al que no pueda llegar su propia ciudad porque hay terreno intransitable, montañas o bosque denso de por medio. Los ríos no cuentan: se cruzan por vados y puentes.",
+ "campaint.reach_none": "Todas las ciudades pueden llegar a todo el terreno de su provincia.",
+ "campaint.reach_show": "Mostrar en el mapa",
+ "campaint.reach_give": "Dar a {region}",
+ "campaint.reach_give_title": "Este terreno pasa a la provincia cuya ciudad puede llegar hasta él. Un paso: Deshacer lo devuelve.",
+ "campaint.reach_give_all": {
+  "one": "Dar {count} parcela a su vecina",
+  "many": "Dar las {count} parcelas a sus vecinas",
+  "other": "Dar las {count} parcelas a sus vecinas"
+ },
+ "campaint.coast": "Suavizar la costa visible",
+ "campaint.coast_title": "Vuelve a dibujar sin escalones la costa que se ve en pantalla, en las capas de regiones, alturas, tipos de suelo y climas. Ciudades, puertos, ríos, ejércitos, fuertes y recursos conservan su suelo, y no aparece ni desaparece ningún estrecho, isla o istmo.",
+ "campaint.coast_light": "un poco",
+ "campaint.coast_medium": "claramente",
+ "campaint.coast_strong": "mucho",
+ "campaint.coast_ragged": "pequeñas bahías y cabos",
+ "campaint.carve": "Recortarla por mí",
+ "campaint.carve_click": "Haz clic en el mapa donde deba estar su ciudad",
+ "campaint.carve_small": "la mitad de un tamaño adecuado",
+ "campaint.carve_fair": "un tamaño adecuado",
+ "campaint.carve_large": "un tamaño y medio",
+ "stratedit.typical": "Lo habitual para su tamaño",
+ "stratedit.typical_title": "Añade los edificios iniciales que tienen al menos la mitad de los asentamientos de este tipo y tamaño en esta campaña, al nivel que tiene la mayoría. No se quita nada.",
+ "stratedit.typical_none": {
+  "one": "Solo hay otro asentamiento de este tipo y tamaño en esta campaña: demasiado pocos para comparar.",
+  "many": "Los otros {count} asentamientos de este tipo y tamaño en esta campaña no comparten ningún edificio que sirva de referencia.",
+  "other": "Los otros {count} asentamientos de este tipo y tamaño en esta campaña no comparten ningún edificio que sirva de referencia."
+ },
+ "stratedit.typical_done": "Se añadieron {added} y se mejoraron {raised}, según los otros {of} asentamientos de este tipo y tamaño. Revísalo y luego guarda.",
+ "mercs.split": "Dividir por provincia",
+ "mercs.split_share": "repartir las existencias al dividir",
+ "mercs.split_what": "dividir {pool} por provincia",
+ "eng.maphelpers.carved": "{name} recortada de {donors}",
+ "eng.maphelpers.smoothed": "costa suavizada, {land} casillas convertidas en tierra y {sea} en mar",
+ "eng.maphelpers.no_way_in": "ninguna ciudad de ninguna provincia puede llegar allí",
+ "eng.maphelpers.nothing_to_give": "no hay una parcela de terreno así para ceder; vuelve a buscarla",
+ "eng.maphelpers.open_the_record": "abre primero el registro de la nueva región: el terreno necesita un color para pintarlo",
+ "eng.maphelpers.painted_already": "{name} ya tiene terreno: deshazlo primero o continúa con el pincel",
+ "eng.maphelpers.no_seat": "ninguna casilla cerca de {x},{y} puede albergar una ciudad: necesita terreno libre dentro de una provincia, a {gap} casillas de la ciudad más cercana",
+ "eng.maphelpers.no_land": "no hay espacio para una provincia: las ciudades y los puertos de alrededor conservan su propio terreno",
+ "eng.maphelpers.box_too_small": "esa zona del mapa es demasiado pequeña: se necesitan al menos 5 por 5 casillas",
+ "eng.maphelpers.smooth_already": "no hay nada que suavizar: la costa ya es uniforme o todo está ocupado por ciudades, puertos, ríos y ejércitos",
+ "eng.maphelpers.click_the_town": "haz clic en la casilla donde deba estar su ciudad",
+ "eng.maphelpers.no_box": "elige la zona del mapa que quieres suavizar",
+ "eng.mercpools.one_province_only": "{name} cubre una sola provincia o ninguna: no hay nada que dividir",
+ "eng.maphelpers.gave": {
+  "one": "{count} parcela de terreno a la que su ciudad no podía llegar, cedida a una vecina",
+  "many": "{count} parcelas de terreno a las que sus ciudades no podían llegar, cedidas a sus vecinas",
+  "other": "{count} parcelas de terreno a las que sus ciudades no podían llegar, cedidas a sus vecinas"
+ },
+ "campaint.carve_title": "Haz clic donde deba estar su ciudad: la provincia crece a partir de sus vecinas hasta alcanzar un tamaño adecuado y se colocan su ciudad y puerto. Las vecinas conservan sus ciudades, puertos y el paso entre ellas.",
+ "eng.maphelpers.no_port": "ninguna costa cerca de su ciudad puede albergar un puerto: coloca uno a mano o prescinde de él",
+ "eng.maphelpers.at_a_port": "está en un puerto, cuyo terreno sigue siendo suyo",
+ "mercs.split_title": "Una reserva por provincia, cada una con todas sus unidades, para que lo contratado en una ya no vacíe las demás.",
+ "mercs.split_share_title": "Divide la cantidad y la velocidad de reposición por el número de provincias, para que en todo el mapa haya más o menos lo mismo que antes. Desactivado: cada reserva nueva recibe todas las existencias de la anterior.",
+ "eng.mercpools.split_reads_back": "rechazado: al volver a leerlas, las reservas divididas no quedarían con una provincia cada una",
+ "eng.mercpools.split_holds_more": "una reserva contiene al menos una unidad de cada tipo, así que las nuevas reservas juntas pueden contener {now}, cuando la anterior contenía {was}"
 }

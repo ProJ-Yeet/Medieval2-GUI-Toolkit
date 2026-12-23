@@ -513,7 +513,31 @@ function csBuildingsHtml(){
         ${lines.map(x => `<option value="${esc(x.name)}">${esc(x.name)}</option>`)
           .join('')}
       </select>
+      <button id="csTypical" onclick="csTypical()" title="${ttA('stratedit.typical_title')}">${tt('stratedit.typical')}</button>
     </div>`;
+}
+
+/* 139: the buildings most of the campaign's towns of this kind and size start
+   with, onto the list: what is missing comes in, a lower level goes up, and
+   nothing is taken away. Saved like any other change of the list. */
+async function csTypical(){
+  const k = state.cset;
+  if(!k || !k.d) return;
+  let r;
+  try{ r = await api.post('/api/map/settlement_typical', {mod: k.mod, campaign: k.d.campaign, region: k.region,
+    kind: k.w.settlement_type, level: k.w.level, owner: k.owner || k.d.owner}); }
+  catch(e){ r = {error: errText(e)}; }
+  if(state.cset !== k) return;
+  if(r.error){ toast('✗ ' + r.error, 8000); return; }
+  if(!r.buildings.length){ toast(ttN('stratedit.typical_none', r.of), 7000); return; }
+  let added = 0, raised = 0;
+  for(const t of r.buildings){
+    const have = k.blds.find(b => b.line === t.line), order = r.order[t.line] || [];
+    if(!have){ k.blds.push({line: t.line, level: t.level}); added++; }
+    else if(order.indexOf(have.level) >= 0 && order.indexOf(have.level) < order.indexOf(t.level)){ have.level = t.level; raised++; }
+  }
+  if(added || raised){ k.touched.add('buildings'); csPlanSoon(); csPaint(); }
+  toast(tt('stratedit.typical_done', {added, raised, of: r.of}), 7000);
 }
 
 /* ---------- 96d: the garrison ----------
