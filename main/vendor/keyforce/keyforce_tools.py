@@ -38,7 +38,7 @@ Stacker, UV Fold & Snap) and Bake. Every section is a collapsible sub-panel.
 bl_info = {
     "name": "Keyforce Tools",
     "author": "Keyforce",
-    "version": (1, 17, 1),
+    "version": (1, 27, 0),
     "blender": (4, 2, 0),
     "location": "3D Viewport > Sidebar > Keyforce, UV Editor > Sidebar > Keyforce",
     "description": "Import TpacTool gallery exports with their textures, set up lighting, dedupe and spread mesh "
@@ -49,16 +49,18 @@ bl_info = {
 import math
 import os
 import re
+import shutil
 from pathlib import Path
 
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Euler, Vector
+from mathutils import Euler, Matrix, Vector
 
 
 TAG = "keyforce_import"
 FILE_TAG = "keyforce_file"
+MODEL_TAG = "keyforce_model"   # the model's name as exported (sk_gd_cair_inf_chest_heavy_a)
 # Same marker as invert_normal_green.py so that script skips these normals.
 INVERT_MARKER = "keyforce_invert_normal_green"
 WORLD_NAME = "Keyforce - World"
@@ -72,7 +74,22 @@ BUILTIN_HDRIS = ("city", "courtyard", "forest", "interior", "night", "studio", "
 BAKED_EXTENSIONS = (".png", ".tga", ".dds", ".jpg")
 
 
-def discover(root, lod, baked=None):
+LOD_RE = re.compile(r"_lod(\d+)$", re.I)
+
+
+def detect_lods(root):
+    """The LOD numbers of the *_lod<N>.fbx under root; [0] for a folder of
+    single-LOD exports only."""
+    lods = sorted({int(m.group(1)) for f in root.rglob("*.fbx") if (m := LOD_RE.search(f.stem))})
+    return lods or ([0] if any(root.rglob("*.fbx")) else [])
+
+
+def fbx_key(root, fbx):
+    """The FBX's path under root without its _lod<N>: one key for all its LODs."""
+    return LOD_RE.sub("", fbx.relative_to(root).with_suffix("").as_posix())
+
+
+def discover(root, lod, baked=None, singles=True):
     """(fbx, color, spec, normal) for every *_lod<lod>.fbx; missing maps are None.
     With a baked folder: color is <baked>/<name>.png (else the original _d.dds),
     no spec, and the normal is the Medieval 2 *_m2_norm.dds beside the FBX."""
@@ -85,7 +102,7 @@ def discover(root, lod, baked=None):
     # LOD is chosen.
     single = [f for f in root.rglob("*.fbx")
               if not has_lod(f) and not any(has_lod(g) for g in f.parent.glob("*.fbx"))]
-    for fbx in sorted([*root.rglob(f"*{suffix}.fbx"), *single]):
+    for fbx in sorted([*root.rglob(f"*{suffix}.fbx"), *(single if singles else [])]):
         base = fbx.stem[:-len(suffix)] if has_lod(fbx) else fbx.stem   # t_md_num_chest_a_d
         # Gear rigged to another skeleton is exported beside the main file
         # (t_md_num_props_a_d_horse_lod0.fbx) and uses the same textures.
@@ -93,6 +110,8 @@ def discover(root, lod, baked=None):
         stem = base.removesuffix("_d")            # t_md_num_chest_a
         def find(name, folder=fbx.parent):
             path = folder / name
+            if not path.is_file() and folder == fbx.parent:   # one copy shared by the sets
+                path = fbx.parent.parent.parent / SHARED_SOURCES / name
             return path if path.is_file() else None
         if baked is None:
             sets.append((fbx, find(base + ".dds"), find(stem + "_s.dds"), find(stem + "_n.dds")))
@@ -102,8 +121,79 @@ def discover(root, lod, baked=None):
     return sets
 
 
+TEXTURE_OVERRIDES = "texture_overrides.txt"
+SHARED_SOURCES = "source textures"   # beside a set: the DDS its sets share, one copy each (share_sources.py)
+
+
+def texture_overrides(set_folder):
+    """{object name: [color, spec, normal] file names} from <set>/texture_overrides.txt:
+    meshes whose FBX material names the wrong texture (Anorien's cloth skirt
+    clo_sk_gd_ano_chainmail_full_b: m_ar_art_chainmail_b, but its UVs are the
+    tabard's, t_gd_ano_tabard_b2_d). One per line: the object's name as
+    exported (the FBX's name, clo_sk_gd_ano_chainmail_full_b, not the import's
+    chainmail_full_b), then its _d.dds, optionally its _s.dds and _n.dds; tabs or
+    spaces between; # starts a comment."""
+    path = Path(set_folder) / TEXTURE_OVERRIDES
+    found = {}
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            words = line.split("#")[0].split()
+            if len(words) >= 2:
+                found[words[0]] = [w if w.lower().endswith(".dds") else w + ".dds" for w in words[1:4]]
+    return found
+
+
+def fbx_texture_set(obj, fbx, baked=None):
+    """(color, spec, normal) from the *_d.dds the mesh's own FBX material points
+    at, found as discover() finds them. For files whose meshes use several
+    textures: TpacTool names their folder a_d+b_d+c_d, so no texture is named
+    after it. None when the material names no *_d.dds. A line in the set's
+    texture_overrides.txt wins over the material."""
+    def find(name, folder=fbx.parent):
+        path = folder / name
+        return path if path.is_file() else None
+
+    def find_any(name):
+        # Beside the FBX, else anywhere in the set (an override's texture can
+        # be exported in another model's folder), else in the shared source
+        # textures beside the set (Gondor/source textures).
+        return (find(name) or next(fbx.parent.parent.rglob(name), None)
+                or find(name, fbx.parent.parent.parent / SHARED_SOURCES))
+
+    # Overrides by the FBX's own name (clo_sk_gd_ano_chainmail_full_b): after
+    # the import's renaming the cloth and the plain model share one name.
+    raw = model_name(obj.name)
+    override = texture_overrides(fbx.parent.parent).get(raw)
+    wanted = [override[0]] if override else [
+        Path(bpy.path.abspath(node.image.filepath)).name
+        for slot in obj.material_slots if slot.material
+        for node in slot.material.node_tree.nodes if getattr(node, "image", None) and node.image.filepath]
+    for name in wanted:
+        if not name.lower().endswith("_d.dds"):
+            continue
+        base = name[:-4]                          # t_gd_ano_plate_a1_d
+        stem = base.removesuffix("_d")
+        spec_name = override[1] if override and len(override) > 1 else stem + "_s.dds"
+        normal_name = override[2] if override and len(override) > 2 else stem + "_n.dds"
+        if baked is None:
+            return find_any(base + ".dds"), find_any(spec_name), find_any(normal_name)
+        # A texture baked for this object alone first (own_texture_objects),
+        # named after the model as exported (sk_gd_ano_inf_chest_heavy_a, not
+        # the import's inf_chest_heavy_a: Cair Andros has one of that name
+        # too, and Gondor's sets share one baked folder).
+        owns = [OWN_SEPARATOR + raw]
+        color = next((p for p in (find(base + own + ext, baked) for own in owns + [""]
+                                  for ext in BAKED_EXTENSIONS) if p), None)
+        return color or find_any(base + ".dds"), None, find_any(normal_name[:-6] + "_m2_norm.dds")
+    return None
+
+
 def load_image(path, colorspace):
     image = bpy.data.images.load(str(path), check_existing=True)
+    if not image.name.startswith(Path(path).name):
+        # Blender 5.2 names DDS images "Image": name it after its file, so the
+        # UV Stacker's texture list tells them apart.
+        image.name = Path(path).name
     image.colorspace_settings.name = colorspace
     if colorspace == "Non-Color":
         # Alpha in data maps must not affect the RGB channels.
@@ -229,6 +319,12 @@ ITEM_WORDS = {
 }
 
 
+def model_name(name):
+    """sk_gd_ano_shield_dd.lod2.001 -> sk_gd_ano_shield_dd: the exported name
+    without the LOD and Blender suffixes."""
+    return re.sub(r"(\.lod\d+)?(\.\d+)*$", "", name, flags=re.IGNORECASE)
+
+
 def clean_name(name):
     """sm_md_num_barding_elite_a.lod2.1 -> barding_elite_a: drops the export and
     Blender suffixes (.lod2, .1), the mesh type (sm_, sk_, clo_, bo_cap_ ...) and
@@ -246,37 +342,72 @@ def clean_name(name):
     return "_".join(tokens[drop:])
 
 
-def make_static(imported, meshes, before_actions):
-    """Deletes the armatures, armature modifiers and empty nodes of one FBX,
-    keeping every mesh where it is. Returns the objects that are left."""
-    for obj in meshes:
-        matrix = obj.matrix_world.copy()
-        obj.parent = None
-        obj.matrix_world = matrix
-        for modifier in [m for m in obj.modifiers if m.type == "ARMATURE"]:
-            obj.modifiers.remove(modifier)
-    for obj in [o for o in imported if o.type in {"ARMATURE", "EMPTY"}]:
+def make_static(imported, meshes, before_actions, armatures=True, nodes=True):
+    """Deletes the armatures (with the meshes' armature modifiers) and/or the
+    empty nodes of one FBX, keeping every other object where it is. Returns
+    the objects that are left."""
+    kinds = ({"ARMATURE"} if armatures else set()) | ({"EMPTY"} if nodes else set())
+    removed = {o for o in imported if o.type in kinds}
+    if not removed:
+        return set(imported)
+    for obj in imported - removed:
+        if obj.parent in removed:
+            matrix = obj.matrix_world.copy()
+            obj.parent = None
+            obj.matrix_world = matrix
+    if armatures:
+        for obj in meshes:
+            for modifier in [m for m in obj.modifiers if m.type == "ARMATURE"]:
+                obj.modifiers.remove(modifier)
+    for obj in removed:
         data = obj.data
         bpy.data.objects.remove(obj, do_unlink=True)
         if data is not None and data.users == 0:
             bpy.data.armatures.remove(data)
-    # The armatures' animations: the importer gives them a fake user.
-    for action in set(bpy.data.actions) - before_actions:
-        if action.users <= int(action.use_fake_user):
-            bpy.data.actions.remove(action)
-    return set(meshes)
+    if armatures:
+        # The armatures' animations: the importer gives them a fake user.
+        for action in set(bpy.data.actions) - before_actions:
+            if action.users <= int(action.use_fake_user):
+                bpy.data.actions.remove(action)
+    return set(imported) - removed
 
 
-def import_folder(root, lod, report, static=False, only=None, baked=None, rename=True):
+def import_key(root, lod):
+    return f"{root.name} - LOD {lod}"
+
+
+def previous_import(root, lod, only=None):
+    """The objects of an earlier import of this folder and LOD (or of the one
+    file at `only`)."""
+    key = import_key(root, lod)
+    return [o for o in bpy.data.objects
+            if o.get(TAG) == key and (only is None or o.get(FILE_TAG) == str(only))]
+
+
+def free_import_key(root, lod):
+    """'<folder> - LOD <n> (2)', (3) ...: a key no object or collection uses yet,
+    for an import kept beside the earlier one."""
+    base = import_key(root, lod)
+    used = {o.get(TAG) for o in bpy.data.objects} | {c.name for c in bpy.data.collections}
+    n = 2
+    while f"{base} ({n})" in used:
+        n += 1
+    return f"{base} ({n})"
+
+
+def import_folder(root, lod, report, armatures=False, only=None, baked=None, rename=True, nodes=True,
+                  copy=False, singles=True):
     """Imports every *_lod<lod>.fbx under root, or just the one at `only`.
-    With `baked`: baked color textures from that folder and _m2_norm normals."""
-    sets = discover(root, lod, baked)
+    With `baked`: baked color textures from that folder and _m2_norm normals.
+    An earlier import of the same folder and LOD is replaced, or with `copy`
+    kept, the new one going into a collection of its own."""
+    sets = discover(root, lod, baked, singles)
     if only is not None:
         sets = [s for s in sets if s[0] == only]
     if not sets:
         raise FileNotFoundError(f"No *_lod{lod}.fbx (or single-LOD *.fbx) files found under {root}" if only is None
                                 else f"Not found: {only}")
-    key = f"{root.name} - LOD {lod}"
+    key = free_import_key(root, lod) if copy else import_key(root, lod)
     if bpy.context.object and bpy.context.object.mode != "OBJECT":
         bpy.ops.object.mode_set(mode="OBJECT")
     # Remove a previous import of this folder and LOD (or of the one file) only.
@@ -301,6 +432,10 @@ def import_folder(root, lod, report, static=False, only=None, baked=None, rename
     if collection is None:
         collection = bpy.data.collections.new(key)
         bpy.context.scene.collection.children.link(collection)
+    # Automatic Bake's duplicate hides the original collection: show it again.
+    layer = bpy.context.view_layer.layer_collection.children.get(collection.name)
+    if layer is not None:
+        layer.hide_viewport = False
 
     def sub_collection(fbx):
         # The FBX's folder name, plus _horse for gear rigged to the horse.
@@ -318,17 +453,20 @@ def import_folder(root, lod, report, static=False, only=None, baked=None, rename
     imported_meshes = []
     missing = []
     materials = {}
-    for fbx, color, spec, normal in sets:
-        target = sub_collection(fbx)
+    def check(fbx, color, spec, normal):
+        what = f"{fbx.name}" + (f" ({color.stem})" if color else "")
         if baked is None:
             for label, path in (("_d", color), ("_s", spec), ("_n", normal)):
                 if path is None:
-                    missing.append(f"{fbx.name}: no {label}.dds")
+                    missing.append(f"{what}: no {label}.dds")
         else:
             if color is None or color.suffix.lower() == ".dds" and color.parent == fbx.parent:
-                missing.append(f"{fbx.name}: no baked color in {baked}" + (", using the original _d.dds" if color else ""))
+                missing.append(f"{what}: no baked color in {baked}" + (", using the original _d.dds" if color else ""))
             if normal is None:
-                missing.append(f"{fbx.name}: no _m2_norm.dds")
+                missing.append(f"{what}: no _m2_norm.dds")
+
+    for fbx, color, spec, normal in sets:
+        target = sub_collection(fbx)
         before_objects = set(bpy.data.objects)
         before_materials = set(bpy.data.materials)
         before_images = set(bpy.data.images)
@@ -339,17 +477,30 @@ def import_folder(root, lod, report, static=False, only=None, baked=None, rename
             bpy.ops.import_scene.fbx(filepath=str(fbx), use_image_search=False)
             imported = set(bpy.data.objects) - before_objects
             meshes = [obj for obj in imported if obj.type == "MESH"]
-            if static:
-                imported = make_static(imported, meshes, before_actions)
+            if armatures or nodes:
+                imported = make_static(imported, meshes, before_actions, armatures, nodes)
             for action in set(bpy.data.actions) - before_actions:
                 action[TAG] = key
                 action[FILE_TAG] = str(fbx)
-            # The main file and its _horse file share one material.
-            texture_key = (color, spec, normal)
-            material = materials.get(texture_key)
-            if material is None:
-                name = (color.stem if color else fbx.stem) + f" - LOD{lod}" + (" - Baked" if baked else "")
-                material = materials[texture_key] = make_material(name, color, spec, normal)
+            # Each mesh takes the textures its own FBX material points at: a
+            # folder named after one texture can hold meshes using another
+            # (Gondor boots_a in t_gd_ano_pauldron_b1_d), and a+b+c folders
+            # have none named after them. The folder's texture only when the
+            # material names none found beside the FBX.
+            def own_set(obj):
+                found = fbx_texture_set(obj, fbx, baked)
+                return found if found and found[0] is not None else (color, spec, normal)
+            texture_sets = {obj: own_set(obj) for obj in meshes}
+            for texture_key in sorted(set(texture_sets.values()) or {(color, spec, normal)}, key=str):
+                check(fbx, *texture_key)
+            def material_for(texture_key):
+                # The main file and its _horse file share one material.
+                material = materials.get(texture_key)
+                if material is None:
+                    name = ((texture_key[0].stem if texture_key[0] else fbx.stem) + f" - LOD{lod}"
+                            + (" - Baked" if baked else ""))
+                    material = materials[texture_key] = make_material(name, *texture_key)
+                return material
             for obj in imported:
                 obj[TAG] = key
                 obj[FILE_TAG] = str(fbx)
@@ -365,10 +516,11 @@ def import_folder(root, lod, report, static=False, only=None, baked=None, rename
                 for slot in obj.material_slots:
                     slot.link = "DATA"
                 obj.data.materials.clear()
-                obj.data.materials.append(material)
+                obj.data.materials.append(material_for(texture_sets[obj]))
                 for polygon in obj.data.polygons:
                     polygon.material_index = 0
                 imported_meshes.append(obj)
+                obj[MODEL_TAG] = model_name(obj.name)
                 if rename:
                     # Name clashes get Blender's own .001 suffix.
                     obj.name = clean_name(obj.name)
@@ -1055,6 +1207,37 @@ def stack_template(group, R):
     jj, ii = np.nonzero(mask)
     p = (np.stack([ii, jj], 1) + 0.5 + o) @ R
     return o, mask, jj, ii, p
+
+
+def points_in_tris(pts, tris, eps):
+    """For each point: inside (or within eps of) any of the triangles."""
+    a, b, c = (tris[None, :, i] for i in range(3))
+    p = pts[:, None]
+    turn = np.sign((b - a)[..., 0] * (c - a)[..., 1] - (b - a)[..., 1] * (c - a)[..., 0])
+
+    def side(u, v):
+        e = v - u
+        length = np.maximum(np.hypot(e[..., 0], e[..., 1]), 1e-9)
+        return turn * (e[..., 0] * (p - u)[..., 1] - e[..., 1] * (p - u)[..., 0]) / length >= -eps
+
+    inside = side(a, b) & side(b, c) & side(c, a) & (turn != 0)
+    return inside.any(axis=1)
+
+
+def islands_inside(kept, others, eps=1.0):
+    """The islands of `others` lying inside a kept island no smaller than
+    them (95% of their vertices within eps pixels of it)."""
+    found = []
+    boxes = [(k.px.min(axis=0) - eps, k.px.max(axis=0) + eps) for k in kept]
+    for island in others:
+        lo, hi = island.verts.min(axis=0), island.verts.max(axis=0)
+        for k, (klo, khi) in zip(kept, boxes):
+            if island.area > k.area * 1.0001 or (lo < klo).any() or (hi > khi).any():
+                continue
+            if points_in_tris(island.verts, k.tris, eps).mean() >= 0.95:
+                found.append(island)
+                break
+    return found
 
 
 def collect_islands(objects, scale):
@@ -2034,20 +2217,59 @@ def open_texture(context, stack, name):
         space.image = image
         # Unpinned, Edit Mode swaps in the active object's image node instead.
         space.use_image_pin = True
+    show_keyforce_tab(context)
     return True
 
 
-def go_to_texture(context, stack, step):
-    """Open texture number `step` of the queue, skipping ones whose objects
-    can't be shown (disabled in viewports or in an excluded collection)."""
+def show_keyforce_tab(context):
+    """Opens the sidebar on the Keyforce tab in the UV Editing workspace's
+    editors (and this window's), where the UV Stacker shows its step."""
+    screens = [context.screen] if context.screen else []
+    workspace = bpy.data.workspaces.get("UV Editing")
+    if workspace is not None:
+        screens += list(workspace.screens)
+    for screen in dict.fromkeys(screens):
+        for area in screen.areas:
+            if area.type not in {"IMAGE_EDITOR", "VIEW_3D"}:
+                continue
+            area.spaces.active.show_region_ui = True
+            area.tag_redraw()
+    # A sidebar only takes a tab once it has been drawn, which the workspace
+    # switch delays: pick the Keyforce tab from a timer, retrying a few times.
+    tries = [0]
+
+    def pick_tab():
+        tries[0] += 1
+        done = True
+        for window in bpy.context.window_manager.windows:
+            for area in window.screen.areas:
+                if area.type not in {"IMAGE_EDITOR", "VIEW_3D"}:
+                    continue
+                area.spaces.active.show_region_ui = True
+                for region in area.regions:
+                    if region.type == "UI" and region.active_panel_category != "Keyforce":
+                        try:
+                            region.active_panel_category = "Keyforce"
+                        except (TypeError, AttributeError, ValueError):
+                            done = False   # not drawn yet
+                        area.tag_redraw()
+        return None if done or tries[0] >= 10 else 0.1
+    if not bpy.app.background:
+        bpy.app.timers.register(pick_tab, first_interval=0.05)
+
+
+def go_to_texture(context, stack, step, direction=1):
+    """Open texture number `step` of the queue, skipping (in `direction`) ones
+    whose objects can't be shown (disabled in viewports or in an excluded
+    collection)."""
     queue = stack.queue_list()
     skipped = []
     leave_texture(context, stack)
-    while step < len(queue) and not open_texture(context, stack, queue[step]):
+    while 0 <= step < len(queue) and not open_texture(context, stack, queue[step]):
         leave_texture(context, stack)
         skipped.append(queue[step])
-        step += 1
-    stack.step = step if step < len(queue) else -1
+        step += direction
+    stack.step = step if 0 <= step < len(queue) else -1
     stack.report = "Skipped (objects can't be shown): " + ", ".join(skipped) if skipped else ""
 
 
@@ -2401,6 +2623,14 @@ def bake_layers(meshes, owners=None):
         grid = union.setdefault(owner, np.zeros((BAKE_MASK, BAKE_MASK), bool))
         grid[y0:y0 + mask.shape[0], x0:x0 + mask.shape[1]] |= mask
     coverage = {owner: int(grid.sum()) for owner, grid in union.items()}
+    # Objects lying almost wholly within another's UVs (chainmail_full_a in
+    # chainmail_full_b, 92%): the bigger object bakes all the texels they share,
+    # so its islands never give way to theirs (below), else a panel baked half
+    # from each showed the smaller one's outline as a rectangle.
+    subsets = {owner: {other for other in union if other != owner and coverage[other]
+                       and (union[other] & union[owner]).sum() >= CONTAIN_SHARE * coverage[other]
+                       and coverage[other] < coverage[owner]}
+               for owner in union}
     del union
     rank = {owner: index for index, owner in enumerate(sorted(coverage, key=lambda o: -coverage[o]))}
     # Contained islands give way: one lying almost wholly inside a clearly
@@ -2414,11 +2644,14 @@ def bake_layers(meshes, owners=None):
         window = label[y0:y0 + mask.shape[0], x0:x0 + mask.shape[1]]
         window[mask & (window < 0)] = index
     contained = set()
-    for index, (area, _, _, y0, x0, mask, _) in enumerate(entries):
+    owner_of = np.array([entry[6] for entry in entries])
+    for index, (area, _, _, y0, x0, mask, owner) in enumerate(entries):
         if area == 0:
             continue
         under = label[y0:y0 + mask.shape[0], x0:x0 + mask.shape[1]][mask]
         under = under[(under >= 0) & (under != index)]
+        if subsets.get(owner):
+            under = under[~np.isin(owner_of[under], list(subsets[owner]))]
         if len(under) and (areas[under] >= CONTAIN_BIGGER * area).sum() >= CONTAIN_SHARE * area:
             contained.add(index)
     del label
@@ -2498,6 +2731,157 @@ def metal_object_mask(me, uv, metal, size):
             y0, x0, piece = island_mask(tris[start:start + 2000], size)
             mask[y0:y0 + piece.shape[0], x0:x0 + piece.shape[1]] |= piece
     return mask.astype(np.float32), every
+
+
+OWN_SEPARATOR = "__"   # <texture>__<object>.png: an object baked on its own
+OVERLAP_GRID = 256
+OVERLAP_MIN = 0.1      # shared texels below this share of the smaller object: edges touching, no clash
+
+
+def base_name(name):
+    """An object's name without Blender's .001 suffix."""
+    head, dot, tail = name.rpartition(".")
+    return head if dot and tail.isdigit() else name
+
+
+def own_name(obj):
+    """The name an object's own texture is saved under (<texture>__<name>.png):
+    the model's exported name, else its name without .001."""
+    return obj.get(MODEL_TAG) or base_name(obj.name)
+
+
+def uv_cover(obj, grid=OVERLAP_GRID):
+    """The texels (grid x grid) an object's UVs cover, each island moved into
+    the 0-1 tile by whole units as bake_layers moves it."""
+    me = obj.data
+    uv = np.empty(len(me.loops) * 2, np.float32)
+    me.uv_layers.active.data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    islands, loop_poly = uv_islands(me, uv)
+    loop_island = islands[loop_poly]
+    for island in range(islands.max() + 1):
+        loops = loop_island == island
+        points = uv[loops]
+        uv[loops] -= np.floor((points.min(axis=0) + points.max(axis=0)) / 2)
+    me.calc_loop_triangles()
+    tri_loops = np.empty(len(me.loop_triangles) * 3, np.int32)
+    me.loop_triangles.foreach_get("loops", tri_loops)
+    tris = uv[tri_loops.reshape(-1, 3)].astype(np.float64) * grid
+    mask = np.zeros((grid, grid), bool)
+    for start in range(0, len(tris), 2000):
+        y0, x0, piece = island_mask(tris[start:start + 2000], grid)
+        mask[y0:y0 + piece.shape[0], x0:x0 + piece.shape[1]] |= piece
+    return mask
+
+
+def own_texture_objects(objects):
+    """The objects (own_name) to bake into a texture of their own, as
+    {object: the object whose bake it shares}.
+    Objects on one texture whose UVs only partly overlap (they share texels,
+    but neither lies within the other) are different layouts, not variants:
+    baked together, one's shading lands on the other's texels as rectangles
+    and streaks (Anorien: pauld_cape_inf_elite_a over the noble cape,
+    shield_aa and shield_b). One by one, the object clashing with the most
+    others goes to its own texture, until no clash is left."""
+    masks = {}
+    for obj in objects:
+        masks.setdefault(own_name(obj), uv_cover(obj))
+    names = sorted(masks)
+    area = {name: int(masks[name].sum()) for name in names}
+    clashes = {name: set() for name in names}
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            if not area[a] or not area[b]:
+                continue
+            shared = int((masks[a] & masks[b]).sum())
+            if shared < OVERLAP_MIN * min(area[a], area[b]):
+                continue
+            if max(shared / area[a], shared / area[b]) < CONTAIN_SHARE:
+                clashes[a].add(b)
+                clashes[b].add(a)
+    own = []
+    while any(clashes.values()):
+        name = max(clashes, key=lambda n: (len(clashes[n]), -area[n], n))
+        own.append(name)
+        for other in clashes.pop(name):
+            clashes[other].discard(name)
+    # Separated objects with the same layout (inf_chest_heavy_a and its _slim)
+    # share one bake: {object: the first of its layout}.
+    shared = {}
+    for name in sorted(own):
+        first = next((f for f in dict.fromkeys(shared.values())
+                      if int((masks[f] & masks[name]).sum()) >= CONTAIN_SHARE * max(area[f], area[name])), name)
+        shared[name] = first
+    return shared
+
+
+POKE_REACH = 0.0015   # an underside this close outside a surface is poking through it
+POKE_BELOW = 0.0003   # pushed this far under the surface
+
+
+def sink_poking_faces(obj, rounds=10):
+    """Pushes an object's underside back under its top surface where it pokes
+    through (Anorien's noble pauldrons: the plate's inner layer 0.5-0.9 mm
+    above the outer one, the tree emblem baked with dark patches there and
+    the game shows it too). A face poking through faces inward: it lies within
+    POKE_REACH outside a surface and points back at it; straps and rivets on
+    top point outward and are left alone. Its vertices move against that
+    surface's normal to POKE_BELOW under it. Returns the vertices moved."""
+    from mathutils.bvhtree import BVHTree
+    me = obj.data
+    moved = set()
+    # Loose parts: a rivet or strap is its own part; an underside belongs to
+    # the plate it pokes through.
+    parent = list(range(len(me.vertices)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for a, b in (e.vertices for e in me.edges):
+        parent[find(a)] = find(b)
+    part = [find(i) for i in range(len(me.vertices))]
+    faces_of = {}
+    for poly in me.polygons:
+        for i in poly.vertices:
+            faces_of.setdefault(i, []).append(poly.index)
+    for _ in range(rounds):
+        verts = [v.co.copy() for v in me.vertices]
+        polys = [tuple(p.vertices) for p in me.polygons]
+        bvh = BVHTree.FromPolygons(verts, polys)
+        push = {}
+        for poly in me.polygons:
+            n = poly.normal
+            own = set(poly.vertices)
+            centre = poly.center
+            corners = [verts[i] for i in poly.vertices]
+            edges = [(a + b) / 2 for a, b in zip(corners, corners[1:] + corners[:1])]
+            for point in [centre] + [centre.lerp(c, 0.85) for c in corners + edges] + [
+                    centre.lerp(c, 0.45) for c in corners + edges]:
+                hit, normal, index, distance = bvh.ray_cast(point + n * 1e-5, n, POKE_REACH)
+                if (hit is None or normal.dot(n) > -0.85 or own & set(polys[index])
+                        or part[polys[index][0]] != part[poly.vertices[0]]):
+                    continue
+                # It crosses the surface: next to it the underside is below it
+                # (a fold lying wholly on top is not poking through).
+                ring = {j for i in polys[index] for f in faces_of[i] for j in polys[f]}
+                if min((verts[j] - point).dot(n) for j in ring) > -POKE_BELOW:
+                    continue
+                # Down by the gap measured here, the whole face: it ends
+                # POKE_BELOW under the top surface; the next round checks again.
+                step = n * -(distance + 1e-5 + POKE_BELOW)
+                for i in polys[index]:
+                    if step.length > push.get(i, n * 0).length:
+                        push[i] = step
+        if not push:
+            break
+        for i, step in push.items():
+            me.vertices[i].co += step
+        moved |= set(push)
+        me.update()
+    return len(moved)
 
 
 def spread_parts(me):
@@ -2753,13 +3137,36 @@ def bake_prerendered_steps(context, objects, folder, size=2048, samples=32, marg
     # wrapping the texture several times) it decides which part bakes a texel.
     # Import order changes from run to run, and so did the bake. Name order
     # gave props_a's belt the look the user picked (v1.13.0).
+    # Grouped by the texture's file, not its image: importing two LODs loads
+    # the same DDS twice (name.dds, name.dds.001), and two groups would bake
+    # the same <name>.png, the second overwriting the first. And by its name,
+    # not its path: a TpacTool export puts a copy of a shared texture in every
+    # model's folder (Gondor: t_gd_ano_pauldron_b1_d.dds in 5 folders), and
+    # each copy baked its own <name>.png over the others.
+    first_image = {}
     for obj in sorted(objects, key=lambda o: o.name):
         if obj.type == "MESH" and obj.data.uv_layers and obj.data.polygons:
             image = base_color_image(obj.active_material)
             if image:
-                groups.setdefault(image, {}).setdefault(obj.data, obj)
+                key = (Path(bpy.path.abspath(image.filepath)).stem.lower() if image.filepath
+                       else image.name)
+                image = first_image.setdefault(key, image)
+                groups.setdefault((image, ""), {}).setdefault(obj.data, obj)
     if not groups:
         raise ValueError("Select meshes with a color texture first")
+    # Objects whose UVs only partly overlap the others' get a texture of their
+    # own (<texture>__<object>.png), see own_texture_objects.
+    copies_of = {}
+    for (image, _), group in list(groups.items()):
+        if len(group) < 2:
+            continue
+        for name, first in sorted(own_texture_objects(group.values()).items()):
+            progress(f"[Keyforce] {Path(image.filepath or image.name).stem}: {name} overlaps the others' UVs "
+                     "only in part, baked on its own" + (f" (same layout as {first})" if first != name else ""))
+            copies_of.setdefault((image, OWN_SEPARATOR + first), []).append(name)
+            for data, obj in list(group.items()):
+                if own_name(obj) == name:
+                    groups.setdefault((image, OWN_SEPARATOR + first), {})[data] = group.pop(data)
     if context.object and context.object.mode != "OBJECT":
         bpy.ops.object.mode_set(mode="OBJECT")
     scene = context.scene
@@ -2882,8 +3289,8 @@ def bake_prerendered_steps(context, objects, folder, size=2048, samples=32, marg
     try:
         for obj in hidden:
             obj.hide_render = True
-        for group_index, (image, group) in enumerate(groups.items()):
-            name = Path(bpy.path.abspath(image.filepath) if image.filepath else image.name).stem + ".png"
+        for group_index, ((image, own), group) in enumerate(groups.items()):
+            name = Path(bpy.path.abspath(image.filepath) if image.filepath else image.name).stem + own + ".png"
             yield group_index / len(groups), f"{name}: sorting UV islands"
             joined = joined_copy(group, name)
             me = joined.data
@@ -2935,21 +3342,36 @@ def bake_prerendered_steps(context, objects, folder, size=2048, samples=32, marg
             face_hi = np.maximum.reduceat(uv, starts)
             result = np.zeros((size, size, 4), np.float32)
             filled = np.zeros((size, size), bool)
-            for layer in range(layer_count):
+            # Islands crossing a tile border (tiling leather: boots at u
+            # 0.55-1.85) stick out of 0-1 even after the whole-unit move, and
+            # that part was cut off and baked black. Each layer gets extra
+            # passes with those faces shifted one tile back in; they only fill
+            # texels still empty, as the texture repeats there.
+            outside = (face_lo < 0.0) | (face_hi > 1.0)
+            passes = [(layer, (0, 0)) for layer in range(layer_count)]
+            if outside.any():
+                passes += [(layer, (dx, dy)) for layer in range(layer_count)
+                           for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
+            for layer, shift in passes:
                 in_layer = polygon_layer[me] == layer
+                if shift != (0, 0):
+                    lo_s, hi_s = face_lo + shift, face_hi + shift
+                    in_layer &= outside.any(axis=1) & (lo_s < 1.0).all(axis=1) & (hi_s > 0.0).all(axis=1)
                 if not in_layer.any():
                     continue
                 away = np.repeat(~in_layer, totals)
+                lo_s, hi_s = face_lo + shift, face_hi + shift
                 # Chunks this layer's faces reach; the others are not baked.
                 todo = [(i, j) for j in range(chunks) for i in range(chunks)
-                        if (in_layer & (face_hi[:, 0] > i / chunks) & (face_lo[:, 0] < (i + 1) / chunks)
-                            & (face_hi[:, 1] > j / chunks) & (face_lo[:, 1] < (j + 1) / chunks)).any()]
-                progress(f"[Keyforce] {name}: layer {layer + 1}/{layer_count}, {len(group)} objects")
+                        if (in_layer & (hi_s[:, 0] > i / chunks) & (lo_s[:, 0] < (i + 1) / chunks)
+                            & (hi_s[:, 1] > j / chunks) & (lo_s[:, 1] < (j + 1) / chunks)).any()]
+                progress(f"[Keyforce] {name}: layer {layer + 1}/{layer_count}"
+                         + (f", wrap {shift}" if shift != (0, 0) else "") + f", {len(group)} objects")
                 for chunk_index, (i, j) in enumerate(todo):
                     # This chunk of the texture fills the bake image: UVs scaled
                     # up and shifted so it lies in 0-1. Faces of other layers go
                     # far outside, where nothing is baked.
-                    moved = uv * chunks - np.array((i, j), np.float32)
+                    moved = (uv + np.array(shift, np.float32)) * chunks - np.array((i, j), np.float32)
                     moved[away] += BAKE_AWAY * chunks
                     me.uv_layers.active.data.foreach_set("uv", moved.ravel())
                     me.update()
@@ -3031,6 +3453,10 @@ def bake_prerendered_steps(context, objects, folder, size=2048, samples=32, marg
             image.pixels.foreach_get(source)
             source = source.reshape(h, w, 4)[np.arange(size) * h // size][:, np.arange(size) * w // size]
             alpha = source[:, :, 3]
+            # Brightness: every light scaled by 2^exposure (light adds up, so
+            # this is the same as making each light stronger). At 0 the bakes
+            # came out about a quarter darker than the user's SimpleBake ones.
+            result[:, :, :3] *= 2.0 ** settings.bake_exposure
             # Light floor: no texel darker than LIGHT_FLOOR of its own colour.
             # Faces no light reaches (the inside of a helmet shell) baked
             # black; now they are a dark version of their colour.
@@ -3069,6 +3495,12 @@ def bake_prerendered_steps(context, objects, folder, size=2048, samples=32, marg
             bpy.data.images.remove(target)
             target = None
             results.append((path, layer_count, skipped, image))
+            # The same bake under the name of every object sharing its layout.
+            for other in copies_of.get((image, own), []):
+                copy = path.with_name(path.stem[:len(path.stem) - len(own)] + OWN_SEPARATOR + other + path.suffix)
+                if copy != path:
+                    shutil.copy2(path, copy)
+                    results.append((copy, layer_count, skipped, image))
     finally:
         if target is not None:   # stopped half way
             bpy.data.images.remove(target)
@@ -3101,13 +3533,33 @@ def bake_prerendered_steps(context, objects, folder, size=2048, samples=32, marg
 def apply_baked(objects, results):
     """Gives the baked meshes a material with the baked color and the Medieval 2
     normal (<name>_m2_norm.dds beside the old _n map, else the old normal)."""
+    def texture_key(image):
+        # As the bake groups: by the texture's name, so copies of one texture
+        # from other export folders (other image datablocks) get the bake too.
+        return Path(bpy.path.abspath(image.filepath)).stem.lower() if image.filepath else image.name
+
+    # Objects baked on their own (<texture>__<object>.png) take that texture,
+    # the rest the shared one.
+    def alone_of(path, key):
+        stem = Path(path).stem
+        start = key + OWN_SEPARATOR
+        return stem[len(start):] if stem.lower().startswith(start) else None
+
+    baked_alone = {(texture_key(image), alone_of(path, texture_key(image))) for path, _, _, image in results}
     for path, _, _, image in results:
         new = {}
+        key = texture_key(image)
+        alone = alone_of(path, key)
         for obj in objects:
             if obj.type != "MESH":
                 continue
+            if alone is not None and own_name(obj) != alone:
+                continue
+            if alone is None and (key, own_name(obj)) in baked_alone:
+                continue
             for slot, old in enumerate(obj.data.materials):
-                if base_color_image(old) != image:
+                own = base_color_image(old)
+                if own is None or texture_key(own) != key:
                     continue
                 if old not in new:
                     normal = None
@@ -3125,21 +3577,144 @@ def apply_baked(objects, results):
                 obj.data.materials[slot] = new[old]
 
 
+COPY_TAG = "keyforce_baked_copy_of"
+
+
+def remove_collection_tree(collection):
+    """Deletes a collection, its children and the objects only they hold."""
+    trees = [collection, *collection.children_recursive]
+    for obj in set(collection.all_objects):
+        if all(owner in trees for owner in obj.users_collection):
+            data = obj.data
+            bpy.data.objects.remove(obj, do_unlink=True)
+            if isinstance(data, bpy.types.Mesh) and data.users == 0:
+                bpy.data.meshes.remove(data)
+            elif isinstance(data, bpy.types.Armature) and data.users == 0:
+                bpy.data.armatures.remove(data)
+    for child in reversed(trees):
+        bpy.data.collections.remove(child)
+
+
+def duplicate_collections(scene, view_layer, objects):
+    """Copies the top collections (under the scene's) holding `objects`, with
+    every object in them, as '<name> - Baked' beside the original, which is
+    hidden. An earlier copy of the same collection is replaced. Meshes directly
+    in the scene collection go into 'Scene - Baked'. Returns the copies."""
+    mapping = {}
+
+    def copy_object(obj):
+        if obj not in mapping:
+            dup = obj.copy()
+            if obj.data is not None:
+                dup.data = obj.data.copy()
+            for key in (TAG, FILE_TAG):
+                if key in dup:
+                    del dup[key]
+            mapping[obj] = dup
+        return mapping[obj]
+
+    def copy_tree(source, parent):
+        new = bpy.data.collections.new(f"{source.name} - Baked")
+        parent.children.link(new)
+        for obj in source.objects:
+            new.objects.link(copy_object(obj))
+        for child in source.children:
+            copy_tree(child, new)
+        return new
+
+    def replace_old(source_name):
+        for old in [c for c in scene.collection.children if c.get(COPY_TAG) == source_name]:
+            remove_collection_tree(old)
+
+    tops, loose = [], []
+    for obj in objects:
+        top = next((c for c in scene.collection.children if obj.name in c.all_objects), None)
+        if top is None:
+            loose.append(obj)
+        elif top not in tops:
+            tops.append(top)
+    for top in tops:
+        replace_old(top.name)
+        copy_tree(top, scene.collection)[COPY_TAG] = top.name
+        layer = view_layer.layer_collection.children.get(top.name)
+        if layer is not None:
+            layer.hide_viewport = True
+    if loose:
+        replace_old("")
+        new = bpy.data.collections.new("Scene - Baked")
+        new[COPY_TAG] = ""
+        scene.collection.children.link(new)
+        for obj in loose:
+            new.objects.link(copy_object(obj))
+            obj.hide_set(True, view_layer=view_layer)
+    # Parents and armature (or other) modifiers point at the copies.
+    for source, dup in mapping.items():
+        if source.parent in mapping:
+            dup.parent = mapping[source.parent]
+        for modifier in dup.modifiers:
+            if getattr(modifier, "object", None) in mapping:
+                modifier.object = mapping[modifier.object]
+    return list(mapping.values())
+
+
+def set_flat_shading():
+    """Every 3D viewport to Solid, Flat light, Texture color: baked colour
+    already holds the lighting, so show it unlit."""
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            if area.type == "VIEW_3D":
+                shading = area.spaces.active.shading
+                shading.type = "SOLID"
+                shading.light = "FLAT"
+                shading.color_type = "TEXTURE"
+
+
+def after_bake(scene, view_layer, objects, results, recommended):
+    """Puts the baked textures to use by Automatic Bake's (recommended) or
+    Manual Bake's Baked Textures and Flat Texture Shading."""
+    settings = scene.keyforce
+    if not results:
+        return
+    apply, flat = ((settings.auto_apply, settings.auto_flat) if recommended
+                   else (settings.bake_apply, settings.bake_flat))
+    if recommended and settings.auto_enhance:
+        # Enhance Textures on what this bake wrote, before it is put to use.
+        for folder in {Path(r[0]).parent for r in results}:
+            enhance_folder(folder, [bpy.path.abspath(settings.folder)] if settings.folder else [],
+                           settings.enhance_strength, settings.enhance_target,
+                           names=[Path(r[0]).name for r in results if Path(r[0]).parent == folder])
+    if apply == "DUPLICATE":
+        with link_paused():   # replacing an earlier baked copy is not a linked delete
+            copies = duplicate_collections(scene, view_layer, objects)
+        apply_baked(copies, results)
+    else:
+        apply_baked(objects, results)
+    if flat:
+        set_flat_shading()
+
+
+def notify(message, title="Keyforce"):
+    """A popup at the mouse (when there is a window to show it in)."""
+    print("[Keyforce]", message)
+    if not bpy.app.background and bpy.context.window_manager.windows:
+        bpy.context.window_manager.popup_menu(lambda menu, _: menu.layout.label(text=message, icon="CHECKMARK"),
+                                              title=title)
+
+
 _fbx_items_cache = {}
 
 
 def fbx_items(self, context):
-    """'All' plus every *_lod<N>.fbx under the folder, for the Object drop-down.
-    Cached per folder and LOD: Blender calls this on every redraw, and also
-    needs the list kept alive."""
+    """'All' plus every FBX under the folder (one entry for all its LODs), for
+    the Object drop-down. Cached per folder: Blender calls this on every
+    redraw, and also needs the list kept alive."""
     root = Path(bpy.path.abspath(self.folder)) if self.folder else None
-    cache_key = (str(root), self.lod)
+    cache_key = str(root)
     if cache_key not in _fbx_items_cache:
         items = [("ALL", "All", "Import every FBX file under the folder")]
         if root is not None and root.is_dir():
-            for fbx, *_ in discover(root, self.lod):
-                relative = fbx.relative_to(root).as_posix()
-                items.append((relative, fbx.stem, relative))
+            keys = sorted({fbx_key(root, fbx) for lod in detect_lods(root) for fbx, *_ in discover(root, lod)})
+            items += [(key, key.rsplit("/", 1)[-1], key) for key in keys]
         _fbx_items_cache.clear()
         _fbx_items_cache[cache_key] = items
     return _fbx_items_cache[cache_key]
@@ -3175,6 +3750,11 @@ class KeyforceStackSettings(bpy.types.PropertyGroup):
     merge: bpy.props.BoolProperty(name="Merge Duplicates", default=True,
                                   description="Stack near-duplicate copies (any rotation, mirrored too) onto the copy "
                                               "whose texture fits the others best, snapping close vertices")
+    include_inner: bpy.props.BoolProperty(name="Keep Islands Inside Selected", default=True,
+                                          description="Stack Unselected / Visible onto Hidden: islands lying inside "
+                                                      "a kept island, no bigger than it, are kept too (as if "
+                                                      "selected)")
+    progress: bpy.props.FloatProperty(default=-1.0, options={"SKIP_SAVE"})   # below 0: not stacking
     force_move: bpy.props.BoolProperty(name="Always Move Strips & Tiny Islands", default=True,
                                        description="Rectangles, thin strips (4:1 or longer) and tiny islands with no "
                                                    "matching spot still go to the best one there is")
@@ -3183,17 +3763,91 @@ class KeyforceStackSettings(bpy.types.PropertyGroup):
         return [name for name in self.queue.split("\n") if name]
 
 
+TEXTURE_SUBFOLDER = "textures"
+
+
+def default_texture_folder(folder):
+    """<import folder>/textures, or "" without an import folder."""
+    return str(Path(bpy.path.abspath(folder)) / TEXTURE_SUBFOLDER) if folder else ""
+
+
+OLD_BAKE_FOLDER = "//Pre-rendered"   # bake_folder's default before v1.19
+
+
+def refresh_lods(settings):
+    """The LOD check list: the LODs found under the import folder, keeping
+    the ticks of ones listed before; the lowest is ticked when none is."""
+    root = Path(bpy.path.abspath(settings.folder)) if settings.folder else None
+    found = detect_lods(root) if root is not None and root.is_dir() else []
+    ticked = {item.number: item.use for item in settings.lods}
+    settings.lods.clear()
+    for number in found:
+        item = settings.lods.add()
+        item.number, item.use = number, ticked.get(number, False)
+    if settings.lods and not any(item.use for item in settings.lods):
+        settings.lods[0].use = True
+    _fbx_items_cache.clear()
+
+
+def update_import_folder(self, context):
+    """Points the texture folders (Automatic and Manual Bake's, and the
+    import's baked one) at <import folder>/textures, unless the user chose
+    another folder, and lists the LODs found."""
+    old = default_texture_folder(self.folder_previous)
+    new = default_texture_folder(self.folder)
+    for key in ("auto_folder", "baked_folder", "bake_folder"):
+        value = getattr(self, key)
+        if not value or value == OLD_BAKE_FOLDER or (old and Path(bpy.path.abspath(value)) == Path(old)):
+            setattr(self, key, new)
+    self.folder_previous = self.folder
+    refresh_lods(self)
+
+
+class KeyforceLod(bpy.types.PropertyGroup):
+    number: bpy.props.IntProperty()
+    use: bpy.props.BoolProperty(name="Import", default=False)
+
+
+class KeyforceLodPair(bpy.types.PropertyGroup):
+    """One model in LOD Comparison: its object in each of the two collections."""
+    a: bpy.props.StringProperty()
+    b: bpy.props.StringProperty()
+    choice: bpy.props.EnumProperty(items=[("NONE", "Undecided", ""), ("A", "A", ""), ("B", "B", "")],
+                                   default="NONE")
+
+
+def selected_lods(settings):
+    return [item.number for item in settings.lods if item.use]
+
+
+BAKED_APPLY_ITEMS = [
+    ("DUPLICATE", "On a Duplicate Collection", "Copy the collections holding the baked meshes as <name> - Baked "
+                                               "(replacing an earlier copy) with the baked textures, and hide the "
+                                               "originals, which keep their textures"),
+    ("REPLACE", "Replace Originals", "Give the original meshes a material with the baked color and the "
+                                    "Medieval 2 *_m2_norm.dds normal (else the old normal)"),
+]
+FLAT_DESCRIPTION = ("Afterwards switch the viewport to Solid shading, Flat light, Texture color: the baked colour "
+                    "already holds the lighting")
+
+
+WORLD_ITEMS = [
+    ("PREVIEW", "Match Material Preview", "The viewport's Material Preview HDRI, rotation and strength"),
+] + [(name.upper(), name.title(), f"Blender's built-in {name}.exr studio light") for name in BUILTIN_HDRIS]
+
+
 class KeyforceSettings(bpy.types.PropertyGroup):
-    folder: bpy.props.StringProperty(name="Folder", subtype="DIR_PATH",
+    folder: bpy.props.StringProperty(name="Import Folder", subtype="DIR_PATH", update=update_import_folder,
                                      description="Folder searched (with sub folders) for the FBX files")
-    lod: bpy.props.IntProperty(name="LOD", default=0, min=0, max=9,
-                               description="Imports the *_lod<N>.fbx files")
+    folder_previous: bpy.props.StringProperty(options={"HIDDEN"})   # for update_import_folder
+    lods: bpy.props.CollectionProperty(type=KeyforceLod)   # LODs found under the import folder
+    frame_imported: bpy.props.BoolProperty(name="Frame Imported", default=True,
+                                           description="Afterwards zoom the 3D viewports onto what was imported")
     target: bpy.props.EnumProperty(name="Object", items=fbx_items,
                                    description="Import every FBX file, or just one of them")
-    world: bpy.props.EnumProperty(name="World", items=[
-        ("PREVIEW", "Match Material Preview", "The viewport's Material Preview HDRI, rotation and strength"),
-    ] + [(name.upper(), name.title(), f"Blender's built-in {name}.exr studio light") for name in BUILTIN_HDRIS],
-        default="PREVIEW")
+    world: bpy.props.EnumProperty(name="World", items=WORLD_ITEMS, default="PREVIEW")
+    import_world: bpy.props.EnumProperty(name="World", items=WORLD_ITEMS, default="PREVIEW",
+                                         description="World set on import (Manual Bake's Lighting has its own)")
     show_hdri: bpy.props.BoolProperty(name="Show HDRI in Background", default=False,
                                       description="Off: the HDRI only lights the scene and the camera sees dark grey")
     world_on_import: bpy.props.BoolProperty(name="Set World on Import", default=True)
@@ -3201,15 +3855,16 @@ class KeyforceSettings(bpy.types.PropertyGroup):
                                       description="Color from the baked texture folder (<name>.png) and the "
                                                   "Medieval 2 *_m2_norm.dds beside each FBX as the normal, "
                                                   "instead of the original _d, _s and _n maps")
-    baked_folder: bpy.props.StringProperty(name="Baked", subtype="DIR_PATH",
-                                           description="Folder with the baked color textures, "
-                                                       "e.g. New Textures\\Enhanced_Detail_v2")
+    baked_folder: bpy.props.StringProperty(name="Texture Folder", subtype="DIR_PATH",
+                                           description="Folder with the baked color textures. Follows the import "
+                                                       "folder (<Import Folder>\\textures) until you choose another")
     rename: bpy.props.BoolProperty(name="Clean Up Names", default=True,
                                    description="sm_md_num_barding_elite_a.1 -> barding_elite_a: drop the mesh type, "
                                                "faction code and the .lod2 / .1 suffixes")
-    static: bpy.props.BoolProperty(name="Remove Armatures and Nodes", default=False,
-                                   description="Delete the armatures, armature modifiers and empty nodes on import, "
-                                               "leaving static meshes in place")
+    remove_armatures: bpy.props.BoolProperty(name="Remove Armatures", default=False,
+                                             description="Delete the armatures and the meshes' armature modifiers "
+                                                         "on import, leaving static meshes in place. Empty nodes "
+                                                         "are always removed")
     gap: bpy.props.FloatProperty(name="Gap", default=1.0, min=0.0, subtype="DISTANCE",
                                  description="Space between the parts after spreading")
     match: bpy.props.EnumProperty(name="Match", default="UV", items=[
@@ -3229,7 +3884,7 @@ class KeyforceSettings(bpy.types.PropertyGroup):
     select_inner: bpy.props.BoolProperty(name="Select Inner UV Islands", default=True,
                                          description="Afterwards: open UV Editing with UV Sync Selection and select "
                                                      "the UV islands lying inside a bigger island")
-    bake_folder: bpy.props.StringProperty(name="Folder", subtype="DIR_PATH", default="//Pre-rendered",
+    bake_folder: bpy.props.StringProperty(name="Texture Folder", subtype="DIR_PATH",
                                           description="Where the pre-rendered color textures are written, "
                                                       "one <source texture name>.png per texture")
     bake_size: bpy.props.EnumProperty(name="Size", default="2048",
@@ -3289,7 +3944,10 @@ class KeyforceSettings(bpy.types.PropertyGroup):
     bake_floor: bpy.props.FloatProperty(name="Light Floor", default=0.2, min=0.0, max=1.0, subtype="FACTOR",
                                         description="No texel bakes darker than this share of its own colour: "
                                                     "faces no light reaches (inside a helmet) become dark, not black")
-    bake_shadows: bpy.props.FloatProperty(name="Shadows", default=1.0, min=0.0, max=1.0, subtype="FACTOR",
+    bake_exposure: bpy.props.FloatProperty(name="Brightness", default=0.0, min=-3.0, max=3.0,
+                                           description="Exposure of the bake in stops: +1 doubles all the light, "
+                                                       "-1 halves it. 0 is the lights as set up")
+    bake_shadows: bpy.props.FloatProperty(name="Shadows", default=0.5, min=0.0, max=1.0, subtype="FACTOR",
                                           update=update_bake_light,
                                           description="0 bakes no shadows at all, 1 full shadows. In between the "
                                                       "two are mixed (the bake takes longer than with 0). "
@@ -3297,9 +3955,9 @@ class KeyforceSettings(bpy.types.PropertyGroup):
                                                       "shading from the world and ambient light shows in full")
     bake_progress: bpy.props.FloatProperty(default=-1.0, options={"SKIP_SAVE"})   # below 0: no bake running
     bake_status: bpy.props.StringProperty(options={"SKIP_SAVE"})
-    bake_apply: bpy.props.BoolProperty(name="Use Baked Textures", default=True,
-                                       description="Afterwards give the meshes a material with the baked color and "
-                                                   "the Medieval 2 *_m2_norm.dds normal (else the old normal)")
+    bake_apply: bpy.props.EnumProperty(name="Baked Textures", default="DUPLICATE", items=BAKED_APPLY_ITEMS)
+    bake_flat: bpy.props.BoolProperty(name="Flat Texture Shading After Bake", default=True,
+                                      description=FLAT_DESCRIPTION)
     auto_source: bpy.props.EnumProperty(name="Bake", default="SELECTED", items=[
         ("SELECTED", "Selected Meshes", "Bake the selected meshes"),
         ("SCENE", "All Meshes in the Scene", "Bake every visible mesh with a color texture"),
@@ -3308,7 +3966,42 @@ class KeyforceSettings(bpy.types.PropertyGroup):
     auto_background: bpy.props.BoolProperty(name="In Background", default=True,
                                             description="Bake in a separate, hidden Blender at low priority, so "
                                                         "you can keep working. Off: bake here (Esc stops it)")
-    stack: bpy.props.PointerProperty(type=KeyforceStackSettings)
+    auto_folder: bpy.props.StringProperty(name="Texture Folder", subtype="DIR_PATH",
+                                          description="Where Automatic Bake writes the pre-rendered textures, one "
+                                                      "<source texture name>.png each. Follows the import folder "
+                                                      "(<Import Folder>\\textures) until you choose another")
+    auto_apply: bpy.props.EnumProperty(name="Baked Textures", default="DUPLICATE", items=BAKED_APPLY_ITEMS)
+    auto_flat: bpy.props.BoolProperty(name="Flat Texture Shading After Bake", default=True,
+                                      description=FLAT_DESCRIPTION)
+    auto_enhance: bpy.props.BoolProperty(name="Enhance After Bake", default=False,
+                                         description="Run Enhance Textures (with the Strength and Brightness of "
+                                                     "4. Enhance Textures) on the baked textures before they are "
+                                                     "put to use. The plain bake is kept in 'Before Enhance'")
+    enhance_folder: bpy.props.StringProperty(name="Folder", subtype="DIR_PATH",
+                                             description="Folder of baked textures to enhance. Empty: Automatic "
+                                                         "Bake's Texture Folder")
+    enhance_strength: bpy.props.FloatProperty(name="Strength", default=1.0, min=0.0, max=2.0, subtype="FACTOR",
+                                              description="How strong the metal look and the extra contrast are. "
+                                                          "0 only evens out the brightness")
+    enhance_target: bpy.props.FloatProperty(name="Brightness", default=0.30, min=0.1, max=0.6, subtype="FACTOR",
+                                            description="The overall brightness (median) every texture moves "
+                                                        "toward, part of the way")
+    cmp_a: bpy.props.EnumProperty(name="A", items=lambda self, context: compare_collection_items(context),
+                                  description="The first LOD collection (e.g. LOD 2)")
+    cmp_b: bpy.props.EnumProperty(name="B", items=lambda self, context: compare_collection_items(context),
+                                  description="The second LOD collection (e.g. LOD 3), shown beside A")
+    link_lods: bpy.props.BoolProperty(name="Link LODs", default=False,
+                                      update=lambda self, context: update_link_lods(self, context),
+                                      description="Deleting a model in one imported LOD also deletes the same "
+                                                  "model in the other LODs (and baked copies) of the same import: "
+                                                  "same texture sub-collection, same name. One Ctrl+Z brings all "
+                                                  "of them back")
+    cmp_wire: bpy.props.BoolProperty(name="Wireframe Over Textures", default=False,
+                                     update=lambda self, context: update_wireframe(self, context),
+                                     description="Show every edge on top of the textured view in the 3D viewports")
+    cmp_pairs: bpy.props.CollectionProperty(type=KeyforceLodPair)
+    cmp_index: bpy.props.IntProperty(default=-1, options={"SKIP_SAVE"})   # below 0: not comparing
+    stack:bpy.props.PointerProperty(type=KeyforceStackSettings)
 
 
 # Settings Automatic Bake takes at their defaults, whatever Manual Bake's are
@@ -3317,9 +4010,10 @@ class KeyforceSettings(bpy.types.PropertyGroup):
 RECOMMENDED_KEYS = ("world", "bake_samples", "bake_margin", "bake_denoise", "bake_indirect", "bake_view",
                     "bake_ambient", "bake_world", "bake_key", "bake_surround", "bake_surround_diffuse",
                     "bake_azimuth", "bake_elevation", "bake_soft", "bake_shadows", "bake_tilt", "bake_floor",
-                    "match", "precision", "tolerance", "into_tile")
+                    "bake_exposure", "match", "precision", "tolerance", "into_tile")
 LIGHTING_KEYS = ("world", "bake_ambient", "bake_world", "bake_key", "bake_surround", "bake_surround_diffuse",
-                 "bake_azimuth", "bake_elevation", "bake_soft", "bake_shadows", "bake_tilt", "bake_floor")
+                 "bake_azimuth", "bake_elevation", "bake_soft", "bake_shadows", "bake_tilt", "bake_floor",
+                 "bake_exposure")
 
 
 def recommended_settings(settings):
@@ -3333,9 +4027,105 @@ def recommended_settings(settings):
     return SimpleNamespace(**values)
 
 
-def apply_world(settings):
-    choice = "PREVIEW" if settings.world == "PREVIEW" else settings.world.lower()
+def apply_world(settings, world=None):
+    world = world or settings.world
+    choice = "PREVIEW" if world == "PREVIEW" else world.lower()
     return set_world(choice, settings.show_hdri)
+
+
+def import_root(settings):
+    root = Path(bpy.path.abspath(settings.folder))
+    return root if settings.folder and root.is_dir() else None
+
+
+def import_jobs(settings):
+    """[(lod, the one FBX or None)] for the ticked LODs; an Object not
+    exported at a LOD skips that LOD."""
+    root = import_root(settings)
+    if root is None:
+        return []
+    jobs = []
+    for lod in selected_lods(settings):
+        if settings.target in ("ALL", ""):
+            jobs.append((lod, None))
+            continue
+        only = next((fbx for fbx, *_ in discover(root, lod) if fbx_key(root, fbx) == settings.target), None)
+        if only is not None:
+            jobs.append((lod, only))
+    return jobs
+
+
+def import_exists(settings):
+    """Whether objects of an earlier import of the Import section's folder,
+    ticked LODs and object are in the file."""
+    root = import_root(settings)
+    return root is not None and any(previous_import(root, lod, only) for lod, only in import_jobs(settings))
+
+
+def frame_objects(context, objects):
+    """Zooms every 3D viewport onto `objects` (selected)."""
+    if bpy.app.background or not objects:
+        return
+    for window in context.window_manager.windows:
+        for area in window.screen.areas:
+            region = next((r for r in area.regions if r.type == "WINDOW"), None)
+            if area.type == "VIEW_3D" and region is not None:
+                with context.temp_override(window=window, area=area, region=region):
+                    bpy.ops.view3d.view_selected()
+
+
+IMPORT_MODES = [
+    ("OVERWRITE", "Overwrite", "Replace the objects of the earlier import"),
+    ("COPY", "Create a New Copy Collection", "Keep the earlier import and import into a collection of its own"),
+]
+
+
+def draw_import_mode(operator):
+    col = operator.layout.column()
+    col.label(text="Existing objects detected from this folder and LODs.", icon="QUESTION")
+    col.label(text="Overwrite them or create a new copy collection?")
+    col.prop(operator, "mode", expand=True)
+
+
+BAKED_COVER = 0.8   # share of a mesh's faces that must land on baked texels
+
+
+def uncovered_bakes(objects):
+    """Baked textures the given meshes' UVs mostly miss: {image name: [object
+    names]}. That happens when a texture was baked from another LOD whose
+    meshes are other models (T_Uruk_Helmet_B: LOD0 is one helmet, LOD2 and 3
+    twelve others), so the texture is empty where these meshes are."""
+    filled = {}
+    missed = {}
+    for obj in objects:
+        if obj.type != "MESH" or not obj.data.uv_layers or not obj.data.polygons:
+            continue
+        image = base_color_image(obj.active_material)
+        if image is None or not image.filepath.lower().endswith(".png"):
+            continue
+        if image.name not in filled:
+            w, h = image.size
+            if not w or not h:
+                continue
+            px = np.empty(w * h * 4, np.float32)
+            image.pixels.foreach_get(px)
+            px = px.reshape(h, w, 4)
+            filled[image.name] = (px[..., :3].max(-1) > 0.01) & (px[..., 3] > 0.5)
+        mask = filled[image.name]
+        me = obj.data
+        uv = np.empty(len(me.loops) * 2, np.float32)
+        me.uv_layers.active.data.foreach_get("uv", uv)
+        starts = np.empty(len(me.polygons), np.int32)
+        me.polygons.foreach_get("loop_start", starts)
+        totals = np.empty(len(me.polygons), np.int32)
+        me.polygons.foreach_get("loop_total", totals)
+        centre = np.add.reduceat(uv.reshape(-1, 2), starts) / totals[:, None]
+        h, w = mask.shape
+        x = (centre[:, 0] % 1.0 * w).astype(int).clip(0, w - 1)
+        y = (centre[:, 1] % 1.0 * h).astype(int).clip(0, h - 1)
+        if mask[y, x].mean() < BAKED_COVER:
+            missed.setdefault(image.name, []).append(obj.name)
+    return missed
 
 
 class KEYFORCE_OT_import(bpy.types.Operator):
@@ -3344,27 +4134,57 @@ class KEYFORCE_OT_import(bpy.types.Operator):
     bl_description = "Import every *_lod<N>.fbx under the folder, or the chosen one, with its _d, _s and _n textures"
     bl_options = {"REGISTER", "UNDO"}
 
+    mode: bpy.props.EnumProperty(name="Existing Objects", items=IMPORT_MODES, default="OVERWRITE",
+                                 options={"SKIP_SAVE"})
+
+    def invoke(self, context, event):
+        if import_exists(context.scene.keyforce):
+            return context.window_manager.invoke_props_dialog(self, title="Keyforce Import", confirm_text="Import")
+        return self.execute(context)
+
+    def draw(self, context):
+        draw_import_mode(self)
+
     def execute(self, context):
         settings = context.scene.keyforce
-        root = Path(bpy.path.abspath(settings.folder))
-        if not settings.folder or not root.is_dir():
-            self.report({"ERROR"}, "Choose an existing folder first")
+        if not settings.lods and settings.folder:
+            refresh_lods(settings)   # a folder set before v1.19
+        root = import_root(settings)
+        if root is None:
+            self.report({"ERROR"}, "Choose an existing import folder first")
             return {"CANCELLED"}
-        only = None if settings.target in ("ALL", "") else root / settings.target
+        jobs = import_jobs(settings)
+        if not jobs:
+            self.report({"ERROR"}, "Tick a LOD the chosen object was exported at")
+            return {"CANCELLED"}
         baked = None
         if settings.use_baked:
-            baked = Path(bpy.path.abspath(settings.baked_folder))
-            if not settings.baked_folder or not baked.is_dir():
-                self.report({"ERROR"}, "Choose an existing baked texture folder first")
+            baked = Path(bpy.path.abspath(settings.baked_folder or default_texture_folder(settings.folder)))
+            if not baked.is_dir():
+                self.report({"ERROR"}, f"Texture folder not found: {baked}")
                 return {"CANCELLED"}
+        before = set(bpy.data.objects)
+        files = meshes = missing = 0
         try:
-            files, meshes, missing = import_folder(root, settings.lod, self.report, settings.static, only, baked,
-                                                   settings.rename)
+            for n, (lod, only) in enumerate(jobs):
+                # Single-LOD exports (no _lod suffix) go in with the first LOD only.
+                with link_paused():   # replacing an earlier import is not a linked delete
+                    f, m, x = import_folder(root, lod, self.report, settings.remove_armatures, only, baked,
+                                            settings.rename, copy=self.mode == "COPY", singles=n == 0)
+                files, meshes, missing = files + f, meshes + m, missing + x
         except Exception as error:
             self.report({"ERROR"}, str(error))
             return {"CANCELLED"}
+        new = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
+        for obj in context.view_layer.objects:
+            obj.select_set(obj in new)
+        if new and new[0].name in context.view_layer.objects:
+            context.view_layer.objects.active = new[0]
+        bpy.ops.keyforce.stack_refresh()
+        if settings.frame_imported:
+            frame_objects(context, new)
         if settings.world_on_import:
-            apply_world(settings)
+            apply_world(settings, settings.import_world)
         for screen in bpy.data.screens:
             for area in screen.areas:
                 if area.type == "VIEW_3D":
@@ -3376,8 +4196,14 @@ class KEYFORCE_OT_import(bpy.types.Operator):
                         shading.color_type = "TEXTURE"
                     else:
                         shading.type = "MATERIAL"
-        self.report({"INFO"}, f"Imported {files} FBX files, {meshes} meshes"
+        self.report({"INFO"}, f"Imported {files} FBX files, {meshes} meshes, LOD "
+                    + ", ".join(str(lod) for lod, _ in jobs)
                     + (f", {missing} missing textures (see Info log)" if missing else ""))
+        if baked:
+            for image, names in uncovered_bakes(new).items():
+                self.report({"WARNING"}, f"{image} doesn't cover {len(names)} imported meshes (e.g. {names[0]}): "
+                                         "it was baked from another LOD with other models. Bake it from these "
+                                         "meshes (with the LOD it was baked from) and import again")
         return {"FINISHED"}
 
 
@@ -3451,16 +4277,819 @@ class KEYFORCE_OT_dedupe_spread(bpy.types.Operator):
                 + ("(UV Editing, UV Sync Selection on)" if workspace else "(no UV Editing workspace: open a UV Editor)"))
 
 
-def bake_folder_path(settings):
-    """The absolute bake folder, or None. "//" means beside the .blend, which
-    an unsaved file doesn't have: then the import folder is used."""
-    folder = Path(bpy.path.abspath(settings.bake_folder))
+def bake_folder_path(settings, recommended=False):
+    """The absolute bake folder, or None. Automatic Bake (recommended): its
+    Texture Folder, else <import folder>/textures. "//" means beside the
+    .blend, which an unsaved file doesn't have: then the import folder is used."""
+    value = settings.auto_folder if recommended else settings.bake_folder
+    if not value or (value == OLD_BAKE_FOLDER and settings.folder):
+        value = default_texture_folder(settings.folder)
+        if not value:
+            return None
+    folder = Path(bpy.path.abspath(value))
     if folder.is_absolute():
         return folder
     root = Path(bpy.path.abspath(settings.folder)) if settings.folder else None
     if root is None or not root.is_absolute() or not root.is_dir():
         return None
-    return root / (settings.bake_folder.strip("/\\") or "Pre-rendered")
+    return root / (value.strip("/\\") or TEXTURE_SUBFOLDER)
+
+
+# --------------------------------------------------------------------------
+# Enhance Textures: more metallic look and contrast for finished bakes
+# --------------------------------------------------------------------------
+
+ENHANCE_RAW = "Before Enhance"   # sub folder keeping each texture as baked
+ENHANCE_RECORD = "enhanced.json"  # in it: the modified time of every texture this wrote
+ENHANCE_BROAD = 24.0              # local contrast: blur radius (pixels at 2048)
+ENHANCE_BROAD_METAL, ENHANCE_BROAD_OTHER = 0.45, 0.2   # local contrast on metal / the rest
+ENHANCE_FINE, ENHANCE_FINE_METAL = 1.5, 0.6            # fine detail on metal: radius, strength
+ENHANCE_SHEEN = 0.35              # highlight lift on metal
+ENHANCE_COOL = (0.985, 1.0, 1.03)  # metal tint (R, G, B)
+ENHANCE_DESAT = 0.25              # metal colour taken away
+ENHANCE_PULL = 0.6                # how far the median goes toward the Brightness target
+ENHANCE_FLOOR, ENHANCE_CEIL = 0.06, 0.88   # nothing in the islands darker / brighter
+
+
+def box_blur(values, radius):
+    """Gaussian-like blur (three box blurs) of a 2D array, zero outside."""
+    width = max(1, int(round(math.sqrt(4.0 * radius * radius + 1.0))))
+    for axis in (0, 1):
+        for _ in range(3):
+            pad = [(0, 0), (0, 0)]
+            pad[axis] = (width // 2 + 1, width - width // 2)
+            total = np.cumsum(np.pad(values, pad), axis=axis)
+            hi = [slice(None), slice(None)]
+            lo = [slice(None), slice(None)]
+            hi[axis] = slice(width, width + values.shape[axis])
+            lo[axis] = slice(0, values.shape[axis])
+            values = (total[tuple(hi)] - total[tuple(lo)]) / width
+    return values
+
+
+def masked_blur(values, mask, radius):
+    """Blur inside mask only: the black outside the islands doesn't darken their edges."""
+    weight = np.maximum(box_blur(mask.astype(np.float32), radius), 1e-4)
+    return box_blur(values * mask, radius) / weight
+
+
+def read_pixels(path):
+    """(height, width, 4) float pixels of an image file, as stored (sRGB values
+    for a PNG), bottom row first as Blender keeps them."""
+    image = bpy.data.images.load(str(path), check_existing=False)
+    try:
+        w, h = image.size
+        px = np.empty(w * h * 4, np.float32)
+        image.pixels.foreach_get(px)
+        return px.reshape(h, w, 4)
+    finally:
+        bpy.data.images.remove(image)
+
+
+def write_png(pixels, path):
+    h, w = pixels.shape[:2]
+    image = bpy.data.images.new("Keyforce Enhance", w, h, alpha=True)
+    try:
+        image.pixels.foreach_set(pixels.ravel())
+        image.filepath_raw = str(path)
+        image.file_format = "PNG"
+        image.save()
+    finally:
+        bpy.data.images.remove(image)
+
+
+def find_spec(name, roots):
+    """<texture>_s.dds (or .png) for a baked <texture>_d.png, under roots.
+    <texture>_d__<object>.png (baked on its own) uses its texture's map."""
+    name = name.split(OWN_SEPARATOR)[0]
+    if not name.lower().endswith("_d"):
+        return None
+    base = name[:-2] + "_s"
+    for root in roots:
+        for ext in (".dds", ".png", ".tga"):
+            found = next(root.rglob(base + ext), None) if root.is_dir() else None
+            if found is not None:
+                return found
+    return None
+
+
+def enhance_pixels(px, spec, strength=1.0, target=0.30):
+    """px: (h, w, 4) sRGB values of a baked texture. spec: the spec map's
+    pixels (R = metal) or None. Returns the enhanced pixels and (median before,
+    median after), or None when the texture is empty."""
+    rgb, alpha = px[..., :3].copy(), px[..., 3]
+    h, w = rgb.shape[:2]
+    mask = (luminance(rgb) > 0.004) & (alpha > 0.5)
+    if not mask.any():
+        return None
+    scale = w / 2048.0
+    if spec is not None:
+        sh, sw = spec.shape[:2]
+        metal = spec[np.arange(h) * sh // h][:, np.arange(w) * sw // w][..., 0]
+        metal = box_blur(np.clip(metal * 1.5, 0.0, 1.0), 2.0 * scale)
+    else:   # no spec map: grey counts as metal
+        metal = np.clip(1.0 - (rgb.max(-1) - rgb.min(-1)) * 6.0, 0.0, 1.0)
+    metal = metal * mask
+    # Brightness toward the target (a gamma: black and white stay put).
+    median = float(np.median(luminance(rgb)[mask]))
+    goal = median + (target - median) * ENHANCE_PULL
+    rgb = np.clip(rgb, 1e-4, 1.0) ** (math.log(goal) / math.log(min(max(median, 1e-3), 0.999)))
+    l = luminance(rgb)
+    # Local contrast: the broad shading pushed away from its surroundings.
+    broad = masked_blur(l, mask, ENHANCE_BROAD * scale)
+    amount = (ENHANCE_BROAD_OTHER + (ENHANCE_BROAD_METAL - ENHANCE_BROAD_OTHER) * metal) * strength
+    l_new = l + (l - broad) * amount
+    # Fine detail (scratches, engravings, rivets) on metal.
+    fine = masked_blur(l_new, mask, max(ENHANCE_FINE * scale, 0.5))
+    l_new = l_new + (l_new - fine) * ENHANCE_FINE_METAL * strength * metal
+    # Sheen: what is brighter than its surroundings lifted on a soft curve.
+    lift = np.clip((l_new - broad) / 0.25, 0.0, 1.0) ** 2
+    l_new = l_new + ENHANCE_SHEEN * strength * metal * lift * (1.0 - l_new) * 0.5
+    l_new = np.clip(l_new, ENHANCE_FLOOR, ENHANCE_CEIL)
+    rgb = rgb * (l_new / np.maximum(l, 1e-4))[..., None]
+    # Metal: a little less colour, slightly cool.
+    m = metal[..., None]
+    rgb = rgb + (luminance(rgb)[..., None] - rgb) * min(ENHANCE_DESAT * strength, 1.0) * m
+    rgb = rgb * (1.0 + (np.array(ENHANCE_COOL, np.float32) - 1.0) * min(strength, 2.0) * m)
+    out = px.copy()
+    out[..., :3] = np.where(mask[..., None], np.clip(rgb, 0.0, 1.0), px[..., :3])
+    return out, (median, float(np.median(luminance(out[..., :3])[mask])))
+
+
+def enhance_folder(folder, spec_roots=(), strength=1.0, target=0.30, progress=print, names=None):
+    """Enhances every PNG in folder in place (names: only these file names). The first time, each is kept as
+    baked in <folder>/Before Enhance, and later runs start from that copy, so
+    running again (other settings) never enhances twice. A texture baked again
+    since (its file changed) is kept anew. Returns [(path, before, after)]."""
+    import json
+    import shutil
+    folder = Path(folder)
+    raw = folder / ENHANCE_RAW
+    raw.mkdir(exist_ok=True)
+    record_path = raw / ENHANCE_RECORD
+    try:
+        record = json.loads(record_path.read_text())
+    except (OSError, ValueError):
+        record = {}
+    roots = [Path(r) for r in spec_roots if r] + [folder.parent]
+    results = []
+    paths = sorted(p for p in folder.glob("*.png") if names is None or p.name in names)
+    for index, path in enumerate(paths):
+        kept = raw / path.name
+        if not kept.exists() or record.get(path.name) != path.stat().st_mtime:
+            shutil.copy2(path, kept)   # new or baked again: this is the bake
+        spec_path = find_spec(path.stem, roots)
+        progress(f"[Keyforce] Enhance {index + 1}/{len(paths)}: {path.name}"
+                 + ("" if spec_path else " (no spec map: grey counts as metal)"))
+        done = enhance_pixels(read_pixels(kept), read_pixels(spec_path) if spec_path else None, strength, target)
+        if done is None:
+            shutil.copy2(kept, path)
+        else:
+            write_png(done[0], path)
+            results.append((path, *done[1]))
+        record[path.name] = path.stat().st_mtime
+        record_path.write_text(json.dumps(record, indent=1))
+    for image in bpy.data.images:   # textures already loaded show the new look
+        if image.filepath and Path(bpy.path.abspath(image.filepath)).parent == folder:
+            image.reload()
+    return results
+
+
+def enhance_folder_path(settings):
+    if settings.enhance_folder:
+        folder = Path(bpy.path.abspath(settings.enhance_folder))
+        return folder if folder.is_absolute() else None
+    return bake_folder_path(settings, recommended=True)
+
+
+class KEYFORCE_OT_enhance(bpy.types.Operator):
+    bl_idname = "keyforce.enhance"
+    bl_label = "Enhance Textures"
+    bl_description = ("Make every PNG in the folder look more metallic, with more contrast in the shading. Each is "
+                      "kept as baked in a 'Before Enhance' folder beside it; running again starts from that, so "
+                      "it never enhances twice")
+
+    def execute(self, context):
+        settings = context.scene.keyforce
+        folder = enhance_folder_path(settings)
+        if folder is None or not folder.is_dir():
+            self.report({"ERROR"}, "Choose a folder of baked textures")
+            return {"CANCELLED"}
+        if not any(folder.glob("*.png")):
+            self.report({"ERROR"}, f"No PNG textures in {folder}")
+            return {"CANCELLED"}
+        context.window_manager.progress_begin(0, 1)
+        try:
+            results = enhance_folder(folder, [bpy.path.abspath(settings.folder)] if settings.folder else [],
+                                     settings.enhance_strength, settings.enhance_target)
+        except Exception as error:
+            self.report({"ERROR"}, str(error))
+            return {"CANCELLED"}
+        finally:
+            context.window_manager.progress_end()
+        self.report({"INFO"}, f"Enhanced {len(results)} textures in {folder}")
+        return {"FINISHED"}
+
+
+# --------------------------------------------------------------------------
+# LOD Comparison: two LOD collections side by side, one model at a time
+# --------------------------------------------------------------------------
+
+CMP_MATRIX = "keyforce_cmp_matrix"   # object property: B's world matrix before it was moved beside A
+CMP_HIDDEN = "keyforce_cmp_hidden"   # object property: hidden before the comparison started
+CMP_GAP = 0.25                       # space between A and B, as a share of A's width
+_cmp_items = []                      # Blender needs the drop-down's items kept alive
+_cmp_draw = []                       # the viewport label handler while comparing
+_cmp_stats = {}                      # (a, b) -> stats, worked out once per pair
+_cmp_tris = {}                       # object name -> triangles, for the totals
+
+
+# Link LODs: deleting a model in one LOD deletes it in the others ----------
+
+_link = {"objects": {}, "count": -1}   # pointer -> (top collection, variant key); object count then
+
+
+def walk_collections(collection):
+    yield collection
+    for child in collection.children:
+        yield from walk_collections(child)
+
+
+def lod_root(name):
+    """'Mordor T3 - LOD 2', '... - LOD 2 (2)', '... - LOD 0 - Baked' -> 'Mordor T3'; None for other collections."""
+    match = re.match(r"^(.*?) - LOD \d+", name)
+    return match.group(1) if match else None
+
+
+def variant_map(scene):
+    """Every mesh in an imported LOD collection: object -> (its top collection,
+    (import root, texture sub-collection, model)). The same model in another
+    LOD (or a baked copy) has the same key in another top collection."""
+    found = {}
+    for top in scene.collection.children:
+        root = lod_root(top.name)
+        if root is None:
+            continue
+        for collection in walk_collections(top):
+            sub = "" if collection == top else re.sub(r"(\.\d+| - Baked)+$", "", collection.name).lower()
+            for obj in collection.objects:
+                if obj.type == "MESH":
+                    found[obj] = (top.name, (root, sub, model_key(obj.name)))
+    return found
+
+
+def link_refresh(scene=None):
+    scene = scene or bpy.context.scene
+    _link["objects"] = {obj.as_pointer(): value for obj, value in variant_map(scene).items()}
+    _link["count"] = len(bpy.data.objects)
+
+
+class link_paused:
+    """Objects the add-on removes itself (re-import, a replaced baked copy,
+    Merge) are not linked deletes: the tracking is refreshed afterwards."""
+    def __enter__(self):
+        _link["paused"] = _link.get("paused", 0) + 1
+        return self
+
+    def __exit__(self, *exc):
+        _link["paused"] -= 1
+        try:
+            if bpy.context.scene.keyforce.link_lods:
+                link_refresh()
+        except (AttributeError, ReferenceError):
+            pass
+        return False
+
+
+def delete_variants(keys):
+    """Deletes every mesh with one of keys {variant key: tops it was deleted from}
+    in another top collection."""
+    scene = bpy.context.scene
+    doomed = [obj for obj, (top, key) in variant_map(scene).items() if key in keys and top not in keys[key]]
+    for obj in doomed:
+        data = obj.data
+        bpy.data.objects.remove(obj, do_unlink=True)
+        if data is not None and data.users == 0:
+            bpy.data.meshes.remove(data)
+    link_refresh(scene)
+    if doomed:
+        print(f"[Keyforce] Link LODs: deleted {len(doomed)} matching objects in the other LODs")
+    return None
+
+
+def run_later(function):
+    bpy.app.timers.register(function, first_interval=0.0)
+
+
+@bpy.app.handlers.persistent
+def link_lods_update(scene, depsgraph=None):
+    settings = getattr(scene, "keyforce", None)
+    if settings is None or not settings.link_lods:
+        return
+    count = len(bpy.data.objects)
+    if count == _link["count"]:
+        return
+    if count > _link["count"] or _link["count"] < 0 or _link.get("paused"):
+        link_refresh(scene)
+        return
+    alive = {obj.as_pointer() for obj in bpy.data.objects}
+    keys = {}
+    for pointer, (top, key) in _link["objects"].items():
+        if pointer not in alive:
+            keys.setdefault(key, set()).add(top)
+    _link["count"] = count
+    if keys:
+        # After this update, not inside it: removing data in a depsgraph handler is not safe.
+        run_later(lambda: delete_variants(keys))
+
+
+@bpy.app.handlers.persistent
+def link_lods_reset(*args):
+    """After undo, redo or loading a file: whatever came back or went is not a delete."""
+    try:
+        link_refresh()
+    except (AttributeError, ReferenceError):
+        pass
+
+
+def update_link_lods(self, context):
+    if self.link_lods:
+        link_refresh(context.scene)
+
+
+def update_wireframe(self, context):
+    """Wires over the textures in every 3D viewport."""
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            if area.type == "VIEW_3D":
+                overlay = area.spaces.active.overlay
+                overlay.show_wireframes = self.cmp_wire
+                if self.cmp_wire:
+                    overlay.wireframe_threshold = 1.0   # every edge
+                    overlay.wireframe_opacity = 0.6
+                area.tag_redraw()
+
+
+def compare_collection_items(context):
+    scene = context.scene if context else bpy.context.scene
+    _cmp_items[:] = [(c.name, c.name, f"{sum(o.type == 'MESH' for o in c.all_objects)} meshes")
+                     for c in scene.collection.children
+                     if any(o.type == "MESH" for o in c.all_objects)]
+    return _cmp_items or [("NONE", "No imported collections", "")]
+
+
+def model_key(name):
+    """helmet_elite_c1.001 and sk_..._c1.lod3.1 -> the name both LODs share."""
+    return re.sub(r"(\.lod\d+)?(\.\d+)*$", "", name, flags=re.IGNORECASE).lower()
+
+
+def compare_pairs(a, b):
+    """[(object in a or None, object in b or None)] matched by model name, in name order."""
+    def meshes(top):
+        # By texture sub-collection and model: a model with parts on two
+        # textures (helmet_elite_a2) pairs part with part.
+        found = {}
+        for collection in walk_collections(top):
+            sub = "" if collection == top else re.sub(r"(\.\d+| - Baked)+$", "", collection.name).lower()
+            for obj in sorted(collection.objects, key=lambda o: o.name):
+                if obj.type == "MESH":
+                    found.setdefault((sub, model_key(obj.name)), []).append(obj)
+        return found
+    in_a, in_b = meshes(a), meshes(b)
+    pairs = []
+    for key in sorted(set(in_a) | set(in_b)):
+        left, right = in_a.get(key, []), in_b.get(key, [])
+        for index in range(max(len(left), len(right))):
+            pairs.append((left[index] if index < len(left) else None, right[index] if index < len(right) else None))
+    return pairs
+
+
+def mesh_stats(obj):
+    me = obj.data
+    loops = np.empty(len(me.polygons), np.int32)
+    me.polygons.foreach_get("loop_total", loops)
+    return {"Vertices": len(me.vertices), "Triangles": int((loops - 2).sum()), "Faces": len(me.polygons),
+            "Materials": len([s for s in obj.material_slots if s.material]),
+            "Size": max(obj.dimensions) if obj.dimensions else 0.0}
+
+
+def shape_difference(a, b, depsgraph):
+    """How far B's surface strays from A's and back (mean and largest), as a
+    share of A's size; None when either has no faces."""
+    from mathutils.bvhtree import BVHTree
+    if not a.data.polygons or not b.data.polygons:
+        return None
+    a_world = a.matrix_world.copy()
+    b_world = Matrix(b[CMP_MATRIX]) if CMP_MATRIX in b else b.matrix_world.copy()
+    size = max(a.dimensions) or 1.0
+    tree_a = BVHTree.FromObject(a, depsgraph)
+    tree_b = BVHTree.FromObject(b, depsgraph)
+    to_a = a_world.inverted() @ b_world
+    to_b = to_a.inverted()
+    distances = []
+    for tree, verts, matrix, scale in ((tree_a, b.data.vertices, to_a, a_world), (tree_b, a.data.vertices, to_b, b_world)):
+        for v in verts:
+            hit = tree.find_nearest(matrix @ v.co)
+            if hit[0] is not None:
+                distances.append((scale.to_3x3() @ (hit[0] - matrix @ v.co)).length)
+    if not distances:
+        return None
+    return float(np.mean(distances)) / size, float(np.max(distances)) / size
+
+
+def compare_objects(scene):
+    settings = scene.keyforce
+    return [bpy.data.objects.get(name) for pair in settings.cmp_pairs for name in (pair.a, pair.b) if name]
+
+
+def put_back(obj):
+    """B where it was before it was moved beside A."""
+    if obj is not None and CMP_MATRIX in obj:
+        obj.matrix_world = Matrix(obj[CMP_MATRIX])
+        del obj[CMP_MATRIX]
+
+
+def frame_view(context, objects):
+    for window in context.window_manager.windows:
+        for area in window.screen.areas:
+            if area.type != "VIEW_3D":
+                continue
+            region = next((r for r in area.regions if r.type == "WINDOW"), None)
+            if region is None:
+                continue
+            with context.temp_override(window=window, area=area, region=region,
+                                       selected_objects=objects, selected_editable_objects=objects):
+                bpy.ops.view3d.view_selected()
+            area.tag_redraw()
+
+
+def show_pair(context, index):
+    """Shows only pair index: A where it is, B moved beside it; both selected."""
+    scene = context.scene
+    settings = scene.keyforce
+    for obj in compare_objects(scene):
+        if obj is not None:
+            put_back(obj)
+    settings.cmp_index = index % len(settings.cmp_pairs)
+    pair = settings.cmp_pairs[settings.cmp_index]
+    a, b = bpy.data.objects.get(pair.a), bpy.data.objects.get(pair.b)
+    shown = [o for o in (a, b) if o is not None]
+    for obj in compare_objects(scene):
+        if obj is not None and obj.name in context.view_layer.objects:
+            obj.hide_set(obj not in shown)
+    if a is not None and b is not None:
+        b[CMP_MATRIX] = [list(row) for row in b.matrix_world]
+        # Beside A along X, a little gap between their bounding boxes.
+        corners_a = [a.matrix_world @ Vector(c) for c in a.bound_box]
+        corners_b = [b.matrix_world @ Vector(c) for c in b.bound_box]
+        width = max(c.x for c in corners_a) - min(c.x for c in corners_a)
+        shift = max(c.x for c in corners_a) + width * CMP_GAP - min(c.x for c in corners_b)
+        centre_a = sum((c for c in corners_a), Vector()) / 8
+        centre_b = sum((c for c in corners_b), Vector()) / 8
+        matrix = b.matrix_world.copy()
+        matrix.translation += Vector((shift, centre_a.y - centre_b.y, centre_a.z - centre_b.z))
+        b.matrix_world = matrix
+    for obj in context.view_layer.objects:
+        obj.select_set(False)
+    for obj in shown:
+        obj.select_set(True)
+    if shown:
+        context.view_layer.objects.active = shown[0]
+    context.view_layer.update()
+    frame_view(context, shown)
+
+
+def pair_stats(context, pair):
+    key = (pair.a, pair.b)
+    if key not in _cmp_stats:
+        a, b = bpy.data.objects.get(pair.a), bpy.data.objects.get(pair.b)
+        diff = shape_difference(a, b, context.evaluated_depsgraph_get()) if a and b else None
+        _cmp_stats[key] = (mesh_stats(a) if a else None, mesh_stats(b) if b else None, diff)
+    return _cmp_stats[key]
+
+
+def draw_compare_labels():
+    """Viewport labels over A and B: which LOD and how many triangles."""
+    import blf
+    from bpy_extras.view3d_utils import location_3d_to_region_2d
+    context = bpy.context
+    settings = context.scene.keyforce
+    if settings.cmp_index < 0 or settings.cmp_index >= len(settings.cmp_pairs):
+        return
+    pair = settings.cmp_pairs[settings.cmp_index]
+    stats = _cmp_stats.get((pair.a, pair.b))
+    for side, name, label in (("A", pair.a, settings.cmp_a), ("B", pair.b, settings.cmp_b)):
+        obj = bpy.data.objects.get(name)
+        if obj is None or not obj.visible_get():
+            continue
+        corners = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+        top = sum((c for c in corners), Vector()) / 8
+        top.z = max(c.z for c in corners)
+        point = location_3d_to_region_2d(context.region, context.region_data, top)
+        if point is None:
+            continue
+        lod = re.search(r"LOD \d+", label)
+        text = (lod.group(0) if lod else side) + ("  (kept)" if pair.choice == side else "")
+        tris = stats and stats[0 if side == "A" else 1]
+        blf.size(0, 18)
+        blf.color(0, 1.0, 0.85 if pair.choice == side else 1.0, 0.3 if pair.choice == side else 1.0, 1.0)
+        width = blf.dimensions(0, text)[0]
+        blf.position(0, point.x - width / 2, point.y + 28, 0)
+        blf.draw(0, text)
+        if tris:
+            small = f"{tris['Triangles']} tris"
+            blf.size(0, 13)
+            blf.position(0, point.x - blf.dimensions(0, small)[0] / 2, point.y + 10, 0)
+            blf.draw(0, small)
+
+
+def stop_compare(context):
+    scene = context.scene
+    settings = scene.keyforce
+    for obj in compare_objects(scene):
+        if obj is None:
+            continue
+        put_back(obj)
+        if obj.name in context.view_layer.objects:
+            obj.hide_set(bool(obj.get(CMP_HIDDEN, False)))
+        if CMP_HIDDEN in obj:
+            del obj[CMP_HIDDEN]
+    settings.cmp_index = -1
+    while _cmp_draw:
+        bpy.types.SpaceView3D.draw_handler_remove(_cmp_draw.pop(), "WINDOW")
+    for area in context.screen.areas if context.screen else []:
+        area.tag_redraw()
+
+
+class KEYFORCE_OT_compare_start(bpy.types.Operator):
+    bl_idname = "keyforce.compare_start"
+    bl_label = "Start Comparing"
+    bl_description = ("Show the two LOD collections' models one at a time, B beside A, with their statistics, "
+                      "to choose which LOD to keep for each")
+
+    def execute(self, context):
+        settings = context.scene.keyforce
+        a, b = bpy.data.collections.get(settings.cmp_a), bpy.data.collections.get(settings.cmp_b)
+        if a is None or b is None or a == b:
+            self.report({"ERROR"}, "Choose two different imported collections")
+            return {"CANCELLED"}
+        if settings.cmp_index >= 0:
+            stop_compare(context)
+        if context.object and context.object.mode != "OBJECT":
+            bpy.ops.object.mode_set(mode="OBJECT")
+        pairs = compare_pairs(a, b)
+        if not pairs:
+            self.report({"ERROR"}, "No meshes in these collections")
+            return {"CANCELLED"}
+        # Shown again: both collections, so their objects can be hidden one by one.
+        for layer in context.view_layer.layer_collection.children:
+            if layer.collection in (a, b):
+                layer.exclude = False
+                layer.hide_viewport = False
+        previous = {(p.a, p.b): p.choice for p in settings.cmp_pairs}
+        settings.cmp_pairs.clear()
+        _cmp_stats.clear()
+        for left, right in pairs:
+            item = settings.cmp_pairs.add()
+            item.a = left.name if left else ""
+            item.b = right.name if right else ""
+            item.choice = previous.get((item.a, item.b), "NONE")   # choices survive a restart
+        _cmp_tris.clear()
+        for obj in compare_objects(context.scene):
+            if obj is not None:
+                _cmp_tris[obj.name] = mesh_stats(obj)["Triangles"]
+            if obj is not None and obj.name in context.view_layer.objects:
+                obj[CMP_HIDDEN] = obj.hide_get()
+        if not bpy.app.background:
+            _cmp_draw.append(bpy.types.SpaceView3D.draw_handler_add(draw_compare_labels, (), "WINDOW", "POST_PIXEL"))
+        show_pair(context, 0)
+        only = sum(1 for p in settings.cmp_pairs if not (p.a and p.b))
+        self.report({"INFO"}, f"{len(settings.cmp_pairs)} models to compare"
+                    + (f"; {only} are only in one of the two" if only else ""))
+        return {"FINISHED"}
+
+
+class KEYFORCE_OT_compare_step(bpy.types.Operator):
+    bl_idname = "keyforce.compare_step"
+    bl_label = "Next"
+    bl_description = ("Go to the next model (after the last, the first again). Next keeps the selected one of "
+                      "the two, if you selected one")
+
+    step: bpy.props.IntProperty(default=1, options={"SKIP_SAVE"})
+    keep: bpy.props.EnumProperty(items=[("SELECTED", "Selected", ""), ("A", "A", ""), ("B", "B", ""),
+                                        ("NONE", "None", "")], default="SELECTED", options={"SKIP_SAVE"})
+
+    @classmethod
+    def description(cls, context, properties):
+        if properties.keep in ("A", "B"):
+            return "Keep this LOD for this model and go to the next"
+        if properties.step < 0:
+            return "Go back to the previous model"
+        return cls.bl_description
+
+    def execute(self, context):
+        settings = context.scene.keyforce
+        if settings.cmp_index < 0 or not settings.cmp_pairs:
+            return {"CANCELLED"}
+        pair = settings.cmp_pairs[settings.cmp_index]
+        if self.keep in ("A", "B"):
+            pair.choice = self.keep
+        elif self.keep == "SELECTED" and self.step > 0:
+            picked = [side for side, name in (("A", pair.a), ("B", pair.b))
+                      if name and bpy.data.objects.get(name) is not None and bpy.data.objects[name].select_get()]
+            if len(picked) == 1:   # both selected (as shown) is no choice
+                pair.choice = picked[0]
+        show_pair(context, settings.cmp_index + self.step)
+        return {"FINISHED"}
+
+
+class KEYFORCE_OT_compare_stop(bpy.types.Operator):
+    bl_idname = "keyforce.compare_stop"
+    bl_label = "Stop"
+    bl_description = "Stop comparing: every object goes back where it was and is shown or hidden as before"
+
+    def execute(self, context):
+        stop_compare(context)
+        return {"FINISHED"}
+
+
+def merge_name(a, b):
+    """'Mordor T3 - LOD 2' + 'Mordor T3 - LOD 3' -> 'Mordor T3 - LOD 2+3'."""
+    lod_a, lod_b = re.search(r"LOD (\d+)", a.name), re.search(r"LOD (\d+)", b.name)
+    root = lod_root(a.name) or a.name
+    return f"{root} - LOD {lod_a.group(1)}+{lod_b.group(1)}" if lod_a and lod_b else f"{a.name} + {b.name}"
+
+
+def merge_lods(context, a, b, pairs):
+    """Merges collections a and b into one: per model the kept object (choice;
+    undecided keeps A, or B when A has none) moves into a new collection with
+    the same texture sub-collections, together with its parent (armature) and
+    modifier objects; everything else in a and b is deleted, then a and b.
+    Kept B objects lose their .001 when the name is free. Returns (collection,
+    kept, deleted)."""
+    scene = context.scene
+    merged = bpy.data.collections.new(merge_name(a, b))
+    scene.collection.children.link(merged)
+    subs = {}
+
+    def sub_of(obj, top):
+        for collection in walk_collections(top):
+            if obj.name in collection.objects and collection != top:
+                base = re.sub(r"(\.\d+| - Baked)+$", "", collection.name)
+                if base.lower() not in subs:
+                    child = bpy.data.collections.new(base)
+                    child[TAG] = base
+                    merged.children.link(child)
+                    subs[base.lower()] = child
+                return subs[base.lower()]
+        return merged
+
+    kept = []
+    for pair in pairs:
+        side = pair.choice if pair.choice != "NONE" else ("A" if pair.a else "B")
+        name = pair.a if side == "A" else pair.b
+        obj = bpy.data.objects.get(name) if name else None
+        if obj is None:   # the chosen side was deleted: keep the other
+            name = pair.b if side == "A" else pair.a
+            obj = bpy.data.objects.get(name) if name else None
+            side = "B" if side == "A" else "A"
+        if obj is not None:
+            kept.append((obj, sub_of(obj, a if side == "A" else b)))
+    # What the kept meshes need: their parents and modifier objects (armatures).
+    needed = {}
+    for obj, target in kept:
+        needed[obj] = target
+        helper = obj.parent
+        while helper is not None:
+            needed.setdefault(helper, target)
+            helper = helper.parent
+        for modifier in obj.modifiers:
+            if getattr(modifier, "object", None) is not None:
+                needed.setdefault(modifier.object, target)
+    sources = set(walk_collections(a)) | set(walk_collections(b))
+    for obj, target in needed.items():
+        for owner in list(obj.users_collection):
+            if owner in sources:
+                owner.objects.unlink(obj)
+        if obj.name not in target.objects:
+            target.objects.link(obj)
+    deleted = 0
+    for collection in sources:
+        for obj in list(collection.objects):
+            if obj in needed:
+                continue
+            data = obj.data
+            bpy.data.objects.remove(obj, do_unlink=True)
+            deleted += 1
+            if isinstance(data, bpy.types.Mesh) and data.users == 0:
+                bpy.data.meshes.remove(data)
+            elif isinstance(data, bpy.types.Armature) and data.users == 0:
+                bpy.data.armatures.remove(data)
+    for collection in sorted(sources, key=lambda c: -len(list(walk_collections(c)))):
+        if bpy.data.collections.get(collection.name) is not None:
+            bpy.data.collections.remove(collection)
+    for obj, _ in kept:
+        base = re.sub(r"\.\d{3}$", "", obj.name)
+        if base != obj.name and bpy.data.objects.get(base) is None:
+            obj.name = base
+            if obj.data is not None and obj.data.users == 1:
+                obj.data.name = base
+    return merged, len(kept), deleted
+
+
+class KEYFORCE_OT_compare_merge(bpy.types.Operator):
+    bl_idname = "keyforce.compare_merge"
+    bl_label = "Merge Into One"
+    bl_description = ("Finish: A and B become one collection holding the kept LOD of every model (undecided "
+                      "models keep A), in the same texture sub-collections; the other LOD's objects and the two "
+                      "collections are deleted. Ctrl+Z undoes it")
+    bl_options = {"REGISTER", "UNDO"}
+
+    def invoke(self, context, event):
+        settings = context.scene.keyforce
+        undecided = sum(p.choice == "NONE" for p in settings.cmp_pairs)
+        return context.window_manager.invoke_confirm(
+            self, event, title="Merge LODs",
+            message=f"Merge {settings.cmp_a} and {settings.cmp_b} into one, deleting the LOD not kept?"
+                    + (f" {undecided} undecided models keep A." if undecided else ""),
+            confirm_text="Merge")
+
+    def execute(self, context):
+        settings = context.scene.keyforce
+        a, b = bpy.data.collections.get(settings.cmp_a), bpy.data.collections.get(settings.cmp_b)
+        if a is None or b is None or a == b or not settings.cmp_pairs:
+            self.report({"ERROR"}, "Compare two collections first")
+            return {"CANCELLED"}
+        if settings.cmp_index >= 0:
+            stop_compare(context)
+        with link_paused():   # deleting the LOD not kept is not a linked delete
+            merged, kept, deleted = merge_lods(context, a, b, settings.cmp_pairs)
+        settings.cmp_pairs.clear()
+        _cmp_stats.clear()
+        self.report({"INFO"}, f"Merged into '{merged.name}': {kept} kept, {deleted} objects deleted")
+        return {"FINISHED"}
+
+
+def draw_compare(layout, context):
+    settings = context.scene.keyforce
+    col = layout.column()
+    box = col.box().column(align=True)
+    box.prop(settings, "link_lods", icon="LINKED" if settings.link_lods else "UNLINKED")
+    box.prop(settings, "cmp_wire", icon="SHADING_WIRE")
+    if settings.cmp_index < 0 or not settings.cmp_pairs:
+        col.prop(settings, "cmp_a")
+        col.prop(settings, "cmp_b")
+        col.operator(KEYFORCE_OT_compare_start.bl_idname, icon="SPLIT_HORIZONTAL")
+        if settings.cmp_pairs:
+            done = sum(p.choice != "NONE" for p in settings.cmp_pairs)
+            col.label(text=f"Earlier choices: {done}/{len(settings.cmp_pairs)} decided", icon="INFO")
+            col.operator(KEYFORCE_OT_compare_merge.bl_idname, icon="AUTOMERGE_ON")
+        return
+    pair = settings.cmp_pairs[settings.cmp_index]
+    decided = sum(p.choice != "NONE" for p in settings.cmp_pairs)
+    col.label(text=f"Model {settings.cmp_index + 1} / {len(settings.cmp_pairs)}: "
+                   f"{model_key(pair.a or pair.b)}", icon="MESH_DATA")
+    if hasattr(col, "progress"):
+        col.progress(factor=decided / len(settings.cmp_pairs), text=f"{decided} decided")
+    stats_a, stats_b, diff = pair_stats(context, pair)
+    grid = col.grid_flow(columns=4, even_columns=True, align=True)
+    lod_a = re.search(r"LOD \d+", settings.cmp_a)
+    lod_b = re.search(r"LOD \d+", settings.cmp_b)
+    for text in ("", lod_a.group(0) if lod_a else "A", lod_b.group(0) if lod_b else "B", "B / A"):
+        grid.label(text=text)
+    for key in ("Vertices", "Triangles", "Faces", "Materials", "Size"):
+        va = stats_a[key] if stats_a else None
+        vb = stats_b[key] if stats_b else None
+        show = (lambda v: "-" if v is None else f"{v:.2f} m" if key == "Size" else str(v))
+        grid.label(text=key)
+        grid.label(text=show(va))
+        grid.label(text=show(vb))
+        grid.label(text=f"{100.0 * vb / va:.0f}%" if va and vb is not None else "-")
+    if diff is not None:
+        col.label(text=f"Shape difference: {diff[0] * 100:.2f}% mean, {diff[1] * 100:.1f}% largest",
+                  icon="MOD_DISPLACE")
+    elif not (pair.a and pair.b):
+        col.label(text="Only in " + ("A" if pair.a else "B"), icon="ERROR")
+    row = col.row(align=True)
+    row.scale_y = 1.3
+    for side, label in (("A", lod_a.group(0) if lod_a else "A"), ("B", lod_b.group(0) if lod_b else "B")):
+        op = row.operator(KEYFORCE_OT_compare_step.bl_idname, text=f"Keep {label}",
+                          icon="CHECKBOX_HLT" if pair.choice == side else "CHECKBOX_DEHLT",
+                          depress=pair.choice == side)
+        op.keep = side
+    row = col.row(align=True)
+    op = row.operator(KEYFORCE_OT_compare_step.bl_idname, text="Previous", icon="TRIA_LEFT")
+    op.step, op.keep = -1, "NONE"
+    row.operator(KEYFORCE_OT_compare_step.bl_idname, text="Next (keep selected)", icon="TRIA_RIGHT")
+    tris = _cmp_tris.get
+    total_a = sum(tris(p.a, 0) for p in settings.cmp_pairs)
+    total_b = sum(tris(p.b, 0) for p in settings.cmp_pairs)
+    mix = sum(tris(p.b if p.choice == "B" else p.a, 0) or tris(p.b, 0) for p in settings.cmp_pairs)
+    col.label(text=f"All triangles: A {total_a}, B {total_b}")
+    col.label(text=f"With your choices: {mix} (undecided count as A)")
+    row = col.row(align=True)
+    row.operator(KEYFORCE_OT_compare_merge.bl_idname, icon="AUTOMERGE_ON")
+    row.operator(KEYFORCE_OT_compare_stop.bl_idname, icon="CANCEL")
 
 
 # --------------------------------------------------------------------------
@@ -3540,6 +5169,7 @@ def poll_background_bake():
         result = {"error": f"the background Blender stopped (exit code {process.returncode}); "
                            f"see {folder / 'log.txt'}"}
     objects = [bpy.data.objects[name] for name in BACKGROUND["objects"] if name in bpy.data.objects]
+    recommended = BACKGROUND.get("recommended", False)
     BACKGROUND.clear()
     if settings is not None:
         settings.bake_progress = -1.0
@@ -3556,16 +5186,15 @@ def poll_background_bake():
             image = bpy.data.images.get(image_name)
             if image is not None:
                 results.append((path, layers, skipped, image))
-        if settings is not None and settings.bake_apply and results:
-            apply_baked(objects, results)
-        message = f"Background bake done: {len(result['results'])} textures"
+        if scene is not None:
+            view_layer = bpy.context.view_layer if bpy.context.scene == scene else scene.view_layers[0]
+            after_bake(scene, view_layer, objects, results, recommended)
+        message = f"Bake complete: {len(result['results'])} textures"
         if result["results"]:
             message += f" in {Path(result['results'][0][0]).parent}"
         import shutil
         shutil.rmtree(folder, ignore_errors=True)
-    print("[Keyforce]", message)
-    if not bpy.app.background and bpy.context.window_manager.windows:   # a popup needs a window
-        bpy.context.window_manager.popup_menu(lambda menu, _: menu.layout.label(text=message), title="Keyforce")
+    notify(message, "Keyforce Bake Failed" if "error" in result else "Keyforce Bake Complete")
     return None
 
 
@@ -3590,9 +5219,10 @@ class KEYFORCE_OT_bake_background(bpy.types.Operator):
         if not objects:
             self.report({"ERROR"}, "Select meshes with a color texture first")
             return {"CANCELLED"}
-        target = bake_folder_path(settings)
+        target = bake_folder_path(settings, self.recommended)
         if target is None:
-            self.report({"ERROR"}, "Save the file first, or choose a full path as the bake folder")
+            self.report({"ERROR"}, "Choose an import folder or a full path as the texture folder"
+                        if self.recommended else "Save the file first, or choose a full path as the bake folder")
             return {"CANCELLED"}
         if context.object and context.object.mode != "OBJECT":
             bpy.ops.object.mode_set(mode="OBJECT")
@@ -3616,7 +5246,7 @@ class KEYFORCE_OT_bake_background(bpy.types.Operator):
             creationflags=CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS if os.name == "nt" else 0)
         log.close()
         BACKGROUND.update(process=process, folder=folder, objects=[o.name for o in objects],
-                          scene=context.scene.name)
+                          scene=context.scene.name, recommended=self.recommended)
         settings.bake_progress = 0.0
         settings.bake_status = "In background: starting"
         bpy.app.timers.register(poll_background_bake, first_interval=1.0)
@@ -3649,9 +5279,10 @@ class KEYFORCE_OT_bake_prerendered(bpy.types.Operator):
         """The bake as a generator of steps, or None when it can't start."""
         settings = context.scene.keyforce
         self.objects = list(context.selected_objects)
-        folder = bake_folder_path(settings)
+        folder = bake_folder_path(settings, self.recommended)
         if folder is None:
-            self.report({"ERROR"}, "Save the file first, or choose a full path as the bake folder")
+            self.report({"ERROR"}, "Choose an import folder or a full path as the texture folder"
+                        if self.recommended else "Save the file first, or choose a full path as the bake folder")
             return None
         size = int(settings.bake_size)
         if self.recommended:
@@ -3661,12 +5292,15 @@ class KEYFORCE_OT_bake_prerendered(bpy.types.Operator):
                                       settings.bake_samples, settings.bake_margin, settings.bake_shadows, settings)
 
     def done(self, context, results):
-        settings = context.scene.keyforce
-        if settings.bake_apply:
-            apply_baked(self.objects, results)
+        after_bake(context.scene, context.view_layer, self.objects, results, self.recommended)
+        if not results:
+            self.report({"WARNING"}, "Nothing was baked")
+            return
         left_out = sum(r[2] for r in results)
-        self.report({"INFO"}, f"Baked {len(results)} textures into {results[0][0].parent}"
-                    + (f"; {left_out} stacked islands reuse another island's texels" if left_out else ""))
+        message = f"Bake complete: {len(results)} textures in {results[0][0].parent}"
+        self.report({"INFO"}, message + (f"; {left_out} stacked islands reuse another island's texels"
+                                         if left_out else ""))
+        notify(message, "Keyforce Bake Complete")
 
     def execute(self, context):
         """The whole bake in one go (scripts, no progress shown)."""
@@ -3750,6 +5384,18 @@ class KEYFORCE_OT_bake_auto(bpy.types.Operator):
                       "runs on the bake's own copy; your meshes and UVs are not changed")
     bl_options = {"REGISTER", "UNDO"}
 
+    mode: bpy.props.EnumProperty(name="Existing Objects", items=IMPORT_MODES, default="OVERWRITE",
+                                 options={"SKIP_SAVE"})
+
+    def invoke(self, context, event):
+        settings = context.scene.keyforce
+        if settings.auto_source == "IMPORT" and import_exists(settings):
+            return context.window_manager.invoke_props_dialog(self, title="Keyforce Import", confirm_text="Import")
+        return self.execute(context)
+
+    def draw(self, context):
+        draw_import_mode(self)
+
     def execute(self, context):
         settings = context.scene.keyforce
         if BACKGROUND or settings.bake_progress >= 0.0:
@@ -3762,7 +5408,7 @@ class KEYFORCE_OT_bake_auto(bpy.types.Operator):
                 self.report({"ERROR"}, "Import: turn off Use Baked Textures to bake the original textures")
                 return {"CANCELLED"}
             before = set(context.scene.objects)
-            if bpy.ops.keyforce.import_folder() != {"FINISHED"}:
+            if bpy.ops.keyforce.import_folder(mode=self.mode) != {"FINISHED"}:
                 self.report({"ERROR"}, "Import failed (see Info log)")
                 return {"CANCELLED"}
             candidates = [o for o in context.scene.objects if o not in before]
@@ -3897,9 +5543,26 @@ class KEYFORCE_OT_stack_unselected(bpy.types.Operator):
                     face.select_set(True)
         wm = context.window_manager
         wm.progress_begin(0, 1)
-        stats, left = optimise_uvs(bms, img, stack.max_error, keep, stack.halve, stack.merge, stack.split,
-                                   stack.force_move, progress=wm.progress_update)
-        wm.progress_end()
+        stack.progress = 0.0
+        shown = [0.0]
+        import time
+
+        def progress(fraction):
+            wm.progress_update(fraction)
+            stack.progress = fraction
+            # Redraw now and then so the panel's progress bar moves.
+            if time.monotonic() - shown[0] > 0.25 and not bpy.app.background:
+                shown[0] = time.monotonic()
+                context.workspace.status_text_set(f"Keyforce {self.bl_label}: {fraction:.0%}")
+                bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=1)
+        try:
+            stats, left = optimise_uvs(bms, img, stack.max_error, keep, stack.halve, stack.merge, stack.split,
+                                       stack.force_move, progress=progress)
+        finally:
+            wm.progress_end()
+            stack.progress = -1.0
+            if not bpy.app.background:
+                context.workspace.status_text_set(None)
         # Show what is left: pieces without a match selected, everything else not.
         for bm in bms.values():
             if bm.loops.layers.uv.active is not None:
@@ -3918,7 +5581,10 @@ class KEYFORCE_OT_stack_unselected(bpy.types.Operator):
     nothing_kept = "Select the UV islands to keep first"
 
     def keep_faces(self, bms, islands, img):
-        return {face for island in islands if self.keeps(bms[island.obj], island) for face in island.faces}
+        kept = [island for island in islands if self.keeps(bms[island.obj], island)]
+        if kept and bpy.context.scene.keyforce.stack.include_inner:
+            kept += islands_inside(kept, [island for island in islands if island not in kept])
+        return {face for island in kept for face in island.faces}
 
     @staticmethod
     def keeps(bm, island):
@@ -3965,6 +5631,26 @@ class KEYFORCE_OT_stack_next(bpy.types.Operator):
     def execute(self, context):
         stack = context.scene.keyforce.stack
         go_to_texture(context, stack, stack.step + 1)
+        return {"FINISHED"}
+
+
+class KEYFORCE_OT_stack_previous(bpy.types.Operator):
+    bl_idname = "keyforce.stack_previous"
+    bl_label = "Previous Texture"
+    bl_description = "Hide again what was unhidden and go back to the previous texture"
+    bl_options = {"REGISTER", "UNDO"}
+
+    @classmethod
+    def poll(cls, context):
+        return context.scene.keyforce.stack.step > 0
+
+    def execute(self, context):
+        stack = context.scene.keyforce.stack
+        step = stack.step
+        go_to_texture(context, stack, step - 1, direction=-1)
+        if stack.step < 0:   # nothing before it can be shown: stay put
+            go_to_texture(context, stack, step)
+            self.report({"WARNING"}, "No earlier texture's objects can be shown")
         return {"FINISHED"}
 
 
@@ -4112,16 +5798,23 @@ class KEYFORCE_UL_stack_textures(bpy.types.UIList):
         row.label(text=f"{item.count} obj")
 
 
+def draw_stack_options(col, stack):
+    box = col.box().column()
+    box.label(text="Settings for the Stack buttons:", icon="PREFERENCES")
+    box.prop(stack, "max_error")
+    box.prop(stack, "halve")
+    box.prop(stack, "merge")
+    box.prop(stack, "split")
+    box.prop(stack, "force_move")
+    box.prop(stack, "include_inner")
+
+
 def draw_stacker(layout, context):
     stack = context.scene.keyforce.stack
     col = layout.column()
-    col.prop(stack, "max_error")
-    col.prop(stack, "halve")
-    col.prop(stack, "merge")
-    col.prop(stack, "split")
-    col.prop(stack, "force_move")
     col.prop(stack, "hide_others")
     if stack.step < 0:
+        draw_stack_options(col, stack)
         col.operator(KEYFORCE_OT_stack_refresh.bl_idname, icon="FILE_REFRESH")
         col.template_list("KEYFORCE_UL_stack_textures", "", stack, "textures", stack, "index", rows=6)
         col.operator(KEYFORCE_OT_stack_start.bl_idname, icon="PLAY")
@@ -4132,15 +5825,19 @@ def draw_stacker(layout, context):
     col.label(text=f"Texture {stack.step + 1} of {len(queue)}")
     col.label(text=queue[stack.step], icon="IMAGE_DATA")
     col.separator()
+    if stack.progress >= 0.0:
+        col.progress(factor=stack.progress, text=f"Stacking {stack.progress:.0%}")
     col.label(text="Select (or hide) the UV islands to KEEP, then:")
     col.operator(KEYFORCE_OT_stack_unselected.bl_idname, icon="UV_ISLANDSEL")
     col.operator(KEYFORCE_OT_stack_onto_hidden.bl_idname, icon="HIDE_ON")
     col.label(text="Or, no selection needed:")
     col.operator(KEYFORCE_OT_stack_strips.bl_idname, icon="ALIGN_JUSTIFY")
+    draw_stack_options(col, stack)
     if stack.report:
         col.label(text=stack.report, icon="INFO")
     row = col.row(align=True)
     last = stack.step == len(queue) - 1
+    row.operator(KEYFORCE_OT_stack_previous.bl_idname, text="Previous", icon="BACK")
     row.operator(KEYFORCE_OT_stack_next.bl_idname, text="Finish" if last else "Next Texture",
                  icon="CHECKMARK" if last else "FORWARD")
     row.operator(KEYFORCE_OT_stack_stop.bl_idname, icon="CANCEL")
@@ -4154,7 +5851,12 @@ class KEYFORCE_PT_panel(bpy.types.Panel):
     bl_category = "Keyforce"
 
     def draw(self, context):
-        pass
+        # While the UV Stacker goes through textures, its step is shown here on
+        # top, whichever sections are folded.
+        if context.scene.keyforce.stack.step >= 0:
+            box = self.layout.box()
+            box.label(text="UV Stacker", icon="UV")
+            draw_stacker(box, context)
 
 
 class KeyforceSubPanel:
@@ -4184,10 +5886,20 @@ def draw_bake_progress(layout, settings):
     return True
 
 
-def draw_bake_output(col, settings):
-    col.prop(settings, "bake_folder")
+def draw_texture_folder(col, settings, key):
+    """A texture folder field; empty shows where it falls back to."""
+    col.prop(settings, key)
+    if not getattr(settings, key) and settings.folder:
+        col.label(text=f"Using {default_texture_folder(settings.folder)}", icon="INFO")
+
+
+def draw_bake_output(col, settings, folder="bake_folder", apply="bake_apply", flat="bake_flat"):
+    """The options both bake sections share, each with its own settings
+    (Size is shared)."""
+    draw_texture_folder(col, settings, folder)
     col.prop(settings, "bake_size")
-    col.prop(settings, "bake_apply")
+    col.prop(settings, apply)
+    col.prop(settings, flat)
 
 
 class KEYFORCE_PT_import(KeyforceSubPanel, bpy.types.Panel):
@@ -4199,15 +5911,49 @@ class KEYFORCE_PT_import(KeyforceSubPanel, bpy.types.Panel):
         settings = context.scene.keyforce
         col = self.layout.column()
         col.prop(settings, "folder")
-        col.prop(settings, "lod")
+        row = col.row(align=True)
+        lods = selected_lods(settings)
+        row.popover(KEYFORCE_PT_lods.bl_idname, icon="MOD_DECIM",
+                    text="LOD " + ", ".join(map(str, lods)) if lods
+                    else ("No LOD ticked" if settings.lods else "No LODs found"))
+        row.operator(KEYFORCE_OT_lods_refresh.bl_idname, text="", icon="FILE_REFRESH")
         col.prop(settings, "target")
         col.prop(settings, "world_on_import")
-        col.prop(settings, "static")
+        if settings.world_on_import:
+            col.prop(settings, "import_world")
+        col.prop(settings, "remove_armatures")
         col.prop(settings, "rename")
+        col.prop(settings, "frame_imported")
         col.prop(settings, "use_baked")
         if settings.use_baked:
-            col.prop(settings, "baked_folder")
+            draw_texture_folder(col, settings, "baked_folder")
         col.operator(KEYFORCE_OT_import.bl_idname, icon="FILE_FOLDER")
+
+
+class KEYFORCE_PT_lods(bpy.types.Panel):
+    """The LOD check list, shown as a drop-down in 1. Import."""
+    bl_label = "LODs"
+    bl_idname = "KEYFORCE_PT_lods"
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "HEADER"
+
+    def draw(self, context):
+        settings = context.scene.keyforce
+        col = self.layout.column()
+        if not settings.lods:
+            col.label(text="No *.fbx found under the import folder")
+        for item in settings.lods:
+            col.prop(item, "use", text=f"LOD {item.number}")
+
+
+class KEYFORCE_OT_lods_refresh(bpy.types.Operator):
+    bl_idname = "keyforce.lods_refresh"
+    bl_label = "Refresh LODs"
+    bl_description = "Look for the LODs under the import folder again"
+
+    def execute(self, context):
+        refresh_lods(context.scene.keyforce)
+        return {"FINISHED"}
 
 
 class KEYFORCE_PT_auto(KeyforceSubPanel, bpy.types.Panel):
@@ -4220,8 +5966,9 @@ class KEYFORCE_PT_auto(KeyforceSubPanel, bpy.types.Panel):
         col = self.layout.column()
         col.prop(settings, "auto_source", text="")
         if settings.auto_source == "IMPORT":
-            col.label(text="Uses the folder, LOD and object of 1. Import", icon="INFO")
-        draw_bake_output(col, settings)
+            col.label(text="Uses the folder, LODs and object of 1. Import", icon="INFO")
+        draw_bake_output(col, settings, "auto_folder", "auto_apply", "auto_flat")
+        col.prop(settings, "auto_enhance")
         col.prop(settings, "auto_background")
         if not draw_bake_progress(self.layout, settings):
             self.layout.operator(KEYFORCE_OT_bake_auto.bl_idname, icon="RENDER_STILL")
@@ -4288,6 +6035,7 @@ class KEYFORCE_PT_lighting(KeyforceManualPanel, bpy.types.Panel):
         sub.prop(settings, "bake_soft")
         col.prop(settings, "bake_shadows")
         col.prop(settings, "bake_floor")
+        col.prop(settings, "bake_exposure")
         row = col.row(align=True)
         row.operator(KEYFORCE_OT_bake_light.bl_idname, icon="SHADING_RENDERED")
         row.operator(KEYFORCE_OT_bake_light_remove.bl_idname, text="", icon="X")
@@ -4322,6 +6070,35 @@ class KEYFORCE_PT_bake(KeyforceManualPanel, bpy.types.Panel):
             self.layout.operator(KEYFORCE_OT_bake_prerendered.bl_idname, text="Bake Here (blocks Blender)")
 
 
+class KEYFORCE_PT_enhance(KeyforceSubPanel, bpy.types.Panel):
+    bl_label = "4. Enhance Textures"
+    bl_idname = "KEYFORCE_PT_enhance"
+    bl_options = {"DEFAULT_CLOSED"}
+    icon = "SHADING_TEXTURE"
+
+    def draw(self, context):
+        settings = context.scene.keyforce
+        col = self.layout.column()
+        col.prop(settings, "enhance_folder")
+        if not settings.enhance_folder:
+            folder = bake_folder_path(settings, recommended=True)
+            col.label(text=f"Using {folder}" if folder else "Choose a folder", icon="INFO")
+        col.prop(settings, "enhance_strength")
+        col.prop(settings, "enhance_target")
+        col.operator(KEYFORCE_OT_enhance.bl_idname, icon="SHADING_TEXTURE")
+        col.label(text="Metal is found from the _s maps under the import folder", icon="INFO")
+
+
+class KEYFORCE_PT_compare(KeyforceSubPanel, bpy.types.Panel):
+    bl_label = "5. LOD Comparison"
+    bl_idname = "KEYFORCE_PT_compare"
+    bl_options = {"DEFAULT_CLOSED"}
+    icon = "SPLIT_HORIZONTAL"
+
+    def draw(self, context):
+        draw_compare(self.layout, context)
+
+
 class KEYFORCE_PT_uv_stacker(KeyforceSubPanel, bpy.types.Panel):
     bl_label = "UV Stacker"
     bl_idname = "KEYFORCE_PT_uv_stacker"
@@ -4330,6 +6107,9 @@ class KEYFORCE_PT_uv_stacker(KeyforceSubPanel, bpy.types.Panel):
     icon = "UV"
 
     def draw(self, context):
+        if context.scene.keyforce.stack.step >= 0:
+            self.layout.label(text="Running: see the top of the Keyforce tab", icon="INFO")
+            return
         draw_stacker(self.layout, context)
 
 
@@ -4374,26 +6154,43 @@ class KEYFORCE_PT_uv_fold_image(bpy.types.Panel):
         draw_fold(self.layout)
 
 
-classes = (KeyforceStackTexture, KeyforceStackSettings, KeyforceSettings,
+classes = (KeyforceStackTexture, KeyforceStackSettings, KeyforceLod, KeyforceLodPair, KeyforceSettings,
+           KEYFORCE_PT_lods, KEYFORCE_OT_lods_refresh,
+           KEYFORCE_OT_compare_start, KEYFORCE_OT_compare_step, KEYFORCE_OT_compare_stop, KEYFORCE_OT_compare_merge,
            KEYFORCE_OT_import, KEYFORCE_OT_world, KEYFORCE_OT_dedupe_spread,
            KEYFORCE_OT_stack_refresh, KEYFORCE_OT_stack_start, KEYFORCE_OT_stack_unselected,
            KEYFORCE_OT_stack_onto_hidden, KEYFORCE_OT_stack_strips,
-           KEYFORCE_OT_stack_next, KEYFORCE_OT_stack_stop, KEYFORCE_OT_uv_fold,
+           KEYFORCE_OT_stack_next, KEYFORCE_OT_stack_previous, KEYFORCE_OT_stack_stop, KEYFORCE_OT_uv_fold,
            KEYFORCE_OT_uv_snap_islands, KEYFORCE_UL_stack_textures,
            KEYFORCE_OT_bake_prerendered, KEYFORCE_OT_bake_background, KEYFORCE_OT_bake_background_stop,
            KEYFORCE_OT_bake_auto, KEYFORCE_OT_lighting_reset, KEYFORCE_OT_bake_light, KEYFORCE_OT_bake_light_remove,
+           KEYFORCE_OT_enhance,
            KEYFORCE_PT_panel, KEYFORCE_PT_import, KEYFORCE_PT_auto, KEYFORCE_PT_manual,
            KEYFORCE_PT_parts, KEYFORCE_PT_lighting, KEYFORCE_PT_uv, KEYFORCE_PT_uv_stacker, KEYFORCE_PT_uv_fold,
-           KEYFORCE_PT_bake, KEYFORCE_PT_uv_stacker_image, KEYFORCE_PT_uv_fold_image)
+           KEYFORCE_PT_bake, KEYFORCE_PT_enhance, KEYFORCE_PT_compare, KEYFORCE_PT_uv_stacker_image, KEYFORCE_PT_uv_fold_image)
+
+
+LINK_HANDLERS = (("depsgraph_update_post", link_lods_update), ("undo_post", link_lods_reset),
+                 ("redo_post", link_lods_reset), ("load_post", link_lods_reset))
 
 
 def register():
     for cls in classes:
         bpy.utils.register_class(cls)
     bpy.types.Scene.keyforce = bpy.props.PointerProperty(type=KeyforceSettings)
+    for name, handler in LINK_HANDLERS:
+        handlers = getattr(bpy.app.handlers, name)
+        if handler not in handlers:
+            handlers.append(handler)
 
 
 def unregister():
+    for name, handler in LINK_HANDLERS:
+        handlers = getattr(bpy.app.handlers, name)
+        if handler in handlers:
+            handlers.remove(handler)
+    while _cmp_draw:
+        bpy.types.SpaceView3D.draw_handler_remove(_cmp_draw.pop(), "WINDOW")
     del bpy.types.Scene.keyforce
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)

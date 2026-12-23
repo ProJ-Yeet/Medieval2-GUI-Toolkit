@@ -59,7 +59,7 @@ ADVANCED = (
     ("bake_azimuth", "angle", 30.0, -180.0, 180.0, 1, "light"),
     ("bake_elevation", "angle", 50.0, -90.0, 90.0, 1, "light"),
     ("bake_soft", "angle", 40.0, 0.0, 180.0, 1, "light"),
-    ("bake_shadows", "float", 1.0, 0.0, 1.0, 0.01, "light"),
+    ("bake_shadows", "float", 0.5, 0.0, 1.0, 0.01, "light"),
     ("bake_floor", "float", 0.2, 0.0, 1.0, 0.01, "light"),
     ("bake_samples", "int", 32, 1, 4096, 1, "quality"),
     ("bake_margin", "int", 0, 0, 64, 1, "quality"),
@@ -231,36 +231,41 @@ def start_objects(project: dict, obj_ids, mod_of, settings: Optional[dict] = Non
     When it is done, :func:`status` gives ``baked`` in that function's shape."""
     from . import armbake, armlit, armory
     exe = _blender(blender)
-    jobs, skipped, sheets = armlit.gather(project, obj_ids, mod_of, image_of or armbake.default_image_of)
+    jobs, skipped, sheets = armlit.gather(project, obj_ids, mod_of, image_of or armbake.default_image_of,
+                                          join=True)
+    # one joined sheet cannot hold both a Bannerlord _n map and a _m2_norm one:
+    # the add-on reads a map one way, by its name
+    for key in [k for k, job in jobs.items() if job["joined"] and job["joined"]["mixed"]]:
+        skipped += [{"id": i, "why": "two_sheets"} for i in jobs.pop(key)["objects"]]
     if not jobs:
         raise KeyforceError(_i18n.msg("eng.keyforce.nothing", "none of these objects wears a texture to bake"))
     work = Path(tempfile.mkdtemp(prefix="keyforce_objects_"))
     entries, keep = [], []
     for k, job in enumerate(jobs.values()):
-        colour = sheets.image(job["path"])
+        colour, spec, normal = armlit.job_maps(job, sheets)
+        # a joined sheet is no file: its maps are written from what was put together
+        file_of = (lambda p: "") if job["joined"] else (lambda p: p)
         h, w = colour.shape[:2]
-        maps = {"colour": _map_file(job["path"], colour, work / f"c{k}.png")}
-        spec_path = armlit.sibling(job["path"], "s")
-        spec = sheets.image(spec_path) if spec_path else None
+        maps = {"colour": _map_file(file_of(job["path"]), colour, work / f"c{k}.png")}
         if spec is not None:
-            maps["spec"] = _map_file(spec_path, spec, work / f"c{k}_s.png")
-        normal = sheets.image(job["normal"]) if job["normal"] else None
+            maps["spec"] = _map_file(file_of(armlit.sibling(job["path"], "s")), spec, work / f"c{k}_s.png")
         if normal is not None:
             # a Bannerlord _n is DirectX; the game's own normal sheets are read
             # as TpacTool's _m2_norm, as the add-on reads those
             bannerlord = Path(job["normal"]).stem.lower().endswith("_n")
-            maps["normal"] = _map_file(job["normal"], normal,
+            maps["normal"] = _map_file(file_of(job["normal"]), normal,
                                        work / (f"c{k}_n.png" if bannerlord else f"c{k}_m2_norm.png"), normal=True)
             # what the export finds beside the lit sheet, as armlit writes it
             Image.fromarray(normal, "RGBA").save(work / f"n{k}.png")
         uv = np.concatenate(job["uv"]) / np.array([w, h], float)
+        moved = armlit.moved_uvs(job, job["objects"], uv[:, 0], uv[:, 1]) if job["joined"] else None
         uv[:, 1] = 1.0 - uv[:, 1]
         np.savez(work / f"entry{k}.npz", pos=np.concatenate(job["pos"]), nrm=np.concatenate(job["nrm"]), uv=uv,
                  tris=np.array(job["tris"], np.int64), obj=np.array(job["obj"], np.int64))
         entries.append({"arrays": f"entry{k}.npz", "maps": maps, "size": _bake_size(w, h),
                         "name": Path(job["path"]).name})
         keep.append({"source": job["path"], "objects": job["objects"], "size": [w, h],
-                     "normal": normal is not None, "spec": spec is not None})
+                     "normal": normal is not None, "spec": spec is not None, "uv": moved})
     target = Path(out_dir) if out_dir else armory.SHEETS_DIR / "lit"
     key = _launch(exe, OBJECTS_SCRIPT, work, {"out": str(work / "out"), "entries": entries,
                                               "settings": settings_of(settings)},
@@ -290,7 +295,8 @@ def _finish_objects(j: dict, result: dict) -> dict:
         if (j["folder"] / f"n{k}.png").is_file():
             shutil.copyfile(j["folder"] / f"n{k}.png", out.with_name(out.stem + "_norm.png"))
         baked.append({"source": info["source"], "path": str(out), "objects": info["objects"],
-                      "spec": info["spec"], "normal": info["normal"]})
+                      "spec": info["spec"], "normal": info["normal"],
+                      **({"uv": info["uv"]} if info["uv"] else {})})
     return {"baked": baked, "skipped": j["skipped"]}
 
 
@@ -319,8 +325,9 @@ def status(key: str) -> dict:
             tail = "\n".join((j["folder"] / "log.txt").read_text(encoding="utf-8", errors="replace").splitlines()[-8:])
         except OSError:
             pass
-        result = {"error": _i18n.msg("eng.keyforce.stopped", "Blender stopped (exit code {code})", code=code),
-                  "log": tail}
+        result = ({"error": _i18n.msg("eng.keyforce.stopped_by_user", "The bake was stopped.")} if j.get("stopped") else
+                  {"error": _i18n.msg("eng.keyforce.stopped", "Blender stopped (exit code {code})", code=code),
+                   "log": tail})
     if "objects_of" in j and "error" not in result:
         try:
             result = _finish_objects(j, result)
@@ -336,6 +343,7 @@ def stop(key: str) -> dict:
     """Kill job ``key``; textures it already finished stay on disk."""
     j = JOBS.get(key)
     if j is not None and j["process"].poll() is None:
+        j["stopped"] = True
         j["process"].kill()
         j["process"].wait()
     return status(key) if j is not None else {"done": True}

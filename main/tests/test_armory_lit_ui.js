@@ -205,6 +205,11 @@ const near=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<1e-6);
   assert.equal(c.armLitMode(belt),1);
   assert.equal(JSON.stringify(c.armLitPiece(belt,belt.src[0]).uv),JSON.stringify({5:[0.1,0.2]}));
   assert.equal(c.armLitPiece(belt,belt.src[1]).uv,null);
+  // PBR Bake's live light too (a bake of a two-sheet object moves the UVs as well)
+  c.armLitSet('bake','pbr'); c.armCyReady=()=>true;
+  assert.equal(c.armLitMode(belt),3);
+  assert.equal(JSON.stringify(c.armLitPiece(belt,belt.src[0]).uv),JSON.stringify({5:[0.1,0.2]}));
+  c.armLitSet('bake','light'); delete c.armCyReady;
   c.armLitToggle();
   // a bake without Unstack after one with it: the UVs from before again
   c.armLitSet('unstack',false);

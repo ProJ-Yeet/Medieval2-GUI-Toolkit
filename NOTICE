@@ -24,7 +24,8 @@ the files that hold them.
 
 Parts of this toolkit follow or are adapted from M2EX Total Mod
 (https://github.com/bambaryla-mods/m2ex-total-mod), and say so in the files that
-hold them:
+hold them. The files in main/vendor/settlement_stretch are its own, unchanged
+(in a release: vendor/settlement_stretch):
 
     MIT License. Copyright (c) 2026 bambaryla-mods
 

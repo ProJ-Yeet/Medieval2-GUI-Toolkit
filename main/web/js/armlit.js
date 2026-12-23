@@ -733,7 +733,8 @@ function armLitUvBack(o, before){
 const ARM_LIT_PIECES = new WeakMap();
 function armLitPiece(ob, pc){
   const before = ob.lit && ob.lit.uv_before;
-  if(!before || armLitMode(ob) !== 1) return pc;
+  const mode = armLitMode(ob);
+  if(!before || (mode !== 1 && mode !== 3)) return pc;
   let list = ARM_LIT_PIECES.get(ob.lit);
   if(!list || list.src !== ob.src){
     list = {src: ob.src, pcs: ob.src.map((p, k) => before[k] ? Object.assign({}, p, {uv: before[k]}) : Object.assign({}, p, {uv: null}))};

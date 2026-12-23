@@ -79,6 +79,9 @@ Unit-editor mode (edits inside ONE mod, see :mod:`unittransfer.edit`)
   POST /api/armory/swap/look       -> {mod,entry,from_mod,from_entry,weapon,...} -> the
                                     model as a folder the viewer opens; no mod is written
   POST /api/armory/swap/plan, /apply -> the same with name,choice,unit,... -> installed
+  POST /api/stretch/plan {mod}     -> the battle settlements that can be made wider;
+                                    .../start {mod,names,scale,settings} -> {job},
+                                    .../status and .../stop {job}
   POST /api/browse_save          -> native Save-As dialog (unit pack export)
 
 BMDB mode (the whole battle_models.modeldb, see :mod:`unittransfer.bmdb`)
@@ -4143,6 +4146,24 @@ class Handler(BaseHTTPRequestHandler):
                           "/api/model/skeleton/kit_apply"):
                 # a new skeleton kitbashed from a base, other skeletons' slots and cleared slots
                 return self._json(self._anim_kit(u.path.rsplit("/", 1)[-1], body))
+            if u.path in ("/api/stretch/plan", "/api/stretch/start", "/api/stretch/status", "/api/stretch/stop"):
+                # 141: battle settlements made wider, built first, then written as one job
+                from . import settlestretch
+                try:
+                    if u.path.endswith("/status"):
+                        return self._json(settlestretch.status(body.get("job") or ""))
+                    if u.path.endswith("/stop"):
+                        return self._json(settlestretch.stop(body.get("job") or ""))
+                    name = body.get("mod") or ""
+                    if name not in self.registry.names():
+                        return self._err(404, "unknown mod")
+                    mod = self.registry.get(name)
+                    if u.path.endswith("/plan"):
+                        return self._json(settlestretch.plan(mod))
+                    return self._json(settlestretch.start(mod, body.get("names") or [], body.get("scale") or 0,
+                                                          body.get("settings") is not False))
+                except (settlestretch.StretchError, OSError) as e:
+                    return self._err(400, str(e))
             if u.path == "/api/packs/duplicates/apply":
                 # 101h: the chosen copies and merged paths, one logged job
                 try:

@@ -23,7 +23,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from unittransfer import armlit  # noqa: E402
+from unittransfer import armbake, armlit  # noqa: E402
 
 ok = []
 
@@ -287,6 +287,59 @@ f 5/1/2 6/2/2 7/3/2 8/4/2
     again = armlit.bake_objects(pproj, [7], None, dict(ambient=0.3, unstack=True, **TOP))
     check("  baked again: from the source and the old UVs, the same two layers",
           again["baked"][0]["layers"] == 2 and again["baked"][0]["uv"] == tb["uv"])
+
+    # 2026-12-23: an object on two sheets (two quads merged) gets one joined sheet,
+    # each source at its own size, and UVs onto it
+    red, blue = np.zeros((64, 64, 4), np.uint8), np.zeros((32, 32, 4), np.uint8)
+    red[...], blue[...] = (200, 40, 40, 255), (40, 40, 200, 255)
+    Image.fromarray(red, "RGBA").save(t / "red_d.png")
+    Image.fromarray(blue, "RGBA").save(t / "blue_d.png")
+    Image.fromarray(flat_n, "RGBA").save(t / "red_n.png")
+    duo = dict(asset, textures={"0": str(t / "red_d.png"), "1": str(t / "blue_d.png")})
+    dkey = armory.asset_key(duo)
+    dproj = {"assets": [duo], "objects": [{"id": 5, "name": "duo", "mesh": "duo", "src": [
+        {"asset": dkey, "group": 0}, {"asset": dkey, "group": 1}]}]}
+    dres = armlit.bake_objects(dproj, [5], None, dict(ambient=0.3, **TOP))
+    db = dres["baked"][0] if dres["baked"] else {}
+    dimg = np.asarray(Image.open(db["path"]).convert("RGBA")) if db else GREY
+    check(f"an object on two sheets: baked, not skipped, on one joined sheet {dimg.shape[:2]}",
+          dres["skipped"] == [] and len(dres["baked"]) == 1 and dimg.shape[:2] == (96, 64) and "layers" not in db)
+    check("  each half its own source's colour", dimg[32, 10, 0] > dimg[32, 10, 2] and dimg[80, 5, 2] > dimg[80, 5, 0])
+    check("  the source without a normal map gets a flat one",
+          tuple(np.asarray(Image.open(Path(db["path"]).with_name(Path(db["path"]).stem + "_norm.png")))[80, 5]) == (128, 128, 255, 255))
+    duv = (db.get("uv") or {}).get("5") or {}
+    span_of = [[(round(min(c), 3), round(max(c), 3)) for c in zip(*duv.get(k, {"0": [9, 9]}).values())] for k in ("0", "1")]
+    check(f"  and each piece's UVs reach its half {span_of}",
+          span_of == [[(0.0, 0.5), (0.0, 0.667)], [(0.0, 0.25), (0.667, 1.0)]])
+    # wearing it, its UVs from before kept: baked again, the same answer
+    for k, pc in enumerate(dproj["objects"][0]["src"]):
+        pc["uv"] = duv[str(k)]
+    dproj["objects"][0].update(sheet=db["path"], lit={"src": None, "uv_before": [None, None]})
+    dagain = armlit.bake_objects(dproj, [5], None, dict(ambient=0.3, **TOP))
+    check("  baked again: from the sources, the same UVs", dagain["baked"][0]["uv"] == db["uv"])
+    # art that repeats past the sheet's edge cannot be joined
+    pc0 = {"asset": dkey, "group": 0, "uv": {str(v): [0.0 if v % 2 else 1.6, 0.5] for v in range(8)}}
+    tiled = {"assets": [duo], "objects": [{"id": 6, "name": "t", "mesh": "t", "src": [pc0, {"asset": dkey, "group": 1}]}]}
+    check("  art repeating past an edge is still skipped, and said so",
+          armlit.bake_objects(tiled, [6], None)["skipped"] == [{"id": 6, "why": "two_sheets"}])
+    # the game's own layout: one island across the main and attachment sheets
+    class Both(armbake._Sheets):
+        def external(self, pc): return False
+        def paths(self, pc): return str(t / "red_d.png"), str(t / "blue_d.png")
+        def normal_paths(self, pc): return "", ""
+    wide = {"assets": [duo], "objects": [{"id": 8, "name": "w", "mesh": "w", "src": [
+        {"asset": dkey, "group": 0, "uv": {str(v): [2 * a, b] for v, (a, b) in enumerate(((0, 0), (.5, 0), (.5, 1), (0, 1)))}}]}]}
+    wide["objects"][0]["src"][0]["uv"] = {k: [u * 2 if u else 0.2, v] for k, (u, v) in wide["objects"][0]["src"][0]["uv"].items()}
+    real_sheets, armbake._Sheets = armbake._Sheets, Both
+    try:
+        wres = armlit.bake_objects(wide, [8], None, dict(ambient=0.3, **TOP))
+        wmaps = armlit.maps(wide, [8], None)
+    finally:
+        armbake._Sheets = real_sheets
+    wimg = np.asarray(Image.open(wres["baked"][0]["path"]).convert("RGBA")) if wres["baked"] else GREY
+    check(f"one island across the main and attachment sheets: both side by side {wimg.shape[:2]}",
+          wimg.shape[:2] == (64, 128) and wimg[32, 40, 0] > wimg[32, 40, 2] and wimg[32, 90, 2] > wimg[32, 90, 0])
+    check("  the live light still leaves it out (it draws one texture an object)", wmaps == {})
 
     # 2026-11-24: the viewport's preview, the same bake at a small size, kept apart
     prev = armlit.bake_objects(proj, [1], None, dict(ambient=0.3, **TOP), preview=24)

@@ -15658,3 +15658,36 @@ own script reference.
   any add-on (`"false"`) was written as true, and whole numbers were refused.
 
 `test_phase140` 40, `test_addons_nut.js`.
+
+## Phase 141 - wider battle settlements
+
+Built 2026-12-23, on the user's decision: asked with the origin of the source's
+format knowledge set out (its reader says the field order was read out of M2EX's
+loaders, whose code is private with no licence stated), the user chose *Port the
+author's code*, MIT and with the author's own yes.
+
+* **`vendor/settlement_stretch/`**: the source's six engine files, unchanged, with
+  their licence. Its installer is not used.
+* **`unittransfer/stretchjob.py`**: a worker, run three at a time in hidden
+  processes. Two changes laid over the source from outside it: a layout's closing
+  effect can name its matrix class again (41 of the 161 layouts of DaC and SSHIM
+  could not be read before; all 161 read to the last byte now), and a larger limit
+  for cities with more ground than the battle map.
+* **`unittransfer/settlestretch.py`**: what can be widened (the mod's own, and the
+  base game's towns, castles and forts), the build into a folder inside the mod,
+  Stop, then one job with backups and one Undo. `settlements/stretched_by_toolkit.json`
+  in the mod says what was widened by how much, so nothing is done twice.
+* **Gate animations** turn on hinges moved out by the widest layout using them, from
+  the mod's own file where it has one. All 70 of DaC's take it.
+* **Settings** (`config_ai_battle.xml`, `descr_walls.txt`) change only where they hold
+  the base game's values; the tower range follows how far out the walls end up.
+* The scale is held to what fits: walls within 575 m of the middle, ground within
+  1728 m. A city that fills the map already is named and left.
+* Home > *Widen battle settlements...*, behind *Opt into beta features*
+  (`stretch.js`, `/api/stretch/plan | start | status | stop`).
+
+Tried in memory or a scratch folder on DaC's and SSHIM's own layouts; a mod made of
+the base game's files there and back (`test_settlestretch` 28). DaC's Minas Tirith is
+refused (its stair lengths are not what the source expects). **Not tried: the game**,
+nor a write into an installed mod. Known from the source: walls falling are not
+scaled, and short stalls stay in the largest cities.

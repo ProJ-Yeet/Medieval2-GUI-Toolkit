@@ -1,7 +1,7 @@
 # M2EX Total Mod (SS6.3) - comparison and staged plan
 
 Reviewed 2026-12-23 for planning. Phases 132 to 140 were built from it the same
-day (`ROADMAP_ARCHIVE.md`); 141 is in `ROADMAP.md`. This file holds the
+day (`ROADMAP_ARCHIVE.md`), and 141 after them. This file holds the
 evidence behind them, as it stood at the review.
 
 ## Source and permission
@@ -102,13 +102,13 @@ against a real mod before it becomes a rule.
 | Recruitment conditions are read at the turn, not when the panel opens | For the script help |
 | Never add or remove a mesh group; hide one as a single flat triangle | For 138 |
 
-## Decisions the user still has to make
+## Decisions the user had to make
 
 1. **Stats from tags (137):** a second rule set inside the Designer, or a screen
    of its own. Recommended: inside the Designer and Unit Sheets, so there is one
    place that writes stats.
 2. **The unit library (136):** where it lives and how big it may grow. It should
    never delete a mod by itself.
-3. **Settlement stretch (141):** whether to take it on at all. It is new
+3. **Settlement stretch (141), decided 2026-12-23: port the author's code.** Was: whether to take it on at all. It is new
    (2026-12-17), its author tried it only on SS6.3 in custom battles, and how
    its file format knowledge was obtained has to be settled first.

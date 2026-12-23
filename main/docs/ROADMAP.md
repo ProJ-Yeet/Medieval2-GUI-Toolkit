@@ -958,20 +958,6 @@ rows, which became Phases 56-73 and 25-27. Their write-ups are in
 `ROADMAP_ARCHIVE.md`, with how the ratings were reconciled with the 2026-09-05
 triage board.
 
-## Phase 141 - from M2EX Total Mod, planned 2026-12-23
-
-Planned only, on the user's word ("just document it and mark all the changes
-that we can do in stages and dont directly go onto it"): **none of these starts
-until the user names it.** Source, licence (MIT, plus the author's own yes), the
-full comparison and the reasons are in `upstream/M2EX_TOTAL_MOD.md`. Sizes: S is
-a sitting, M a feature, L several features. In the recommended order:
-
-| Phase | Stage | Pieces | Size | Needs |
-|---|---|---|---|---|
-| **141** | Wider battle settlements | towns and castles stretched for large units | L | a decision, and its provenance settled |
-
-132 to 140 were built on 2026-12-23 and are in the archive.
-
 ## Phase 119 - Keyforce Tools ported, through a hidden Blender
 
 The user's Keyforce Tools add-on (Blender 5.2; source, docs and tuning
@@ -1005,8 +991,7 @@ those).
   identical; `tests/test_keyforce.py` 13/13 (15/15 with
   `KEYFORCE_REAL=<export folder>`, a real bake; run on Rohan); the dialog
   in the app found Blender 5.2, showed progress and stopped a bake.
-  Not yet: strings in languages other than English; Stop reports
-  "Blender stopped (exit code 1)" rather than a plain "stopped".
+  Stop says "The bake was stopped." since 2026-12-23.
 * **119b - Manual Bake settings. Done 2026-11-14, in v2.4.14.** The dialog's
   *Manual Bake settings* fold: Lighting (World, Ambient, World on metal,
   Surround lights, Suns on cloth & leather, Light tilt, Key light, Direction,
@@ -1043,8 +1028,8 @@ those).
   add-on's own bake of the export (same layout; not identical: the Armory's
   mesh, baked at 1024 then compared at 512). Found on the way: with the
   toolkit's decoding of a BC5 `_n.dds` (blue empty) it baked 3x too dark;
-  hence Blender reads the `.dds` itself. Not yet: an object on two sheets is
-  skipped as in `armlit`; the game's own `.texture` normal sheets are read as
+  hence Blender reads the `.dds` itself. An object on two sheets is
+  baked since 2026-12-23 (118). Not yet: the game's own `.texture` normal sheets are read as
   `_m2_norm` on the strength of the add-on's convention, not checked in game.
   Tests for 119a-d: `tests/test_keyforce.py` 25/25 without Blender, 30/30
   with `KEYFORCE_REAL=<export folder>` (real bakes: the export with a `.glb`,
@@ -1056,7 +1041,10 @@ those).
   while the two differ (on a machine that has the source). The source is
   `Keyforce\Scripts\keyforce_tools.py` since 2026-11-15; the test looked at
   the old path and skipped until 2026-11-20, when the vendored v1.16.0 was
-  brought up to v1.17.1 (only the UV tools changed; the bake is the same).
+  brought up to v1.17.1 (only the UV tools changed; the bake is the same), and
+  2026-12-23, when it went to v1.27.0: the same bake at the same settings (one
+  Minas Ithilien texture, within 1/255), with the add-on's new default of
+  Shadows 0.5. Its Brightness setting is not offered in the dialog.
 
 ## Phase 129 - card maker presets, many cards at once, and their gallery
 
@@ -1288,9 +1276,12 @@ Still to do:
   look at the result in the game. If bumps read pressed in, the default of
   *Flip normal map green* in `armlit.RANGES` / `ARM_LIT_DEFAULT` is the wrong
   way round for those assets.
-* The live view shows ambient and key light only. Shadows, the spec map and
-  the normal map could be drawn live too (a shadow pass in `armory.js`).
-* An object drawing on the main and the attachment sheet at once is skipped.
+* **Done 2026-11-25:** shadows, the spec map and the normal map drawn live.
+* **Done 2026-12-23:** an object drawing on two sheets is baked, by Light Bake
+  and by the Cycles bake: its sources are stacked on one joined sheet and its UVs
+  moved onto it, as Unstack does (`armlit._join`). Still skipped: art repeating
+  past a sheet's edge, and in the Cycles bake a `_n` and a `_m2_norm` normal map
+  on one object. The live light leaves such an object out until it is baked.
 * Objects left unselected that wear the same texture keep the unlit one: each
   bake writes its own file for the objects it was run on.
 

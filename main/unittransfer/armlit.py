@@ -37,7 +37,7 @@ from typing import Dict, List, Optional
 import numpy as np
 from PIL import Image
 
-from . import armbake, armory
+from . import armbake, armory, mesh
 
 #: each setting's default and its range
 RANGES = {
@@ -118,6 +118,8 @@ def lamps(st: dict) -> List[dict]:
 
 def sibling(path: str, kind: str) -> str:
     """The spec (``"s"``) or normal (``"n"``) map beside a colour texture."""
+    if not path:
+        return ""
     p = Path(path)
     m = _COLOUR_END.match(p.stem)
     base = m.group(1) if m else p.stem
@@ -353,13 +355,97 @@ def _source_obj(o: dict) -> dict:
     return out
 
 
-def gather(project: dict, obj_ids, mod_of, image_of=armbake.default_image_of):
+#: what a joined sheet holds where one source has no such map: no metal, no
+#: gloss, no AO; a flat normal
+_NO_SPEC, _NO_NORMAL = (0, 0, 255, 255), (128, 128, 255, 255)
+
+
+def _source_maps(sheets, path: str, normal: str):
+    """The colour, spec and normal images of one source: a sheet, or the main
+    and attachment sheets side by side (``main|attachment``)."""
+    from .keyforce import _full_normal
+    mains, normals = path.split("|"), normal.split("|")
+    colour = [sheets.image(p) for p in mains]
+    spec = [sheets.image(sibling(p, "s")) for p in mains]
+    nrm = [sheets.image(p) for p in normals] + [None] * (len(mains) - len(normals))
+    nrm = [_full_normal(x) if x is not None else None for x in nrm]
+    if len(mains) == 1:
+        return colour[0], spec[0], nrm[0]
+
+    def side_by_side(two, blank):
+        if two[0] is None and two[1] is None:
+            return None
+        two = [x if x is not None else np.full((1, 1, 4), blank, np.uint8) for x in two]
+        h, w = colour[0].shape[:2]
+        return armbake._glue(_sized(two[0], w, h), _sized(two[1], w, h))
+    return armbake._glue(colour[0], colour[1]), side_by_side(spec, _NO_SPEC), side_by_side(nrm, _NO_NORMAL)
+
+
+def _sized(img: np.ndarray, w: int, h: int) -> np.ndarray:
+    """A map at another size, by nearest texel, as :func:`_at` reads it."""
+    return img[np.arange(h) * img.shape[0] // h][:, np.arange(w) * img.shape[1] // w]
+
+
+def _join(found: list, sheets) -> Optional[dict]:
+    """2026-12-23: an object drawing on several sheets, given one: its sources
+    stacked, each at its own size, and its texels moved to match (``found`` is
+    changed). ``{"images": (colour, spec, normal), "mixed"}``, or None where an
+    island runs past its sheet's edge: a repeat has no place on a joined one."""
+    sources: Dict[tuple, tuple] = {}
+    for path, normal, _verts, px, _tl, _isle in found:
+        key = (path.lower(), normal.lower())
+        if key not in sources:
+            sources[key] = _source_maps(sheets, path, normal)
+        h, w = sources[key][0].shape[:2]
+        if px[:, 0].max() > w * (1 + mesh.TILE_EPS) or px[:, 1].max() > h * (1 + mesh.TILE_EPS):
+            return None
+    W = max(c.shape[1] for c, _s, _n in sources.values())
+    H = sum(c.shape[0] for c, _s, _n in sources.values())
+    images = [np.zeros((H, W, 4), np.uint8)]
+    for k, blank in ((1, _NO_SPEC), (2, _NO_NORMAL)):
+        images.append(np.full((H, W, 4), blank, np.uint8) if any(x[k] is not None for x in sources.values()) else None)
+    top, at = 0, {}
+    for key, one in sources.items():
+        h, w = one[0].shape[:2]
+        for whole, img in zip(images, one):
+            if whole is not None and img is not None:
+                whole[top:top + h, :w] = _sized(img, w, h)
+        at[key] = top
+        top += h
+    for path, normal, _verts, px, _tl, _isle in found:
+        px[:, 1] += at[(path.lower(), normal.lower())]
+    kinds = {Path(n).stem.lower().endswith("_n") for f in found for n in f[1].split("|") if n}
+    return {"images": tuple(images), "mixed": len(kinds) > 1}
+
+
+def job_maps(job: dict, sheets):
+    """A job's colour, spec and normal images (the last two None where it has none)."""
+    if job["joined"]:
+        return job["joined"]["images"]
+    spec = sibling(job["path"], "s")
+    return (sheets.image(job["path"]), sheets.image(spec) if spec else None,
+            sheets.image(job["normal"]) if job["normal"] else None)
+
+
+def moved_uvs(job: dict, ids, u: np.ndarray, v: np.ndarray) -> Dict[str, Dict[str, Dict[str, list]]]:
+    """Each named object's new UVs, by piece and asset vertex, as a piece's ``uv``."""
+    moved: Dict[str, Dict[str, Dict[str, list]]] = {}
+    for n, (oid, pi, av) in enumerate(job["vsrc"]):
+        if oid in ids and pi >= 0:
+            moved.setdefault(str(oid), {}).setdefault(str(pi), {})[str(av)] = [float(u[n]), float(v[n])]
+    return moved
+
+
+def gather(project: dict, obj_ids, mod_of, image_of=armbake.default_image_of, join: bool = False):
     """The named objects, one job per colour texture they wear: ``(jobs,
     skipped, sheets)``. A job holds the texture's ``path``, its ``normal``
     map, the ``objects`` on it and their triangles: ``pos`` / ``nrm`` / ``uv``
     (texels, x right, y down) per vertex, ``tris``, ``island`` and ``obj``,
     and ``vsrc``: each vertex's object, piece number and asset vertex.
-    Shared by :func:`bake_objects` and :mod:`keyforce`'s Cycles bake."""
+    Shared by :func:`bake_objects` and :mod:`keyforce`'s Cycles bake.
+
+    ``join``: an object drawing on several sheets gets a job of its own on one
+    joined sheet (``joined``, :func:`_join`) instead of being skipped."""
     want = {int(i) for i in obj_ids or []}
     objs = [_source_obj(o) for o in project.get("objects") or [] if o.get("id") in want]
     assets = armory.project_assets(project)
@@ -389,7 +475,7 @@ def gather(project: dict, obj_ids, mod_of, image_of=armbake.default_image_of):
                 verts = sorted({ix[k * 3 + j] for k in tl for j in range(3)})
                 u = uvs[verts, 0]
                 sid, img, base, span, tile = armbake._source_of(sheets, pc, float(u.min()), float(u.max()))
-                if span != 1.0:
+                if span != 1.0 and not join:
                     why = "two_sheets"
                     break
                 path = sid if sheets.external(pc) else sid.rsplit("|", 1)[0]
@@ -397,23 +483,34 @@ def gather(project: dict, obj_ids, mod_of, image_of=armbake.default_image_of):
                     why = "no_texture"
                     break
                 hh, ww = img.shape[:2]
-                px = np.stack([(u - base) * ww, uvs[verts, 1] * hh], 1)
+                px = np.stack([(u - base) * ww / span, uvs[verts, 1] * hh], 1)
                 # a whole tile up or down the image is the same texels
                 px[:, 1] -= math.floor(px[:, 1].min() / hh + 1e-6) * hh
                 normals = sheets.normal_paths(pc)
-                found.append((path, normals[1 if tile == 1 and normals[1] else 0] or sibling(path, "n"),
+                if span != 1.0:
+                    two = [n or sibling(p, "n") for n, p in zip(normals, path.split("|"))]
+                    normal = "|".join(two) if any(two) else ""
+                else:
+                    normal = normals[1 if tile == 1 and normals[1] else 0] or sibling(path, "n")
+                found.append((path, normal,
                               verts, px, [[ix[k * 3 + j] for j in range(3)] for k in tl], isle))
                 isle += 1
             if why:
                 break
         if not why and not found:
             why = "no_texture"
-        if not why and len({f[0].lower() for f in found}) > 1:
-            why = "two_sheets"
+        joined = None
+        if not why and (len({f[0].lower() for f in found}) > 1 or "|" in found[0][0]):
+            joined = _join(found, sheets) if join else None
+            if joined is None:
+                why = "two_sheets"
         if why:
             skipped.append({"id": o.get("id"), "why": why})
             continue
-        job = jobs.setdefault(found[0][0].lower(), dict(path=found[0][0], normal=found[0][1], objects=[],
+        path = found[0][0].split("|")[0]
+        normal = next((n for f in found for n in f[1].split("|") if n), "") if joined else found[0][1]
+        job = jobs.setdefault(f"{path.lower()}|{o.get('id')}" if joined else path.lower(),
+                              dict(path=path, normal=normal, joined=joined, objects=[],
                                                         pos=[], nrm=[], uv=[], tris=[], island=[], obj=[], n=0,
                                                         vsrc=[], visland=[], u=[]))
         job["objects"].append(o.get("id"))
@@ -469,22 +566,22 @@ def bake_objects(project: dict, obj_ids, mod_of, settings: Optional[dict] = None
 
     ``{"baked": [{"source", "path", "objects", "spec", "normal"}],
     "skipped": [{"id", "why"}]}``. An object drawing on two sheets at once is
-    skipped (``two_sheets``), one with no texture too (``no_texture``).
+    given one joined sheet and UVs onto it (``uv``, as an unstacked one's); it
+    is skipped (``two_sheets``) only where its art repeats past a sheet's
+    edge. One with no texture is skipped too (``no_texture``).
 
     ``preview`` (2026-11-24): the viewport's look at what the bake will give,
     the same bake with each sheet shrunk to that many pixels across at most,
     written under ``lit/preview`` and with no normal map copied beside it.
     """
     st = settings_of(settings)
-    jobs, skipped, sheets = gather(project, obj_ids, mod_of, image_of)
+    jobs, skipped, sheets = gather(project, obj_ids, mod_of, image_of, join=True)
     out_dir = Path(out_dir) if out_dir else armory.SHEETS_DIR / "lit" / ("preview" if preview else "")
     baked = []
     for job in jobs.values():
         src = Path(job["path"])
-        colour = sheets.image(job["path"])
-        spec_path = sibling(job["path"], "s")
-        spec = sheets.image(spec_path) if spec_path else None
-        normal = sheets.image(job["normal"]) if job["normal"] else None
+        colour, spec, normal = job_maps(job, sheets)
+        w_full = colour.shape[1]
         if preview:
             colour, spec, normal = (_shrink(x, int(preview)) for x in (colour, spec, normal))
         pos, nrm, uv = np.concatenate(job["pos"]), np.concatenate(job["nrm"]), np.concatenate(job["uv"])
@@ -520,15 +617,10 @@ def bake_objects(project: dict, obj_ids, mod_of, settings: Optional[dict] = None
                 Image.fromarray(normal, "RGBA").save(out.with_name(out.stem + "_norm.png"))
             one = {"source": job["path"], "path": str(out), "objects": ids,
                    "spec": spec is not None, "normal": normal is not None}
-            if K > 1:
+            if K > 1 or job["joined"]:
                 # each object's pieces: {asset vertex: [u, v]}, v into its layer of the taller sheet
-                moved: Dict[str, Dict[str, Dict[str, list]]] = {}
-                for n, (oid, pi, av) in enumerate(job["vsrc"]):
-                    if oid not in ids or pi < 0:
-                        continue
-                    u = float(job_u[n])
-                    moved.setdefault(str(oid), {}).setdefault(str(pi), {})[str(av)] = [u, float(uv2[n, 1] / (K * h0))]
-                one["uv"] = moved
+                one["uv"] = moved_uvs(job, ids, uv2[:, 0] / w_full if job["joined"] else job_u, uv2[:, 1] / (K * h0))
+            if K > 1:
                 one["layers"] = K
             baked.append(one)
     return {"baked": baked, "skipped": skipped, "settings": st}

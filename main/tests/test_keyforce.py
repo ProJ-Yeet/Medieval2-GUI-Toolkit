@@ -13,6 +13,7 @@
 import json
 import re
 import struct
+import subprocess
 import os
 import sys
 import tempfile
@@ -184,6 +185,35 @@ with tempfile.TemporaryDirectory() as t:
           out.is_file() and Image.open(out).size == (64, 64) and armory.texture_allowed(str(out))
           and b["objects"] == [1] and b["normal"])
     check("its normal map beside it, for the export", out.with_name(out.stem + "_norm.png").is_file())
+
+print("6b. an object on two sheets, and Stop")
+with tempfile.TemporaryDirectory() as t:
+    t = Path(t)
+    proj = kit(t)
+    Image.new("RGBA", (32, 32), (40, 40, 200, 255)).save(t / "blue_d.png")
+    proj["assets"][0]["textures"]["1"] = str(t / "blue_d.png")
+    key = armory.asset_key(proj["assets"][0])
+    proj["objects"] = [{"id": 5, "name": "duo", "mesh": "duo", "src": [{"asset": key, "group": 0}, {"asset": key, "group": 1}]}]
+    j = keyforce.start_objects(proj, [5], None, blender=sys.executable)
+    J = keyforce.JOBS[j["job"]]
+    check("one job on a joined sheet, its files written from what was joined",
+          j["skipped"] == [] and Image.open(J["folder"] / "c0.png").size == (64, 96)
+          and np.asarray(Image.open(J["folder"] / "c0.png").convert("RGBA"))[80, 5, 2] == 200)
+    J["process"].wait()
+    (J["folder"] / "out").mkdir()
+    Image.new("RGBA", (128, 128), (200, 10, 10, 255)).save(J["folder"] / "out" / "c0.png")
+    (J["folder"] / "result.json").write_text(json.dumps({"results": [
+        {"entry": 0, "path": str(J["folder"] / "out" / "c0.png"), "layers": 1, "skipped": 0}]}))
+    b = (keyforce.status(j["job"]).get("baked") or [{}])[0]
+    check("done: its size, and the UVs onto it",
+          Image.open(b["path"]).size == (64, 96) and sorted(b["uv"]["5"]) == ["0", "1"]
+          and min(v for _u, v in b["uv"]["5"]["1"].values()) > 0.66)
+    proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"],
+                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    keyforce.JOBS["slow"] = {"process": proc, "folder": t / "slow", "out": str(t)}
+    s = keyforce.stop("slow")
+    check(f"Stop says it was stopped, no exit code ({s.get('error')})",
+          s.get("done") and "stopped" in s["error"] and "exit code" not in s["error"] and "log" not in s)
 
 real_root = os.environ.get("KEYFORCE_REAL")
 if real_root:
