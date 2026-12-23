@@ -25,6 +25,7 @@ from . import gamepack
 from . import i18n as _i18n
 from . import keyblock as kb
 from . import minorfiles
+from . import sidefiles
 from . import stringsbin
 
 FILE_KEYS = ("symbol", "rebel_symbol", "loading_logo", "intro_movie",
@@ -273,11 +274,108 @@ def _lay_record(p: BringPlan, srcrec) -> None:
         return
     for rel in copies:
         _schedule(p, rel)
+    if "symbol" in edits:
+        _lay_symbol_textures(p, _clean_rel(edits["symbol"]))
+    index = _lay_standard(p, srcrec)
+    if index is not None:
+        edits["standard_index"] = str(index)
+        block = fac.render_block(rf.block_text(rec), edits)
     _store(p, fac.REL, "Faction roster", rf.replace(rec.start, rec.end, block),
            fac.ENCODING)
     p.laid.append(_i18n.msg(
         "eng.factionbring.laid_record", "{rel}: {keys} - {faction}'s own",
         rel=fac.REL, keys=", ".join(edits), faction=faction))
+
+
+def _find_art(rel: str, mod) -> Tuple[str, Optional[Path]]:
+    """A texture as the game finds it for ``mod``: under its own name, or as
+    the ``.dds`` kept beside it. ``("", None)`` when neither is there."""
+    for name in (rel, rel + ".dds"):
+        path = gamepack.lookup(name, mod)[0]
+        if path is not None:
+            return name, Path(path)
+    return "", None
+
+
+def _lay_symbol_textures(p: BringPlan, symbol: str) -> None:
+    """The textures the brought ``symbol`` model names, which the art copy
+    does not look for (``models_strat`` is not one of its roots): without
+    ``#banner_symbol_novgorod.tga`` the banner over a city was drawn black
+    (2026-12-23, R-20261222-7F0F63)."""
+    path = gamepack.lookup(symbol, p.src_mod)[0]
+    if path is None:
+        return
+    folder = symbol.rsplit("/", 1)[0] + "/"
+    for ref in re.findall(rb"[\w#\\/. -]+\.(?:tga|dds|texture)", Path(path).read_bytes(), re.I):
+        rel = folder + ref.decode("latin-1").replace("\\", "/").strip().lstrip("/")
+        if _find_art(rel, p.mod)[0]:
+            continue
+        name = _find_art(rel, p.src_mod)[0]
+        if name:
+            _schedule(p, name)
+
+
+#: symbols on one sheet of descr_standards.txt, left to right then down
+_PER_SHEET = 4
+
+
+def _lay_standard(p: BringPlan, srcrec) -> Optional[int]:
+    """The ``standard_index`` that draws the brought faction's own symbol on
+    its army banners, or None to keep the frame's.
+
+    The index counts through the ``factions`` sheets of descr_standards.txt,
+    four symbols each, so the number means nothing without the sheet: the
+    base game has 24 and Teutonic's Novgorod is 26 (2026-12-23,
+    R-20261222-7F0F63: it flew Russia's 17). A sheet this mod has already is
+    used where it is; otherwise the other mod's is added after this mod's
+    last, which moves no faction's symbol. The rebels' sheets are counted by
+    themselves. A roster that already counts past its own sheets (DaC) would
+    be changed by one more, so there the frame's symbol stays, with a warning."""
+    value = (srcrec.get("standard_index") or "").strip()
+    theirs = _read(p.src_mod, sidefiles.STANDARDS_REL, sidefiles.ENCODING)
+    text = _working(p, sidefiles.STANDARDS_REL, sidefiles.ENCODING)
+    if not value.isdigit() or theirs is None or text is None:
+        return None
+
+    def sheets(body):
+        rows = sidefiles.parse_standards(kb.to_newline(body, "\n"))[1]
+        return [r for r in rows if r.kind == "symbols" and r.section == "factions" and r.values]
+
+    source, mine = sheets(theirs), sheets(text)
+    at, cell = divmod(int(value), _PER_SHEET)
+    if at >= len(source) or not mine:
+        return None
+    name, path = _find_art(_clean_rel(source[at].values[0]), p.src_mod)
+    if path is None:
+        return None
+    art = path.read_bytes()
+    for i, row in enumerate(mine):
+        have = _find_art(_clean_rel(row.values[0]), p.mod)[1]
+        if have is not None and have.read_bytes() == art:
+            return i * _PER_SHEET + cell
+    here = _roster(p.mod)
+    used = [int(v) for v in ((r.get("standard_index") or "").strip() for r in (here.records if here else []))
+            if v.isdigit()]
+    if used and max(used) >= len(mine) * _PER_SHEET:
+        p.warnings.append(_i18n.msg(
+            "eng.factionbring.standard_kept",
+            "{new}'s army banners on the campaign map show {frame}'s symbol: this mod's factions already use a standard_index past its own symbol sheets, so adding {faction}'s sheet could change theirs.",
+            new=p.new, frame=p.frame, faction=p.faction))
+        return None
+    dst = f"banners/symbols_{p.new}.tga"
+    p.clone.assets.append(fc.AssetCopy(path.name, dst + (".dds" if name.lower().endswith(".dds") else ""),
+                                       False, 1, len(art), root=str(path.parent)))
+    nl = kb.newline_of(text)
+    lines = kb.to_newline(text, "\n").split("\n")
+    last = mine[-1]
+    lines.insert(last.line + 1, re.match(r"\s*\S+\s+", lines[last.line]).group(0) + dst)
+    _store(p, sidefiles.STANDARDS_REL, "Campaign banner symbols",
+           kb.to_newline("\n".join(lines), nl), sidefiles.ENCODING)
+    p.laid.append(_i18n.msg(
+        "eng.factionbring.laid_standard",
+        "descr_standards.txt: {faction}'s own symbol sheet, for {new}'s army banners on the campaign map",
+        faction=p.faction, new=p.new))
+    return len(mine) * _PER_SHEET + cell
 
 
 #: the base game's cultures, where a page is looked for when the mods name none
@@ -742,8 +840,12 @@ def _lay_skins(p: BringPlan) -> None:
     is one, else the first that is not the rebels'."""
     from . import edu as edumod
     from . import modeldb as mdb
+    from . import modeltext
+    # the file this mod's game reads: M2EX's text models, or the .modeldb
+    in_text = bool(getattr(p.mod, "text_models", False))
+    rel, enc = (modeltext.TEXT_REL, modeltext.ENCODING) if in_text else (_MODELDB, fc.ENCODING)
     edu_text = _working(p, _EDU, fac.ENCODING)
-    text = _working(p, _MODELDB, fc.ENCODING)
+    text = _working(p, rel, enc)
     if edu_text is None or text is None:
         return
     names = set()
@@ -756,20 +858,27 @@ def _lay_skins(p: BringPlan) -> None:
             if u.mount:
                 names.add(p.mod.mount_model(u.mount) or "")
     names.update(_character_models(_working(p, _CHARACTERS, fac.ENCODING) or "", p.new))
-    db = mdb.parse_text(text)
     done = 0
-    for e in db.entries:
-        if e.name.lower() not in names or any(t.faction.lower() == p.new for t in e.main_textures):
-            continue
-        raw = mdb.add_texture_factions(e.raw, [p.new], prefer=p.frame, pad=e.first_entry_pad)
-        if raw != e.raw:
-            e.raw, done = raw, done + 1
+    if in_text:
+        bare = {e.name.lower() for e in modeltext.parse(text) if e.name.lower() in names
+                and not {t.faction.lower() for t in e.main_textures} & {p.new, "all"}}
+        out, lines = fc.clone_text_models(text, p.frame, p.new, names=bare)
+        done = len(bare) if lines else 0
+    else:
+        db = mdb.parse_text(text)
+        for e in db.entries:
+            if e.name.lower() not in names or any(t.faction.lower() == p.new for t in e.main_textures):
+                continue
+            raw = mdb.add_texture_factions(e.raw, [p.new], prefer=p.frame, pad=e.first_entry_pad)
+            if raw != e.raw:
+                e.raw, done = raw, done + 1
+        out = db.to_text()
     if done:
-        _store(p, _MODELDB, "Battle model skins", db.to_text(), fc.ENCODING)
+        _store(p, rel, "Battle model skins", out, enc)
         p.laid.append(_i18n.msg(
             "eng.factionbring.laid_skins",
-            "battle_models.modeldb: a skin for {new} in {n} model(s) of the units it owns, so none is drawn invisible",
-            new=p.new, n=done))
+            "{rel}: a skin for {new} in {n} model(s) of the units it owns, so none is drawn invisible",
+            rel=rel.rsplit("/", 1)[-1], new=p.new, n=done))
 
 
 def _signature(raw: str) -> List[Tuple[str, ...]]:

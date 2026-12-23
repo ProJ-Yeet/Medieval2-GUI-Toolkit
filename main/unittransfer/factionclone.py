@@ -383,23 +383,48 @@ def clone_texture_lines(text: str, src: str, new: str) -> Tuple[str, int]:
     return pat.sub(fix, text), done
 
 
-def clone_text_models(text: str, src: str, new: str) -> Tuple[str, int]:
+def clone_text_models(text: str, src: str, new: str,
+                      names: Optional[set] = None) -> Tuple[str, int]:
     """``descr_model_battle.txt``, M2EX's text models (92a): the donor's
     ``texture`` and ``texture_attachments`` lines in every model, each
     followed by the same line for the clone - the clone_modeldb of a mod that
-    reads its models as text."""
-    done = 0
-    for kw in ("texture", "texture_attachments"):
-        pat = re.compile(r"^([ \t]*" + kw + r"[ \t]+)" + _tok(src) + r"([ \t]*,[^\n]*)$", re.M | re.I)
-        if re.search(r"^[ \t]*" + kw + r"[ \t]+" + _tok(new) + r"[ \t]*,", text, re.M | re.I):
-            continue                       # already cloned once; do not double it
+    reads its models as text.
 
-        def fix(m):
-            nonlocal done
-            done += 1
-            return m.group(0) + "\n" + m.group(1) + new + m.group(2)
-        text = pat.sub(fix, text)
-    return text, done
+    Model by model: one that already has the clone's line is left, and says
+    nothing about the others (2026-12-23, R-20261222-7F0F63: one model that
+    came with ``novgorod`` stopped the whole file, and its armies were
+    invisible). With ``names`` only those models are looked at, and one the
+    donor has no line in copies the first faction's that is not the rebels'."""
+    done = 0
+
+    def model(m):
+        nonlocal done
+        block = m.group(0)
+        if names is not None and m.group(1).lower() not in names:
+            return block
+        for kw in ("texture", "texture_attachments"):
+            pat = re.compile(r"^([ \t]*" + kw + r"[ \t]+)([^\s,;]+)([ \t]*,[^\n]*)$", re.M | re.I)
+            have = [x.group(2).lower() for x in pat.finditer(block)]
+            if not have or new.lower() in have or "all" in have:
+                continue
+            donor = src.lower()
+            if donor not in have:
+                if names is None:
+                    continue
+                donor = next((f for f in have if f != "slave"), have[0])
+
+            def fix(x):
+                nonlocal done
+                if x.group(2).lower() != donor:
+                    return x.group(0)
+                done += 1
+                return x.group(0) + "\n" + x.group(1) + new + x.group(3)
+            block = pat.sub(fix, block)
+        return block
+
+    out = re.sub(r"^[ \t]*type[ \t]+(\S+)[^\n]*(?:\n(?![ \t]*type[ \t])[^\n]*)*", model, text,
+                 flags=re.M | re.I)
+    return out, done
 
 
 def clone_names(text: str, src: str, new: str) -> Tuple[str, int]:
