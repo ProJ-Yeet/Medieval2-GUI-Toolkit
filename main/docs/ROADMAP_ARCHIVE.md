@@ -15626,3 +15626,35 @@ map at once, Ctrl+Z takes it off and *Save the map* writes it.
 
 `test_phase139` 43. In the app on SSHIM and DaC: each one run and undone or only
 planned. Not tried: a save on an installed mod, the game.
+
+## Phase 140 - M2EX add-ons
+
+Built 2026-12-23. Five more on the Scripts screen (`scriptaddons.py`,
+`data/addons/*.nut`), each with one *Put in*, *Take out* and Undo. **None has run in
+the game: M2EX is not installed on this machine.** What was run: the scripts turned
+into JavaScript line by line, in Node, against a stand-in for the game
+(`tests/_nut.js`, `test_addons_nut.js`), and every name they use looked up in M2EX's
+own script reference.
+
+* **Army Sort**: an army or a garrison in a fixed order when it is selected, by what
+  its units fight with. The source works the kinds out beforehand with a tool; here
+  the script asks the game (skeleton, projectile, class), so new units need nothing.
+* **Upcoming Events**: a button that lists the campaign's next dated events with the
+  years left. The list is written into the script from `descr_events.txt` and
+  `historic_events.txt` when it is put in (SSHIM: 137 events). A mod without dated
+  events (DaC) is told so.
+* **Recruitment Filter**: one kind of unit at a time, and pages past the 33 cards.
+* **Recruiting for Forts**: a fort's button opens the nearest town's recruitment; what
+  is queued there walks to the fort when it is trained. The source raises a captain
+  with a copy of the first unit; here the trained units themselves leave.
+* **Unit Upgrades**: the steps are the user's own list, checked against the mod.
+* **Map tint: not built.** M2EX colours the provinces itself since 2026-12-06
+  (political, diplomatic, religion, economy, order, population, growth), in both its
+  interfaces; an add-on would draw the same thing a second time.
+* Windows use the place M2EX has for script tools (`::uiTools`, in its December 2026
+  release): the script in `script/modules`, its window in `script/ui`, both in the
+  mod's own folder. Older M2EX builds run the script and show no window.
+* Found on the way and fixed: the page sends a setting as text, so a tick taken out of
+  any add-on (`"false"`) was written as true, and whole numbers were refused.
+
+`test_phase140` 40, `test_addons_nut.js`.

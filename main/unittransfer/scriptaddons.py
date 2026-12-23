@@ -37,6 +37,14 @@ class Addon:
     own: bool = False
     recipe: object = None
     prefix: str = ''
+    #: 140: its window, a file of its own under ``script/ui``: M2EX reads a
+    #: module before its interface is up, and a window needs the interface
+    window: str = ''
+    #: 140: ``mod -> {setting: value}``, what the add-on is filled with from the mod
+    made: object = None
+    #: 140: always into the mod's own ``script`` folder, where M2EX looks as
+    #: well: it is about this mod's units or events, not the game's
+    in_mod: bool = False
 
     @property
     def filename(self):
@@ -53,9 +61,84 @@ def S(var,kind,default,label,**kw):
     return Setting(var,kind,default,label,kw.pop('help'),**kw)
 
 
+def upcoming_events(mod):
+    """140: the campaign's dated events as the add-on keeps them, ``"from|to|title"``."""
+    from . import campevents
+    try:
+        file,_ = campevents.read_events(mod)
+    except (OSError,ValueError):
+        return {'UE_EVENTS': []}
+    titles = {k.upper():v for k,v in campevents.event_text_pairs(mod).items()}
+    out = []
+    for b in file.blocks:
+        title = titles.get(b.name.upper()+'_TITLE') or b.name.replace('_',' ').capitalize()
+        title = ' '.join(re.sub(r'[|"\\]',' ',title).split())
+        for date in b.values.get('date') or []:
+            m = re.match(r'(\d+)(?:\s+(\d+))?',date.strip())
+            if m: out.append((int(m[1]),max(int(m[1]),int(m[2] or m[1])),title))
+    return {'UE_EVENTS': [f'{a}|{b}|{t}' for a,b,t in sorted(set(out))]}
+
+
+def upgrade_lines(mod,lines):
+    """140: why a list of unit upgrades would not do, or ''."""
+    units = mod.edu.by_type()
+    if not lines:
+        return _i18n.msg('eng.scriptaddons.no_upgrades','write at least one step, as: Town Militia > Sergeant Spearmen')
+    seen = {}
+    for line in lines:
+        a,sep,b = (x.strip() for x in line.partition('>'))
+        if not sep or not a or not b:
+            return _i18n.msg('eng.scriptaddons.upgrade_shape','{line}: write a step as: Town Militia > Sergeant Spearmen',line=line)
+        for name in (a,b):
+            if name not in units:
+                return _i18n.msg('eng.scriptaddons.upgrade_unit','{line}: this mod has no unit type {unit}',line=line,unit=name)
+        if a in seen:
+            return _i18n.msg('eng.scriptaddons.upgrade_twice','{unit} has two next units: {a} and {b}',unit=a,a=seen[a],b=b)
+        if (units[a].category or '') != (units[b].category or ''):
+            return _i18n.msg('eng.scriptaddons.upgrade_kind','{line}: one is {a}, the other {b}',line=line,a=units[a].category,b=units[b].category)
+        seen[a] = b
+    return ''
+
+
+SORT_KINDS = ('spear','spearwall','halberd','sword1h','twohand','archer','crossbow','gun','heavy_cav','light_cav','missile_cav','artillery')
+
+
+def sort_order(mod,order):
+    """140: why an order of kinds would not do, or ''."""
+    if sorted(order) == sorted(SORT_KINDS): return ''
+    return _i18n.msg('eng.scriptaddons.sort_order','name each of these once: {kinds}',kinds=', '.join(SORT_KINDS))
+
+
+def sort_fixes(mod,lines):
+    units = mod.edu.by_type()
+    for line in lines:
+        name,sep,kind = (x.strip() for x in line.rpartition('='))
+        if not sep or kind not in SORT_KINDS or name not in units:
+            return _i18n.msg('eng.scriptaddons.sort_fix','{line}: write a unit type of this mod, =, and one of {kinds}',line=line,kinds=', '.join(SORT_KINDS))
+    return ''
+
+
+#: 140: what a list setting has to look like: ``check(mod, value) -> '' or a sentence``
+CHECKS = {'UU_LINES': upgrade_lines, 'AS_ORDER': sort_order, 'AS_FIXED': sort_fixes}
+
+
 ADDONS = [
     Addon('recruit_order','Recruitment Order','sort the available recruits by cost',settings=[S('RO_ENABLED','bool',True,'enable recruit sorting',help='sort available recruits by their recruitment cost when the recruitment panel opens'),
         S('RO_ORDER','choice','dearest','cost ordering',help='choose whether expensive or cheap units appear first in the recruitment list',choices=[('dearest','highest cost first'),('cheapest','lowest cost first')]), S('RO_ONE_PANEL','bool',True,'combine recruit panels',help='show available recruits together in one recruitment panel')],prefix='[ORDER]'),
+    # 140, after M2EX Total Mod's plugin (MIT)
+    Addon('army_sort','Army Sort','sort an army by what its units fight with when you select it','medieval2',settings=[S('AS_ENABLED','bool',True,'sort armies',help='sort your armies and garrisons when you select them on the campaign map'),
+        S('AS_ORDER','list',list(SORT_KINDS),'order of the kinds',help='the kinds of unit from the first card to the last; each has to be here once'),
+        S('AS_FIXED','list',[],'corrections',help='for a unit the script takes for another kind, for example: Highland Nobles = sword1h')],prefix='[ASORT]',in_mod=True),
+    Addon('upcoming_events','Upcoming Events','a list of the next events of the campaign','medieval2',settings=[S('UE_ENABLED','bool',True,'show the button',help='put a button on the campaign map that opens the list'),
+        S('UE_SHOWN','int',8,'events shown',help='how many events are listed at once')],prefix='[UEVENTS]',in_mod=True,window='upcoming_events_ui.nut',made=upcoming_events),
+    Addon('recruit_filter','Recruitment Filter','show one kind of unit in the recruitment list, and page through long lists','medieval2',settings=[S('RF_ENABLED','bool',True,'filter the recruitment list',help='put buttons for the kinds of unit over the recruitment list'),
+        S('RF_CARDS','int',33,'cards on a page',help='how many cards the recruitment panel of the game has room for; a longer list gets pages')],prefix='[RFILTER]',in_mod=True,window='recruit_filter_ui.nut'),
+    Addon('fort_recruit','Recruiting for Forts','recruit for a fort in your nearest settlement','medieval2',settings=[S('FR_ENABLED','bool',True,'recruit for forts',help='show a button when one of your forts is selected; what you queue there marches to the fort when it is trained')],prefix='[FORT]',in_mod=True,window='fort_recruit_ui.nut'),
+    Addon('unit_upgrade','Unit Upgrades','make a seasoned unit the next unit of its line, for money','medieval2',settings=[S('UU_ENABLED','bool',True,'allow upgrades',help='offer the upgrade beside the info card of a unit that has a next unit'),
+        S('UU_LINES','list',[],'steps',help='one step for each entry, for example: Town Militia > Sergeant Spearmen'),
+        S('UU_PRICE','float',2.0,'price',help='the price of an upgrade, times what the new unit costs to recruit'),
+        S('UU_EXPERIENCE','int',4,'experience needed',help='the experience a unit needs, 0 to 9'),
+        S('UU_LOSS','int',2,'experience lost',help='the experience the unit loses by it')],prefix='[UPGRADE]',in_mod=True,window='unit_upgrade_ui.nut'),
     Addon('upkeep_x2','Upkeep x 2 (no huge armies)','multiply unit upkeep while keeping the original costs',settings=[S('FACTOR','float',2.0,'upkeep multiplier',help='multiply each unit upkeep cost by this factor; removing the add-on restores the recorded costs')],integration=scriptfiles.upkeep),
     Addon('one_recruit_grid','One Recruitment Grid (Medieval II)','use one recruitment list','medieval2',integration=scriptfiles.onegrid),
 ]
@@ -202,6 +285,7 @@ def target(addon,mod):
     if addon.integration:
         try: return Path(addon.integration.mark_path(mod))
         except ValueError: return Path(mod.data)/'export_descr_unit.txt'
+    if addon.in_mod: return SC.existing(mod.root,'script','modules',addon.filename)
     return SC.destination(mod,addon.filename)
 
 
@@ -262,6 +346,9 @@ def validate(addon,mod,values):
             else:
                 if s.kind == 'set' and any(not re.fullmatch(r'[A-Za-z_]\w*',x) for x in v): bad(_i18n.msg('eng.scriptaddons.names_must_start_with_a_letter_or_underscore_and_contain_letters_digits_or_underscores', 'names must start with a letter or underscore and contain letters, digits or underscores'))
                 available = {x.casefold() for x in names.get(s.pick,[])}
+                if s.var in CHECKS:
+                    wrong = CHECKS[s.var](mod,v)
+                    if wrong: bad(wrong)
                 if s.pick in ('chains','units') and available:
                     wrong = [x for x in v if x.casefold() not in available]
                     if wrong: bad(_i18n.msg('eng.scriptaddons.unknown_names', 'not in {file}: {names}', file='export_descr_buildings.txt' if s.pick == 'chains' else 'export_descr_unit.txt', names=', '.join(wrong)))
@@ -309,11 +396,14 @@ def plan(addon,mod,action,values,marker=False):
         return p
     dest = target(addon,mod)
     movable,conflicts = older(addon,mod)
+    window = dest.parent.parent / 'ui' / addon.window if addon.window else None
     if action == 'remove':
+        if window is not None: p.delete(window,_i18n.msg('eng.scriptaddons.removed', 'the {title} add-on taken out', title=addon.title))
         p.delete(dest,_i18n.msg('eng.scriptaddons.removed', 'the {title} add-on taken out', title=addon.title))
         for old in movable: p.delete(old,_i18n.msg('eng.scriptaddons.older_removed', 'an older copy of the {title} add-on taken out', title=addon.title))
     else:
-        validate(addon,mod,values)
+        # a setting that has to be filled in is asked for even when it was left alone
+        validate(addon,mod,{**{s.var:s.default for s in addon.settings if s.var in CHECKS},**values})
         if conflicts:
             raise ValueError(_i18n.msg('eng.scriptaddons.duplicate_code', '{title} code is already in {paths}; it would run twice. Remove the pasted code before installing this add-on.', title=addon.title, paths=', '.join(str(x.relative_to(mod.root)) for x in conflicts)))
         source = addon.text()
@@ -324,6 +414,13 @@ def plan(addon,mod,action,values,marker=False):
             text = render(addon,source,current)
         else:
             text = render(addon,source,values)
+            if addon.made:
+                made = addon.made(mod)
+                if not any(made.values()):
+                    raise ValueError(_i18n.msg('eng.scriptaddons.nothing_made','{mod} has nothing for {title}: its campaign has no dated events in descr_events.txt',mod=mod.name,title=addon.title))
+                text = render(Addon(addon.key,'','',settings=[Setting(k,'list',[],k) for k in made]),text,made)
+        if window is not None:
+            p.binary(window,(Path(__file__).parent / 'data' / 'addons' / addon.window).read_bytes())
         if marker and TEST_MARKER not in text:
             nl = '\r\n' if '\r\n' in text else '\n'
             text = text.rstrip('\r\n') + nl + TEST_MARKER + nl

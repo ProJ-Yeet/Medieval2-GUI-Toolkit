@@ -30,7 +30,21 @@ def plan_addon(mod,key: str,action: str,values: dict) -> SC.Plan:
     addon = next((a for a in AD.all_addons() if a.key == key),None)
     if addon is None:
         raise ValueError(_i18n.msg('eng.scripts.no_addon','no add-on called {key}',key=key))
-    return AD.plan(addon,mod,action,values)
+    return AD.plan(addon,mod,action,_typed(addon,values or {}))
+
+
+def _typed(addon,values: dict) -> dict:
+    """140: the page sends every value as text; "false" is not a true value, and
+    "8" is a number. What does not read as its kind is left for ``validate``."""
+    kinds = {s.var:s.kind for s in addon.settings}
+    out = {}
+    for var,v in values.items():
+        if isinstance(v,str) and kinds.get(var) == 'bool': v = v.strip().lower() == 'true'
+        elif isinstance(v,str) and kinds.get(var) in ('int','float'):
+            try: v = int(v) if kinds[var] == 'int' else float(v)
+            except ValueError: pass
+        out[var] = v
+    return out
 
 
 def preview(mod,recipe: dict) -> dict:
