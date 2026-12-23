@@ -15886,7 +15886,7 @@
  "transfer.mount_skin_legend": "Textura de montura",
  "transfer.mount_skin_lead": "'{mount}' no tiene textura propia para estas facciones. Elige cuál debe usar cada una.",
  "eng.factionbring.laid_standard": "descr_standards.txt: la hoja de símbolos propia de {faction}, para los estandartes de los ejércitos de {new} en el mapa de campaña",
- "eng.factionbring.standard_kept": "Los estandartes de los ejércitos de {new} en el mapa de campaña muestran el símbolo de {frame}: las facciones de este mod ya usan un standard_index que supera sus propias hojas de símbolos, así que añadir la hoja de {faction} podría cambiar los suyos.",
+ "eng.factionbring.standard_kept": "Los estandartes de los ejércitos de {new} en el mapa de campaña muestran el símbolo de {frame}: las facciones de este mod ya usan un standard_index que supera las propias hojas de símbolos del mod, así que añadir la hoja de {faction} podría cambiar sus símbolos.",
  "eng.factionbring.laid_banners": "descr_banners_new.xml: {n} imágenes de los estandartes propios de {new} en lugar de los de {frame}",
  "eng.factionbring.laid_shield": "{rel}: {name}, escudo propio de {faction}, en una página propia para {n} cultura(s)",
  "eng.factionbring.shield_page_missing": "{name} está en {page} en {mod}, pero ninguna de sus culturas tiene esa página, así que {new} conserva allí el escudo de {frame}",
