@@ -2350,6 +2350,7 @@ function closeModal(){
   if(typeof edPrevDrop==='function')edPrevDrop();
   // and Armory's export gives back the animation state its side preview borrowed
   if(typeof armExpSideDrop==='function')armExpSideDrop();
+  if(typeof awsDrop==='function')awsDrop();
   // …and the transfer composer's, which is the same column over a different dialog
   if(typeof cmpPrevDrop==='function')cmpPrevDrop();
   // the unit editor widens the modal - put it back for the next dialog

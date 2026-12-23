@@ -75,6 +75,10 @@ Unit-editor mode (edits inside ONE mod, see :mod:`unittransfer.edit`)
   POST /api/armory/keyforce/stop   -> {job};  .../blender -> {path, settings schema}
   POST /api/armory/keyforce/objects -> {project,ids,settings?} -> {job}: the same bake of
                                     the Armory's own objects; status gives armory/lit's answer
+  GET  /api/armory/swap/parts?mod=&entry= -> the weapon parts a model could give away
+  POST /api/armory/swap/look       -> {mod,entry,from_mod,from_entry,weapon,...} -> the
+                                    model as a folder the viewer opens; no mod is written
+  POST /api/armory/swap/plan, /apply -> the same with name,choice,unit,... -> installed
   POST /api/browse_save          -> native Save-As dialog (unit pack export)
 
 BMDB mode (the whole battle_models.modeldb, see :mod:`unittransfer.bmdb`)
@@ -784,7 +788,7 @@ from typing import Dict, List, Optional
 from . import (bmdb, buildings, cards, cleaner, codeview, config, dupes, edit,
                modflags, modfiles, sounds, stratmap)
 from . import mapgen, mapnew, mapresize, modfork, gamelog, modreport, rehearse, voices, emblem, mapdraw, artbrowse, unittypical, bannermaker, artrecolour, stratfamily, scripts
-from . import armengine, armory, armbake, armlib, armreskin, armtargets, armunit, flagbearer, stratbuild, folderimport, loosemesh, meshfolder, modeldb, modeltext
+from . import armengine, armory, armbake, armlib, armreskin, armtargets, armunit, flagbearer, stratbuild, folderimport, loosemesh, meshfolder, modeldb, modeltext, weaponswap
 from . import report, vegtext, culturechange, campscript
 from . import animkit
 from . import engines as engines_mod
@@ -3843,6 +3847,23 @@ class Handler(BaseHTTPRequestHandler):
                     self.registry.invalidate(name)
                     return self._json({"record": rec, "name": p.name})
                 except (armengine.EngineError, armory.ArmoryError, mesh.MeshError, KeyError, ValueError, OSError) as e:
+                    return self._err(400, str(e))
+            if u.path in ("/api/armory/swap/look", "/api/armory/swap/plan", "/api/armory/swap/apply"):
+                # 138: a weapon from one model into another's hands
+                name = body.get("mod") or ""
+                if any(n not in self.registry.names() for n in (name, body.get("from_mod") or name)):
+                    return self._err(404, "unknown mod")
+                try:
+                    if u.path.endswith("/look"):
+                        out = weaponswap.build(self.registry.get(name), body, self.registry.get, look=True)
+                        meshfolder.open_folder(out["folder"], fresh=True)
+                        return self._json(out)
+                    if u.path.endswith("/plan"):
+                        return self._json(weaponswap.payload(weaponswap.plan(self.registry.get(name), body, self.registry.get)))
+                    out = weaponswap.apply(self.registry.get, name, body, self.registry.invalidate)
+                    log.info("ARMORY weapon of %s on %s: %s in %s", body.get("from_entry"), body.get("entry"), out["entry"], name)
+                    return self._json(out)
+                except (weaponswap.SwapError, armunit.InstallError, armory.ArmoryError, mesh.MeshError, KeyError, ValueError, OSError) as e:
                     return self._err(400, str(e))
             if u.path in ("/api/armory/reskin/plan", "/api/armory/reskin/apply"):
                 # 2026-12-05: Reskin mode - the dyed texture saved as the chosen
@@ -7337,6 +7358,12 @@ class Handler(BaseHTTPRequestHandler):
         if not name or name not in self.registry.names():
             return self._err(404, "unknown mod")
         mod = self.registry.get(name)
+        if path == "/api/armory/swap/parts":
+            # 138: the weapons a model could give away, and what else of it could be hidden
+            try:
+                return self._json({"weapons": weaponswap.weapons(mod, arg("entry")), "parts": weaponswap.parts(mod, arg("entry"))})
+            except (weaponswap.SwapError, armory.ArmoryError, mesh.MeshError, ValueError, OSError) as e:
+                return self._err(400, str(e))
         if path == "/api/armory/catalogue":
             return self._json(armory.catalogue(mod))
         if path == "/api/armory/templates":

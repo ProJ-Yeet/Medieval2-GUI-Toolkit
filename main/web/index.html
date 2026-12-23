@@ -3877,6 +3877,13 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   .armexpv3 .v3wrap.dock{flex-wrap:nowrap;height:auto}
   .armexpv3 .v3wrap.dock .v3stage{flex:none;height:300px;min-height:200px}
   .armexpv3 .v3wrap.dock .v3side{max-height:calc(24vh / var(--uiz))}
+  /* 138: Weapon swap, the choices beside a picture that keeps its place */
+  .awsname{width:240px}
+  .aws{padding:0 14px 12px}
+  .awsside{position:sticky;top:0;min-width:0;display:flex;flex-direction:column;gap:6px}
+  .awsside .armexpv3 .v3wrap.dock .v3stage{height:calc(52vh / var(--uiz))}
+  .awsside .empty{padding:40px 12px}
+  .awspick .upktiles{max-height:38vh;overflow:auto}
   .armexpmine{width:100%;height:300px;border-radius:6px;background:#22272e;cursor:grab;touch-action:none}
   @container page (max-width:1500px){.armexpmod{grid-template-columns:minmax(0,1fr) 340px}.armexpside{flex-direction:column}.armexpside>.armexpsec{width:100%}}
   @container page (max-width:1000px){.armexpmod{grid-template-columns:1fr}}
@@ -4433,6 +4440,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 <script src="js/armexport.js"></script>
 <script src="js/armfac.js"></script>
 <script src="js/armreskin.js"></script>
+<script src="js/armswap.js"></script>
 <script src="js/armlib.js"></script>
 <script src="js/armdisk.js"></script>
 <script src="js/armsess.js"></script>

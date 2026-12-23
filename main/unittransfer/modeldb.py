@@ -843,6 +843,23 @@ def parse_file(path: str | Path) -> ModelDb:
     return parse_text(Path(path).read_text(encoding=ENCODING))
 
 
+def entry_text(e: ModelEntry) -> str:
+    """An entry written out from its fields, as :func:`_read_entry` reads one."""
+    def s(v: str) -> str:
+        return f"{len(v)} {v}" if v else "0"
+
+    def skins(rows: List[Texture]) -> str:
+        return f"{len(rows)}\n" + "".join(f"{s(t.faction)}\n{s(t.texture)}\n{s(t.normal)}\n{s(t.sprite)}\n" for t in rows)
+
+    def named(rows: List[str]) -> str:
+        return f"{len(rows)}\n" + "".join(s(w) + "\n" for w in rows)
+    return (f"{s(e.name)}\n{e.scale:g} {len(e.lods)}\n" + "".join(f"{s(m)} {d}\n" for m, d in e.lods)
+            + skins(e.main_textures) + skins(e.attach_textures) + f"{len(e.animations)}\n"
+            + "".join(f"{s(a.mount_type)}\n{s(a.primary_skeleton)}\n{s(a.secondary_skeleton)}\n"
+                      + named(a.pri_weapons) + named(a.sec_weapons) for a in e.animations)
+            + f"{e.torch_index} " + " ".join(f"{t:g}" for t in e.torch) + "\n")
+
+
 def parse_entry(text: str) -> ModelEntry:
     """One entry on its own, with no archive header before it.
 

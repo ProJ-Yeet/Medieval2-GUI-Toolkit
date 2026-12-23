@@ -239,6 +239,8 @@ def data_folder(data: Path, chosen: str) -> str:
 def _new_model(req: dict, templates: Dict[str, dict], assign: str = "") -> dict:
     name = (req.get("name") or "").strip().lower()
     clone = (req.get("clone_from") or "").strip().lower()
+    if req.get("raw_entry"):                         # 138: an entry written out whole, with its files
+        return {"name": name, "raw_entry": req["raw_entry"], "files": req.get("files") or {}, "assign_to": assign}
     t = templates.get(req.get("template") or "")
     if t and not clone:
         clone = t["clone_from"]
@@ -577,7 +579,7 @@ def _plan_install(mod, req: dict) -> dict:
     templates = role_templates(mod)
     entry = (req.get("entry") or "").strip().lower()
     note, kits, flag = "", [], ""
-    if not entry:
+    if not entry and not req.get("raw_entry"):
         # a flagbearer, a bow on a melee skeleton, and the body scale: the
         # entry's skeletons
         req, flag = _flag_fix(mod, req)
@@ -587,7 +589,7 @@ def _plan_install(mod, req: dict) -> dict:
             req = dict(req, skeletons=names)
     planned = _plan_steps(mod, req, choice, templates, entry)
     planned["req"] = req
-    for n in (note, flag, "" if entry else _path_note(req)):
+    for n in (note, flag, "" if entry or req.get("raw_entry") else _path_note(req)):
         warn = getattr(planned["steps"][-1]["plan"], "warnings", None)
         if n and isinstance(warn, list):
             warn.insert(0, n)
@@ -612,7 +614,7 @@ def _plan_steps(mod, req: dict, choice: str, templates: Dict[str, dict], entry: 
     if choice == "add":
         if not req.get("clone_from") and not req.get("template"):
             req = dict(req, clone_from=mod.edu.by_type()[unit].soldier_model)
-        er = _unit_request(mod, unit, req, templates)
+        er = _unit_request(mod, unit, req, templates, req.get("fields"))
         return {"choice": choice, "steps": [{"kind": "edit", "plan": edit.plan_edit(mod, er)}]}
     new_type = (req.get("new_type") or "").strip()
     if not new_type:
@@ -627,7 +629,7 @@ def _plan_steps(mod, req: dict, choice: str, templates: Dict[str, dict], entry: 
                            sound_mode="unit", sound_donor=unit)
     dup = plan_transfer(mod, unit, mod, opts)
     t = templates.get(req.get("template") or "")
-    er = _unit_request(mod, unit, req, templates, t["fields"] if t else None)
+    er = _unit_request(mod, unit, req, templates, t["fields"] if t else req.get("fields"))
     return {"choice": choice, "new_type": new_type,
             "steps": [{"kind": "transfer", "plan": dup}, {"kind": "edit", "plan": edit.plan_edit(mod, er), "on": unit}]}
 
@@ -690,7 +692,7 @@ def apply_install(mod_of, mod_name: str, req: dict, invalidate=None, facts_of=No
     if req.get("entry"):
         req = dict(req, entry=req["entry"].strip().lower())
     t = templates.get(req.get("template") or "")
-    er = _unit_request(mod, new_type, req, templates, t["fields"] if t else None)
+    er = _unit_request(mod, new_type, req, templates, t["fields"] if t else req.get("fields"))
     plan = edit.plan_edit(mod, er)
     if plan.errors:
         raise InstallError("; ".join(str(e) for e in plan.errors))

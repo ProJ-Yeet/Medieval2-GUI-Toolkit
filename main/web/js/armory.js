@@ -379,6 +379,7 @@ function armPaintBar(){
     <span class="armgrp" id="armEditBox">${armEditBoxHtml()}</span>
     <button class="mini" onclick="armTexOpen()" title="${esc(tt('armory.textures_title'))}">🖼 ${tt('armory.textures')}</button>
     <button class="mini${ARM.reskin ? ' on' : ''}" onclick="armReskinToggle()" title="${esc(tt('armory.reskin_button_title'))}">🎨 ${tt('armory.reskin_button')}</button>
+    <button class="mini" id="armSwapBtn" onclick="awsOpen()"${ARM.reskin ? ' disabled' : ''} title="${esc(tt('armory.swap_button_title'))}">⚔ ${tt('armory.swap_button')}</button>
     <span class="armgrp" id="armSelTools">${typeof armSelToolsHtml === 'function' ? armSelToolsHtml() : ''}</span>
     <button class="mini primary" onclick="armSessSaveCurrent()"${ARM.reskin ? ' disabled' : ''}>${tt('common.save')}</button>
     <button class="mini" onclick="armSessOpen()" title="${esc(tt('armory.sess_button_title'))}">${tt('armory.sess_button')}</button>

@@ -18,12 +18,16 @@ catapults and trebuchets beside listed ones, and 2 on SSHIM, both gunners.
 """
 from __future__ import annotations
 
+import os
+import shutil
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from . import keyblock as kb
+from . import config, keyblock as kb
 from . import soundscripts as ss
+from .logutil import file_op
 
 REL = "descr_sounds_weapons.txt"
 GUNS = ("missile_gunpowder",)
@@ -155,3 +159,42 @@ def add(text: str, name: str, like: str, qualifier: str = "") -> str:
         rows[at] = f"{kept}, {name}{qualifier}{code[len(code.rstrip()):]}{semi}{comment}{end}"
         return "".join(rows)
     return text
+
+
+def compiled(mod) -> List[str]:
+    """The compiled event files, which the game reads before the scripts."""
+    folder = Path(mod.data) / "sounds"
+    return [f"sounds/{n}" for n in (os.listdir(folder) if folder.is_dir() else ()) if n.lower() in ("events.dat", "events.idx")]
+
+
+def apply(mod, unit) -> Optional[dict]:
+    """``unit`` put on the lines its like is on, as a job of its own with Undo;
+    None when it is on one or nothing is like it."""
+    text = read(mod)
+    lines = lists(text)
+    if not lines or _low(unit.type) in named(lines):
+        return None
+    found = places(mod, unit, lines)
+    new = text
+    for p in found:
+        new = add(new, unit.type, p.like, p.qualifier)
+    if new == text:
+        return None
+    tid = config.new_transfer_id()
+    root, data, gone = config.backup_root_for(tid), Path(mod.data), compiled(mod)
+    for rel in (REL, *gone):
+        dst = root / "data" / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(data / rel, dst)
+    kb.write_text(data / REL, new, ss.ENCODING)
+    file_op("WRITE", data / REL, unit.type)
+    for rel in gone:
+        (data / rel).unlink()
+        file_op("DELETE", data / rel, "compiled sound events")
+    rec = {"id": tid, "when": time.strftime("%Y-%m-%d %H:%M:%S"), "mode": "sounds", "action": "edit",
+           "source": mod.name, "source_root": str(mod.root), "dest": mod.name, "dest_root": str(mod.root),
+           "unit_type": unit.type, "resolved_type": unit.type, "options": {}, "applied": True, "undone": False,
+           "note": "", "summary": "\n".join(f"{REL}: {unit.type} beside {p.like}" for p in found), "warnings": [],
+           "manifest": {"backed_up": [REL, *gone], "created": [], "deleted": gone}, "backup_root": str(root)}
+    config.append_log(rec)
+    return rec

@@ -395,6 +395,7 @@ async function v3AnimInit(){
   v3AnimPanel();
   v3ExportPanel();
   if(want) v3AnimWantPlay();
+  if(v3.host === 'awsView' && typeof awsIdle === 'function') awsIdle();
   if(v3.line) v3LineIdle();
 }
 

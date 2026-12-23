@@ -15555,3 +15555,38 @@ Built 2026-12-23. A tab of Unit Sheets, *Stats from tags* (`sheet_tags.py`,
 `test_sheet_tags` 30, on units made from known tables, which the fit finds again.
 Tried in the app on DaC with tags given by unit name (577 taggings), nothing staged.
 Not tried: the game.
+
+## Phase 138 - weapon swap
+
+Built 2026-12-23 (the user: "start a new session that continues till 141"). A
+button in Armory Studio, *Weapon swap* (`weaponswap.py`, `armswap.js`,
+`GET /api/armory/swap/parts`, `POST /api/armory/swap/look | plan | apply`): a unit
+of the mod, the unit whose weapon he gets (any mod's), and the result standing in
+the new weapon's own idle beside the choices. Then a new unit, the unit itself, or
+the entry alone, with one Undo.
+
+* **The mesh** is the body's own, every group kept: a part not wanted is one flat
+  triangle under a `no...` type. What a hand holds goes along with the hand (bodies
+  differ by a centimetre in SSHIM, by a metre and a half with a troll).
+* **The bone table is the weapon's model's.** The game finds a bone by its place in
+  the table, and slot 20 is the weapon on a plain skeleton and the bow on a string
+  one, so an archer given a gun would have held it wrongly. The source this comes
+  from does not do this.
+* **The art** goes into sheet space nothing is painted from, the attachment sheet
+  first, for every faction's skin and every LOD; a sheet it does not touch stays the
+  mod's own file. Tried on 128 infantry models: SSHIM's musket fits all 65 at full
+  size, DaC's fire thrower 45 of 63, the rest shrunk, one refused (no weapon part).
+* Second weapon: the one he has, else his old first weapon in his shield's place,
+  else what the new weapon's man carries. Shields go unless that man has one.
+* Numbers: `stat_pri`, its attributes and the class from the weapon's unit; an old
+  sword keeps its own. The unit goes into the `unit` lists of
+  `descr_sounds_weapons.txt`, else the gun is silent (`weaponsounds.apply`).
+* **Every armour level gets the new model**, and the plan says so when they looked
+  different: `armour_ug_models` is what is seen, the soldier line what moves.
+* Refused, at the first look: a weapon whose skeleton the mod does not have. Warned:
+  a weapon from a body of another size (right hands more than 10 cm apart).
+* The look takes 3 to 8 seconds (one LOD, one skin, uncompressed); the plan makes
+  every sheet, about 25 seconds for three factions, and Write uses what it made.
+
+`test_weaponswap` 42. In the app on SSHIM and DaC: looked at and planned; Write was
+run on a test mod only. Not tried: the game.
