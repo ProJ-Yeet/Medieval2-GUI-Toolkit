@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const ctx = {state:{src:'Test'},document:{addEventListener(){}},window:{},
+const ctx = {...require('./_tt.js'),state:{src:'Test'},document:{addEventListener(){}},window:{},
   main:{innerHTML:''},esc:String,enc:encodeURIComponent,stale:()=>false,
   clearTimeout(){},confirm:()=>true,toast(){},activity(){}};
 vm.createContext(ctx);

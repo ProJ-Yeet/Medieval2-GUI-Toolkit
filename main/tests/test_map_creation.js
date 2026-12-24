@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const ctx = {state:{},window:{},document:{getElementById:()=>null},toast(){},
+const ctx = {...require('./_tt.js'),state:{},window:{},document:{getElementById:()=>null},toast(){},
   cpinCancel(){},cpaintToggle(){ctx.state.cpaint.on=!ctx.state.cpaint.on;},
   cmapSub:(tab,sub)=>{ctx.panel=[tab,sub];},cmapPaint(){},cpaintPaint(){},
   cpaintApply:changed=>{ctx.applied=changed;},

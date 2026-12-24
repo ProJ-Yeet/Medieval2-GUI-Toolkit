@@ -12,10 +12,10 @@ function check(value, label){ assert(value, label); assertions++; }
 function context(){
   const calls = [], elements = {};
   const ctx = vm.createContext({console, Uint8Array, Uint8ClampedArray, Map, Set,
-    state:{src:'Test',mode:'scripts',mods:[]}, main:{innerHTML:''}, esc, docPoints:() => '',
+    state:{src:'Test',mode:'scripts',mods:[]}, main:{innerHTML:'',querySelector:() => null,querySelectorAll:() => []}, esc, docPoints:() => '',
     q1:v => v.replace(/\\/g,'\\\\').replace(/'/g,"\\'"), enc:encodeURIComponent,
     errText:e => e.message || String(e), toast:text => calls.push(['toast',text]), confirm:() => false,
-    document:{getElementById:id => elements[id] || null, querySelector:() => null, addEventListener:() => {}},
+    document:{getElementById:id => elements[id] || null, querySelector:() => null, querySelectorAll:() => [], addEventListener:() => {}},
     navigator:{clipboard:{writeText:async text => calls.push(['clipboard',text])}},
     window:{open:(...args) => calls.push(['open',...args]),addEventListener:() => {}},
     tt:(key,params={}) => {
@@ -31,6 +31,8 @@ function context(){
     api:{get:async url => { calls.push(['get',url]); return {}; },post:async (url,body) => {calls.push(['post',url,body]); return {}; }},
     stale:(mode,mod) => ctx.state.mode !== mode || mod !== ctx.state.src,
     renderSounds:() => {}, loadSounds:async () => {}, cxPaint:() => {}, hlPaint:() => {},
+    armNav:() => 'maya', armObjGallery:() => '', armNoGlHtml:() => '', betaOn:() => false,
+    ARM:{assets:new Map()}, CG_PRE:{mod:'',list:[],run:{}},
     cxNamePickHtml:() => '', cxPoolOf:() => null, cxWithSurname:(n,s) => n+' '+s,
     setAppMode:mode => {ctx.state.mode=mode;}, loadSource:async () => {}, openEditor:type => calls.push(['unit',type]), rtOpen:(...args) => calls.push(['file',...args]),
     HL_SEV:{fatal:['x','w-bad','fatal'],warn:['!','w-warn','warning'],note:['.','','note']},
@@ -44,12 +46,12 @@ async function main(){
   const c = context();
   for(const file of ['cardgen.js','family.js','scripts.js','voices.js','healthx.js','guided.js']) vm.runInContext(read(file),c,{filename:file});
   check(true,'scripts load before later dependencies');
-  run(c,"state.cg={cam:{yaw:12},post:{saturation:0}};cg()");
+  run(c,"state.cgSrc='armory';state.cg={cam:{yaw:12},post:{saturation:0}};cg()");
   check(c.state.cg.cam.yaw === 12 && c.state.cg.cam.pitch === 4 && c.state.cg.rig.type === 'auto','saved partial card settings merge');
   run(c,"state.cg.size='custom';state.cg.w=2;state.cg.h=9;state.cg.mult=2");
   check(JSON.stringify(run(c,'cgDimensions()')) === '[16,18]','custom dimensions and multiplier');
   check(run(c,"cgSelectHtml('','mult',[[1,'1'],[2,'2']])").includes('value="2" selected'),'numeric selections survive string input');
-  c.armProj = () => ({objects:[{name:'Body'},{name:'BODY'},{name:'Hat',hidden:true},{name:'Shield',coll:'hidden'}]}); c.armCollHidden = o => o.coll === 'hidden';
+  c.armProj = () => ({objects:[{id:1,name:'Body'},{id:2,name:'BODY'},{id:3,name:'Hat',hidden:true},{id:4,name:'Shield',coll:'hidden'}]}); c.armCollHidden = o => o.coll === 'hidden';
   check(run(c,'cgObjects().length') === 1,'visible parts deduplicate case-insensitively');
   c.state.cg.oneEach = false; check(run(c,'cgObjects().length') === 2,'all visible variants');
   run(c,"var mask=new Uint8Array(81);mask[40]=1;var grown=cgDilate(mask,9,9,2)");
@@ -69,7 +71,7 @@ async function main(){
       assert(!/\{\w+\}/.test(c.main.innerHTML),'unfilled card translation for '+pose+'/'+size);
     }
   }
-  check(c.main.innerHTML.includes('id="cgHd"')&&c.main.innerHTML.includes('name="cgSize"'),'all pose/size UI variants render with existing translations');
+  check(c.main.innerHTML.includes('id="cgHd"')&&c.main.innerHTML.includes("cgSet('','size',"),'all pose/size UI variants render with existing translations');
   c.state.mode='scripts';
   check(run(c,"GF_ATTR_HELP('HARDY_123')===GF_ATTR_HELP('hardy_1') && GF_ATTR_HELP('hp_damage_7')===GF_ATTR_HELP('hp_damage_2') && GF_ATTR_HELP(' hardy_1')===''"),'attribute help families and whitespace');
   check(run(c,"gfIsEx('HARDY_unusual123','attributes') && !gfIsEx('hardy_','attributes') && !gfIsEx('hp_damage_9','attributes') && gfIsEx('hp_damage_0','weapon')"),'extended classification contracts');
@@ -149,7 +151,8 @@ async function main(){
   c.elements.vxAudio={play:async()=>{throw new Error('Playback failed');}};
   await run(c,"vxPlay('sounds/name.wav')");
   check(c.elements.vxAudio.src.includes('rel=sounds%2Fname.wav')&&c.calls.at(-1)[1]==='Playback failed','audio route and rejection notification');
-  c.state.mode='cards';c.state.cardsSub='generate';c.state.cg.saved={path:'saved.png',kind:'info'};c.state.cg.unit='Unit';c.calls.length=0;
+  c.state.mode='cards';c.state.cardsSub='generate';c.state.cg.saved={path:'saved.png',kind:'info'};c.calls.length=0;
+  c.state.cg.give={order:['Unit'],rows:{Unit:{on:true,owned:['f'],added:[],picked:new Set(['f'])}}};
   await run(c,'cgGive(false)');body=c.calls.find(x=>x[0]==='post')[2];
   check(body.info_src==='saved.png'&&!Object.hasOwn(body,'card_src'),'information pictures use info_src');
   c.ARM={loading:null};let loaded;c.armEnsureLoaded=()=>new Promise(r=>{loaded=r;});c.api.get=async()=>({});

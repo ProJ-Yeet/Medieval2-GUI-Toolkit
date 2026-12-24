@@ -1,6 +1,6 @@
 // node main/tests/test_map_character_ui.js
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
-const ctx={state:{},document:{getElementById:()=>null},window:{},esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')};
+const ctx={...require('./_tt.js'),cmapIconsOn:()=>true,state:{},document:{getElementById:()=>null},window:{},esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')};
 vm.createContext(ctx);
 for(const file of ['campmark.js','maplabels.js','campcreate.js'])
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/js',file),'utf8'),ctx);

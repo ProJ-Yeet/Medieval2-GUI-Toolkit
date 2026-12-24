@@ -8,8 +8,9 @@ const en = JSON.parse(fs.readFileSync(path.join(root, 'web/i18n/en.json'), 'utf8
 const summaryId = 'portui.n_nouns_in_source_already_exist_in_dest';
 
 for (const lang of ['en', 'zh-Hans', 'ru']) {
-  const cat = lang === 'en' ? {} : JSON.parse(fs.readFileSync(path.join(root,
-    `dev/i18n/${lang}.json`), 'utf8'));
+  // a language is written in dev/ and moves to web/ once it is whole
+  const file = ['web', 'dev'].map(d => path.join(root, d, 'i18n', `${lang}.json`)).find(f => fs.existsSync(f));
+  const cat = lang === 'en' ? {} : JSON.parse(fs.readFileSync(file, 'utf8'));
   const context = vm.createContext({
     window: {I18N_BOOT: {lang, en, cat}},
     document: {documentElement: {}, querySelectorAll: () => []},

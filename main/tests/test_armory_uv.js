@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const c = {state:{}, ARM:{}, armSave(){}, window:{addEventListener(){},removeEventListener(){}}, document:{getElementById:()=>null}, setTimeout:()=>0, clearTimeout(){}};
 vm.createContext(c);
-vm.runInContext(fs.readFileSync('main/web/js/armexport.js','utf8'), c);
+vm.runInContext(fs.readFileSync(__dirname+'/../web/js/armexport.js','utf8'), c);
 c.armProj=()=>({collections:[]}); c.armExpDrawSheets=()=>{}; c.armExpPaintCv=()=>{}; c.armExportPaint=()=>{}; c.armExpFetchSel=()=>{};
 const a={id:'a',objs:[1],x:0,y:0,w:100,h:200,own:1,placed:true};
 const b={id:'b',objs:[2],x:200,y:0,w:100,h:100,own:1,placed:true};
@@ -21,7 +21,7 @@ c.armExpPick('main',{currentTarget:{getBoundingClientRect:()=>({left:0,top:0,wid
 assert.equal(e.sel,null,'clicking outside the scaled shape deselects');
 c.armExpPick('main',{currentTarget:{getBoundingClientRect:()=>({left:0,top:0,width:512,height:512})},clientX:20,clientY:50});
 assert.equal(e.sel,'a'); assert.equal(c.armExpDisplayBlock(a).w,50);
-vm.runInContext(fs.readFileSync('main/web/js/armuv.js','utf8'), c);
+vm.runInContext(fs.readFileSync(__dirname+'/../web/js/armuv.js','utf8'), c);
 c.armUvGeom=()=>({W:100,H:100,iw:100,ih:100,sh:{span:1}}); c.armUvPush=()=>{}; c.armUvPaint=()=>{};
 c.ARM.uvEd={pts:[{u:0.1,w:0.1},{u:0.9,w:0.9}],snap:true,sel:new Set([0,1])};
 c.ARM.uvEd.xf={op:'s',X:0,Y:0,X0:0,Y0:0,CX:50,CY:50,cu:0.5,cv:0.5,start:c.armUvSnapshot()};
@@ -48,7 +48,7 @@ let redone=null;c.armUndo=redo=>{redone=redo;};
 c.armUvKey({...ev('z'),ctrlKey:true}); assert.equal(redone,false);
 c.armUvKey({...ev('y'),ctrlKey:true}); assert.equal(redone,true);
 // Session snapshots include output location and installation choices, never transient plans.
-vm.runInContext(fs.readFileSync('main/web/js/armsess.js','utf8'),c);
+vm.runInContext(fs.readFileSync(__dirname+'/../web/js/armsess.js','utf8'),c);
 let project={collections:[],objects:[],assets:[]};c.armProj=()=>project;
 e.folder='D:/exports';e.stem='Black_Num_Inf';e.mod={target:'Example',folder:'unit_models/test',unit:'Guard',data:{huge:true},plan:{transient:true}};
 c.armExtrasInto(project);

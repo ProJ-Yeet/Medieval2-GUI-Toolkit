@@ -8,7 +8,9 @@ Six at once (the suite is CPU-bound; one full pass is about twenty minutes on
 this machine), the longest of the last pass first, each under a 900 s limit, each with ``UT_NO_BROWSER=1`` so a
 suite that launches the real app (``test_startup`` does, twice) opens no tab
 in the default browser. Each suite runs with no console window of its own.
-The suites in ``TIMED`` assert wall-clock times, so they run one at a time
+The page's own suites (``tests/test_*.js``) run under node beside the Python ones;
+without node each is skipped and says so. Until 2026-12-25 nothing ran them, and six
+had been broken for weeks. The suites in ``TIMED`` assert wall-clock times, so they run one at a time
 after the others have finished.
 
 A suite that could not check something says so: a ``SKIPPED`` line, and
@@ -26,6 +28,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -80,11 +83,19 @@ def longest_first(names) -> list:
     return sorted(names, key=lambda n: -secs.get(n, LIMIT))
 
 
+def _command(name: str) -> list:
+    script = MAIN / "tests" / f"{name}.js"
+    if not script.is_file():
+        return [_python(), "-m", f"tests.{name}"]
+    node = shutil.which("node")
+    return [node, str(script)] if node else [_python(), "-c", "print('SKIPPED - needs node')"]
+
+
 def run(name: str) -> dict:
     t = time.time()
     env = {**os.environ, "UT_NO_BROWSER": "1", "PYTHONIOENCODING": "utf-8"}
     try:
-        r = subprocess.run([_python(), "-m", f"tests.{name}"], cwd=MAIN, env=env,
+        r = subprocess.run(_command(name), cwd=MAIN, env=env,
                            capture_output=True, text=True, encoding="utf-8",
                            errors="replace", timeout=LIMIT, creationflags=NO_WINDOW)
         text, code = r.stdout + r.stderr, r.returncode
@@ -92,7 +103,7 @@ def run(name: str) -> dict:
         text, code = f"TIMEOUT after {LIMIT} s", -1
     lines = text.strip().splitlines()
     fails = [ln.strip() for ln in lines
-             if "[FAIL]" in ln or re.match(r"^\w+(\.\w+)*(Error|Exception):", ln.strip())
+             if "[FAIL]" in ln or re.match(r"^\w+(\.\w+)*(Error|Exception)( \[\w+\])?:", ln.strip())
              or ln.startswith("TIMEOUT")]
     whole, missed = skips(lines) if code == 0 and lines else (False, [])
     return {"suite": name, "code": code, "secs": round(time.time() - t),
@@ -101,7 +112,7 @@ def run(name: str) -> dict:
 
 
 def main(argv) -> int:
-    names = argv or sorted(p.stem for p in (MAIN / "tests").glob("test_*.py"))
+    names = argv or sorted(p.stem for kind in ("py", "js") for p in (MAIN / "tests").glob(f"test_*.{kind}"))
     started = time.strftime("%Y-%m-%d %H:%M:%S")
     REPORT.write_text(f"RUNNING since {started}: {len(names)} suite(s)\n", encoding="utf-8")
     t0 = time.time()
