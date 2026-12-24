@@ -424,6 +424,46 @@ def _retime(slot: animpack.Slot, lo: int, speed: float, nf: int) -> animpack.Slo
     return s
 
 
+def _with_cues(slot: animpack.Slot, times, edits: Dict, nf: int, after=None) -> animpack.Slot:
+    """A copy of ``slot`` whose impact frame and cues go where the edits put
+    their keys (:func:`animedit.moments`), with the cues of an action joined on
+    (``after``: its slot and its animation) behind them. Its impact counts when
+    the first has none."""
+    import copy
+    at = animedit.moments(times, edits)
+    fix = lambda f: max(0, min(nf - 1, int(round(at(f) / FRAME_TIME))))
+    s = copy.deepcopy(slot)
+    if s.impact_frame > 0:
+        s.impact_frame = fix(s.impact_frame)
+    for ev in s.events:
+        ev.start, ev.end = fix(ev.start), fix(ev.end) if ev.end > 0 else ev.end
+    if after:
+        other, anim = after
+        end = at(len(times) - 1)
+        start = end - min(float(edits["join"].get("blend") or 0), end, anim.key_times[-1])
+        put = lambda f: max(0, min(nf - 1, int(round(start / FRAME_TIME + f))))
+        if s.impact_frame <= 0 < other.impact_frame:
+            s.impact_frame, s.impact, s.impact_dist = put(other.impact_frame), other.impact, other.impact_dist
+        for ev in copy.deepcopy(other.events):
+            ev.start, ev.end = put(ev.start), put(ev.end) if ev.end > 0 else ev.end
+            s.events.append(ev)
+    return s
+
+
+def _slot_of(packs: animpack.Packs, join: Dict, sk: animpack.PackedSkeleton, nq: int):
+    """``(slot, animation)`` of the action a join names, on ``sk``'s bones."""
+    entry, src = _skeleton(packs, str(join["skeleton"])) if join.get("skeleton") else (None, sk)
+    n = int(join.get("slot", -1))
+    slot = src.slots[n] if 0 <= n < len(src.slots) else None
+    if slot is None or not slot.path:
+        raise SlotError(_i18n.msg("eng.animslot.join_is_empty", "the action to join on is empty in {name}", name=entry.name if entry else "this skeleton"))
+    e = animpack.resolve_slot(packs.anims, slot.path, src.scale)
+    if e is None:
+        raise SlotError(_i18n.msg("eng.animslot.pack_idx_has_no", "pack.idx has no {path}", path=repr(slot.path)))
+    cas = animloose.to_cas(packs.anims.read_entry(e), src.bone_table(), e.scale, slot.path, bone_scale=src.scale)
+    return slot, onto(cas, sk, nq)[0]
+
+
 def _finish(p: SlotPlan, packs: animpack.Packs, sk_entry: animpack.PackEntry,
             sk: animpack.PackedSkeleton, want: str, loose_anim: Optional[casanim.Animation],
             keep_rebuildable: bool) -> SlotPlan:
@@ -531,16 +571,15 @@ def plan_edit(mod, skeleton: str, slot: int, edits: Optional[Dict], name: str = 
                 if missing:
                     p.notes.append(_i18n.msg("eng.animslot.ms3d_bones_held", "{missing_n} of {name}'s bones are not in {name2} and hold their bind pose: {missing}{x}", missing_n=len(missing), name=sk_entry.name, name2=ms3d_name or ".ms3d", missing=", ".join(missing[:6]), x="..." if len(missing) > 6 else ""))
                 p.source = ms3d_name or ".ms3d"
-        edited = animedit.apply_edits(base, edits)
+        after = _slot_of(packs, (edits or {}).get("join"), sk, nq) if (edits or {}).get("join") else None
+        edited = animedit.apply_edits(base, edits, after and after[1])
         p.data, p.scale = pack_for(packs, sk, p.slot, edited), sk.scale or 1.0
     except (SlotError, animpack.PackError, casanim.AnimError, animedit.EditError,
             animloose.LooseError, ValueError, TypeError) as exc:
         p.errors.append(str(exc))
         return p
-    e = edits or {}
-    trim = e.get("trim") or [0]
     nf = animpack.PackedAnimation(p.data).frames
-    p.new_slot = _retime(cur, int(trim[0]), float(e.get("speed") or 1.0), nf) if not (rel or ms3d) else _retime(cur, 0, 1.0, nf)
+    p.new_slot = _with_cues(cur, base.key_times, edits or {}, nf, after) if not (rel or ms3d) else _retime(cur, 0, 1.0, nf)
     default = Path(ms3d_name.replace("\\", "/")).stem if ms3d and ms3d_name else Path(cur.path.replace("\\", "/")).stem + "_edited"
     stem = (name or default).strip().replace("\\", "/")
     stem = stem.rsplit("/", 1)[-1]

@@ -1503,6 +1503,8 @@ function v3AnimEditNew(data, row){
   const base = (row.path || row.rel || 'action').replace(/^.*[\\/]/, '').replace(/\.cas$/i, '');
   return {open: false, speed: 1, trim: [0, Math.max(0, keys - 1)], in_place: false,
           cutOn: false, cut: [Math.min(1, keys - 1), Math.min(2, keys - 1)],
+          partOn: false, part: [0, Math.max(1, Math.floor((keys - 1) / 2))], partSpeed: 0.5,
+          join: '', blend: 0.2,
           scale: [1, 1, 1], offsets: {}, keys: [], bone: '', turn: [0, 0, 0],
           saveAs: name + '_edited.cas', packName: base + '_edited', packable,
           target: packable ? 'pack' : 'loose', keep: true,
@@ -1516,6 +1518,8 @@ function v3AnimEdits(){
   const e = v3.anim.edit, keys = (v3.anim.orig.times || []).length, out = {};
   if(e.trim[0] > 0 || e.trim[1] < keys - 1) out.trim = e.trim.slice();
   if(e.cutOn) out.cut = e.cut.slice();
+  if(e.partOn) out.part = {from: e.part[0], to: e.part[1], speed: +e.partSpeed};
+  if(e.join !== '' && v3AnimCanJoin()) out.join = {slot: +e.join, blend: +e.blend};
   if(+e.speed !== 1) out.speed = +e.speed;
   if(e.in_place) out.in_place = true;
   if(e.scale.some(v => +v !== 1)) out.scale = e.scale.map(Number);
@@ -1528,6 +1532,25 @@ function v3AnimEdits(){
 function v3AnimEditCount(){
   const o = v3AnimEdits();
   return Object.values(o).reduce((n, v) => n + (Array.isArray(v) && typeof v[0] === 'object' ? v.length : 1), 0);
+}
+
+/* Another action can follow one the pack plays, not a file being looked at. */
+function v3AnimCanJoin(){
+  const a = v3.anim;
+  return !!(a.edit && a.edit.packable && !a.rel && !a.ms3d);
+}
+
+function v3AnimJoinHtml(num){
+  const e = v3.anim.edit, sk = v3AnimSk(), L = v3.anim.list || {};
+  const rows = ((sk && sk.actions) || []).filter(r => r.playable && r.slot != null);
+  return `<div class="v3aedrow" title="${ttA('v3anim.join_title')}"><span>${tt('v3anim.join')}</span>
+    <select style="flex:1;min-width:0" onchange="v3AnimEditSet('join', this.value)"><option value="">${tt('v3anim.join_none')}</option>${
+      (L.families || [{id: 'other', label: tt('v3anim.actions')}]).map(f => {
+        const mine = rows.filter(r => (r.family || 'other') === f.id);
+        return mine.length ? `<optgroup label="${esc(f.label)}">${mine.map(r =>
+          `<option value="${r.slot}" ${String(r.slot) === e.join ? 'selected' : ''}>${esc(r.action)}</option>`).join('')}</optgroup>` : '';
+      }).join('')}</select>${
+    e.join === '' ? '' : `<span>${tt('v3anim.join_blend',{x:num(e.blend, 'v3AnimEditSet(\'blend\', this.value)', 0.05, 52)})}</span>`}</div>`;
 }
 
 /* The key under the scrubber, in the file's own numbering. */
@@ -1564,15 +1587,19 @@ function v3AnimEditHtml(){
     <div class="v3aedrow" title="${ttA('v3anim.cut_title')}"><label><input type="checkbox" ${e.cutOn ? 'checked' : ''}
         onchange="v3AnimEditSet('cutOn', this.checked)">${tt('v3anim.cut_out_keys')}</label>${
         tt('v3anim.cut_keys_to',{num:num(e.cut[0], 'v3AnimEditSet(\'cut0\', this.value)', 1),num2:num(e.cut[1], 'v3AnimEditSet(\'cut1\', this.value)', 1)})}</div>
+    <div class="v3aedrow" title="${ttA('v3anim.part_title')}"><label><input type="checkbox" ${e.partOn ? 'checked' : ''}
+        onchange="v3AnimEditSet('partOn', this.checked)">${tt('v3anim.part')}</label>${
+        tt('v3anim.part_keys',{num:num(e.part[0], 'v3AnimEditSet(\'part0\', this.value)', 1),num2:num(e.part[1], 'v3AnimEditSet(\'part1\', this.value)', 1),x:num(e.partSpeed, 'v3AnimEditSet(\'partSpeed\', this.value)', 0.05)})}</div>
     <div class="v3aedrow">${tt('v3anim.speed',{x:num(e.speed, 'v3AnimEditSet(\'speed\', this.value)', 0.05)})}
       <label><input type="checkbox" ${e.in_place ? 'checked' : ''} onchange="v3AnimEditSet('in_place', this.checked)">
         ${tt('v3anim.in_place')}</label></div>
+    ${v3AnimCanJoin() ? v3AnimJoinHtml(num) : ''}
     <div class="v3aedrow" title="${ttA('v3anim.every_pivot_and_position_key_per')}">${tt('v3anim.scale',{x:[0, 1, 2].map(i => num(e.scale[i], `v3AnimEditSet('scale${i}', this.value)`, 0.01, 52)).join('')})}</div>
     <div class="v3aedrow"><span>${tt('v3anim.bone')}</span><select onchange="v3AnimEditSet('bone', this.value)">${
       bones.map(b => `<option ${b === bone ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></div>
     <div class="v3aedrow" title="${ttA('v3anim.degrees_about_the_bones_own_x')}">${tt('v3anim.turn_every_key',{x:[0, 1, 2].map(i => num(turn[i], `v3AnimEditTurn(${i}, this.value)`, 1, 52)).join('')})}</div>
     <div class="v3aedrow" title="${ttA('v3anim.scrub_to_a_key_then_set')}">${tt('v3anim.at_key',{x:k,x2:[0, 1, 2].map(i => `<input type="number" step="1" id="v3aek${i}" value="${(+eul[i]).toFixed(1)}" style="width:52px">`).join('')})}
-      <button onclick="v3AnimEditKey()">${tt('v3anim.set')}</button></div>
+      <button ${e.join === '' ? '' : 'disabled'} onclick="v3AnimEditKey()">${tt('v3anim.set')}</button></div>
     ${e.packable && a.rel ? `<div class="v3aedrow"><span>${tt('common.save')}</span><select onchange="v3AnimEditSet('target', this.value)">
       <option value="pack" ${e.target === 'pack' ? 'selected' : ''}>${tt('v3anim.into_the_pack')}</option>
       <option value="loose" ${e.target === 'loose' ? 'selected' : ''}>${tt('v3anim.as_a_loose_file')}</option></select></div>` : ''}
@@ -1616,6 +1643,10 @@ function v3AnimEditSet(key, value){
   else if(key === 'trim1') e.trim[1] = Math.max(e.trim[0] + 1, Math.min(+value | 0, keys - 1));
   else if(key === 'cut0'){ e.cut[0] = Math.max(0, Math.min(+value | 0, keys - 1)); e.cut[1] = Math.max(e.cut[0], e.cut[1]); e.cutOn = true; }
   else if(key === 'cut1'){ e.cut[1] = Math.max(0, Math.min(+value | 0, keys - 1)); e.cut[0] = Math.min(e.cut[0], e.cut[1]); e.cutOn = true; }
+  else if(key === 'part0'){ e.part[0] = Math.max(0, Math.min(+value | 0, keys - 2)); e.part[1] = Math.max(e.part[0] + 1, e.part[1]); e.partOn = true; }
+  else if(key === 'part1'){ e.part[1] = Math.max(1, Math.min(+value | 0, keys - 1)); e.part[0] = Math.min(e.part[0], e.part[1] - 1); e.partOn = true; }
+  else if(key === 'partSpeed'){ e.partSpeed = Math.max(0.05, Math.min(20, +value || 1)); e.partOn = true; }
+  else if(key === 'blend') e.blend = Math.max(0, Math.min(5, +value || 0));
   else if(key.startsWith('scale')) e.scale[+key.slice(5)] = +value || 1;
   else if(key === 'speed') e.speed = Math.max(0.05, Math.min(20, +value || 1));
   else e[key] = value;

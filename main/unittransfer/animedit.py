@@ -16,7 +16,12 @@ The edits, applied in this order whatever order they are given in::
                                       keys after it close up, one key's step
                                       apart (keys numbered as the file has them,
                                       as trim's are)
+    part      {from, to, speed}       that stretch at a speed of its own, the rest
+                                      as it was (keys numbered as the file has them)
     speed     2.0                     play in half the time (times / speed)
+    join      {slot, blend}           another action after this one, running into
+                                      it over ``blend`` seconds; what follows is
+                                      done to both (the caller reads the other)
     in_place  true                    take a cycle's travel out of the pelvis
     scale     [sx, sy, sz]            every pivot and position key, per axis
     offsets   [{bone, euler}]         turn a bone by [x, y, z] degrees at every key
@@ -137,8 +142,89 @@ def _full(t: casanim.Track, keys: int, what: str) -> None:
     setattr(t, what, grown)
 
 
-def apply_edits(anim: casanim.Animation, edits: Optional[Dict]) -> casanim.Animation:
-    """A copy of ``anim`` with ``edits`` done to it; ``anim`` is left alone."""
+def _part(part: Dict, keep: List[int], keys: int) -> List[float]:
+    """What each step between two kept keys is divided by, for ``part``."""
+    lo, hi, sp = int(part.get("from") or 0), int(part.get("to") or 0), float(part.get("speed") or 0)
+    if not 0 <= lo < hi < keys:
+        raise EditError(_i18n.msg("eng.animedit.part_keys", "a part from key {lo} to {hi}: this animation has keys 0 to {x}", lo=lo, hi=hi, x=keys - 1))
+    if not 0.05 <= sp <= 20:
+        raise EditError(_i18n.msg("eng.animedit.a_speed_of_sp_g_is", "a speed of {sp:g} is outside 0.05 to 20", sp=sp))
+    return [sp if lo <= i and j <= hi else 1.0 for i, j in zip(keep, keep[1:])]
+
+
+def moments(times, edits: Optional[Dict]):
+    """``at(key)``: when the file's ``key`` comes in the edited animation, so the
+    sounds and the hit can go with it. One trimmed off the front is at 0, one cut
+    away at the key that closed up, one past the end at the end (before a join)."""
+    e, times = edits or {}, list(times)
+    keys = len(times)
+    lo, hi = (int(e["trim"][0]), int(e["trim"][1])) if e.get("trim") else (0, keys - 1)
+    c0, c1 = (int(e["cut"][0]), int(e["cut"][1])) if e.get("cut") else (keys, -1)
+    keep = [k for k in range(lo, hi + 1) if not c0 <= k <= c1]
+    by = _part(e["part"], keep, keys) if e.get("part") else [1.0] * (len(keep) - 1)
+    speed = float(e.get("speed") or 1.0)
+    new = [0.0]
+    for i, (j, sp) in enumerate(zip(keep[1:], by)):
+        new.append(new[-1] + (times[j] - times[j - 1]) / sp / speed)
+
+    def at(key: int) -> float:
+        n = next((i for i, k in enumerate(keep) if k >= key), len(keep) - 1)
+        return new[n]
+    return at
+
+
+def _joined(a: casanim.Animation, b: casanim.Animation, blend: float) -> casanim.Animation:
+    """``b`` after ``a`` on the engine's frames, the last ``blend`` seconds of
+    ``a`` running into the first of ``b``. The man goes on from where ``a`` has
+    him: ``b``'s travel starts there. (Joining two actions is after Mylae's M2TW
+    Editor, which sets them end to end.)"""
+    step, end, more = 0.05, a.key_times[-1], b.key_times[-1]
+    blend = min(blend, end, more)
+    start = end - blend
+    at = [i * step for i in range(max(1, round((start + more) / step)) + 1)]
+    # sampling goes round at the end, so the last pose is asked for just before it
+    pose = lambda anim, t, last: casanim.sample(anim, max(0.0, min(t, last - 1e-6)))
+    mine, theirs = [pose(a, t, end) for t in at], [pose(b, t - start, more) for t in at]
+    here, there = pose(a, start, end), casanim.sample(b, 0.0)
+    index, hub = {t.name.lower(): i for i, t in enumerate(b.tracks)}, _hub(a)
+
+    def weight(t: float) -> float:
+        """How much of ``b`` there is at ``t``: easing in over the blend."""
+        if t <= start + 1e-6 or (not blend and t <= end + 1e-6):
+            return 0.0
+        f = min(1.0, (t - start) / blend) if blend else 1.0
+        return f * f * (3 - 2 * f)
+
+    def mix(u, v, w: float):
+        if w <= 0 or w >= 1:
+            return u if w <= 0 else v
+        return casanim._slerp(u, v, w) if len(u) == 4 else tuple(p + (q - p) * w for p, q in zip(u, v))
+
+    weights, out = [weight(t) for t in at], copy.deepcopy(a)
+    for x, (t, was) in enumerate(zip(out.tracks, a.tracks)):
+        y = index.get(t.name.lower())
+        theirs_of = b.tracks[y] if y is not None else was
+        if was.rot_keys > 1 or theirs_of.rot_keys > 1 or list(was.rot) != list(theirs_of.rot):
+            t.rot = array("f")
+            for m, o, w in zip(mine, theirs, weights):
+                t.rot.extend(mix(m[x]["rot"], o[y]["rot"] if y is not None else m[x]["rot"], w))
+        if was.pos_keys > 1 or theirs_of.pos_keys > 1 or list(was.pos) != list(theirs_of.pos):
+            move = (0.0, 0.0, 0.0)
+            if was is hub and y is not None:
+                move = (here[x]["pos"][0] - there[y]["pos"][0], 0.0, here[x]["pos"][2] - there[y]["pos"][2])
+            t.pos = array("f")
+            for m, o, w in zip(mine, theirs, weights):
+                v = tuple(p + d for p, d in zip(o[y]["pos"], move)) if y is not None else m[x]["pos"]
+                t.pos.extend(p - q for p, q in zip(mix(m[x]["pos"], v, w), t.pivot))
+    out.key_times = array("f", at)
+    out.length = at[-1]
+    return out
+
+
+def apply_edits(anim: casanim.Animation, edits: Optional[Dict],
+                other: Optional[casanim.Animation] = None) -> casanim.Animation:
+    """A copy of ``anim`` with ``edits`` done to it; ``anim`` is left alone.
+    ``other`` is the action a ``join`` names, on the same bones."""
     a = copy.deepcopy(anim)
     e = edits or {}
     keys = len(a.key_times)
@@ -153,6 +239,7 @@ def apply_edits(anim: casanim.Animation, edits: Optional[Dict]) -> casanim.Anima
         t.rot[k * 4:k * 4 + 4] = array("f", quat_from_euler(kv.get("euler") or (0, 0, 0)))
 
     trim, cut = e.get("trim"), e.get("cut")
+    keep = list(range(keys))
     if trim or cut:
         lo, hi = (int(trim[0]), int(trim[1])) if trim else (0, keys - 1)
         if not 0 <= lo < hi < keys:
@@ -185,6 +272,13 @@ def apply_edits(anim: casanim.Animation, edits: Optional[Dict]) -> casanim.Anima
         keys = len(keep)
         a.length = a.key_times[-1]
 
+    if e.get("part"):
+        by, times = _part(e["part"], keep, len(anim.key_times)), [0.0]
+        for i, j, sp in zip(a.key_times, a.key_times[1:], by):
+            times.append(times[-1] + (j - i) / sp)
+        a.key_times = array("f", times)
+        a.length = a.key_times[-1]
+
     speed = e.get("speed")
     if speed not in (None, "", 1, 1.0):
         sp = float(speed)
@@ -192,6 +286,15 @@ def apply_edits(anim: casanim.Animation, edits: Optional[Dict]) -> casanim.Anima
             raise EditError(_i18n.msg("eng.animedit.a_speed_of_sp_g_is", "a speed of {sp:g} is outside 0.05 to 20", sp=sp))
         a.key_times = array("f", [t / sp for t in a.key_times])
         a.length = a.length / sp
+
+    if e.get("join"):
+        blend = float(e["join"].get("blend") or 0)
+        if other is None:
+            raise EditError(_i18n.msg("eng.animedit.join_nothing", "there is no action to join on: that is done to an action of the mod's own animation packs"))
+        if not 0 <= blend <= 5:
+            raise EditError(_i18n.msg("eng.animedit.join_blend", "a blend of {blend:g} seconds is outside 0 to 5", blend=blend))
+        a = _joined(a, other, blend)
+        keys = len(a.key_times)
 
     if e.get("in_place"):
         hub = _hub(a)
