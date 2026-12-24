@@ -16,13 +16,14 @@ What has to hold:
   out of the new faction's ownership;
 * **one Undo takes the faction back out**, every file byte for byte.
 """
+import re
 import shutil
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tests import _tmp  # noqa: E402
+from tests import _minimod, _tmp  # noqa: E402
 from unittransfer import config                                    # noqa: E402
 from unittransfer import factionbring as fb                        # noqa: E402
 from unittransfer import keyblock as kb                            # noqa: E402
@@ -373,7 +374,6 @@ if TEUT is not None and (TEUT / "packs").is_dir() and gamepack.pack_paths(GAME):
     # invisible or a riderless horse, and Russia's banners. The officers, the
     # mounts and the generals' battle_model are models the faction shows too,
     # and its banner rows should name the banner art brought for it.
-    import re  # noqa: E402
     dest = Mod(groot / "mods" / "Dest")
     mine = [u for u in edumod.parse_text(twr["export_descr_unit.txt"].text).units
             if "novgorodx" in [o.strip().lower() for o in u.ownership]]
@@ -484,9 +484,10 @@ if TEUT is not None and (TEUT / "packs").is_dir() and gamepack.pack_paths(GAME):
            if r.kind == "symbols"] if "descr_standards.txt" in xw else []
     fsheets = [r.values[0] for r in std if r.section == "factions"]
     rec26 = fb._find(fb.fac.parse_text(xw[fb.fac.REL].text), "novgorod")
+    count = len(fb.fac.parse_text(xw[fb.fac.REL].text).records)
     check(f"its army banner's symbol sheet is added after the mod's six and picked "
-          f"({len(fsheets)} sheets, index {rec26.get('standard_index')})",
-          len(fsheets) == 7 and len(std) == 9 and rec26.get("standard_index") == "26"
+          f"({len(fsheets)} sheets, index {rec26.get('standard_index')} of {count} factions)",
+          len(fsheets) == 7 and len(std) == 9 and rec26.get("standard_index") == "24" and count > 24
           and fsheets[6].lower() in dsts)
     # a roster already counting past its own sheets (DaC) is not shifted
     ros = (textd / fb.fac.REL).read_bytes()
@@ -497,6 +498,147 @@ if TEUT is not None and (TEUT / "packs").is_dir() and gamepack.pack_paths(GAME):
           "descr_standards.txt" not in sw and any("standard_index" in w for w in sp.warnings))
 else:
     print("  (Kingdoms' teutonic is not installed here: the real-files check is skipped)")
+
+# 2026-12-24, seen in M2EX with the reporter's own mod: the game keeps one symbol
+# slot per faction and reads an index past them out of the rebels' symbols, so
+# Novgorod's 26 in a mod of 26 factions flew the rebels' mark; 23 of the frame's
+# units stayed in its custom battle list; and 132 recruit lines gave it units it
+# does not own, an error each in the game's log.
+from PIL import Image  # noqa: E402
+from unittransfer import sidefiles as sf  # noqa: E402
+CELLS = ((0, 0), (32, 0), (0, 32), (32, 32))
+
+
+def sheet_of(*colours):
+    im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    for at, c in zip(CELLS, colours):
+        if c:
+            im.paste(c, (at[0], at[1], at[0] + 32, at[1] + 32))
+    return im
+
+
+def flagged(name, slots, sheets, more=None):
+    """A mod whose factions are ``slots`` ({slot: standard_index}) on ``sheets``."""
+    files = {fb.fac.REL: "".join(
+        record(s, "southern_european", "catholic", f"red {len(slots)}, green 2, blue 3", s)
+        .replace("standard_index\t\t\t\t6", f"standard_index\t\t\t\t{i}") for s, i in slots.items())}
+    files[sf.STANDARDS_REL] = "factions\n" + "".join(
+        f"symbols\t\tbanners/s{i}.tga\n" for i in range(len(sheets))) + "rebels_factions\nsymbols\t\tbanners/r.tga\n"
+    files["export_descr_unit.txt"] = unit("Plain", ", ".join(slots))
+    files.update(more or {})
+    mod = build(tmp / name, files, "".join("{%s}\t%s\n" % (s.upper(), s) for s in slots), "{A}A\n", [])
+    (Path(mod.data) / "banners").mkdir()
+    for i, im in enumerate(sheets):
+        im.save(Path(mod.data) / "banners" / f"s{i}.tga")
+    return Mod(mod.root)
+
+
+def flown(plan_):
+    """(index, factions, sheets, the colour in the middle of that cell, every sheet) as planned."""
+    w = {e.rel: e for e in plan_.clone.written()}
+    recs = fb.fac.parse_text(kb.to_newline(w[fb.fac.REL].text, "\n"))
+    text = w[sf.STANDARDS_REL].text if sf.STANDARDS_REL in w else fb._read(plan_.mod, sf.STANDARDS_REL, sf.ENCODING)
+    names = [r.values[0] for r in sf.parse_standards(kb.to_newline(text, "\n"))[1]
+             if r.kind == "symbols" and r.section == "factions"]
+    pics = []
+    for n in names:
+        a = next((x for x in plan_.clone.assets if x.dst == n), None)
+        path = Path(a.root) / a.src if a else Path(plan_.mod.data) / n
+        pics.append(Image.open(path).convert("RGBA"))
+    index = int(fb._find(recs, "bear").get("standard_index"))
+    x, y = CELLS[index % 4]
+    colour = pics[index // 4].getpixel((x + 16, y + 16)) if index // 4 < len(pics) else None
+    return index, len(recs.records), names, colour, pics
+
+
+R, G, B, Y, BEAR = [(200, 0, 0, 255), (0, 200, 0, 255), (0, 0, 200, 255), (200, 200, 0, 255), (90, 60, 30, 255)]
+bears = flagged("Bears", {"x0": 0, "x1": 1, "x2": 2, "x3": 3, "x4": 4, "x5": 5, "bear": 6},
+                [sheet_of(R, G, B, Y), sheet_of(R, G, BEAR, Y)])
+full = flagged("Full", {"a": 0, "b": 1, "c": 2, "d": 3}, [sheet_of(R, G, B, Y)])
+idx, n, names_, colour, pics = flown(fb.plan(full, bears, {"faction": "bear", "new": "bear"}))
+check(f"a sheet is added when the mod's are full, and the index is one the game has a slot for "
+      f"(index {idx} of {n} factions, {len(names_)} sheets, {colour})",
+      idx == 4 and idx < n and len(names_) == 2 and colour == BEAR)
+check("only its own symbol is on the added sheet",
+      len(pics) == 2 and all(pics[1].getpixel((x + 16, y + 16))[3] == 0 for x, y in CELLS[1:]))
+room = flagged("Room", {"a": 0, "b": 1, "c": 3, "d": 4}, [sheet_of(R, G, B, Y), sheet_of(R, G, B, Y)])
+idx, n, names_, colour, pics = flown(fb.plan(room, bears, {"faction": "bear", "new": "bear"}))
+check(f"with more cells than factions it takes one no faction uses, under the count "
+      f"(index {idx} of {n}, {len(names_)} sheets, {colour})",
+      idx == 2 and len(names_) == 2 and colour == BEAR)
+check("the other symbols of that sheet are as they were, and the mod's own file is not written over",
+      [pics[0].getpixel((x + 16, y + 16)) for x, y in (CELLS[0], CELLS[1], CELLS[3])] == [R, G, Y]
+      and names_[0] != "banners/s0.tga" and names_[1] == "banners/s1.tga")
+same = flagged("Same", {"a": 0, "b": 1, "c": 2, "d": 3},
+               [sheet_of(R, G, B, Y), sheet_of(R, G, BEAR, Y)])
+idx, n, names_, colour, pics = flown(fb.plan(same, bears, {"faction": "bear", "new": "bear"}))
+check(f"the source's sheet already here is not used past the count (index {idx} of {n}, {colour})",
+      idx < n and idx not in (0, 1, 2, 3) and colour == BEAR)
+
+EDU_ERA = "".join(u.rstrip("\n") + "\n" + e for u, e in (
+    (unit("Theirs", "a, b"), "era 0            a, b\nera 1            a ; late\n"),
+    (unit("Engine", "southern_european"), "era 0            a, b\n"),
+    (unit("Both Have", "b, a, bear"), "era 0            a, bear\n")))
+EDB = """
+building barracks
+{
+    levels town_watch
+    {
+        town_watch city requires factions { a, b, }
+        {
+            capability
+            {
+                recruit_pool "Theirs"  1   0.2   2  0  requires factions { a, b, }  ; note
+                recruit_pool "Theirs"  1   0.2   2  0  requires factions { a }
+                recruit_pool "Theirs"  1   0.2   2  0  requires not factions { a, }
+                recruit_pool "Engine"  1   0.2   2  0  requires factions { a, b, }
+                recruit_pool "Both Have"  1   0.2   2  0  requires factions { a, b, }
+            }
+        }
+    }
+}
+"""
+units_here = flagged("UnitsHere", {"a": 0, "b": 1}, [sheet_of(R, G)],
+                     {"export_descr_unit.txt": EDU_ERA, "export_descr_buildings.txt": EDB})
+units_there = flagged("UnitsThere", {"b": 0, "bear": 1}, [sheet_of(R, BEAR)],
+                      {"export_descr_unit.txt": unit("Both Have", "bear").rstrip("\n") + "\nera 0            a, bear\n"})
+for keep in (False, True):
+    up = fb.plan(units_here, units_there, {"faction": "bear", "new": "bear", "source": "a", "frame_units": keep})
+    uw = {e.rel: kb.to_newline(e.text, "\n") for e in up.clone.written() if e.text}
+    eras = [re.sub(r"\s+", " ", x) for x in uw["export_descr_unit.txt"].split("\n") if x.startswith("era")]
+    pools = [x.strip() for x in uw["export_descr_buildings.txt"].split("\n") if "recruit_pool" in x]
+    head = next(x for x in uw["export_descr_buildings.txt"].split("\n") if "town_watch city" in x)
+    if keep:
+        check("frame_units keeps the frame's units in its custom battles and recruitment",
+              eras[0] == "era 0 a, b, bear" and "bear" in pools[0] and "bear" in pools[1])
+        continue
+    check(f"a unit it does not own leaves its custom battle list too ({eras})",
+          up.shared == ["Both Have"] and eras[:2] == ["era 0 a, b", "era 1 a; late"])
+    check("one it owns, by name or through its culture, stays in it",
+          "bear" in eras[2] and "bear" in eras[3])
+    check(f"the recruit lines of a unit it does not own do not name it, and are as they were ({pools[:2]})",
+          pools[:2] == ['recruit_pool "Theirs"  1   0.2   2  0  requires factions { a, b, }  ; note',
+                        'recruit_pool "Theirs"  1   0.2   2  0  requires factions { a }'])
+    check("a `not` list still names it, as do its own units' lines and the building itself",
+          all("bear" in x for x in pools[2:] + [head]))
+
+# the units that come after are renamed copies of the frame's, and their recruit
+# lines are copies of its own: with those no longer naming the new faction, none
+# of the 29 could be recruited anywhere (2026-12-24, on the reporter's mod)
+own_there = flagged("OwnThere", {"b": 0, "bear": 1}, [sheet_of(R, BEAR)],
+                    {"export_descr_unit.txt": unit("Theirs", "bear", "bearman"),
+                     "unit_models/battle_models.modeldb": _minimod.modeldb()})
+(Path(units_here.data) / "unit_models").mkdir()
+kb.write_text(Path(units_here.data) / "unit_models" / "battle_models.modeldb", _minimod.modeldb(), "latin-1")
+rp = fb.plan(units_here, own_there, {"faction": "bear", "new": "bear", "source": "a"})
+rr = fb.apply(rp, lambda: Mod(units_here.root))
+lines = [re.sub(r"\s+", " ", x.strip()) for x in kb.to_newline(
+    fb._read(Mod(units_here.root), "export_descr_buildings.txt", fb.fac.ENCODING), "\n").split("\n") if "recruit_pool" in x]
+mine_ = [x for x in lines if '"Theirs (bear)"' in x]
+check(f"a unit brought beside the frame's own is recruited where the frame's is, by the new faction alone "
+      f"({mine_}, failed {rr['units_failed']})",
+      any("requires factions { bear, }" in x for x in mine_)
+      and not any("bear" in x for x in lines if '"Theirs"' in x and "not factions" not in x))
 
 p2 = fb.plan(here, other, {"faction": "nobody", "new": "x"})
 check("a faction the other mod lacks is refused", p2.errors and not p2.payload()["ok"])

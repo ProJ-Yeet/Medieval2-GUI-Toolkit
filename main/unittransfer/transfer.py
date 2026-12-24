@@ -102,6 +102,9 @@ class TransferOptions:
     # 92b: "Let the faction recruit them" - recruit pools for the unit, through
     # the Recruitment tab's own writer (buildings.plan_edit), in the same job
     set_recruitment: bool = False
+    # Add a Faction: a renamed copy takes the original's pools that name THIS
+    # faction (the one the new faction was made on), written for its own owners
+    recruit_as: str = ""
     # What the transfer produces in the destination:
     #   "new"     the unit arrives as its OWN entry - a new unit type, a new
     #             dictionary entry, its own icons (the default)
@@ -3473,7 +3476,8 @@ def _plan_recruitment(plan: TransferPlan, source: Mod, dest: Mod, block: str) ->
 
     * **a renamed copy of a unit the destination already has** (the collision
       rename) gets a copy of each of the original's pools in the destination
-      whose factions include one of its owners, the list narrowed to them;
+      whose factions include one of its owners, the list narrowed to them
+      (with ``recruit_as``, the pools that name that faction instead);
     * **a new unit** goes into each building level that recruits it in the
       source, where the destination has a line and level of that name, for its
       owners.
@@ -3512,7 +3516,10 @@ def _plan_recruitment(plan: TransferPlan, source: Mod, dest: Mod, block: str) ->
                 for pool in blk.recruits:
                     if pool.unit != plan.unit_type:
                         continue
-                    req = _narrow_factions(pool.requires, owners, fill=False)
+                    stand_in = plan.options.recruit_as
+                    req = _narrow_factions(pool.requires, [stand_in] if stand_in else owners, fill=False)
+                    if req is not None and stand_in:
+                        req = _narrow_factions(req, owners, fill=True)
                     if req is not None:
                         add(bl_.name, blk.name, pool, req)
     else:

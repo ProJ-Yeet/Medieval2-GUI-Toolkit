@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
 from . import config
+from . import edu
 from . import factionclone as fc
 from . import factions as fac
 from . import gamepack
@@ -37,6 +38,7 @@ SECTIONS = ("characters", "surnames", "women", "settlements")
 
 _EXPANDED = "text/expanded.txt"
 _EDU = "export_descr_unit.txt"
+_EDB = "export_descr_buildings.txt"
 _NAMES = "descr_names.txt"
 _STRAT_MODELS = "descr_model_strat.txt"
 _STAND_IN = "zz_bring_"
@@ -319,6 +321,13 @@ def _lay_symbol_textures(p: BringPlan, symbol: str) -> None:
 _PER_SHEET = 4
 
 
+def _symbol_cell(im, cell: int):
+    """Where ``cell`` is on a symbol sheet: a quarter of it, left to right then down."""
+    w, h = im.size[0] // 2, im.size[1] // 2
+    x, y = cell % 2 * w, cell // 2 * h
+    return x, y, x + w, y + h
+
+
 def _lay_standard(p: BringPlan, srcrec) -> Optional[int]:
     """The ``standard_index`` that draws the brought faction's own symbol on
     its army banners, or None to keep the frame's.
@@ -326,56 +335,81 @@ def _lay_standard(p: BringPlan, srcrec) -> Optional[int]:
     The index counts through the ``factions`` sheets of descr_standards.txt,
     four symbols each, so the number means nothing without the sheet: the
     base game has 24 and Teutonic's Novgorod is 26 (2026-12-23,
-    R-20261222-7F0F63: it flew Russia's 17). A sheet this mod has already is
-    used where it is; otherwise the other mod's is added after this mod's
-    last, which moves no faction's symbol. The rebels' sheets are counted by
-    themselves. A roster that already counts past its own sheets (DaC) would
-    be changed by one more, so there the frame's symbol stays, with a warning."""
+    R-20261222-7F0F63: it flew Russia's 17). The game keeps one symbol per
+    faction and reads an index past them out of the rebels' symbols, so it
+    also has to be under the number of factions (2026-12-24, seen in M2EX: 26
+    of 26 flew the rebels' mark). With no more cells than this mod had
+    factions, a sheet of its own goes after the mod's last, the symbol first
+    on it; otherwise the symbol goes in a cell no faction uses, on a copy of
+    that sheet. Neither moves another faction's symbol. A roster that already
+    counts past its own sheets (DaC) would be changed by one more, so there
+    the frame's symbol stays, with a warning."""
+    from PIL import Image
     value = (srcrec.get("standard_index") or "").strip()
     theirs = _read(p.src_mod, sidefiles.STANDARDS_REL, sidefiles.ENCODING)
     text = _working(p, sidefiles.STANDARDS_REL, sidefiles.ENCODING)
-    if not value.isdigit() or theirs is None or text is None:
+    here = _roster(p.mod)
+    if not value.isdigit() or theirs is None or text is None or here is None:
         return None
 
     def sheets(body):
         rows = sidefiles.parse_standards(kb.to_newline(body, "\n"))[1]
         return [r for r in rows if r.kind == "symbols" and r.section == "factions" and r.values]
 
+    def picture(row, mod):
+        path = _find_art(_clean_rel(row.values[0]), mod)[1]
+        return Image.open(path).convert("RGBA") if path is not None else None
+
     source, mine = sheets(theirs), sheets(text)
     at, cell = divmod(int(value), _PER_SHEET)
     if at >= len(source) or not mine:
         return None
-    name, path = _find_art(_clean_rel(source[at].values[0]), p.src_mod)
-    if path is None:
-        return None
-    art = path.read_bytes()
-    for i, row in enumerate(mine):
-        have = _find_art(_clean_rel(row.values[0]), p.mod)[1]
-        if have is not None and have.read_bytes() == art:
-            return i * _PER_SHEET + cell
-    here = _roster(p.mod)
-    used = [int(v) for v in ((r.get("standard_index") or "").strip() for r in (here.records if here else []))
-            if v.isdigit()]
-    if used and max(used) >= len(mine) * _PER_SHEET:
+    cells = len(mine) * _PER_SHEET
+    used = {int(v) for v in ((r.get("standard_index") or "").strip() for r in here.records) if v.isdigit()}
+    if used and max(used) >= cells:
         p.warnings.append(_i18n.msg(
             "eng.factionbring.standard_kept",
             "{new}'s army banners on the campaign map show {frame}'s symbol: this mod's factions already use a standard_index past its own symbol sheets, so adding {faction}'s sheet could change theirs.",
             new=p.new, frame=p.frame, faction=p.faction))
         return None
+    # one more faction than the mod has, so an index under the count is always free
+    index = cells if cells <= len(here.records) else \
+        next(i for i in range(len(here.records) + 1) if i not in used)
+    row = mine[index // _PER_SHEET] if index < cells else None
+    try:
+        symbol = picture(source[at], p.src_mod)
+        if symbol is None:
+            return None
+        sheet = _blank(*symbol.size) if row is None else picture(row, p.mod)
+        if sheet is None:
+            return None
+    except (OSError, ValueError) as e:
+        p.warnings.append(f"{sidefiles.STANDARDS_REL}: {e}")
+        return None
+    box = _symbol_cell(sheet, index % _PER_SHEET)
+    symbol = symbol.crop(_symbol_cell(symbol, cell))
+    size = (box[2] - box[0], box[3] - box[1])
+    sheet.paste(symbol if symbol.size == size else symbol.resize(size), box)
     dst = f"banners/symbols_{p.new}.tga"
-    p.clone.assets.append(fc.AssetCopy(path.name, dst + (".dds" if name.lower().endswith(".dds") else ""),
-                                       False, 1, len(art), root=str(path.parent)))
+    out = config.cache_dir("bring_symbols") / p.mod.name / p.new
+    out.mkdir(parents=True, exist_ok=True)
+    name = dst.rsplit("/", 1)[-1]
+    sheet.save(out / name, "TGA")
+    p.clone.assets.append(fc.AssetCopy(name, dst, False, 1, (out / name).stat().st_size, root=str(out)))
     nl = kb.newline_of(text)
     lines = kb.to_newline(text, "\n").split("\n")
-    last = mine[-1]
-    lines.insert(last.line + 1, re.match(r"\s*\S+\s+", lines[last.line]).group(0) + dst)
+    if row is None:
+        last = mine[-1]
+        lines.insert(last.line + 1, re.match(r"\s*\S+\s+", lines[last.line]).group(0) + dst)
+    else:
+        lines[row.line] = lines[row.line].replace(row.values[0], dst, 1)
     _store(p, sidefiles.STANDARDS_REL, "Campaign banner symbols",
            kb.to_newline("\n".join(lines), nl), sidefiles.ENCODING)
     p.laid.append(_i18n.msg(
         "eng.factionbring.laid_standard",
         "descr_standards.txt: {faction}'s own symbol sheet, for {new}'s army banners on the campaign map",
         faction=p.faction, new=p.new))
-    return len(mine) * _PER_SHEET + cell
+    return index
 
 
 #: the base game's cultures, where a page is looked for when the mods name none
@@ -932,6 +966,63 @@ def _set_ownership(text: str, new: str, shared: List[str], drop: bool) -> str:
     return kb.to_newline("\n".join(lines), nl)
 
 
+_ERA = re.compile(r"^(\s*era\s+\d+\s+)([^;]*?)(\s*(?:;.*)?)$", re.I)
+_RECRUIT = re.compile(r'^\s*(?:recruit_pool|recruit|retrain_pool|retrain)\s+(?:"([^"]+)"|(\S+))', re.I)
+_FACTIONS = re.compile(r"(\bnot\s+)?\bfactions\s*\{([^{}]*)\}", re.I)
+
+
+def _owned_types(text: str, new: str, culture: str) -> set:
+    """The units of an EDU ``new`` may field: named, by its culture, or ``all``."""
+    names = {new.lower(), culture.lower(), "all"}
+    return {u.type for u in edu.parse_text(text).units
+            if names & {o.strip().lower() for o in u.ownership}}
+
+
+def _leave_eras(text: str, new: str, owned: set) -> str:
+    """``new`` out of the ``era`` lines of the units it does not own: the
+    custom battle list goes by those, and showed the frame's units there
+    beside the faction's own (2026-12-24, 23 of Russia's)."""
+    nl = kb.newline_of(text)
+    out, cur = [], None
+    for ln in kb.to_newline(text, "\n").split("\n"):
+        t = _TYPE_LINE.match(ln.split(";", 1)[0])
+        m = _ERA.match(ln)
+        if t:
+            cur = t.group(1)
+        elif m and cur is not None and cur not in owned:
+            names = [o.strip() for o in m.group(2).split(",") if o.strip()]
+            kept = [o for o in names if o.lower() != new]
+            if not kept:
+                continue                          # an empty era line is not valid
+            if kept != names:
+                ln = m.group(1) + ", ".join(kept) + m.group(3)
+        out.append(ln)
+    return kb.to_newline("\n".join(out), nl)
+
+
+def _leave_pools(text: str, new: str, owned: set) -> str:
+    """``new`` out of the recruit lines of units it does not own, which the
+    clone put it in beside the frame: the game logs an error for each
+    (2026-12-24, 132 of them). A ``not`` list keeps it, since leaving that
+    would allow the unit; so does a list with nobody else on it."""
+    nl = kb.newline_of(text)
+    name = re.compile(r"[ \t]*(?<![\w-])" + re.escape(new) + r"[ \t]*,|,[ \t]*" + re.escape(new) + r"(?=\s*$)", re.I)
+
+    def leave(m):
+        names = [x for x in re.split(r"[\s,]+", m.group(2).lower()) if x]
+        if m.group(1) or new not in names or len(names) == 1:
+            return m.group(0)
+        at = m.start(2) - m.start()
+        return m.group(0)[:at] + name.sub("", m.group(2), count=1) + "}"
+
+    lines = kb.to_newline(text, "\n").split("\n")
+    for i, ln in enumerate(lines):
+        m = _RECRUIT.match(ln)
+        if m and (m.group(1) or m.group(2)).strip() not in owned:
+            lines[i] = _FACTIONS.sub(leave, ln)
+    return kb.to_newline("\n".join(lines), nl)
+
+
 def _lay_units(p: BringPlan, want_units: bool, frame_units: bool) -> None:
     new, faction, frame = p.new, p.faction, p.frame
     if not want_units:
@@ -950,8 +1041,16 @@ def _lay_units(p: BringPlan, want_units: bool, frame_units: bool) -> None:
     _split_units(p, owned)
     text = _working(p, _EDU, fac.ENCODING)
     if text is not None:
-        _store(p, _EDU, "Unit roster ownership",
-               _set_ownership(text, new, p.shared, not frame_units), fac.ENCODING)
+        text = _set_ownership(text, new, p.shared, not frame_units)
+        if not frame_units:
+            rec = _find(fac.parse_text(_working(p, fac.REL, fac.ENCODING) or ""), new)
+            owned_here = _owned_types(text, new, (rec.get("culture") if rec else "") or "")
+            text = _leave_eras(text, new, owned_here)
+            pools = _working(p, _EDB, fac.ENCODING)
+            left = _leave_pools(pools, new, owned_here) if pools is not None else None
+            if left != pools:
+                _store(p, _EDB, "Recruitment and construction", left, fac.ENCODING)
+        _store(p, _EDU, "Unit roster ownership", text, fac.ENCODING)
     if not frame_units:
         p.laid.append(_i18n.msg(
             "eng.factionbring.laid_units",
@@ -1031,7 +1130,7 @@ def apply(p: BringPlan, reload: Callable[[], object]) -> Dict:
             dest = reload()
             known = src_mod.edu.by_type().get(unit)
             opts = transfer.TransferOptions(
-                set_recruitment=True, field_overrides={"ownership": new},
+                set_recruitment=True, recruit_as=p.frame, field_overrides={"ownership": new},
                 new_type=f"{unit} ({new})",
                 new_dictionary=f"{known.dictionary}_{new}" if known else None)
             tp = transfer.plan_transfer(src_mod, unit, dest, opts)
