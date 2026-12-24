@@ -348,6 +348,25 @@ def script_models(text: str) -> List[str]:
     return out
 
 
+#: a campaign file -> (its size and time, the models it names)
+_SCRIPT_MODELS: Dict[str, Tuple[tuple, List[str]]] = {}
+
+
+def _models_named_in(path: Path) -> List[str]:
+    """:func:`script_models` of a file, its comments left out. Kept until the file
+    changes: a mature mod's scripts run to megabytes, and the model list, the audit
+    and the cleanup each read all of them."""
+    try:
+        st = path.stat()
+    except OSError:
+        return []
+    at = (st.st_size, st.st_mtime_ns)
+    hit = _SCRIPT_MODELS.get(str(path))
+    if hit is None or hit[0] != at:
+        hit = _SCRIPT_MODELS[str(path)] = (at, script_models(_COMMENT_RE.sub("", _read_text(path))))
+    return hit[1]
+
+
 def _campaign_models(mod: Mod) -> List[Tuple[str, str]]:
     """``(model name, "<path in the mod>")`` for every model a script names.
 
@@ -359,12 +378,8 @@ def _campaign_models(mod: Mod) -> List[Tuple[str, str]]:
     """
     out: List[Tuple[str, str]] = []
     for path in campaign_files(mod):
-        text = _read_text(path)
-        if not text:
-            continue
         label = campaign_label(mod, path)
-        for name in script_models(_COMMENT_RE.sub("", text)):
-            out.append((name, label))
+        out += [(name, label) for name in _models_named_in(path)]
     return out
 
 
@@ -978,7 +993,7 @@ def overview(mod: Mod, progress: Progress = None) -> dict:
             "mentioned_in_lua": bool(row and row["lua"]),
             "copies": counts[e.name],
             "unused": not refs and not mention and not e.first_entry_pad,
-            "folder": edit.folder_info(e)["base"],
+            "folder": edit.folder_base(e),
             # 95a: the gallery's filters
             "factions": sorted({t.faction.lower() for t in e.main_textures if t.faction}),
             "categories": sorted(unit_kinds.get(e.name.lower(), (set(), set()))[0]),

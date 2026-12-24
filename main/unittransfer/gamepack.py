@@ -44,6 +44,7 @@ import logging
 import os
 import struct
 import threading
+import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -224,7 +225,13 @@ class GamePack:
 # a game's packs, and the one lookup
 
 _LOCK = threading.Lock()
-_PACKS: Dict[str, Tuple[tuple, List[GamePack]]] = {}
+#: root -> (what the archives were, their indexes, when that was last looked at)
+_PACKS: Dict[str, Tuple[tuple, List[GamePack], float]] = {}
+
+#: How long a look at a ``packs/`` folder is believed, as the registry believes a
+#: mod's files. A page asks for hundreds of pictures at once and each came here: the
+#: unit list of one mod was 46,000 file checks (2026-12-25).
+RECHECK_SECONDS = 1.0
 
 
 def pack_paths(root: Path) -> List[Path]:
@@ -244,15 +251,19 @@ def packs(root) -> List[GamePack]:
     """
     if not root:
         return []
+    key = str(root).lower()
+    hit = _PACKS.get(key)
+    if hit and time.monotonic() - hit[2] < RECHECK_SECONDS:
+        return hit[1]
     paths = pack_paths(Path(root))
     try:
         stamp = tuple((str(p), p.stat().st_size, p.stat().st_mtime_ns) for p in paths)
     except OSError:
         return []
-    key = str(Path(root)).lower()
     with _LOCK:
         hit = _PACKS.get(key)
         if hit and hit[0] == stamp:
+            _PACKS[key] = (stamp, hit[1], time.monotonic())
             return hit[1]
         out = []
         for p in paths:
@@ -260,7 +271,7 @@ def packs(root) -> List[GamePack]:
                 out.append(GamePack(p))
             except (OSError, PackError, struct.error, ValueError) as e:
                 log.warning("pack %s not read: %s", p, e)
-        _PACKS[key] = (stamp, out)
+        _PACKS[key] = (stamp, out, time.monotonic())
         return out
 
 

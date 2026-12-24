@@ -1283,6 +1283,18 @@ def folder_info(entry: "modeldb.ModelEntry") -> dict:
     return folder_info_of(modeldb.path_slots(entry), entry.name)
 
 
+def folder_base(entry: "modeldb.ModelEntry") -> str:
+    """:func:`folder_info`'s ``base``, from the paths the entry was parsed into.
+
+    The list of every model asks this of a few thousand entries. The slots carry
+    each path's place in the text, which means reading the text again, twice; that
+    was most of the list's time and none of it is needed for the folder."""
+    slots = [{"kind": "mesh", "value": mesh} for mesh, _dist in entry.lods]
+    for t in entry.main_textures:
+        slots += [{"kind": "texture", "value": t.texture}, {"kind": "normal", "value": t.normal}]
+    return folder_info_of(slots, entry.name)["base"]
+
+
 def folder_moves_of(info: dict, target: str) -> Dict[str, str]:
     """``old rel -> new rel`` for every mesh/texture that isn't already in place."""
     target = (target or "").replace("\\", "/").strip().strip("/")

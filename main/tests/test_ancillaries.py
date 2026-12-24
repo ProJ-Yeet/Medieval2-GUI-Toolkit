@@ -314,6 +314,7 @@ ancillaries.packed_images = _real_packed
 # The game's own pictures are inside its .pack files, so those are read: a fake
 # game with one stock picture in a pack, and the mod under its mods/.
 fake = work.parent / "fake_game"
+gamepack.RECHECK_SECONDS = 0          # the archive below is swapped faster than a person can
 (fake / "packs").mkdir(parents=True)
 write_pack(fake / "packs" / "data_2.pack",
            {"data/ui/ancillaries/rohan_horn.tga": b"HORN-FROM-PACK"})

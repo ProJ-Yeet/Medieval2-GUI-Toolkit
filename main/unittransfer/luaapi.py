@@ -1362,9 +1362,10 @@ def _fold(mod: Mod, records: List[dict], script_name: str, edits: List[str],
         **(head or {}),
     }
     ids = {r["id"] for r in records}
-    entries = [e for e in config.load_log() if e.get("id") not in ids]
-    entries.append(folded)
-    config.save_log(entries)
+    with config.STATE_LOCK:
+        entries = [e for e in config.load_log() if e.get("id") not in ids]
+        entries.append(folded)
+        config.save_log(entries)
     for r in records:
         shutil.rmtree(r.get("backup_root") or "", ignore_errors=True)
     return folded
@@ -1423,7 +1424,8 @@ def _lines(p: Path) -> Optional[List[str]]:
 
 def _drop(rec_ids) -> None:
     ids = set(rec_ids)
-    config.save_log([e for e in config.load_log() if e.get("id") not in ids])
+    with config.STATE_LOCK:
+        config.save_log([e for e in config.load_log() if e.get("id") not in ids])
 
 
 def _take_back(records: List[dict]) -> None:

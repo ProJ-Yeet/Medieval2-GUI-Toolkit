@@ -68,6 +68,21 @@ def _community(tag: str) -> Dict[str, Any]:
     return got if isinstance(got, dict) else {}
 
 
+#: catalogue -> (its size and time, its ``_meta``)
+_METAS: Dict[str, Any] = {}
+
+
+def _meta_of(p: Path) -> dict:
+    """A shipped catalogue's ``_meta``. Kept until the file changes: every page load
+    asks all of them for one word each, and reading them whole was half a second."""
+    st = p.stat()
+    at = (st.st_size, st.st_mtime_ns)
+    hit = _METAS.get(str(p))
+    if hit is None or hit[0] != at:
+        hit = _METAS[str(p)] = (at, json.loads(p.read_text(encoding="utf-8")).get("_meta") or {})
+    return hit[1]
+
+
 def available() -> List[dict]:
     """The locales Settings offers: those with a catalogue, then the pseudo
     ones. Each row carries its status (source, draft, reviewed, test), and
@@ -80,8 +95,7 @@ def available() -> List[dict]:
             continue
         r = dict(row)
         try:
-            own = json.loads(p.read_text(encoding="utf-8")).get("_meta") or {}
-            r["status"] = own.get("status", r.get("status"))
+            r["status"] = _meta_of(p).get("status", r.get("status"))
         except (OSError, ValueError):
             continue
         r["community"] = (community_dir() / f"{row['tag']}.json").is_file()

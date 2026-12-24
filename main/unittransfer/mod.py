@@ -206,14 +206,16 @@ class Mod:
         out of, in the order the game looks: its own, then the base game's.
         Empty for a plain mod, whose icons are only ever on disk here."""
         from . import gamepack
+        seen, out = self.__dict__.get("_icon_packs_seen", (None, []))
+        if seen is not None and time.monotonic() - seen < gamepack.RECHECK_SECONDS:
+            return out                  # the unit list asks twice for every unit
         prefix = gamepack.own_prefix(self)
-        if not prefix:
-            return []
-        out = [(p, prefix) for p in gamepack.packs(self.root)]
-        if prefix != "data/":
+        out = [(p, prefix) for p in gamepack.packs(self.root)] if prefix else []
+        if prefix and prefix != "data/":
             game = gamepack.game_root_of(self)
             if game is not None:
                 out += [(p, "data/") for p in gamepack.packs(game)]
+        self.__dict__["_icon_packs_seen"] = (time.monotonic(), out)
         return out
 
     def _read_required(self, path: Path, parse, missing: str):

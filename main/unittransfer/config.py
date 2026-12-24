@@ -30,6 +30,12 @@ LOG_PATH = CONFIG_DIR / "transfers.json"
 #: name would have each other's bytes, which is the bug this is here to stop.
 _WRITE_LOCK = threading.Lock()
 
+#: Held from the read to the write by everything that changes the log or the
+#: settings. The server answers several requests at once: two saves that each read
+#: the log, added their record and wrote it back left one record, and the other
+#: save had no Undo (2026-12-25).
+STATE_LOCK = threading.RLock()
+
 #: How many times to retry the rename when Windows says the file is in use.
 _REPLACE_TRIES = 8
 
@@ -90,6 +96,10 @@ def _read_json(path: Path, default):
 
 
 def _write_json(path: Path, obj) -> None:
+    _write_text(path, json.dumps(obj, indent=2, ensure_ascii=False))
+
+
+def _write_text(path: Path, body: str) -> None:
     """Write a config file so a concurrent reader never sees a half-written one.
 
     ``Path.write_text`` truncates and then writes, and the server is threaded:
@@ -112,7 +122,6 @@ def _write_json(path: Path, obj) -> None:
     would put the same bug back the other way round, so it waits and tries again.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
-    body = json.dumps(obj, indent=2, ensure_ascii=False)
     with _WRITE_LOCK:
         tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
         try:
@@ -142,9 +151,10 @@ def load_settings() -> Dict[str, Any]:
 
 
 def save_settings(**kw) -> Dict[str, Any]:
-    s = load_settings()
-    s.update({k: v for k, v in kw.items() if v is not None})
-    _write_json(SETTINGS_PATH, s)
+    with STATE_LOCK:
+        s = load_settings()
+        s.update({k: v for k, v in kw.items() if v is not None})
+        _write_json(SETTINGS_PATH, s)
     return s
 
 
@@ -286,23 +296,47 @@ def load_log() -> List[Dict[str, Any]]:
     return _read_json(LOG_PATH, [])
 
 
+#: The log's records as they are written, one a line, with the file they were read
+#: from. A save writes its own record's JSON and not that of every one before it:
+#: on a log of 7,585 records the rest was 2.3 seconds of each save.
+_LOG_LINES: List[Any] = [None, []]
+
+
+def _log_lines() -> List[str]:
+    at = (str(LOG_PATH), _stamp(LOG_PATH))
+    if at[1] is None or _LOG_LINES[0] != at:
+        _LOG_LINES[:] = [at, [json.dumps(e, ensure_ascii=False) for e in load_log()]]
+    return _LOG_LINES[1]
+
+
+def _write_log(lines: List[str]) -> None:
+    _write_text(LOG_PATH, "[\n" + ",\n".join(lines) + "\n]\n")
+    _LOG_LINES[:] = [(str(LOG_PATH), _stamp(LOG_PATH)), lines]
+
+
 def save_log(entries: List[Dict[str, Any]]) -> None:
-    _write_json(LOG_PATH, entries)
+    """The whole log. Hold :data:`STATE_LOCK` from the ``load_log`` before it."""
+    with STATE_LOCK:
+        _write_log([json.dumps(e, ensure_ascii=False) for e in entries])
 
 
 def append_log(record: Dict[str, Any]) -> None:
-    entries = load_log()
-    entries.append(record)
-    save_log(entries)
+    line = json.dumps(record, ensure_ascii=False)
+    with STATE_LOCK:
+        _write_log(_log_lines() + [line])
 
 
 def update_log(transfer_id: str, **changes) -> None:
-    entries = load_log()
-    for e in entries:
-        if e.get("id") == transfer_id:
-            e.update(changes)
-            break
-    save_log(entries)
+    named = json.dumps(transfer_id, ensure_ascii=False)
+    with STATE_LOCK:
+        lines = list(_log_lines())
+        for i, line in enumerate(lines):
+            if named in line:
+                entry = json.loads(line)
+                if entry.get("id") == transfer_id:
+                    entry.update(changes)
+                    lines[i] = json.dumps(entry, ensure_ascii=False)
+                    return _write_log(lines)
 
 
 def new_transfer_id() -> str:

@@ -63,7 +63,9 @@ import os
 import re
 import shutil
 import tempfile
+import threading
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -752,9 +754,34 @@ def icon_stem(culture: str, level: str, kind: str = "small") -> str:
 #: per miss turned one detail view into tens of thousands of directory reads.
 _DIR_INDEX: Dict[str, Tuple[int, Dict[str, Path]]] = {}
 
+#: What :func:`one_look` has seen so far, per thread.
+_LOOK = threading.local()
+
+
+@contextmanager
+def one_look():
+    """While open, this thread looks at each art folder once and believes it.
+
+    The building list asks some twenty pictures of every level, in the same few
+    folders: 10,000 looks at them, for one answer."""
+    outer, _LOOK.seen = getattr(_LOOK, "seen", None), {}
+    try:
+        yield
+    finally:
+        _LOOK.seen = outer
+
 
 def _index(folder: Path) -> Dict[str, Path]:
     key = str(folder)
+    seen = getattr(_LOOK, "seen", None)
+    if seen is None:
+        return _read_index(folder, key)
+    if key not in seen:
+        seen[key] = _read_index(folder, key)
+    return seen[key]
+
+
+def _read_index(folder: Path, key: str) -> Dict[str, Path]:
     try:
         mtime = folder.stat().st_mtime_ns
     except OSError:
@@ -4239,6 +4266,7 @@ def _art_sources(mod, level: str, vanilla) -> Dict[str, Dict[str, str]]:
     return out
 
 
+@one_look()
 def overview(mod, culture: str = "") -> dict:
     """Every building line in one mod, light enough for the browser grid.
 
