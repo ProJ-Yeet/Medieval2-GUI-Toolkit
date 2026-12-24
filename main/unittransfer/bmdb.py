@@ -194,6 +194,7 @@ def entry_users(mod: Mod) -> Dict[str, Dict[str, List[str]]]:
             add(o, "officer", u.type)
         for a in u.upgrade_models:
             add(a, "armour", u.type)
+        add(getattr(u, "dismount_model", ""), "armour", u.type)
     for mount_name, model in mod.mount_uses:
         add(model, "mount", f"mount:{mount_name}")
     for name in _character_models(mod):

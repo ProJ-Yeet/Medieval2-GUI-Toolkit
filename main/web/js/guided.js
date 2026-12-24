@@ -130,6 +130,7 @@ const GF_ATTR_TEXT = {
   'stun_immune': () => tt('guided.attr_stun_immune'),
   'unstoppable': () => tt('guided.attr_unstoppable'),
   'is_knockdown_immune': () => tt('guided.attr_is_knockdown_immune'),
+  'can_dismount': () => tt('guided.attr_can_dismount'),
   'unique_unit': () => tt('guided.attr_unique_unit'),
   'strong_against_armour': () => tt('guided.attr_strong_against_armour'),
   'ignores_armour': () => tt('guided.attr_ignores_armour'),
@@ -153,7 +154,7 @@ function GF_ATTR_HELP(word){
   return typeof help === 'function' ? help() : '';
 }
 const GF_EX_ATTRS = {
-  attributes: ['immune_arrows', 'immune_fire', 'resistance_projectiles', 'enduring_fortitude', 'life_steal', 'hardy_1', 'stun_immune', 'unstoppable', 'is_knockdown_immune', 'unique_unit'],
+  attributes: ['immune_arrows', 'immune_fire', 'resistance_projectiles', 'enduring_fortitude', 'life_steal', 'hardy_1', 'stun_immune', 'unstoppable', 'is_knockdown_immune', 'unique_unit', 'can_dismount'],
   weapon: ['strong_against_armour', 'ignores_armour', 'hp_damage_2'],
 };
 function gfIsEx(word, kind){
@@ -251,7 +252,57 @@ const gfAttrSpec=which=>({t:tt('guided.which_weapon_attributes',{which}),w:'watt
     tt('guided.prec_a_missile_unit_throws_one'),
     tt('guided.none_of_them_is_written_no')])});
 
+/* 143d: the lines only M2EX reads (edu.py's M2EX_KEYS). One short line each. */
+const gfExLine=(t,doc,parts,o)=>Object.assign({t,opt:1,doc:gfDoc(doc,[tt('guided.ex_only_m2ex')]),parts},o||{});
+const gfSome=(least,parts)=>({arity:parts.map((_,i)=>i+1).filter(n=>n>=least),
+  join:p=>{const q=p.map(x=>(''+(x==null?'':x)).trim()); while(q.length>least&&!q[q.length-1])q.pop(); return q.join(', ');}});
+const gfTimes=pl=>gfN(pl,{min:0,max:10,step:0.05,dec:2});
+const GF_M2EX={
+  'dismount_skeleton':(p=>gfExLine(tt('guided.ex_dismount_skeleton'),tt('guided.ex_dismount_skeleton_doc'),p,gfSome(1,p)))(
+    [gfT(tt('guided.ex_first'),{grow:1}),gfT(tt('guided.ex_second'),{grow:1,optional:1})]),
+  'dismount_model':gfExLine(tt('guided.ex_dismount_model'),tt('guided.ex_dismount_model_doc'),[gfC(tt('guided.model'),'model',{w:3})]),
+  'dismount_as':gfExLine(tt('guided.ex_dismount_as'),tt('guided.ex_dismount_as_doc'),[gfT(tt('guided.ex_unit'),{grow:1})]),
+  'dismount_attack':(p=>gfExLine(tt('guided.ex_dismount_attack'),tt('guided.ex_dismount_attack_doc'),p,gfSome(1,p)))(
+    [gfN(tt('guided.attack'),{min:0,max:63}),gfN(tt('guided.charge_bonus'),{min:0,max:63,optional:1})]),
+  'dismount_attack_sec':(p=>gfExLine(tt('guided.ex_dismount_attack_sec'),tt('guided.ex_dismount_attack_doc'),p,gfSome(1,p)))(
+    [gfN(tt('guided.attack'),{min:0,max:63}),gfN(tt('guided.charge_bonus'),{min:0,max:63,optional:1})]),
+  'dismount_armour':(p=>gfExLine(tt('guided.ex_dismount_armour'),tt('guided.ex_dismount_armour_doc'),p,gfSome(1,p)))(
+    [gfN(tt('guided.ex_armour'),{min:0,max:63}),gfN(tt('guided.ex_skill'),{min:0,max:63,optional:1}),gfN(tt('guided.ex_shield'),{min:0,max:63,optional:1})]),
+  'dismount_health':gfExLine(tt('guided.ex_dismount_health'),tt('guided.ex_dismount_health_doc'),[gfN(tt('guided.ex_hit_points'),{min:1,max:15})]),
+  'dismount_morale':gfExLine(tt('guided.ex_dismount_morale'),tt('guided.ex_dismount_morale_doc'),[gfN(tt('guided.ex_morale'),{min:-100,max:100})]),
+  'dismount_speed':gfExLine(tt('guided.ex_dismount_speed'),tt('guided.ex_dismount_speed_doc'),[gfTimes('×')]),
+  'dismount_stat_pri':Object.assign(gfWeaponSpec(tt('guided.ex_dismount_pri'),gfDoc(tt('guided.ex_dismount_weapon_doc'),[tt('guided.ex_only_m2ex')])),{opt:1}),
+  'dismount_stat_pri_attr':Object.assign(gfAttrSpec(tt('guided.ex_on_foot')),{opt:1}),
+  'dismount_stat_sec':Object.assign(gfWeaponSpec(tt('guided.ex_dismount_sec'),gfDoc(tt('guided.ex_dismount_weapon_doc'),[tt('guided.ex_only_m2ex')])),{opt:1}),
+  'dismount_stat_sec_attr':Object.assign(gfAttrSpec(tt('guided.ex_on_foot')),{opt:1}),
+  'mount_health':gfExLine(tt('guided.ex_mount_health'),tt('guided.ex_mount_health_doc'),[gfN(tt('guided.ex_hit_points'),{min:0,max:15})]),
+  'mount_armour':(p=>gfExLine(tt('guided.ex_mount_armour'),tt('guided.ex_mount_armour_doc'),p,gfSome(1,p)))(
+    [gfN(tt('guided.ex_armour'),{min:0,max:63}),gfN(tt('guided.ex_skill'),{min:0,max:63,optional:1})]),
+  'mount_speed':gfExLine(tt('guided.ex_mount_speed'),tt('guided.ex_mount_speed_doc'),[gfTimes('×')]),
+  'mount_charge':gfExLine(tt('guided.ex_mount_charge'),tt('guided.ex_mount_charge_doc'),[gfN(tt('guided.charge_bonus'),{min:0,max:63})]),
+  'spacing_factor':gfExLine(tt('guided.ex_spacing'),tt('guided.ex_spacing_doc'),[gfTimes('×')]),
+  'status_spacing':gfExLine(tt('guided.ex_status_spacing'),tt('guided.ex_state_spacing_doc'),
+    [tt('guided.ex_not_fighting'),tt('guided.ex_winning_big'),tt('guided.ex_winning'),tt('guided.ex_winning_bit'),
+     tt('guided.ex_even'),tt('guided.ex_losing_bit'),tt('guided.ex_losing'),tt('guided.ex_losing_big')].map(gfTimes)),
+  'fatigue_spacing':gfExLine(tt('guided.ex_fatigue_spacing'),tt('guided.ex_state_spacing_doc'),
+    [tt('guided.ex_fresh'),tt('guided.ex_warmed_up'),tt('guided.ex_winded'),tt('guided.ex_tired'),
+     tt('guided.ex_very_tired'),tt('guided.ex_exhausted')].map(gfTimes)),
+  'morale_spacing':gfExLine(tt('guided.ex_morale_spacing'),tt('guided.ex_state_spacing_doc'),
+    [tt('guided.ex_berserk'),tt('guided.ex_impetuous'),tt('guided.ex_high'),tt('guided.ex_firm'),
+     tt('guided.ex_shaken'),tt('guided.ex_wavering'),tt('guided.ex_routing')].map(gfTimes)),
+  'armour_ug_info':gfExLine(tt('guided.ex_tier_info'),tt('guided.ex_tier_info_doc'),null,{parts:undefined,w:'names'}),
+  'armour_ug_card':gfExLine(tt('guided.ex_tier_card'),tt('guided.ex_tier_card_doc'),null,{parts:undefined,w:'names'}),
+};
 const GF_FIELDS={
+  ...GF_M2EX,
+  'soldiers':{t:tt('guided.ex_soldiers'),syn:tt('guided.ex_soldiers_syn'),
+    doc:gfDoc(tt('guided.ex_soldiers_doc'),[tt('guided.ex_only_m2ex')]),
+    parts:[gfN(tt('guided.men'),{min:1,max:500}),gfN(tt('guided.extras'),{min:0,max:99}),
+      gfN(tt('guided.mass'),{min:0,max:200,step:0.1,dec:1}),gfN(tt('guided.radius'),{optional:1,min:0,max:10,step:0.05,dec:2}),
+      gfN(tt('common.height'),{optional:1,min:0,max:10,step:0.1,dec:1})],
+    arity:[2,3,4,5],
+    join:p=>{const q=p.map(x=>(''+(x==null?'':x)).trim());
+      while(q.length>2&&!q[q.length-1])q.pop(); return q.join(', ');}},
   'type':{t:tt('guided.internal_name'),syn:'<name>',
     doc:gfDoc(tt('guided.the_name_every_other_file_uses'),[
       tt('guided.read_by_descr_strat_txt_export_descr'),
@@ -571,8 +622,9 @@ const GF_FIELDS={
 const GF_SECTIONS=[
   {id:'basics',t:tt('guided.basics'),keys:['type','dictionary','category','class','voice_type','accent',
     tt('guided.banner_faction'),tt('guided.banner_holy'),tt('guided.banner_unit')]},
-  {id:'men',t:tt('guided.men_mounts'),keys:['soldier','officer','mount','ship','engine','mounted_engine',
-    'animal','stat_health','stat_stl','move_speed_mod','armour_ug_levels','armour_ug_models']},
+  {id:'men',t:tt('guided.men_mounts'),keys:['soldier','soldiers','officer','mount','ship','engine','mounted_engine',
+    'animal','stat_health','stat_stl','move_speed_mod','armour_ug_levels','armour_ug_models',
+    ...Object.keys(GF_M2EX).filter(k=>/mount/.test(k))]},
   /* Abilities used to be a group of its own, holding two lines: `attributes` and
      `mount_effect`. Two cards is not a tab - it sat there half empty while the
      Weapons tab beside it carried nine - and the two are read together anyway,
@@ -583,10 +635,10 @@ const GF_SECTIONS=[
    keys:['attributes','mount_effect','stat_pri','stat_pri_attr','stat_pri_ex',
     'stat_sec','stat_sec_attr','stat_sec_ex','stat_ter','stat_ter_attr','stat_ter_ex']},
   {id:'defence',t:tt('guided.defence_morale'),keys:['stat_pri_armour','stat_armour_ex','stat_sec_armour',
-    'stat_mental','formation','stat_charge_dist','stat_fire_delay','stat_heat','stat_ground']},
+    'stat_mental',...Object.keys(GF_M2EX).filter(k=>/spacing/.test(k)),'formation','stat_charge_dist','stat_fire_delay','stat_heat','stat_ground']},
   {id:'cost',t:tt('guided.recruitment'),keys:['stat_cost','recruit_priority_offset','crusading_upkeep_modifier',
     'ownership',tt('guided.era_0'),tt('guided.era_1'),tt('guided.era_2')]},
-  {id:'ui',t:tt('guided.cards_misc'),keys:['card_pic_dir','info_pic_dir','unit_info','stat_food']},
+  {id:'ui',t:tt('guided.cards_misc'),keys:['armour_ug_card','armour_ug_info','card_pic_dir','info_pic_dir','unit_info','stat_food']},
   {id:'other',t:tt('guided.other_lines'),keys:[]},
 ];
 const GF_SECTION_OF=(()=>{const m={};GF_SECTIONS.forEach(s=>s.keys.forEach(k=>m[k]=s.id));return m;})();
@@ -674,7 +726,7 @@ function gfHostEditor(){
     changed:l=>(l in e.ov)&&e.ov[l]!==((e.d.fields.find(x=>x[0]===l)||['',''])[1]),
     removed:l=>e.rm.has(l),
     canRemove:true,
-    protectedKeys:new Set(['type','dictionary','soldier']),
+    protectedKeys:new Set(['type','dictionary','soldier','soldiers']),
     toggleRemove:l=>{if(e.rm.has(l))e.rm.delete(l);else{e.rm.add(l);delete e.ov[l];}edRenderTab();},
     badge:()=>'',
     lock:()=>null,
@@ -723,7 +775,8 @@ function gfHostComposer(){
     factions:()=>gfComposerFactions(c),
     facLabel:facLabel,
     missing:()=>{const present=new Set(gfComposerFields(c).map(([l])=>gfKey(l)));
-      return (state.ed&&state.ed.d.known_fields||Object.keys(GF_FIELDS)).filter(k=>!present.has(k));},
+      const ex=gfModEx({mod:state.dst});
+      return (state.ed&&state.ed.d.known_fields||Object.keys(GF_FIELDS)).filter(k=>!present.has(k)&&k!=='soldiers'&&(ex||!GF_M2EX[k]));},
     add:k=>{c._fields=c._fields.concat([[k,'']]);c.field_overrides[k]='';renderAllFields(state.editing);},
     addLabel:(k,l)=>{c._fields=c._fields.concat([[l,'']]);c.field_overrides[l]='';renderAllFields(state.editing);},
     richArmour:false,
@@ -833,6 +886,8 @@ function gfWarnings(host){
         add(k,tt('guided.attr_on_the_wrong_line',{word:esc(l),line:k}));});
   });
   if(!gfModEx(host)){
+    host.fields().forEach(([l])=>{if((GF_M2EX[gfKey(l)]||l==='soldiers')&&!host.removed(l))
+      add(l,tt('guided.ex_not_marked'),'bad');});
     const ex=csv(val('attributes')).filter(w=>gfIsEx(w,'attributes'))
       .concat(['stat_pri_attr','stat_sec_attr'].flatMap(k=>csv(val(k)).filter(w=>gfIsEx(w,'weapon'))));
     if(ex.length)add(has('attributes')?'attributes':'stat_pri_attr',tt('guided.attr_needs_m2ex',{words:ex.map(esc).join(', ')}));
@@ -1054,6 +1109,8 @@ function gfCard(host,label,warns){
   else if(lk)body=`<div class="gfrow"><div class="gfpart grow"><span class="pl">${tt('common.value')}</span>
       <input value="${esc(lk.val)}" disabled title="${esc(lk.why)}"></div></div>
     <div class="gfnote">${esc(lk.why)}</div>`;
+  else if(spec&&spec.w==='names')body=`<div class="gfrow"><div class="gfpart grow">
+      <input data-gfraw="${esc(label)}" value="${esc(cur)}" spellcheck="false"></div></div>`;
   else if(spec&&spec.w)body=gfWidget(host,label,spec,cur);
   else if(spec&&parsed&&parsed.ok)body=gfParts(host,label,spec,parsed);
   else if(spec)body=`<div class="gfnote warn">${tt('guided.this_line_has_value_s_the',{parts_n:parsed.parts.length,x:(spec.arity||[spec.parts.length]).join(' or ')})}</div>`;
@@ -1064,7 +1121,7 @@ function gfCard(host,label,warns){
   const doc=(spec&&gf.help.has(label))?`<div class="gfdoc">${spec.doc||''}</div>`:'';
   const empty=(parsed&&parsed.empty&&!gone)?`<div class="gfnote">${tt('guided.this_line_is_empty_fill_it')}</div>`:'';
   return `<div class="gfcard${changed?' changed':''}${gone?' gone':''}" data-card="${esc(label)}">
-    ${head}${doc}${body}${empty}${raw}
+    ${head}${doc}${body}${empty}${raw}${!gone&&(key==='soldier'||key==='soldiers')&&typeof gfMixHtml==='function'?gfMixHtml(host):''}
     <div data-warn="${esc(label)}">${gfNotes(warns[label])}</div></div>`;
 }
 /* Quick actions in a card's header. "No secondary weapon" is not a cosmetic

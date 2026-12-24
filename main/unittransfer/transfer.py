@@ -295,6 +295,9 @@ class TransferPlan:
     # the entries or mount picked in Unit Transfer's galleries (PickedModels),
     # standing in for a unit; None for a real one, which apply looks up by type
     picked: object = None
+    #: the unit as the destination's game can read it, when that is less than
+    #: the source wrote (M2EX's lines, going to a mod that does not run on it)
+    plain_unit: object = None
     base_error: str = ""                           # non-empty -> base invalid, block apply
     # "replace an existing unit": the destination unit whose block is rewritten in
     # place. "" in the normal (new unit) mode. When set, `base_unit` IS that unit -
@@ -977,6 +980,7 @@ def model_slots_for(source: Mod, unit, base_groups=(), mount_name=None) -> Dict[
     if "armour_ug_models" not in base_groups:
         for m in unit.armour_ug_models:
             put(m, "armour")
+    put(getattr(unit, "dismount_model", ""), "armour")
     if "soldier" not in base_groups:      # a mixed unit's pools go with its soldier model
         for _level, pool in getattr(unit, "soldier_tiers", ()):
             for m in pool:
@@ -1077,6 +1081,38 @@ def unit_model_index(source: Mod, unit_type: str) -> List[Dict]:
     return out
 
 
+def _plain_for(plan: "TransferPlan", unit, dest: Mod):
+    """``unit`` as ``dest``'s game can read it. The original game stops at the
+    first line of M2EX's, so a mod not marked as M2EX gets none of them; one
+    that is has what they name checked."""
+    if not getattr(dest, "m2ex", False):
+        raw, gone = edu_mod.without_m2ex(unit.raw)
+        if not gone:
+            return unit
+        plan.warnings.append(_i18n.msg(
+            "eng.transfer.m2ex_lines_left",
+            "{dest} is not marked as running on M2EX, and the original game cannot read these lines, so they are "
+            "left behind: {lines}. If it does run on M2EX, tick that on its Home card and plan again.",
+            dest=dest.name, lines=", ".join(gone)))
+        fresh = edu_mod.parse_text(raw).units[0]
+        plan.plain_unit = dc_replace(fresh, is_eop=unit.is_eop, eop_file=unit.eop_file)
+        return plan.plain_unit
+    if unit.dismount_as and unit.dismount_as.lower() not in {u.type.lower() for u in dest.edu.units}:
+        plan.warnings.append(_i18n.msg(
+            "eng.transfer.dismount_as_missing",
+            "on foot it fights as '{foot}', a unit {dest} does not have. Bring that one too, or change dismount_as.",
+            foot=unit.dismount_as, dest=dest.name))
+    skeletons = [s.strip() for s in dict(edu_mod.block_fields(unit.raw)).get("dismount_skeleton", "").split(",")]
+    lost = [s for s in skeletons if s and s not in animpack.known_skeletons(dest.data, None)] \
+        if any(skeletons) else []
+    if lost:
+        plan.warnings.append(_i18n.msg(
+            "eng.transfer.dismount_skeleton_missing",
+            "its dismount_skeleton names {names}, which {dest}'s animations do not have.",
+            names=", ".join(lost), dest=dest.name))
+    return unit
+
+
 def _secondary_model_names(source: Mod, unit, opts: TransferOptions,
                            base_groups=(), mount_name=None):
     """Return (included_models, excluded_models).
@@ -1104,6 +1140,9 @@ def _secondary_model_names(source: Mod, unit, opts: TransferOptions,
     if "armour_ug_models" not in base_groups:
         for m in unit.armour_ug_models:
             included.append(m.lower())
+
+    if unit.dismount_model:
+        included.append(unit.dismount_model.lower())
 
     if "officer" not in base_groups:
         for off in unit.officers:
@@ -2709,6 +2748,8 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
 
     plan = TransferPlan(unit_type=unit_type, dictionary=unit.dictionary,
                         source=source, dest=dest, options=opts, picked=picked)
+    if picked is None:
+        unit = _plain_for(plan, unit, dest)
 
     # ---- base templating / replacing an existing unit ----
     # Both work the same way - a destination unit supplies the stat fields - and
@@ -3266,6 +3307,23 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
                 src_fac = plan.faction_source.get(folder, folder)
                 own = find(unit, src_fac) if src_fac != merc_folder else None
                 plan.icon_files.append((own or icon, f"{base_dir}/{folder}/{fname}"))
+        # M2EX: a picture for each armour level, beside the unit's own
+        folders = [merc_folder] if opts.merc_icons else list(dict.fromkeys(final_ownership + [merc_folder]))
+        for name in unit.armour_ug_card if kind == "card" else unit.armour_ug_info:
+            stem = f"#{name}" if kind == "card" else name
+            dirs = unit.card_dirs() if kind == "card" else unit.info_dirs()
+            base = source.data / base_dir
+            pic = next((p for d in dirs for p in [base / d / f"{stem}.tga"] if p.is_file()), None)
+            if pic is None:
+                plan.warnings.append(_i18n.msg(
+                    "eng.transfer.no_tier_picture", "no picture {name} found in the source for one of its armour levels",
+                    name=f"{base_dir}/<faction>/{stem}.tga"))
+                continue
+            for folder in folders:
+                own = base / plan.faction_source.get(folder, folder) / pic.name
+                row = (own if own.is_file() else pic, f"{base_dir}/{folder}/{pic.name}")
+                if row[1] not in {rel for _src, rel in plan.icon_files}:
+                    plan.icon_files.append(row)
     if card is None and want_card:
         plan.warnings.append(_i18n.msg("eng.transfer.no_unit_card_icon_found_in", "no unit card icon found in source"))
     if info is None and want_info:
@@ -4072,7 +4130,7 @@ def _apply_writes(plan: TransferPlan, tid: str, backup_root: Path, manifest: Dic
     """:func:`apply_transfer`'s writes, each recorded in ``manifest`` as it goes."""
     dest = plan.dest
     source = plan.source
-    unit = plan.picked or source.edu.by_type()[plan.unit_type]
+    unit = plan.picked or plan.plain_unit or source.edu.by_type()[plan.unit_type]
 
     # Both mods, as they are on disk *before* anything is written. When a transfer
     # produces a broken destination the first question is which files these were.

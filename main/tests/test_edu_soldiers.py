@@ -124,6 +124,7 @@ print("who uses a model")
 class M:                                                     # noqa: E301
     edu = f
     mounts = {}
+    mount_uses = []
 real = bmdb._character_models, bmdb._campaign_models
 bmdb._character_models = bmdb._campaign_models = lambda mod: []
 try:

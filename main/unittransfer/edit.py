@@ -177,6 +177,10 @@ class EditRequest:
     raw_block: str = ""
     field_overrides: Dict[str, str] = field(default_factory=dict)
     remove_fields: List[str] = field(default_factory=list)
+    # M2EX: the models the men are picked from, `{"skeleton": entry, "tiers":
+    # [{"level": n, "models": [entry]}]}`, written as a `soldiers` block; tiers
+    # None goes back to a soldier line. None: leave the men as they are.
+    soldiers: Optional[dict] = None
     # The tool's own tier metadata (:data:`unittransfer.edu.MARKER`), which is a
     # comment line and so cannot ride in `field_overrides` - `block_fields`
     # skips comments, by design. ``None`` means "leave it alone"; ``""`` clears
@@ -269,6 +273,47 @@ def _clean_anims(v) -> Optional[List[Dict[str, str]]]:
     return out
 
 
+def _plan_soldiers(plan: EditPlan, mod, block: str, req: EditRequest) -> str:
+    """The unit's men as an M2EX pool of models, or as a soldier line again."""
+    tiers = req.soldiers.get("tiers")
+    mixed = bool(edu_mod.soldier_slots(block))
+    if tiers is None:
+        if mixed:
+            plan.changes.append("one model at each armour level again")
+        return edu_mod.one_soldier_model(block)
+    if not mixed and not getattr(mod, "m2ex", False):
+        plan.errors.append(_i18n.msg(
+            "eng.edit.mixed_needs_m2ex",
+            "only M2EX reads a unit of several models, and this mod is not marked as running on it. "
+            "If it does, tick that on its Home card"))
+        return block
+    skeleton = str(req.soldiers.get("skeleton") or "").strip()
+    want = [(int(t.get("level") or 0), [str(m).strip() for m in t.get("models") or () if str(m).strip()])
+            for t in tiers]
+    if not want or any(not models for _level, models in want):
+        plan.errors.append(_i18n.msg("eng.edit.mixed_level_empty",
+                                     "every armour level of the unit needs at least one model"))
+        return block
+    levels = [level for level, _models in want]
+    if len(set(levels)) != len(levels):
+        plan.errors.append(_i18n.msg("eng.edit.mixed_level_twice",
+                                     "two of the unit's pools are for the same armour level"))
+        return block
+    known = set(mod.modeldb.by_name()) | {n.lower() for n, _raw, _pad in plan.new_entries}
+    known |= {new.lower() for new in plan.entry_renames.values()}
+    lost = [m for m in dict.fromkeys([skeleton] + [m for _level, models in want for m in models])
+            if m and m.lower() not in known]
+    if lost:
+        plan.errors.append(_i18n.msg("eng.edit.mixed_model_missing",
+                                     "not in this mod's model entries: {names}", names=", ".join(lost)))
+        return block
+    out = edu_mod.set_soldier_pools(block, skeleton, want)
+    if out != block:
+        plan.changes.append("models: " + "; ".join(
+            f"armour {level}: {', '.join(models)}" for level, models in sorted(want)))
+    return out
+
+
 def request_from_dict(d: dict) -> EditRequest:
     dops = d.get("delete_options") or {}
     return EditRequest(
@@ -278,6 +323,7 @@ def request_from_dict(d: dict) -> EditRequest:
         raw_block=d.get("raw_block") or "",
         field_overrides={str(k): str(v) for k, v in (d.get("field_overrides") or {}).items()},
         remove_fields=[str(x) for x in (d.get("remove_fields") or [])],
+        soldiers=d.get("soldiers"),
         tier=None if d.get("tier") is None else str(d.get("tier")).strip(),
         tier_variant=(None if d.get("tier_variant") is None
                       else str(d.get("tier_variant")).strip()),
@@ -842,6 +888,9 @@ def plan_edit(mod: Mod, req: EditRequest) -> EditPlan:
                 plan.changes.append(f"{label} = {val}")
             for label in req.remove_fields:
                 plan.changes.append(f"removed field '{label}'")
+
+    if req.soldiers is not None:
+        block = _plan_soldiers(plan, mod, block, req)
 
     # ---- 3b) the tool's own tier metadata ----
     if req.tier is not None or req.tier_variant is not None:
@@ -2294,7 +2343,10 @@ def unit_detail(mod: Mod, unit_type: str) -> dict:
         # every faction folder that holds it
         "icon_variants": icon_variants(mod, unit.dictionary),
         "icon_coverage": icon_coverage(mod, unit),
-        "known_fields": edu_mod.CANONICAL_ORDER,
+        "known_fields": edu_mod.known_fields(bool(getattr(mod, "m2ex", False))),
+        "soldier_pools": {"skeleton": next((s["model"] for s in pools if s["level"] is None), ""),
+                          "tiers": [{"level": level, "models": list(models)}
+                                    for level, models in unit.soldier_tiers]} if pools else None,
         "unit_count": len(mod.edu.units),
         # 39: what this unit is past, and the file's own ceiling unless M2EX
         # lifts it. Shown, never enforced.

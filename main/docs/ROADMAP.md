@@ -1015,13 +1015,18 @@ misreads or degrades a mod today.
   Sprites, packs, a faction brought in. Found with it: a unit deleted with its
   mount, and Clean up, doubled the carriage returns of `descr_mount.txt`.
   `test_mountedit` 33.
-* **143d - M2EX's unit fields, in the Unit Editor.** M. The `soldiers { }`
-  block (read since 132) built and edited: a skeleton model and a pool of
-  models for each armour level, picked with the Models picker.
-  `armour_ug_card` and `armour_ug_info`; the `dismount_*` lines and
-  `can_dismount`; `spacing_factor` and the status, fatigue and morale spacing
-  lines. Transfer carries the cards and the dismount models.
-  - Done when: a mixed unit made here loads and shows its mix in M2EX.
+* **143d - M2EX's unit fields, in the Unit Editor. Done 2026-12-24, one look in
+  the game left.** *Give this unit several models* under the soldier card
+  (`mixedunit.js`) builds, changes and takes back a `soldiers { }` block; the
+  four `armour_ug` lines go with it, since the game reads none beside a block.
+  Twenty-three lines more as fields, each put where the game reads it: the
+  riders on foot (`dismount_*`), the horse's own numbers (`mount_health`,
+  `mount_armour`, `mount_speed`, `mount_charge`), the spacing lines, a card and
+  an info picture per armour level; `can_dismount` with the attributes.
+  Transfer brings the per-level pictures and `dismount_model`, says when
+  `dismount_as` or `dismount_skeleton` is missing over there, and leaves M2EX's
+  lines out for a mod that is not M2EX, which would stop reading at the first.
+  `test_m2ex_units` 31.
 * **143e - radar pictures, `radar_map1.tga` and `radar_map2.tga`.** S. Today
   only `mapresize.py` touches them, to rescale. Drawn from the map instead:
   provinces in their owner's colour over a plain sea, at the size of the

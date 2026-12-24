@@ -204,6 +204,13 @@ class Unit:
     mounted_engine: str = ""
     animal: str = ""
     armour_ug_models: List[str] = field(default_factory=list)
+    #: M2EX: a picture per armour level, `#<name>.tga` and `<name>.tga`
+    armour_ug_card: List[str] = field(default_factory=list)
+    armour_ug_info: List[str] = field(default_factory=list)
+    #: M2EX: the entry a dismounted rider moves by, and the foot unit whose
+    #: weapons he takes
+    dismount_model: str = ""
+    dismount_as: str = ""
     card_pic_dir: Optional[str] = None
     info_pic_dir: Optional[str] = None
     attributes: List[str] = field(default_factory=list)
@@ -274,6 +281,7 @@ class Unit:
             names.append(self.soldier_model)
         names.extend(self.officers)
         names.extend(self.upgrade_models)
+        names.append(self.dismount_model)
         seen, out = set(), []
         for n in names:
             k = n.lower()
@@ -435,6 +443,7 @@ def set_marker(raw: str, **fields: str) -> str:
 _BLOCKS: dict = {}
 _BLOCKS_MAX = 20000
 _LISTS = ("ownership", "era0", "era1", "era2", "officers", "armour_ug_models", "soldier_tiers",
+          "armour_ug_card", "armour_ug_info",
           "attributes", "stat_pri", "stat_sec")
 
 
@@ -491,6 +500,10 @@ def _read_block(raw: str) -> Unit:
             u.animal = v0
         elif key == "armour_ug_models":
             u.armour_ug_models = [x for x in vals if x]
+        elif key in TIER_ART_KEYS:
+            setattr(u, key, [x for x in vals if x])
+        elif key in ("dismount_model", "dismount_as"):
+            setattr(u, key, v0)
         elif key == "ownership":
             u.ownership = [x for x in vals if x]
         elif key == "era 0":
@@ -552,7 +565,7 @@ def parse_file(path: str | Path) -> EduFile:
 # --- block rewriting (for rename conflicts + model renames) --------------
 import re as _re
 
-_FIELD_RE = _re.compile(r"^([ \t]*(type|dictionary|soldier|officer|armour_ug_models)[ \t]+)(.*)$")
+_FIELD_RE = _re.compile(r"^([ \t]*(type|dictionary|soldier|officer|armour_ug_models|dismount_model)[ \t]+)(.*)$")
 
 
 def _split_comment(value: str):
@@ -599,7 +612,7 @@ def rewrite_block(raw: str, *, type_new: str | None = None,
                 lead = parts[0][:len(parts[0]) - len(parts[0].lstrip())]
                 parts[0] = lead + model_map[tok.lower()]
             val = ",".join(parts)
-        elif field == "officer" and model_map:
+        elif field in ("officer", "dismount_model") and model_map:
             tok = val.strip()
             if tok.lower() in model_map:
                 val = model_map[tok.lower()]
@@ -1001,19 +1014,98 @@ def rewrite_stat_projectile(block: str, name_map: dict) -> str:
 # The order M2TW's own EDU files (and ModdingTool's UnitDb.AssignFields) keep
 # fields in. Used to place a field the unit doesn't have yet in the slot a
 # modder would expect, instead of dumping it at the bottom of the block.
+#: Lines only M2EX reads, in the order it reads them: what a rider does on foot
+#: and what his horse is worth, how a unit crowds, a picture per armour level.
+#: The original game stops at the first of them.
+DISMOUNT_KEYS = ("dismount_skeleton", "dismount_model", "dismount_as",
+                 "dismount_attack", "dismount_attack_sec", "dismount_armour",
+                 "dismount_health", "dismount_morale", "dismount_speed",
+                 "dismount_stat_pri", "dismount_stat_pri_attr",
+                 "dismount_stat_sec", "dismount_stat_sec_attr",
+                 "mount_health", "mount_armour", "mount_speed", "mount_charge")
+SPACING_KEYS = ("spacing_factor", "status_spacing", "fatigue_spacing", "morale_spacing")
+TIER_ART_KEYS = ("armour_ug_info", "armour_ug_card")
+M2EX_KEYS = DISMOUNT_KEYS + SPACING_KEYS + TIER_ART_KEYS
+
 CANONICAL_ORDER = [
     "type", "dictionary", "category", "class", "voice_type", "accent",
     "banner faction", "banner holy", "soldier", "soldiers", "officer", "ship", "engine",
     "mounted_engine", "animal", "mount", "mount_effect", "attributes",
-    "move_speed_mod", "formation", "stat_health", "stat_pri", "stat_pri_ex",
+    "move_speed_mod", *DISMOUNT_KEYS, "formation", "stat_health", "stat_pri", "stat_pri_ex",
     "stat_pri_attr", "stat_sec", "stat_sec_ex", "stat_sec_attr", "stat_ter",
     "stat_ter_ex", "stat_ter_attr", "stat_pri_armour", "stat_armour_ex",
-    "stat_sec_armour", "stat_heat", "stat_ground", "stat_mental",
+    "stat_sec_armour", "stat_heat", "stat_ground", "stat_mental", *SPACING_KEYS,
     "stat_charge_dist", "stat_fire_delay", "stat_food", "stat_cost", "stat_stl",
-    "armour_ug_levels", "armour_ug_models", "ownership", "era 0", "era 1", "era 2",
+    "armour_ug_levels", "armour_ug_models", *TIER_ART_KEYS, "ownership", "era 0", "era 1", "era 2",
     "recruit_priority_offset", "info_pic_dir", "card_pic_dir",
     "crusading_upkeep_modifier", "unit_info",
 ]
+
+
+def known_fields(m2ex: bool) -> List[str]:
+    """The lines an editor offers to add. A ``soldiers`` block is not one: it
+    takes the soldier line's place (:func:`set_soldier_pools`)."""
+    return [k for k in CANONICAL_ORDER if k != "soldiers" and (m2ex or k not in M2EX_KEYS)]
+
+
+#: what a ``soldiers`` block stands in for: the game reads none of these beside it
+_POOLED_AWAY = ("armour_ug_levels", "armour_ug_models") + TIER_ART_KEYS
+
+
+def set_soldier_pools(block: str, skeleton: str, tiers) -> str:
+    """``block`` as a mixed unit: ``tiers`` is ``[(armour level, [model, ...])]``.
+
+    The numbers and the comment of the line it replaces stay. With no
+    ``skeleton`` each man plays the animations of his own model.
+    """
+    lines = field_lines(block)
+    i = next((n for n, ln in enumerate(lines) if line_key(ln) in ("soldier", "soldiers")), None)
+    if i is None:
+        return block
+    head = _head(lines[i])[0]
+    body = head.rstrip("\r\n")
+    nl = head[len(body):] or "\n"
+    key, vals = _split_fields(head)
+    numbers = ", ".join(vals[1:] if key == "soldier" else vals)
+    comment = _split_comment(body)[1]
+    out = [f"soldiers         {numbers}" + (f"      {comment}" if comment else ""), "{"]
+    if skeleton:
+        out.append(f"\tskeleton\t{skeleton}")
+    for level, models in sorted(tiers, key=lambda t: t[0]):
+        out += [f"\tarmour {level}" if level else "\tdefault", "\t{",
+                *(f"\t\t{m}" for m in models), "\t}"]
+    lines[i] = "".join(ln + nl for ln in out + ["}"])
+    return "".join(ln for ln in lines if line_key(ln) not in _POOLED_AWAY)
+
+
+def one_soldier_model(block: str) -> str:
+    """A mixed unit's ``block`` with a soldier line again: the first model of
+    each armour level, as ``armour_ug_levels`` and ``armour_ug_models``."""
+    lines = field_lines(block)
+    i = next((n for n, ln in enumerate(lines) if line_key(ln) == "soldiers"), None)
+    if i is None:
+        return block
+    lead, tiers = _soldier_pools(lines[i])
+    head = _head(lines[i])[0]
+    body = head.rstrip("\r\n")
+    comment = _split_comment(body)[1]
+    numbers = ", ".join(_split_fields(head)[1])
+    lines[i] = (f"soldier          {lead}, {numbers}" + (f"      {comment}" if comment else "")
+                + (head[len(body):] or "\n"))
+    out = "".join(lines)
+    if len(tiers) > 1 or any(level for level, _models in tiers):
+        out = add_field(out, "armour_ug_levels", ", ".join(str(level) for level, _models in tiers))
+        out = add_field(out, "armour_ug_models", ", ".join(models[0] for _level, models in tiers))
+    return out
+
+
+def without_m2ex(block: str) -> tuple[str, List[str]]:
+    """``block`` as the original game can read it, and the lines that went."""
+    gone = [k for k in _key_order(block) if k in M2EX_KEYS or k == "soldiers"]
+    if not gone:
+        return block, []
+    block = one_soldier_model(block)
+    return "".join(ln for ln in field_lines(block) if line_key(ln) not in M2EX_KEYS), gone
 
 
 def split_label(label: str) -> tuple[str, int]:

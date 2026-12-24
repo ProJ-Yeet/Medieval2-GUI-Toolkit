@@ -22,10 +22,12 @@
    the building picker uses.
    ========================================================================= */
 let mpBack=null;
-async function mpOpen(label,part){
+// `into` is for a box that is no part of an EDU line (mixedunit.js): what it
+// holds now, and what to do with the name picked.
+async function mpOpen(label,part,into){
   const host=gfHost(); if(!host)return;
   const modal=document.getElementById('modal');
-  mpBack={html:modal.innerHTML,cls:modal.className,label,part,scroll:stashPlace()};
+  mpBack={html:modal.innerHTML,cls:modal.className,label,part,into,scroll:stashPlace()};
   modal.innerHTML=`<h2>${tt('modelpicker.pick_a_battle_model_entry')}</h2>
     <div class="mbody"><div class="empty">${tt('modelpicker.reading_the_modeldb')}</div></div>
     <div class="foot"><button onclick="mpCancel()">${tt('common.cancel')}</button></div>`;
@@ -37,7 +39,7 @@ async function mpOpen(label,part){
     if(r.error){ modal.querySelector('.mbody').innerHTML=`<div class="w-bad">${esc(r.error)}</div>`; return; }
     state.mp={mod,skeletons:r.skeletons,entries:r.entries};
   }
-  const cur=(gfParse(GF_FIELDS[gfKey(label)],host.get(label)).parts[part]||'').trim();
+  const cur=into?into.cur||'':(gfParse(GF_FIELDS[gfKey(label)],host.get(label)).parts[part]||'').trim();
   state.mp.tab='skel'; state.mp.q=''; state.mp.skel=''; state.mp.uq='';
   state.mp.cur=cur;
   // open on the skeleton the current entry already uses - "something else that
@@ -136,6 +138,7 @@ function mpUnitBody(){
 function mpPick(name){
   const b=mpBack; if(!b)return;
   const host=gfHost(); if(!host)return mpCancel();
+  if(b.into){ b.into.pick(name); return mpCancel(); }
   const spec=GF_FIELDS[gfKey(b.label)];
   const p=gfParse(spec,host.get(b.label));
   if(p.ok){ p.parts[b.part]=name; host.set(b.label,gfBuild(spec,p.parts)); host.stale(); }

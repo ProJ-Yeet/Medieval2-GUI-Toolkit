@@ -83,7 +83,7 @@ function edDirty(){
             // line, so nothing else here notices it, and leaving it out is what
             // made "Replace for every faction" end in "Nothing to save"
             e.cardSrc||e.infoSrc||
-            (e.tierEdit&&Object.keys(e.tierEdit).length)||
+            (e.tierEdit&&Object.keys(e.tierEdit).length)||e.mix!==undefined||
             JSON.stringify(e.loc)!==JSON.stringify(e.d.loc));
 }
 // Has the unit's block been hand-edited in Code View? `base` is what the text
@@ -182,6 +182,7 @@ function edPayload(extra){
     // a block edited as text replaces the file's; the boxes still apply on top
     raw_block:edCvEdited()?e.cv.base:'',
     field_overrides:e.ov,remove_fields:[...e.rm],loc:locChanged?e.loc:null,
+    soldiers:e.mix===undefined?null:e.mix,       // 143d: M2EX's pools of models
     model_edits:edModelEdits(),new_models:e.newModels,
     card_src:e.cardSrc||'',info_src:e.infoSrc||'',
     // which faction folders that card reaches; empty = every one of them
@@ -1244,7 +1245,7 @@ function edRawFields(){
   const present=new Set(d.fields.map(([l])=>l.replace(/#\d+$/,'')));
   const missing=(d.known_fields||[]).filter(k=>!present.has(k));
   // type/dictionary/soldier define the block - the engine refuses to drop them
-  const PROTECTED=new Set(['type','dictionary','soldier']);
+  const PROTECTED=new Set(['type','dictionary','soldier','soldiers']);
   const rmBtn=(label,gone)=>PROTECTED.has(label.replace(/#\d+$/,''))
     ? `<span class="rm" title="${ttA('editor.this_field_defines_the_unit_and')}"> </span>`
     : `<button class="rm" data-rm="${esc(label)}" title="${

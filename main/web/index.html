@@ -2277,6 +2277,11 @@
   .atrow{display:flex;justify-content:space-between;gap:8px;text-align:left;padding:4px 8px}
   .atrow.on{outline:2px solid var(--accent,#c9a24a)}
   .atrow .atname{font-family:var(--mono,monospace);overflow:hidden;text-overflow:ellipsis}
+  /* 143d: several models in one unit */
+  .mupanel{margin-top:8px;padding:8px 10px;border:1px solid var(--edge);border-radius:6px}
+  .murow{display:flex;gap:10px;align-items:baseline;margin:6px 0}
+  .murow .k{flex:0 0 130px;color:var(--dim)}
+  .mumodel{display:flex;gap:6px;align-items:center;margin-bottom:4px}
   /* 143c: the Mounts tab */
   .mtmain{display:flex;gap:12px;align-items:flex-start}
   .mtlist{flex:0 0 260px;min-width:0}
@@ -4394,6 +4399,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 <script src="js/settings.js"></script>
 <script src="js/guided.js"></script>
 <script src="js/modelpicker.js"></script>
+<script src="js/mixedunit.js"></script>
 <script src="js/buildings.js"></script>
 <script src="js/edrecruit.js"></script>
 <script src="js/traits.js"></script>
