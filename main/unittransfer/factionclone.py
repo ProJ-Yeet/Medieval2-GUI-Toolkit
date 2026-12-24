@@ -1191,6 +1191,7 @@ def own_logos(data: Path, donor: Dict[str, str], new: str,
     notes: List[str] = []
     for key, rel in ss.SHEET_OF.items():
         want = ss.PREFIX[key] + new.upper()
+        rel, base = ss.file_of(data, rel), rel
         ahead = (overlay or {}).get(rel)
         path = data / rel
         if not isinstance(ahead, bytes) and not path.is_file():
@@ -1207,9 +1208,10 @@ def own_logos(data: Path, donor: Dict[str, str], new: str,
         like = (donor.get(key) or "").strip()
         if not like or sheet.find(like) is None:
             continue
-        edits.append(FileEdit(rel, LOGO_LABELS[key], data=ss.add_alias(raw, want, like),
-                              encoding="", count=1,
-                              note=f"{want}, drawn as {like} until it is painted"))
+        for dst, made in [(rel, ss.add_alias(raw, want, like)),
+                          *ss.in_step(data, base, lambda r: ss.add_alias(r, want, like))]:
+            edits.append(FileEdit(dst, LOGO_LABELS[key], data=made, encoding="", count=1,
+                                  note=f"{want}, drawn as {like} until it is painted"))
         values[key] = want
     return edits, values, notes
 

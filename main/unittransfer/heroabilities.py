@@ -155,7 +155,8 @@ def _text_keys(mod) -> Optional[Set[str]]:
 
 
 def _sprites(data: Path) -> Optional[bytes]:
-    p = data / "ui" / "battle.sd"
+    from .spritesheet import file_of
+    p = data / file_of(data, "ui/battle.sd")
     try:
         return p.read_bytes().lower() if p.is_file() else None
     except OSError:

@@ -13,8 +13,8 @@ from typing import Dict, List, Optional, Tuple
 
 from . import gamepack, spritesheet
 
-#: the interface sprite sheets, read in their binary form (the game ships the
-#: .sd in every install, inside its packs; the .sd.xml is only a modder's copy)
+#: the interface sprite sheets, in the form the mod's game reads (the .sd, which
+#: every install has inside its packs, or M2EX's .sd.xml)
 SHEETS = ("ui/shared.sd", "ui/strategy.sd", "ui/battle.sd")
 NAMES = ("STRAT_CARD_BACKGROUND", "BATTLE_CARD_BACKGROUND", "SCROLL_MID",
          "PORTRAIT_FRAME", "PORTRAIT_FRAME_INT")
@@ -24,7 +24,7 @@ CULTURES = ("northern_european", "southern_european", "eastern_european",
 
 def _sheet(mod, rel: str):
     try:
-        path, _where = gamepack.lookup(rel, mod)
+        path, _where = gamepack.lookup(spritesheet.file_of(mod.data, rel) if mod is not None else rel, mod)
         if path is None:
             return None
         return spritesheet.parse(Path(path).read_bytes())
@@ -44,8 +44,8 @@ def find_sprite(mod, name: str) -> Optional[Tuple[str, Tuple[int, int, int, int]
             continue
         for sp in sheet.sprites:
             if sp.name.lower() == want and 0 <= sp.page < len(sheet.pages):
-                return sheet.pages[sp.page], (sp.left, sp.top, max(1, sp.right - sp.left),
-                                              max(1, sp.bottom - sp.top))
+                return sheet.pages[sp.page], (sp.left, sp.top, max(1, sp.right - sp.left + 1),
+                                              max(1, sp.bottom - sp.top + 1))
     return None
 
 

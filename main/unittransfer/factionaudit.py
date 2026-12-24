@@ -702,8 +702,10 @@ def _repair_logos(p: fc.ClonePlan, c: Census, faction: str,
         except (OSError, ss.SheetError) as e:
             p.warnings.append(f"{rel}: {e}")
             continue
-        p.edits.append(fc.FileEdit(rel, fc.LOGO_LABELS[key], data=body, encoding="",
-                                   count=1, note=f"{value}, drawn as {like}"))
+        for dst, made in [(ss.file_of(c.mod.data, rel), body),
+                          *ss.in_step(c.mod.data, rel, lambda r: ss.add_alias(r, value, like))]:
+            p.edits.append(fc.FileEdit(dst, fc.LOGO_LABELS[key], data=made, encoding="",
+                                       count=1, note=f"{value}, drawn as {like}"))
         p.changes.append(_i18n.msg("eng.factionaudit.logo_added_to_sheet", "{label} ({rel}) - {value} added, drawn as {template_}'s {like} until it is painted", label=fc.LOGO_LABELS[key], rel=rel, value=value, template_=template, like=like))
 
 

@@ -39,7 +39,7 @@ class MenuSheetError(ValueError):
 def _sheet(mod, rel: str) -> spritesheet.Sheet:
     if rel not in SHEETS:
         raise MenuSheetError(_i18n.msg("eng.menusheets.no_sheet", "{rel} is not one of the game's sprite sheets", rel=rel))
-    p = read_path(mod, rel)
+    p = read_path(mod, spritesheet.file_of(mod.data, rel))
     if p is None:
         raise MenuSheetError(_i18n.msg("eng.menusheets.sheet_missing", "{rel} is in neither the mod nor the game", rel=rel))
     try:

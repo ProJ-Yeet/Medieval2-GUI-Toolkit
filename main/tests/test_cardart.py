@@ -61,7 +61,7 @@ def _lp(s):
 sd = struct.pack("<3I", 6, 1, 2) + _lp("cards_page.tga") + b"\x01" + struct.pack("<2I", 40, 20)
 sd += struct.pack("<I", 100) + b"\xff" * 100
 for name, box in (("STRAT_CARD_BACKGROUND", (4, 14, 2, 14)), ("PORTRAIT_FRAME", (20, 36, 0, 16))):
-    sd += _lp(name) + struct.pack("<5h", 0, *box) + b"\x01\x00\x00\x00\x00\x00"
+    sd += _lp(name) + struct.pack("<5h", 0, box[0], box[1] - 1, box[2], box[3] - 1) + b"\x01\x00\x00\x00\x00\x00"
 (data / "ui/shared.sd").write_bytes(sd)
 page = Image.new("RGBA", (40, 20), (0, 0, 0, 255))
 page.paste((200, 10, 10, 255), (4, 2, 14, 14))

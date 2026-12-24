@@ -6268,6 +6268,7 @@
 "eng.spritesheet.is_not_in_the_sheet": "{like} is not in the sheet",
 "eng.spritesheet.sprite_ends_early": "sprite {name} ends early",
 "eng.spritesheet.version_not": "version {version}, not {want}",
+"eng.spritesheet.xml_does_not_read": "a page or sprite does not read: {e}",
 "eng.stratcamp.a_new_faction_needs_a_name": "a new faction needs a name, and it is the slot the rest of the mod points at rather than the one shown in game",
 "eng.stratcamp.a_timescale_of_means_a_turn": "a timescale of {got} means a turn advances the calendar by nothing",
 "eng.stratcamp.after_this_save_there_is_no": "after this save there is no faction block called {faction}, which is the one thing it was for",

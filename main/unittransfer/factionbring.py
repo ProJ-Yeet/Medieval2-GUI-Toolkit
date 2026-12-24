@@ -489,7 +489,7 @@ def _lay_shields(p: BringPlan, srcrec) -> None:
                 "{name} is on {page} in {mod}, which none of its cultures has, so {new} keeps {frame}'s shield there",
                 name=theirs, page=src.pages[sp.page], mod=p.src_mod.name, new=p.new, frame=p.frame))
             continue
-        w, h = max(1, sp.right - sp.left), max(1, sp.bottom - sp.top)
+        w, h = max(1, sp.right - sp.left + 1), max(1, sp.bottom - sp.top + 1)
         pw, ph = _pow2(w), _pow2(h)
         page = _blank(pw, ph)
         page.paste(pic.crop((sp.left, sp.top, sp.left + w, sp.top + h)), (0, 0))
@@ -508,9 +508,10 @@ def _lay_shields(p: BringPlan, srcrec) -> None:
         name = f"{rel.rsplit('/', 1)[-1].split('.')[0]}page_{p.new}.tga"
         while name in mine.pages:
             name = name[:-4] + "_b.tga"
-        like = ss.Sprite(want, 0, 0, w, 0, h, struct.pack("<5h", 0, 0, w, 0, h) + sp.raw[10:])
+        like = ss.Sprite(want, 0, 0, w - 1, 0, h - 1, struct.pack("<5h", 0, 0, w - 1, 0, h - 1) + sp.raw[10:])
+        meta = ss.Page(smeta.force32, pw, ph, bytes(mask))
         try:
-            body = ss.add_page_sprite(mine_raw, want, name, ss.Page(smeta.force32, pw, ph, bytes(mask)), like)
+            body = ss.add_page_sprite(mine_raw, want, name, meta, like)
         except ss.SheetError as e:
             p.warnings.append(f"{rel}: {e}")
             continue
@@ -522,12 +523,14 @@ def _lay_shields(p: BringPlan, srcrec) -> None:
             dst = f"ui/{c}/interface/{name}"
             if not any(a.dst == dst for a in p.clone.assets):
                 p.clone.assets.append(fc.AssetCopy(name, dst, False, 1, size, root=str(out)))
-        e = _edit_for(p, rel)
         note = f"{want}, {p.faction}'s own shield from {p.src_mod.name}"
-        if e is None:
-            p.clone.edits.append(fc.FileEdit(rel, fc.LOGO_LABELS[key], data=body, encoding="", count=1, note=note))
-        else:
-            e.data, e.note, e.skipped, e.count = body, note, "", 1
+        for dst, made in [(ss.file_of(p.mod.data, rel), body),
+                          *ss.in_step(p.mod.data, rel, lambda r: ss.add_page_sprite(r, want, name, meta, like))]:
+            e = _edit_for(p, dst)
+            if e is None:
+                p.clone.edits.append(fc.FileEdit(dst, fc.LOGO_LABELS[key], data=made, encoding="", count=1, note=note))
+            else:
+                e.data, e.note, e.skipped, e.count = made, note, "", 1
         values[key] = want
         p.laid.append(_i18n.msg(
             "eng.factionbring.laid_shield",
