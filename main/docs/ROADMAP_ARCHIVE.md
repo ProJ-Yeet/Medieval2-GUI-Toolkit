@@ -15787,7 +15787,7 @@ them is offered or written.
   mount, and Clean up, doubled the carriage returns of `descr_mount.txt`.
   A model with no skin for a faction that rides it is named, and so is one of a
   mixed unit when it is saved: the game
-  draws it as nothing and falls back on no other skin. `test_mountedit` 40.
+  draws it as nothing and falls back on no other skin. `test_mountedit` 37.
 * **143d - M2EX's unit fields, in the Unit Editor. Done 2026-12-24, seen in
   M2EX.** *Give this unit several models* under the soldier card
   (`mixedunit.js`) builds, changes and takes back a `soldiers { }` block; the

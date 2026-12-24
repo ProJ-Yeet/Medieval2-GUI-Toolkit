@@ -17015,5 +17015,6 @@
  "eng.mapcheck.land_bridge_edge": "Most lądowy w {x},{y} biegnie wzdłuż krawędzi mapy, gdzie M2EX go pomija. Przesuń go o jeden kafelek do środka.",
  "eng.campstrat.fort_line_words_not_read": "Gra nie odczytuje `{extra}` w tej linii fortu. Po dwóch liczbach pobiera kolejno: typ fortu, `culture <culture>`, a w M2EX `permanent` i `name <name>`",
  "eng.stratobj.fort_faction_ends_the_line": "Gra odczytuje `faction` do końca linii, więc po nim nie można umieścić `permanent` ani `name`. Wybierz kulturę.",
- "eng.mountedit.without_skin": "{who}: brak skina dla frakcji, która na nim jeździ, więc jej żołnierze siedzą w powietrzu: {names}"
+ "eng.mountedit.without_skin": "{who}: brak skina dla frakcji, która na nim jeździ, więc jej żołnierze siedzą w powietrzu: {names}",
+ "eng.edit.mixed_without_skin": "brak skina dla frakcji, do której należy jednostka, więc ci żołnierze nie są rysowani: {names}"
 }
