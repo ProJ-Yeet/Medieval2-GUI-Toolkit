@@ -27,11 +27,18 @@ Rules:
 
 | You want | Read |
 |---|---|
+| how the code fits together, how to add to it | `main/docs/ARCHITECTURE.md`, `main/docs/CONTRIBUTING.md` |
+| which module does what; the trap in one | `main/docs/MODULES.md`; `main/docs/MODULE_NOTES.md` |
+| what an address of the server does | `main/docs/API.md` |
 | where the work stands, what is next | `main/docs/STATE.md` |
 | what is left to build, the locked decisions | `main/docs/ROADMAP.md` |
 | a finished phase's write-up, and why a rule is a rule | `main/docs/ROADMAP_ARCHIVE.md` |
 | how a release is cut | `main/docs/RELEASE.md` |
 | a stage from before 2026-08-08, or a file format | `main/docs/HANDOFF_ARCHIVE.md` |
+
+`MODULES.md` and `API.md` are generated: after adding a module or a route run
+`python dev/docs/module_map.py` or `python -m unittransfer.routes.apidoc` from
+`main/` (`tests/test_docs.py` and `tests/test_routes.py` fail until then).
 
 `RELEASE.md` is the only prose copy of the release rules. `STATE.md` holds the
 live numbers (current 2.x, current beta, which line is next) and nothing else

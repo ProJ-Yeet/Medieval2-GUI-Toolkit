@@ -1,3 +1,4 @@
+/* The Scripts screen: add-ons, the WHEN / IF / DO builder, the campaign script and Lua. */
 const SX_TAB_KEYS = {addons:'scripts.tab_addons',builder:'scripts.tab_builder',campscript:'scripts.tab_campscript',lua:'scripts.tab_lua'};
 // 125: the Lua tab is offered only with *Opt into beta features*
 const sxTabs = () => ['addons','builder','campscript'].concat(betaOn() ? ['lua'] : []);

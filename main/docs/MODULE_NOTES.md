@@ -1,0 +1,129 @@
+# Module notes - read before changing one of these
+
+What is not obvious from the code and has cost a bug: the trap, and the one place
+that already handles it. The general picture is in [ARCHITECTURE.md](ARCHITECTURE.md),
+every module in [MODULES.md](MODULES.md).
+
+- `web/js/map3d.js` - **before drawing anything in 3D on this page, and before
+  giving a WebGL context up anywhere.** Two things in it are not obvious and
+  both cost a bug: a bare `requestAnimationFrame` never resolves in a tab the
+  browser is not rendering, so anything that awaits one can hang forever; and
+  `WEBGL_lose_context.loseContext()` does not free a canvas to be drawn on
+  again - the element keeps that context and hands the same LOST one to the
+  next `getContext`, so a canvas that is reused has to be replaced. The model
+  viewer never hit either because it tears its host down with it.
+- `web/js/mappin.js` - **before adding a coordinate field anywhere** (20c).
+  `cpinButton(what, fn, args)` is the whole of it; 22a's and 22b's forms and
+  their three Place buttons use it.
+- `campaint.map_campaigns` - **before writing anything to the base map** (B1).
+  A write to `world/maps/base` reaches only the campaigns that do not ship
+  their own copy.
+- `unittransfer/factionaudit.py` - **before adding any check about a faction.**
+  `Census` already counts every slot in every file; gap or note is measured on
+  the installed mods, never copied from a reference.
+- `Registry.map_for` and `campmap.layer_map` - **before a module draws a
+  layer.** The engine reads a campaign's own copy of a map file where it ships
+  one, and so does the screen; a texture built from the base map's ground layer
+  is not Fellowship's.
+- `unittransfer/spawns.py` - **before reading a campaign script for anything.**
+  Reading one is allowed and writing one is not, which is 19b's refusal and the
+  reason this module exists. Two traps are banked in it: a `character` line
+  inside a spawn is comma-separated and the `unit` line beside it is not (the
+  name runs to the first of `soldiers`, `exp`, `armour`, `weapon_lvl`), and a
+  coordinate is the game's y, so `CampaignMap.image_xy` is what indexes a pixel
+  with it. A spawn that resolves to no province has exactly three possible
+  reasons and all three are real on the installed mods; a spawn with no
+  coordinate has none of them and is not resolved at all.
+- `campaint.recolour` and `campaint.region_tiles` - **before assuming a change
+  to the map renumbers anything.** A region ID is the order a colour is FIRST
+  MET in a row-major scan, so it says where a province's pixels are and not what
+  colour they carry: creating and deleting a province move pixels between
+  colours and do renumber, and a recolour does not, measured at zero on both
+  mods. The one recolour that renumbers is a merge into a colour already in use,
+  and it is refused rather than warned about. A province is not always one
+  connected blob - 8 of DaC's 200 and 10 of Reforged's 199 are not - so the
+  whole colour is replaced and never bucket-filled. `_emptied` reads the pending
+  record change because the two halves of this save disagree by design until
+  both are written.
+- `campmap.regions_rel` and `campmap.stale_rwm` - **before writing a region
+  record, and before deleting a compiled map.** Which `descr_regions.txt` an
+  edit belongs in is the CAMPAIGN's question, not the mod's: a campaign that
+  ships its own copy is drawn and judged on it, so a write to the base file is a
+  write to a file that campaign never reads. `plan_region` takes the map for
+  exactly this reason and passing it nothing still means the base map, so no
+  caller had to change. The compiled map beside the file that changed is always
+  stale and is listed first, because the campaign list is built from the folders
+  carrying a `descr_strat.txt` and a folder holding only map files is not in it.
+  Reforged's Fellowship is the installed proof of both halves: its
+  `descr_regions.txt` differs from the base in eleven records and its `map.rwm`
+  is a different file 14 KB apart.
+- `unittransfer/rebelpools.py` - **before adding anything that reads a province
+  through a second file.** The reverse join is the whole module and it needs no
+  layer, which is why the route asks for a map and never requires one.
+  `BY_CATEGORY` is the rule that keeps three correct blocks off the orphan list
+  on every mod, and `chance` is the number that decides whether an assignment
+  does anything at all - it is in `descr_rebel_factions.txt` and the assignment
+  is in `descr_regions.txt`, which is why the panel shows both at once. It is
+  also where the ruling lives that a *wrong* assignment is not a findable one:
+  nothing dangles on either installed mod, so there is no rule to write.
+- `campmap.record_text` and `campmap.replace_record` - **before splicing a
+  record back into a file.** A record's span runs to the line before the next
+  record's header, so it owns the comments and the blank separator after it;
+  hand those back or the file loses a line every save, and `plan_region`'s
+  "nothing to change" - which is `replace_record`'s output against the file -
+  starts lying. An all-blank block is the delete and takes the span with it.
+- `campmap.RegionIndex.labels` and `CampaignMap.uncapped` - **before touching
+  the label image, and before writing any check against an engine number on a
+  map.** The labels are `bytes` at or under 256 colours and a 16-bit
+  `array("H")` over it, so subscript them and never hand the buffer to Pillow -
+  `mapquery._paint` and `regiondel._mask` are the two that map through a table
+  instead, and they are the pattern. The 510-a-side cap and the 200-colour cap
+  are both in the vanilla executable, so both are off on a mod marked M2EX;
+  `uncapped` is the one place to ask, and `modflags.CAP_FINDINGS` is the record
+  half of the same rule.
+- `unittransfer/mapterrain.py` - **before anything needs a layer's colours as
+  one byte a tile.** `Vocabulary.texture` is the one place the engine's four
+  texture rules are applied; `_index` is the exact colour-to-index pass, in
+  Pillow's C and 16x quicker than a dictionary pass, with the slow one kept
+  beside it as the reference.
+- `Colouring.payload`'s `bands` - **before working out anything per group.**
+  Which group each province is in, `-1` for none, absent for anything that is
+  not a province. The colour cannot answer it and reading it off the colour was
+  a real bug: a presence map's "none" group is painted the same grey a province
+  in no group is.
+- `tests/test_mapquery.py` section 3b - **the pattern for anything the browser
+  draws and Python exports.** Both passes, over one map, in node. It found two
+  faults that had been in the tree since 16g, neither of which reading the code
+  had found.
+- `unittransfer/renames.py`'s `REGION_SITES` and `mentions` - **before anything
+  has to follow a province name anywhere.** The site list is the measured set of
+  files a province is named in and `regiondel` walks it rather than keeping a
+  second one; `mentions` is the whole-mod scan that separates the scripts (which
+  are listed and never written) from everything else. Both are the reason a
+  delete and a rename cannot disagree about where a name lives.
+- `unittransfer/campnew.py` - **before anything writes a folder the engine
+  reads.** What a copy of a campaign gets wrong on its own is three things and
+  they are all in one place: the compiled `map.rwm`, the `campaign <name>`
+  header, and 18a's menu keys being built from the folder name.
+- `unittransfer/climatenew.py` - **before adding anything to a file the engine
+  indexes by position, and before believing a modding tutorial.** The twelve
+  climates are a ceiling `descr_geography_new.txt` enforces by name, so a
+  climate is a slot taken over and not a thirteenth entry; `VANILLA_ORDER` and
+  `SPARE` are the measured list, and `GEOG_SETTINGS` is the three blocks in that
+  file which are not climates. It is also where the rule lives that a declared
+  list is never reordered, because the order IS the index.
+- `unittransfer/mapsnap.py` - before writing any rule about where something may
+  stand. The search is there; hand it the rule and put `near` on the finding.
+- `unittransfer/stratobj.py` - one writer for every one-line thing on the map.
+- `unittransfer/rawtext.py` - `rtOpen(rel, line)` is how any screen offers
+  "open this file as text"; a parser that meets a line it does not model points
+  there rather than growing a special case.
+- `unittransfer/icons.py`'s `fault` and `png_bytes(strict=)` - **before any
+  screen shows a picture that might not be there.** Absent and unreadable are
+  two answers now and collapsing them is what Phase 29 undid; absent stays
+  blank and stays quiet, unreadable is a fault and only a caller that can say
+  so asks for it.
+- `cas.texture_path` - **before resolving any art path by name.** A mod's
+  packer leaves the named `.tga` at zero bytes and the real DDS beside it as
+  `<name>.tga.dds`, so "the file exists" is not "the file has a picture in
+  it". 1,171 of the 1,174 zero-byte files on the installed mods are that.

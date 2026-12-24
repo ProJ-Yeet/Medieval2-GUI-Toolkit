@@ -524,14 +524,14 @@ toolkit's to move.
 
 Same two files, same order: **`Install-Dependencies.bat` first**, then
 **`Launch-Medieval2-GUI-Toolkit.bat`**. The first one installs Python 3.9+ and
-Pillow if they are not already there (official installer from python.org, your
+Pillow, numpy and lupa if they are not already there (official installer from python.org, your
 user only, no administrator prompt, added to PATH); the second one starts the
 tool and steps into `main/` on its own.
 
 By hand, if you would rather:
 
 ```bash
-pip install pillow
+pip install pillow numpy lupa
 python main/app.py
 ```
 
@@ -552,12 +552,12 @@ python main/dev/release/build_release.py --version v2.2.0
 ```
 
 Produces `main/dist/Medieval2-GUI-Toolkit-v2.2.0.zip`: the tool, a bundled
-Python runtime and Pillow. `--no-runtime`
+Python runtime, Pillow, numpy and lupa. `--no-runtime`
 builds a code-only zip for a machine that already has Python.
 
 Nothing else ships: the vanilla building art is read out of the player's own
 game, from its packs, and the build refuses an archive with a stale
-`vanilla_ui/` in it. A release archive is approximately 22 MB.
+`vanilla_ui/` in it. A release archive is about 35 MB.
 
 ## Command-line transfer
 
@@ -573,10 +573,11 @@ it instead.
 
 ## Tests
 
+From `main/`:
+
 ```bash
-python main/tests/test_parsers.py
-python main/tests/test_transfer_v2.py
-# one module per main/tests/test_*.py
+python -m tests.test_edu                  # one suite, one per tests/test_*.py
+python dev/checks/run_suites.py           # all of them, side by side
 ```
 
 Each suite is self-contained and safe to run against real mod installs. All
@@ -596,10 +597,8 @@ sizes. It rotates at 4 MB.
 **A mod the toolkit lists but cannot read** reports which file and why:
 
 * `data/export_descr_unit.txt is not there`. The folder has a `data/` but no
-  loose unit roster. Every stock install has four of these: `americas`,
-  `british_isles`, `crusades` and `teutonic`, the Kingdoms campaigns, which keep
-  their files inside `data/packs/*.pack`. Unpack the mod and it becomes an
-  ordinary one.
+  unit roster in it, loose or in the mod's own `packs/*.pack`. It is not a whole
+  mod, or its files are packed under another name.
 * `battle_models.modeldb could not be read`. The file is length-prefixed, so a
   count that disagrees with what follows it desynchronises the reader and the
   read fails further down on a valid line. The message names the entry, the line
@@ -627,13 +626,17 @@ main/
 ├── app.py                      starts the local server
 ├── transfer_cli.py             the same transfer, from a command line
 ├── unittransfer/               parsers and writers for each file format, the
-│                               transfer engine, the in-mod edit engine and the
-│                               HTTP server
+│   │                           transfer engine and the in-mod edit engine
+│   ├── server.py               the HTTP server: headers, errors, dispatch
+│   └── routes/                 what each address does, one module per area
 ├── web/                        the browser UI: plain JavaScript, no build step
-├── vendor/nvtt/                NVIDIA Texture Tools 2.0, driven headless by
-│                               Sprites mode for TGA -> DXT5
+├── vendor/                     other people's tools, driven headless: nvtt
+│                               (TGA -> DXT5), keyforce (light baking),
+│                               settlement_stretch (wider battle settlements)
 ├── tests/                      one module per area, each runnable on its own
-├── docs/                       ROADMAP, STATE and their archives
+├── docs/                       start at README.md in it: ARCHITECTURE,
+│   │                           CONTRIBUTING, the module and API lists, ROADMAP,
+│   │                           STATE and their archives
 │   ├── releases/               the release notes, one file per version
 │   └── upstream/               the reference-tool audits, the port manifest
 │                               and the sync log

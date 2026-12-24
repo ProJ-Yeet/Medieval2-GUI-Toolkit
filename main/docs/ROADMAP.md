@@ -1411,7 +1411,9 @@ not the reference tool's *LUA Scripts* module; that row stays as it is.
 ---
 ## The four documents, and what goes where
 
-Four files, and each one has exactly one job. This split was made on 2026-09-05
+These four are about the work; the ones about the code (architecture, modules,
+API, contributing) are listed in `README.md` beside this file. Each has exactly
+one job. This split was made on 2026-09-05
 because `ROADMAP.md` had reached 3,031 lines and `STATE.md` 2,094, and a fresh
 session was reading both in full to find one sentence.
 
@@ -1419,7 +1421,7 @@ session was reading both in full to find one sentence.
 |---|---|---|
 | `ROADMAP.md` | locked decisions, phase index, the map-format reference, the schedule of what is left | only when work is added or a decision is locked |
 | `ROADMAP_ARCHIVE.md` | the write-up of every finished phase | when a phase finishes and is moved out of the backlog |
-| `STATE.md` | where the project is **right now**, under ~60 lines | rewritten, never appended to |
+| `STATE.md` | where the project is **right now**, under 100 lines | rewritten, never appended to |
 | `STATE_ARCHIVE.md` | the dated session log, newest first | one section per session |
 
 The rule that keeps this working: **when a phase is finished, its write-up moves
@@ -1431,9 +1433,10 @@ phase marked done but still sitting in the roadmap is how the old file got to
 
 ## STATE.md contract
 
-`STATE.md` (repo root) is the first thing a fresh session reads and the last
+`STATE.md` is the first thing a fresh session reads and the last
 thing a working session writes. Format - exactly these sections, in order,
-**total length under ~100 lines**. (That number was ~60 until 2026-09-05, when
+**total length under 100 lines**, which `tests/test_docs.py` checks since
+2026-12-25, when it had grown to 2,665. (That number was ~60 until 2026-09-05, when
 Phases 18-27 were scoped and the Phase status table gained a row per scoped-but-
 unbuilt group. The bound is one screenful of scrolling, not a line count for its
 own sake; if it is being fought, the thing to cut is duplication of ROADMAP.md,
@@ -1445,6 +1448,9 @@ _Updated: YYYY-MM-DD · vX.Y.Z · after <what this session did>_
 
 ## Next up
 One imperative sentence: the exact next action (phase + step).
+
+## Uncut since vX.Y.Z
+What is on master and not released, one line each.
 
 ## Phase status
 | Phase | Status | Note |

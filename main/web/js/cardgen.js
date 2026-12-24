@@ -1,3 +1,4 @@
+/* The card maker: unit, info and portrait cards drawn from the posed 3D model. */
 const CG_SIZE_KEYS = {card:'cards.gen_size_card',large:'cards.gen_size_large',info:'cards.gen_size_info',custom:'cards.gen_size_custom',modcard:'cards.gen_size_modcard',modinfo:'cards.gen_size_modinfo'};
 const CG_POSE_KEYS = {tpose:'cards.gen_pose_tpose',guard:'cards.gen_pose_guard',brace:'cards.gen_pose_brace',draw:'cards.gen_pose_draw',riding:'cards.gen_pose_riding',march:'cards.gen_pose_march',anim:'cards.gen_pose_anim',rig:'cards.gen_pose_rig'};
 const CG_PART_KEYS = {whole:'cards.gen_part_whole',arms:'cards.gen_part_arms',legs:'cards.gen_part_legs',head:'cards.gen_part_head',posture:'cards.gen_part_posture'};
