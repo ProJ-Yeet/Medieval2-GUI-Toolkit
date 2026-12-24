@@ -369,6 +369,12 @@ def _plan_layers(p: ResizePlan, cm, home: Path) -> None:
         p.changes.append(f"{rel}: {img.width}x{img.height} -> "
                          f"{out.width}x{out.height}, new ground filled "
                          f"{tuple(fill[:3])}")
+        if ly["code"] == "heights":
+            from . import heightsex
+            got = heightsex.beside(p.mod, rel, out, cm.terrain, p.margins)
+            if got:
+                p.data[got[0]] = got[1]
+                p.changes.append(f"{path.parent.relative_to(data).as_posix()}/{got[2]}")
 
 
 def _plan_shrink(p: ResizePlan, cm) -> None:

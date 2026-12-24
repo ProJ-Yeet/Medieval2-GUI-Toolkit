@@ -1772,6 +1772,8 @@ class PaintPlan:
     #: a campaign's own ``descr_regions.txt``, the music types and the name
     #: lookup. In this save for the reason ``loc_writes`` is: one act, one undo.
     texts: Dict[str, str] = field(default_factory=dict)
+    #: M2EX's exact heights beside a painted heights layer - :mod:`heightsex`.
+    exact: Dict[str, bytes] = field(default_factory=dict)
     #: B1. A campaign's own compiled ``map.rwm``, stale for the reason the base
     #: one is. ``map.rwm`` in ``world/maps/base`` is always deleted anyway.
     deletes: List[str] = field(default_factory=list)
@@ -1831,6 +1833,13 @@ def plan_paint(sess: PaintSession) -> PaintPlan:
         p.changes.append(f"{LAYER_BY_CODE[code]['file']}: "
                          f"{info.size_bytes:,} -> {len(data):,} bytes, "
                          f"{info.describe()}")
+        if code == "heights":
+            from . import heightsex
+            from .campmap import rel_of
+            got = heightsex.beside(sess.mod, rel_of(cm, heightsex.TGA), img, cm.terrain)
+            if got:
+                p.exact[got[0]] = got[1]
+                p.changes.append(got[2])
 
     # A region left with no pixels is legal to write and fatal to play, and it
     # is the one thing painting the region layer can do by accident, so it is
@@ -2169,6 +2178,10 @@ def apply_paint(p: PaintPlan) -> dict:
     for code, data in p.data.items():
         name = LAYER_BY_CODE[code]["file"]
         rel = rel_of(cm, name) if cm is not None else f"{BASE_REL}/{name}"
+        target = keep(rel)
+        target.write_bytes(data)
+        file_op("WRITE", target, f"{len(data)} bytes")
+    for rel, data in p.exact.items():       # after the TGA, to be the newer
         target = keep(rel)
         target.write_bytes(data)
         file_op("WRITE", target, f"{len(data)} bytes")

@@ -993,15 +993,17 @@ misreads or degrades a mod today.
   turned on was put after the last line there; it now goes to its place
   (`stratcamp.header_spot`). A campaign imported into a mod that is not M2EX
   leaves these lines behind. `test_m2ex_lines` 36.
-* **143b - 16-bit heights, `map_heights_ex.png`.** M. M2EX takes the PNG over
-  `map_heights.tga` unless the TGA is the newer file. So a height edit here
-  makes the TGA win, and the map drops to 256 levels with no word said.
-  Read the PNG, keep the exact value of every corner the user did not touch,
-  derive the touched ones through the scale measured from the pair (his
-  `heightsEx.js`), and write both files in one job with one Undo. Also:
-  resize, the region tools and anything else that writes heights. Look at
-  `map_heights.hgt` too, a third form the game ranks with the PNG.
-  - Done when: an edit in one corner leaves every other 16-bit sample equal.
+* **143b - 16-bit heights, `map_heights_ex.png`. Done 2026-12-24.**
+  `heightsex.py`. Every save that writes a heights TGA (the brush and
+  everything that saves through its session, the map check's two fixes, a
+  resize) writes the PNG after it: a corner nobody touched keeps its sample, a
+  touched one takes the TGA's height, one job and one Undo. No scale is
+  measured: a sample runs straight from `min_sea_height` to `max_land_height`,
+  which the game's own `.hgt` and `.tga` agree with on 99.96% of corners. A
+  TGA edited after the exact file is believed where the two differ. With only
+  an `.hgt`, an M2EX mod gets a PNG made from it. A campaign import takes both
+  along with the TGA. Found with it: the two heights fixes chosen together
+  undid each other. `test_heightsex` 23.
 * **143c - the mount editor, `descr_mount.txt`.** M. `mounts.py` reads, copies
   and repoints a mount; nothing edits one.
   - First, the `models { skeleton ... }` pool: a mount written with it has no

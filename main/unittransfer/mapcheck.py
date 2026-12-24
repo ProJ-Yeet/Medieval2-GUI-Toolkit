@@ -2178,6 +2178,7 @@ def plan_fix(mod, codes: Sequence[str], cm: Optional[CampaignMap] = None,
         _plan_smooth(ck, p, [f.tile for f in found["crossing_smooth"] if f.tile])
     if found.get("river_repair"):
         _plan_rivers(ck, p)
+    _plan_exact_heights(ck, p)
     if found.get("resource_move") or found.get("resource_position"):
         found["resource_move"] = _plan_strat(
             ck, p, found.get("resource_move", ()),
@@ -2231,6 +2232,7 @@ def _plan_heights(ck: Check, p: FixPlan) -> None:
     except Exception as exc:                           # noqa: BLE001
         p.errors.append(_i18n.msg("eng.mapcheck.map_heights_tga_could_not_be_2", "map_heights.tga could not be re-encoded: {exc}", exc=exc))
         return
+    p.images[ck.rel("map_heights.tga")] = img
     p.changes.append(f"map_heights.tga: {moved:,} pixel(s) over {len(tiles):,} "
                      f"tile(s) from (0,0,0) to (1,1,1)")
 
@@ -2276,7 +2278,8 @@ def _plan_smooth(ck: Check, p: FixPlan, tiles: Sequence[Tuple[int, int]]) -> Non
     """Level the ground around each uneven crossing - :func:`smooth_crossing`."""
     cm = ck.cm
     try:
-        img = cm.layer("heights").convert("RGB")
+        # after the black-land fix, when both were chosen, so neither undoes the other
+        img = p.images.get(ck.rel("map_heights.tga")) or cm.layer("heights").convert("RGB")
         info = cm.info("heights")
     except MapError as exc:
         p.errors.append(_i18n.msg("eng.mapcheck.map_heights_tga_could_not_be", "map_heights.tga could not be read: {exc}", exc=exc))
@@ -2291,8 +2294,21 @@ def _plan_smooth(ck: Check, p: FixPlan, tiles: Sequence[Tuple[int, int]]) -> Non
     except Exception as exc:                           # noqa: BLE001
         p.errors.append(_i18n.msg("eng.mapcheck.map_heights_tga_could_not_be_2", "map_heights.tga could not be re-encoded: {exc}", exc=exc))
         return
+    p.images[ck.rel("map_heights.tga")] = img
     p.changes.append(f"map_heights.tga: {moved:,} pixel(s) levelled around "
                      f"{len(tiles):,} river crossing(s)")
+
+
+def _plan_exact_heights(ck: Check, p: FixPlan) -> None:
+    """M2EX's exact heights, kept beside a fixed layer - :mod:`heightsex`."""
+    from . import heightsex
+    rel = ck.rel(heightsex.TGA)
+    if rel not in p.data:
+        return
+    got = heightsex.beside(ck.mod, rel, p.images[rel], ck.cm.terrain)
+    if got:
+        p.data[got[0]] = got[1]
+        p.changes.append(got[2])
 
 
 def _plan_rivers(ck: Check, p: FixPlan) -> None:

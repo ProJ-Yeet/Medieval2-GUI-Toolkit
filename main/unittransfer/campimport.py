@@ -996,6 +996,7 @@ def _mercenaries(p: ImportPlan, text: str, d: Destination) -> str:
 def _plan_map(p: ImportPlan, home: Path) -> None:
     """The source's base map, into the new folder, for each file the campaign
     does not already ship a copy of."""
+    from . import heightsex
     base = Path(p.src.data) / campmap.BASE_REL
     brought = []
     for name in MAP_FILES:
@@ -1004,6 +1005,10 @@ def _plan_map(p: ImportPlan, home: Path) -> None:
         if (base / name).is_file():
             p.copies.append((base / name, f"{p.folder}/{name}"))
             brought.append(name)
+            if name == heightsex.TGA:           # its exact forms go with it
+                for other in (heightsex.PNG, heightsex.HGT):
+                    if (base / other).is_file() and not (home / other).is_file():
+                        p.copies.append((base / other, f"{p.folder}/{other}"))
     if brought:
         p.changes.append(f"{p.folder}: {len(brought)} map file(s) from {p.src.name}'s "
                          f"{campmap.BASE_REL}, so the campaign reads its own map and "
