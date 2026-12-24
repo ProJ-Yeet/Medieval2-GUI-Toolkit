@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tests import _tmp
-from unittransfer import config, icons, server                       # noqa: E402
+from unittransfer import config, icons, webstate                     # noqa: E402
 from unittransfer import mod as mod_mod
 from unittransfer.mod import Mod                                     # noqa: E402
 
@@ -43,34 +43,34 @@ def live(beat=None, seen=None, close=None):
 
 
 check("a page that beat a moment ago is alive",
-      not server.should_stop(NOW, live(beat=NOW - 3)))
+      not webstate.should_stop(NOW, live(beat=NOW - 3)))
 check("no heartbeat and no traffic for the dead-man window stops the server",
-      server.should_stop(NOW, live(beat=NOW - server._DEAD_MAN - 1)))
+      webstate.should_stop(NOW, live(beat=NOW - webstate._DEAD_MAN - 1)))
 check("THE BUG: a page whose heartbeat is starved but whose requests still "
       "arrive is alive",
-      not server.should_stop(NOW, live(beat=NOW - server._DEAD_MAN - 1,
+      not webstate.should_stop(NOW, live(beat=NOW - webstate._DEAD_MAN - 1,
                                        seen=NOW - 2)))
 check("a tab that said goodbye and went quiet stops the server",
-      server.should_stop(NOW, live(beat=NOW - 20, close=NOW - server._BYE_GRACE - 1)))
+      webstate.should_stop(NOW, live(beat=NOW - 20, close=NOW - webstate._BYE_GRACE - 1)))
 check("a refresh (goodbye, then traffic again) does not stop the server",
-      not server.should_stop(NOW, live(beat=NOW - 20, seen=NOW - 1,
-                                       close=NOW - server._BYE_GRACE - 1)))
+      not webstate.should_stop(NOW, live(beat=NOW - 20, seen=NOW - 1,
+                                       close=NOW - webstate._BYE_GRACE - 1)))
 check("nothing has ever loaded the page -> not our business to stop",
-      not server.should_stop(NOW, live()))
+      not webstate.should_stop(NOW, live()))
 
-before = dict(server._LIVENESS)
+before = dict(webstate._LIVENESS)
 try:
-    server._LIVENESS.update(live())
-    server.note_request("/api/units")
-    check("an ordinary request is a sign of life", server._LIVENESS["last_seen"])
+    webstate._LIVENESS.update(live())
+    webstate.note_request("/api/units")
+    check("an ordinary request is a sign of life", webstate._LIVENESS["last_seen"])
     check("…but it is not mistaken for the page having rendered",
-          server._LIVENESS["last_beat"] is None)
-    server._LIVENESS.update(live())
-    server.note_request("/api/ping")
+          webstate._LIVENESS["last_beat"] is None)
+    webstate._LIVENESS.update(live())
+    webstate.note_request("/api/ping")
     check("a second launch asking 'are you there' is not a sign of life",
-          server._LIVENESS["last_seen"] is None)
+          webstate._LIVENESS["last_seen"] is None)
 finally:
-    server._LIVENESS.update(before)
+    webstate._LIVENESS.update(before)
 
 
 # ---- the icon cache -----------------------------------------------------
