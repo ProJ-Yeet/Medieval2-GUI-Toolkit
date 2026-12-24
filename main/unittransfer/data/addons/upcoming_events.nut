@@ -52,7 +52,7 @@ if (UE_ENABLED && ue_ctl.events.len() > 0) {
     if (!("uiTools" in getroottable())) {
         ::uiTools <- {}
     }
-    ::uiTools.upcomingEvents <- { module = "ui.upcoming_events_ui", ctl = ue_ctl }
+    ::uiTools.upcomingEvents <- { module = "ui.upcoming_events_ui", layer = "under", ctl = ue_ctl }
     require("game.ui").hud.keepScene(true)
 }
 println(PREFIX + "Upcoming Events loaded, " + ue_ctl.events.len() + " events")

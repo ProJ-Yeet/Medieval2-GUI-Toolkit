@@ -25,11 +25,10 @@ return function(ctl) {
         children = [
             { behavior = Behaviors.RtPropUpdate, update = sync }
             fort.get() == null ? null : button("Recruit for this fort from " + fort.get().town, @() ctl.open(fort.get()), {
-                hplace = ALIGN_CENTER
-                pos = [0, px(80)]
+                pos = [px(20), px(250)]
                 onHover = @(on) hud.tooltip(on ? "Units queued there march here when they are trained" : "")
             })
-            words.get() == "" ? null : { hplace = ALIGN_CENTER, pos = [0, px(80)], rendObj = ROBJ_SOLID, color = colours.bg, padding = px(6), children = label(words.get()) }
+            words.get() == "" ? null : { pos = [px(20), px(250)], rendObj = ROBJ_SOLID, color = colours.bg, padding = px(6), children = label(words.get()) }
         ]
     }
 }

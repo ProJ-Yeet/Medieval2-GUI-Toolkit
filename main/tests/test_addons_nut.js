@@ -42,6 +42,7 @@ const texts = v => [...walk(v)].map(c => c.text || c.button || c.window).filter(
   const g = game({game: {campaign: () => camp}, battle: {current: () => null}}, {'game.ui': {hud: {keepScene: v => { g.kept = v; }, tooltip(){}}}});
   g.run('upcoming_events.nut', {UE_SHOWN: 2, UE_EVENTS: ['5|5|Over', '9|9|Windmill', '20|30|Gunpowder', '12|12|Council', '99|99|Late']});
   const tool = g.root.uiTools.upcomingEvents;
+  assert.equal(tool.layer, 'under', 'the game\'s own scrolls lie over the button');
   assert.equal(tool.module, 'ui.upcoming_events_ui'); assert.equal(g.kept, true);
   assert.equal(JSON.stringify(tool.ctl.next(tool.ctl.now())), JSON.stringify([{when: 'next year', year: 1141, title: 'Windmill'}, {when: 'in 4 years', year: 1144, title: 'Council'}]));
   camp.year = 1155;
@@ -90,14 +91,18 @@ const texts = v => [...walk(v)].map(c => c.text || c.button || c.window).filter(
   const mk = (name, x, y) => ({name, displayName: name, tileX: x, tileY: y, owner: me, q: [U], get recruitmentQueueCount(){ return this.q.length; }, queuedRecruitment(i){ return {unitType: this.q[i]}; }});
   const towns = [mk('Far', 90, 90), mk('Near', 12, 10)], split = [];
   const f = {...me, settlementCount: 2, settlement: i => towns[i], splitArmy: (u, x, y) => { split.push([u.length, x, y]); return {}; }};
-  let tab = false; const card = {selectedFort: {x: 10, y: 10, owner: me}};
-  const ui = {hud: {keepScene(){}, tooltip(){}}, cardManager: () => card, element: () => ({selected: tab}), settlementScroll: () => ({settlement: towns[1]}), showRecruitment: s => { ui.shown = s.name; tab = true; }};
+  let tab = false, scroll = false; const card = {selectedFort: {x: 10, y: 10, owner: me}};
+  const ui = {hud: {keepScene(){}, tooltip(){}}, cardManager: () => card, element: () => scroll ? {selected: tab, press(){ tab = true; }} : null, settlementScroll: () => scroll ? {settlement: towns[1]} : null,
+    // the game closes the scroll when it is asked for one that is open
+    showRecruitment: s => { ui.shown = s.name; tab = scroll = !scroll; }};
   const g = game({game: {localFaction: () => f}}, {'game.ui': ui});
   g.run('fort_recruit.nut');
   const ctl = g.root.uiTools.fortRecruit.ctl, view = g.run('fort_recruit_ui.nut')(ctl), tick = () => view().children[0].update();
   tick(); [...walk(view)].find(c => c.button).onClick();
   assert.equal(ui.shown, 'Near', 'the nearest settlement recruits');
   tick(); assert.ok(texts(view).some(t => t.startsWith('What you queue')));
+  tab = false; ctl.open(ctl.fort()); tick();
+  assert.ok(scroll && tab, 'a scroll that is open already stays, on its recruitment tab');
   towns[1].q.push(T, T, U); tab = false; tick();
   const orders = () => JSON.stringify(g.root.persistent.fortRecruit.orders);
   assert.equal(orders(), '{"Near":[[7,10,10],[7,10,10],[8,10,10]]}', 'what was added is for the fort, what was there is not');
@@ -113,7 +118,7 @@ const texts = v => [...walk(v)].map(c => c.text || c.button || c.window).filter(
 /* --- unit upgrades ----------------------------------------------------------- */
 {
   const T = {Militia: type('Militia'), Sergeants: type('Sergeants', {recruitCost: 300})};
-  const f = {id: 1, money: 1000}, u = {id: 5, valid: true, isGeneralUnit: false, general: null, army: {faction: f}, experience: 3, soldiers: 40, t: T.Militia,
+  const f = {id: 1, money: 1000}, u = {id: 5, valid: true, isGeneralUnit: false, general: null, army: {faction: f}, experience: 3, soldiers: 40, t: T.Militia, shut: 0, showInfoScroll(){ this.shut++; },
     get type(){ return this.t; }, set type(x){ this.t = x; this.soldiers = 60; }};
   let on = u;
   const g = game({game: {localFaction: () => f}, units: {get: n => T[n] || null}}, {'game.ui': {hud: {keepScene(){}}, unitScroll: () => on && {unit: on}}});
@@ -124,6 +129,7 @@ const texts = v => [...walk(v)].map(c => c.text || c.button || c.window).filter(
   u.experience = 5; f.money = 500; tick(); assert.ok(texts(view).includes('Not enough money'));
   f.money = 1000; tick(); [...walk(view)].find(c => c.button === 'Upgrade').onClick();
   assert.deepEqual([u.type.name, u.soldiers, u.experience, f.money], ['Sergeants', 40, 3, 400], 'no men added, experience lost, money paid');
+  assert.equal(u.shut, 1, 'the card still showing the old unit is closed');
   tick(); assert.deepEqual(texts(view), [], 'a step to a unit the mod does not have is not offered');
   u.t = T.Militia; u.general = {}; tick(); assert.deepEqual(texts(view), [], 'nor any to a bodyguard'); on = null; tick();
 }

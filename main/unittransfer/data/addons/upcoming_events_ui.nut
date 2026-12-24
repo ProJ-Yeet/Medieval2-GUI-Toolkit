@@ -7,7 +7,7 @@ return function(ctl) {
     let open = Watched(false)
     let now = Watched(null)
     let onMap = Watched(false)
-    let place = Watched([px(20), px(70)])
+    let place = Watched([px(20), px(244)])
 
     function sync() {
         let t = ::battle.current() == null ? ctl.now() : null
@@ -23,7 +23,7 @@ return function(ctl) {
         flow = FLOW_HORIZONTAL
         gap = px(10)
         children = [
-            label(e.when, { size = [px(130), SIZE_TO_CONTENT] })
+            label(e.when, { size = [px(190), SIZE_TO_CONTENT] })
             label("" + e.year, { size = [px(50), SIZE_TO_CONTENT], color = colours.dim })
             label(e.title)
         ]
@@ -42,8 +42,9 @@ return function(ctl) {
         return { watch = now, flow = FLOW_VERTICAL, gap = px(6), children = rows }
     }
     let panel = window({ title = "Upcoming events", pos = place, width = px(560), children = [list], onClose = @() open.set(false) })
+    // under the advisor
     let opener = button("Events", @() open.set(!open.get()), {
-        pos = [px(20), px(36)]
+        pos = [px(20), px(210)]
         onHover = @(on) hud.tooltip(on ? "The next events of this campaign" : "")
     })
     return @() {

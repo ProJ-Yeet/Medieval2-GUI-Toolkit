@@ -75,6 +75,7 @@ uu_ctl.upgrade <- function() {
     }
     u.experience = o.experience > o.loses ? o.experience - o.loses : 0
     faction.money = faction.money - o.price
+    u.showInfoScroll()                   // closes the open card, which still shows the old unit
     println(PREFIX + o.from + " became " + o.to + " for " + o.price)
     return ""
 }

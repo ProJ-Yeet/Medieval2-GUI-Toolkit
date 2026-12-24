@@ -105,8 +105,10 @@ return function(ctl) {
             children = list.map(@(c, i) card(c, (i % COLS) * w, (i / COLS) * h, w, h))
         }
     }
+    // beside the scroll: over the cards it would lie on the tabs
     function bar() {
         let r = grid.get()
+        let left = ui.element("own_settlement_info_scroll")?.screenX ?? (r[0] - px(80))
         let row = []
         if (kinds.get().len() > 0) {
             row.append(button(kind.get() == "" ? "[ All ]" : "All", @() pick("")))
@@ -116,16 +118,19 @@ return function(ctl) {
             }
         }
         if (covers() && pages() > 1) {
-            row.append(button("<", @() page.set(page.get() > 0 ? page.get() - 1 : 0)))
-            row.append(label((page.get() + 1) + " / " + pages()))
-            row.append(button(">", @() page.set(page.get() + 1 < pages() ? page.get() + 1 : page.get())))
+            row.append({ flow = FLOW_HORIZONTAL, gap = px(4), valign = ALIGN_CENTER, children = [
+                button("<", @() page.set(page.get() > 0 ? page.get() - 1 : 0))
+                label((page.get() + 1) + " / " + pages())
+                button(">", @() page.set(page.get() + 1 < pages() ? page.get() + 1 : page.get()))
+            ] })
         }
         return {
             watch = [grid, kinds, kind, cards, page]
-            pos = [r[0], r[1] - px(28)]
-            flow = FLOW_HORIZONTAL
+            pos = [left - px(136), r[1]]
+            size = [px(132), SIZE_TO_CONTENT]
+            flow = FLOW_VERTICAL
             gap = px(4)
-            valign = ALIGN_CENTER
+            halign = ALIGN_RIGHT
             stopMouse = true
             children = row
         }

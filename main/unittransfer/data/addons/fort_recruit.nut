@@ -92,7 +92,13 @@ fr_ctl.open <- function(fort) {
         return
     }
     fr_session = { x = fort.x, y = fort.y, town = s.name, before = fr_queue(s), seen = false, wait = FR_WAIT }
-    require("game.ui").showRecruitment(s)
+    let ui = require("game.ui")
+    let tab = ui.element("settlement_info_recruitment_tab")
+    if (tab == null || ui.settlementScroll()?.settlement?.name != s.name) {
+        ui.showRecruitment(s)
+    } else if (!tab.selected) {          // asking for a scroll that is open closes it
+        tab.press()
+    }
 }
 
 function fr_close() {
@@ -203,7 +209,7 @@ if (FR_ENABLED) {
     if (!("uiTools" in getroottable())) {
         ::uiTools <- {}
     }
-    ::uiTools.fortRecruit <- { module = "ui.fort_recruit_ui", ctl = fr_ctl }
+    ::uiTools.fortRecruit <- { module = "ui.fort_recruit_ui", layer = "under", ctl = fr_ctl }
     require("game.ui").hud.keepScene(true)
 }
 println(PREFIX + "Recruiting for Forts loaded")
