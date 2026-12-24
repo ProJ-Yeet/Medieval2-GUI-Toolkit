@@ -14,7 +14,7 @@ def plan(mod,project):
     return plan_draft(fresh,project['draft'],project.get('draft_sources',{}),sheets.revision(project))
 
 
-def plan_draft(fresh,draft,sources=None,stamp=''):
+def plan_draft(fresh,draft,sources=None,stamp='',changes_of=sheet_ops.field_changes):
     """``draft`` ({unit: {column: value}}) written into a fresh read of the
     mod's unit files, unwritten: (fresh, originals, texts, result). The sheets
     and the Unit Editor's bulk stats (bulkstats.py) both go through here."""
@@ -30,7 +30,7 @@ def plan_draft(fresh,draft,sources=None,stamp=''):
             originals[path]=path.read_bytes();parsed[path]=edu.parse_text(originals[path].decode(edu.ENCODING))
         live=[u for u in parsed[path].units if u.type==uid]
         if len(live)!=1:sheets.fail(_i18n.msg('eng.sheets.native_unit_ambiguous','Unit {unit} is missing or duplicated in its source file',unit=uid))
-        overrides,removals=sheet_ops.field_changes(live[0],columns)
+        overrides,removals=changes_of(live[0],columns)
         before=live[0].raw;after=edu.apply_field_edits(before,overrides,removals)
         live[0].raw=after
         if before!=after:

@@ -15417,7 +15417,7 @@
   "many": "{count} entrées",
   "other": "{count} entrées"
  },
- "bs.intro": "Chaque modification s’applique à toutes les unités cochées, dans l’ordre, et s’écrit directement dans le fichier de chaque unité sous la forme d’une seule entrée du Journal, que vous pouvez annuler. Toute statistique absente d’une unité est ignorée pour celle-ci. La modification par lot de Feuilles d'unités fait de même à partir d’un brouillon, avec davantage d’opérations.",
+ "bs.intro": "Chaque modification est appliquée, dans l'ordre, à toutes les unités cochées et inscrite directement dans le fichier de chaque unité sous la forme d'une seule entrée du journal que vous pouvez annuler. Une modification qu'une unité ne peut pas accepter est ignorée pour celle-ci, et l'aperçu en indique la raison. La modification par lot des Feuilles d'unités passe plutôt par un brouillon et offre davantage d'opérations.",
  "bs.add_change": "+ Ajouter une modification",
  "bs.remove": "Supprimer cette modification",
  "bs.op_set": "Définir sur",
@@ -15441,9 +15441,9 @@
   "other": "Écrire {count} unités"
  },
  "bs.skipped": {
-  "one": "{count} unité ne possède pas cette statistique et reste inchangée : {list}",
-  "many": "{count} unités ne possèdent pas cette statistique et restent inchangées : {list}",
-  "other": "{count} unités ne possèdent pas cette statistique et restent inchangées : {list}"
+  "one": "{count} modification est ignorée : {list}",
+  "many": "{count} modifications sont ignorées : {list}",
+  "other": "{count} modifications sont ignorées : {list}"
  },
  "bs.written": {
   "one": "Statistiques par lot écrites pour {count} unité. Annulation disponible dans le Journal.",
@@ -15452,7 +15452,7 @@
  },
  "eng.bulkstats.no_units": "cochez au moins une unité",
  "eng.bulkstats.no_ops": "ajoutez au moins une modification",
- "eng.bulkstats.bad_stat": "{stat} n’est pas une statistique numérique",
+ "eng.bulkstats.bad_stat": "{stat} n'est pas une statistique reconnue par la modification par lot",
  "eng.bulkstats.bad_op": "{op} ne correspond pas à l’une des opérations suivantes : définir, ajouter, multiplier ou appliquer un pourcentage",
  "eng.bulkstats.bad_value": "{stat} : la valeur n’est pas un nombre",
  "eng.bulkstats.log_line": {
@@ -16334,5 +16334,25 @@
  "guided.ex_tier_card_doc": "Un nom par niveau d'armure, dans l'ordre : #<name>.tga dans le dossier ui/unités de la faction. Sans nom ou sans fichier, le niveau conserve la carte propre à l'unité.",
  "guided.ex_soldiers_doc": "Les nombres d'une unité composée de plusieurs modèles. Les modèles figurent dans le panneau en dessous.",
  "eng.mountedit.without_skin": "{who} : aucun skin pour une faction qui le monte, ses hommes sont donc assis dans le vide : {names}",
- "eng.edit.mixed_without_skin": "pas de skin pour une faction qui possède l’unité, ces hommes ne sont donc pas dessinés : {names}"
+ "eng.edit.mixed_without_skin": "pas de skin pour une faction qui possède l’unité, ces hommes ne sont donc pas dessinés : {names}",
+ "bs.op_add_value": "Ajouter",
+ "bs.op_remove_value": "Retirer",
+ "flt.unit_attributes": "Attributs d'unité",
+ "flt.primary_attributes": "Attributs de l'arme principale",
+ "flt.secondary_attributes": "Attributs de l'arme secondaire",
+ "flt.formations": "Formations",
+ "flt.mode_title": "Indique si une unité doit posséder l'une des valeurs cochées ou toutes",
+ "flt.any_ticked": "n'importe quelle valeur cochée",
+ "flt.all_ticked": "toutes les valeurs cochées",
+ "flt.find_attribute": "Rechercher un attribut…",
+ "flt.find_formation": "Rechercher une formation…",
+ "flt.select_shown": "✓ Tout sélectionner parmi les unités affichées",
+ "flt.select_shown_title": "Cocher toutes les unités affichées par les filtres et la recherche",
+ "eng.bulkstats.bad_list_op": "{op} n'est ni une opération d'ajout ni une opération de retrait",
+ "eng.bulkstats.word_op": "{stat} peut uniquement être défini",
+ "eng.bulkstats.bad_choice": "{stat} : {value} ne fait pas partie des valeurs connues",
+ "eng.bulkstats.no_primary": "aucune arme principale",
+ "eng.bulkstats.no_secondary": "aucune arme secondaire",
+ "eng.bulkstats.no_value": "l'unité ne possède pas cette valeur",
+ "eng.bulkstats.no_change": "aucun changement ne serait effectué"
 }

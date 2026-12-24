@@ -1469,6 +1469,7 @@ def _unit_payload(m: Mod, u) -> dict:
         "class": u.class_type, "ownership": u.ownership,
         "eras": {"0": u.era0, "1": u.era1, "2": u.era2},
         "attributes": u.attributes, "mercenary": u.mercenary_unit,
+        "pri_attr": u.stat_pri_attr, "sec_attr": u.stat_sec_attr, "formations": u.formations,
         "models": u.model_names(),
         # the soldier line's model and the armour-upgrade list separately: when the
         # upgrade list is nothing but the soldier model, "armour upgrades from the
@@ -3309,7 +3310,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._err(400, str(e))
             if u.path == "/api/units/bulk_stats/stats":
                 from . import bulkstats
-                return self._json({"stats": bulkstats.STATS, "ops": list(bulkstats.OPS)})
+                name = body.get("mod") or ""
+                return self._json(bulkstats.choices(self.registry.get(name) if name in self.registry.names() else None))
             if u.path in ("/api/units/bulk_stats/plan", "/api/units/bulk_stats/apply"):
                 # 2026-12-09: the Unit Editor's bulk stats, the ticked units'
                 # numeric stats set, added to, multiplied or moved by a percent

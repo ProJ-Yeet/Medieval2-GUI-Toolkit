@@ -35,6 +35,106 @@ stat_pri_armour 3, 4, 0, metal
 stat_cost 1, 700, 210, 50, 60, 700, 4, 0
 '''
 
+# The suggestion this covers: every unit with `prec` on its primary weapon,
+# their charge distance set in one go.
+ARMED = '''type Javelins
+category infantry
+soldier javelins, 40, 0, 1
+attributes sea_faring, hardy
+formation 1.2, 1.2, 2.4, 2.4, 5, square
+stat_pri 8, 3, javelin, 60, 2, thrown, missile_mechanical, piercing, spear, 25, 1
+stat_pri_attr\t\tprec, thrown ; keep this note
+stat_sec 5, 2, no, 0, 0, melee, melee_blade, slashing, sword, 25, 1
+stat_sec_attr no
+stat_mental 6, normal, trained
+stat_charge_dist 10
+stat_fire_delay 0
+
+type Pikes
+category infantry
+soldier pikes, 60, 0, 1
+formation 1.2, 1.2, 2.4, 2.4, 5, phalanx, square
+stat_pri 6, 2, no, 0, 0, melee, melee_simple, piercing, spear, 25, 1
+stat_pri_attr no
+stat_sec 0, 0, no, 0, 0, no, melee_simple, blunt, none, 25, 1
+stat_sec_attr no
+stat_mental 8, disciplined, trained, lock_morale
+stat_fire_delay 0
+'''
+
+
+class SuggestionTests(unittest.TestCase):
+    def setUp(self):
+        BulkStatsTests.setUp(self)
+        self.original = ARMED.replace("\n", "\r\n").encode("latin-1")
+        (self.mod.data / "export_descr_unit.txt").write_bytes(self.original)
+        self.mod = Mod(self.mod.root)
+
+    edu = lambda self: self.mod.edu_path.read_bytes()
+
+    def write(self, types, ops):
+        p = bulkstats.plan(self.mod, types, ops)
+        return p, bulkstats.apply(self.mod, types, ops, p["plan_token"])
+
+    def test_prec_units_charge_distance_written_and_undone(self):
+        prec = [u.type for u in self.mod.edu.units if "prec" in u.stat_pri_attr]
+        self.assertEqual(prec, ["Javelins"])
+        p, rec = self.write(prec, [{"stat": "charge_dist", "op": "set", "value": 35}])
+        self.assertEqual(p["rows"], [{"unit": "Javelins", "stat": "charge_dist", "before": 10, "after": 35}])
+        self.assertEqual(self.edu(), self.original.replace(b"stat_charge_dist 10", b"stat_charge_dist 35"))
+        undo(rec["id"])
+        self.assertEqual(self.edu(), self.original)
+
+    def test_charge_distance_line_added_in_its_place_only_when_set(self):
+        p = bulkstats.plan(self.mod, ["Pikes"], [{"stat": "charge_dist", "op": "add", "value": 5}])
+        self.assertEqual((p["rows"], p["units"]), ([], 0))
+        self.assertEqual(p["skipped"][0]["reason"], "the unit has no such value")
+        self.write(["Pikes"], [{"stat": "charge_dist", "op": "set", "value": 30}])
+        lines = self.edu().decode("latin-1").split("type Pikes")[1].split()
+        self.assertLess(lines.index("stat_mental"), lines.index("stat_charge_dist"))
+        self.assertLess(lines.index("stat_charge_dist"), lines.index("stat_fire_delay"))
+
+    def test_weapon_attributes_added_and_removed(self):
+        _p, rec = self.write(["Javelins"], [{"stat": "pri_attributes", "op": "add", "value": "ap"},
+                                            {"stat": "sec_attributes", "op": "add", "value": "bp"}])
+        self.assertIn(b"stat_pri_attr\t\tprec, thrown, ap ; keep this note", self.edu())
+        self.assertIn(b"stat_sec_attr bp\r\n", self.edu())        # `no` replaced
+        self.write(["Javelins"], [{"stat": "sec_attributes", "op": "remove", "value": "bp"}])
+        self.assertIn(b"stat_sec_attr no\r\n", self.edu())        # and written back
+
+    def test_no_secondary_weapon_and_no_change_are_skipped_with_the_reason(self):
+        p = bulkstats.plan(self.mod, ["Javelins", "Pikes"],
+                           [{"stat": "sec_attributes", "op": "add", "value": "ap"},
+                            {"stat": "attributes", "op": "remove", "value": "hardy"}])
+        self.assertEqual([(s["unit"], s["stat"], str(s["reason"])) for s in p["skipped"]],
+                         [("Pikes", "sec_attributes", "no secondary weapon"),
+                          ("Pikes", "attributes", "nothing would change")])
+        self.assertEqual([(r["stat"], r["after"]) for r in p["rows"]],
+                         [("sec_attributes", ["ap"]), ("attributes", ["sea_faring"])])
+
+    def test_formation_words_discipline_and_training(self):
+        ops = [{"stat": "formation_shape", "op": "set", "value": "horde"},
+               {"stat": "formation_special", "op": "set", "value": "wedge"},
+               {"stat": "discipline", "op": "set", "value": "impetuous"},
+               {"stat": "training", "op": "set", "value": "highly_trained"}]
+        _p, rec = self.write(["Javelins", "Pikes"], ops)
+        text = self.edu().decode("latin-1")
+        self.assertIn("5, horde, wedge\r\n", text)        # Javelins gains a second word
+        self.assertIn("5, wedge, horde\r\n", text)        # Pikes keeps its order
+        self.assertIn("stat_mental 8, impetuous, highly_trained, lock_morale", text)
+        self.write(["Javelins"], [{"stat": "formation_special", "op": "set", "value": ""}])
+        self.assertIn("5, horde\r\n", self.edu().decode("latin-1"))
+
+    def test_values_come_from_the_known_lists(self):
+        known = bulkstats.choices(self.mod)
+        self.assertIn("prec", known["lists"]["pri_attributes"])
+        self.assertIn("", known["words"]["formation_special"])
+        self.assertNotIn("square", known["words"]["formation_special"])
+        for stat, op, value in [("pri_attributes", "add", "nonsense"), ("pri_attributes", "set", "ap"),
+                                ("discipline", "set", "brave"), ("training", "add", "trained")]:
+            with self.assertRaises(bulkstats.BulkError):
+                bulkstats.plan(self.mod, ["Javelins"], [{"stat": stat, "op": op, "value": value}])
+
 
 class BulkStatsTests(unittest.TestCase):
     def setUp(self):
@@ -80,7 +180,7 @@ class BulkStatsTests(unittest.TestCase):
     def test_a_stat_the_unit_lacks_is_skipped_not_added(self):
         p = bulkstats.plan(self.mod, ["Guard", "Horse"], [{"stat": "sec_attack", "op": "set", "value": 9}])
         self.assertEqual([r["unit"] for r in p["rows"]], ["Guard"])
-        self.assertEqual(p["skipped"], [{"unit": "Horse", "stat": "sec_attack"}])
+        self.assertEqual(p["skipped"], [{"unit": "Horse", "stat": "sec_attack", "reason": "the unit has no such value"}])
 
     def test_rounds_half_up_and_stops_at_zero(self):
         p = bulkstats.plan(self.mod, ["Guard"], [{"stat": "attack", "op": "multiply", "value": 0.5},

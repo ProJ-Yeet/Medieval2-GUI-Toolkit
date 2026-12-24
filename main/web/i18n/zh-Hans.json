@@ -14625,7 +14625,7 @@
  "animtab.n_entries": {
   "other": "{count} 个条目"
  },
- "bs.intro": "每项更改都会按顺序应用于所有已勾选的部队，并直接写入各自的部队文件，生成一条可撤消的日志条目。部队没有的属性会跳过。部队表中的批量编辑也会通过草稿完成相同操作，并提供更多运算方式。",
+ "bs.intro": "每项更改会按顺序应用到所有勾选的部队，并直接写入各自的部队文件，作为一个可撤销的日志条目。部队无法应用的更改会对该部队跳过，预览会说明原因。部队表格的批量编辑则使用草稿，并提供更多操作。",
  "bs.add_change": "+ 添加更改",
  "bs.remove": "移除此更改",
  "bs.op_set": "设为",
@@ -14645,14 +14645,14 @@
   "other": "写入 {count} 个部队"
  },
  "bs.skipped": {
-  "other": "{count} 个部队没有此属性，保持不变：{list}"
+  "other": "已跳过 {count} 项更改：{list}"
  },
  "bs.written": {
   "other": "已将批量修改属性写入 {count} 个部队。可在日志中撤消。"
  },
  "eng.bulkstats.no_units": "至少勾选一个部队",
  "eng.bulkstats.no_ops": "至少添加一项更改",
- "eng.bulkstats.bad_stat": "{stat} 不是数值属性",
+ "eng.bulkstats.bad_stat": "{stat} 不是批量更改支持的属性",
  "eng.bulkstats.bad_op": "{op} 不是“设为”、“添加”、“乘以”或“按 % 更改”",
  "eng.bulkstats.bad_value": "{stat}：值不是数字",
  "eng.bulkstats.log_line": {
@@ -15470,5 +15470,25 @@
  "eng.mapnewreal.low_land_kept": "由 ESA WorldCover 标记为干燥的 0 米或更低陆地：{n:,} 个图块",
  "eng.mapcheck.land_bridge_edge": "{x},{y} 处的陆桥沿着地图边缘，M2EX 会忽略这种情况。请将它向内移动一个图块",
  "eng.mountedit.without_skin": "{who}：骑乘它的某个派系没有贴图，因此其士兵看起来坐在空中：{names}",
- "eng.edit.mixed_without_skin": "拥有该部队的派系没有贴图，因此这些士兵不会被绘制：{names}"
+ "eng.edit.mixed_without_skin": "拥有该部队的派系没有贴图，因此这些士兵不会被绘制：{names}",
+ "bs.op_add_value": "添加",
+ "bs.op_remove_value": "移除",
+ "flt.unit_attributes": "部队属性",
+ "flt.primary_attributes": "主要武器属性",
+ "flt.secondary_attributes": "次要武器属性",
+ "flt.formations": "阵型",
+ "flt.mode_title": "部队需要拥有一个还是全部勾选的值",
+ "flt.any_ticked": "任意勾选项",
+ "flt.all_ticked": "所有勾选项",
+ "flt.find_attribute": "查找属性…",
+ "flt.find_formation": "查找阵型…",
+ "flt.select_shown": "✓ 全选当前显示项",
+ "flt.select_shown_title": "勾选筛选器和搜索结果显示的所有部队",
+ "eng.bulkstats.bad_list_op": "{op} 不是添加或移除操作",
+ "eng.bulkstats.word_op": "{stat} 只能设置",
+ "eng.bulkstats.bad_choice": "{stat}：{value} 不是已知值之一",
+ "eng.bulkstats.no_primary": "没有主要武器",
+ "eng.bulkstats.no_secondary": "没有次要武器",
+ "eng.bulkstats.no_value": "部队没有此值",
+ "eng.bulkstats.no_change": "不会发生任何更改"
 }

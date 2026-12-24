@@ -15804,7 +15804,7 @@
   "many": "{count} entradas",
   "other": "{count} entradas"
  },
- "bs.intro": "Cada cambio se aplica, en orden, a todas las unidades marcadas y se escribe directamente en su archivo de unidad como una entrada del Historial que puedes deshacer. Si una unidad no tiene una estadística, se omite para esa unidad. La edición masiva de Hojas de unidades hace lo mismo con un borrador y ofrece más operaciones.",
+ "bs.intro": "Cada cambio se aplica, en orden, a todas las unidades marcadas y se escribe directamente en el archivo de cada unidad como una entrada del registro que puedes deshacer. Si una unidad no puede aceptar un cambio, se omite para esa unidad y la vista previa explica el motivo. La edición masiva de Hojas de unidades funciona mediante un borrador y ofrece más operaciones.",
  "bs.add_change": "+ Añadir un cambio",
  "bs.remove": "Quitar este cambio",
  "bs.op_set": "Establecer en",
@@ -15827,9 +15827,9 @@
   "other": "Escribir {count} unidades"
  },
  "bs.skipped": {
-  "one": "{count} unidad no tiene esta estadística y se deja como está: {list}",
-  "many": "A {count} unidades les falta esta estadística y se dejan como están: {list}",
-  "other": "A {count} unidades les falta esta estadística y se dejan como están: {list}"
+  "one": "Se omite {count} cambio: {list}",
+  "many": "Se omiten {count} cambios: {list}",
+  "other": "Se omiten {count} cambios: {list}"
  },
  "bs.written": {
   "one": "Se escribieron estadísticas masivas en {count} unidad. Deshacer está en Historial.",
@@ -15838,7 +15838,7 @@
  },
  "eng.bulkstats.no_units": "marca al menos una unidad",
  "eng.bulkstats.no_ops": "añade al menos un cambio",
- "eng.bulkstats.bad_stat": "{stat} no es una estadística numérica",
+ "eng.bulkstats.bad_stat": "{stat} no es una estadística que conozca la edición masiva",
  "eng.bulkstats.bad_op": "{op} no es una operación válida; debe ser establecer, sumar, multiplicar o aplicar un porcentaje",
  "eng.bulkstats.bad_value": "{stat}: el valor no es un número",
  "eng.bulkstats.log_line": {
@@ -16721,5 +16721,25 @@
   "many": "El puente terrestre en {x},{y} mide {count} píxeles. Para cruzar se necesitan al menos {least} píxeles verdes contiguos: uno en cada orilla y otro entre ambas; por eso el juego omite este puente."
  },
  "eng.mountedit.without_skin": "{who}: no hay skin para una facción que lo monta, así que sus hombres se sientan en la nada: {names}",
- "eng.edit.mixed_without_skin": "no hay skin para una facción que tiene la unidad, así que esos hombres no se dibujan: {names}"
+ "eng.edit.mixed_without_skin": "no hay skin para una facción que tiene la unidad, así que esos hombres no se dibujan: {names}",
+ "bs.op_add_value": "Añadir",
+ "bs.op_remove_value": "Quitar",
+ "flt.unit_attributes": "Atributos de unidad",
+ "flt.primary_attributes": "Atributos del arma principal",
+ "flt.secondary_attributes": "Atributos del arma secundaria",
+ "flt.formations": "Formaciones",
+ "flt.mode_title": "Si una unidad necesita uno de los valores marcados o todos",
+ "flt.any_ticked": "cualquiera marcado",
+ "flt.all_ticked": "todos marcados",
+ "flt.find_attribute": "Buscar un atributo…",
+ "flt.find_formation": "Buscar una formación…",
+ "flt.select_shown": "✓ Seleccionar todas las mostradas",
+ "flt.select_shown_title": "Marcar todas las unidades que muestran los filtros y la búsqueda",
+ "eng.bulkstats.bad_list_op": "{op} no es añadir ni quitar",
+ "eng.bulkstats.word_op": "{stat} solo se puede establecer",
+ "eng.bulkstats.bad_choice": "{stat}: {value} no es uno de los valores conocidos",
+ "eng.bulkstats.no_primary": "no tiene arma principal",
+ "eng.bulkstats.no_secondary": "no tiene arma secundaria",
+ "eng.bulkstats.no_value": "la unidad no tiene ese valor",
+ "eng.bulkstats.no_change": "no cambiaría nada"
 }

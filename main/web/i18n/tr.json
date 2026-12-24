@@ -14769,7 +14769,7 @@
   "one": "{count} girdi",
   "other": "{count} girdi"
  },
- "bs.intro": "Her değişiklik, işaretli birimlere sırayla uygulanır ve ilgili birim dosyasına geri alınabilir tek bir Günlük girdisi olarak doğrudan yazılır. Birimde bulunmayan istatistik o birim için atlanır. Birim tablolarındaki toplu düzenleme de aynı işi, daha fazla işlem seçeneğiyle bir taslak üzerinden yapar.",
+ "bs.intro": "Her değişiklik, işaretli tüm birimlere sırayla uygulanır ve geri alınabilecek tek bir Günlük girdisi olarak doğrudan her birimin dosyasına yazılır. Birimin uygulayamayacağı değişiklik o birim için atlanır ve önizleme nedenini belirtir. Birim Tabloları'ndaki toplu düzenleme ise taslak üzerinden çalışır ve daha fazla işlem sunar.",
  "bs.add_change": "+ Değişiklik ekle",
  "bs.remove": "Bu değişikliği kaldır",
  "bs.op_set": "Şuna ayarla",
@@ -14791,8 +14791,8 @@
   "other": "{count} birimi yaz"
  },
  "bs.skipped": {
-  "one": "{count} birim bu istatistiğe sahip değil; olduğu gibi bırakıldı: {list}",
-  "other": "{count} birim bu istatistiğe sahip değil; olduğu gibi bırakıldı: {list}"
+  "one": "{count} değişiklik atlandı: {list}",
+  "other": "{count} değişiklik atlandı: {list}"
  },
  "bs.written": {
   "one": "Toplu istatistikler {count} birime yazıldı. Günlük'ten geri alınabilir.",
@@ -14800,7 +14800,7 @@
  },
  "eng.bulkstats.no_units": "en az bir birimi işaretleyin",
  "eng.bulkstats.no_ops": "en az bir değişiklik ekleyin",
- "eng.bulkstats.bad_stat": "{stat} sayısal bir istatistik değil",
+ "eng.bulkstats.bad_stat": "{stat}, toplu düzenlemenin desteklediği bir istatistik değil",
  "eng.bulkstats.bad_op": "{op} geçerli bir işlem değil; ayarla, ekle, çarp veya yüzde değiştir seçeneklerinden birini kullanın",
  "eng.bulkstats.bad_value": "{stat}: değer bir sayı değil",
  "eng.bulkstats.log_line": {
@@ -15650,5 +15650,25 @@
  "eng.campstrat.fort_line_words_not_read": "oyun bu hisar satırındaki `{extra}` ifadesini okumaz. Aldığı iki sayıdan sonra sırasıyla hisar türü, `culture <culture>`, M2EX'te ise `permanent` ve `name <name>` ifadelerini okur",
  "eng.stratobj.fort_faction_ends_the_line": "Oyun `faction` ifadesini satırın sonuna kadar okur; bu nedenle ardından `permanent` ve `name` gelemez. Bunun yerine bir kültür seçin.",
  "eng.mountedit.without_skin": "{who}: onu kullanan bir fraksiyon için skin yok, bu yüzden askerleri boşluğa oturuyor: {names}",
- "eng.edit.mixed_without_skin": "birime sahip bir fraksiyon için skin yok, bu yüzden bu askerler çizilmiyor: {names}"
+ "eng.edit.mixed_without_skin": "birime sahip bir fraksiyon için skin yok, bu yüzden bu askerler çizilmiyor: {names}",
+ "bs.op_add_value": "Ekle",
+ "bs.op_remove_value": "Kaldır",
+ "flt.unit_attributes": "Birim özellikleri",
+ "flt.primary_attributes": "Birincil silah özellikleri",
+ "flt.secondary_attributes": "İkincil silah özellikleri",
+ "flt.formations": "Dizilişler",
+ "flt.mode_title": "Birimin işaretli değerlerden birine mi yoksa tümüne mi sahip olması gerektiğini belirler",
+ "flt.any_ticked": "işaretlilerden herhangi biri",
+ "flt.all_ticked": "işaretlilerin tümü",
+ "flt.find_attribute": "Bir özellik bul…",
+ "flt.find_formation": "Bir diziliş bul…",
+ "flt.select_shown": "✓ Görünenlerin tümünü seç",
+ "flt.select_shown_title": "Filtrelerin ve aramanın gösterdiği tüm birimleri işaretle",
+ "eng.bulkstats.bad_list_op": "{op}, ekleme veya kaldırma işlemi değil",
+ "eng.bulkstats.word_op": "{stat} yalnızca ayarlanabilir",
+ "eng.bulkstats.bad_choice": "{stat}: {value} bilinen değerlerden biri değil",
+ "eng.bulkstats.no_primary": "birincil silah yok",
+ "eng.bulkstats.no_secondary": "ikincil silah yok",
+ "eng.bulkstats.no_value": "birimde böyle bir değer yok",
+ "eng.bulkstats.no_change": "hiçbir şey değişmeyecek"
 }

@@ -10309,7 +10309,7 @@
 "one": "{count} entry",
 "other": "{count} entries"
 },
-"bs.intro": "Each change is made to every ticked unit, in order, and written straight into its unit file as one Log entry you can undo. A stat a unit does not have is left out for it. Unit Sheets' mass edit does the same through a draft, with more operations.",
+"bs.intro": "Each change is made to every ticked unit, in order, and written straight into its unit file as one Log entry you can undo. A change a unit cannot take is left out for it, and the preview says why. Unit Sheets' mass edit works through a draft instead, with more operations.",
 "bs.add_change": "+ Add a change",
 "bs.remove": "Remove this change",
 "bs.op_set": "Set to",
@@ -10317,11 +10317,24 @@
 "bs.op_multiply": "Multiply by",
 "bs.op_percent": "Change by %",
 "bs.preview": "Preview",
+"bs.op_add_value": "Add",
+"bs.op_remove_value": "Remove",
 "bs.reading": "Working it out…",
 "bs.none": "Nothing would change.",
 "bs.col_unit": "Unit",
 "bs.col_stat": "Stat",
 "bs.col_change": "Before → after",
+"flt.unit_attributes": "Unit attributes",
+"flt.primary_attributes": "Primary weapon attributes",
+"flt.secondary_attributes": "Secondary weapon attributes",
+"flt.formations": "Formations",
+"flt.mode_title": "Whether a unit needs one of the ticked values or every one of them",
+"flt.any_ticked": "any ticked",
+"flt.all_ticked": "all ticked",
+"flt.find_attribute": "Find an attribute…",
+"flt.find_formation": "Find a formation…",
+"flt.select_shown": "✓ Select all shown",
+"flt.select_shown_title": "Tick every unit the filters and search are showing",
 "bs.title": {
 "one": "Bulk stats: {count} unit",
 "other": "Bulk stats: {count} units"
@@ -10331,16 +10344,23 @@
 "other": "Write {count} units"
 },
 "bs.skipped": {
-"one": "{count} unit does not have the stat and is left as it is: {list}",
-"other": "{count} units do not have the stat and are left as they are: {list}"
+"one": "{count} change is left out: {list}",
+"other": "{count} changes are left out: {list}"
 },
 "bs.written": {
 "one": "Bulk stats written to {count} unit. Undo is in the Log.",
 "other": "Bulk stats written to {count} units. Undo is in the Log."
 },
 "eng.bulkstats.no_units": "tick at least one unit",
+"eng.bulkstats.bad_list_op": "{op} is not add or remove",
+"eng.bulkstats.word_op": "{stat} can only be set",
+"eng.bulkstats.bad_choice": "{stat}: {value} is not one of the known values",
+"eng.bulkstats.no_primary": "no primary weapon",
+"eng.bulkstats.no_secondary": "no secondary weapon",
+"eng.bulkstats.no_value": "the unit has no such value",
+"eng.bulkstats.no_change": "nothing would change",
 "eng.bulkstats.no_ops": "add at least one change",
-"eng.bulkstats.bad_stat": "{stat} is not a numeric stat",
+"eng.bulkstats.bad_stat": "{stat} is not a stat bulk change knows",
 "eng.bulkstats.bad_op": "{op} is not set, add, multiply or percent",
 "eng.bulkstats.bad_value": "{stat}: the value is not a number",
 "eng.bulkstats.log_line": {

@@ -16063,7 +16063,7 @@
   "many": "{count} wpisów",
   "other": "{count} wpisu"
  },
- "bs.intro": "Każda zmiana jest stosowana kolejno do wszystkich zaznaczonych jednostek i od razu zapisywana w ich plikach jako jeden wpis w Dzienniku, który można cofnąć. Statystyka, której dana jednostka nie ma, jest dla niej pomijana. Edycja zbiorcza w Arkuszach jednostek działa tak samo przez wersję roboczą i oferuje więcej operacji.",
+ "bs.intro": "Każda zmiana jest kolejno stosowana do wszystkich zaznaczonych jednostek i od razu zapisywana w pliku każdej jednostki jako jeden wpis w Dzienniku, który można cofnąć. Zmiana, której jednostka nie może przyjąć, jest dla niej pomijana, a podgląd podaje powód. Edycja zbiorcza w Arkuszach jednostek korzysta zamiast tego z wersji roboczej i oferuje więcej operacji.",
  "bs.add_change": "+ Dodaj zmianę",
  "bs.remove": "Usuń tę zmianę",
  "bs.op_set": "Ustaw na",
@@ -16089,10 +16089,10 @@
   "other": "Zapisz {count} jednostki"
  },
  "bs.skipped": {
-  "one": "{count} jednostka nie ma tej statystyki i pozostaje bez zmian: {list}",
-  "few": "{count} jednostki nie mają tej statystyki i pozostają bez zmian: {list}",
-  "many": "{count} jednostek nie ma tej statystyki; pozostawiono je bez zmian: {list}",
-  "other": "{count} jednostki nie mają tej statystyki; pozostawiono je bez zmian: {list}"
+  "one": "Pominięto {count} zmianę: {list}",
+  "few": "Pominięto {count} zmiany: {list}",
+  "many": "Pominięto {count} zmian: {list}",
+  "other": "Pominięto {count} zmiany: {list}"
  },
  "bs.written": {
   "one": "Statystyki zbiorcze zapisano dla {count} jednostki. Przycisk Cofnij jest w Dzienniku.",
@@ -16102,7 +16102,7 @@
  },
  "eng.bulkstats.no_units": "zaznacz co najmniej jedną jednostkę",
  "eng.bulkstats.no_ops": "dodaj co najmniej jedną zmianę",
- "eng.bulkstats.bad_stat": "{stat} nie jest statystyką liczbową",
+ "eng.bulkstats.bad_stat": "{stat} nie jest statystyką obsługiwaną przez edycję zbiorczą",
  "eng.bulkstats.bad_op": "{op} nie jest jedną z operacji: ustaw, dodaj, pomnóż lub zmień procentowo",
  "eng.bulkstats.bad_value": "{stat}: wartość nie jest liczbą",
  "eng.bulkstats.log_line": {
@@ -17016,5 +17016,25 @@
  "eng.campstrat.fort_line_words_not_read": "Gra nie odczytuje `{extra}` w tej linii fortu. Po dwóch liczbach pobiera kolejno: typ fortu, `culture <culture>`, a w M2EX `permanent` i `name <name>`",
  "eng.stratobj.fort_faction_ends_the_line": "Gra odczytuje `faction` do końca linii, więc po nim nie można umieścić `permanent` ani `name`. Wybierz kulturę.",
  "eng.mountedit.without_skin": "{who}: brak skina dla frakcji, która na nim jeździ, więc jej żołnierze siedzą w powietrzu: {names}",
- "eng.edit.mixed_without_skin": "brak skina dla frakcji, do której należy jednostka, więc ci żołnierze nie są rysowani: {names}"
+ "eng.edit.mixed_without_skin": "brak skina dla frakcji, do której należy jednostka, więc ci żołnierze nie są rysowani: {names}",
+ "bs.op_add_value": "Dodaj",
+ "bs.op_remove_value": "Usuń",
+ "flt.unit_attributes": "Atrybuty jednostki",
+ "flt.primary_attributes": "Atrybuty broni głównej",
+ "flt.secondary_attributes": "Atrybuty broni dodatkowej",
+ "flt.formations": "Formacje",
+ "flt.mode_title": "Czy jednostka musi mieć jedną z zaznaczonych wartości, czy wszystkie",
+ "flt.any_ticked": "dowolna zaznaczona",
+ "flt.all_ticked": "wszystkie zaznaczone",
+ "flt.find_attribute": "Znajdź atrybut…",
+ "flt.find_formation": "Znajdź formację…",
+ "flt.select_shown": "✓ Zaznacz wszystkie widoczne",
+ "flt.select_shown_title": "Zaznacz wszystkie jednostki widoczne przy obecnych filtrach i wyszukiwaniu",
+ "eng.bulkstats.bad_list_op": "{op} nie oznacza dodawania ani usuwania",
+ "eng.bulkstats.word_op": "{stat} można tylko ustawić",
+ "eng.bulkstats.bad_choice": "{stat}: {value} nie jest jedną ze znanych wartości",
+ "eng.bulkstats.no_primary": "brak broni głównej",
+ "eng.bulkstats.no_secondary": "brak broni dodatkowej",
+ "eng.bulkstats.no_value": "jednostka nie ma takiej wartości",
+ "eng.bulkstats.no_change": "nic by się nie zmieniło"
 }
