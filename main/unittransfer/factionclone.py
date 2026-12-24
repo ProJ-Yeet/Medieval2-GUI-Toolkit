@@ -355,7 +355,7 @@ def clone_braced_list(text: str, src: str, new: str,
         stripped = body.rstrip()
         gap = body[len(stripped):]              # the space before the brace
         add = (" " + new + ",") if stripped.endswith(",") else (", " + new)
-        return m.group(1) + m.group(2) + stripped + add + (gap or " ") + m.group(4)
+        return m.group(1) + m.group(2) + stripped + add + gap + m.group(4)
 
     return pat.sub(fix, text), done
 
