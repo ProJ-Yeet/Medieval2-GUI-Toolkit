@@ -3600,6 +3600,14 @@ class TreeCheck:
         #: line name -> the level names on it
         self.levels_of: Dict[str, set] = {
             bl.name: {b.name for b in bl.blocks} for bl in self.by_name.values()}
+        #: clause -> its terms: a file writes the same few hundred thousands of times
+        self._terms: Dict[str, List[Condition]] = {}
+
+    def terms(self, clause: str) -> List[Condition]:
+        """:func:`parse_clause`, each clause once a run. To read, not to change."""
+        if clause not in self._terms:
+            self._terms[clause] = parse_clause(clause)
+        return self._terms[clause]
 
     def upgrades_of(self, b: LevelBlock) -> List[str]:
         """The level names a block upgrades into, clauses stripped.
@@ -3850,7 +3858,7 @@ def _ref_rule(kind: str):
         first: Dict[str, Tuple[BuildingLine, LevelBlock]] = {}
         count: Dict[str, int] = {}
         for bl, b, clause in _clauses(tc):
-            for cond in parse_clause(clause):
+            for cond in tc.terms(clause):
                 if cond.kind != term:
                     continue
                 for name in _ref_names(kind, cond):

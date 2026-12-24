@@ -233,6 +233,7 @@ class Refs:
 
 
 _BUILDING = re.compile(r"^\s*building\s+(\S+)", re.M)
+_BRACE = re.compile(r"[{}]")
 
 
 def edb_pairs(data: Path) -> Optional[Dict[Tuple[Optional[int], Optional[int]], List[str]]]:
@@ -251,10 +252,12 @@ def edb_pairs(data: Path) -> Optional[Dict[Tuple[Optional[int], Optional[int]], 
     for m in re.finditer(r"\bcapability\s*\{", text):
         # counted, not matched lazily: a recruit line's `requires factions
         # { jerusalem, }` closes a brace inside the block (ROCSS, every wall)
-        depth, j = 1, m.end()
-        while j < len(text) and depth:
-            depth += {"{": 1, "}": -1}.get(text[j], 0)
-            j += 1
+        depth, j = 1, len(text)
+        for brace in _BRACE.finditer(text, m.end()):
+            depth += 1 if brace.group() == "{" else -1
+            if not depth:
+                j = brace.end()
+                break
         block = text[m.end():j]
         w = re.search(r"\bwall_level\s+(\d+)", block)
         t = re.search(r"\btower_level\s+(\d+)", block)
