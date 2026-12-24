@@ -608,9 +608,9 @@ check("the unit editor's card slots, the unit picker's tiles and the card maker'
       and "imgZoom(this,event)" in (JS / "cardgen.js").read_text(encoding="utf-8"))
 
 print("\n== a donor's voice heard while it is chosen (130f) ==")
-sprites_js = (JS / "sprites.js").read_text(encoding="utf-8")
+sounds_js = (JS / "sounds.js").read_text(encoding="utf-8")
 check("both donor drop-downs play a line on a pick, with a button to hear another",
-      sprites_js.count("vxSample(this.value)") == 2 and sprites_js.count("vxSample(") >= 4
+      sounds_js.count("vxSample(this.value)") == 2 and sounds_js.count("vxSample(") >= 4
       and "async function vxSample(" in (JS / "voices.js").read_text(encoding="utf-8"))
 
 print("\n== the Texture converter, a Models editor tab (130k) ==")

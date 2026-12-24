@@ -825,6 +825,7 @@ function wireFilterFolds(){
       run.forEach(el=>body.appendChild(el));
       const key=aside.id+':'+head.textContent.trim();
       head.classList.add('filtfold');
+      head.tabIndex=0; head.setAttribute('role','button');
       head.dataset.fg=key;
       head.innerHTML=`<span class="fgc">▶</span><span class="fgt">${
         esc(head.textContent.trim())}</span><span class="fgn"></span>`;
@@ -866,6 +867,7 @@ function paintFilterFolds(){
     const tag=h.querySelector('.fgn');
     if(tag)tag.textContent=n?String(n):'';
     h.title=off?tt('core.click_to_open_this_group'):tt('core.click_to_fold_this_group_shut');
+    h.setAttribute('aria-expanded',!off);
   });
 }
 function buildFilter(id,values,key,useLabel){
@@ -1826,7 +1828,31 @@ function navModesPaint(){
     b.onclick=e=>{if(!navPlain(e))return; e.preventDefault(); setAppMode(b.dataset.mode);};
     b.onkeydown=navLinkKey;});
 }
+/* The page without a mouse, and read aloud. What is clicked but is no <button> (a
+   unit's card, a heading that folds) says role="button" and is pressed with Enter or
+   Space. The shared dialog is named by its own heading, takes the keyboard when it
+   opens and gives it back when it shuts; it is opened from dozens of places by its
+   class, so the class is what is watched. */
+function wireKeyboard(){
+  document.addEventListener('keydown',e=>{
+    if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[role=button]:not(button)')){
+      e.preventDefault(); e.target.click(); }});
+  const box=document.getElementById('modal');
+  const name=()=>{const h=box.querySelector('h2,h3');
+    if(h)box.setAttribute('aria-label',h.textContent.trim()); else box.removeAttribute('aria-label');};
+  new MutationObserver(name).observe(box,{childList:true});     // "Loading…" turns into the unit
+  let open=false,from=null;
+  new MutationObserver(()=>{
+    const now=overlay.classList.contains('open');
+    if(now===open)return;
+    open=now;
+    if(!open){ if(from&&from.isConnected)from.focus({preventScroll:true}); from=null; return; }
+    if(box.contains(document.activeElement))return;      // the dialog chose a field itself
+    from=document.activeElement; box.focus({preventScroll:true});
+  }).observe(overlay,{attributes:true,attributeFilter:['class']});
+}
 function wire(){
+  wireKeyboard();
   wireFilterFolds();
   navLinkWire();
   navModesPaint();
@@ -2155,7 +2181,7 @@ function render(){
   main.innerHTML=groups.map(([g,us,fac])=>{
     const key=gb+':'+g,off=state.folded.has(key);
     return `<section class="faction-group${off?' folded':''}">
-    <div class="faction-head" onclick="toggleGroup('${q1(esc(key))}')"
+    <div class="faction-head" role="button" tabindex="0" aria-expanded="${!off}" onclick="toggleGroup('${q1(esc(key))}')"
       title="${off?tt('core.show_these_units_again'):tt('core.fold_this_group_away')}">
       <span class="fold">${off?'▸':'▾'}</span>
       <h2>${esc(g)}</h2><span class="n">${tt('core.units',{us_n:us.length})}</span></div>
@@ -2184,7 +2210,7 @@ function cardHtml(u,fac){
   const s=(state.selMode&&state.selected.has(u.type))?'sel':'';
   const own=fac&&(u.card_facs||[]).includes(fac)?fac:'';
   const lent=cardBorrowed(u,fac);
-  return `<div class="card ${s}${lent?' lent':''}" data-type="${esc(u.type)}"${fac?` data-fac="${esc(fac)}"`:''}>
+  return `<div class="card ${s}${lent?' lent':''}" role="button" tabindex="0" data-type="${esc(u.type)}"${fac?` data-fac="${esc(fac)}"`:''}>
     <div class="tick">✓</div>
     ${lent?`<div class="lentmark" title="${ttA('core.card_borrowed_title',{fac:esc(fac)})}">${tt('core.card_borrowed')}</div>`:''}
     <img loading="lazy" onerror="iconRetry(this)" src="${iconUrl(state.src,u.type,'card',own)}" alt="">

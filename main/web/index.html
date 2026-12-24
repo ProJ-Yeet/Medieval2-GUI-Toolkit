@@ -178,6 +178,9 @@
     background:var(--panel2);border-radius:9px;padding:0 6px;letter-spacing:0}
   .filters .fgbody.shut{display:none}
   .filters .opt{display:block;padding:2px 0;font-size:13px;cursor:pointer}
+  /* what is clicked can be reached with Tab, and shows where Tab has got to */
+  [role=button]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #modal:focus{outline:none}
   .filters .opt input{vertical-align:middle;margin-right:6px}
   .filters .ufrows .opt::after{content:attr(data-n);margin-left:6px;font-size:11px;color:var(--dim)}
   .filters .ufmode{width:100%;margin-bottom:6px}
@@ -4250,8 +4253,8 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   </button>
   <button data-i18n="app.back_to_building" data-i18n-title="app.go_back_to_the_building_you" id="backBldBtn" style="display:none" title="Go back to the building you came from">← Back to building</button>
   <div class="sep"></div>
-  <span data-i18n="app.from" class="lbl" id="srcLbl">From</span><select id="srcSel"></select>
-  <span id="dstWrap"><span data-i18n="app.to" class="lbl">→ To</span><select id="dstSel"></select></span>
+  <span data-i18n="app.from" class="lbl" id="srcLbl">From</span><select id="srcSel" aria-labelledby="srcLbl"></select>
+  <span id="dstWrap"><span data-i18n="app.to" class="lbl" id="dstLbl">→ To</span><select id="dstSel" aria-labelledby="dstLbl"></select></span>
   <div class="sep"></div>
   <input data-i18n-placeholder="app.search" type="search" id="search" placeholder="Search…">
   <span class="galbar" id="trViewBar" style="display:none"></span>
@@ -4391,8 +4394,8 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 </div>
 
 <div class="drawer" id="drawer"></div>
-<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
-<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay"><div class="modal" id="modal" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="fetchbar" id="fetchbar"></div>
 <!-- The loading bar. Bottom of the window, above everything, on whichever menu
      is open - see `loadbar` in core.js, which drives it from the API client. -->

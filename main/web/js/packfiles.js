@@ -29,7 +29,7 @@ async function renderPackFiles(){
     <div class="count">${tt('packfiles.intro')}</div>
     <div class="pfbar">
       <input id="pfQ" placeholder="${ttA('packfiles.search')}" value="${esc(f.q)}" oninput="pfFilter(this.value)">
-      <select id="pfFolder" onchange="state.pf.folder=this.value;state.pf.offset=0;pfLoad()"></select>
+      <select id="pfFolder" aria-label="${ttA('guided.folder')}" onchange="state.pf.folder=this.value;state.pf.offset=0;pfLoad()"></select>
       <label class="chk"><input type="checkbox" ${f.replace ? 'checked' : ''}
         onchange="state.pf.replace=this.checked"> ${tt('packfiles.replace')}</label>
     </div>
