@@ -65,6 +65,7 @@ from . import flatrecord as fr
 from . import keyblock as kb
 from . import minorfiles
 from . import modflags
+from . import packfiles
 from . import i18n as _i18n
 
 ENCODING = fr.ENCODING
@@ -720,6 +721,8 @@ def detail(mod, name: str) -> Dict:
         "missing_loc": [tag] if names and tag not in names else [],
         "has_loc": bool(names),
         "art_found": art,
+        # where the game would find one the mod does not ship: a pack to unpack
+        "art_where": {k: packfiles.where_of(rec.get(k), mod) for k in ART_KEYS},
         # the pictures this mod really ships for the slot, found by convention
         # rather than named by the roster (which names none)
         "pictures": pictures(mod, slot_of(rec.name)),

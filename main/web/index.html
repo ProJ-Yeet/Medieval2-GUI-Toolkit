@@ -3426,6 +3426,16 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 .artcell img.gone{visibility:hidden}
 .artcell figcaption{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .artmore{grid-column:1/-1;text-align:center}
+.pfbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.pfbar input#pfQ{flex:1;min-width:220px}
+.pfgap{width:18px}
+.pftable{width:100%;max-width:1100px;border-collapse:collapse}
+.pftable td:first-child{width:28px}
+.pftable th{text-align:left}
+.pftable th,.pftable td{padding:2px 10px 2px 0}
+.pfrel{font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+.pfnum{white-space:nowrap;text-align:right}
+.pfthumb{max-height:48px;vertical-align:middle;margin-left:8px}
 @container page (max-width:700px){.artbrowse{flex-direction:column}.artkinds{flex:none;flex-direction:row;flex-wrap:wrap}}
 .mspagebox{position:relative;width:100%;background:repeating-conic-gradient(#0002 0 25%,#fff1 0 50%) 0 0/16px 16px}
 .mspagebox img{display:block;width:100%;height:100%;image-rendering:pixelated}
@@ -4466,6 +4476,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 <script src="js/gallery.js"></script>
 <script src="js/trgallery.js"></script>
 <script src="js/artbrowse.js"></script>
+<script src="js/packfiles.js"></script>
 <script src="js/menusheets.js"></script>
 <script src="js/hovercard.js"></script>
 <script src="js/look.js"></script>

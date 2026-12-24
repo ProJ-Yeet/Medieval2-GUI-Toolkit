@@ -212,6 +212,11 @@ Factions mode (descr_sm_factions.txt, see :mod:`unittransfer.factions`)
   GET  /api/artbrowse?mod=[&refresh=1] -> 96f: every loose picture in data/ by kind
   GET  /api/artbrowse/files?mod=&kind=&q=&offset=&limit=
                                  -> one kind's pictures, filtered, a page at a time
+  GET  /api/packfiles/list?mod=&q=&folder=&offset=
+                                 -> the files in the packs a mod reads, a page at a time
+  POST /api/packfiles/plan|apply -> {mod, rels | all+q+folder, dest, replace, job}:
+                                    unpack into the mod (one Undo) or a folder
+  POST /api/packfiles/file       -> {mod, rel}: one file into the mod, and a .cas's textures
   GET  /api/menusheets?mod=          -> 96f: the menus' sprite sheets, every sprite's box
   GET  /api/menusheets/page?mod=&culture=&page= -> one culture's page, as PNG
   POST /api/menusheets/replace       -> a picture into one sprite's box (backup + undo)
@@ -2647,6 +2652,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(unittypical.typical(self.registry.get(name), (q.get("kind") or [""])[0]))
                 except KeyError:
                     return self._err(400, "unknown kind")
+            if u.path == "/api/packfiles/list":
+                from . import packfiles
+                return self._json(packfiles.service(self.registry, "list", {k: v[0] for k, v in q.items()}))
             if u.path in ("/api/artbrowse", "/api/artbrowse/files"):
                 # 96f: every picture in the mod, kind by kind
                 name = (q.get("mod") or [None])[0]
@@ -3254,6 +3262,15 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/settings":
                 s = config.save_settings(**body)
                 return self._json(s)
+            if u.path in ("/api/packfiles/plan", "/api/packfiles/apply", "/api/packfiles/file"):
+                from . import packfiles
+                job = str(body.get("job") or "")
+                try:
+                    return self._json(packfiles.service(self.registry, u.path.rsplit("/", 1)[-1], body,
+                                                        _progress_sink(job), lambda: _progress_cancelled(job)))
+                finally:
+                    with _PROGRESS_LOCK:
+                        _CANCELLED_JOBS.discard(job)
             if u.path == "/api/armory/install/folder":
                 from .folder_dialog import browse_for_folder
                 try:
