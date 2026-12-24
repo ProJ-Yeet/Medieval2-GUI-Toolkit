@@ -28,7 +28,6 @@ and the annotation file are all made from that list.
 """
 from __future__ import annotations
 
-import difflib
 import hashlib
 import shutil
 import time
@@ -36,7 +35,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
-from . import cleaner, config, edu as edu_mod, edit, luarun, transfer
+from . import cleaner, config, edu as edu_mod, edit, luarun, textdiff, transfer
 from .logutil import caught
 from .mod import Mod
 from . import i18n as _i18n
@@ -1394,7 +1393,7 @@ def _changes(mod: Mod, rec: dict) -> List[FileChange]:
         if a is None or b is None:
             fc.diff = "(binary file)"
         else:
-            d = list(difflib.unified_diff(a, b, f"a/{label}", f"b/{label}", lineterm="", n=2))
+            d = textdiff.unified(a, b, f"a/{label}", f"b/{label}", n=2)
             fc.diff = "\n".join(d)
             fc.added = sum(1 for x in d if x.startswith("+") and not x.startswith("+++"))
             fc.removed = sum(1 for x in d if x.startswith("-") and not x.startswith("---"))

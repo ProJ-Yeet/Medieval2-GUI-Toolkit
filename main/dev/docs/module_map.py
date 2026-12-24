@@ -19,7 +19,7 @@ AREAS = {
     "Mods, saves and the log": "mod config logutil i18n modflags modfork modfiles modreport changesets cleaner "
         "fileswap projectzip gamepack packfiles vanilla engines eop rawtext codeview gamelog",
     "Checks": "health crashrules launchcheck rehearse diplocheck educeil standcalc",
-    "Text and file formats": "flatrecord keyblock leafxml localization strings stringsbin namekeys minorfiles "
+    "Text and file formats": "textdiff flatrecord keyblock leafxml localization strings stringsbin namekeys minorfiles "
         "sidefiles maptga cas casanim",
     "Units": "edu edit vocab edusort bulkstats marks unitlib unitrefs unittypical unrecruitable unusedunits "
         "lookalike mounts mountedit projectiles effects weaponsounds weaponrest weaponswap",

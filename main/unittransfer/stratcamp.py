@@ -112,7 +112,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from . import campstrat, stratedit
+from . import campstrat, stratedit, textdiff
 from .campstrat import Node, StratFile
 from .stratedit import (assemble, finding, indent_of, is_int, rewrite_line,
                         serialise)
@@ -1162,28 +1162,12 @@ def _flag_lines(sf: StratFile, want: Sequence[str], have: Dict[str, int],
 
 def diff_runs(before: Sequence[str],
               after: Sequence[str]) -> List[Tuple[str, int, int, int, int]]:
-    """The opcodes between two sets of lines, without diffing the whole file.
+    """The opcodes between two sets of lines that are a change.
 
     Used for the preview only - :func:`_touched` does the guarding and does not
-    need a diff at all. The identical head and tail are trimmed first and only
-    the middle goes to :class:`difflib.SequenceMatcher`, which on a header edit
-    is three lines rather than eleven thousand.
+    need a diff at all.
     """
-    from difflib import SequenceMatcher
-
-    n = min(len(before), len(after))
-    pre = 0
-    while pre < n and before[pre] == after[pre]:
-        pre += 1
-    suf = 0
-    while suf < n - pre and before[len(before) - 1 - suf] == after[len(after) - 1 - suf]:
-        suf += 1
-    b, a = before[pre:len(before) - suf], after[pre:len(after) - suf]
-    if not b and not a:
-        return []
-    sm = SequenceMatcher(None, b, a, autojunk=False)
-    return [(tag, i1 + pre, i2 + pre, j1 + pre, j2 + pre)
-            for tag, i1, i2, j1, j2 in sm.get_opcodes() if tag != "equal"]
+    return [op for op in textdiff.opcodes(before, after) if op[0] != "equal"]
 
 
 def _touched(before: StratFile, after: StratFile,

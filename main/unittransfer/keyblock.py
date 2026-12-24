@@ -34,13 +34,13 @@ list because 128 real traits write ``greek,  noldor`` with two spaces.
 """
 from __future__ import annotations
 
-import difflib
 import hashlib
 import re
 from collections import defaultdict
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
 from . import i18n as _i18n
+from . import textdiff
 
 
 class BlockError(Exception):
@@ -330,8 +330,7 @@ def diff(before: str, after: str, limit: int = 20) -> List[str]:
     report the old line as removed and never mention what replaced it.
     """
     out = []
-    for line in difflib.unified_diff(before.split("\n"), after.split("\n"),
-                                     n=0, lineterm=""):
+    for line in textdiff.unified(before.split("\n"), after.split("\n"), n=0):
         if line[:3] in ("+++", "---") or line.startswith("@@"):
             continue
         if line[:1] in "+-" and line[1:].strip():

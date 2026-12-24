@@ -1,10 +1,9 @@
 """Typed sheet drafts -> existing EDU field patcher and backup/Undo writer."""
 from __future__ import annotations
-import difflib
 import hashlib
 import json
 from pathlib import Path
-from . import buildings,edu,sheet_ops,unit_sheets as sheets
+from . import buildings,edu,sheet_ops,textdiff,unit_sheets as sheets
 from . import i18n as _i18n
 from .mod import Mod
 
@@ -41,7 +40,7 @@ def plan_draft(fresh,draft,sources=None,stamp='',changes_of=sheet_ops.field_chan
     diffs=[]
     for path,text in texts.items():
         label=str(path.relative_to(fresh.root)) if path.is_relative_to(fresh.root) else str(path)
-        diff=list(difflib.unified_diff(originals[path].decode(edu.ENCODING).splitlines(),text.splitlines(),fromfile=label,tofile=label,lineterm=''))
+        diff=textdiff.unified(originals[path].decode(edu.ENCODING).splitlines(),text.splitlines(),label,label)
         diffs.append({'file':label,'diff':'\n'.join(diff[:500]),'truncated':len(diff)>500})
     return fresh,originals,texts,{'plan_token':token,'changes':changes,'files':diffs,'units':len(changes)}
 

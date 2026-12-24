@@ -53,7 +53,6 @@ turning the last one off leaves.
 """
 from __future__ import annotations
 
-import difflib
 import io
 import json
 import re
@@ -66,7 +65,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Dict, List, Optional, Tuple
 
-from . import config, rawtext
+from . import config, rawtext, textdiff
 from . import i18n as _i18n
 
 #: The verbs :func:`logutil.file_op` is called with once a file's new bytes are
@@ -405,8 +404,7 @@ def _is_text(*raws: Optional[bytes]) -> bool:
 
 
 def _regions(a: List[str], b: List[str]):
-    sm = difflib.SequenceMatcher(a=a, b=b, autojunk=False)
-    return [(i1, i2, b[j1:j2]) for tag, i1, i2, j1, j2 in sm.get_opcodes()
+    return [(i1, i2, b[j1:j2]) for tag, i1, i2, j1, j2 in textdiff.opcodes(a, b)
             if tag != "equal"]
 
 

@@ -12,12 +12,11 @@ Log Undo, as the balance pipeline does.
 """
 from __future__ import annotations
 
-import difflib
 import hashlib
 import json
 import re
 
-from . import buildings, edb_balance, sheet_ops, unit_sheets as sheets
+from . import buildings, edb_balance, sheet_ops, textdiff, unit_sheets as sheets
 from . import i18n as _i18n
 
 NUMBERS = sheet_ops.RECRUIT_NUMBERS
@@ -162,8 +161,7 @@ def plan(mod, project):
     source = hashlib.sha256(original.encode(buildings.ENCODING)).hexdigest()
     token = hashlib.sha256(json.dumps({'project': sheets.revision(project), 'edb': source},
                                       sort_keys=True).encode()).hexdigest()
-    diff = list(difflib.unified_diff(original.splitlines(), text.splitlines(), lineterm='', n=0,
-                                     fromfile=buildings.EDB_REL, tofile=buildings.EDB_REL))
+    diff = textdiff.unified(original.splitlines(), text.splitlines(), buildings.EDB_REL, buildings.EDB_REL, n=0)
     return {'plan_token': token, 'changes': changes, 'rows': len(drafts(project)), 'source_token': source,
             'diff': '\n'.join(diff[:500]), 'truncated': len(diff) > 500, 'text': text, 'path': path}
 

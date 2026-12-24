@@ -44,7 +44,6 @@ opens when the parser is the one that is wrong.
 """
 from __future__ import annotations
 
-import difflib
 import hashlib
 import re
 import shutil
@@ -53,6 +52,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 from . import i18n as _i18n
+from . import textdiff
 
 #: What a file must end in to be offered. `.modeldb` is deliberately not here:
 #: its strings are length-prefixed and counted, so a hand edit that changes a
@@ -244,31 +244,13 @@ def splice(original: str, edited: str) -> Tuple[str, List[Tuple[str, int, int, i
     """``edited`` (``\\n`` line endings, from the page) with the original's own
     endings put back on every line it did not change.
 
-    Returns the new text and the diff's opcodes over the two line lists. The
-    common head and tail are peeled off before :class:`difflib.SequenceMatcher`
-    sees anything, so a one-line edit in a 60,000-line EDB costs a comparison of
-    one line, not a quadratic search.
+    Returns the new text and the diff's opcodes over the two line lists.
     """
     old, ends = split_eol(original)
     new = edited.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     nl = "\n" if original.count("\n") - original.count("\r\n") > original.count("\r\n") \
         else "\r\n"
-    head = 0
-    while head < len(old) and head < len(new) and old[head] == new[head]:
-        head += 1
-    tail = 0
-    while (tail < len(old) - head and tail < len(new) - head
-           and old[-1 - tail] == new[-1 - tail]):
-        tail += 1
-    ops: List[Tuple[str, int, int, int, int]] = []
-    if head:
-        ops.append(("equal", 0, head, 0, head))
-    mid = difflib.SequenceMatcher(None, old[head:len(old) - tail],
-                                  new[head:len(new) - tail], autojunk=False)
-    for tag, i1, i2, j1, j2 in mid.get_opcodes():
-        ops.append((tag, i1 + head, i2 + head, j1 + head, j2 + head))
-    if tail:
-        ops.append(("equal", len(old) - tail, len(old), len(new) - tail, len(new)))
+    ops = textdiff.opcodes(old, new)
 
     out: List[Tuple[str, str]] = []
     for tag, i1, i2, j1, j2 in ops:

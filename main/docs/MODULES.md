@@ -61,6 +61,7 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 
 | Module | |
 |---|---|
+| `textdiff.py` | What changed between two versions of a file, for a file of any size |
 | `flatrecord.py` | Files that are a run of `<head> <name>` records with `keyword value` lines |
 | `keyblock.py` | Blocks of `Keyword value` lines whose order the engine cares about |
 | `leafxml.py` | The battle XML files whose values are element text (Phases 66 and 67) |
