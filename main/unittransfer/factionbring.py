@@ -26,6 +26,7 @@ from . import gamepack
 from . import i18n as _i18n
 from . import keyblock as kb
 from . import minorfiles
+from . import packfiles
 from . import sidefiles
 from . import stringsbin
 
@@ -307,9 +308,7 @@ def _lay_symbol_textures(p: BringPlan, symbol: str) -> None:
     path = gamepack.lookup(symbol, p.src_mod)[0]
     if path is None:
         return
-    folder = symbol.rsplit("/", 1)[0] + "/"
-    for ref in re.findall(rb"[\w#\\/. -]+\.(?:tga|dds|texture)", Path(path).read_bytes(), re.I):
-        rel = folder + ref.decode("latin-1").replace("\\", "/").strip().lstrip("/")
+    for rel in packfiles.cas_textures(Path(path).read_bytes(), symbol):
         if _find_art(rel, p.mod)[0]:
             continue
         name = _find_art(rel, p.src_mod)[0]

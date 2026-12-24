@@ -406,6 +406,7 @@ const LOG_MODES=[
   {id:'strings',    label:tt('settings.strings')},
   {id:'rawtext',    label:tt('settings.raw_text')},
   {id:'changeset',  label:tt('settings.my_changes')},
+  {id:'packfiles',  label:tt('packfiles.title')},
 ];
 // What the panel is showing right now: which mode, and how much of it.
 state.logView={mode:'',shown:0,entries:[],total:0,counts:{},grand:0};
@@ -484,6 +485,7 @@ function logItemHtml(e){
       :e.mode==='edit'?`${e.action==='delete'?tt('settings.deleted_in'):tt('settings.edited_in')} ${esc(e.dest)}`
       // 21: a whole file saved as text, and a faction's gaps copied from another
       :e.mode==='rawtext'?tt('settings.raw_text_saved_in',{dest:esc(e.dest)})
+      :e.mode==='packfiles'?tt('packfiles.log_unpacked',{dest:esc(e.dest)})
       // 125: a Lua script's run, every edit of it one record
       :e.mode==='lua'?tt('settings.lua_script_run_in',{script:esc((e.options||{}).script||''),dest:esc(e.dest)})
       // 52: a change set's records ported onto a version of the mod

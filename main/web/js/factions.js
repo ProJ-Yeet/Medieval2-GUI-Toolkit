@@ -759,13 +759,20 @@ async function facRecolApply(){
 }
 
 function facArt(d, key){
-  const found = (d.art_found||{})[key];
+  const where = (d.art_where||{})[key], rel = d.w[key] || '';
+  const found = where === 'mod', packed = !!where && !found;
+  const see = found && /\.cas$/i.test(rel)
+    ? ` <button onclick="v3OpenCas(state.fac.mod,'${q1(esc(rel))}')">${tt('packfiles.view_3d')}</button>`
+    : found && /\.(tga|dds)$/i.test(rel)
+    ? ` <img class="pfthumb" alt="" src="/icon?mod=${enc(state.fac.mod)}&kind=modfile&rel=${enc(rel)}${iconBust()}" onerror="this.remove()">`
+    : '';
   return `<label class="lbl" data-label="${key}">${esc(key)}</label>
-    <div><input data-label="${key}" value="${esc(d.w[key]||'')}"
+    <div><input data-label="${key}" value="${esc(rel)}"
       oninput="facSet('${key}',this.value.trim())">
-      <div class="trhint count">${found
-        ? tt('factions.found_in_this_mod')
-        : tt('factions.not_unpacked_here_normally_that_means')}</div>
+      <div class="trhint count">${found ? `${tt('factions.found_in_this_mod')}${see}`
+        : packed ? `${tt(where === 'game' ? 'packfiles.in_the_game_data' : where === 'modpack' ? 'packfiles.in_the_mods_packs' : 'packfiles.in_the_games_packs')}
+            <button onclick="pfUnpackOne('${q1(esc(rel))}')">${tt('packfiles.unpack_into_this_mod')}</button>`
+        : rel ? tt('factions.not_unpacked_here_normally_that_means') : ''}</div>
     </div>`;
 }
 

@@ -211,6 +211,11 @@ Factions mode (descr_sm_factions.txt, see :mod:`unittransfer.factions`)
   GET  /api/artbrowse?mod=[&refresh=1] -> 96f: every loose picture in data/ by kind
   GET  /api/artbrowse/files?mod=&kind=&q=&offset=&limit=
                                  -> one kind's pictures, filtered, a page at a time
+  GET  /api/packfiles/list?mod=&q=&folder=&offset=
+                                 -> the files in the packs a mod reads, a page at a time
+  POST /api/packfiles/plan|apply -> {mod, rels | all+q+folder, dest, replace, job}:
+                                    unpack into the mod (one Undo) or a folder
+  POST /api/packfiles/file       -> {mod, rel}: one file into the mod, and a .cas's textures
   GET  /api/menusheets?mod=          -> 96f: the menus' sprite sheets, every sprite's box
   GET  /api/menusheets/page?mod=&culture=&page= -> one culture's page, as PNG
   POST /api/menusheets/replace       -> a picture into one sprite's box (backup + undo)

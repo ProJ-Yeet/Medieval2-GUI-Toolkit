@@ -6,12 +6,13 @@ import re
 
 from .. import (
     changesets, config, edit, eop as _eop, fileswap, health, i18n as _i18n, launchcheck,
-    modeldb, modeltext, modfiles, modflags, modfork, projectzip, rehearse, unitlib,
-    vegtext)
+    modeldb, modeltext, modfiles, modflags, modfork, packfiles, projectzip, rehearse,
+    unitlib, vegtext)
 from ..logutil import log
 from ..mod import ModDataError
 from ..payloads import log_page, LOG_PAGE
 from ..transfer import revert_to, undo
+from ..webstate import _progress_cancelled, _progress_over, _progress_sink
 from .table import get, post
 
 
@@ -240,6 +241,23 @@ class ModsRoutes:
         log.info("REVERT %s: undid %d newer transfer(s)",
                  res.get("dest"), res.get("count", 0))
         return self._json(res)
+
+    @get("/api/packfiles/list")
+    def _get_packfiles_list(self, u, q):
+        """The files in the archives a mod reads, a page at a time."""
+        return self._json(packfiles.service(self.registry, "list", {k: v[0] for k, v in q.items()}))
+
+    @post("/api/packfiles/plan", "/api/packfiles/apply", "/api/packfiles/file")
+    def _post_packfiles(self, u, body):
+        """Files out of the archives, into the mod (one Undo) or a folder.
+
+        ``file`` is one named file, and the textures a ``.cas`` names."""
+        job = str(body.get("job") or "")
+        try:
+            return self._json(packfiles.service(self.registry, u.path.rsplit("/", 1)[-1], body,
+                                                _progress_sink(job), lambda: _progress_cancelled(job)))
+        finally:
+            _progress_over(job)
 
     # ---- what the routes above call ----
     def _changes(self, action, body):

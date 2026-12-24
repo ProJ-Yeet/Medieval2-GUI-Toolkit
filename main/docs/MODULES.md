@@ -37,6 +37,7 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 | `fileswap.py` | One file out of a mod, or one file into it (Phase 62, B3) |
 | `projectzip.py` | A campaign as a zip, and any `data/` zip loaded back into a mod (Phase 71, D12) |
 | `gamepack.py` | The base game's `packs/*.pack`, read without unpacking them (Phase 98f) |
+| `packfiles.py` | Unpack files out of the game's `.pack` archives |
 | `vanilla.py` | The game's own copy of a data file, for the vanilla value beside a rule (96e7) |
 | `engines.py` | Parsers for the siege-engine files: `descr_engines.txt`, `descr_mounted_engines.txt` and `descr_engine_skeleton.txt` |
 | `eop.py` | EOP units: EDU blocks that live *outside* export_descr_unit.txt |
@@ -407,6 +408,7 @@ Plain scripts sharing one global scope, loaded in the order `web/index.html` lis
 | `osmmap.js` | Campaign Map: the real world behind the map (Phase 25) |
 | `osmworld.js` | Campaign Map: the world picker (Phase 87a) |
 | `packdupes.js` | duplicate animations in a mod's packs, compared and chosen (101h) |
+| `packfiles.js` | the game's .pack archives, listed and unpacked |
 | `packs.js` | unit packs - units in a zip you can send someone |
 | `portui.js` | “Port from another mod”, shared by the Traits and Ancillaries modes |
 | `projectzip.js` | a zip of files loaded back into a mod (Phase 71, D12) |

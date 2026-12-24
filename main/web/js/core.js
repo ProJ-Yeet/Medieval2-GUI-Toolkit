@@ -917,6 +917,7 @@ const MODES=[
   {id:'sheets',   icon:'📊', name:tt('sheets.title'),       hint:tt('sheets.mode_hint')},
   {id:'minor',    icon:'🗺', name:tt('core.minor_files'),   hint:tt('core.rebels_religions_cultures_traits_factions_and')},
   {id:'rawtext',  icon:'📝', name:tt('core.raw_text'),      hint:tt('core.any_file_the_toolkit_reads_as')},
+  {id:'packfiles',icon:'📦', name:tt('packfiles.title'),     hint:tt('packfiles.mode_hint')},
   {id:'health',   icon:'🩺', name:tt('core.health'),        hint:tt('core.every_check_the_toolkit_has_over')},
   {id:'changes',  icon:'🔀', name:tt('core.my_changes'),    hint:tt('core.everything_you_changed_in_a_mod')},
   {id:'sprites',  icon:'🖼', name:tt('core.sprites'),       sub:true, hint:tt('core.generate_and_wire_the_far_lod')},
@@ -1940,7 +1941,7 @@ function applyMode(persist){
         fac=state.mode==='factions',
         raw=state.mode==='rawtext',
         // whole-mod screens with no unit list: My changes (52) and Health (54)
-        own=state.mode==='changes'||state.mode==='health'||state.mode==='sheets',
+        own=state.mode==='changes'||state.mode==='health'||state.mode==='sheets'||state.mode==='packfiles',
         home=state.mode==='home';
   // Home is the one screen that is ABOUT the mods, so it does not sit under a
   // mod picker: every card carries its own.
@@ -1950,7 +1951,7 @@ function applyMode(persist){
   document.getElementById('dstWrap').style.display=(one||home)?'none':'';
   // The map has nothing to search until 16g brings the query engine, and an
   // input that does nothing is worse than no input.
-  search.style.display=(home||state.mode==='campmap'||state.mode==='changes'||state.mode==='health'
+  search.style.display=(home||state.mode==='campmap'||state.mode==='changes'||state.mode==='health'||state.mode==='packfiles'
     ||state.mode==='casmodels'||state.mode==='armory'||state.mode==='texconv'||state.mode==='animtab'||state.mode==='mounttab')?'none':'';
   selBtn.style.display=(!one||edit)?'inline-block':'none';
   selShownBtn.style.display=((!one||edit)&&state.selMode)?'inline-block':'none';
@@ -2114,6 +2115,7 @@ function render(){
   if(state.mode==='rawtext')return renderRawtext();
   if(state.mode==='changes')return renderChanges();
   if(state.mode==='health')return renderHealth();
+  if(state.mode==='packfiles')return renderPackFiles();
   // the source's model entries or mounts as tiles, not its units (trgallery.js)
   if(typeof trGalOn==='function'&&trGalOn())return trGalRender();
   // the unit list is still loading, or its load failed - which are different

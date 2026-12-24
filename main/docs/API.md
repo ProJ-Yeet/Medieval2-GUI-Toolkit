@@ -89,6 +89,8 @@ Mods as a whole: the list, their folders, health, the change log and Undo.
 | POST | `/api/undo` |  |
 | POST | `/api/repair_file` | the mend a 409 offered (Mod._read_required): only the modeldb knows one so far |
 | POST | `/api/revert` |  |
+| GET | `/api/packfiles/list` | The files in the archives a mod reads, a page at a time |
+| POST | `/api/packfiles/plan`<br>`/api/packfiles/apply`<br>`/api/packfiles/file` | Files out of the archives, into the mod (one Undo) or a folder |
 
 ## units
 

@@ -9,7 +9,7 @@ from ..logutil import log
 from ..payloads import _edit_payload, _log_summary, build_units_response
 from ..transfer import unit_model_index
 from ..webstate import (
-    _CANCELLED_JOBS, _clear_cache, _progress_cancelled, _PROGRESS_LOCK, _progress_sink,
+    _clear_cache, _progress_cancelled, _progress_over, _progress_sink,
     _strings_bin_wanted)
 from .table import get, post
 
@@ -163,8 +163,7 @@ class UnitsRoutes:
                 result = unit_sheets.service(mod, u.path.rsplit("/",1)[-1], body,
                     cancelled=lambda: _progress_cancelled(job))
             finally:
-                with _PROGRESS_LOCK:
-                    _CANCELLED_JOBS.discard(job)
+                _progress_over(job)
             if u.path.endswith(('/native_apply','/balance_apply')):
                 self.registry.invalidate(body.get('mod') or '')
             return self._json(result)

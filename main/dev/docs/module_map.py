@@ -17,7 +17,7 @@ PKG, JS, OUT = MAIN / "unittransfer", MAIN / "web" / "js", MAIN / "docs" / "MODU
 AREAS = {
     "The server": "server origin webstate registry payloads startup updater update_worker report folder_dialog",
     "Mods, saves and the log": "mod config logutil i18n modflags modfork modfiles modreport changesets cleaner "
-        "fileswap projectzip gamepack vanilla engines eop rawtext codeview gamelog",
+        "fileswap projectzip gamepack packfiles vanilla engines eop rawtext codeview gamelog",
     "Checks": "health crashrules launchcheck rehearse diplocheck educeil standcalc",
     "Text and file formats": "flatrecord keyblock leafxml localization strings stringsbin namekeys minorfiles "
         "sidefiles maptga cas casanim",

@@ -190,6 +190,12 @@ def _progress_cancelled(job: str) -> bool:
         return (job or "").strip() in _CANCELLED_JOBS
 
 
+def _progress_over(job: str) -> None:
+    """The job has ended: a cancel asked of it is not the next one's."""
+    with _PROGRESS_LOCK:
+        _CANCELLED_JOBS.discard((job or "").strip())
+
+
 def _strings_bin_wanted(body: dict) -> bool:
     """Whether to clear ``export_units.txt.strings.bin`` after this job.
 
