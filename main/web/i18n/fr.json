@@ -16332,5 +16332,6 @@
  "guided.ex_dismount_morale_doc": "Moral de l'unité quand elle est à pied.",
  "guided.ex_tier_info_doc": "Un nom par niveau d'armure, dans l'ordre : <name>.tga dans le dossier ui/unit_info de la faction. Sans nom ou sans fichier, le niveau conserve l'image propre à l'unité.",
  "guided.ex_tier_card_doc": "Un nom par niveau d'armure, dans l'ordre : #<name>.tga dans le dossier ui/unités de la faction. Sans nom ou sans fichier, le niveau conserve la carte propre à l'unité.",
- "guided.ex_soldiers_doc": "Les nombres d'une unité composée de plusieurs modèles. Les modèles figurent dans le panneau en dessous."
+ "guided.ex_soldiers_doc": "Les nombres d'une unité composée de plusieurs modèles. Les modèles figurent dans le panneau en dessous.",
+ "eng.mountedit.pool_without_skin": "{who} : aucun skin pour une faction qui le monte, ses hommes sont donc assis dans le vide : {names}"
 }

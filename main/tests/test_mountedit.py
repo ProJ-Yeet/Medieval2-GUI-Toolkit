@@ -222,6 +222,43 @@ check("not M2EX: a pool, clamp_riders, a general's seat and a 16th rider",
 check("not M2EX: a pool already there does not stop another value",
       not bad(old, "war horse", fields={"radius": "2"}))
 
+print("\n   a pool's horses and the skins of who rides them")
+MODELS = "".join(
+    f"type\t{name}\nskeleton\tfs_horse,\nmesh\tunit_models/{name}.mesh, 100\n"
+    + "".join(f"texture\t{f}, unit_models/{name}_{f}.texture, unit_models/{name}_n.texture\n" for f in who) + "\n"
+    for name, who in (("mount_rig", ["slave"]), ("mount_a", ["england", "slave"]),
+                      ("mount_b", ["russia", "slave", "merc"]), ("mount_c", ["england"])))
+
+
+def skins(m, name="war horse"):
+    row = next(r for r in mountedit.overview(m)["mounts"] if r["type"] == name)
+    return [f["message"] for f in row["findings"] if f["code"] == "skin"]
+
+
+sk = fresh()
+(sk.data / "descr_model_battle.txt").write_text(MODELS, encoding="latin-1")
+(sk.data / "descr_caps_ex.txt").write_text("model_battle_source text\n", encoding="latin-1")
+sk = Mod(sk.root)
+check("a pool nobody rides is not said to miss a skin",
+      len(sk.model_view.entries) == 4 and skins(sk) == [])
+edu = sk.data / "export_descr_unit.txt"
+edu.write_text(edu.read_text(encoding="latin-1") + unit("Knights", "War Horse"), encoding="latin-1")
+sk = Mod(sk.root)
+said = skins(sk)
+check("the horse with no skin for the unit's faction is named, with the faction",
+      len(said) == 1 and "mount_b (england)" in said[0])
+check("...and not the horses that have one, nor the entry the pool only moves by",
+      len(said) == 1 and "mount_a" not in said[0] and "mount_c" not in said[0] and "mount_rig" not in said[0])
+p = plan(sk, "war horse", pool={"skeleton": "mount_rig", "ids": ["mount_a", "mount_b"]})
+check("a save says it before it writes, and is not stopped by it",
+      not p.errors and any("mount_b (england)" in w for w in p.warnings))
+p = plan(sk, "war horse", pool={"skeleton": "mount_rig", "ids": ["mount_a", "mount_c"]})
+check("...and says nothing once the horse is out", not any("(england)" in w for w in p.warnings))
+edu.write_text(edu.read_text(encoding="latin-1").replace(
+    "mount            War Horse\n", "mount            War Horse\nattributes       sea_faring, mercenary_unit\n"),
+    encoding="latin-1")
+check("a mercenary wears the merc skin, so his owners are not asked for", skins(Mod(sk.root)) == [])
+
 print("\n   new, renamed, deleted")
 p = plan(m, "pony", action="new", name="tall pony", fields={"height": "3"})
 got = mounts.parse_text(p.mount_text)

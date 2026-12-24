@@ -14543,6 +14543,7 @@
 "eng.mountedit.one_rider": "{who}: a {cls} carries one man, so it has one rider_offset",
 "eng.mountedit.pool_needs_both": "{who}: a pool needs the entry whose skeleton it moves by, and at least one entry to show",
 "eng.mountedit.pool_too_long": "{who}: {n} entries in the pool, and the game takes {top}",
+"eng.mountedit.pool_without_skin": "{who}: no skin for a faction that rides it, so its men sit on nothing: {names}",
 "eng.mountedit.out_of_order": "{who}: its lines are not in the order the game reads them: {order}",
 "eng.mountedit.not_in_the_modeldb": "{who}: not in this mod's model entries: {names}",
 "eng.mountedit.no_such_horse": "{who}: horse_type {horse} is not a mount written above it",

@@ -371,6 +371,38 @@ def _known(mod):
         return None
 
 
+def _owners(mod) -> Dict[str, List[str]]:
+    """``mount -> the factions whose units ride it``, lower case. A mercenary
+    wears the ``merc`` skin whoever hires him, so his owners do not count."""
+    from . import edit
+    slots = set(edit.mod_faction_slots(mod))
+    out: Dict[str, List[str]] = {}
+    for u in mod.edu.units:
+        if u.mount and not u.mercenary_unit:
+            got = out.setdefault(u.mount.lower(), [])
+            got += [f for f in dict.fromkeys(x.lower() for x in u.ownership)
+                    if f not in got and (not slots or f in slots)]
+    return out
+
+
+def _skinless(s: Spec, known, owners: List[str]) -> List[dict]:
+    """The pool's entries with no skin for a faction that rides them. The game
+    falls back on no other skin, ``slave`` and ``merc`` included (seen in M2EX)."""
+    short = []
+    for name in dict.fromkeys((s.pool or {}).get("ids") or ()):
+        e = (known or {}).get(name.lower())
+        have = {t.faction.lower() for t in e.main_textures} if e else set()
+        lost = [f for f in owners if f not in have] if have else []
+        if lost:
+            short.append(f"{name} ({', '.join(lost[:4])}{'…' if len(lost) > 4 else ''})")
+    if not short:
+        return []
+    return [finding("skin", "warn", _i18n.msg(
+        "eng.mountedit.pool_without_skin",
+        "{who}: no skin for a faction that rides it, so its men sit on nothing: {names}",
+        who=s.type, names=", ".join(short[:4]) + ("…" if len(short) > 4 else "")), "models", 0)]
+
+
 def overview(mod) -> dict:
     """Every mount, its values, who rides it and what is wrong with it."""
     from . import animpack
@@ -382,6 +414,7 @@ def overview(mod) -> dict:
     for u in mod.edu.units:
         if u.mount:
             riders.setdefault(u.mount.lower(), []).append(u.type)
+    owners = _owners(mod)
     packs, _whose = animpack.packs_for(mod.data)
     rest: Dict[str, List[float]] = {}
 
@@ -405,7 +438,8 @@ def overview(mod) -> dict:
         rows.append({**s.payload(), "line": line, "entry": show.name if show else "",
                      "skeleton": skel, "root": root_of(skel),
                      "units": riders.get(m.type.lower(), []),
-                     "findings": check(s, m2ex, known, above)})
+                     "findings": check(s, m2ex, known, above)
+                     + _skinless(s, known, owners.get(m.type.lower(), []))})
         above.add(m.type.lower())
         line += m.raw.count("\n")
     return {"mod": mod.name, "file": REL, "m2ex": m2ex, "mounts": rows,
@@ -476,7 +510,10 @@ def plan(mod, body: dict):
         return p
     at = mf.mounts.index(src)
     above = {m.type.lower() for m in (mf.mounts if action == "new" else mf.mounts[:at])}
-    found = check(after, m2ex, _known(mod), above)
+    known = _known(mod)
+    found = check(after, m2ex, known, above)
+    if action != "new":
+        found += _skinless(after, known, _owners(mod).get(low, []))
     was = {f["message"].replace(before.type, name) for f in check(before, m2ex)}
     if not m2ex:
         # one that is there already is said; one put there now is refused
