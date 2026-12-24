@@ -5511,6 +5511,7 @@
 "eng.mapcheck.nothing_to_fix": "nothing to fix",
 "eng.mapcheck.owns_pixels_tiles_and_has_no": "{name} owns {pixels:,} tiles and has no settlement pixel on any of them. The engine has nowhere to put the city.",
 "eng.mapcheck.pixels_tiles_are_painted_rgb_and": "{pixels:,} tiles are painted rgb({rgb}, {rgb2}, {rgb3}) and descr_regions.txt declares no region with that colour. None of it is sea, so it is land the game has no province for.",
+"eng.mapcheck.pixels_painted_closest": "{pixels:,} tiles are painted rgb({rgb}, {rgb2}, {rgb3}) and descr_regions.txt declares no region with that colour. {name} has no tiles, and its own colour is the closest to it.",
 "eng.mapcheck.pool_names_which_is_not_a": "pool `{name}` names `{r}`, which is not a province in descr_regions.txt, so nothing is sold there",
 "eng.mapcheck.pool_sells_which_is_not_a": "pool `{name}` sells `{name2}`, which is not a unit in this mod's EDU, so nobody can ever hire it",
 "eng.mapcheck.resource_is_tail": "`{name}` is {tail}",

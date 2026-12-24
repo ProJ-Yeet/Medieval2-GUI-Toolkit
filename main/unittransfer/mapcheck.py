@@ -456,18 +456,43 @@ def _r_undeclared(ck: Check) -> Iterable[Finding]:
     idx = ck.index
     if idx is None:
         return
-    sea = campmap.sea_pixels(ck.cm)
-    for r in idx.regions:
-        if r.record is not None or not r.pixels:
-            continue
-        wet = sea.get(key(r.rgb), 0)
-        if wet * 2 >= r.pixels:
-            continue
+    painted = _undeclared(ck)
+    pairs = {r.rgb: rec for r, rec, _ in pair_colours(painted, idx.empty_records)}
+    for r in painted:
+        own = pairs.get(r.rgb)
+        said = dict(pixels=r.pixels, rgb=r.rgb[0], rgb2=r.rgb[1], rgb3=r.rgb[2])
         yield Finding(
             "region.undeclared", "fatal",
-            _i18n.msg("eng.mapcheck.pixels_tiles_are_painted_rgb_and", "{pixels:,} tiles are painted rgb({rgb}, {rgb2}, {rgb3}) and descr_regions.txt declares no region with that colour. None of it is sea, so it is land the game has no province for.", pixels=r.pixels, rgb=r.rgb[0], rgb2=r.rgb[1], rgb3=r.rgb[2]),
+            _i18n.msg("eng.mapcheck.pixels_painted_closest", "{pixels:,} tiles are painted rgb({rgb}, {rgb2}, {rgb3}) and descr_regions.txt declares no region with that colour. {name} has no tiles, and its own colour is the closest to it.", name=own.name, **said) if own else
+            _i18n.msg("eng.mapcheck.pixels_tiles_are_painted_rgb_and", "{pixels:,} tiles are painted rgb({rgb}, {rgb2}, {rgb3}) and descr_regions.txt declares no region with that colour. None of it is sea, so it is land the game has no province for.", **said),
             file=ck.rel("map_regions.tga"), tile=r.anchor,
-            what=f"{r.rgb[0]},{r.rgb[1]},{r.rgb[2]}")
+            what=f"{r.rgb[0]},{r.rgb[1]},{r.rgb[2]}", fix="region_colour" if own else "")
+
+
+def _undeclared(ck: Check) -> List[campmap.Region]:
+    """The land colours no record claims."""
+    sea = campmap.sea_pixels(ck.cm)
+    return [r for r in ck.index.regions if r.record is None and r.pixels
+            and sea.get(key(r.rgb), 0) * 2 < r.pixels]
+
+
+def pair_colours(painted: Sequence[campmap.Region], records: Sequence[campmap.RegionRecord]
+                 ) -> List[Tuple[campmap.Region, campmap.RegionRecord, int]]:
+    """Which painted colour nobody declared belongs to which province with no
+    tiles: each to one, the closest first, and none further apart than 80 over
+    the three channels. From Mylae's M2TW Editor (RegionColorDetector.jsx),
+    which takes them in map order; here land with a settlement goes to the
+    provinces that need one before a stray tile can take their place."""
+    near = sorted(((bool(r.settlement) == rec.wasteland, gap, -r.pixels, i, j)
+                   for i, r in enumerate(painted) for j, rec in enumerate(records)
+                   for gap in [sum(abs(a - b) for a, b in zip(r.rgb, rec.rgb))] if gap < 80))
+    out, had, given = [], set(), set()
+    for _, gap, _, i, j in near:
+        if i not in had and j not in given:
+            had.add(i)
+            given.add(j)
+            out.append((painted[i], records[j], gap))
+    return out
 
 
 @rule("region.record", "Region record fields", "warn",
@@ -2062,6 +2087,16 @@ FIXES: Dict[str, dict] = {
                 "feature at all. The tile goes back to being the sea its "
                 "altitude already says it is; nothing else on the layer moves.",
     },
+    "region_colour": {
+        "label": "Give provinces with no tiles the colour the map paints them in",
+        "rule": "region.undeclared",
+        "file": "descr_regions.txt",
+        "what": "Each painted colour nobody declares goes to the province with "
+                "no tiles whose own colour is closest (Mylae's colour match). "
+                "Only that province's colour line changes; the picture does "
+                "not. The plan names every province and both colours, so read "
+                "it before writing.",
+    },
     "crossing_smooth": {
         "label": "Smooth the ground around uneven river crossings",
         "button": "Smooth",
@@ -2245,6 +2280,8 @@ def plan_fix(mod, codes: Sequence[str], cm: Optional[CampaignMap] = None,
         _plan_heights(ck, p)
     if found.get("ford_none"):
         _plan_fords(ck, p, [f.tile for f in found["ford_none"] if f.tile])
+    if found.get("region_colour"):
+        _plan_colours(ck, p, {f.what for f in found["region_colour"]})
     if found.get("crossing_smooth"):
         _plan_smooth(ck, p, [f.tile for f in found["crossing_smooth"] if f.tile])
     if found.get("river_repair"):
@@ -2343,6 +2380,20 @@ def _plan_fords(ck: Check, p: FixPlan, tiles: Sequence[Tuple[int, int]]) -> None
     p.images[ck.rel("map_features.tga")] = img
     p.changes.append(f"map_features.tga: {moved:,} river crossing(s) standing "
                      f"in open water cleared to no feature")
+
+
+def _plan_colours(ck: Check, p: FixPlan, chosen: Set[str]) -> None:
+    """The colour line of each province :func:`pair_colours` found the land of."""
+    rf = ck.cm.regions
+    lines = list(rf.lines)
+    for r, rec, _ in pair_colours(_undeclared(ck), ck.index.empty_records):
+        if ",".join(map(str, r.rgb)) not in chosen:
+            continue
+        new = " ".join(map(str, r.rgb))
+        campmap._set_line(lines, rec.rgb_line, new)
+        p.changes.append(f"descr_regions.txt: {rec.name}'s colour {' '.join(map(str, rec.rgb))} -> {new}, "
+                         f"{r.pixels:,} tile(s){'' if r.settlement else ', no settlement on them'}")
+    p.text[ck.rel("descr_regions.txt")] = rf.newline.join(lines) + (rf.newline if rf.trailing_newline else "")
 
 
 def _plan_smooth(ck: Check, p: FixPlan, tiles: Sequence[Tuple[int, int]]) -> None:
@@ -2549,8 +2600,10 @@ def apply_fix(p: FixPlan, expect: Optional[str] = None) -> dict:
     # deletes it: the game reads the binary in preference to the text. The one
     # beside the layer that changed - a campaign that ships its own heights
     # ships its own map.rwm, and that is the one it would load.
-    for rw in sorted({str(Path(rel).parent.as_posix() + "/" + Path(RWM_REL).name)
-                      for rel in p.data}):
+    # Every one compiled from a changed descr_regions.txt goes as well.
+    stale = {r for rel in p.text if rel.endswith("descr_regions.txt") for r in campmap.stale_rwm(mod, rel)}
+    for rw in sorted(stale | {str(Path(rel).parent.as_posix() + "/" + Path(RWM_REL).name)
+                              for rel in p.data}):
         rwm = Path(mod.data) / rw
         if rwm.exists():
             keep(rw)

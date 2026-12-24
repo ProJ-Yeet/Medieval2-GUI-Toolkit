@@ -1064,6 +1064,49 @@ check("and every other tile of the layer is what it was",
       all(after_px[x, y] == (0, 0, 0)
           for y in range(H) for x in range(W)))
 
+print("\n31b) a province whose colour is not the one the map is painted in")
+colroot = tmp / "mods" / "ColourFix"
+shutil.copytree(clean_root, colroot)
+edit(colroot / "data", campmap.REGIONS_REL, "\t40 50 60", "\t44 55 66")
+rwm = colroot / "data" / campmap.RWM_REL
+rwm.write_bytes(b"compiled")
+colmod = Mod(colroot)
+was_text = (colroot / "data" / campmap.REGIONS_REL).read_bytes()
+und = [f for f in mapcheck.run(colmod, use_baseline=False).findings if f.code == "region.undeclared"]
+check("the painted colour is offered the repair, and says which province it is closest to",
+      len(und) == 1 and und[0].fix == "region_colour" and "B_Province" in und[0].message)
+cp = mapcheck.plan_fix(colmod, ["region_colour"])
+check(f"the plan names the province and both colours: {(cp.changes or ['-'])[0]}",
+      cp.payload()["ok"] and "B_Province" in cp.changes[0] and "44 55 66" in cp.changes[0]
+      and "40 50 60" in cp.changes[0])
+check("it writes descr_regions.txt and no picture, and nothing yet",
+      list(cp.text) == [campmap.REGIONS_REL] and not cp.data
+      and (colroot / "data" / campmap.REGIONS_REL).read_bytes() == was_text)
+done = mapcheck.apply_fix(cp, cp.digest())
+check("one line of the file is another", (colroot / "data" / campmap.REGIONS_REL).read_bytes()
+      == was_text.replace(b"\t44 55 66", b"\t40 50 60"))
+check("the compiled map goes too, or the game would load the old colour",
+      not rwm.exists() and campmap.RWM_REL in done["record"]["manifest"]["deleted"])
+check("both findings are gone", not {"region.undeclared", "region.no_pixels"}
+      & {f.code for f in mapcheck.run(colmod, use_baseline=False).findings})
+
+farroot = tmp / "mods" / "ColourFar"
+shutil.copytree(clean_root, farroot)
+edit(farroot / "data", campmap.REGIONS_REL, "\t40 50 60", "\t240 250 60")
+check("a colour nothing like the province's is not offered as its",
+      all(not f.fix for f in mapcheck.run(Mod(farroot), use_baseline=False).findings
+          if f.code == "region.undeclared"))
+rec = lambda name, rgb, waste=False: campmap.RegionRecord(name=name, rgb=rgb, wasteland=waste)
+reg = lambda rgb, px, city: campmap.Region(rgb=rgb, pixels=px, settlement=(1, 1) if city else None)
+pairs = lambda regs, recs: {r.rgb: p.name for r, p, _ in mapcheck.pair_colours(regs, recs)}
+check("the closest pair is made first, whatever order they come in",
+      pairs([reg((10, 10, 30), 9, True), reg((10, 10, 12), 9, True)],
+            [rec("Near", (10, 10, 10)), rec("Other", (10, 10, 50))])
+      == {(10, 10, 12): "Near", (10, 10, 30): "Other"})
+check("a stray tile with no city does not take the place of the land that has one",
+      pairs([reg((10, 10, 11), 1, False), reg((10, 10, 20), 90, True)], [rec("Town", (10, 10, 10))])
+      == {(10, 10, 20): "Town"})
+
 again = mapcheck.run(fordmod, use_baseline=False)
 check("the finding is gone on a re-run, which is what a repair has to mean",
       "feature.ford_in_sea" not in {f.code for f in again.findings})
