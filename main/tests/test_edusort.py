@@ -176,7 +176,8 @@ check("a mark outside the EDU encoding is rejected before apply can write",
 shutil.rmtree(work, ignore_errors=True)
 
 print("\n== the sorter, on every installed mod ==")
-mods = [m for m in _realmod.installed()
+# the sort follows the mod's own faction order, so it needs its roster
+mods = [m for m in _realmod.installed(need="descr_sm_factions.txt")
         if (m / "data" / "export_descr_unit.txt").is_file()]
 if not mods:
     print("  (no installed mod with an EDU - the sweep is skipped)")

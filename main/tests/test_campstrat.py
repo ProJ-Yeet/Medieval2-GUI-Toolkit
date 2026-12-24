@@ -393,22 +393,32 @@ else:
 
             if mod.name.lower().startswith("divide_and_conquer"):
                 print("    (DaC: the numbers this phase was scoped against)")
-                check("13,153 newlines, 13,154 lines, and no trailing newline",
-                      len(f.lines) == 13154 and not f.trailing_newline)
+                # the counts below that a later DaC changed are asserted only on
+                # the file they were measured on, told apart by its length
+                measured = len(f.lines) == 13154
+                if not measured:
+                    print(f"    SKIPPED part: {name}'s counts of one DaC build - "
+                          f"needs the 13,154-line descr_strat.txt, this one has "
+                          f"{len(f.lines):,}")
+                if measured:
+                    check("13,153 newlines, 13,154 lines, and no trailing newline",
+                          not f.trailing_newline)
                 check("105 forts, 295 watchtowers, 1,131 resources",
                       (c["fort"], c["watchtower"], c["resource"]) == (105, 295, 1131))
-                check("305 characters, 1,468 units, 79 relatives",
-                      (c["character"], c["unit"], c["relative"]) == (305, 1468, 79))
+                if measured:
+                    check("305 characters, 1,468 units, 79 relatives",
+                          (c["character"], c["unit"], c["relative"]) == (305, 1468, 79))
                 check("812 faction_standings, 57 faction_relationships",
                       (c["faction_standings"], c["faction_relationships"]) == (812, 57))
-                check("31 factions, 199 settlements, 1,044 buildings, "
-                      "286 armies, 161 character_records, 126 regions",
-                      (c["faction"], c["settlement"], c["building"], c["army"],
-                       c["character_record"], c["region"])
-                      == (31, 199, 1044, 286, 161, 126))
-                check("the nine lines DaC itself got wrong are all reported",
-                      sorted({line + 1 for line, _, _ in f.problems})
-                      == [3747, 5376, 8464, 9703, 9983, 10438, 10581, 10947, 10948])
+                if measured:
+                    check("31 factions, 199 settlements, 1,044 buildings, "
+                          "286 armies, 161 character_records, 126 regions",
+                          (c["faction"], c["settlement"], c["building"], c["army"],
+                           c["character_record"], c["region"])
+                          == (31, 199, 1044, 286, 161, 126))
+                    check("the nine lines DaC itself got wrong are all reported",
+                          sorted({line + 1 for line, _, _ in f.problems})
+                          == [3747, 5376, 8464, 9703, 9983, 10438, 10581, 10947, 10948])
 
 print("\n== everything that stands on a tile (17d) ==")
 # The markers layer draws `campstrat.markers`, so what it may draw is what this

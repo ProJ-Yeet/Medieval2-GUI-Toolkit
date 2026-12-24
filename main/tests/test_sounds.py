@@ -57,6 +57,7 @@ def use_temp_config():
 
 
 def main():
+    _realmod.need(DAC)
     use_temp_config()
 
     # ---------- A: parse is lossless ----------
@@ -190,58 +191,59 @@ def main():
         [{"unit": mute, "accent": d.accent, "class": d.voice_class}]))
     check("adding with no donor is an error", bool(nodonor.errors))
 
-    # ---------- F: sound options on a transfer ----------
-    print("\n=== F: transfer sound modes ===")
-    src = Mod(TATR)
-    dest = Mod(make_temp_mod(DAC))
-    base = next(u.type for u in dest.edu.units
-                if u.kind() == "Infantry" and dest.sounds.get(u.type))
-    unit = next(u.type for u in src.edu.units
-                if u.kind() == "Infantry" and u.type not in dest.edu.by_type())
-    bentry = dest.sounds.get(base)
+    if _realmod.part("F, F2: sound options on a transfer", TATR):
+        # ---------- F: sound options on a transfer ----------
+        print("\n=== F: transfer sound modes ===")
+        src = Mod(TATR)
+        dest = Mod(make_temp_mod(DAC))
+        base = next(u.type for u in dest.edu.units
+                    if u.kind() == "Infantry" and dest.sounds.get(u.type))
+        unit = next(u.type for u in src.edu.units
+                    if u.kind() == "Infantry" and u.type not in dest.edu.by_type())
+        bentry = dest.sounds.get(base)
 
-    p = plan_transfer(src, unit, dest, TransferOptions(base_type=base, sound_mode="base"))
-    check("base mode copies the base's voice", p.sound_action == "copy")
-    check("it uses the base as donor", p.sound_donor == base)
-    check("accent/class come from the base's entry",
-          (p.sound_accent, p.sound_class) == (bentry.accent, bentry.voice_class))
+        p = plan_transfer(src, unit, dest, TransferOptions(base_type=base, sound_mode="base"))
+        check("base mode copies the base's voice", p.sound_action == "copy")
+        check("it uses the base as donor", p.sound_donor == base)
+        check("accent/class come from the base's entry",
+              (p.sound_accent, p.sound_class) == (bentry.accent, bentry.voice_class))
 
-    p_none = plan_transfer(src, unit, dest, TransferOptions(sound_mode="none"))
-    check("none mode writes nothing", p_none.sound_action == "none" and not p_none.sound_text)
+        p_none = plan_transfer(src, unit, dest, TransferOptions(sound_mode="none"))
+        check("none mode writes nothing", p_none.sound_action == "none" and not p_none.sound_text)
 
-    p_nobase = plan_transfer(src, unit, dest, TransferOptions(sound_mode="base"))
-    check("base mode with no base is reported, not silent",
-          p_nobase.sound_action == "no_base" and not p_nobase.sound_text)
+        p_nobase = plan_transfer(src, unit, dest, TransferOptions(sound_mode="base"))
+        check("base mode with no base is reported, not silent",
+              p_nobase.sound_action == "no_base" and not p_nobase.sound_text)
 
-    p_unit = plan_transfer(src, unit, dest,
-                           TransferOptions(sound_mode="unit", sound_donor=base))
-    check("unit mode copies the named donor", p_unit.sound_action == "copy")
-    check("a different base than the voice donor is allowed",
-          plan_transfer(src, unit, dest,
-                        TransferOptions(base_type=base, sound_mode="unit",
-                                        sound_donor=bentry.name)).sound_donor == bentry.name)
+        p_unit = plan_transfer(src, unit, dest,
+                               TransferOptions(sound_mode="unit", sound_donor=base))
+        check("unit mode copies the named donor", p_unit.sound_action == "copy")
+        check("a different base than the voice donor is allowed",
+              plan_transfer(src, unit, dest,
+                            TransferOptions(base_type=base, sound_mode="unit",
+                                            sound_donor=bentry.name)).sound_donor == bentry.name)
 
-    p_missing = plan_transfer(src, unit, dest,
-                              TransferOptions(sound_mode="unit", sound_donor="No Such Unit"))
-    check("an unknown donor warns instead of failing the transfer",
-          p_missing.sound_action == "missing" and not p_missing.sound_text)
+        p_missing = plan_transfer(src, unit, dest,
+                                  TransferOptions(sound_mode="unit", sound_donor="No Such Unit"))
+        check("an unknown donor warns instead of failing the transfer",
+              p_missing.sound_action == "missing" and not p_missing.sound_text)
 
-    print("\n=== F2: apply + undo a transfer that carries a voice ===")
-    eds_before = dest.eds_path.read_bytes()
-    plan = plan_transfer(src, unit, dest, TransferOptions(base_type=base, sound_mode="base"))
-    rec = apply_transfer(plan)
-    live = Mod(dest.root)
-    entry = live.sounds.get(plan.resolved_type)
-    check("the transferred unit has a voice entry", entry is not None)
-    check("in the base's block",
-          entry and (entry.accent, entry.voice_class) == (bentry.accent, bentry.voice_class))
-    accent, cls = S.unit_voice_fields(live.edu.by_type()[plan.resolved_type])
-    check("its EDU accent/voice_type were pinned to match",
-          (accent, cls) == (bentry.accent, bentry.voice_class))
-    check("the voice bank was backed up", S.EDS_REL in rec["manifest"]["backed_up"])
-    undo(rec["id"])
-    check("undo restores the voice bank byte-exact",
-          (dest.root / "data" / S.EDS_REL).read_bytes() == eds_before)
+        print("\n=== F2: apply + undo a transfer that carries a voice ===")
+        eds_before = dest.eds_path.read_bytes()
+        plan = plan_transfer(src, unit, dest, TransferOptions(base_type=base, sound_mode="base"))
+        rec = apply_transfer(plan)
+        live = Mod(dest.root)
+        entry = live.sounds.get(plan.resolved_type)
+        check("the transferred unit has a voice entry", entry is not None)
+        check("in the base's block",
+              entry and (entry.accent, entry.voice_class) == (bentry.accent, bentry.voice_class))
+        accent, cls = S.unit_voice_fields(live.edu.by_type()[plan.resolved_type])
+        check("its EDU accent/voice_type were pinned to match",
+              (accent, cls) == (bentry.accent, bentry.voice_class))
+        check("the voice bank was backed up", S.EDS_REL in rec["manifest"]["backed_up"])
+        undo(rec["id"])
+        check("undo restores the voice bank byte-exact",
+              (dest.root / "data" / S.EDS_REL).read_bytes() == eds_before)
 
     ok = all(results)
     print(f"\n{'ALL PASS' if ok else 'FAILURES'}  ({sum(results)}/{len(results)})")

@@ -304,9 +304,11 @@ except pr.PortError as e:
 
 
 print("\nthe real mods")
-mods = _realmod.installed()
+mods = [m for m in _realmod.installed(need="export_descr_character_traits.txt")
+        if (m / "data" / "export_descr_ancillaries.txt").is_file()]
 if len(mods) < 2:
-    print("  (fewer than two mods installed - nothing to sweep)")
+    print("  SKIPPED part: porting between real mods - needs two installed mods "
+          "with their own trait and ancillary files")
 else:
     a, b = Mod(mods[0]), Mod(mods[1])
     for kind_id in ("traits", "ancillaries"):

@@ -48,7 +48,11 @@ def reference_models():
 print("\nReference models (in this repo, no game needed)")
 
 models = reference_models()
-check(f"the seven template meshes are present ({len(models)} found)", len(models) == 7)
+if not models:
+    print("  SKIPPED part: the reference models - needs the .mesh files under "
+          "Reference/TWCenter/, a download the repo does not carry")
+else:
+    check(f"the seven template meshes are present ({len(models)} found)", len(models) == 7)
 
 decoded = {}
 for path in models:
@@ -57,8 +61,9 @@ for path in models:
     except mesh.MeshError as e:
         check(f"{path.name} decodes", False)
         print(f"          {e}")
-check(f"every one of them decodes ({len(decoded)}/{len(models)})",
-      len(decoded) == len(models) and models)
+if models:
+    check(f"every one of them decodes ({len(decoded)}/{len(models)})",
+          len(decoded) == len(models))
 
 horse = decoded.get("mount_barded_horse_lod0.mesh")
 if horse is not None:
@@ -174,8 +179,9 @@ if models:
     struct.pack_into("<I", broken, 0x49, 0x7FFFFFFF)
     refuses("a mesh whose group count is corrupt", bytes(broken))
 
-check("probe names a .mesh without decoding it",
-      models and mesh.probe(models[0]) == "mesh")
+if models:
+    check("probe names a .mesh without decoding it",
+          mesh.probe(models[0]) == "mesh")
 check("probe names a .cas too",
       mesh.probe_bytes(mesh.CAS_SIGNATURE + bytes(64)) == "cas")
 check("probe says nothing about a file that is neither",

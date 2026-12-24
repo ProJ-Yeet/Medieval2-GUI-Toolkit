@@ -33,14 +33,16 @@ from unittransfer import config, modeldb
 from unittransfer.mod import Mod
 from unittransfer.transfer import TransferOptions, plan_transfer, apply_transfer
 
-from tests._realmod import pick
+from tests._realmod import another, pick
 
 # A source with mounted units and a destination to copy into. The names below
 # are the pair this was written against; either falls back to whatever is
 # installed, so the run says what it proved instead of dying on a missing mod.
 DST = pick("Divide_and_Conquer_EUR", need="export_descr_unit.txt")
-SRC = pick("Third_Age_6", "Third_Age_Reforged", exclude=[DST],
-           need="export_descr_unit.txt")
+SRC = another(DST, "Third_Age_6", "Third_Age_Reforged")
+if SRC is None:
+    print(f"SKIPPED - needs a second whole mod installed beside {DST.name}")
+    sys.exit(0)
 
 ok = []
 def check(label, cond):

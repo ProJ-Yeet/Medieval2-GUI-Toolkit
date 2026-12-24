@@ -352,7 +352,10 @@ check("a key the file has not got is created rather than refused",
       == ["IMPERIAL_CAMPAIGN_NO_SUCH_FACTION_TITLE"])
 
 # --- M6
-if (dest / "data" / mrel).exists():
+movies = cf.read_movies(mod, camp)[0] if (dest / "data" / mrel).exists() else None
+if movies is None or not movies.records:
+    print(f"  SKIPPED part: M6 movie edits - {src.name} has no faction movie block to edit")
+else:
     before = (dest / "data" / mrel).read_bytes()
     m, _ = cf.read_movies(mod, camp)
     who = m.records[0].faction

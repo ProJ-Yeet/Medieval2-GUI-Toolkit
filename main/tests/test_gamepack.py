@@ -107,7 +107,13 @@ if not gamepack.pack_paths(G):
 else:
     print("\nthe installed game's packs")
     packs = gamepack.packs(G)
-    check("seven packs indexed", len(packs) == 7)
+    on_disk = gamepack.pack_paths(G)
+    check(f"all {len(on_disk)} packs indexed", len(packs) == len(on_disk))
+    # the two counts below were measured on an install holding seven packs
+    seven = len(on_disk) == 7
+    if not seven:
+        print(f"  SKIPPED part: pack and unpatched-file counts - needs the seven-pack "
+              f"install they were measured on, this one has {len(on_disk)}")
     rnd = random.Random(98)
     good = n = 0
     for pk in packs:
@@ -119,8 +125,9 @@ else:
     # reads it instead; a few were left as they were packed, and those agree
     same = [name for pk in packs for name in pk.entries
             if (G / name).is_file() and gamepack.read_bytes(name, G) == (G / name).read_bytes()]
-    check(f"{len(same)} files the game also keeps loose, unpatched, are byte for byte the same",
-          len(same) >= 5)
+    if seven:
+        check(f"{len(same)} files the game also keeps loose, unpatched, are byte for byte the same",
+              len(same) >= 5)
 
     from unittransfer import buildings
     ui = buildings.GameUi(G, packs)

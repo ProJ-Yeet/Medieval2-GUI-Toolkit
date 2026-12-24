@@ -21,7 +21,8 @@ from unittransfer import config, modeldb
 from unittransfer.server import Registry, Handler, _Server
 
 MODS = _realmod.mods()
-TATR = MODS / "Third_Age_Reforged"
+#: any full-sized mod will do; the suite was written against the first
+TATR = _realmod.one_of("Third_Age_Reforged", "Divide_and_Conquer_EUR")
 BASE = ""          # set once the server has bound (port 0 = let the OS pick a free one;
                    # a fixed port hits Windows' shifting reserved-port ranges)
 

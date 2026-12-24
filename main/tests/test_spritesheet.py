@@ -258,7 +258,7 @@ shutil.rmtree(tmp, ignore_errors=True)
 print("\n=== 4. the installed mods, read-only ===")
 from tests import _realmod                                          # noqa: E402
 
-mods = _realmod.installed()
+mods = _realmod.installed(need="descr_sm_factions.txt")
 if not mods:
     print("  [skip] no installed mod")
 for path in mods:

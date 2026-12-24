@@ -27,6 +27,7 @@ from unittransfer.transfer import (TransferOptions, plan_transfer,  # noqa: E402
 MODS = _realmod.mods()
 TATR = MODS / "Third_Age_Reforged"
 DAC = MODS / "Divide_and_Conquer_EUR"
+_realmod.need(TATR, DAC)
 UNIT = "Uruk-Hai Crossbow"
 SPR = "unit_sprites/france_Uruk_Crossbow_sprite.spr"
 NEW = "unit_sprites/france_Uruk_Crossbow_thir_sprite.spr"

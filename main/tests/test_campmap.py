@@ -625,10 +625,16 @@ else:
             print("    (DaC: the numbers this phase was scoped against)")
             check("202 unique colours in map_regions.tga", colours == 202)
             check("199 settlement pixels", len(idx.settlements) == 199)
-            check("77 port pixels", len(idx.ports) == 77)
-            check("198 records, 197 of them in the legion form",
-                  len(cm.regions.records) == 198
-                  and sum(1 for r in cm.regions.records if r.legion_line >= 0) == 197)
+            # a later DaC added a province with a port: these two are asserted
+            # only on the build they were measured on, told apart by its records
+            if len(cm.regions.records) == 198:
+                check("77 port pixels", len(idx.ports) == 77)
+                check("198 records, 197 of them in the legion form",
+                      sum(1 for r in cm.regions.records if r.legion_line >= 0) == 197)
+            else:
+                print(f"    SKIPPED part: port and record counts of one DaC build - "
+                      f"needs the 198-record descr_regions.txt, this one has "
+                      f"{len(cm.regions.records)}")
             # Phase 40. This read as one orphan, at image (339,65), and was
             # written down here as a fact about DaC. It was a fact about this
             # module: the marker is Erebor's, and ` Erebor_Province` has a

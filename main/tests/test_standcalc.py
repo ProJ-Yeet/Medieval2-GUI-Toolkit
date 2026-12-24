@@ -40,7 +40,7 @@ check("a protectorate counts as allied (the game starts the two allied)",
 check("the rebels are left out on both sides",
       "slave" not in got and all("slave" not in c for c in got.values()))
 
-print("\n2) what is kept, what is skipped")
+print("\n2) what is kept, what is left out")
 got = standcalc.compute(F, {}, {}, {"england": {"slave": -1.0, "france": 0.3}})
 check("no religion or culture known and nothing stated: no new cell is written",
       got["france"] == {} and "milan" not in got["england"])

@@ -34,11 +34,13 @@ from unittransfer.mod import Mod
 from unittransfer.transfer import (TransferOptions, apply_transfer, plan_transfer,
                                    unit_model_index, undo)
 
-from tests._realmod import pick
+from tests._realmod import another, pick
 
 DST_MOD = pick("Divide_and_Conquer_EUR", need="export_descr_unit.txt")
-SRC_MOD = pick("Third_Age_6", "Third_Age_Reforged", exclude=[DST_MOD],
-               need="export_descr_unit.txt")
+SRC_MOD = another(DST_MOD, "Third_Age_6", "Third_Age_Reforged")
+if SRC_MOD is None:
+    print(f"SKIPPED - needs a second whole mod installed beside {DST_MOD.name}")
+    sys.exit(0)
 
 ok = []
 

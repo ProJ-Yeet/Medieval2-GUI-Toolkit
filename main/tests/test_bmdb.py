@@ -31,7 +31,8 @@ from unittransfer.mod import Mod
 from unittransfer.transfer import undo
 
 MODS = _realmod.mods()
-TATR = MODS / "Third_Age_Reforged"
+#: any full-sized mod will do; the suite was written against the first
+TATR = _realmod.one_of("Third_Age_Reforged", "Divide_and_Conquer_EUR")
 
 ok = []
 def check(label, cond):

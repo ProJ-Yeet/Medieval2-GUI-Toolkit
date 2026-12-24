@@ -261,15 +261,21 @@ else:
             print("    (DaC: the numbers 16c was measured against)")
             check("510x487, 200 numbered regions", (man["width"], man["height"]) == (510, 487)
                   and len(ids) == 200)
-            check("the ocean is one undeclared colour, 73,904 of its 73,950 tiles sea",
-                  any(r["pixels"] == 73950 and r["sea"] == 73904 and not r["declared"]
-                      for r in man["regions"]))
-            check("and the other undeclared colour is the 517-tile province with "
-                  "NOT ONE sea tile in it - the hole 16a found, now measured",
-                  [(h["rgb"], h["pixels"], h["sea"]) for h in holes]
-                  == [[100, 160, 100], 517, 0] or
-                  [(tuple(h["rgb"]), h["pixels"], h["sea"]) for h in holes]
-                  == [((100, 160, 100), 517, 0)])
+            # the sea counts are one DaC build's, told apart by its records
+            records = len(campmap.CampaignMap(mod).regions.records)
+            if records != 198:
+                print(f"    SKIPPED part: sea counts of one DaC build - needs the "
+                      f"198-record descr_regions.txt, this one has {records}")
+            else:
+                check("the ocean is one undeclared colour, 73,904 of its 73,950 tiles sea",
+                      any(r["pixels"] == 73950 and r["sea"] == 73904 and not r["declared"]
+                          for r in man["regions"]))
+                check("and the other undeclared colour is the 517-tile province with "
+                      "NOT ONE sea tile in it - the hole 16a found, now measured",
+                      [(h["rgb"], h["pixels"], h["sea"]) for h in holes]
+                      == [[100, 160, 100], 517, 0] or
+                      [(tuple(h["rgb"]), h["pixels"], h["sea"]) for h in holes]
+                      == [((100, 160, 100), 517, 0)])
             check("water_surface is 1021x975 and is NOT claimed to be on the grid",
                   any(l["code"] == "water_surface" and l["native"] == [1021, 975]
                       and not l["aligned"] for l in man["layers"]))

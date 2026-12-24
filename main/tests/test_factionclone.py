@@ -67,6 +67,16 @@ check(f"the probe name is not already taken ({NEW})", NEW not in slots)
 # ---------------------------------------------------------------------------
 # the plan over the real mod
 
+# a mod holding all of the engine's faction slots cannot take a clone. That is
+# checked, and the rest then runs as an M2EX mod, which has no such ceiling
+full = len(roster.records) >= fa.FACTION_LIMIT
+if full:
+    mod.m2ex = False
+    check("a full roster refuses a clone",
+          bool(fc.plan(mod, {"source": DONOR, "new": NEW}).errors))
+    mod.m2ex = True
+    print(f"     {len(slots)} factions: the rest runs as if marked M2EX")
+
 plan = fc.plan(mod, {"source": DONOR, "new": NEW})
 check("the plan has no errors", not plan.errors)
 check("the plan would write something", plan.touched())
@@ -431,6 +441,8 @@ for rel in [fa.REL, "text/campaign_descriptions.txt", "text/campaign_description
     if (Path(mod.data) / rel).is_file():
         _sh.copy2(Path(mod.data) / rel, w91 / "data" / rel)
 m91 = Mod(w91)
+if full:
+    m91.m2ex = True
 p91 = fc.plan(m91, {"source": DONOR, "new": NEW, "label": "Probe", "art": False})
 before = {j.rel: (w91 / "data" / j.rel).read_bytes() for j in wins}
 res = fc.apply(p91)

@@ -26,6 +26,7 @@ from unittransfer.transfer import (MERC_ATTR, MERC_CARD_DIR, MERC_INFO_DIR,
 
 MODS = _realmod.mods()
 TATR, DAC = MODS / "Third_Age_Reforged", MODS / "Divide_and_Conquer_EUR"
+_realmod.need(TATR, DAC)
 
 ok = []
 

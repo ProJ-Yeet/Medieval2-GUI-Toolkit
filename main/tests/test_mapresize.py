@@ -294,7 +294,7 @@ check("margins of 0 are refused rather than rewriting the map",
 
 # ---- 3) the installed mods, round trip in memory ---------------------------
 print("\n3) every installed map: grow it and shrink it back, and nothing changed")
-for rroot in _realmod.installed():
+for rroot in _realmod.installed(need="world/maps/base/descr_regions.txt"):
     rmod = Mod(rroot)
     home, camps = mapresize.members(rmod)
     m = {"north": 2, "south": 3, "west": 4, "east": 1}

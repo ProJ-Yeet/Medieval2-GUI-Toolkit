@@ -76,11 +76,11 @@ for c in checks:
     print("   ", c.line())
 check("nothing fatal failed", startup.report(checks))
 if _realmod.GAME_FOUND:
-    check("MED2 root check lists both mods",
-          "Divide_and_Conquer_EUR" in by_name(checks, "MED2 root").detail
-          and "Third_Age_Reforged" in by_name(checks, "MED2 root").detail)
+    detail = by_name(checks, "MED2 root").detail
+    check("MED2 root check lists the installed mods",
+          all(m.name in detail for m in _realmod.installed()))
 else:
-    print("  SKIPPED: no Medieval II install found, so no mods to list")
+    print("  SKIPPED part: the list of installed mods - no Medieval II install found")
 check("free port reported free", by_name(checks, f"port {port}").ok)
 
 # ---- MED2 root problems are warnings, not fatal -------------------------
@@ -183,16 +183,19 @@ check("…even when nobody passed --port at all",
 # ---- icon prewarm -------------------------------------------------------
 print("\n== icon prewarm ==")
 icon_cache = Path(_tmp.mkdtemp(prefix="ut_icons_"))
-if _realmod.GAME_FOUND:
+#: a full-sized mod's cards to convert; a small add-on has too few to time
+CARDS = next((n for n in ("Third_Age_Reforged", "Divide_and_Conquer_EUR")
+              if (_realmod.MODS / n / "data").is_dir()), None)
+if CARDS:
     config.save_settings(med2_root=str(GAME))
     reg = server.Registry(icon_cache)
     t0 = time.monotonic()
-    cold = startup.prewarm_icons(reg, ["Third_Age_Reforged"])
+    cold = startup.prewarm_icons(reg, [CARDS])
     cold_s = time.monotonic() - t0
     check(f"cold cache converted {cold} cards in {cold_s:.1f}s", cold > 300)
     check("PNGs actually written", len(list(icon_cache.glob("*.png"))) >= cold)
     t0 = time.monotonic()
-    warm = startup.prewarm_icons(reg, ["Third_Age_Reforged"])
+    warm = startup.prewarm_icons(reg, [CARDS])
     warm_s = time.monotonic() - t0
     check(f"warm cache converted nothing ({warm_s:.2f}s)", warm == 0)
     check("warm pass is much faster than cold", warm_s < cold_s / 3)
@@ -200,7 +203,7 @@ if _realmod.GAME_FOUND:
           startup.prewarm_icons(reg, ["No_Such_Mod"]) == 0)
     shutil.rmtree(icon_cache, ignore_errors=True)
 else:
-    print("  SKIPPED: no Medieval II install found, so no cards to convert")
+    print("  SKIPPED part: icon prewarm timing - no full-sized mod is installed")
 
 stop = {"v": False}
 icon_cache2 = Path(_tmp.mkdtemp(prefix="ut_icons2_"))
@@ -214,7 +217,7 @@ def stopper():
 
 
 check("should_stop cuts the prewarm short",
-      startup.prewarm_icons(reg2, ["Third_Age_Reforged"], should_stop=stopper) == 0)
+      startup.prewarm_icons(reg2, [CARDS or "No_Such_Mod"], should_stop=stopper) == 0)
 shutil.rmtree(icon_cache2, ignore_errors=True)
 
 # ---- log always lands somewhere, even when config/ is unwritable --------
@@ -270,6 +273,9 @@ config.LOG_PATH = real_cfg / "transfers.json"
 config.BACKUP_DIR = real_cfg / "backups"
 saved_settings = config.load_settings()
 config.save_settings(show_console=False, open_browser=True)
+# the launch warms the remembered mods' cards: remember one that is installed
+if CARDS:
+    config.save_settings(last_source=CARDS, last_dest=CARDS)
 
 print("\n== detached launch ==")
 lport = free_port()
@@ -280,7 +286,9 @@ def run_launcher():
     # two per run piled up in the user's browser (UT_NO_BROWSER, app.py)
     return subprocess.run([sys.executable, str(ROOT / "app.py"), "--port", str(lport)],
                           cwd=str(ROOT), capture_output=True, text=True, timeout=300,
-                          env={**os.environ, "UT_NO_BROWSER": "1"})
+                          encoding="utf-8", errors="replace",
+                          env={**os.environ, "UT_NO_BROWSER": "1",
+                               "PYTHONIOENCODING": "utf-8"})
 
 
 def ping(p):
