@@ -741,17 +741,14 @@ else:
         f = mapquery.Facts(Mod(game), campmap.CampaignMap(Mod(game)))
         v = mapquery.vocab(f)
         cult = [x for x in v["filters"] if x["code"] == "culture"][0]
-        check("the stock game keeps descr_sm_factions.txt inside its packed "
-              "data, so the culture filter is OFF with that file named rather "
-              "than empty: " + cult["off"][:70],
-              cult["off"] and "descr_sm_factions.txt" in cult["off"])
-        got = mapquery.run_query(f, [{"code": "culture", "value": "greek"},
-                                     {"code": "has_port"}])
-        check(f"and a query holding it does not run it at all: "
-              f"{len(got.matched)} matched on the port alone, "
-              f"{len(got.off)} filter(s) not asked",
-              len(got.off) == 1 and got.off[0]["code"] == "culture"
-              and got.matched and all(r.has_port_pixel for r in got.matched))
+        check(f"the stock game's descr_sm_factions.txt is read out of its packed "
+              f"data, so the culture filter is live: {len(cult['values'])} "
+              f"culture(s)", not cult["off"] and cult["values"])
+        which = cult["values"][0] if cult["values"] else {"value": "", "count": 0}
+        got = mapquery.run_query(f, [{"code": "culture", "value": which["value"]}])
+        check(f"and a query holding it runs: {which['value']} holds "
+              f"{len(got.matched)} province(s)",
+              not got.off and len(got.matched) == which["count"])
         trees = mapquery.run_query(f, [{"code": "building_tree",
                                         "value": "core_building"}])
         check(f"the building-tree filter still runs with no EDB on disk, off "
@@ -840,7 +837,7 @@ try:
     check("paint response carries authoritative settlement and port positions",
           not painted.get("error") and "C_Province" in painted.get("map_markers", {}))
     undone = post("/api/map/paint_undo", {"mod":"QueryMod"})
-    expected = {r["name"]:{"settlement":r["settlement"],"port":r["port"]}
+    expected = {r["name"]:{"settlement":r["settlement"],"port":r["port"],"dock":r["dock"]}
                 for r in before["regions"] if r["name"]}
     check("undo returns the original marker positions with the restored pixels",
           undone.get("map_markers") == expected)

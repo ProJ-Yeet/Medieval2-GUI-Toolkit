@@ -209,6 +209,8 @@ if __name__ == "__main__":
     all_ok &= test_byte_order_mark()
     all_ok &= test_loc_encoding()
     for name in MODS:
+        if not _realmod.part(f"the {name} round-trips", MODS_ROOT / name):
+            continue
         try:
             all_ok &= test_mod(name)
         except Exception as e:

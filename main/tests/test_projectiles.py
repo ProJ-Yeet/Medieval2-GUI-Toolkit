@@ -28,6 +28,7 @@ from unittransfer.projectiles import PLACEHOLDER
 
 MODS = _realmod.mods()
 TATR, DAC = MODS / "Third_Age_Reforged", MODS / "Divide_and_Conquer_EUR"
+_realmod.need(TATR, DAC)
 
 # files a dest copy needs so apply + effect_sets work
 DEST_FILES = ("export_descr_unit.txt", "text/export_units.txt",

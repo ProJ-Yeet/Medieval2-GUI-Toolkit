@@ -28,6 +28,7 @@ def _canon(p):
 
 MODS = _realmod.mods()
 TATR, DAC = MODS / "Third_Age_Reforged", MODS / "Divide_and_Conquer_EUR"
+_realmod.need(TATR, DAC)
 
 ok = []
 

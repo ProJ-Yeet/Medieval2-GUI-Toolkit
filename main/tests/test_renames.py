@@ -117,7 +117,7 @@ check("the EMT_* keys are found by the underscore rule and the data rule would "
 # ---- 2) the installed mods --------------------------------------------------
 print("\n2) what the site tables find in a real mod, and what descr_strat does not")
 
-mods = _realmod.installed()
+mods = _realmod.installed(need="world/maps/base/descr_regions.txt")
 if not mods:
     _realmod.pick("Divide_and_Conquer_EUR")          # prints SKIPPED and exits 0
 

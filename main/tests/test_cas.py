@@ -58,7 +58,11 @@ def reference_models():
 print("\n1) Reference models (in this repo, no game needed)")
 
 models = reference_models()
-check(f"the tree models are present ({len(models)} found)", len(models) >= 20)
+if not models:
+    print("  SKIPPED part: the reference tree models - needs the files under "
+          "Reference/TWCenter/, a download the repo does not carry")
+else:
+    check(f"the tree models are present ({len(models)} found)", len(models) >= 20)
 
 scenes = {}
 for path in models:

@@ -478,7 +478,7 @@ check(f"tiles are stitched and sampled where the box puts each corner (zoom {zs}
 
 # the real mods: the two local generators, planned and not written
 print("\n6) the installed mods: ground and climates from their own maps")
-for real in _realmod.installed():
+for real in _realmod.installed(need="world/maps/base/descr_terrain.txt"):
     rmod = Mod(real)
     rcm = campmap.CampaignMap(rmod)
     g = mapgen.plan(rmod, rcm, {"kind": "ground"})

@@ -232,7 +232,7 @@ check("descr_strat.txt is among them", "descr_strat.txt" in names)
 # what is ours is that the scan picks up whatever it does ship.
 if real.lua_files:
     check(f"all {len(real.lua_files)} .lua script(s) are among them",
-          sum(n.endswith(".lua") for n in names) == len(real.lua_files))
+          set(real.lua_files) <= set(paths))
 else:
     print(f"  [ -- ] {real.name} ships no .lua scripts - nothing to scan for")
 check("export_descr_unit.txt is not", "export_descr_unit.txt" not in names)

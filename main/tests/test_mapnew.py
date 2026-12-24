@@ -132,7 +132,7 @@ def files_of(root: Path) -> dict:
 
 
 print("\n2) every installed mod: a new campaign on a new map, on a copy")
-for real in _realmod.installed():
+for real in _realmod.installed(need="world/maps/base/descr_regions.txt"):
     dst = Path(_tmp.mkdtemp(prefix="ut_newmap_")) / real.name
     partial_copy(real, dst)
     mod = Mod(dst)

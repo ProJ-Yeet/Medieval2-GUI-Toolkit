@@ -117,7 +117,7 @@ def files_of(root: Path) -> dict:
             for p in root.rglob("*") if p.is_file()}
 
 
-mods = _realmod.installed()
+mods = _realmod.installed(need="world/maps/base/descr_regions.txt")
 if not mods:
     print("SKIPPED - no installed mod")
     sys.exit(0)
