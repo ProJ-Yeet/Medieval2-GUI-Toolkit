@@ -16,7 +16,8 @@ from unittransfer import config
 from unittransfer.server import Registry, Handler, _Server
 
 MODS = _realmod.mods()
-TATR = MODS / "Third_Age_Reforged"
+#: any full-sized mod will do; the suite was written against the first
+TATR = _realmod.one_of("Third_Age_Reforged", "Divide_and_Conquer_EUR")
 BASE = ""          # set once the server has bound (port 0 = let the OS pick a free
                    # one; a fixed port hits Windows' shifting reserved-port ranges)
 
@@ -162,7 +163,7 @@ try:
           dict(after["fields"]).get("stat_health") == "4, 0")
     check("name saved", after["loc"]["name"] == "HTTP Test Name")
     check("mesh copied in", (data / "unit_models/_http_test/http_test.mesh").read_bytes() == b"MESH-HTTP")
-    check("texture copied in", (data / "unit_models/_http_test/http_test.texture").read_bytes() == b"TEX-HTTP")
+    check("texture copied in", (data / "unit_models/_http_test/textures/http_test.texture").read_bytes() == b"TEX-HTTP")
 
     # /api/log answers with a PAGE, newest first (Phase 14b): the whole log used
     # to be sent for a panel that shows about six entries.

@@ -26,7 +26,8 @@ from unittransfer import edit
 from unittransfer.transfer import TransferOptions, plan_transfer, apply_transfer, undo
 
 MODS = _realmod.mods()
-TATR = MODS / "Third_Age_Reforged"
+#: any full-sized mod will do; the suite was written against the first
+TATR = _realmod.one_of("Third_Age_Reforged", "Divide_and_Conquer_EUR")
 
 ok = []
 def check(label, cond):
@@ -143,7 +144,7 @@ check("modeldb round-trips byte-exact",
 check("every LOD points at the imported mesh",
       all(m == "unit_models/_ut_test/brand_new_soldier.mesh" for m, _ in e_new.lods))
 check("every faction texture points at the imported texture",
-      all(t.texture == "unit_models/_ut_test/brand_new_soldier.texture"
+      all(t.texture == "unit_models/_ut_test/textures/brand_new_soldier.texture"
           for t in e_new.main_textures))
 check("sprites kept from the clone",
       [t.sprite for t in e_new.main_textures] == [t.sprite for t in clone.main_textures])
@@ -156,7 +157,7 @@ check("footer kept: torch", e_new.torch_index == clone.torch_index
       and [round(x, 4) for x in e_new.torch] == [round(x, 4) for x in clone.torch])
 check("imported files copied in",
       (mod.data / "unit_models/_ut_test/brand_new_soldier.mesh").read_bytes() == b"MESHDATA"
-      and (mod.data / "unit_models/_ut_test/brand_new_soldier.texture").read_bytes() == b"TEXDATA")
+      and (mod.data / "unit_models/_ut_test/textures/brand_new_soldier.texture").read_bytes() == b"TEXDATA")
 u3 = mod.edu.by_type()[UNIT]
 check("unit's soldier now points at the new entry",
       u3.soldier_model.lower() == new_name)
@@ -184,7 +185,7 @@ check("EDU soldier ref followed the rename",
 ren = mod.modeldb.by_name()["ut_test_renamed"]
 check("only the targeted texture slot changed",
       ren.main_textures[0].texture == "unit_models/_ut_test/other.texture"
-      and all(t.texture == "unit_models/_ut_test/brand_new_soldier.texture"
+      and all(t.texture == "unit_models/_ut_test/textures/brand_new_soldier.texture"
               for t in ren.main_textures[1:]))
 check("modeldb still round-trips",
       mod.modeldb.to_text() ==
