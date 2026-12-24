@@ -53,7 +53,8 @@ KEYS = {"error", "message", "why", "note", "detail", "hint", "summary", "reason"
 LOGGERS = {"log", "logger", "logging", "_log", "LOG"}
 #: lua_cli.py is a command line, like transfer_cli.py outside the package: its
 #: messages go to a terminal, not the page, and stay English.
-SKIP_MODULES = {"i18n.py", "__init__.py", "lua_cli.py"}
+# routes/table.py speaks to whoever wrote two routes for one address, at import
+SKIP_MODULES = {"i18n.py", "__init__.py", "lua_cli.py", "table.py"}
 
 
 def _name(func: ast.AST) -> Tuple[str, str]:
@@ -334,7 +335,7 @@ def add_import(src: str) -> str:
 def main(argv):
     names = [a for a in argv if not a.startswith("--")]
     paths = ([PKG / (Path(n).stem + ".py") for n in names] if names else
-             sorted(p for p in PKG.glob("*.py") if p.name not in SKIP_MODULES))
+             sorted(p for p in PKG.rglob("*.py") if p.name not in SKIP_MODULES))
     return run(paths, "--dry" in argv)
 
 

@@ -40,7 +40,7 @@ from pathlib import Path
 
 from unittransfer import __version__, config, startup
 from unittransfer.logutil import setup as setup_logging
-from unittransfer.server import WEB_DIR, Handler, serve
+from unittransfer.webstate import WEB_DIR
 
 APP_PATH = Path(__file__).resolve()
 
@@ -269,6 +269,9 @@ def _launch_detached(log, port: int, passthrough) -> int:
 def _run_server(log, port: int, verbose: bool, keep_console: bool,
                 no_browser: bool = False) -> int:
     """Actually serve. Used by the detached child and by --serve / show-console."""
+    # Imported here, not at the top: the launcher that starts the detached child
+    # needs none of it, and it is some 400 files for Windows to open.
+    from unittransfer.server import Handler, serve
     settings = config.load_settings()
     stopping = threading.Event()
 
@@ -360,7 +363,7 @@ def _watch_for_page(log, port: int, stopping: threading.Event,
     the user's only way in). Emitted BEFORE the ready marker so the launcher sees
     it in the same batch.
     """
-    from unittransfer.server import page_ever_loaded
+    from unittransfer.webstate import page_ever_loaded
     deadline = time.monotonic() + wait
     while time.monotonic() < deadline:
         if stopping.is_set() or page_ever_loaded():

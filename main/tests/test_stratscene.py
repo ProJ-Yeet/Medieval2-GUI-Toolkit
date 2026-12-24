@@ -171,7 +171,7 @@ check("a castle's level is the castle's model, not the city's",
       "CM3_CASTLE_LEVEL" in js and "'moot_and_bailey'" in js)
 check("a level a culture ships no model for takes the nearest it has",
       "function cm3LevelModel" in js and "place(cm3LevelModel(rows, want, castle)" in js)
-srv = _webtext.read(ROOT / "unittransfer" / "server.py")
+srv = _webtext.server()
 check("the route is in the server", '"/api/map/strat_scene"' in srv and "stratscene.scene(" in srv)
 
 shutil.rmtree(root, ignore_errors=True)

@@ -157,7 +157,7 @@ def check_engine() -> List[str]:
     template uses (``count`` is msgN's own), and uses every name it is passed."""
     import ast
     out: List[str] = []
-    for p in sorted((ROOT / "unittransfer").glob("*.py")):
+    for p in sorted((ROOT / "unittransfer").rglob("*.py")):
         tree = ast.parse(p.read_text(encoding="utf-8"))
         for n in ast.walk(tree):
             if not (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)

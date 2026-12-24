@@ -459,7 +459,7 @@ check("a music save is one of campfiles' four",
       "music" in campfiles.WHAT and hasattr(campfiles, "_plan_music"))
 check("the region route hands the panel its music",
       'out["music"] = mapquery.music_view(' in
-      (ROOT / "unittransfer" / "server.py").read_text(encoding="utf-8"))
+      _webtext.server())
 check("and the panel saves it on its own, like the pool and the names",
       "function cmapMusicSave()" in campmap_js
       # through the helper the pool's save shares since the bulk region edit
@@ -502,7 +502,7 @@ check("and it is wired", "cmapTerrainGap(b.dataset.lgap)" in campmap_js)
 check("the fetch asks for it and the browser keys its copy on it",
       "&gap=${enc(gap)}" in campmap_js
       and "|${season}|${gap}" in campmap_js)
-_srv = (ROOT / "unittransfer" / "server.py").read_text(encoding="utf-8")
+_srv = _webtext.server()
 check("and the server's disk cache keys on it too",
       'token = f"mapterrain|{p.key}|gap|{gap}"' in _srv)
 
@@ -575,7 +575,7 @@ BAIT = re.compile(r"(?<![a-z])(banners?|ads?|adverts?|popups?|sponsors?|tracking
                   re.I)
 bait_js = [p.name for p in JS.glob("*.js") if BAIT.search(p.stem)]
 check("no web/js file is named like an ad", not bait_js)
-server_py = (ROOT / "unittransfer" / "server.py").read_text(encoding="utf-8")
+server_py = _webtext.server()
 bait_api = sorted({r for r in re.findall(r'"(/api/[\w/.-]+)"', server_py) if BAIT.search(r)})
 check("and no /api route is either", not bait_api)
 if bait_js or bait_api:

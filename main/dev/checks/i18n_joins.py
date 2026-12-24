@@ -182,7 +182,7 @@ def scan_py(files=None) -> List[Site]:
     import ast
     import i18n_extract_py as px
     pkg = ROOT / "unittransfer"
-    paths = [pkg / f for f in files] if files else sorted(pkg.glob("*.py"))
+    paths = [pkg / f for f in files] if files else sorted(pkg.rglob("*.py"))
     out: List[Site] = []
     for p in paths:
         if p.name in px.SKIP_MODULES:

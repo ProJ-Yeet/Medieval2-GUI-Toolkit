@@ -237,3 +237,11 @@ def english_copy(path) -> Path:
         out.write_text(read(p), encoding="utf-8")
         _COPIES[p] = out
     return _COPIES[p]
+
+
+def server() -> str:
+    """The server's own source: server.py, what it shares and every route."""
+    pkg = ROOT / "unittransfer"
+    files = [pkg / f"{n}.py" for n in ("server", "webstate", "registry", "payloads")]
+    return "\n".join(p.read_text(encoding="utf-8")
+                     for p in files + sorted((pkg / "routes").glob("*.py")))

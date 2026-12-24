@@ -11,7 +11,8 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from unittransfer import server  # noqa: E402
+from unittransfer.routes import transfers as server  # noqa: E402
+from unittransfer.server import Handler  # noqa: E402
 
 
 def test_apply_clears_the_destination_text_cache():
@@ -28,7 +29,7 @@ def test_apply_clears_the_destination_text_cache():
     server._plan_payload = lambda p: {}
     server._clear_cache = lambda mod_root, out, rec, name: cleared.append((mod_root, name))
     try:
-        server.Handler._apply(handler, {"source": "src", "dest": "dst"})
+        Handler._apply(handler, {"source": "src", "dest": "dst"})
     finally:
         server.apply_transfer, server._plan_payload, server._clear_cache = keep
     assert cleared == [(root, "dst")]

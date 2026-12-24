@@ -90,7 +90,7 @@ check(f"every ID the page asks for is in en.json ({len(used)} asked for)", not m
 if missing:
     print("     missing:", missing[:10])
 eng_calls = {}
-for f in sorted((ROOT / "unittransfer").glob("*.py")):
+for f in sorted((ROOT / "unittransfer").rglob("*.py")):
     # msg(id, template) and msgN(id, n, one, other), the catalogue holding {"one", "other"}
     for k, tpl in px.catalogued(f.read_text(encoding="utf-8")).items():
         eng_calls[k] = (tpl, f.name)
@@ -126,7 +126,7 @@ _new, n_html = jx.apply_html(cat2, {(k.split(".")[0], v): k for k, v in cat2.ite
 check("index.html: every text and tooltip carries data-i18n", n_html == 0)
 shutil.rmtree(tmp_html, ignore_errors=True)
 py_left = {}
-for f in sorted((ROOT / "unittransfer").glob("*.py")):
+for f in sorted((ROOT / "unittransfer").rglob("*.py")):
     if f.name in px.SKIP_MODULES:
         continue
     import ast

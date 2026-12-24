@@ -117,7 +117,7 @@ se = _webtext.read(ROOT / "web" / "js" / "stratedit.js")
 check("the settlement editor offers it, held or not", se.count("${csTownsHtml()}") == 2)
 check("one plan, one confirm, one write, through the settlement route",
       "action: 'towns'" in se and "csAction(" in se)
-srv = _webtext.read(ROOT / "unittransfer" / "server.py")
+srv = _webtext.server()
 check("the route dispatches it", 'what == "towns"' in srv and "manytowns.plan_towns(" in srv)
 
 print(f"\n{sum(ok)}/{len(ok)} checks - "
