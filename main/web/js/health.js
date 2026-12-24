@@ -171,7 +171,23 @@ function hlRowHtml(f, labelOf){
     <a class="mini" href="${esc(navUrl(f.open || {}))}" onclick="return hlOpen(${i}, event)"
       title="${ttA('health.open_this_where_it_is_fixed')}"
       >${tt('health.open')}</a>
+    ${/^(trait|anc)\.missing-text$/.test(f.code) ? `<button class="mini" onclick="hlTexts('${f.source}')"
+      title="${ttA('health.add_texts_tip')}">${tt('health.add_texts')}</button>` : ''}
   </div>`;
+}
+
+/* Every trait or ancillary text nobody wrote, added in one job (traits.py and
+   ancillaries.py, action "texts"). */
+async function hlTexts(source){
+  const mod = state.hl.mod, body = {mod, action: 'texts'};
+  const r = await api.post(`/api/${source}/plan`, body), p = r.plan || {};
+  if(r.error || !p.ok){ toast(r.error || (p.warnings || [])[0] || tt('common.no_visible_change'), 6000); return; }
+  const n = p.changes.length, rows = p.changes.slice(0, 15).join('\n') + (n > 15 ? '\n…' : '');
+  if(!confirm(ttN('health.add_texts_confirm', n, {file: p.name, rows}))) return;
+  const done = await api.post(`/api/${source}/apply`, body);
+  if(done.error){ toast(done.error, 8000); return; }
+  toast(tt('common.saved_log_can_undo_it'));
+  loadHealth();
 }
 
 function hlSlowHtml(r){

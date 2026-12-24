@@ -291,7 +291,7 @@ stock.mkdir(exist_ok=True)
 ancillaries.vanilla_images = lambda: None
 found = ancillaries.check_file(af, None, mod)
 check("no vanilla copies to check against: reported, but not called missing",
-      [f["kind"] for f in found if f["ancillary"] == "rohan_horn"] == ["unverified-image"])
+      [f["kind"] for f in found if f["ancillary"] == "rohan_horn" and f["kind"] != "missing-text"] == ["unverified-image"])
 check("...and it says how to get the check back",
       any("vanilla_ancillaries_dir" in f["message"] for f in found))
 
@@ -335,7 +335,7 @@ write_pack(fake / "packs" / "data_2.pack",
            {"data/ui/ancillaries/other.tga": b"OTHER"})
 check("packs that do not have it: a real missing picture",
       [f["kind"] for f in ancillaries.check_file(af, None, packed)
-       if f["ancillary"] == "rohan_horn"] == ["missing-image"]
+       if f["ancillary"] == "rohan_horn" and f["kind"] != "missing-text"] == ["missing-image"]
       and ancillaries.image_path(packed, "rohan_horn.tga") is None)
 (stock / "rohan_horn.tga").write_bytes(b"UNPACKED")
 ancillaries.vanilla_images = lambda: stock

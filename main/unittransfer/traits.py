@@ -58,6 +58,7 @@ splice** - ``parse_text(t).text() == t`` for every file, always.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -430,7 +431,7 @@ def check(trait: Trait, known: Optional[set] = None) -> List[Dict]:
     return out
 
 
-def check_file(tf: TraitFile, trigger_file=None) -> List[Dict]:
+def check_file(tf: TraitFile, trigger_file=None, mod=None) -> List[Dict]:
     """Every finding in the file, including the ones only both halves can see.
 
     A trait name is a key the trigger section spends thousands of lines pointing
@@ -450,6 +451,11 @@ def check_file(tf: TraitFile, trigger_file=None) -> List[Dict]:
         else:
             seen[t.name] = t.start
         out.extend(check(t, known))
+    if mod is not None:
+        starts = {t.name: t.start for t in tf.traits}
+        for name, texts in missing_texts(mod, tf).items():
+            out.append({"kind": "missing-text", "trait": name, "line": starts[name] + 1,
+                        "message": _i18n.msg("eng.traits.texts_nobody_wrote", "{name}: {file} has no {tags} - the character screen can crash the first time somebody has it", name=name, file=Path(VNV_REL).name, tags=", ".join(texts))})
 
     if trigger_file is None:
         return out
@@ -500,7 +506,7 @@ def loc(mod) -> Dict[str, str]:
     path = Path(getattr(mod, "data", "")) / VNV_REL
     try:
         if path.exists():
-            return dict(stringsbin.from_txt(kb.read_text(path, "utf-16")))
+            return dict(stringsbin.from_txt(kb.read_text(path, stringsbin.encoding_of(path))))
     except (OSError, UnicodeError, ValueError):
         pass
     try:
@@ -522,6 +528,43 @@ def label(trait: Trait, names: Dict[str, str]) -> str:
     if not shown or shown == tag:
         return trait.name
     return f"{shown} ({trait.name})"
+
+
+def words_for(tag: str, effects=()) -> str:
+    """The text a key gets that has none: an effects text says the effects, any
+    other the key in words, so the player reads something and it is plainly
+    still to be written. (The effects line after Mylae's M2TW Editor.)"""
+    if effects:
+        said = []
+        for e in effects:
+            amount = e.amount if e.amount.startswith(("+", "-")) else "+" + e.amount
+            said.append(f"{amount} " + re.sub(r"(?<=[a-z])(?=[A-Z])|_", " ", e.attribute))
+        return ", ".join(said)
+    return re.sub(r"(?i)(_(effects|epithet|gain|lose))?_desc$", "", tag).replace("_", " ").strip() or tag
+
+
+def missing_texts(mod, tf: TraitFile) -> Dict[str, Dict[str, str]]:
+    """``{trait: {key: words for it}}`` for every key ``export_VnVs.txt`` has not
+    got. The game does not mind a key's capitals. Nothing for a mod without the
+    file: it uses the game's own."""
+    from . import stringsbin
+    txt = Path(mod.data) / VNV_REL
+    if not txt.exists() and not stringsbin.bin_path_for(txt).exists():
+        return {}
+    have = {t.lower() for t in loc(mod)}
+    out: Dict[str, Dict[str, str]] = {}
+    if not have:
+        return out                       # a file that does not read is not an empty one
+    for t in tf.traits:
+        if t.hidden:
+            continue                     # never on the character screen
+        for lv in t.levels:
+            for key in ("", "Description", "EffectsDescription", "GainMessage", "LoseMessage", "Epithet"):
+                tag = lv.values.get(key, "") if key else lv.name
+                if tag and tag.lower() not in have:
+                    have.add(tag.lower())
+                    out.setdefault(t.name, {})[tag] = words_for(tag, lv.effects if key == "EffectsDescription" else ())
+    return out
 
 
 def text_tags(trait: Trait) -> List[str]:
@@ -845,7 +888,7 @@ def block_fields(block: str) -> List[Tuple[str, str]]:
 @dataclass
 class TraitPlan:
     mod: object = None
-    action: str = "edit"                 # 'edit' | 'add' | 'delete'
+    action: str = "edit"                 # 'edit' | 'add' | 'delete' | 'texts'
     name: str = ""
     changes: List[str] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
@@ -890,6 +933,17 @@ def plan(mod, body: dict) -> TraitPlan:
         p.errors.append(_i18n.msg("eng.traits.has_no", "{getattr} has no {name}", getattr=getattr(mod, 'name', '?'), name=path.name))
         return p
     original = kb.read_text(path, ENCODING)
+    if p.action == "texts":
+        # every key without a text, whichever trait names it
+        p.name = Path(VNV_REL).name
+        for name, texts in missing_texts(mod, parse_text(original)).items():
+            for tag, words in texts.items():
+                p.loc_writes[tag] = words
+                p.loc_new.append(tag)
+                p.changes.append(f"{name}: + {tag} = {words}")
+        if not p.loc_writes:
+            p.warnings.append(_i18n.msg("eng.traits.nothing_to_change", "nothing to change"))
+        return p
     try:
         text = _plan_trait(p, original, body)
         text = _plan_triggers(p, text, body)
@@ -1122,10 +1176,11 @@ def _write_loc(p: TraitPlan, keep, stringsbin, cleaner, file_op) -> Dict:
         # that restored the .txt and left the .bin would put the file back and
         # leave the game still reading the new text
         keep(VNV_REL + ".strings.bin")
+        encoding = stringsbin.encoding_of(target)
         kb.write_text(target,
-                      stringsbin.upsert_txt(kb.read_text(target, "utf-16"),
+                      stringsbin.upsert_txt(kb.read_text(target, encoding),
                                             p.loc_writes),
-                      "utf-16")
+                      encoding)
         file_op("WRITE", target, f"{len(p.loc_writes)} text key(s)")
         res = cleaner.refresh_strings_bin(p.mod.root, VNV_BIN_REL)
         return {"file": VNV_REL, "written": len(p.loc_writes),

@@ -254,7 +254,7 @@ def _traits(mod, ctx) -> List[Finding]:
     if not path.exists():
         return []
     rows = modflags.uncapped(traits.check_file(traits.parse_file(path),
-                                               triggers.parse_file(path)), mod)
+                                               triggers.parse_file(path), mod), mod)
     return _plain(rows, "traits", path.name, "launch", "traits", "trait", "trait")
 
 

@@ -469,6 +469,16 @@ def bin_path_for(txt_path: str | Path) -> Path:
     return p.with_name(p.name + ".strings.bin")
 
 
+def encoding_of(txt_path: str | Path) -> str:
+    """How a text file is written: UTF-16 as the game's own are, or the plain
+    UTF-8 that M2EX reads as well."""
+    with open(txt_path, "rb") as fh:
+        head = fh.read(3)
+    if head[:2] in (b"\xff\xfe", b"\xfe\xff") or b"\0" in head:
+        return TXT_ENCODING
+    return "utf-8-sig" if head == b"\xef\xbb\xbf" else "utf-8"
+
+
 def refresh_from_txt(txt_path: str | Path) -> Dict:
     """Recompile ``<txt>.strings.bin`` from the ``.txt`` we just wrote.
 
@@ -484,7 +494,11 @@ def refresh_from_txt(txt_path: str | Path) -> Dict:
     if not txt.exists():
         return {**out, "error": _i18n.msg("eng.stringsbin.no_to_compile_from", "no {name} to compile from", name=txt.name)}
     try:
-        text = txt.read_text(encoding=TXT_ENCODING)
+        encoding = encoding_of(txt)
+        if encoding != TXT_ENCODING and not target.exists():
+            # M2EX reads the text itself; a compiled twin would only hide later edits
+            return {**out, "error": _i18n.msg("eng.stringsbin.read_as_it_is", "{name} is UTF-8, which M2EX reads as it is", name=txt.name)}
+        text = txt.read_text(encoding=encoding)
     except (OSError, UnicodeError) as e:
         return {**out, "error": _i18n.msg("eng.stringsbin.could_not_read", "could not read {name}: {e}", name=txt.name, e=e)}
     template = None
