@@ -15786,8 +15786,8 @@ them is offered or written.
   Sprites, packs, a faction brought in. Found with it: a unit deleted with its
   mount, and Clean up, doubled the carriage returns of `descr_mount.txt`.
   `test_mountedit` 33.
-* **143d - M2EX's unit fields, in the Unit Editor. Done 2026-12-24, one look in
-  the game left.** *Give this unit several models* under the soldier card
+* **143d - M2EX's unit fields, in the Unit Editor. Done 2026-12-24, seen in
+  M2EX.** *Give this unit several models* under the soldier card
   (`mixedunit.js`) builds, changes and takes back a `soldiers { }` block; the
   four `armour_ug` lines go with it, since the game reads none beside a block.
   Twenty-three lines more as fields, each put where the game reads it: the
