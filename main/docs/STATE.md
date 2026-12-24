@@ -19,8 +19,13 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
   by attribute, weapon attribute and formation; charge distance, attributes and words in
   Bulk stats.
 - **Phases 132 to 143**: M2EX Total Mod's and Mylae's work, the unit library, weapon swap,
-  map helpers, M2EX add-ons (not run in the game), wider battle settlements, a testudo for
-  any shield unit.
+  map helpers, M2EX add-ons, wider battle settlements, a testudo for any shield unit.
+- **After 143, 2026-12-25**: missing trait and ancillary texts added from Health, M2EX's
+  `.sd.xml` sheets, part speed and joined actions in the animation editor, undeclared
+  province colours given back to their provinces.
+- **Seen in M2EX, 2026-12-25**: governor and leader conditions on buildings, all five
+  add-ons (faults in four fixed). **Not seen in the game**: dismount order, the generated
+  testudo, a widened town and castle, the bake looks, a joined action.
 - **Reports #23 and #24**: a faction brought into a mod on M2EX's text models.
 - Three suggestions from skorpio10 (pivot axis, bones in the animation editor, texture
   names and folders); PR #2 and #3; undo brings the compiled text back.

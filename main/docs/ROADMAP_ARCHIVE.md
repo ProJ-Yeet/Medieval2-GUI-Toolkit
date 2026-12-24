@@ -15819,3 +15819,36 @@ them is offered or written.
 has ours); the Wonders tab (saved in his editor and drawn on the radar only);
 Google Drive export, browser recovery and folder access, which a local
 program does not need.
+
+**After 143: four pieces for what the toolkit already had. Done 2026-12-25**
+(the user: "look mostly for codes that can help improve our current systems",
+"improve or add onto it"; his code may be copied). Each starts from his and goes
+further:
+
+* **Texts nobody wrote.** Health names every trait and ancillary text the game
+  asks for and the texts file lacks, and *Add the missing texts* writes them all
+  as one job (`traits.missing_texts`, `ancillaries.missing_texts`, action
+  `texts`). Hidden traits are left out. Six on DaC, none on Big_Map, whose texts
+  are UTF-8: `stringsbin.encoding_of` reads those now, before they counted as no
+  texts at all. `test_missing_texts`.
+* **Interface sheets as M2EX has them.** `spritesheet.py` reads and writes
+  `.sd.xml` as well as `.sd`: whichever the mod's game reads
+  (`descr_caps_ex.txt`), both kept in step when both are there. A box's right
+  and bottom are its last pixel, which card art and a brought faction's logos
+  had one short. Big_Map's two files agree on 637 of 640 sprites.
+  `test_sheet_xml`.
+* **The animation editor.** *Keys a to b at x* gives one stretch a speed of its
+  own; *Then play* puts another action of the skeleton after this one with a
+  blend, the man going on from where he stands. Sounds and the hit go with their
+  keys (`animedit.moments`), now also through a cut, which moved none before.
+  The join is for actions in the mod's own packs, where the skeleton's other
+  actions are. `test_animjoin`; on DaC's own packs, planned and not written.
+* **Province colours.** A painted colour nobody declares goes to the province
+  with no tiles whose colour is closest, no further than 80 apart
+  (`mapcheck.pair_colours`, fix `region_colour`): the closest pair first, land
+  with a city before a stray tile. One line of `descr_regions.txt` changes and
+  the compiled map goes. Three of DaC's provinces given wrong colours on a copy
+  came back exactly. `test_mapcheck`.
+
+Looked at and left: his building, family, trait and map checks (ours cover
+them), his script word lists (some names are wrong).

@@ -1243,8 +1243,8 @@ Still to do:
   job. Routes `GET /api/model/weapon_rest/parts`, `POST
   /api/model/weapon_rest/plan | apply`. Tried in the app on DaC's
   `castamir`: planned, 80 actions; Write not pressed.
-* **128e, in the game. Written into DaC 2026-11-28, waiting on the user's
-  look.** Golden Hall Swordsmen (`rohan_royal_swordsmen`, Rohan) now plays
+* **128e, in the game. Settled by 128h, the same unit, which the user called
+  "perfect" in the game (closed 2026-12-25).** Golden Hall Swordsmen (`rohan_royal_swordsmen`, Rohan) now plays
   two kits: `ut128e_golden_hall_body` (MTW2_Swordsman, its stand_a_idle the
   modder's vibrosword ready-idle .ms3d through 128d) and
   `ut128e_golden_hall_sword` (MTW2_Sword_Primary, `bone_weapon01` hidden in

@@ -15,6 +15,20 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-25: the add-ons in M2EX, then four pieces from Mylae's editor
+
+**In M2EX** (small test mods, muted, stopped by the user part way): the governor
+and leader conditions of 143a hold; the five add-ons of 140 all run, with faults
+in four of them fixed (4891f822). A saved custom battle starts straight away with
+`--debug.bypass_to_custom=<name>`, and scripts in `script/modules/*.nut` stand in
+for the mouse. Not reached: dismount order, 142's testudo, a widened town and
+castle, the bake looks.
+
+**From Mylae's editor**, on the user's word, what makes our own screens better
+rather than new ones: write-up in `ROADMAP_ARCHIVE.md`, at the end of Phase 143.
+Trap for next time: `campmap`'s index gives a settlement to declared provinces
+only, so `mapcheck._undeclared` looks up its own.
+
 ## What STATE.md held until 2026-12-25, moved word for word
 
 It had grown to 2,665 lines. The entries below are as they stood, newest first:
