@@ -145,6 +145,17 @@ class Handler(*ALL, BaseHTTPRequestHandler):
             return self._err(404, str(what) or "not found")
         return self._err(404, _i18n.msg("eng.server.not_found", "“{what}” was not found in this mod - it may have been renamed or removed since this screen was opened. Reload the screen to see it as it is now.", what=what))
 
+    def _no_file(self, e: FileNotFoundError):
+        """A mod without the file a screen reads: an add-on of a few units has no
+        traits. That is an answer and no fault; a missing file that is not a mod's is."""
+        parts = Path(str(e.filename or "")).parts
+        at = next((i for i, p in enumerate(parts) if p.lower() == "mods"), None)
+        if at is None or len(parts) < at + 3:
+            log.exception("%s failed: %s", self.path, e)
+            return self._fault(e)
+        return self._err(404, _i18n.msg("eng.mod.is_not_there", "{name}: {rel} is not there. {missing}",
+                                        name=parts[at + 1], rel="/".join(parts[at + 2:]), missing="").strip())
+
     def _fault(self, e: Exception):
         """A fault in the toolkit's own code, said as a person would: what it
         means for them (anything a save had already written is in the Log, with
@@ -221,6 +232,9 @@ class Handler(*ALL, BaseHTTPRequestHandler):
             # an unknown mod / unit / model entry is a 404, not a server fault
             log.warning("GET %s: not found: %s", u.path, e)
             return self._not_found(e)
+        except FileNotFoundError as e:
+            log.warning("GET %s: %s", u.path, e)
+            return self._no_file(e)
         except Exception as e:
             log.exception("GET %s failed: %s", u.path, e)
             return self._fault(e)

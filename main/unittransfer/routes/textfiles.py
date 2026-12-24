@@ -78,10 +78,13 @@ class TextfilesRoutes:
             return self._json(strings.overview(mod))
         # rows are filtered and paged here, not in the page: the biggest
         # archives run to five figures (see :func:`strings.entries`)
-        return self._json(strings.entries(
-            mod, (q.get("file") or [""])[0], (q.get("q") or [""])[0],
-            int((q.get("limit") or [strings.PAGE])[0] or 0),
-            int((q.get("offset") or ["0"])[0] or 0)))
+        try:
+            return self._json(strings.entries(
+                mod, (q.get("file") or [""])[0], (q.get("q") or [""])[0],
+                int((q.get("limit") or [strings.PAGE])[0] or 0),
+                int((q.get("offset") or ["0"])[0] or 0)))
+        except strings.StringsError as e:
+            return self._err(404, str(e))
 
     @get("/api/ancillaries", "/api/ancillary")
     def _get_ancillaries(self, u, q):

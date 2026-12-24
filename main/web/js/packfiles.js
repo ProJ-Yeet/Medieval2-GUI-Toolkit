@@ -60,7 +60,7 @@ function pfPaint(){
   if(!r.total){ el.innerHTML = `<div class="empty">${tt('packfiles.no_packs')}</div>`; return; }
   const last = r.offset + r.rows.length;
   el.innerHTML = `<table class="pftable"><thead><tr><th></th><th>${tt('packfiles.col_file')}</th>
-      <th>${tt('packfiles.col_size')}</th><th>${tt('packfiles.col_in_mod')}</th></tr></thead><tbody>
+      <th class="pfnum">${tt('packfiles.col_size')}</th><th>${tt('packfiles.col_in_mod')}</th></tr></thead><tbody>
     ${r.rows.map(x => `<tr><td><input type="checkbox" data-rel="${esc(x.rel)}"${f.picked.has(x.rel) ? ' checked' : ''}
           onchange="pfTick(this)" aria-label="${esc(x.rel)}"></td>
         <td class="pfrel">${esc(x.rel)}</td><td class="pfnum">${pfSize(x.size)}</td>

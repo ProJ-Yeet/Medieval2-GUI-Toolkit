@@ -138,5 +138,66 @@ check("20 dropped requests are no fault in the log", not faults)
 check("and the next one is answered", ask() == 200)
 srv.shutdown()
 
+print("\n== what a path from the page can reach ==")
+import inspect                                                    # noqa: E402
+import re                                                         # noqa: E402
+import urllib.parse                                               # noqa: E402
+from tests import _minimod                                        # noqa: E402
+
+top = Path(mkdtemp(prefix="ut_routes_mod_"))
+mod = top / "game" / "mods" / "M"
+_minimod.write(mod, [_minimod.unit("Spearmen")], [_minimod.entry("swords")])
+MARK = "nobody outside this folder may read this"
+for d in (top, top / "game", top / "game" / "mods"):
+    (d / "secret.txt").write_text(MARK, encoding="utf-8")
+config.save_settings(med2_root=str(top / "game"))
+
+
+class Probe(Handler):
+    registry = Registry(Path(mkdtemp(prefix="ut_routes_probe_")))
+
+    def __init__(self, verb, path, body=None):
+        self.command, self.path, self.headers, self.body, self.got = verb, path, {}, body, (0, b"")
+        getattr(self, "do_" + verb)()
+
+    def _read_body(self):
+        return dict(self.body)
+
+    def _send(self, code, body, ctype, headers=None):
+        self.got = (code, body)
+
+
+up = ["../" * n + "secret.txt" for n in range(1, 7)]
+OUT = up + [p.replace("/", "\\") for p in up] + ["data/" + p for p in up] + [
+    str(top / "secret.txt"), (top / "secret.txt").as_posix()]
+KEYS = r'"(rel|path|file|src|url|entry|name|stem|folder|page|target|out|dest)"'
+check("the mod itself is read", Probe("GET", "/api/units?mod=M").got[0] == 200)
+tries, read, faults = 0, set(), set()
+log.setLevel(logging.CRITICAL)
+for cls in ALL:
+    for fn in marked(cls):
+        verb, paths, _prefix = fn.route
+        text = inspect.getsource(fn) + "".join(
+            inspect.getsource(getattr(cls, h)) for h in set(re.findall(r"self\.(_\w+)\(", inspect.getsource(fn)))
+            if h in vars(cls))
+        keys = sorted(set(re.findall(KEYS, text)))
+        for p in paths:
+            if verb == "POST" and not p.endswith("plan"):
+                continue                   # a plan writes nothing; the rest may
+            for bad in OUT if keys else ():
+                asked = [f"{p}?mod=M&kind=modfile&{k}=" + urllib.parse.quote(bad, safe="") for k in keys]
+                for probe in ([Probe("GET", a) for a in asked] if verb == "GET"
+                              else [Probe("POST", p, {"mod": "M", **{k: bad for k in keys}})]):
+                    tries += 1
+                    if MARK.encode() in probe.got[1]:
+                        read.add(p)
+                    if verb == "GET" and probe.got[0] == 500:
+                        faults.add(p)
+log.setLevel(logging.DEBUG)
+check(f"{tries:,} tries through every route that takes a path read nothing outside the mod"
+      + (f": {sorted(read)}" if read else ""), tries > 1000 and not read)
+check("and none of them was answered as a fault of the toolkit"
+      + (f": {sorted(faults)}" if faults else ""), not faults)
+
 print(f"\n{sum(ok)}/{len(ok)} checks - {'ALL PASSED' if all(ok) else 'SOME FAILED'}")
 sys.exit(0 if all(ok) else 1)

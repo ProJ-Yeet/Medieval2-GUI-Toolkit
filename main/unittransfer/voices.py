@@ -131,6 +131,8 @@ def loose_path(mod, rel: str) -> Optional[Path]:
     if rel[:5].lower() == "data/":
         rel = rel[5:]
     parts = [p for p in rel.split("/") if p]
+    if ".." in parts or ":" in rel:
+        return None                       # a path that leaves data/ is never followed
     game = gamepack.game_root_of(mod)
     roots = [Path(mod.data)]
     if game is not None:
