@@ -28,7 +28,7 @@ import re
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import animkit, animpack, animslot, armtargets, bowbones, characters, edit, edu, campstrat, flagbearer, stratchar
+from . import animkit, animpack, animslot, armtargets, bowbones, characters, cleaner, edit, edu, campstrat, flagbearer, stratchar
 from . import i18n as _i18n
 from .transfer import TransferOptions, apply_transfer, plan_transfer
 
@@ -697,6 +697,8 @@ def apply_install(mod_of, mod_name: str, req: dict, invalidate=None, facts_of=No
     if plan.errors:
         raise InstallError("; ".join(str(e) for e in plan.errors))
     records.append(edit.apply_edit(plan))
+    for rec in records:
+        cleaner.refresh_for(mod.root, rec)          # the new unit's name, where the game reads it
     if invalidate:
         invalidate(mod_name)
     character_step()

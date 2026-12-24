@@ -90,6 +90,64 @@ check("setting on -> a plain job clears", _strings_bin_wanted({}) is True)
 check("setting on is overridable per job (batch: last unit only)",
       _strings_bin_wanted({"clear_strings_bin": False}) is False)
 
+print("\n== an undo takes the compiled text back too ==")
+from unittransfer import stringsbin                                          # noqa: E402
+from unittransfer.server import _clear_cache                                 # noqa: E402
+from unittransfer.transfer import undo                                       # noqa: E402
+
+real_log, real_backups = config.LOG_PATH, config.BACKUP_DIR
+config.LOG_PATH, config.BACKUP_DIR = cfg / "log.json", cfg / "backups"
+REL = "text/export_units.txt"
+WAS, NOW = "\u00ac\n{Knights}Knights\n", "\u00ac\n{Knights}Paladins\n{Knights_copy}Copy\n"
+
+
+def shown(root):
+    """What the game reads: the compiled text."""
+    sb = stringsbin.read(cleaner.strings_bin_path(root))
+    return dict(zip(sb.tags, sb.values))
+
+
+def job(root, tid, created):
+    """A job that writes NOW as any editor does, then refreshes the cache."""
+    keep = config.backup_root_for(tid)
+    txt = root / "data" / REL
+    if not created:
+        (keep / "data" / "text").mkdir(parents=True)
+        (keep / "data" / REL).write_bytes(txt.read_bytes())
+    txt.write_text(NOW, encoding=stringsbin.TXT_ENCODING)
+    rec = {"id": tid, "applied": True, "dest_root": str(root), "backup_root": str(keep), "action": "edit",
+           "manifest": {"backed_up": [] if created else [REL], "created": [REL] if created else []}}
+    config.save_log(config.load_log() + [rec])
+    _clear_cache(root, {}, rec, "M")
+
+
+for only_bin in (False, True):
+    root = make_mod(with_bin=False)
+    txt = root / "data" / REL
+    txt.write_text(WAS, encoding=stringsbin.TXT_ENCODING)
+    cleaner.refresh_strings_bin(root)
+    first = cleaner.strings_bin_path(root).read_bytes()
+    if only_bin:
+        txt.unlink()
+    job(root, f"t{only_bin}", only_bin)
+    changed = shown(root) != {"Knights": "Knights"}
+    undo(f"t{only_bin}")
+    label = "a mod with the compiled text alone" if only_bin else "a mod with its .txt"
+    check(f"{label}: the name is the old one in what the game reads",
+          changed and shown(root) == {"Knights": "Knights"} and txt.exists() != only_bin)
+    check(f"{label}: byte for byte", cleaner.strings_bin_path(root).read_bytes() == first)
+
+root = make_mod(with_bin=False)
+(root / "data" / REL).write_text(WAS, encoding=stringsbin.TXT_ENCODING)
+cleaner.refresh_strings_bin(root)
+config.save_settings(clear_strings_bin=False)
+job(root, "off", False)
+cleaner.strings_bin_path(root).write_bytes(b"mine")
+undo("off")
+check("setting off -> an undo leaves the compiled text alone too",
+      cleaner.strings_bin_path(root).read_bytes() == b"mine")
+
+config.LOG_PATH, config.BACKUP_DIR = real_log, real_backups
 config.CONFIG_DIR, config.SETTINGS_PATH = real_cfg, real_settings
 
 print(f"\n{sum(ok)}/{len(ok)} checks - " + ("ALL PASSED" if all(ok) else "SOME FAILED"))

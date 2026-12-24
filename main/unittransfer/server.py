@@ -1026,6 +1026,7 @@ def _clear_cache(mod_root, out: dict, rec: dict, mod_name: str,
     back to the old delete-and-let-the-game-rebuild where it cannot - see
     :func:`cleaner.refresh_strings_bin`.
     """
+    cleaner.keep_compiled(mod_root, rec, rel)
     res = cleaner.refresh_strings_bin(mod_root, rel)
     out["strings_bin"] = res
     if res.get("rebuilt"):

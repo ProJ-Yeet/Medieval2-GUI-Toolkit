@@ -15763,7 +15763,7 @@ them is offered or written.
   the game reads the campaign header in one fixed order, and a flag or value
   turned on was put after the last line there; it now goes to its place
   (`stratcamp.header_spot`). A campaign imported into a mod that is not M2EX
-  leaves these lines behind. `test_m2ex_lines` 36.
+  leaves these lines behind. `test_m2ex_lines` 38.
 * **143b - 16-bit heights, `map_heights_ex.png`. Done 2026-12-24.**
   `heightsex.py`. Every save that writes a heights TGA (the brush and
   everything that saves through its session, the map check's two fixes, a

@@ -147,7 +147,13 @@ row = stratobj.view(facts)["rows"][3]
 check("the panel gets both", row["permanent"] is True
       and row["fort_name"] == "Black Gate")
 
+half = dict(action="add", x=20, y=21, region="London_Province", culture="greek")
+check("M2EX reads a fort with a culture and no type, so nothing is said of it",
+      not any(x["code"] == "fort.half" for x in plan(mod, facts, **half).findings))
+
 old, oldfacts, oldtext = make(DATES, FORTS, m2ex=False)
+check("not M2EX: that one is still pointed out",
+      any(x["code"] == "fort.half" for x in plan(old, oldfacts, **half).findings))
 check("not M2EX: adding either is refused",
       bool(plan(old, oldfacts, at=[3, 4], permanent=True).errors)
       and bool(plan(old, oldfacts, at=[3, 4], fort_name="x").errors))

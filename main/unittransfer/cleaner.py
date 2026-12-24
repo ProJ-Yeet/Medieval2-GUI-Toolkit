@@ -24,6 +24,7 @@ the app folder for anyone who wants to run it by hand.
 """
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 from typing import Dict
 from . import i18n as _i18n
@@ -73,6 +74,37 @@ def refresh_strings_bin(mod_root: str | Path,
     out["rebuilt"] = False
     out["rebuild_error"] = why
     return out
+
+
+def keep_compiled(mod_root: str | Path, rec: Dict, rel: str) -> None:
+    """Before a refresh: a copy of the compiled text among the job's backups,
+    where the job made the ``.txt`` itself (a mod with the compiled text alone).
+    An undo takes that ``.txt`` away again, and with it all there is to compile
+    the old text from."""
+    from . import config
+    manifest, made = rec.get("manifest") or {}, rel[len("data/"):]
+    old = Path(mod_root) / rel
+    if made[:-len(".strings.bin")] in manifest.get("created", []) and rec.get("backup_root") and old.is_file():
+        kept = Path(rec["backup_root"]) / rel
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(old, kept)
+        manifest.setdefault("backed_up", []).append(made)
+        config.update_log(rec.get("id", ""), manifest=manifest)
+
+
+def refresh_for(mod_root: str | Path, rec: Dict) -> None:
+    """The compiled text beside every ``data/text`` file a finished job wrote,
+    unless the setting leaves it alone. For a job that no page refreshes after."""
+    from . import config
+    if not config.load_settings().get("clear_strings_bin", True):
+        return
+    manifest = rec.get("manifest") or {}
+    for rel in [*manifest.get("backed_up", []), *manifest.get("created", [])]:
+        made = "data/" + str(rel).replace("\\", "/") + ".strings.bin"
+        if made.lower().startswith("data/text/") and made.lower().endswith(".txt.strings.bin") \
+                and (Path(mod_root) / made).is_file():
+            keep_compiled(mod_root, rec, made)
+            refresh_strings_bin(mod_root, made)
 
 
 def clear_strings_bin(mod_root: str | Path, rel: str = STRINGS_BIN_REL) -> Dict:

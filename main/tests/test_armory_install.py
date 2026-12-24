@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 from types import SimpleNamespace
 
-from unittransfer import armory, armtargets, armunit, config, edu, modeldb, campstrat, stratchar
+from unittransfer import armory, armtargets, armunit, cleaner, config, stringsbin, edu, modeldb, campstrat, stratchar
 from unittransfer.mod import Mod
 from unittransfer.transfer import undo
 
@@ -269,6 +269,20 @@ class InstallTests(unittest.TestCase):
         for rec in reversed(result['records']):
             undo(rec['id'])
         self.assertNotIn('New Guard', Mod(self.root).edu.by_type())
+
+    def test_new_unit_has_its_name_in_the_compiled_text(self):
+        # the game reads export_units.txt.strings.bin, not the .txt beside it
+        made = self.root / 'data/text/export_units.txt.strings.bin'
+        (self.root / 'data/text/export_units.txt').write_text('\u00ac\n{guard}Guard\n', encoding='utf-16')
+        cleaner.refresh_strings_bin(self.root)
+        was = made.read_bytes()
+        result = armunit.apply_install(lambda _: Mod(self.root), 'mod', dict(
+            choice='new', unit='Guard', new_type='New Guard', new_name='New Guard', entry='fresh',
+            assign_to='armour_ug_models#3'))
+        self.assertIn('New Guard', stringsbin.read(made).values)
+        for rec in reversed(result['records']):
+            undo(rec['id'])
+        self.assertEqual(made.read_bytes(), was)
 
     def test_baked_entry_and_character_are_separate_undoable_steps(self):
         path = self.characters()

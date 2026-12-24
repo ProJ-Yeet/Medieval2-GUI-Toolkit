@@ -26,7 +26,7 @@ import threading
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import config, edit, edu as edu_mod, eop, transfer
+from . import cleaner, config, edit, edu as edu_mod, eop, transfer
 from . import i18n as _i18n
 from .modflags import _key, _root_of
 
@@ -279,7 +279,7 @@ def apply(mod, opts: "edit.DeleteOptions", token: str) -> dict:
             done[unit_type] = mark
     except Exception:
         for rec in reversed(records):
-            transfer.undo(rec["id"])
+            transfer.undo(rec["id"], text=False)
         mod.drop_caches()
         raise
     if not records:
@@ -287,6 +287,7 @@ def apply(mod, opts: "edit.DeleteOptions", token: str) -> dict:
     said = [f"{len(done)} marked unit(s) in {mod.name}", *(f"  {x}" for x in lines), *(f"  ! {w}" for w in warnings)]
     rec = luaapi._fold(mod, records, "", [], warnings, head={
         "mode": "edit", "action": "marks", "options": {}, "summary": "\n".join(said)})
+    cleaner.refresh_for(mod.root, rec)
     _forget(mod, done)
     mod.drop_caches()
     return {"id": rec["id"], "units": sorted(done), "summary": rec["summary"], "warnings": warnings}

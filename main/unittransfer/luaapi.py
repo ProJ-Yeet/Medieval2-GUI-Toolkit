@@ -36,7 +36,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
-from . import config, edu as edu_mod, edit, luarun, transfer
+from . import cleaner, config, edu as edu_mod, edit, luarun, transfer
 from .logutil import caught
 from .mod import Mod
 from . import i18n as _i18n
@@ -1430,7 +1430,7 @@ def _take_back(records: List[dict]) -> None:
     """Undo a run's applies, newest first, and leave nothing in the Log."""
     for r in reversed(records):
         try:
-            transfer.undo(r["id"])
+            transfer.undo(r["id"], text=False)
         except Exception as e:  # noqa: BLE001 - keep putting back the rest
             caught("LUA    could not undo %s: %s", r.get("id"), e)
     _drop([r["id"] for r in records])
@@ -1472,8 +1472,9 @@ def run(mod: Mod, script: Path, *, apply: bool = False, args: Optional[Dict[str,
         rep.files = _changes(mod, folded)
         if apply:
             rep.applied, rep.log_id = True, folded["id"]
+            cleaner.refresh_for(mod.root, folded)
         else:
-            transfer.undo(folded["id"])
+            transfer.undo(folded["id"], text=False)     # a preview never refreshed it
             left = _not_put_back(mod, folded)
             _drop([folded["id"]])
             if left:  # keep the backups: they are the only copy of those files now

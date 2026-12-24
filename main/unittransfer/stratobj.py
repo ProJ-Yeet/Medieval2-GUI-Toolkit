@@ -1060,7 +1060,9 @@ def _fort_findings(voc: Vocabulary, spec: Spec, sf: StratFile) -> List[dict]:
             "eng.stratobj.fort_name_ends_at_a_comma",
             "A fort's name ends at the first comma or semicolon, so it cannot "
             "have one in it.")))
-    if bool(spec.type) != bool(spec.culture or spec.faction):
+    # M2EX reads each word of the line by itself (a fort with a culture alone
+    # stood in the game, 2026-12-24)
+    if bool(spec.type) != bool(spec.culture or spec.faction) and not voc.m2ex:
         if spec.type:
             said = _i18n.msg(
                 "eng.stratobj.fort_writes_both_type_and_no_culture",

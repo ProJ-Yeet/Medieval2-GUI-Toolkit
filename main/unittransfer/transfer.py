@@ -4684,8 +4684,9 @@ def _invalidate(mod: Mod):
 
 
 # --------------------------------------------------------------------------
-def undo(transfer_id: str) -> Dict:
-    """Revert an applied transfer using its backup manifest."""
+def undo(transfer_id: str, text: bool = True) -> Dict:
+    """Revert an applied transfer using its backup manifest. ``text``: bring the
+    compiled text back in step as well."""
     entries = config.load_log()
     rec = next((e for e in entries if e.get("id") == transfer_id), None)
     if rec is None:
@@ -4694,6 +4695,8 @@ def undo(transfer_id: str) -> Dict:
         return rec
     _put_back(Path(rec["dest_root"]) / "data", Path(rec.get("backup_root", "")),
               rec.get("manifest", {}))
+    if text:
+        _recompile_text(rec)
     # the files just put back went round the write helpers, so the mod's
     # change set is told directly (Phase 52)
     from . import changesets
@@ -4703,6 +4706,23 @@ def undo(transfer_id: str) -> Dict:
     rec["undone"] = True
     rec["refs_dropped"] = _drop_orphan_pools(rec)
     return rec
+
+
+def _recompile_text(rec: Dict) -> None:
+    """The compiled ``.strings.bin`` of every text file an undo put back, made
+    from it again: the game reads that one, and went on showing the undone text.
+    One the job kept a copy of is back already, byte for byte."""
+    if not config.load_settings().get("clear_strings_bin", True):
+        return
+    from . import cleaner
+    manifest = rec.get("manifest", {})
+    done = {str(r).replace("\\", "/").lower() for k in ("backed_up", "created") for r in manifest.get(k, [])}
+    for rel in manifest.get("backed_up", []):
+        rel = str(rel).replace("\\", "/")
+        made = rel + ".strings.bin"
+        if rel.lower().startswith("text/") and rel.lower().endswith(".txt") and made.lower() not in done \
+                and (Path(rec["dest_root"]) / "data" / made).is_file():
+            cleaner.refresh_strings_bin(rec["dest_root"], "data/" + made)
 
 
 def _drop_orphan_pools(rec: Dict) -> int:
