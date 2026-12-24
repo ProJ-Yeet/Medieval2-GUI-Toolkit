@@ -38,10 +38,11 @@ REPORT = HERE / "suite_report.txt"
 WORKERS = 6
 LIMIT = 900
 #: they fail when five others are competing for the processor
-TIMED = ("test_factionaudit", "test_mapcheck", "test_mapquery")
+TIMED = ("test_codeview", "test_factionaudit", "test_mapcheck", "test_mapquery")
 #: the ways the suites say something was not checked
 SKIP = re.compile(r"\bSKIPPED\b|\[(?:skip|SKIP)\]|^\s*skip |\bskipping\b"
-                  r"|(?:^|[(;:)-]\s*)skipped\b|\b(?:is|are) skipped\b")
+                  r"|(?:^|[(;:)-]\s*)skipped\b|\b(?:is|are) skipped\b"
+                  r"|^\s*\(.*\bskipped\b.*\)\s*$")
 #: a check's own line, or the app's log, may use the word without meaning it
 NOT_SKIP = re.compile(r"\[(?:OK|ok|FAIL)\s*\]|^\d\d:\d\d:\d\d ")
 #: No console window for a suite, nor for anything a suite starts in turn.
