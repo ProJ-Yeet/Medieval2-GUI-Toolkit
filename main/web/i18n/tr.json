@@ -15717,5 +15717,27 @@
  "eng.bulkstats.no_primary": "birincil silah yok",
  "eng.bulkstats.no_secondary": "ikincil silah yok",
  "eng.bulkstats.no_value": "birimde böyle bir değer yok",
- "eng.bulkstats.no_change": "hiçbir şey değişmeyecek"
+ "eng.bulkstats.no_change": "hiçbir şey değişmeyecek",
+ "eng.ancillaries.texts_nobody_wrote": "{name}: {file} içinde {tags} yok; biri bunu edinir edinmez oyun çökebilir",
+ "eng.animedit.part_keys": "{lo} ile {hi} arası bölüm: bu animasyonda 0 ile {x} arasında anahtar kare var",
+ "eng.animedit.join_nothing": "Sonrasına eklenecek eylem yok: bu işlem yalnızca modun kendi animasyon paketlerindeki bir eyleme uygulanır",
+ "eng.animedit.join_blend": "{blend:g} saniyelik geçiş 0 ile 5 saniye aralığının dışında",
+ "eng.animslot.join_is_empty": "{name} içinde, sonrasına eklenecek eylem boş",
+ "eng.mapcheck.pixels_painted_closest": "{pixels:,} karo rgb({rgb}, {rgb2}, {rgb3}) rengine boyanmış, ancak descr_regions.txt bu renkte bir bölge tanımlamıyor. {name} bölgesinin hiç karosu yok ve bu renge en yakın olan onun rengi.",
+ "eng.spritesheet.xml_does_not_read": "Bir sayfa veya sprite okunamıyor: {e}",
+ "eng.stringsbin.read_as_it_is": "{name} UTF-8 biçiminde; M2EX bunu olduğu gibi okur",
+ "eng.traits.texts_nobody_wrote": "{name}: {file} içinde {tags} yok; biri buna ilk kez sahip olduğunda karakter ekranı çökebilir",
+ "health.add_texts": "Eksik metinleri ekle",
+ "health.add_texts_tip": "Bu dosyada eksik olan tüm metinleri tek kayıtta yazar: etki metni için etkileri, diğerleri için anahtarın adını sözcüklerle. Metinleri daha sonra yeniden yazabilirsiniz.",
+ "health.add_texts_confirm": {
+  "one": "{count} metin {file} dosyasına eklensin mi?\n\n{rows}",
+  "other": "{count} metin {file} dosyasına eklensin mi?\n\n{rows}"
+ },
+ "v3anim.part": "Anahtar kareler",
+ "v3anim.part_keys": "{num} ile {num2} arası, {x}× hızda",
+ "v3anim.part_title": "Bu aralığın hızını ayarlayın: 1'in altı yavaşlatır, üstü hızlandırır. Geri kalan kısım kendi süresinde kalır; sesler ve vuruş kendi anahtar kareleriyle birlikte hareket eder. Anahtar kareler dosyadaki numaralarıyla gösterilir.",
+ "v3anim.join": "Ardından oynat",
+ "v3anim.join_none": "başka bir şey yok",
+ "v3anim.join_blend": "geçiş {x} sn",
+ "v3anim.join_title": "Bu animasyondan sonra aynı animasyonda bu iskelete ait başka bir eylem oynatılır. Geçiş, bu animasyonun sonunu sonrakinin başlangıcına bağlar; karakter kaldığı yerden devam eder ve sonraki animasyonun sesleri de ona eşlik eder."
 }

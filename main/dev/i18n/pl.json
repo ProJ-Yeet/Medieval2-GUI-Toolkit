@@ -17085,5 +17085,29 @@
  "eng.bulkstats.no_primary": "brak broni głównej",
  "eng.bulkstats.no_secondary": "brak broni dodatkowej",
  "eng.bulkstats.no_value": "jednostka nie ma takiej wartości",
- "eng.bulkstats.no_change": "nic by się nie zmieniło"
+ "eng.bulkstats.no_change": "nic by się nie zmieniło",
+ "eng.ancillaries.texts_nobody_wrote": "{name}: w pliku {file} brakuje {tags}. Gra może się zawiesić, gdy tylko ktoś to otrzyma.",
+ "eng.animedit.part_keys": "fragment od klatki kluczowej {lo} do {hi}: ta animacja ma klatki kluczowe od 0 do {x}",
+ "eng.animedit.join_nothing": "Nie ma akcji do dołączenia. Można to zrobić tylko przy akcji z własnych pakietów animacji moda.",
+ "eng.animedit.join_blend": "Przejście trwające {blend:g} s wykracza poza zakres od 0 do 5.",
+ "eng.animslot.join_is_empty": "Akcja, która ma zostać dołączona, jest pusta w {name}.",
+ "eng.mapcheck.pixels_painted_closest": "Kafelki ({pixels:,}) pomalowano kolorem rgb({rgb}, {rgb2}, {rgb3}), ale plik descr_regions.txt nie definiuje regionu o tym kolorze. {name} nie ma żadnych kafelków, a kolor tego regionu jest najbardziej zbliżony.",
+ "eng.spritesheet.xml_does_not_read": "Nie można wczytać strony lub sprite'a: {e}",
+ "eng.stringsbin.read_as_it_is": "{name} ma kodowanie UTF-8; M2EX odczytuje taki plik bez zmian.",
+ "eng.traits.texts_nobody_wrote": "{name}: w pliku {file} brakuje {tags}. Ekran postaci może się zawiesić, gdy ktoś po raz pierwszy to zdobędzie.",
+ "health.add_texts": "Dodaj brakujące teksty",
+ "health.add_texts_tip": "Zapisuje za jednym razem wszystkie teksty, których brakuje w tym pliku: efekty w przypadku tekstu efektów, a w pozostałych nazwę klucza zapisaną słowami. Możesz je później przeredagować.",
+ "health.add_texts_confirm": {
+  "one": "Dodać {count} tekst do {file}?\n\n{rows}",
+  "few": "Dodać {count} teksty do {file}?\n\n{rows}",
+  "many": "Dodać {count} tekstów do {file}?\n\n{rows}",
+  "other": "Dodać {count} tekstu do {file}?\n\n{rows}"
+ },
+ "v3anim.part": "Klatki kluczowe",
+ "v3anim.part_keys": "{num} do {num2} z prędkością {x}×",
+ "v3anim.part_title": "Nadaj temu fragmentowi osobną prędkość: wartość poniżej 1 spowalnia go, a powyżej 1 przyspiesza. Reszta zachowuje swój czas, a dźwięki i moment trafienia przesuwają się razem ze swoimi klatkami. Klatki kluczowe są numerowane tak jak w pliku.",
+ "v3anim.join": "Potem odtwórz",
+ "v3anim.join_none": "nic więcej",
+ "v3anim.join_blend": "przejście {x} s",
+ "v3anim.join_title": "Kolejna akcja tego szkieletu po tej, w ramach jednej animacji. Płynne przejście łączy koniec tej akcji z początkiem następnej, postać rusza dalej z miejsca, w którym stoi, a dźwięki następnej akcji są przenoszone razem z nią."
 }

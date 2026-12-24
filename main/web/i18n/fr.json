@@ -16402,5 +16402,28 @@
  "eng.bulkstats.no_primary": "aucune arme principale",
  "eng.bulkstats.no_secondary": "aucune arme secondaire",
  "eng.bulkstats.no_value": "l'unité ne possède pas cette valeur",
- "eng.bulkstats.no_change": "aucun changement ne serait effectué"
+ "eng.bulkstats.no_change": "aucun changement ne serait effectué",
+ "eng.ancillaries.texts_nobody_wrote": "{name} : il manque {tags} dans {file} ; le jeu peut planter dès que quelqu'un l'obtient",
+ "eng.animedit.part_keys": "une partie allant de la clé {lo} à {hi} : cette animation a des clés de 0 à {x}",
+ "eng.animedit.join_nothing": "aucune action à enchaîner : cela se fait sur une action des packs d'animations propres au mod",
+ "eng.animedit.join_blend": "un fondu enchaîné de {blend:g} secondes est hors de la plage de 0 à 5",
+ "eng.animslot.join_is_empty": "l'action à enchaîner est vide dans {name}",
+ "eng.mapcheck.pixels_painted_closest": "{pixels:,} tuiles sont peintes en rgb({rgb}, {rgb2}, {rgb3}), mais descr_regions.txt ne déclare aucune région de cette couleur. {name} n'a aucune tuile, et sa propre couleur est celle qui s'en rapproche le plus.",
+ "eng.spritesheet.xml_does_not_read": "Impossible de lire une page ou un sprite : {e}",
+ "eng.stringsbin.read_as_it_is": "{name} est en UTF-8, que M2EX lit tel quel",
+ "eng.traits.texts_nobody_wrote": "{name} : il manque {tags} dans {file} ; l'écran du personnage peut planter la première fois que quelqu'un l'a",
+ "health.add_texts": "Ajouter les textes manquants",
+ "health.add_texts_tip": "Écrit en un seul enregistrement tous les textes absents de ce fichier : les effets pour un texte d'effets, le nom de la clé en toutes lettres pour les autres. Vous pourrez les reformuler ensuite.",
+ "health.add_texts_confirm": {
+  "one": "Ajouter {count} texte à {file} ?\n\n{rows}",
+  "many": "Ajouter {count} textes à {file} ?\n\n{rows}",
+  "other": "Ajouter {count} textes à {file} ?\n\n{rows}"
+ },
+ "v3anim.part": "Clés",
+ "v3anim.part_keys": "{num} à {num2} à {x}×",
+ "v3anim.part_title": "Donnez à ce segment sa propre vitesse : en dessous de 1, il ralentit ; au-dessus de 1, il accélère. Le reste garde sa durée, et les sons ainsi que le moment de l'impact suivent leurs clés. Les clés sont numérotées comme dans le fichier.",
+ "v3anim.join": "Puis jouer",
+ "v3anim.join_none": "rien de plus",
+ "v3anim.join_blend": "fondu enchaîné {x} s",
+ "v3anim.join_title": "Enchaînez une autre action de ce squelette après celle-ci, dans une seule animation. Le fondu enchaîné relie la fin de celle-ci au début de la suivante ; le personnage reprend depuis l'endroit où il se trouve, et les sons de l'action suivante l'accompagnent."
 }

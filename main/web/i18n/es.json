@@ -16789,5 +16789,28 @@
  "eng.bulkstats.no_primary": "no tiene arma principal",
  "eng.bulkstats.no_secondary": "no tiene arma secundaria",
  "eng.bulkstats.no_value": "la unidad no tiene ese valor",
- "eng.bulkstats.no_change": "no cambiaría nada"
+ "eng.bulkstats.no_change": "no cambiaría nada",
+ "eng.ancillaries.texts_nobody_wrote": "{name}: falta {tags} en {file}; el juego puede cerrarse en cuanto alguien lo obtenga",
+ "eng.animedit.part_keys": "un tramo desde la clave {lo} hasta la {hi}: esta animación tiene claves de 0 a {x}",
+ "eng.animedit.join_nothing": "no hay ninguna acción que añadir a continuación: esto se hace con una acción de los paquetes de animaciones del propio mod",
+ "eng.animedit.join_blend": "una transición de {blend:g} segundos está fuera del intervalo de 0 a 5",
+ "eng.animslot.join_is_empty": "la acción que se quiere añadir a continuación está vacía en {name}",
+ "eng.mapcheck.pixels_painted_closest": "Hay {pixels:,} casillas pintadas de rgb({rgb}, {rgb2}, {rgb3}), pero descr_regions.txt no define ninguna región con ese color. {name} no tiene casillas y su color es el más parecido.",
+ "eng.spritesheet.xml_does_not_read": "no se puede leer una página o un sprite: {e}",
+ "eng.stringsbin.read_as_it_is": "{name} está en UTF-8, formato que M2EX lee tal cual",
+ "eng.traits.texts_nobody_wrote": "{name}: falta {tags} en {file}; la pantalla del personaje puede cerrar el juego la primera vez que alguien lo tenga",
+ "health.add_texts": "Añadir los textos que faltan",
+ "health.add_texts_tip": "Escribe de una sola vez todos los textos que faltan en este archivo: los efectos si es un texto de efectos, y el nombre de la clave en palabras en los demás casos. Luego puedes reformularlos.",
+ "health.add_texts_confirm": {
+  "one": "¿Añadir {count} texto a {file}?\n\n{rows}",
+  "many": "¿Añadir {count} textos a {file}?\n\n{rows}",
+  "other": "¿Añadir {count} textos a {file}?\n\n{rows}"
+ },
+ "v3anim.part": "Claves",
+ "v3anim.part_keys": "{num} a {num2} a {x}×",
+ "v3anim.part_title": "Da a este tramo una velocidad propia: por debajo de 1 se ralentiza y por encima de 1 se acelera. El resto mantiene su duración, y los sonidos y el impacto se mueven con sus claves. Las claves se numeran como en el archivo.",
+ "v3anim.join": "Después reproducir",
+ "v3anim.join_none": "nada más",
+ "v3anim.join_blend": "fundido cruzado {x} s",
+ "v3anim.join_title": "Otra acción de este esqueleto después de esta, dentro de una sola animación. El fundido cruzado enlaza el final de esta con el inicio de la siguiente, el personaje continúa desde donde está y se incluyen los sonidos de la siguiente."
 }

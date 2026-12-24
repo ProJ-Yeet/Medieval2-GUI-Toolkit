@@ -16234,5 +16234,27 @@
  "eng.bulkstats.no_primary": "keine Primärwaffe",
  "eng.bulkstats.no_secondary": "keine Sekundärwaffe",
  "eng.bulkstats.no_value": "die Einheit hat keinen solchen Wert",
- "eng.bulkstats.no_change": "es würde sich nichts ändern"
+ "eng.bulkstats.no_change": "es würde sich nichts ändern",
+ "eng.ancillaries.texts_nobody_wrote": "{name}: In {file} fehlt {tags}. Das Spiel kann abstürzen, sobald jemand ihn erhält.",
+ "eng.animedit.part_keys": "Ein Abschnitt von Keyframe {lo} bis {hi}: Diese Animation hat Keyframes von 0 bis {x}",
+ "eng.animedit.join_nothing": "Es gibt keine Aktion zum Anhängen. Das geht nur bei einer Aktion aus den eigenen Animationspaketen des Mods.",
+ "eng.animedit.join_blend": "Eine Überblendung von {blend:g} Sekunden liegt außerhalb des Bereichs von 0 bis 5.",
+ "eng.animslot.join_is_empty": "Die Aktion, die angehängt werden soll, ist in {name} leer.",
+ "eng.mapcheck.pixels_painted_closest": "{pixels:,} Kacheln haben die Farbe rgb({rgb}, {rgb2}, {rgb3}), aber in descr_regions.txt ist keine Region mit dieser Farbe eingetragen. {name} hat keine Kacheln, und die Farbe dieser Region kommt ihr am nächsten.",
+ "eng.spritesheet.xml_does_not_read": "Eine Seite oder ein Sprite kann nicht gelesen werden: {e}",
+ "eng.stringsbin.read_as_it_is": "{name} ist UTF-8 und wird von M2EX unverändert eingelesen.",
+ "eng.traits.texts_nobody_wrote": "{name}: In {file} fehlt {tags}. Der Charakterbildschirm kann abstürzen, sobald ein Charakter ihn zum ersten Mal hat.",
+ "health.add_texts": "Fehlende Texte hinzufügen",
+ "health.add_texts_tip": "Schreibt mit einem Speichervorgang alle Texte, die in dieser Datei fehlen: bei einem Effekttext die Effekte, bei jedem anderen den Namen des Schlüssels in Worten. Du kannst sie später umformulieren.",
+ "health.add_texts_confirm": {
+  "one": "{count} Text zu {file} hinzufügen?\n\n{rows}",
+  "other": "{count} Texte zu {file} hinzufügen?\n\n{rows}"
+ },
+ "v3anim.part": "Keys",
+ "v3anim.part_keys": "{num} bis {num2} mit {x}×",
+ "v3anim.part_title": "Gib diesem Abschnitt eine eigene Geschwindigkeit: Unter 1 wird er langsamer, über 1 schneller. Der Rest behält sein Timing, und Sounds und Treffer bewegen sich mit ihren Keyframes. Die Keyframes sind wie in der Datei nummeriert.",
+ "v3anim.join": "Danach abspielen",
+ "v3anim.join_none": "nichts mehr",
+ "v3anim.join_blend": "Überblendung {x} s",
+ "v3anim.join_title": "Eine weitere Aktion dieses Skeletts, die danach in derselben Animation läuft. Die Überblendung führt vom Ende dieser Animation zum Anfang der nächsten. Die Figur setzt ihre Bewegung an ihrer aktuellen Position fort, und die Sounds der nächsten Aktion werden mit abgespielt."
 }

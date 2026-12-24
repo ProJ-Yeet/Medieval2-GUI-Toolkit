@@ -15536,5 +15536,26 @@
  "eng.bulkstats.no_primary": "没有主要武器",
  "eng.bulkstats.no_secondary": "没有次要武器",
  "eng.bulkstats.no_value": "部队没有此值",
- "eng.bulkstats.no_change": "不会发生任何更改"
+ "eng.bulkstats.no_change": "不会发生任何更改",
+ "eng.ancillaries.texts_nobody_wrote": "{name}: {file} 缺少 {tags}，一旦有人获得它，游戏就可能崩溃",
+ "eng.animedit.part_keys": "从关键帧 {lo} 到 {hi} 的片段：此动画的关键帧范围是 0 到 {x}",
+ "eng.animedit.join_nothing": "没有可接续的动作：此操作只能用于模组自带动画包中的动作",
+ "eng.animedit.join_blend": "交叉淡化时长 {blend:g} 秒超出 0 到 5 秒的范围",
+ "eng.animslot.join_is_empty": "要接续的动作在 {name} 中为空",
+ "eng.mapcheck.pixels_painted_closest": "{pixels:,} 个图块绘制为 rgb({rgb}, {rgb2}, {rgb3})，但 descr_regions.txt 未声明使用此颜色的地区。{name} 没有任何图块，而它自身的颜色与此颜色最接近。",
+ "eng.spritesheet.xml_does_not_read": "无法读取图集页或精灵图：{e}",
+ "eng.stringsbin.read_as_it_is": "{name} 是 UTF-8 格式，M2EX 会按原样读取",
+ "eng.traits.texts_nobody_wrote": "{name}: {file} 缺少 {tags}，人物首次拥有它时，人物界面可能会崩溃",
+ "health.add_texts": "添加缺失文本",
+ "health.add_texts_tip": "一次保存即可写入此文件缺少的所有文本：效果文本写入其效果，其他文本写入由键名转换成的文字。之后可以再改写。",
+ "health.add_texts_confirm": {
+  "other": "将 {count} 条文本添加到 {file}？\n\n{rows}"
+ },
+ "v3anim.part": "关键帧",
+ "v3anim.part_keys": "{num} 至 {num2}，速度 {x}×",
+ "v3anim.part_title": "为此片段单独设置速度：低于 1 会减慢，高于 1 会加快。其余部分保持原时长，音效和武器命中时刻会随各自的关键帧移动。关键帧编号与文件中的编号一致。",
+ "v3anim.join": "然后播放",
+ "v3anim.join_none": "不再播放",
+ "v3anim.join_blend": "交叉淡化 {x} 秒",
+ "v3anim.join_title": "在同一动画中，让此骨架在当前动作之后接着执行另一个动作。交叉淡化会把当前动作的结尾过渡到下一个动作的开头，人物从所在位置继续，下一个动作的音效也会一并带入。"
 }
