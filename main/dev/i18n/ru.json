@@ -5386,7 +5386,7 @@
   "many": "<span class=\"count\">{count} текстур из {folder}, пикселей на тайл: {scale} · все тайлы суши отображены</span>{gaps}",
   "other": "<span class=\"count\">{count} текстуры из {folder}, пикселей на тайл: {scale} · все тайлы суши отображены</span>{gaps}"
  },
- "campmap.the_41_rules_their_severity_the": "46 правил, их серьезность, исходное состояние и автоматические исправления",
+ "campmap.the_41_rules_their_severity_the": "47 правил, их серьезность, исходное состояние и автоматические исправления",
  "campmap.the_campaign_map_as_a_surface": "Карта кампании как поверхность. Перетаскивайте для вращения, правой кнопкой для перемещения, прокручивайте для масштаба.",
  "campmap.the_campaigns_own_settings": "Собственные параметры кампании",
  "campmap.the_campaigns_scripted_events_and_its": "Скриптовые события кампании и условия победы",

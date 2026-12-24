@@ -3016,7 +3016,7 @@
   "one": "<span class=\"count\">{count} Textur aus {folder}, {scale} Pixel pro Kachel · jede Landkachel gezeichnet</span>{gaps}",
   "other": "<span class=\"count\">{count} Texturen aus {folder}, {scale} Pixel pro Kachel · jede Landkachel gezeichnet</span>{gaps}"
  },
- "campmap.the_41_rules_their_severity_the": "Die 46 Regeln, ihr Schweregrad, die Basislinie und die automatischen Korrekturen",
+ "campmap.the_41_rules_their_severity_the": "Die 47 Regeln, ihr Schweregrad, die Basislinie und die automatischen Korrekturen",
  "campmap.the_campaign_map_as_a_surface": "Die Kampagnenkarte als Oberfläche. Ziehen zum Drehen, mit rechts ziehen zum Verschieben, Scrollen zum Zoomen.",
  "campmap.the_campaigns_own_settings": "Die eigenen Einstellungen der Kampagne",
  "campmap.the_campaigns_scripted_events_and_its": "Die geskripteten Ereignisse der Kampagne und ihre Siegbedingungen",

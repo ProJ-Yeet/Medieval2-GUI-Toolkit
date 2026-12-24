@@ -2661,7 +2661,7 @@
 "one": "<span class=\"count\">{count} texture out of {folder}, {scale} pixels a tile · every land tile drawn</span>{gaps}",
 "other": "<span class=\"count\">{count} textures out of {folder}, {scale} pixels a tile · every land tile drawn</span>{gaps}"
 },
-"campmap.the_41_rules_their_severity_the": "The 46 rules, their severity, the baseline and the auto-fixes",
+"campmap.the_41_rules_their_severity_the": "The 47 rules, their severity, the baseline and the auto-fixes",
 "campmap.the_campaign_map_as_a_surface": "The campaign map as a surface. Drag to turn, right-drag to pan, scroll to zoom.",
 "campmap.the_campaigns_own_settings": "The campaign’s own settings",
 "campmap.the_campaigns_scripted_events_and_its": "The campaign’s scripted events and its win conditions",

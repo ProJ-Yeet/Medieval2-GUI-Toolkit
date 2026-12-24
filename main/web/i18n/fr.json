@@ -3433,7 +3433,7 @@
   "many": "<span class=\"count\">{count} textures depuis {folder}, {scale} pixels par tuile · toutes les tuiles terrestres affichées</span>{gaps}",
   "other": "<span class=\"count\">{count} textures depuis {folder}, {scale} pixels par tuile · toutes les tuiles terrestres affichées</span>{gaps}"
  },
- "campmap.the_41_rules_their_severity_the": "Les 46 règles, leur gravité, l’état de référence et les corrections automatiques",
+ "campmap.the_41_rules_their_severity_the": "Les 47 règles, leur gravité, l’état de référence et les corrections automatiques",
  "campmap.the_campaign_map_as_a_surface": "La carte de campagne en relief. Faites glisser pour tourner, avec le bouton droit pour déplacer la vue ; faites défiler pour zoomer.",
  "campmap.the_campaigns_own_settings": "Paramètres propres à la campagne",
  "campmap.the_campaigns_scripted_events_and_its": "Événements scriptés et conditions de victoire de la campagne",

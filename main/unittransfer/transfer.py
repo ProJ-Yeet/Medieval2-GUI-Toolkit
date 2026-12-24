@@ -1005,6 +1005,7 @@ class PickedModels:
     soldier_tiers: List[tuple] = field(default_factory=list)
     officers: List[str] = field(default_factory=list)
     armour_ug_models: List[str] = field(default_factory=list)
+    dismount_model: str = ""
     ownership: List[str] = field(default_factory=list)
 
     def model_names(self) -> List[str]:

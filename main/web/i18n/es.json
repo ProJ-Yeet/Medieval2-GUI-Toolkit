@@ -3222,7 +3222,7 @@
   "many": "<span class=\"count\">{count} texturas de {folder}, {scale} píxeles por casilla · todas las casillas de tierra dibujadas</span>{gaps}",
   "other": "<span class=\"count\">{count} texturas de {folder}, {scale} píxeles por casilla · todas las casillas de tierra dibujadas</span>{gaps}"
  },
- "campmap.the_41_rules_their_severity_the": "Las 46 reglas, su gravedad, la línea base y las correcciones automáticas",
+ "campmap.the_41_rules_their_severity_the": "Las 47 reglas, su gravedad, la línea base y las correcciones automáticas",
  "campmap.the_campaign_map_as_a_surface": "El mapa de campaña como superficie. Arrastrar para girar, arrastrar con el botón derecho para desplazar, usar la rueda para ampliar.",
  "campmap.the_campaigns_own_settings": "La configuración propia de la campaña",
  "campmap.the_campaigns_scripted_events_and_its": "Los eventos con script de la campaña y sus condiciones de victoria",
