@@ -38,7 +38,7 @@ REPORT = HERE / "suite_report.txt"
 WORKERS = 6
 LIMIT = 900
 #: they fail when five others are competing for the processor
-TIMED = ("test_codeview", "test_factionaudit", "test_mapcheck", "test_mapquery")
+TIMED = ("test_codeview", "test_factionaudit", "test_mapcheck", "test_mapquery", "test_stratscene")
 #: the ways the suites say something was not checked
 SKIP = re.compile(r"\bSKIPPED\b|\[(?:skip|SKIP)\]|^\s*skip |\bskipping\b"
                   r"|(?:^|[(;:)-]\s*)skipped\b|\b(?:is|are) skipped\b"
