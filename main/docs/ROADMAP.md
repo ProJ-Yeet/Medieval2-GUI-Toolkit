@@ -449,7 +449,6 @@ and their lettered pieces are commits. Build the majors in this order.
 
 | Major | Phase | Feature | Pieces | Line |
 |---|---|---|---|---|
-| - | 143 | Mylae's December work, most of it M2EX's formats: 143a-143f, write-up under *What else is open*. Scheduled 2026-12-24, not started | six | both; the map pieces beta |
 | **V. Translations** | 88 | The remaining catalogues through 88d's workflow: 88h Portuguese (Brazil), 88i Polish, 88m Russian, 88p Traditional Chinese, 88q Japanese, 88r Korean. French (88e), Simplified Chinese (88o) and Turkish (88l) are complete drafts | six catalogues | both |
 
 **Phase 129 put first on 2026-11-27** (the user: "i want to be able to create presets based on the most common skeletons ... Draft this into the roadmap and start working on it"), ahead of major V. Its write-up is under *What else is open*.
@@ -959,98 +958,13 @@ rows, which became Phases 56-73 and 25-27. Their write-ups are in
 `ROADMAP_ARCHIVE.md`, with how the ratings were reconciled with the 2026-09-05
 triage board.
 
-## Phase 143 - Mylae's December work, most of it M2EX's formats
+## Scenery Studio - only if the user wants it
 
-**Scheduled 2026-12-24, nothing built** (the user: "can you analyze mylaes tool
-and plan what new features that we can port over", then "Roadmap only"). His
-`main` was compared at `43a21a4` (2026-12-21) with `09ab33e` (2026-11-15), the
-commit the last ports were made from: 116 files under `src/`. Read closely:
-the pieces below. Sorted by name only: the rest of `cbf962b..09ab33e`, so the
-reviewed SHA stays `cbf962b`.
-
-Already here, so not in the list: the family tree, HydroRIVERS, river Auto-Fix,
-the diplomacy check and standings, the victory fill, provinces coloured by
-owner, `legion:` lines, `can_homeless`.
-
-**No mod under `C:/Games/M2EX/mods` uses any of these formats** (checked
-2026-12-24), so every piece needs a small made-up mod in its test and one look
-in M2EX. The keywords named below are in the installed `M2EX.exe` of
-2026-12-23 unless a line says otherwise. On a mod not marked as M2EX, none of
-them is offered or written.
-
-Build in this order: 143a and 143b come first because there the toolkit
-misreads or degrades a mod today.
-
-* **143a - M2EX's newer lines, read right. Done 2026-12-24.** The fort line is
-  `fort <x> <y> [<type>] [faction <f>] [culture <c>] [permanent] [name <name>]`:
-  Mylae's `<faction> <culture>` without the keywords is not what the game reads
-  (the faction would be taken for the fort's type), so it is named as a fault
-  and never written. A `permanent` with neither type nor culture in front of it
-  gets `wooden_fort` written out, for the same reason. The five governor and
-  leader conditions have a picker each; the three price multipliers and
-  `free_upkeep_forts_permanent` are on the campaign's settings. Found with it:
-  the game reads the campaign header in one fixed order, and a flag or value
-  turned on was put after the last line there; it now goes to its place
-  (`stratcamp.header_spot`). A campaign imported into a mod that is not M2EX
-  leaves these lines behind. `test_m2ex_lines` 36.
-* **143b - 16-bit heights, `map_heights_ex.png`. Done 2026-12-24.**
-  `heightsex.py`. Every save that writes a heights TGA (the brush and
-  everything that saves through its session, the map check's two fixes, a
-  resize) writes the PNG after it: a corner nobody touched keeps its sample, a
-  touched one takes the TGA's height, one job and one Undo. No scale is
-  measured: a sample runs straight from `min_sea_height` to `max_land_height`,
-  which the game's own `.hgt` and `.tga` agree with on 99.96% of corners. A
-  TGA edited after the exact file is believed where the two differ. With only
-  an `.hgt`, an M2EX mod gets a PNG made from it. A campaign import takes both
-  along with the TGA. Found with it: the two heights fixes chosen together
-  undid each other. `test_heightsex` 23.
-* **143c - the mount editor, `descr_mount.txt`. Done 2026-12-24.** Models
-  editor > *Mounts* (`mountedit.py`, `mounttab.js`). The game reads a mount in
-  one fixed order per class and stops at the first line out of place, so a new
-  line goes where that order has it (Mylae's order is not the game's, and his
-  `scorpion cart` is `scorpion_cart`). Every seat is a numbered dot on the
-  model in the viewer, dragged or typed. New, renamed (the units and carts
-  follow), deleted, checks. A `models { skeleton ... }` pool and a driver's own
-  model are read everywhere a mount's model is asked for: Transfer, Clean up,
-  Sprites, packs, a faction brought in. Found with it: a unit deleted with its
-  mount, and Clean up, doubled the carriage returns of `descr_mount.txt`.
-  `test_mountedit` 33.
-* **143d - M2EX's unit fields, in the Unit Editor. Done 2026-12-24, one look in
-  the game left.** *Give this unit several models* under the soldier card
-  (`mixedunit.js`) builds, changes and takes back a `soldiers { }` block; the
-  four `armour_ug` lines go with it, since the game reads none beside a block.
-  Twenty-three lines more as fields, each put where the game reads it: the
-  riders on foot (`dismount_*`), the horse's own numbers (`mount_health`,
-  `mount_armour`, `mount_speed`, `mount_charge`), the spacing lines, a card and
-  an info picture per armour level; `can_dismount` with the attributes.
-  Transfer brings the per-level pictures and `dismount_model`, says when
-  `dismount_as` or `dismount_skeleton` is missing over there, and leaves M2EX's
-  lines out for a mod that is not M2EX, which would stop reading at the first.
-  `test_m2ex_units` 31.
-* **143e - radar pictures, `radar_map1.tga` and `radar_map2.tga`. Done
-  2026-12-24.** Campaign Map > Map > *Front end* > *Radar pictures*
-  (`radar.py`): drawn from the map, every province in its starting owner's
-  colour, a line between two owners, a plain sea; a preview, both files in one
-  job and one Undo. The game stretches the whole map over the picture, so any
-  size is right: the shipped picture's own, and its kind of TGA, or 250x125 and
-  500x250. `test_radar` 14.
-* **143f - two small map additions. Done 2026-12-24.** The map check names a
-  land bridge the game leaves out: under 3 touching green pixels in either
-  game, over 256 or along the map's edge on M2EX (none on DaC or Big_Map). And
-  *Keep land below sea level dry*, off by default, on the heights generator
-  when the whole map is written and on a new map from the real world: ground at
-  or below 0 m stays land where ESA WorldCover has a class for it that is not
-  water. `test_mapcheck` and `test_mapreal` have the checks.
-
-**Later, a phase of its own if wanted: Scenery Studio.** Unique city, port,
+Left over from Phase 143 (built 2026-12-24, write-up in
+`ROADMAP_ARCHIVE.md`). Unique city, port,
 fort, resource and watchtower models placed on the campaign map in 3D, shown
 in the game by a script through M2EX's `game.models` calls. His biggest
 addition, about 14,000 lines. Start with one custom city seen in the game.
-
-**Not taken:** the coastline smoother (built on another author's code, and 139
-has ours); the Wonders tab (saved in his editor and drawn on the radar only);
-Google Drive export, browser recovery and folder access, which a local
-program does not need.
 
 ## Phase 119 - Keyforce Tools ported, through a hidden Blender
 
