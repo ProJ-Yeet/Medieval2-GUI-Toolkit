@@ -452,9 +452,8 @@ def _model_users(mod: Mod, skip_unit: str = "") -> Dict[str, List[str]]:
             continue
         for m in u.model_names():
             users.setdefault(m.lower(), []).append(u.type)
-    for mount_name, model in (mod.mounts or {}).items():
-        if model:
-            users.setdefault(model.lower(), []).append(f"mount:{mount_name}")
+    for mount_name, model in mod.mount_uses:
+        users.setdefault(model, []).append(f"mount:{mount_name}")
     return users
 
 
@@ -915,7 +914,7 @@ def plan_edit(mod: Mod, req: EditRequest) -> EditPlan:
             plan.changes.append(
                 f"{len(others)} other unit(s) repointed at the renamed entry: "
                 f"{', '.join(others[:4])}{'…' if len(others) > 4 else ''}")
-        mounted = sorted({n for n, m in (mod.mounts or {}).items()
+        mounted = sorted({n for n, m in mod.mount_uses
                           if m in plan.entry_renames})
         if mounted:
             plan.warnings.append(
@@ -1048,7 +1047,7 @@ def plan_bmdb(mod: Mod, req: EditRequest) -> EditPlan:
                 f"{len(users)} unit(s) repointed at the renamed entr"
                 f"{'y' if len(plan.entry_renames) == 1 else 'ies'}: "
                 f"{', '.join(users[:4])}{'…' if len(users) > 4 else ''}")
-        mounted = sorted({n for n, m in (mod.mounts or {}).items()
+        mounted = sorted({n for n, m in mod.mount_uses
                           if m in plan.entry_renames})
         if mounted:
             plan.warnings.append(
@@ -1910,13 +1909,12 @@ def _plan_delete(plan: EditPlan, unit) -> EditPlan:
             plan.mount_text = mf.to_text()
             plan.changes.append(f"mount '{mount}' removed from descr_mount.txt"
                                 + (f" ({len(gone)} copies)" if len(gone) > 1 else ""))
-            for m in gone:
-                k = (m.model or "").lower()
-                if k and k in users:
+            for k in [e.lower() for m in gone for e in m.entries()]:
+                if k in users:
                     users[k] = [x for x in users[k] if x.lower() != f"mount:{mount.lower()}"]
                     if not users[k]:
                         del users[k]
-            extra = [m.model for m in gone if m.model and m.model.lower() not in users]
+            extra = [e for m in gone for e in m.entries() if e.lower() not in users]
         else:
             extra = []
     else:
@@ -2144,7 +2142,9 @@ def apply_edit(plan: EditPlan) -> Dict:
         rel, text, encoding = modeltext.redirect(mod, rel, text, encoding)
         target = backup_and(rel)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding=encoding)
+        # descr_mount.txt is held with its own line endings, the rest with \n
+        target.write_text(text, encoding=encoding,
+                          newline="" if rel == "descr_mount.txt" else None)
         file_op("WRITE", target, f"{encoding}, {len(text)} chars")
 
     def copy_file(src: Path, rel: str) -> None:

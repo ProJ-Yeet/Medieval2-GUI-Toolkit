@@ -194,7 +194,7 @@ def entry_users(mod: Mod) -> Dict[str, Dict[str, List[str]]]:
             add(o, "officer", u.type)
         for a in u.upgrade_models:
             add(a, "armour", u.type)
-    for mount_name, model in (mod.mounts or {}).items():
+    for mount_name, model in mod.mount_uses:
         add(model, "mount", f"mount:{mount_name}")
     for name in _character_models(mod):
         add(name, "character", "file:descr_character.txt")
@@ -1734,7 +1734,9 @@ def apply_cleanup(plan: CleanupPlan, progress: Progress = None,
         rel, text, encoding = modeltext.redirect(mod, rel, text, encoding)
         t = backup_and(rel)
         t.parent.mkdir(parents=True, exist_ok=True)
-        t.write_text(text, encoding=encoding)
+        # descr_mount.txt is held with its own line endings, the rest with \n
+        t.write_text(text, encoding=encoding,
+                     newline="" if rel == "descr_mount.txt" else None)
         file_op("WRITE", t, f"{encoding}, {len(text)} chars")
 
     if plan.edu_text:

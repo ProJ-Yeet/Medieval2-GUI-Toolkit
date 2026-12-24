@@ -890,7 +890,7 @@ def _lay_skins(p: BringPlan) -> None:
             # drawn in the faction's skin as well, or the captain is invisible
             names.update(n.lower() for n in u.officers if n)
             if u.mount:
-                names.add(p.mod.mount_model(u.mount) or "")
+                names.update(p.mod.mount_models(u.mount))
     names.update(_character_models(_working(p, _CHARACTERS, fac.ENCODING) or "", p.new))
     done = 0
     if in_text:

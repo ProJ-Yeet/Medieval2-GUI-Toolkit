@@ -396,6 +396,7 @@ async function v3AnimInit(){
   v3ExportPanel();
   if(want) v3AnimWantPlay();
   if(v3.host === 'awsView' && typeof awsIdle === 'function') awsIdle();
+  if(v3.host === 'mtV3' && typeof mtIdle === 'function') mtIdle();
   if(v3.line) v3LineIdle();
 }
 
@@ -1047,6 +1048,7 @@ function v3AnimStep(){
   }
   v3aSkin(g, pose, a.bind, a.map, a.pos, a.nrm, shift);
   a.bonePts = pose.map(b => b.p.map((v, k) => v + shift[k]));
+  a.boneRot = pose.map(b => b.m);
   if(v3.line) v3LineStep(pose, shift, !!root);
   v3AnimTwinStep(g);
   const gl = v3.gl;

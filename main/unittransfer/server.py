@@ -2842,6 +2842,12 @@ class Handler(BaseHTTPRequestHandler):
                     return self._err(404, "unknown mod")
                 m = walls if u.path == "/api/walls" else characters
                 return self._json(m.overview(self.registry.get(name)))
+            if u.path == "/api/mounts":              # 143c. descr_mount.txt
+                from . import mountedit
+                name = (q.get("mod") or [""])[0]
+                if name not in self.registry.names():
+                    return self._err(404, "unknown mod")
+                return self._json(mountedit.overview(self.registry.get(name)))
             if u.path == "/api/testudo":
                 from . import testudo
                 name = (q.get("mod") or [""])[0]
@@ -4228,6 +4234,20 @@ class Handler(BaseHTTPRequestHandler):
                                                    soundscripts))
             if u.path in ("/api/soundbanks/plan", "/api/soundbanks/apply"):
                 return self._json(self._soundbanks(u.path.rsplit("/", 1)[-1], body))
+            if u.path in ("/api/mounts/plan", "/api/mounts/apply"):
+                from . import mountedit
+                try:
+                    mod = self.registry.get(body["mod"])
+                except (KeyError, OSError) as e:
+                    return self._json({"error": str(e)})
+                plan = mountedit.plan(mod, body)
+                out = {"plan": mountedit.payload(plan)}
+                if plan.errors:
+                    out["error"] = "; ".join(plan.errors)
+                elif u.path.endswith("/apply"):
+                    out["record"] = mountedit.apply(plan)
+                    self.registry.invalidate(body["mod"])
+                return self._json(out)
             if u.path in ("/api/walls/plan", "/api/walls/apply",
                           "/api/characters/plan", "/api/characters/apply"):
                 try:

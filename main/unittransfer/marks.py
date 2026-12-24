@@ -194,7 +194,7 @@ def _levels_plan(mod, marks: Dict[str, dict], opts: "edit.DeleteOptions") -> "ed
     if opts.remove_models and freed:
         used = {m for u in mod.edu.units for m in
                 (edu_mod.parse_text(blocks[u.type]).units[0] if u.type in blocks else u).model_names()}
-        used |= {(m or "").lower() for m in (mod.mounts or {}).values()}
+        used |= {m for _mount, m in mod.mount_uses}
         used |= {n.lower() for n in bmdb._character_models(mod)}
         used |= {n.lower() for n, _where in bmdb._campaign_models(mod)}
         used |= {n.lower() for n in bmdb.name_mentions(mod)}

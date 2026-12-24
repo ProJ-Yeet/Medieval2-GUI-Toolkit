@@ -415,7 +415,7 @@ def _merc_no_skin(mod) -> List[Finding]:
             continue
         worn = (u.upgrade_models or [u.soldier_model]) + u.officers
         if u.mount:
-            worn = worn + [mod.mount_model(u.mount) or ""]
+            worn = worn + mod.mount_models(u.mount)
         for name in dict.fromkeys(n.lower() for n in worn if n):
             e = entries.get(name)
             if e is not None and MERC_SKIN not in {t.faction.lower() for t in e.main_textures}:

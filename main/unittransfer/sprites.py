@@ -361,7 +361,7 @@ def plan_prep(mod: Mod, req: PrepRequest) -> PrepPlan:
     plan = PrepPlan(mod=mod, med2_root=root, request=req)
 
     entries = mod.modeldb.by_name()
-    mount_models = {m.lower() for m in mod.mounts.values() if m}
+    mount_models = {m for _mount, m in mod.mount_uses}
     for name in req.models:
         n = name.strip().lower()
         if not n:
@@ -882,7 +882,7 @@ def model_roles(mod: Mod) -> Dict[str, set]:
         if len(u.upgrade_models) > 1:
             for a in u.upgrade_models:
                 add(a, "armour")
-    for model in (mod.mounts or {}).values():
+    for _mount, model in mod.mount_uses:
         add(model, "mount")
     return roles
 
@@ -891,7 +891,7 @@ def overview(mod: Mod) -> dict:
     """Everything the Sprites workspace needs to render its first screen."""
     a = audit(mod)
     entries = mod.modeldb.by_name()
-    mount_models = {m.lower() for m in mod.mounts.values() if m}
+    mount_models = {m for _mount, m in mod.mount_uses}
     roles = model_roles(mod)
     pending = scan_export(mod)
 

@@ -969,7 +969,8 @@ def model_slots_for(source: Mod, unit, base_groups=(), mount_name=None) -> Dict[
         put(getattr(unit, "soldier_model", ""), "soldier")
     mount_name = getattr(unit, "mount", "") if mount_name is None else mount_name
     if "mount" not in base_groups and mount_name:
-        put(source.mount_model(mount_name), "mount")
+        for m in source.mount_models(mount_name):
+            put(m, "mount")
     if "officer" not in base_groups:
         for o in unit.officers:
             put(o, "officer")
@@ -1021,8 +1022,7 @@ def plan_picked(source: Mod, dest: Mod, entries=(), mount: str = "",
     opts = dc_replace(options or TransferOptions(), base_type=None, replace_type=None,
                       field_overrides={})
     if mount:
-        mm = source.mount_model(mount)
-        picked = PickedModels(type=f"mount {mount}", picked=[mm] if mm else [], mount=mount)
+        picked = PickedModels(type=f"mount {mount}", picked=source.mount_models(mount), mount=mount)
         opts = dc_replace(opts, mode="mount", models_only=[])
     else:
         names = list(dict.fromkeys(str(e).strip().lower() for e in entries if str(e).strip()))
@@ -1111,8 +1111,7 @@ def _secondary_model_names(source: Mod, unit, opts: TransferOptions,
 
     mount_name = unit.mount if mount_name is None else mount_name
     if mount_name and "mount" not in base_groups:
-        mm = source.mount_model(mount_name)
-        if mm:
+        for mm in source.mount_models(mount_name):
             route(mm, opts.include_mount)
 
     # NOTE `ship` / `engine` / `mounted_engine` / `animal` are NOT battle-model
@@ -2921,8 +2920,7 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
     # as an "excluded secondary" either.
     if plan.mount_only:
         excluded = []
-        mm = source.mount_model(effective_mount) if effective_mount else None
-        included = [mm] if mm else []
+        mm = included = source.mount_models(effective_mount) if effective_mount else []
         if not effective_mount:
             plan.option_error = f"'{unit_type}' rides no mount - there is nothing to import"
         elif not mm:
@@ -3007,8 +3005,8 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
         dest_by_content.setdefault(ckey(e), nm)
 
     # the entry a unit being written rides: its owners each need a skin in it
-    mount_entry = (source.mount_model(effective_mount)
-                   if effective_mount and not models else None)
+    mount_entries = (source.mount_models(effective_mount)
+                     if effective_mount and not models else [])
 
     for name in included:
         entry = source.modeldb.get(name)
@@ -3018,7 +3016,7 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
 
         key = ckey(entry)
         alt = dest_by_content.get(key)
-        if name == mount_entry:
+        if name in mount_entries:
             dressed = _mount_owner_skins(plan, source, unit, entry)
             if alt is not None:
                 _mount_skin_reused(plan, dest_models[alt])
@@ -3857,7 +3855,7 @@ def _mount_owner_skins(plan: "TransferPlan", source: Mod, unit, entry):
     if not mine or "default" in mine:
         return entry
     cultures = {c.lower() for c in source.faction_cultures.values() if c}
-    models = {m.type.lower(): m.model.lower() for m in source.mount_file.mounts if m.model}
+    models = {m.type.lower(): [e.lower() for e in m.entries()] for m in source.mount_file.mounts}
 
     def lacking(u) -> List[str]:
         # a mercenary_unit wears `merc` whoever owns it
@@ -3868,13 +3866,13 @@ def _mount_owner_skins(plan: "TransferPlan", source: Mod, unit, entry):
 
     here = [o for o in lacking(unit) if plan.faction_map.get(o, o)]
     riders = [u for u in source.edu.units
-              if models.get((u.mount or "").lower()) == entry.name.lower()]
+              if entry.name.lower() in models.get((u.mount or "").lower(), ())]
     owners = list(dict.fromkeys(here + sorted({o for u in riders for o in lacking(u)})))
     if not owners:
         return entry
     path = lambda t: modeldb.path_key(t.texture)  # noqa: E731
     kin = []
-    for nm in dict.fromkeys(models.values()):
+    for nm in dict.fromkeys(e for names in models.values() for e in names):
         e = source.modeldb.get(nm)
         if (e is not None and nm != entry.name.lower()
                 and bool(e.attach_textures) == bool(entry.attach_textures)

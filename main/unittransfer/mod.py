@@ -442,6 +442,17 @@ class Mod:
         m = self.mount_file.get(mount_name)
         return m.model.lower() if m and m.model else None
 
+    def mount_models(self, mount_name: str) -> List[str]:
+        """Every modeldb entry a mount uses: one, or an M2EX pool's and its
+        driver's, lower case, the one that moves it first."""
+        m = self.mount_file.get(mount_name)
+        return [e.lower() for e in m.entries()] if m else []
+
+    @cached_property
+    def mount_uses(self) -> List[Tuple[str, str]]:
+        """``(mount, entry)`` for every entry every mount uses."""
+        return [(m.type, e.lower()) for m in self.mount_file.mounts for e in m.entries()]
+
     def mount_def(self, mount_name: str):
         """The full mount definition block, or None."""
         return self.mount_file.get(mount_name)

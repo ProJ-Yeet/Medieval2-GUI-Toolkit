@@ -2277,6 +2277,16 @@
   .atrow{display:flex;justify-content:space-between;gap:8px;text-align:left;padding:4px 8px}
   .atrow.on{outline:2px solid var(--accent,#c9a24a)}
   .atrow .atname{font-family:var(--mono,monospace);overflow:hidden;text-overflow:ellipsis}
+  /* 143c: the Mounts tab */
+  .mtmain{display:flex;gap:12px;align-items:flex-start}
+  .mtlist{flex:0 0 260px;min-width:0}
+  .mtform{flex:1 1 0;min-width:0;overflow:auto;max-height:calc(100vh - 170px)}
+  .mtbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+  .mtseats{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  .mtdot{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;pointer-events:auto;
+    cursor:grab;touch-action:none;background:var(--accent,#c9a24a);color:#111;border:2px solid #111;
+    font-size:11px;line-height:16px;text-align:center;font-weight:600}
+  @container page (max-width:1100px){ .mtmain{flex-direction:column} .mtlist,.mtform{flex:none;width:100%} }
   .tclist{font-family:var(--mono,monospace);font-size:11px;max-height:50vh;overflow:auto;
     border:1px solid var(--edge);border-radius:6px;padding:6px 8px}
   /* the unit card beside the name - the voice bank is hundreds of rows of type
@@ -4367,6 +4377,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 <script src="js/sprites.js"></script>
 <script src="js/texconv.js"></script>
 <script src="js/animtab.js"></script>
+<script src="js/mounttab.js"></script>
 <script src="js/bulkstats.js"></script>
 <script src="js/editor.js"></script>
 <script src="js/builder.js"></script>

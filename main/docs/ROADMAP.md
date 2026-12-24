@@ -1004,19 +1004,17 @@ misreads or degrades a mod today.
   an `.hgt`, an M2EX mod gets a PNG made from it. A campaign import takes both
   along with the TGA. Found with it: the two heights fixes chosen together
   undid each other. `test_heightsex` 23.
-* **143c - the mount editor, `descr_mount.txt`.** M. `mounts.py` reads, copies
-  and repoints a mount; nothing edits one.
-  - First, the `models { skeleton ... }` pool: a mount written with it has no
-    `model` line, so `Mount.model` is empty. Read it, and carry its entries
-    in Transfer.
-  - Then the editor: class, size, radius, `rider_offset` per seat, `riders`,
-    `clamp_riders`, `driver_offset`, `general_offset`; new, copy, rename and
-    delete; his checks (`descrMountCodec.js`, `mountIssues`: no class, no
-    model, over 255 in a pool, seats that do not match `riders`).
-  - Ours to add: the seats shown and moved on the model in the 3D viewer,
-    which already reads `rider_offset`.
-  - `chariot_main_model` is not in the installed `M2EX.exe`: left out until
-    something proves the game reads it.
+* **143c - the mount editor, `descr_mount.txt`. Done 2026-12-24.** Models
+  editor > *Mounts* (`mountedit.py`, `mounttab.js`). The game reads a mount in
+  one fixed order per class and stops at the first line out of place, so a new
+  line goes where that order has it (Mylae's order is not the game's, and his
+  `scorpion cart` is `scorpion_cart`). Every seat is a numbered dot on the
+  model in the viewer, dragged or typed. New, renamed (the units and carts
+  follow), deleted, checks. A `models { skeleton ... }` pool and a driver's own
+  model are read everywhere a mount's model is asked for: Transfer, Clean up,
+  Sprites, packs, a faction brought in. Found with it: a unit deleted with its
+  mount, and Clean up, doubled the carriage returns of `descr_mount.txt`.
+  `test_mountedit` 33.
 * **143d - M2EX's unit fields, in the Unit Editor.** M. The `soldiers { }`
   block (read since 132) built and edited: a skeleton model and a pool of
   models for each armour level, picked with the Models picker.

@@ -2035,6 +2035,7 @@ function v3Draw(){
   if(v3.crewEngine) v3DrawExtra(v3.crewEngine);
   if(v3.line) v3LineDraw(proj, view);        // 133: the unit's other levels or officers
   if(typeof v3AnimBonesDraw === 'function') v3AnimBonesDraw(proj, view);
+  if(v3.host === 'mtV3' && typeof mtSeatsDraw === 'function') mtSeatsDraw(proj, view);   // 143c
 }
 
 /* --- a second model (80b) -------------------------------------------------

@@ -64,9 +64,7 @@ def _model_names(mod: Mod, unit) -> List[str]:
     """Every modeldb entry a unit needs: its own models plus its mount's."""
     names = [n for n in unit.model_names() if n]
     if unit.mount:
-        m = mod.mount_model(unit.mount)
-        if m:
-            names.append(m)
+        names += mod.mount_models(unit.mount)
     seen: List[str] = []
     for n in names:
         if n.lower() not in {x.lower() for x in seen}:

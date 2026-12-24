@@ -19,6 +19,7 @@ append it unchanged. ``;`` starts a comment.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -39,6 +40,14 @@ class Mount:
     mount_class: str = ""
     model: str = ""                  # -> battle_models.modeldb entry name
     raw: str = ""                    # verbatim block text
+    #: M2EX's `models { skeleton X  a b c }`: `model` is then X, whose skeleton
+    #: moves the mount, and these are what is drawn, one to a horse
+    pool: List[str] = field(default_factory=list)
+    driver_model: str = ""           # M2EX: `driver_offset x, y, z, model <entry>`
+
+    def entries(self) -> List[str]:
+        """Every modeldb entry the mount needs, its skeleton's first."""
+        return list(dict.fromkeys(e for e in (self.model, *self.pool, self.driver_model) if e))
 
     def content_key(self):
         """Everything defining the mount EXCEPT its name (for dedup compare)."""
@@ -79,8 +88,23 @@ class MountFile:
 
 def _parse_block(raw: str) -> Mount:
     m = Mount(raw=raw)
+    inside = False
     for line in raw.splitlines():
         k, v = _line_kv(line)
+        if inside:
+            words = f"{k} {v}".replace("{", " ").split()
+            if words and words[0].lower() == "skeleton":
+                m.model = " ".join(words[1:])
+            else:
+                inside = "}" not in words
+                m.pool += [w for w in words if w != "}"]
+            continue
+        if k == "models":
+            inside = True
+        elif k == "driver_offset":
+            words = v.replace(",", " ").split()
+            if len(words) > 4 and words[4].lower() not in ("null", "undefined"):
+                m.driver_model = words[4]
         if k == "type" and not m.type:
             m.type = v
         elif k == "class" and not m.mount_class:
@@ -129,8 +153,16 @@ def rewrite_mount_raw(raw: str, *, type_new: Optional[str] = None,
     """
     model_map = {k.lower(): v for k, v in (model_map or {}).items()}
     out: List[str] = []
-    done_type = False
+    done_type = inside = False
     for line in raw.splitlines(keepends=True):
+        k = _line_kv(line)[0]
+        if inside or k == "driver_offset":      # names of entries among other words
+            code = kb.code_of(line)
+            inside = inside and "}" not in code
+            swapped = re.sub(r"[^\s,{}]+", lambda w: model_map.get(w.group(0).lower(), w.group(0)), code)
+            out.append(line.replace(code, swapped, 1) if code else line)
+            continue
+        inside = k == "models"
         body = line.rstrip("\r\n")
         eol = line[len(body):]
         stripped = body.lstrip()
