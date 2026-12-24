@@ -257,6 +257,8 @@ check("...and says nothing once the horse is out", not any("(england)" in w for 
 edu.write_text(edu.read_text(encoding="latin-1").replace(
     "mount            War Horse\n", "mount            War Horse\nattributes       sea_faring, mercenary_unit\n"),
     encoding="latin-1")
+p = plan(sk, "war horse", pool=None, fields={"model": "mount_b"})
+check("a mount of one model is asked the same", any("mount_b (england)" in w for w in p.warnings))
 check("a mercenary wears the merc skin, so his owners are not asked for", skins(Mod(sk.root)) == [])
 
 print("\n   new, renamed, deleted")

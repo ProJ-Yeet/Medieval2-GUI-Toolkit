@@ -15469,5 +15469,6 @@
  "mapfe.radar_note": "战役角落地图后方的两张小图，从当前地图生成：每个行省按开局时占有者的颜色填充。",
  "eng.mapnewreal.low_land_kept": "由 ESA WorldCover 标记为干燥的 0 米或更低陆地：{n:,} 个图块",
  "eng.mapcheck.land_bridge_edge": "{x},{y} 处的陆桥沿着地图边缘，M2EX 会忽略这种情况。请将它向内移动一个图块",
- "eng.mountedit.pool_without_skin": "{who}：骑乘它的某个派系没有贴图，因此其士兵看起来坐在空中：{names}"
+ "eng.mountedit.without_skin": "{who}：骑乘它的某个派系没有贴图，因此其士兵看起来坐在空中：{names}",
+ "eng.edit.mixed_without_skin": "拥有该部队的派系没有贴图，因此这些士兵不会被绘制：{names}"
 }

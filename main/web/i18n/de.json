@@ -16166,5 +16166,6 @@
  "eng.mountedit.driver_reads_as": "{who}: driver_offset besteht aus drei Zahlen, dann nichts, `model <entry>` oder `model null`",
  "guided.ex_dismount_model_doc": "Ein Modelleintrag, dessen Animationen die Reiter zu Fuß verwenden. Ihr Aussehen bleibt unverändert.",
  "mapgen.low_land": "Land unter dem Meeresspiegel trocken halten: Polder und Deltas (fragt ESA WorldCover ab)",
- "eng.mountedit.pool_without_skin": "{who}: kein Skin für eine Fraktion, die darauf reitet; ihre Männer sitzen auf nichts: {names}"
+ "eng.mountedit.without_skin": "{who}: kein Skin für eine Fraktion, die darauf reitet; ihre Männer sitzen auf nichts: {names}",
+ "eng.edit.mixed_without_skin": "kein Skin für eine Fraktion, die die Einheit hat; diese Männer werden daher nicht gezeichnet: {names}"
 }

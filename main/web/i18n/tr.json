@@ -15649,5 +15649,6 @@
  "guided.ex_tier_card_doc": "Her zırh seviyesi için sırasıyla bir ad: fraksiyonun ui/units klasöründe `#<name>.tga`. Adı veya dosyası olmayan seviyede birimin kendi kartı kullanılır.",
  "eng.campstrat.fort_line_words_not_read": "oyun bu hisar satırındaki `{extra}` ifadesini okumaz. Aldığı iki sayıdan sonra sırasıyla hisar türü, `culture <culture>`, M2EX'te ise `permanent` ve `name <name>` ifadelerini okur",
  "eng.stratobj.fort_faction_ends_the_line": "Oyun `faction` ifadesini satırın sonuna kadar okur; bu nedenle ardından `permanent` ve `name` gelemez. Bunun yerine bir kültür seçin.",
- "eng.mountedit.pool_without_skin": "{who}: onu kullanan bir fraksiyon için skin yok, bu yüzden askerleri boşluğa oturuyor: {names}"
+ "eng.mountedit.without_skin": "{who}: onu kullanan bir fraksiyon için skin yok, bu yüzden askerleri boşluğa oturuyor: {names}",
+ "eng.edit.mixed_without_skin": "birime sahip bir fraksiyon için skin yok, bu yüzden bu askerler çizilmiyor: {names}"
 }

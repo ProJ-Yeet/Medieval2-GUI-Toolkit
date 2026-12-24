@@ -386,21 +386,17 @@ def _owners(mod) -> Dict[str, List[str]]:
 
 
 def _skinless(s: Spec, known, owners: List[str]) -> List[dict]:
-    """The pool's entries with no skin for a faction that rides them. The game
+    """The mount's entries with no skin for a faction that rides them. The game
     falls back on no other skin, ``slave`` and ``merc`` included (seen in M2EX)."""
-    short = []
-    for name in dict.fromkeys((s.pool or {}).get("ids") or ()):
-        e = (known or {}).get(name.lower())
-        have = {t.faction.lower() for t in e.main_textures} if e else set()
-        lost = [f for f in owners if f not in have] if have else []
-        if lost:
-            short.append(f"{name} ({', '.join(lost[:4])}{'…' if len(lost) > 4 else ''})")
+    from . import edit
+    short = edit.models_without_skin(known, s.pool["ids"] if s.pool else [s.fields.get("model", "")], owners)
     if not short:
         return []
     return [finding("skin", "warn", _i18n.msg(
-        "eng.mountedit.pool_without_skin",
+        "eng.mountedit.without_skin",
         "{who}: no skin for a faction that rides it, so its men sit on nothing: {names}",
-        who=s.type, names=", ".join(short[:4]) + ("…" if len(short) > 4 else "")), "models", 0)]
+        who=s.type, names=", ".join(short[:4]) + ("…" if len(short) > 4 else "")),
+        "models" if s.pool else "model", 0)]
 
 
 def overview(mod) -> dict:

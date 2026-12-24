@@ -15785,8 +15785,9 @@ them is offered or written.
   model are read everywhere a mount's model is asked for: Transfer, Clean up,
   Sprites, packs, a faction brought in. Found with it: a unit deleted with its
   mount, and Clean up, doubled the carriage returns of `descr_mount.txt`.
-  A pool's entry with no skin for a faction that rides it is named: the game
-  draws it as nothing and falls back on no other skin. `test_mountedit` 39.
+  A model with no skin for a faction that rides it is named, and so is one of a
+  mixed unit when it is saved: the game
+  draws it as nothing and falls back on no other skin. `test_mountedit` 40.
 * **143d - M2EX's unit fields, in the Unit Editor. Done 2026-12-24, seen in
   M2EX.** *Give this unit several models* under the soldier card
   (`mixedunit.js`) builds, changes and takes back a `soldiers { }` block; the

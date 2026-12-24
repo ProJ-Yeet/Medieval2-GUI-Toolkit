@@ -273,6 +273,19 @@ def _clean_anims(v) -> Optional[List[Dict[str, str]]]:
     return out
 
 
+def models_without_skin(known, names, owners) -> List[str]:
+    """``entry (its factions)`` for each entry with skins, but none for one of
+    ``owners``: the game draws nothing for them."""
+    out = []
+    for name in dict.fromkeys(names):
+        e = (known or {}).get(name.lower())
+        have = {t.faction.lower() for t in e.main_textures} if e else set()
+        lost = [f for f in owners if f not in have] if have else []
+        if lost:
+            out.append(f"{name} ({', '.join(lost[:4])}{'…' if len(lost) > 4 else ''})")
+    return out
+
+
 def _plan_soldiers(plan: EditPlan, mod, block: str, req: EditRequest) -> str:
     """The unit's men as an M2EX pool of models, or as a soldier line again."""
     tiers = req.soldiers.get("tiers")
@@ -311,6 +324,18 @@ def _plan_soldiers(plan: EditPlan, mod, block: str, req: EditRequest) -> str:
     if out != block:
         plan.changes.append("models: " + "; ".join(
             f"armour {level}: {', '.join(models)}" for level, models in sorted(want)))
+    u = edu_mod.parse_text(out).units[0]
+    slots = mod_faction_slots(mod)
+    # an entry this same save edits may get its skin with it
+    mine = {m.entry for m in req.model_edits}
+    short = [] if u.mercenary_unit else models_without_skin(
+        mod.modeldb.by_name(), [m for _level, models in want for m in models if m.lower() not in mine],
+        [f for f in dict.fromkeys(x.lower() for x in u.ownership) if not slots or f in slots])
+    if short:
+        plan.warnings.append(_i18n.msg(
+            "eng.edit.mixed_without_skin",
+            "no skin for a faction that has the unit, so those men are not drawn: {names}",
+            names=", ".join(short[:4]) + ("…" if len(short) > 4 else "")))
     return out
 
 

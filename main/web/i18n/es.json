@@ -16720,5 +16720,6 @@
   "other": "El puente terrestre en {x},{y} mide {count} píxeles. Para cruzar se necesitan al menos {least} píxeles verdes contiguos: uno en cada orilla y otro entre ambas; por eso el juego omite este puente.",
   "many": "El puente terrestre en {x},{y} mide {count} píxeles. Para cruzar se necesitan al menos {least} píxeles verdes contiguos: uno en cada orilla y otro entre ambas; por eso el juego omite este puente."
  },
- "eng.mountedit.pool_without_skin": "{who}: no hay skin para una facción que lo monta, así que sus hombres se sientan en la nada: {names}"
+ "eng.mountedit.without_skin": "{who}: no hay skin para una facción que lo monta, así que sus hombres se sientan en la nada: {names}",
+ "eng.edit.mixed_without_skin": "no hay skin para una facción que tiene la unidad, así que esos hombres no se dibujan: {names}"
 }

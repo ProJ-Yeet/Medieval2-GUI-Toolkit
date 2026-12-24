@@ -175,6 +175,13 @@ if readable:
     p = save(src, soldiers={"skeleton": "knight", "tiers": [{"level": 0, "models": ["knight", "knight_b"]}]})
     check("the Unit Editor writes a mixed unit",
           not p.errors and edu.parse_text(p.edu_text).units[0].soldier_tiers == [(0, ("knight", "knight_b"))])
+    said = [w for w in p.warnings if "knight_b" in w]
+    check("and says which of its models a faction that has it has no skin on",
+          len(said) == 1 and "knight_b (france)" in said[0] and "knight_c" not in said[0])
+    p = save(src, field_overrides={"ownership": "england", "era 0": "england"},
+             soldiers={"skeleton": "knight", "tiers": [{"level": 0, "models": ["knight", "knight_b"]}]})
+    check("...by the owners this save gives it",
+          not p.errors and not [w for w in p.warnings if "knight_b" in w])
     p = save(src, field_overrides={"soldier": "knight, 60, 0, 1"},
              soldiers={"skeleton": "", "tiers": [{"level": 0, "models": ["knight", "knight_b"]}]})
     check("with the men the same save gives it",
