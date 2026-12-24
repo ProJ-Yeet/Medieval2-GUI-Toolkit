@@ -15286,7 +15286,7 @@
   "one": "{count} Eintrag",
   "other": "{count} Einträge"
  },
- "bs.intro": "Jede Änderung wird der Reihe nach auf alle markierten Einheiten angewendet und direkt in die jeweilige Einheitendatei geschrieben. Sie erscheint als ein Protokolleintrag, den du rückgängig machen kannst. Ein Wert, den eine Einheit nicht hat, wird bei ihr ausgelassen. Die Massenbearbeitung in den Einheitentabellen macht dasselbe über einen Entwurf und bietet mehr Operationen.",
+ "bs.intro": "Jede Änderung wird der Reihe nach auf jede markierte Einheit angewendet und direkt als ein Protokolleintrag in ihre Einheitendatei geschrieben, den du rückgängig machen kannst. Eine Änderung, die eine Einheit nicht übernehmen kann, wird für sie ausgelassen; die Vorschau nennt den Grund. Die Massenbearbeitung in den Einheitentabellen arbeitet stattdessen mit einem Entwurf und bietet mehr Operationen.",
  "bs.add_change": "+ Änderung hinzufügen",
  "bs.remove": "Diese Änderung entfernen",
  "bs.op_set": "Festlegen auf",
@@ -15308,8 +15308,8 @@
   "other": "Werte in {count} Einheiten schreiben"
  },
  "bs.skipped": {
-  "one": "{count} Einheit hat diesen Wert nicht und bleibt unverändert: {list}",
-  "other": "{count} Einheiten haben diesen Wert nicht und bleiben unverändert: {list}"
+  "one": "{count} Änderung wird ausgelassen: {list}",
+  "other": "{count} Änderungen werden ausgelassen: {list}"
  },
  "bs.written": {
   "one": "Werte in {count} Einheit geschrieben. Die Änderung lässt sich im „Protokoll“ mit „Rückgängig“ zurücknehmen.",
@@ -15317,7 +15317,7 @@
  },
  "eng.bulkstats.no_units": "Markiere mindestens eine Einheit",
  "eng.bulkstats.no_ops": "Füge mindestens eine Änderung hinzu",
- "eng.bulkstats.bad_stat": "{stat} ist kein numerischer Wert",
+ "eng.bulkstats.bad_stat": "{stat} ist keine Statistikeigenschaft, die die Massenbearbeitung kennt",
  "eng.bulkstats.bad_op": "{op} ist keine der Optionen „Festlegen“, „Hinzufügen“, „Multiplizieren“ oder „Prozentual ändern“.",
  "eng.bulkstats.bad_value": "{stat}: Der Wert ist keine Zahl",
  "eng.bulkstats.log_line": {
@@ -16167,5 +16167,25 @@
  "guided.ex_dismount_model_doc": "Ein Modelleintrag, dessen Animationen die Reiter zu Fuß verwenden. Ihr Aussehen bleibt unverändert.",
  "mapgen.low_land": "Land unter dem Meeresspiegel trocken halten: Polder und Deltas (fragt ESA WorldCover ab)",
  "eng.mountedit.without_skin": "{who}: kein Skin für eine Fraktion, die darauf reitet; ihre Männer sitzen auf nichts: {names}",
- "eng.edit.mixed_without_skin": "kein Skin für eine Fraktion, die die Einheit hat; diese Männer werden daher nicht gezeichnet: {names}"
+ "eng.edit.mixed_without_skin": "kein Skin für eine Fraktion, die die Einheit hat; diese Männer werden daher nicht gezeichnet: {names}",
+ "bs.op_add_value": "Hinzufügen",
+ "bs.op_remove_value": "Entfernen",
+ "flt.unit_attributes": "Einheitenattribute",
+ "flt.primary_attributes": "Attribute der Primärwaffe",
+ "flt.secondary_attributes": "Attribute der Sekundärwaffe",
+ "flt.formations": "Formationen",
+ "flt.mode_title": "Ob eine Einheit einen der markierten Werte oder alle benötigt",
+ "flt.any_ticked": "beliebige markierte",
+ "flt.all_ticked": "alle markierten",
+ "flt.find_attribute": "Attribut suchen…",
+ "flt.find_formation": "Formation suchen…",
+ "flt.select_shown": "✓ Alle angezeigten auswählen",
+ "flt.select_shown_title": "Alle Einheiten markieren, die von Filtern und Suche angezeigt werden",
+ "eng.bulkstats.bad_list_op": "{op} ist weder Hinzufügen noch Entfernen",
+ "eng.bulkstats.word_op": "{stat} kann nur gesetzt werden",
+ "eng.bulkstats.bad_choice": "{stat}: {value} ist keiner der bekannten Werte",
+ "eng.bulkstats.no_primary": "keine Primärwaffe",
+ "eng.bulkstats.no_secondary": "keine Sekundärwaffe",
+ "eng.bulkstats.no_value": "die Einheit hat keinen solchen Wert",
+ "eng.bulkstats.no_change": "es würde sich nichts ändern"
 }

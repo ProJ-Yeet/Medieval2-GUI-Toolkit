@@ -179,6 +179,9 @@
   .filters .fgbody.shut{display:none}
   .filters .opt{display:block;padding:2px 0;font-size:13px;cursor:pointer}
   .filters .opt input{vertical-align:middle;margin-right:6px}
+  .filters .ufrows .opt::after{content:attr(data-n);margin-left:6px;font-size:11px;color:var(--dim)}
+  .filters .ufmode{width:100%;margin-bottom:6px}
+  .filters .ufclear{width:100%;margin-bottom:8px}
   /* NB: no top padding on the scroll container - a scroll-container's top padding
      stays inside the scrollport and shows as a gap above a top:0 sticky header.
      Breathing room comes from the first group's margin, which scrolls away. */
@@ -4246,6 +4249,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   <label class="chk" data-i18n-title="app.shared_cards_title" title="Grouped by faction: only the tiles whose faction has no card of its own for the unit and borrows another's"><input type="checkbox" id="sharedCards"> <span data-i18n="app.shared_cards">borrowed cards</span></label>
   <button data-i18n="app.select" data-i18n-title="app.select_multiple_units" id="selBtn" title="Select multiple units">☑ Select</button>
   <button data-i18n="app.transfer_selected_0" id="batchBtn" class="primary" style="display:none">Transfer selected (0)</button>
+  <button data-i18n="flt.select_shown" data-i18n-title="flt.select_shown_title" id="selShownBtn" style="display:none" title="Tick every unit the filters and search are showing">✓ Select all shown</button>
   <button data-i18n="app.clear" data-i18n-title="app.untick_every_selected_unit" id="clearSelBtn" style="display:none" title="Untick every selected unit">✕ Clear</button>
   <button data-i18n="app.export_pack" data-i18n-title="app.put_the_ticked_units_in_a" id="packBtn" style="display:none" title="Put the ticked units in a zip someone else can import into their mod">📦 Export pack</button>
   <button data-i18n="app.import_pack" data-i18n-title="app.import_a_unit_pack_somebody_sent" id="importPackBtn" style="display:none" title="Import a unit pack somebody sent you">📦 Import pack…</button>
@@ -4293,6 +4297,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 
 <div class="layout">
   <aside class="filters" id="unitFilters">
+    <button id="ufClearBtn" class="ufclear" data-i18n="sheets.clear_filters" style="display:none">Clear filters</button>
     <h3 data-i18n="app.group_by">Group by</h3>
     <select id="groupBy" style="width:100%">
       <option data-i18n="app.faction_ownership" value="faction">Faction (ownership)</option>
@@ -4317,6 +4322,34 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
       <label class="opt"><input type="checkbox" value="1" class="era"> <span data-i18n="app.high">High</span></label>
       <label class="opt"><input type="checkbox" value="2" class="era"> <span data-i18n="app.late">Late</span></label>
     </div>
+    <h3 data-i18n="flt.unit_attributes" data-shut="1">Unit attributes</h3>
+    <select class="ufmode" data-key="attr" data-i18n-title="flt.mode_title" title="Whether a unit needs one of the ticked values or every one of them">
+      <option value="any" data-i18n="flt.any_ticked">any ticked</option>
+      <option value="all" data-i18n="flt.all_ticked">all ticked</option>
+    </select>
+    <input type="search" class="facfind" id="attrFilter-q" data-i18n-placeholder="flt.find_attribute" placeholder="Find an attribute…" oninput="facFindApply('attrFilter',this.value)">
+    <div class="ufrows" id="attrFilter"></div>
+    <h3 data-i18n="flt.primary_attributes" data-shut="1">Primary weapon attributes</h3>
+    <select class="ufmode" data-key="pri_attr" data-i18n-title="flt.mode_title" title="Whether a unit needs one of the ticked values or every one of them">
+      <option value="any" data-i18n="flt.any_ticked">any ticked</option>
+      <option value="all" data-i18n="flt.all_ticked">all ticked</option>
+    </select>
+    <input type="search" class="facfind" id="priAttrFilter-q" data-i18n-placeholder="flt.find_attribute" placeholder="Find an attribute…" oninput="facFindApply('priAttrFilter',this.value)">
+    <div class="ufrows" id="priAttrFilter"></div>
+    <h3 data-i18n="flt.secondary_attributes" data-shut="1">Secondary weapon attributes</h3>
+    <select class="ufmode" data-key="sec_attr" data-i18n-title="flt.mode_title" title="Whether a unit needs one of the ticked values or every one of them">
+      <option value="any" data-i18n="flt.any_ticked">any ticked</option>
+      <option value="all" data-i18n="flt.all_ticked">all ticked</option>
+    </select>
+    <input type="search" class="facfind" id="secAttrFilter-q" data-i18n-placeholder="flt.find_attribute" placeholder="Find an attribute…" oninput="facFindApply('secAttrFilter',this.value)">
+    <div class="ufrows" id="secAttrFilter"></div>
+    <h3 data-i18n="flt.formations" data-shut="1">Formations</h3>
+    <select class="ufmode" data-key="formation" data-i18n-title="flt.mode_title" title="Whether a unit needs one of the ticked values or every one of them">
+      <option value="any" data-i18n="flt.any_ticked">any ticked</option>
+      <option value="all" data-i18n="flt.all_ticked">all ticked</option>
+    </select>
+    <input type="search" class="facfind" id="formationFilter-q" data-i18n-placeholder="flt.find_formation" placeholder="Find a formation…" oninput="facFindApply('formationFilter',this.value)">
+    <div class="ufrows" id="formationFilter"></div>
   </aside>
   <!-- Buildings mode brings its own filters: the unit sidebar's category/class/era
        say nothing about a settlement building, and which CULTURE's art to show has
@@ -4367,6 +4400,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 <script src="i18n/catalogue.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/core.js"></script>
+<script src="js/unitfilters.js"></script>
 <script src="js/applog.js"></script>
 <script src="js/codeview.js"></script>
 <script src="js/triggerui.js"></script>

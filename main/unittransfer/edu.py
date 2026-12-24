@@ -214,6 +214,11 @@ class Unit:
     card_pic_dir: Optional[str] = None
     info_pic_dir: Optional[str] = None
     attributes: List[str] = field(default_factory=list)
+    #: stat_pri_attr / stat_sec_attr without the empty ``no``, and the words of
+    #: the ``formation`` line (the unit grid filters on these)
+    stat_pri_attr: List[str] = field(default_factory=list)
+    stat_sec_attr: List[str] = field(default_factory=list)
+    formations: List[str] = field(default_factory=list)
     mercenary_unit: bool = False
     stat_pri: List[str] = field(default_factory=list)   # CSV values of stat_pri
     stat_sec: List[str] = field(default_factory=list)   # CSV values of stat_sec
@@ -444,7 +449,7 @@ _BLOCKS: dict = {}
 _BLOCKS_MAX = 20000
 _LISTS = ("ownership", "era0", "era1", "era2", "officers", "armour_ug_models", "soldier_tiers",
           "armour_ug_card", "armour_ug_info",
-          "attributes", "stat_pri", "stat_sec")
+          "attributes", "stat_pri", "stat_sec", "stat_pri_attr", "stat_sec_attr", "formations")
 
 
 def _parse_block(raw: str) -> Unit:
@@ -516,6 +521,11 @@ def _read_block(raw: str) -> Unit:
             u.stat_pri = vals
         elif key == "stat_sec":
             u.stat_sec = vals
+        elif key in ("stat_pri_attr", "stat_sec_attr"):
+            setattr(u, key, [x for x in vals if x and x != "no"])
+        elif key == "formation":
+            # five numbers, then one or two words
+            u.formations = [x for x in vals[5:] if x]
         elif key == "card_pic_dir":
             u.card_pic_dir = v0 or None
         elif key == "info_pic_dir":

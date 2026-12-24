@@ -114,7 +114,10 @@ window.addEventListener('load',()=>startUi());
 // apart so that entering Edit/Buildings doesn't quietly overwrite it - see
 // applyMode.
 const state={mods:[],src:null,dst:null,xferDst:null,data:null,destData:null,factionNames:{},
-  sel:{faction:new Set(),category:new Set(),class:new Set(),era:new Set()},
+  sel:{faction:new Set(),category:new Set(),class:new Set(),era:new Set(),
+    attr:new Set(),pri_attr:new Set(),sec_attr:new Set(),formation:new Set()},
+  // the unitfilters.js groups switched from "any ticked" to "all ticked"
+  selAll:new Set(),
   selMode:false, selected:new Set(), cfg:{}, editing:null, settings:{},
   // group headings the user has folded shut, `groupBy:heading` (see toggleGroup)
   folded:new Set(),
@@ -762,6 +765,7 @@ async function loadSource(){
   buildFilter('categoryFilter',state.data.categories,'category');
   buildFilter('classFilter',state.data.classes,'class');
   syncEraBoxes();
+  ufBuild();
   render();
 }
 /* ---------- filters remembered ----------
@@ -772,6 +776,7 @@ function restoreFilters(){
   const f=state.settings.filters||{};
   state.sel={faction:new Set(f.faction||[]),category:new Set(f.category||[]),
              class:new Set(f.class||[]),era:new Set(f.era||[])};
+  ufRestore(f);
   if(f.group_by)groupBy.value=f.group_by;
   mercOnly.checked=!!f.merc_only; sharedCards.checked=!!f.shared_cards;
   state.folded=new Set(state.settings.folded_groups||[]);
@@ -783,12 +788,12 @@ function saveFilters(){                       // debounced: ticking is a burst
   clearTimeout(_saveFiltersT);
   _saveFiltersT=setTimeout(()=>{
     state.settings.filters={faction:[...state.sel.faction],category:[...state.sel.category],
-      class:[...state.sel.class],era:[...state.sel.era],
+      class:[...state.sel.class],era:[...state.sel.era],...ufSaved(),
       group_by:groupBy.value,merc_only:mercOnly.checked,shared_cards:sharedCards.checked};
     api.post('/api/settings',{filters:state.settings.filters});
   },400);
 }
-function filtersChanged(){saveFilters();render();}
+function filtersChanged(){saveFilters();render();ufPaint();}
 async function ensureDest(){ if(!state.destData||state.destData.mod!==state.dst){state.destData=await api.get('/api/units?mod='+encodeURIComponent(state.dst));} return state.destData; }
 
 /* ---------- the filter sidebar folds ----------
@@ -842,6 +847,9 @@ function toggleFilterFold(key){
   api.post('/api/settings',{filters_folded:state.settings.filters_folded});
   paintFilterFolds();
 }
+/* A heading marked data-shut starts folded, so for it the remembered list
+   holds the ones that were opened. */
+const filterShut=(h,listed)=>h.dataset.shut?!listed.has(h.dataset.fg):listed.has(h.dataset.fg);
 // How many boxes a group has ticked, so a folded group still owns up to filtering.
 function filterFoldCount(body){
   return body.querySelectorAll('input[type=checkbox]:checked').length;
@@ -851,7 +859,7 @@ function paintFilterFolds(){
   document.querySelectorAll('aside.filters h3.filtfold').forEach(h=>{
     const body=h.nextElementSibling;
     if(!body||!body.classList.contains('fgbody'))return;
-    const off=shut.has(h.dataset.fg);
+    const off=filterShut(h,shut);
     h.classList.toggle('shut',off);
     body.classList.toggle('shut',off);
     const n=filterFoldCount(body);
@@ -1885,6 +1893,7 @@ function wire(){
   logBtn.onclick=()=>openLog();
   reportBtn.onclick=()=>reportOpen(state.mode);
   selBtn.onclick=toggleSelMode; batchBtn.onclick=openBatch; clearSelBtn.onclick=clearSelection;
+  selShownBtn.onclick=ufSelectShown; ufClearBtn.onclick=ufClear;
   deleteSelectedBtn.onclick=edBatchDeleteDialog;
   bulkStatsBtn.onclick=bsOpen;
   packBtn.onclick=()=>packExport([...state.selected]); importPackBtn.onclick=packImport;
@@ -1944,6 +1953,7 @@ function applyMode(persist){
   search.style.display=(home||state.mode==='campmap'||state.mode==='changes'||state.mode==='health'
     ||state.mode==='casmodels'||state.mode==='armory'||state.mode==='texconv'||state.mode==='animtab'||state.mode==='mounttab')?'none':'';
   selBtn.style.display=(!one||edit)?'inline-block':'none';
+  selShownBtn.style.display=((!one||edit)&&state.selMode)?'inline-block':'none';
   batchBtn.style.display=(!one&&state.selMode)?'inline-block':'none';
   deleteSelectedBtn.style.display=bulkStatsBtn.style.display=(edit&&state.selMode&&state.selected.size)?'inline-block':'none';
   clearSelBtn.style.display=((!one||edit)&&state.selMode&&state.selected.size)?'inline-block':'none';
@@ -2038,6 +2048,7 @@ function clearSelection(){state.selected.clear();paintSelection();updateBatchBtn
 function paintSelection(){main.querySelectorAll('.card').forEach(c=>
   c.classList.toggle('sel',state.selMode&&state.selected.has(c.dataset.type)));}
 function updateBatchBtn(){batchBtn.textContent=tt('core.transfer_selected',{selected_n:state.selected.size});batchBtn.disabled=state.selected.size===0;
+  selShownBtn.style.display=state.selMode?'inline-block':'none';
   const on=state.selMode&&state.selected.size?'inline-block':'none';
   clearSelBtn.style.display=on;
   packBtn.style.display=state.mode==='transfer'?on:'none';
@@ -2055,7 +2066,7 @@ function unitMatches(u){
   if(S.category.size&&!S.category.has(u.kind))return false;
   if(S.class.size&&!S.class.has(u.class))return false;
   if(S.era.size&&![...S.era].some(e=>(u.eras[e]||[]).length>0))return false;
-  return true;
+  return ufMatches(u);
 }
 /* Every workspace is loaded asynchronously and the mode picker does not wait for
    it, so a read that takes a while - a 6000-entry modeldb, a whole voice bank,

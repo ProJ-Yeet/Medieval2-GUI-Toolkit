@@ -46,6 +46,7 @@ function trViewBarPaint(){
   document.getElementById('unitFilters').style.display = g ? 'none' : '';
   mercOnly.parentElement.style.display = sharedCards.parentElement.style.display = g ? 'none' : 'inline-flex';
   selBtn.style.display = g ? 'none' : 'inline-block';
+  if(g) selShownBtn.style.display = 'none';
   if(g && state.selMode) toggleSelMode();
 }
 

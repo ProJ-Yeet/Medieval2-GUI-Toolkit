@@ -439,6 +439,7 @@ Plain scripts sharing one global scope, loaded in the order `web/index.html` lis
 | `trgallery.js` | Unit Transfer's Model entries and Mounts views |
 | `triggerui.js` | the shared trigger builder: WhenToTest, conditions, effects |
 | `undo.js` | Ctrl+Z/Ctrl+Y across every editor, the "unsaved changes" guard, and the scroll/focus restoration that makes a redraw invisible |
+| `unitfilters.js` | The unit sidebar's groups for what a unit can do: its attributes, each weapon's attributes and its formation words |
 | `unitlib.js` | Phase 136: the unit library, from Home |
 | `unitpick.js` | 2026-11-24: the one unit picker |
 | `unitsheets.js` | Native editable unit sheets |

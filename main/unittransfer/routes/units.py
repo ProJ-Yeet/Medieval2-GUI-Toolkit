@@ -174,7 +174,8 @@ class UnitsRoutes:
     @post("/api/units/bulk_stats/stats")
     def _post_units_bulk_stats_stats(self, u, body):
         from .. import bulkstats
-        return self._json({"stats": bulkstats.STATS, "ops": list(bulkstats.OPS)})
+        name = body.get("mod") or ""
+        return self._json(bulkstats.choices(self.registry.get(name) if name in self.registry.names() else None))
 
     @post("/api/units/bulk_stats/plan", "/api/units/bulk_stats/apply")
     def _post_units_bulk_stats_plan(self, u, body):

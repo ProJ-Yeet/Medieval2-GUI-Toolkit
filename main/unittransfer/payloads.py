@@ -20,6 +20,7 @@ def _unit_payload(m: Mod, u) -> dict:
         "class": u.class_type, "ownership": u.ownership,
         "eras": {"0": u.era0, "1": u.era1, "2": u.era2},
         "attributes": u.attributes, "mercenary": u.mercenary_unit,
+        "pri_attr": u.stat_pri_attr, "sec_attr": u.stat_sec_attr, "formations": u.formations,
         "models": u.model_names(),
         # the soldier line's model and the armour-upgrade list separately: when the
         # upgrade list is nothing but the soldier model, "armour upgrades from the
