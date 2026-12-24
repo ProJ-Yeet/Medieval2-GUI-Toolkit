@@ -1415,6 +1415,44 @@
   ],
   "eng.maphelpers.at_a_port": [
    "port_verb"
+  ],
+  "testudo.how": [
+   "battle"
+  ],
+  "testudo.way_ex_note": [
+   "battle"
+  ],
+  "testudo.sides_title": [
+   "turn"
+  ],
+  "testudo.tiers_2": [
+   "tier"
+  ],
+  "testudo.tiers_3": [
+   "tier"
+  ],
+  "testudo.drag": [
+   "turn"
+  ],
+  "testudo.seen_dwarf": [
+   "bone"
+  ],
+  "testudo.untried": [
+   "battle"
+  ],
+  "eng.testudo.no_battle_txt": [
+   "battle"
+  ],
+  "eng.testudo.other_body": [
+   "bone"
+  ],
+  "testudo.way_eop_new_note": [
+   "turn",
+   "entry"
+  ],
+  "testudo.way_eop_wall_note": [
+   "battle",
+   "entry"
   ]
  },
  "home.all_present": " · все на месте",
@@ -16801,5 +16839,108 @@
  "stretch.none": "Поселений для битв не найдено.",
  "stretch.full": "Эти поселения уже занимают всю карту битвы и остались без изменений:",
  "stretch.activity": "Поселения для битв расширены",
- "eng.settlestretch.summary": "Расширено поселений для битв: {n} в {mod}"
+ "eng.settlestretch.summary": "Расширено поселений для битв: {n} в {mod}",
+ "home.testudo": "Дать отрядам тестудо...",
+ "home.testudo_note": "Стена щитов спереди и крыша из щитов позади для выбранных отрядов. Формация показывается до внесения изменений. Отмена есть в журнале.",
+ "testudo.title": "Тестудо в {mod}",
+ "testudo.intro": "Выберите отряды со щитами. Первый ряд держит стену щитов, а ряды позади образуют крышу. Движения создаются из собственных анимаций отряда и подгоняются под его щит, шлем и рост.",
+ "testudo.units": "Отряды",
+ "testudo.none_picked": "Отряды еще не выбраны.",
+ "testudo.has": "уже имеет тестудо",
+ "testudo.way_vanilla": "Вместо стены копий",
+ "testudo.way_vanilla_note": "Кнопка «Стена копий» включает тестудо. У отряда нет обычного положения: при выключенном режиме охраны каждый воин все равно держит щит перед собой.",
+ "testudo.way_eop_new": "Отдельная способность",
+ "testudo.way_eop_wall": "Вместо стены щитов",
+ "testudo.way_ex": "Собственная способность M2EX",
+ "testudo.needs_none": "Ничего не требуется: работает в чистой Medieval II, M2TWEOP и M2EX.",
+ "testudo.needs_eop": "Требуется M2TWEOP. В этом моде нет luaPluginScript.lua для запуска скрипта.",
+ "testudo.needs_eop_found": "Требуется M2TWEOP. Он есть в этом моде.",
+ "testudo.needs_ex": "Требуется сборка M2EX с тестудо. В папке игры такой нет, а в обычном M2EX.exe ее нет.",
+ "testudo.needs_ex_found": "Требуется сборка M2EX с тестудо. Найдена: {name}.",
+ "testudo.sides": "Боковые щиты",
+ "testudo.sides_note": "Только M2EX, с кнопкой включения и выключения",
+ "testudo.tiers": "Форма",
+ "testudo.body": "Скелет",
+ "testudo.body_auto": "Собственный отряда",
+ "testudo.body_man": "Человеческий",
+ "testudo.body_dwarf": "Гномский",
+ "testudo.arrows": "Дополнительная защита от стрел",
+ "testudo.arrows_fixed": "Прирост задан равным 4, как и для любой стены копий в игре. Каждая единица дает одну единицу брони.",
+ "testudo.arrows_spear": "Каждая единица дает одну единицу брони. В M2TWEOP для всех стен копий задается одно число, поэтому оно достается и другим отрядам в такой формации. В игре это число равно 4.",
+ "testudo.arrows_wall": "Каждая единица дает одну единицу брони. В M2TWEOP для всех стен щитов задается одно число, поэтому оно достается и другим отрядам в такой формации. В игре это число равно 0.",
+ "testudo.arrows_ex": "Каждая единица дает одну единицу брони. Бонус получают только отряды в тестудо, и он один для всех таких отрядов в моде.",
+ "testudo.num_phalanx_missiles": "Все стены копий",
+ "testudo.num_shield_wall_missiles": "Все стены щитов",
+ "testudo.num_sides_flank": "Боковые щиты включены: с флангов",
+ "testudo.num_sides_top": "Боковые щиты включены: с других направлений",
+ "testudo.num_roof_flank": "Боковые щиты выключены: с флангов",
+ "testudo.num_roof_top": "Боковые щиты выключены: с других направлений",
+ "testudo.name": "Название на кнопке",
+ "testudo.preview": "Предпросмотр",
+ "testudo.act_stand": "Стоят",
+ "testudo.act_march": "Идут",
+ "testudo.act_form": "Строятся",
+ "testudo.pick_to_see": "Выберите отряд, чтобы увидеть его формацию.",
+ "testudo.making": "Создание анимаций…",
+ "testudo.seen_man": "{unit}: {x} м между воинами в ряду, {z} м между рядами",
+ "testudo.no_webgl": "Этот браузер не может показать предпросмотр.",
+ "testudo.check": "Проверить",
+ "testudo.write": "Записать в мод",
+ "testudo.writing": "Запись…",
+ "testudo.plan_line": {
+  "one": "{count} отряд: {clips} новых анимаций, {size}",
+  "few": "{count} отряда: {clips} новые анимации, {size}",
+  "many": "{count} отрядов: {clips} новых анимаций, {size}",
+  "other": "{count} отряда: {clips} новых анимаций, {size}"
+ },
+ "testudo.plan_files": "Файлы: {files}…",
+ "testudo.confirm": {
+  "one": "Дать {count} отряду в {mod} тестудо? Одной отменой в журнале его можно убрать.",
+  "few": "Дать {count} отрядам в {mod} тестудо? Одной отменой в журнале их можно убрать.",
+  "many": "Дать {count} отрядам в {mod} тестудо? Одной отменой в журнале их можно убрать.",
+  "other": "Дать {count} отрядам в {mod} тестудо? Одной отменой в журнале их можно убрать."
+ },
+ "eng.testudo.not_infantry": "не пехота",
+ "eng.testudo.eop_unit": "хранится в отдельном файле отряда M2TWEOP",
+ "eng.testudo.mixed_unit": "смешанный отряд из нескольких моделей",
+ "eng.testudo.not_melee": "первое оружие не для ближнего боя",
+ "eng.testudo.no_shield": "нет щита",
+ "eng.testudo.has_already": "уже имеет тестудо; сначала отмените это действие в журнале",
+ "eng.testudo.no_body": "в паках этого мода нет скелета {body}",
+ "eng.testudo.no_unit": "в {mod} нет отряда {name}",
+ "eng.testudo.no_mesh": "{rel} нет ни в моде, ни в игре",
+ "eng.testudo.no_mirror": "у модели нет частей shield0 и primaryactive0 для зеркального отображения",
+ "eng.testudo.too_many_points": "модель слишком детализирована для второго щита",
+ "eng.testudo.replaces": "{unit}: заменяет формацию {formation}",
+ "eng.testudo.no_plugin": "в моде нет luaPluginScript.lua, из которого M2TWEOP мог бы запустить тестудо",
+ "eng.testudo.no_battle_config": "нет battle_config.xml с разделом баланса боя, куда внести числа",
+ "eng.testudo.no_mode": "{mode}: тестудо так не работает",
+ "eng.testudo.pick_units": "выберите хотя бы один отряд",
+ "eng.testudo.needs_ex": "в папке игры нет сборки M2EX с тестудо; в обычном M2EX.exe ее нет",
+ "eng.testudo.too_many_units": "в файле будет {n} отрядов, это больше предела {most} для чистой Medieval II; M2TWEOP и M2EX принимают больше",
+ "eng.testudo.no_model": "{unit}: его модели {model} нет в modeldb",
+ "eng.testudo.no_pictures": "в моде нет luaPluginScript.lua, поэтому на кнопках тестудо будут собственные игровые изображения",
+ "eng.testudo.two_engines": "{units} уже имеют тестудо для другого движка; один мод не может работать с обоими",
+ "eng.testudo.bad_number": "бонус к защите от стрел должен быть целым числом от 0 до {most}",
+ "eng.testudo.dwarf": "гном",
+ "eng.testudo.man": "человек",
+ "eng.testudomotion.not_a_man": "у этого скелета нет мужских костей: не хватает {names}",
+ "eng.testudomotion.no_skin": "у модели нет костей для анимации",
+ "eng.testudomotion.no_shield": "у модели отряда нет части щита",
+ "eng.testudomotion.no_action": "у скелета нет анимаций {actions}, из которых создается тестудо",
+ "eng.testudomotion.small_shield": "щит слишком мал, чтобы держать его над головой",
+ "testudo.default_name": "Testudo",
+ "testudo.how": "Применение в сражении",
+ "testudo.way_ex_note": "Отдельная кнопка, отдельная защита от стрел и воины в задних рядах, которые не опускают щиты в бою. В сражении еще не проверена.",
+ "testudo.sides_title": "Воины на левом и правом флангах поворачивают щиты наружу. С флангов защита лучше, сверху чуть хуже.",
+ "testudo.tiers_2": "Два яруса: стена, затем крыша",
+ "testudo.tiers_3": "Три яруса: первый ряд приседает, щиты второго ряда опираются друг на друга, сверху крыша",
+ "testudo.drag": "Перетащите, чтобы повернуть, прокрутите для масштаба",
+ "testudo.seen_dwarf": "{unit}, на скелете гнома: {x} м между воинами в ряду, {z} м между рядами",
+ "testudo.untried": "Такие анимации еще не проверяли в сражении. Сначала проверьте один отряд в пользовательском сражении.",
+ "eng.testudo.no_battle_txt": "в моде нет text/battle.txt, поэтому на кнопке будут собственные слова движка",
+ "eng.testudo.other_body": "{unit}: на скелете {base} вместо собственного скелета {own}",
+ "testudo.way_eop_new_note": "Отдельная кнопка включает и выключает тестудо. В выключенном состоянии отряд ведет себя обычно. Добавляет вторую запись в файл отряда.",
+ "testudo.way_eop_wall_note": "Та же кнопка, без второй записи. Новый вариант: в сражении виден лишь частично.",
+ "eng.testudomotion.no_head": "у модели нет вершин на кости головы"
 }

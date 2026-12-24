@@ -1,0 +1,716 @@
+r"""Give units a testudo: a shield wall in front and a roof of shields behind.
+
+The motion is made from each unit's own animations (:mod:`testudomotion`);
+this decides how the formation is had in the game, and writes it. Any number
+of units, one job in the Log and one Undo.
+
+How it is had (``MODES``), by what the game it runs on can do
+------------------------------------------------------------
+``vanilla``
+    Plain Medieval II. A unit that can form a spear wall (``phalanx``) plays
+    the brace actions, by rank, so its Spear Wall becomes the testudo. There
+    is no testudo button and no going back to an ordinary stance.
+``eop_new``
+    M2TWEOP. An ability of its own: the unit keeps a normal stance, and a
+    second entry of the unit file, ``<type> Testudo``, is what a script puts
+    it on while formed.
+``eop_wall``
+    M2TWEOP. No second entry: the unit's Shield Wall is the testudo, and the
+    script makes the copy it needs while the game runs.
+``ex``
+    An M2EX build with a testudo of its own (:func:`ex_engine` looks for
+    one). Side shields, with a button of their own, are only to be had here.
+
+What it adds against arrows is the formation's in every engine: men copy
+their armour, skill and shield as a battle loads, so raising those on an entry
+later does nothing for men already on the field.
+"""
+from __future__ import annotations
+
+import json
+import re
+import struct
+from array import array
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+import numpy as np
+
+from . import (animkit, animloose, animpack, animslot, casanim, edu as edu_mod, educeil, gamepack,
+               luascan, mesh, meshwrite, modeldb, scriptcompat, skelslots, testudomotion as motion)
+from . import i18n as _i18n
+
+MODES = ("vanilla", "eop_new", "eop_wall", "ex")
+BODIES = ("auto", "man", "dwarf")
+SUFFIX = " Testudo"
+ART = Path(__file__).parent / "data" / "testudo"
+#: what a formation adds against missiles where it can be set, and the most it may
+MISSILES = {"eop_new": {"phalanx_missiles": 4}, "eop_wall": {"shield_wall_missiles": 8},
+            "ex": {"sides_flank": 12, "sides_top": 9, "roof_flank": 4, "roof_top": 12}}
+MOST = 63
+#: an engine with a testudo of its own reads these from battle_config.xml
+EX_MARK = b"roof-only"
+
+#: the action a clip is played for
+SLOTS = {
+    "kneeling_brace": "front_stand", "kneeling_brace_to_ready": "front_to_ready",
+    "ready_to_kneeling_brace": "ready_to_front", "kneeling_brace_to_intermediate_brace": "front_to_roof",
+    "intermediate_brace_to_kneeling_brace": "roof_to_front",
+    "ready_brace": "cover_stand", "ready_brace_to_ready": "cover_to_ready", "ready_to_ready_brace": "ready_to_cover",
+    "ready_brace_to_intermediate_brace": "cover_to_roof", "intermediate_brace_to_ready_brace": "roof_to_cover",
+    "overhead_brace": "roof_stand_b", "overhead_brace_to_ready": "roof_b_to_ready",
+    "ready_to_overhead_brace": "ready_to_roof_b", "overhead_brace_to_intermediate_brace": "roof_b_to_c",
+    "intermediate_brace_to_overhead_brace": "roof_c_to_b",
+    "intermediate_brace": "roof_stand_c", "stand_a_to_intermediate_brace": "stand_a_to_roof",
+    "intermediate_brace_to_stand_a": "roof_to_stand_a", "intermediate_brace_to_ready": "roof_c_to_ready",
+    "ready_to_intermediate_brace": "ready_to_roof_c",
+    "intermediate_brace_advance": "roof_advance", "intermediate_brace_stand_to_advance": "roof_c_to_advance",
+    "intermediate_brace_advance_to_stand": "roof_advance_to_stand", "intermediate_brace_combat_jog": "roof_jog",
+    "intermediate_brace_stand_to_combat_jog": "roof_stand_to_jog",
+    "intermediate_brace_combat_jog_to_stand": "roof_jog_to_stand",
+    "intermediate_brace_advance_to_combat_jog": "roof_advance_to_jog",
+    "intermediate_brace_combat_jog_to_advance": "roof_jog_to_advance",
+    "intermediate_brace_advance_to_advance": "roof_advance_to_front_advance",
+    "intermediate_brace_combat_jog_to_combat_jog": "roof_jog_to_combat_jog",
+    "advance_to_intermediate_brace_advance": "front_advance_to_roof_advance",
+    "combat_jog_to_intermediate_brace_combat_jog": "combat_jog_to_roof_jog",
+    "advance": "front_advance", "ready_to_advance": "ready_to_advance", "advance_to_ready": "advance_to_ready",
+    "advance_to_combat_jog": "advance_to_combat_jog", "combat_jog_to_advance": "combat_jog_to_advance",
+}
+for _w in ("forward", "back", "left", "right"):
+    SLOTS.update({f"kneeling_brace_step_{_w}": f"front_step_{_w}", f"overhead_brace_step_{_w}": f"roof_b_step_{_w}",
+                  f"intermediate_brace_step_{_w}": f"roof_c_step_{_w}"})
+#: how far a turn turns him, in degrees
+TURNS = {}
+for _w, _s in (("cw", 1), ("ccw", -1)):
+    for _a, _b, _g in (("kneeling_brace_turn_15_", "front_turn_15_", 15), ("overhead_brace_turn_15_", "roof_b_turn_15_", 15),
+                       ("intermediate_brace_turn_45_", "roof_c_turn_45_", 45)):
+        SLOTS[_a + _w], TURNS[_a + _w] = _b + _w, _s * _g
+#: the men of one place in the block, on an engine that tells them apart
+PLACE_SLOTS = {"ready_brace": "stand", "ready_to_ready_brace": "from_ready", "ready_brace_to_ready": "to_ready",
+               "advance": "advance", "ready_to_advance": "set_off", "advance_to_ready": "halt"}
+
+
+class TestudoError(ValueError):
+    pass
+
+
+# --------------------------------------------------------------- what is there
+def ex_engine(mod) -> str:
+    """The name of an M2EX beside this mod whose engine has a testudo, or ""."""
+    try:
+        exes = [p for p in scriptcompat.game_root(mod).glob("*.exe") if "m2ex" in p.name.lower()]
+    except OSError:
+        return ""
+    for p in sorted(exes, key=lambda q: "testudo" not in q.name.lower()):
+        try:
+            if EX_MARK in p.read_bytes():
+                return p.name
+        except OSError:
+            continue
+    return ""
+
+
+def plugin(mod) -> Optional[Path]:
+    """The mod's own luaPluginScript.lua, which M2TWEOP starts with."""
+    return next((p for p in luascan.eop_scripts(mod) if p.name.lower() == "luapluginscript.lua"), None)
+
+
+def numbers_now(mod) -> Dict[str, Dict[str, int]]:
+    """:data:`MISSILES` as this mod has them by now: one number serves every
+    unit, so a second job starts from the first's and not from the usual."""
+    out = {k: dict(v) for k, v in MISSILES.items()}
+    main = plugin(mod)
+    for p in (q for q in luascan.eop_scripts(mod) if q.name.lower() == "testudo_settings.lua") if main else ():
+        for k, v in re.findall(r"(?m)^\s*(\w+_missiles)\s*=\s*(\d+)", p.read_text(encoding="utf-8", errors="replace")):
+            for mode in ("eop_new", "eop_wall"):
+                if k in out[mode]:
+                    out[mode][k] = min(int(v), MOST)
+    p = Path(mod.data) / "battle_config.xml"
+    text = p.read_bytes().decode("latin-1") if p.is_file() else ""
+    for tag, a in (("side-shields", "sides"), ("roof-only", "roof")):
+        m = re.search(rf"<testudo>.*?<{tag}>\s*<flank>\s*(\d+)\s*</flank>\s*<top>\s*(\d+)", text, re.S)
+        if m:
+            out["ex"][a + "_flank"], out["ex"][a + "_top"] = (min(int(x), MOST) for x in m.groups())
+    return out
+
+
+def _brace_ready(unit) -> str:
+    """Why this unit cannot have a testudo, as far as the unit file says; ""
+    when it may."""
+    if (unit.category or "").lower() != "infantry":
+        return _i18n.msg("eng.testudo.not_infantry", "not infantry")
+    if unit.is_eop:
+        return _i18n.msg("eng.testudo.eop_unit", "kept in an M2TWEOP unit file of its own")
+    if unit.soldier_tiers:
+        return _i18n.msg("eng.testudo.mixed_unit", "a mixed unit, with several models")
+    if edu_mod._slot6(unit.stat_pri) != "melee":
+        return _i18n.msg("eng.testudo.not_melee", "its first weapon is not for close combat")
+    m = re.search(r"(?m)^\s*stat_pri_armour\s+([^;\r\n]*)", unit.raw)
+    try:
+        shield = int(m.group(1).split(",")[2]) if m else 0
+    except (IndexError, ValueError):
+        shield = 0
+    return "" if shield > 0 else _i18n.msg("eng.testudo.no_shield", "carries no shield")
+
+
+def _has(unit) -> bool:
+    return bool({"testudo", "testudo_wall"} & {a.lower() for a in unit.attributes}) or \
+        (unit.soldier_model or "").lower().endswith("_testudo")
+
+
+def overview(mod) -> dict:
+    """What the window opens on: every unit and whether it can have one, and
+    what this mod's game can do."""
+    units = []
+    taken = {u.type for u in mod.edu.units}
+    for u in mod.edu.units:
+        if u.type.endswith(SUFFIX) and u.type[:-len(SUFFIX)] in taken:
+            continue
+        why = _brace_ready(u)
+        units.append({"type": u.type, "category": u.category, "class": u.class_type, "soldier": u.soldier_model,
+                      "factions": u.ownership, "why": why, "has": _has(u)})
+    ex, script = ex_engine(mod), plugin(mod)
+    return {"units": units, "ex_engine": ex, "eop": script is not None,
+            "missiles": numbers_now(mod), "count": len(mod.edu.units), "most_units": educeil.MAX_UNITS}
+
+
+# ------------------------------------------------------------------- one unit
+def _unit(mod, name: str):
+    u = next((u for u in mod.edu.units if u.type == name), None)
+    if u is None:
+        raise TestudoError(_i18n.msg("eng.testudo.no_unit", "{mod} has no unit {name}", mod=mod.name, name=name))
+    why = _i18n.msg("eng.testudo.has_already", "has a testudo already; undo that job in the Log to change it") if _has(u) \
+        else _brace_ready(u)
+    if why:
+        raise TestudoError(f"{name}: {why}")
+    return u
+
+
+def _mesh_of(mod, rel: str) -> mesh.MeshFile:
+    p = Path(mod.data) / rel
+    blob = p.read_bytes() if p.is_file() else gamepack.read_bytes(rel, scriptcompat.game_root(mod))
+    if blob is None:
+        raise TestudoError(_i18n.msg("eng.testudo.no_mesh", "{rel} is not in the mod or the game", rel=rel))
+    return mesh.read_mesh_bytes(blob, str(p), layout=True)
+
+
+def _tall(packs, sk) -> float:
+    c = motion.read_clip(packs, sk, "stand_a_idle")
+    return float(c.root[0, 1]) if c is not None else 0.0
+
+
+def _base_for(packs, own: str, body: str, long: bool) -> str:
+    """The skeleton the testudo is made on: the unit's own, or when a man or a
+    dwarf is asked for and it is not one, that body's with the same weapon."""
+    if body == "auto":
+        return own
+    want = body == "dwarf"
+    if (_tall(packs, animkit._base(packs, own)) < 0.85) == want:
+        return own
+    names = [e.name for e in packs.skels.entries]
+    kinds = ("spear", "swordsman", "sword", "mace") if long else ("swordsman", "sword", "mace", "axe", "spear")
+    for kind in kinds:
+        for n in names:
+            low = n.lower()
+            if low == (f"mtw2_dwarf_{kind}" if want else f"mtw2_{kind}"):
+                return n
+    raise TestudoError(_i18n.msg("eng.testudo.no_body", "this mod's packs have no {body} skeleton to use",
+                                 body=_i18n.msg("eng.testudo.dwarf", "dwarf") if want else _i18n.msg("eng.testudo.man", "human")))
+
+
+class Made:
+    """One unit's testudo, made and not written."""
+
+    def __init__(self, mod, packs, unit, tiers: int, body: str, sides: bool):
+        self.unit = unit
+        self.entry = e = mod.modeldb.by_name().get((unit.soldier_model or "").lower())
+        if e is None or not e.lods or not e.skeletons():
+            raise TestudoError(_i18n.msg("eng.testudo.no_model", "{unit}: its model {model} is not in the modeldb",
+                                         unit=unit.type, model=unit.soldier_model))
+        self.own = e.skeletons()[0]
+        # the soldier line's model moves the men, and the first of the armour
+        # models is what they wear
+        worn = mod.modeldb.by_name().get((unit.armour_ug_models or [""])[0].lower())
+        self.worn = worn if worn is not None and worn.lods else e
+        self.mesh = _mesh_of(mod, self.worn.lods[0][0].strip().replace("\\", "/"))
+        try:
+            first = animkit._base(packs, self.own)
+            gear = motion.Gear(motion.Body(first), self.mesh)
+            self.base = _base_for(packs, self.own, body, gear.long)
+            sk = animkit._base(packs, self.base)
+            self.maker = motion.Maker(packs, sk, self.mesh, tiers)
+        except (motion.MotionError, animslot.SlotError) as exc:
+            raise TestudoError(f"{unit.type}: {exc}") from None
+        self.skeleton = sk
+        self.clips = self.maker.clips()
+        self.places = self.maker.sides(self.clips)
+        self.sides = sides
+        self.spacing = self.maker.spacing()
+
+
+def _slug(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9]+", "", name)[:24] or "unit"
+
+
+def _free(name: str, taken) -> str:
+    out, n = name, 2
+    while out.lower() in taken:
+        out, n = f"{name}{n}", n + 1
+    return out
+
+
+def _to_cas(clip: motion.Clip, table, source: str) -> casanim.Animation:
+    nf = clip.frames
+    a = casanim.Animation(source=source, version=3.2, length=(nf - 1) * 0.05,
+                          key_times=array("f", [i * 0.05 for i in range(nf)]), layout=(2, True),
+                          head=animloose._HEAD, tail=None)
+    a.tracks.append(casanim.Track("Scene Root", -1, (0.0, 0.0, 0.0)))
+    for b, (n, q, v) in enumerate(table[:motion.BONES]):
+        t = casanim.Track(n, q + 1 if 0 <= q < b else 0, tuple(map(float, v)))
+        t.rot = array("f", clip.rot[:, b].astype("f4").ravel().tolist())
+        if b == 0:
+            t.pos = array("f", (clip.root - np.array(v)).astype("f4").ravel().tolist())
+        a.tracks.append(t)
+    return a
+
+
+def _reach(maker: motion.Maker, slot: animpack.Slot, clip: motion.Clip) -> None:
+    """Where the weapon's point is while he stands so, which the engine
+    measures a braced man's reach by."""
+    g = maker.gear
+    if not len(g.weapon):
+        return
+    v = g.skin(clip)[np.unique(g.weapon)]
+    tip = v[v[:, 2].argmax()] - [0, clip.root[0, 1], 0]
+    slot.impact = tuple(float(x) for x in tip)
+    slot.delta_length = float(np.hypot(tip[0], tip[2]))
+    slot.delta_angle = int(round(np.arctan2(tip[0], tip[2]) * 32768 / np.pi))
+    slot.impact_frame = 0
+
+
+def _skeletons(mod, packs, made: Made, name: str, places: List[str]) -> Tuple[List[tuple], List[animkit.KitRow]]:
+    """The unit's new skeletons, ``(name, base, bytes)``, and their rows."""
+    sk = animkit._base(packs, made.base)
+    table, scale = sk.bone_table(), sk.scale or 1.0
+    pike = next((animkit._base(packs, e.name) for e in packs.skels.entries if e.name.lower() == "mtw2_pike"), None)
+    ready = sk.slots[skelslots.slots_of("ready")[0]]
+    rows: List[animkit.KitRow] = []
+    written: Dict[str, str] = {}
+
+    def put(where, action: str, clip_name: str, clip: motion.Clip, pattern: animpack.Slot, turned: float) -> None:
+        nf = clip.frames
+        rel = written.get(clip_name) or f"mods/{Path(mod.root).name}/data/animations/kit/{name}/{clip_name}.cas"
+        n = animslot._retime(pattern, 0, 1.0, nf)
+        n.path, n.delta_rot = rel, round(turned * 32768 / 180)
+        if action in ("kneeling_brace", "ready_brace", "overhead_brace"):
+            _reach(made.maker, n, clip)
+        row = animkit.KitRow(slot=0, action=action, source=f"testudo, {clip_name}", new_path=rel,
+                             reuse=clip_name in written, scale=scale)
+        if not row.reuse:
+            row.loose_anim = _to_cas(clip, table, rel)
+            row.data = animloose.to_packed(row.loose_anim, sk.scale)
+            written[clip_name] = rel
+        for i in skelslots.slots_of(action):
+            where.slots[i] = n
+            row.slot = i
+        rows.append(row)
+
+    for action, clip in SLOTS.items():
+        slots = skelslots.slots_of(action)
+        if not slots:
+            continue
+        old = sk.slots[slots[0]]
+        pattern = old or (pike.slots[slots[0]] if pike else None) or ready
+        if old is None and pattern.events:
+            pattern = animslot._retime(pattern, 0, 1.0, 10 ** 6)
+            pattern.events = []
+        put(sk, action, clip, made.clips[clip], pattern, TURNS.get(action, 0))
+    out = [(name, made.base, sk.to_bytes())]
+    for place in places:
+        one = animpack.PackedSkeleton(out[0][2], name)
+        keep = {animkit.DEFAULT_SLOT}
+        for action, end in PLACE_SLOTS.items():
+            clip = made.places.get(f"{place}_{end}")
+            if clip is not None:
+                slot = skelslots.slots_of(action)[0]
+                put(one, action, f"{place}_{end}", clip, one.slots[slot], 0)
+                keep.update(skelslots.slots_of(action))
+        for i in range(len(one.slots)):
+            if i not in keep:
+                one.slots[i] = None
+        out.append((f"{name}_{place}", made.base, one.to_bytes()))
+    return out, rows
+
+
+def other_hand(m: mesh.MeshFile) -> bytes:
+    """The model with a second shield and weapon, mirrored onto the other
+    hands, for the men on the right side of the block: parts of their own,
+    which the engine shows on those men in place of the first."""
+    n = m.vertices
+    pos, nor = np.array(m.positions).reshape(-1, 3), np.array(m.normals).reshape(-1, 3)
+    uv, wt = np.array(m.uvs).reshape(-1, 2), np.array(m.weights).reshape(-1, 2)
+    ids = np.frombuffer(m.bone_ids, np.uint8).reshape(-1, 4).copy()
+    low = [b.lower() for b in m.bones]
+
+    def swap(i: int) -> int:
+        if i >= len(low):
+            return i
+        if "shield" in low[i] or "weapon" in low[i]:
+            want = "bone_rhand" if "shield" in low[i] else "bone_lhand"
+        else:
+            s = low[i][5:]
+            want = "bone_" + {"l": "r", "r": "l"}.get(s[:1], s[:1]) + s[1:]
+        return low.index(want) if want in low else i
+    table = np.array([swap(i) for i in range(256)], np.uint8)
+    shields = [g for g in m.groups if re.match(r"shield(0|_straps)?$", g.name, re.I)]
+    weapons = [g for g in m.groups if g.name.lower() == "primaryactive0"]
+    if not any("strap" not in g.name.lower() for g in shields) or not weapons:
+        raise TestudoError(_i18n.msg("eng.testudo.no_mirror", "its model has no shield0 and primaryactive0 parts to mirror"))
+    straps = [g for g in shields if "strap" in g.name.lower()]
+    shields = [g for g in shields if g not in straps]
+    for g in shields:                       # the engine shows a shield by the name Shield0, straps and all
+        g.name = "Shield0" if g.name.lower() == "shield" else g.name
+        g.indices = array("H", list(g.indices) + [i for s in straps for i in s.indices])
+    m.groups = [g for g in m.groups if g not in straps]
+    extra, new = [], []
+    for name, groups in (("ShieldMirrored0", shields), ("PrimaryMirrored0", weapons)):
+        for g in groups:
+            v, inv = np.unique(np.array(g.indices), return_inverse=True)
+            q = ids[v].copy()
+            q[:, 1:3] = table[q[:, 1:3]]
+            extra.append((pos[v] * [-1, 1, 1], nor[v] * [-1, 1, 1], uv[v], wt[v], q))
+            new.append(mesh.MeshGroup(name=name, texture_group=g.texture_group, flag=g.flag,
+                                      indices=array("H", (inv.reshape(-1, 3)[:, [0, 2, 1]] + n).ravel().tolist())
+                                      if n + len(v) < 65536 else array("H")))
+            n += len(v)
+    if n >= 65536:
+        raise TestudoError(_i18n.msg("eng.testudo.too_many_points", "its model is too detailed for a second shield"))
+    m.groups += new
+    for p, o, u, w, q in extra:
+        m.positions.extend(p.ravel().tolist())
+        m.normals.extend(o.ravel().tolist())
+        m.uvs.extend(u.ravel().tolist())
+        m.weights.extend(w.ravel().tolist())
+    m.bone_ids = ids.tobytes() + b"".join(q.tobytes() for *_r, q in extra)
+    return meshwrite.write_mesh(m)
+
+
+# ------------------------------------------------------------------ the files
+def _numbers(line: str) -> List[str]:
+    return [v.strip() for v in line.split(",")]
+
+
+def _field(raw: str, key: str) -> str:
+    m = re.search(rf"(?m)^[ \t]*{key}[ \t]+([^;\r\n]*)", raw)
+    return m.group(1).strip() if m else ""
+
+
+def _entry_for(unit, mode: str, names: Dict[str, str], spacing: Tuple[float, float]) -> Tuple[str, List[str], str]:
+    """The unit's entry changed, what is lost by it, and its second entry
+    (``eop_new``), or ""."""
+    raw, notes = unit.raw, []
+    nl = "\r\n" if "\r\n" in raw else "\n"
+    s = _numbers(_field(raw, "soldier"))
+    s[0] = names[s[0].lower()]
+    s += ["0", "1", "0.4"][len(s) - 2:] if len(s) < 5 else []
+    s[4] = f"{min(float(s[4] or 0.4), 0.21):g}"
+    raw = edu_mod.set_field(raw, "soldier", ", ".join(s))
+    if unit.armour_ug_models:
+        raw = edu_mod.set_field(raw, "armour_ug_models", ", ".join(names[m.lower()] for m in unit.armour_ug_models))
+    f = _numbers(_field(raw, "formation"))
+    special = [x for x in f[5:] if x.lower() not in educeil.FORMATION_BASE]
+    if special:
+        notes.append(_i18n.msg("eng.testudo.replaces", "{unit}: takes the place of its {formation}", unit=unit.type,
+                               formation=", ".join(special).replace("_", " ")))
+    wall = mode in ("eop_new", "eop_wall")
+    ranks = max(4, int(float(f[4])))
+    raw = edu_mod.set_field(raw, "formation", ", ".join(
+        [f"{spacing[0]:g}", f"{spacing[1]:g}", f[2], f[3], str(ranks), "square", "shield_wall" if wall else "phalanx"]))
+    second = ""
+    if mode == "eop_new":
+        second = edu_mod.add_attribute(raw, "no_custom")
+        second = re.sub(r"(?m)^(type[ \t]+)[^;\r\n]*?([ \t]*(?:;[^\r\n]*)?)(\r?)$",
+                        lambda m: m.group(1) + unit.type + SUFFIX + m.group(2) + m.group(3), second, count=1)
+        second = second.replace("square, shield_wall", "square, phalanx")
+        second = edu_mod.set_field(second, "ownership", "slave")
+        second = re.sub(r"(?m)^(era [012][ \t]+)[^\r\n]*", r"\1slave", second)
+        second = second[re.search(r"(?m)^type[ \t]", second).start():].rstrip("\r\n") + nl
+        second = f"{nl}{nl}; {unit.type} while in testudo: the testudo script puts them on it. Not recruited, not in custom battles.{nl}" + second
+    if mode != "vanilla":
+        raw = edu_mod.add_attribute(raw, "testudo_wall" if mode == "eop_wall" else "testudo")
+    return raw, notes, second
+
+
+def _settings_lua(old: str, names: Dict[str, str], numbers: Dict[str, int]) -> str:
+    """testudo_settings.lua with these units and numbers added to what it had."""
+    have = {a.replace('\\"', '"'): b.replace('\\"', '"')
+            for a, b in re.findall(r'\["((?:[^"\\]|\\.)*)"\]\s*=\s*"((?:[^"\\]|\\.)*)"', old)}
+    have.update(names)
+    n = {k: int(v) for k, v in re.findall(r"(?m)^\s*(\w+_missiles)\s*=\s*(\d+)", old)}
+    n.update({k: v for k, v in numbers.items() if k.endswith("_missiles")})
+
+    def q(t: str) -> str:
+        return '"' + t.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    return "\n".join(
+        ["-- What the testudo script lets you set. Written by the Medieval 2 GUI Toolkit; change it by hand as you like.",
+         "return {",
+         "    -- added against missiles, for every unit in that formation, not the testudo's alone",
+         *[f"    {k} = {v}," for k, v in sorted(n.items())],
+         "    -- what the button calls it, by unit",
+         "    names = {", *[f"        [{q(a)}] = {q(b)}," for a, b in sorted(have.items())], "    },", "}", ""])
+
+
+def _script(mod, mode: str, names: Dict[str, str], numbers: Dict[str, int], notes: List[str]) -> List[Tuple[Path, bytes]]:
+    """The script, its settings and pictures, and the line that starts it."""
+    main = plugin(mod)
+    if main is None:
+        if mode == "ex":
+            notes.append(_i18n.msg("eng.testudo.no_pictures", "the mod has no luaPluginScript.lua, so the testudo's buttons wear the game's own pictures"))
+            return []
+        raise TestudoError(_i18n.msg("eng.testudo.no_plugin", "the mod has no luaPluginScript.lua for M2TWEOP to run the testudo from"))
+    text = main.read_bytes().decode("utf-8", "surrogateescape")
+    nl = "\r\n" if "\r\n" in text else "\n"
+    # a testudo script the plugin starts already is brought up to date where it is
+    m = re.search(r"""require\s*\(?\s*["']([^"']*testudo)["']""", luascan.strip_comments(text))
+    module = m.group(1).replace(".", "/") if m else "testudo/testudo"
+    here = main.parent / (module + ".lua")
+    out: List[Tuple[Path, bytes]] = []
+    body = (ART / ("testudo_m2ex.lua" if mode == "ex" else "testudo.lua")).read_bytes()
+    if here.is_file():
+        is_ex = b'"toggle_fire_at_will"' in here.read_bytes()
+        others = [u.type for u in mod.edu.units if _has(u)]
+        if is_ex != (mode == "ex") and others:
+            raise TestudoError(_i18n.msg("eng.testudo.two_engines", "{units} already have a testudo for the other engine; one mod folder can serve only one of the two",
+                                         units=", ".join(others[:4])))
+    out.append((here, body))
+    if mode != "ex":
+        at = here.with_name(here.stem + "_settings.lua")
+        old = at.read_text(encoding="utf-8") if at.is_file() else ""
+        out.append((at, _settings_lua(old, names, numbers).encode("utf-8")))
+    images = main.parent.parent / "images" if main.parent.name.lower() == "eopscripts" else None
+    if images is None:
+        images = Path(mod.root) / "eopData" / "images"
+    for n in ("testudo_on", "testudo_off") + (("sides_on", "sides_off") if mode == "ex" else ()):
+        out.append((images / f"{n}.png", (ART / f"{n}.png").read_bytes()))
+    if not m:
+        text = text.rstrip() + f'{nl}{nl}-- the testudo: last, as it adds to the functions above{nl}require("{module}"){nl}'
+        out.append((main, text.encode("utf-8", "surrogateescape")))
+    return out
+
+
+def _ex_files(mod, numbers: Dict[str, int], name: str, notes: List[str]) -> List[Tuple[str, bytes]]:
+    """battle_config.xml with the testudo's numbers, battle.txt with its words."""
+    data, out = Path(mod.data), []
+    rel = "battle_config.xml"
+    p = data / rel
+    blob = p.read_bytes() if p.is_file() else gamepack.read_bytes(rel, scriptcompat.game_root(mod))
+    if blob is None or b"</combat-balancing>" not in blob:
+        raise TestudoError(_i18n.msg("eng.testudo.no_battle_config", "no battle_config.xml with a combat-balancing part to put the numbers in"))
+    text = blob.decode("latin-1")
+    nl = "\r\n" if "\r\n" in text else "\n"
+    text = re.sub(r"[ \t]*<!-- the testudo's own defence.*?-->\s*?\n(?=\s*<testudo>)", "", text, flags=re.S)
+    text = re.sub(r"[ \t]*<testudo>.*?</testudo>[ \t]*\r?\n", "", text, flags=re.S)
+    rows = ["        <!-- the testudo's own defence against missiles; each point is worth one of armour.",
+            "             flank: from the left or the right; top: everything else -->", "        <testudo>"]
+    for tag, a in (("side-shields", "sides"), ("roof-only", "roof")):
+        rows += [f"            <{tag}>", f"                <flank>{numbers[a + '_flank']}</flank>",
+                 f"                <top>{numbers[a + '_top']}</top>", f"            </{tag}>"]
+    rows.append("        </testudo>")
+    i = text.rindex("</combat-balancing>")
+    i = text.rfind("\n", 0, i) + 1
+    out.append((rel, (text[:i] + nl.join(rows) + nl + text[i:]).encode("latin-1")))
+    p = data / "text" / "battle.txt"
+    if p.is_file():
+        t = p.read_bytes().decode("utf-16")
+        nl = "\r\n" if "\r\n" in t else "\n"
+        lines = (("BMT_TURTLE", f"Special Ability: {name}"), ("BMT_TURTLE_OFF", f"Disable Special Ability: Leave the {name}"))
+        for key, value in lines:
+            t, n = re.subn(rf"(?m)^\{{{key}\}}[^\r\n]*", lambda _m: f"{{{key}}}{value}", t)
+            if not n:
+                t = t.rstrip("\r\n") + f"{nl}{{{key}}}{value}{nl}"
+        out.append(("text/battle.txt", b"\xff\xfe" + t.lstrip("\ufeff").encode("utf-16-le")))
+        out += _compiled(p, t)
+    else:
+        notes.append(_i18n.msg("eng.testudo.no_battle_txt", "the mod has no text/battle.txt, so the button has the engine's own words"))
+    return out
+
+
+def _compiled(txt: Path, text: str) -> List[Tuple[str, bytes]]:
+    """battle.txt.strings.bin again from the new text, where the mod has one:
+    the game reads that and not the text."""
+    from . import stringsbin
+    p = txt.with_name(txt.name + ".strings.bin")
+    if not p.is_file():
+        return []
+    sb = stringsbin.read(p)
+    for key in ("BMT_TURTLE", "BMT_TURTLE_OFF"):
+        m = re.search(rf"(?m)^\{{{key}\}}([^\r\n]*)", text)
+        sb.set(key, m.group(1))
+    return [("text/" + p.name, stringsbin.encode(sb))]
+
+
+# ------------------------------------------------------------------- the plan
+def options_of(body: dict) -> dict:
+    """The window's choices, checked."""
+    mode = str(body.get("how") or "vanilla")
+    if mode not in MODES:
+        raise TestudoError(_i18n.msg("eng.testudo.no_mode", "{mode}: not a way to have a testudo", mode=mode))
+    tiers = 3 if str(body.get("tiers")) == "3" else 2
+    skeleton = str(body.get("body") or "auto")
+    skeleton = skeleton if skeleton in BODIES else "auto"
+    numbers = dict(MISSILES.get(mode, {}))
+    given = body.get("missiles") if isinstance(body.get("missiles"), dict) else {}
+    for k in numbers:
+        if given.get(k) in (None, ""):
+            continue
+        try:
+            v = int(given[k])
+        except (TypeError, ValueError):
+            v = -1
+        if not 0 <= v <= MOST:
+            raise TestudoError(_i18n.msg("eng.testudo.bad_number", "what it adds against arrows is a whole number from 0 to {most}", most=MOST))
+        numbers[k] = v
+    name = re.sub(r"[\r\n{}\[\]\"\\]+", " ", str(body.get("name") or "")).strip()[:40] or "Testudo"
+    return {"how": mode, "tiers": tiers, "body": skeleton, "sides": bool(body.get("sides")) and mode == "ex",
+            "missiles": numbers, "name": name}
+
+
+def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
+    """Everything one job writes for ``units``. Writes nothing."""
+    units = list(dict.fromkeys(units))
+    if not units:
+        raise TestudoError(_i18n.msg("eng.testudo.pick_units", "pick at least one unit"))
+    mode = opt["how"]
+    if mode == "ex" and not ex_engine(mod):
+        raise TestudoError(_i18n.msg("eng.testudo.needs_ex", "this game folder has no M2EX build with a testudo of its own; the ordinary M2EX.exe does not have one"))
+    if mode in ("eop_new", "eop_wall") and plugin(mod) is None:
+        raise TestudoError(_i18n.msg("eng.testudo.no_plugin", "the mod has no luaPluginScript.lua for M2TWEOP to run the testudo from"))
+    picked = [_unit(mod, n) for n in units]
+    packs = animslot._own(mod.data)
+    db = mod.modeldb
+    by_name = db.by_name()
+    names_taken = set(by_name)
+    skels_taken = {e.name.lower() for e in packs.skels.entries} | set(casanim.skeleton_types(mod.data))
+    p = animkit.KitPlan(mod=mod)
+    new_entries, blocks, seconds, skeletons = [], {}, [], []
+    for u in picked:
+        made = Made(mod, packs, u, opt["tiers"], opt["body"], opt["sides"])
+        name = _free(f"MTW2_Testudo_{_slug(u.type)}", skels_taken)
+        skels_taken.add(name.lower())
+        places = (["left", "right"] if opt["sides"] else []) + ["rear", "second"] if mode == "ex" else []
+        got, rows = _skeletons(mod, packs, made, name, places)
+        skeletons += got
+        p.rows += rows
+        renamed: Dict[str, str] = {}
+        for model in dict.fromkeys([u.soldier_model] + list(u.armour_ug_models)):
+            e = by_name.get(model.lower())
+            if e is None:
+                raise TestudoError(_i18n.msg("eng.testudo.no_model", "{unit}: its model {model} is not in the modeldb", unit=u.type, model=model))
+            new = _free(f"{e.name}_testudo", names_taken)
+            names_taken.add(new.lower())
+            renamed[model.lower()] = new
+            raw = modeldb.rename_skeletons(modeldb.rename_entry_raw(e.raw, new), {(e.skeletons() or [made.own])[0]: name},
+                                           pad=e.first_entry_pad)
+            if opt["sides"]:
+                rel = e.lods[0][0].strip()
+                try:
+                    blob = other_hand(_mesh_of(mod, rel.replace("\\", "/")))
+                except (TestudoError, mesh.MeshError, ValueError) as exc:
+                    raise TestudoError(f"{u.type}: {exc}") from None
+                to = re.sub(r"(?i)(_lod0)?\.mesh$", "", rel) + f"_{new.lower()}_lod0.mesh"
+                raw = modeldb.rewrite_entry_paths(raw, {rel: to}, pad=e.first_entry_pad)
+                p.extra_files.append((to.replace("\\", "/"), blob))
+            new_entries.append(modeldb.parse_entry_text(raw))
+        block, notes, second = _entry_for(u, mode, renamed, made.spacing)
+        blocks[u.type] = block
+        if second:
+            seconds.append(second)
+        p.notes += notes
+        if made.base != made.own:
+            p.notes.append(_i18n.msg("eng.testudo.other_body", "{unit}: on {base}'s bones in place of {own}'s", unit=u.type, base=made.base, own=made.own))
+    count = len(mod.edu.units) + len(seconds)
+    if len(mod.edu.units) <= educeil.MAX_UNITS < count:
+        p.notes.append(_i18n.msg("eng.testudo.too_many_units", "the unit file will have {n} units, over the {most} plain Medieval II reads; M2TWEOP and M2EX take more", n=count, most=educeil.MAX_UNITS))
+    p.name, p.base, p.skeleton_bytes = skeletons[0]
+    p.others = [(n, b, x) for n, b, x in skeletons[1:]]
+    p.stamp = animpack._stamp(packs.dir)
+    text = mod.edu.preamble + "".join(blocks.get(u.type, u.raw) for u in mod.edu.units if not u.is_eop)
+    if seconds:
+        nl = "\r\n" if "\r\n" in text else "\n"
+        text = text.rstrip("\r\n") + nl + "".join(seconds)
+    p.extra_files.insert(0, ("export_descr_unit.txt", text.encode(edu_mod.ENCODING)))
+    was = list(db.entries)
+    try:
+        db.entries = was + new_entries
+        p.modeldb_text = db.to_text()
+    finally:
+        db.entries = was
+    p.entry = new_entries[0].name
+    if mode == "ex":
+        p.extra_files += _ex_files(mod, opt["missiles"], opt["name"], p.notes)
+    if mode != "vanilla":
+        p.outside += _script(mod, mode, {u.type: opt["name"] for u in picked}, opt["missiles"], p.notes)
+    how = {"vanilla": "in place of Spear Wall", "eop_new": "an ability of its own, M2TWEOP",
+           "eop_wall": "in place of Shield Wall, M2TWEOP", "ex": "M2EX's own" + (", with side shields" if opt["sides"] else "")}[mode]
+    p.headline = f"testudo in {mod.name} for {', '.join(units[:4])}{f' and {len(units) - 4} more' if len(units) > 4 else ''} ({how})"
+    return p
+
+
+def payload(p: animkit.KitPlan) -> dict:
+    """What the window shows of a plan."""
+    return {"ok": p.ok, "summary": p.headline, "notes": p.notes, "errors": p.payload()["errors"],
+            "skeletons": 1 + len(p.others), "clips": len(p.appends), "bytes": sum(len(r.data) for r in p.appends),
+            "files": [rel for rel, _b in p.extra_files] + [scriptcompat.Plan(p.mod).display(f) for f, _b in p.outside]}
+
+
+# ---------------------------------------------------------------- the preview
+def preview_payload(mod, unit: str, opt: dict) -> bytes:
+    """:func:`preview` as one answer for the page: "TDOP", the header's length,
+    the header, the matrices, then the model as :func:`mesh.geometry_payload`
+    has it, with the other hand's shield when the sides are shown."""
+    head, blob, model = preview(mod, unit, opt)
+    geo = mesh.geometry_payload(model)
+    head["matrices"] = len(blob)
+    raw = json.dumps(head).encode("utf-8")
+    raw += b" " * (-len(raw) % 4)
+    return b"TDOP" + struct.pack("<I", len(raw)) + raw + blob + geo
+
+
+def preview(mod, unit: str, opt: dict) -> Tuple[dict, bytes, mesh.MeshFile]:
+    """The unit in its testudo, to be drawn: how the block is laid out and
+    which clip each man plays, then every clip as bone matrices (12 floats a
+    bone, row by row, from the model's rest pose) one after the other, and the
+    model."""
+    u = _unit(mod, unit)
+    made = Made(mod, animslot._own(mod.data), u, opt["tiers"], opt["body"], opt["sides"])
+    b = made.maker.body
+    use = {"stand": {"front": "front_stand", "second": "cover_stand", "third": "roof_stand_b", "rest": "roof_stand_c"},
+           "march": {"front": "front_advance", "second": "front_advance", "third": "roof_advance", "rest": "roof_advance"},
+           "form": {"front": "ready_to_front", "second": "ready_to_cover", "third": "ready_to_roof_b", "rest": "ready_to_roof_c"}}
+    clips = dict(made.clips)
+    if opt["how"] == "ex":
+        use["march"]["second"] = "second_advance"
+        use["march"]["third"] = use["march"]["rest"] = "rear_advance"
+        clips.update(made.places)
+        if opt["sides"]:
+            for at, end in (("stand", "stand"), ("march", "advance"), ("form", "from_ready")):
+                use[at].update(left=f"left_{end}", right=f"right_{end}")
+    out, blob, start = {}, [], 0
+    for n in sorted({c for row in use.values() for c in row.values()}):
+        r, t = b.world(clips[n], travel=False)
+        t = t - np.einsum("nbij,bj->nbi", r, b.rest)
+        m = np.concatenate([r, t[..., None]], -1).astype("<f4")
+        out[n] = {"start": start, "frames": len(m)}
+        start += m.size
+        blob.append(m.tobytes())
+    # the bones of the model by the skeleton's, as the motion read them
+    table = [b.low.index(x.lower()) if x.lower() in b.low else b.i["lhand"] if "shield" in x.lower()
+             else b.i["rhand"] if "weapon" in x.lower() else 0 for x in made.mesh.bones]
+    head = {"unit": unit, "entry": made.worn.name, "clips": out, "use": use, "bones": motion.BONES, "table": table,
+            "spacing": made.spacing, "ranks": 5, "files": 7, "tall": made.maker.k,
+            "dwarf": made.maker.k < 0.85, "base": made.base, "long": made.maker.gear.long}
+    model = made.mesh
+    if opt["sides"]:
+        model = mesh.read_mesh_bytes(other_hand(model), "preview", layout=True)
+    return head, b"".join(blob), model

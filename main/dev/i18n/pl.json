@@ -1106,6 +1106,30 @@
   ],
   "eng.maphelpers.at_a_port": [
    "port_verb"
+  ],
+  "testudo.way_eop_new_note": [
+   "turn"
+  ],
+  "testudo.sides_title": [
+   "turn"
+  ],
+  "testudo.drag": [
+   "turn"
+  ],
+  "testudo.seen_dwarf": [
+   "bone"
+  ],
+  "eng.testudo.no_battle_txt": [
+   "battle"
+  ],
+  "eng.testudo.other_body": [
+   "bone"
+  ],
+  "testudo.tiers_2": [
+   "tier"
+  ],
+  "testudo.tiers_3": [
+   "tier"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Postać może mieć po jednym akcesorium każdego typu. Nowe akcesorium zastąpi więc właśnie to.",
@@ -16653,5 +16677,108 @@
  "eng.settlestretch.setting_no_file": "brak pliku {file} w tym modzie, więc nie zmieniono wartości {value}",
  "eng.settlestretch.setting_other": "Plik {file} nie zawiera wartości {value} tam, gdzie znajduje się ona w podstawowej grze, więc nie wprowadzono zmian",
  "eng.settlestretch.none_built": "nie udało się poszerzyć żadnej z tych osad",
- "eng.settlestretch.summary": "Poszerzono {n} osad bitewnych w modzie {mod}"
+ "eng.settlestretch.summary": "Poszerzono {n} osad bitewnych w modzie {mod}",
+ "home.testudo": "Nadaj jednostkom formację Testudo...",
+ "home.testudo_note": "Mur z tarcz z przodu i dach z tarcz z tyłu dla wybranych jednostek. Formację zobaczysz przed zapisaniem zmian. Cofnięcie znajdziesz w dzienniku.",
+ "testudo.title": "Testudo w modzie {mod}",
+ "testudo.intro": "Wybierz jednostki z tarczami. Pierwszy szereg tworzy mur z tarcz, a szeregi za nim dach. Ruchy pochodzą z animacji danej jednostki i są dopasowane do jej tarczy, hełmu i wzrostu.",
+ "testudo.units": "Jednostki",
+ "testudo.none_picked": "Nie wybrano jeszcze żadnej jednostki.",
+ "testudo.has": "ma już formację Testudo",
+ "testudo.how": "Działanie w bitwie",
+ "testudo.way_vanilla": "Zamiast Mur Włóczni",
+ "testudo.way_vanilla_note": "Przycisk Mur Włóczni uruchamia formację Testudo. Jednostka nie ma zwykłego ustawienia: gdy tryb straży jest wyłączony, każdy żołnierz nadal trzyma tarczę w górze.",
+ "testudo.way_eop_new": "Osobna umiejętność",
+ "testudo.way_eop_wall": "Zamiast Mur Tarcz",
+ "testudo.way_eop_wall_note": "Ten sam przycisk, bez drugiego wpisu. Nowsze rozwiązanie: widać je tylko częściowo w bitwie.",
+ "testudo.way_ex": "Własna umiejętność M2EX",
+ "testudo.way_ex_note": "Osobny przycisk, własna obrona przed strzałami i tylne szeregi, które trzymają tarcze w górze podczas walki. Nie sprawdzono jeszcze w bitwie.",
+ "testudo.needs_none": "Nie wymaga niczego: działa w zwykłym Medieval II, M2TWEOP i M2EX.",
+ "testudo.needs_eop": "Wymaga M2TWEOP. Ten mod nie ma pliku luaPluginScript.lua, z którego można uruchomić skrypt.",
+ "testudo.needs_eop_found": "Wymaga M2TWEOP. Ten mod go ma.",
+ "testudo.needs_ex": "Wymaga wersji M2EX z formacją Testudo. Nie ma jej w tym folderze gry, a zwykły plik M2EX.exe jej nie zawiera.",
+ "testudo.needs_ex_found": "Wymaga wersji M2EX z formacją Testudo. Znaleziono: {name}.",
+ "testudo.sides": "Tarcze boczne",
+ "testudo.sides_note": "Tylko M2EX, z przyciskiem włączania i wyłączania",
+ "testudo.tiers": "Kształt",
+ "testudo.body": "Szkielet",
+ "testudo.body_auto": "Własny jednostki",
+ "testudo.body_man": "Człowiek",
+ "testudo.body_dwarf": "Krasnolud",
+ "testudo.arrows": "Dodatkowa obrona przed strzałami",
+ "testudo.arrows_fixed": "Stała wartość 4, taka jaką gra przyznaje każdemu Mur Włóczni. Każdy punkt odpowiada jednemu punktowi pancerza.",
+ "testudo.arrows_spear": "Każdy punkt odpowiada jednemu punktowi pancerza. M2TWEOP ustawia jedną wartość dla wszystkich Mur Włóczni, więc dostają ją też inne jednostki w tej formacji. Wartość gry to 4.",
+ "testudo.arrows_wall": "Każdy punkt odpowiada jednemu punktowi pancerza. M2TWEOP ustawia jedną wartość dla wszystkich Mur Tarcz, więc dostają ją też inne jednostki w tej formacji. Wartość gry to 0.",
+ "testudo.arrows_ex": "Każdy punkt odpowiada jednemu punktowi pancerza. Wartość dostają tylko jednostki w formacji Testudo i jest wspólna dla wszystkich takich jednostek w modzie.",
+ "testudo.num_phalanx_missiles": "Każdy Mur Włóczni",
+ "testudo.num_shield_wall_missiles": "Każdy Mur Tarcz",
+ "testudo.num_sides_flank": "Tarcze boczne włączone: ostrzał z boków",
+ "testudo.num_sides_top": "Tarcze boczne włączone: ostrzał z innych kierunków",
+ "testudo.num_roof_flank": "Tarcze boczne wyłączone: ostrzał z boków",
+ "testudo.num_roof_top": "Tarcze boczne wyłączone: ostrzał z innych kierunków",
+ "testudo.name": "Nazwa na przycisku",
+ "testudo.preview": "Podgląd",
+ "testudo.act_stand": "Stanie",
+ "testudo.act_march": "Marsz",
+ "testudo.act_form": "Ustawianie formacji",
+ "testudo.pick_to_see": "Wybierz jednostkę, aby zobaczyć ją w formacji.",
+ "testudo.making": "Przygotowywanie ruchów...",
+ "testudo.seen_man": "{unit}: {x} m odstępu w szeregu, {z} m między szeregami",
+ "testudo.no_webgl": "Ta przeglądarka nie może wyświetlić podglądu.",
+ "testudo.check": "Sprawdź",
+ "testudo.write": "Zapisz w modzie",
+ "testudo.writing": "Zapisywanie...",
+ "testudo.untried": "Ruchów przygotowanych w ten sposób nie sprawdzono jeszcze w bitwie. Najpierw przetestuj jedną jednostkę w bitwie niestandardowej.",
+ "testudo.plan_line": {
+  "one": "{count} jednostka: {clips} nowych animacji, {size}",
+  "few": "{count} jednostki: {clips} nowych animacji, {size}",
+  "many": "{count} jednostek: {clips} nowych animacji, {size}",
+  "other": "{count} jednostki: {clips} nowych animacji, {size}"
+ },
+ "testudo.plan_files": "Pliki: {files}...",
+ "testudo.confirm": {
+  "one": "Nadać formację Testudo {count} jednostce w modzie {mod}? Jedno cofnięcie w dzienniku usunie zmianę.",
+  "few": "Nadać formację Testudo {count} jednostkom w modzie {mod}? Jedno cofnięcie w dzienniku usunie zmianę.",
+  "many": "Nadać formację Testudo {count} jednostkom w modzie {mod}? Jedno cofnięcie w dzienniku usunie zmianę.",
+  "other": "Nadać formację Testudo {count} jednostce w modzie {mod}? Jedno cofnięcie w dzienniku usunie zmianę."
+ },
+ "eng.testudo.not_infantry": "to nie piechota",
+ "eng.testudo.eop_unit": "przechowywana we własnym pliku jednostki M2TWEOP",
+ "eng.testudo.mixed_unit": "jednostka mieszana z kilkoma modelami",
+ "eng.testudo.not_melee": "jej pierwsza broń nie jest przeznaczona do walki wręcz",
+ "eng.testudo.no_shield": "nie ma tarczy",
+ "eng.testudo.has_already": "ma już formację Testudo; cofnij tę zmianę w dzienniku, aby ją zmienić",
+ "eng.testudo.no_body": "w paczkach tego moda nie ma szkieletu {body}, którego można użyć",
+ "eng.testudo.no_unit": "mod {mod} nie zawiera jednostki {name}",
+ "eng.testudo.no_mesh": "brak elementu {rel} w modzie i grze",
+ "eng.testudo.no_mirror": "jej model nie ma części shield0 i primaryactive0, które można odbić lustrzanie",
+ "eng.testudo.too_many_points": "jej model jest zbyt szczegółowy, by dodać drugą tarczę",
+ "eng.testudo.replaces": "{unit}: zastępuje formację {formation}",
+ "eng.testudo.no_plugin": "mod nie ma pliku luaPluginScript.lua, z którego M2TWEOP może uruchomić Testudo",
+ "eng.testudo.no_battle_config": "brak pliku battle_config.xml z sekcją równoważącą walkę, w której można umieścić wartości",
+ "eng.testudo.no_mode": "{mode}: ten tryb nie pozwala na użycie formacji Testudo",
+ "eng.testudo.pick_units": "wybierz co najmniej jedną jednostkę",
+ "eng.testudo.needs_ex": "w tym folderze gry nie ma wersji M2EX z własną formacją Testudo; zwykły plik M2EX.exe jej nie zawiera",
+ "eng.testudo.too_many_units": "plik jednostek będzie zawierać {n} jednostek, czyli więcej niż {most}, które odczytuje zwykłe Medieval II; M2TWEOP i M2EX obsługują ich więcej",
+ "eng.testudo.no_model": "{unit}: jej model {model} nie znajduje się w modeldb",
+ "eng.testudo.no_pictures": "mod nie ma pliku luaPluginScript.lua, więc przyciski Testudo użyją obrazów z gry",
+ "eng.testudo.two_engines": "jednostki {units} mają już formację Testudo dla drugiego silnika; jeden folder moda może obsługiwać tylko jeden z nich",
+ "eng.testudo.bad_number": "wartość dodatkowej obrony przed strzałami musi być liczbą całkowitą od 0 do {most}",
+ "eng.testudo.dwarf": "krasnolud",
+ "eng.testudo.man": "człowiek",
+ "eng.testudomotion.not_a_man": "ten szkielet nie ma ludzkich kości: brakuje {names}",
+ "eng.testudomotion.no_skin": "model nie ma kości, którymi można go poruszać",
+ "eng.testudomotion.no_shield": "model jednostki nie ma części tarczy",
+ "eng.testudomotion.no_action": "jej szkielet nie ma animacji {actions}, z których powstaje formacja Testudo",
+ "eng.testudomotion.small_shield": "tarcza jest zbyt mała, by trzymać ją nad głową żołnierza",
+ "testudo.default_name": "Testudo",
+ "testudo.way_eop_new_note": "Osobny przycisk Testudo włącza i wyłącza formację. Po wyłączeniu jednostka wraca do normalnego ustawienia. Dodaje drugi wpis do pliku jednostki.",
+ "testudo.sides_title": "Żołnierze na lewym i prawym skraju kierują tarcze na zewnątrz. Lepsza ochrona z boków, nieco gorsza z góry.",
+ "testudo.drag": "Przeciągnij, aby obrócić, przewiń, aby powiększyć",
+ "testudo.seen_dwarf": "{unit}, na szkielecie krasnoluda: {x} m odstępu w szeregu, {z} m między szeregami",
+ "eng.testudo.no_battle_txt": "mod nie ma pliku text/battle.txt, więc przycisk wyświetli tekst własny silnika",
+ "eng.testudo.other_body": "{unit}: na szkielecie {base} zamiast własnego szkieletu {own}",
+ "testudo.tiers_2": "Dwa poziomy: mur, a nad nim dach",
+ "testudo.tiers_3": "Trzy poziomy: przedni szereg klęka, tarcze drugiego szeregu opierają się na jego tarczach, a nad nimi jest dach",
+ "eng.testudomotion.no_head": "model nie ma wierzchołków na kości głowy"
 }

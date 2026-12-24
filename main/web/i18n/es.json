@@ -1323,6 +1323,48 @@
   ],
   "eng.maphelpers.at_a_port": [
    "port_verb"
+  ],
+  "testudo.way_vanilla": [
+   "wall"
+  ],
+  "testudo.way_vanilla_note": [
+   "wall"
+  ],
+  "testudo.way_eop_new_note": [
+   "turn"
+  ],
+  "testudo.way_eop_wall": [
+   "wall"
+  ],
+  "testudo.sides_title": [
+   "turn"
+  ],
+  "testudo.arrows_fixed": [
+   "wall"
+  ],
+  "testudo.arrows_spear": [
+   "wall"
+  ],
+  "testudo.arrows_wall": [
+   "wall"
+  ],
+  "testudo.num_phalanx_missiles": [
+   "wall"
+  ],
+  "testudo.num_shield_wall_missiles": [
+   "wall"
+  ],
+  "testudo.drag": [
+   "turn"
+  ],
+  "testudo.seen_dwarf": [
+   "bone"
+  ],
+  "eng.testudo.no_battle_txt": [
+   "battle"
+  ],
+  "eng.testudo.other_body": [
+   "bone"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personaje solo puede tener un séquito de cada tipo, así que este es el que sustituiría uno nuevo",
@@ -16349,5 +16391,106 @@
   "one": "¿Ensanchar un asentamiento en {mod} hasta {scale} veces?\n\nTardará unos 30 segundos. Cierra el juego primero. Se hacen copias de seguridad de los archivos que se reemplazan. Puedes restaurarlos con Deshacer en el registro.",
   "many": "¿Ensanchar {count} asentamientos en {mod} hasta {scale} veces?\n\nCada uno puede tardar un minuto o más; se procesan de tres en tres. Cierra el juego primero. Se hacen copias de seguridad de los archivos que se reemplazan. Puedes restaurarlos con Deshacer en el registro.",
   "other": "¿Ensanchar {count} asentamientos en {mod} hasta {scale} veces?\n\nCada uno puede tardar un minuto o más; se procesan de tres en tres. Cierra el juego primero. Se hacen copias de seguridad de los archivos que se reemplazan. Puedes restaurarlos con Deshacer en el registro."
- }
+ },
+ "home.testudo": "Dale a las unidades una formación Testudo...",
+ "home.testudo_note": "Una muralla de escudos delante y un techo de escudos detrás para las unidades que elijas. La formación se muestra antes de escribir nada. Puedes deshacerlo desde el registro.",
+ "testudo.title": "Testudo en {mod}",
+ "testudo.intro": "Elige unidades que lleven escudo. La fila delantera forma una muralla de escudos y las filas de detrás forman un techo. Los movimientos se crean a partir de las animaciones de cada unidad y se ajustan a su escudo, casco y altura.",
+ "testudo.units": "Unidades",
+ "testudo.none_picked": "Aún no has elegido ninguna unidad.",
+ "testudo.has": "ya tiene una formación Testudo",
+ "testudo.how": "Cómo se usa en batalla",
+ "testudo.way_eop_new": "Una habilidad propia",
+ "testudo.way_eop_wall_note": "El mismo botón, sin una segunda entrada. Novedad: solo se ve parcialmente en batalla.",
+ "testudo.way_ex": "Habilidad propia de M2EX",
+ "testudo.way_ex_note": "Tiene su propio botón y defensa contra proyectiles, y las filas traseras mantienen los escudos en alto durante el combate. Aún no se ha probado en batalla.",
+ "testudo.needs_none": "No necesita nada: funciona con Medieval II normal, M2TWEOP y M2EX.",
+ "testudo.needs_eop": "Necesita M2TWEOP. Este mod no tiene luaPluginScript.lua para ejecutar el script.",
+ "testudo.needs_eop_found": "Necesita M2TWEOP. Este mod lo tiene.",
+ "testudo.needs_ex": "Necesita una versión de M2EX que incluya Testudo. No hay ninguna en esta carpeta del juego y la versión normal de M2EX.exe no la incluye.",
+ "testudo.needs_ex_found": "Necesita una versión de M2EX que incluya Testudo. Encontrada: {name}.",
+ "testudo.sides": "Escudos laterales",
+ "testudo.sides_note": "Solo para M2EX, con un botón para activarlos y desactivarlos",
+ "testudo.tiers": "Forma",
+ "testudo.tiers_2": "Dos grados: una muralla y luego el techo",
+ "testudo.tiers_3": "Tres grados: la fila delantera se arrodilla, los escudos de la segunda fila se apoyan sobre los suyos y después va el techo",
+ "testudo.body": "Esqueleto",
+ "testudo.body_auto": "El de la unidad",
+ "testudo.body_man": "Humano",
+ "testudo.body_dwarf": "Enano",
+ "testudo.arrows": "Defensa adicional contra proyectiles",
+ "testudo.arrows_ex": "Cada punto equivale a un punto de armadura. Solo lo reciben las unidades en formación Testudo, y todas las de este mod comparten el valor.",
+ "testudo.num_sides_flank": "Escudos laterales activados: desde los lados",
+ "testudo.num_sides_top": "Escudos laterales activados: desde otras direcciones",
+ "testudo.num_roof_flank": "Escudos laterales desactivados: desde los lados",
+ "testudo.num_roof_top": "Escudos laterales desactivados: desde otras direcciones",
+ "testudo.name": "Nombre del botón",
+ "testudo.preview": "Vista previa",
+ "testudo.act_stand": "De pie",
+ "testudo.act_march": "En marcha",
+ "testudo.act_form": "Formando la formación",
+ "testudo.pick_to_see": "Elige una unidad para verla en formación.",
+ "testudo.making": "Creando los movimientos...",
+ "testudo.seen_man": "{unit}: {x} m entre soldados, de lado a lado; {z} m de frente a fondo",
+ "testudo.no_webgl": "Este navegador no puede mostrar la vista previa.",
+ "testudo.check": "Comprobar",
+ "testudo.write": "Escribir en el mod",
+ "testudo.writing": "Escribiendo...",
+ "testudo.untried": "Los movimientos creados de esta forma aún no se han probado en batalla. Prueba primero con una unidad en una batalla personalizada.",
+ "testudo.plan_files": "Archivos: {files}...",
+ "eng.testudo.not_infantry": "no es infantería",
+ "eng.testudo.eop_unit": "se guarda en un archivo de unidades propio de M2TWEOP",
+ "eng.testudo.mixed_unit": "es una unidad mixta, con varios modelos",
+ "eng.testudo.not_melee": "su primera arma no es para el combate cuerpo a cuerpo",
+ "eng.testudo.no_shield": "no lleva escudo",
+ "eng.testudo.has_already": "ya tiene una formación Testudo; deshaz ese cambio desde el registro para modificarla",
+ "eng.testudo.no_body": "los paquetes de este mod no tienen un esqueleto {body} que se pueda usar",
+ "eng.testudo.no_unit": "{mod} no tiene la unidad {name}",
+ "eng.testudo.no_mesh": "{rel} no está en el mod ni en el juego",
+ "eng.testudo.no_mirror": "su modelo no tiene las partes shield0 y primaryactive0 necesarias para reflejarlo",
+ "eng.testudo.too_many_points": "el modelo tiene demasiados detalles para añadir un segundo escudo",
+ "eng.testudo.replaces": "{unit}: sustituye su formación {formation}",
+ "eng.testudo.no_plugin": "el mod no tiene luaPluginScript.lua para que M2TWEOP ejecute Testudo",
+ "eng.testudo.no_battle_config": "no hay battle_config.xml con una sección de equilibrio de combate donde poner los valores",
+ "eng.testudo.no_mode": "{mode}: no es una forma de usar Testudo",
+ "eng.testudo.pick_units": "elige al menos una unidad",
+ "eng.testudo.needs_ex": "esta carpeta del juego no tiene una versión de M2EX con Testudo propia; la versión normal de M2EX.exe no la incluye",
+ "eng.testudo.too_many_units": "el archivo de unidades tendrá {n} unidades, más de las {most} que puede leer Medieval II normal; M2TWEOP y M2EX admiten más",
+ "eng.testudo.no_model": "{unit}: su modelo {model} no está en modeldb",
+ "eng.testudo.no_pictures": "el mod no tiene luaPluginScript.lua, así que los botones de Testudo usarán las imágenes propias del juego",
+ "eng.testudo.two_engines": "{units} ya tienen Testudo para el otro motor; una carpeta de mod solo puede servir a uno de los dos",
+ "eng.testudo.bad_number": "el valor adicional de defensa contra proyectiles debe ser un número entero entre 0 y {most}",
+ "eng.testudo.dwarf": "enano",
+ "eng.testudo.man": "humano",
+ "eng.testudomotion.not_a_man": "este esqueleto no tiene los huesos de un hombre: faltan {names}",
+ "eng.testudomotion.no_skin": "el modelo no tiene huesos que permitan moverlo",
+ "eng.testudomotion.no_shield": "el modelo de la unidad no tiene una parte de escudo",
+ "eng.testudomotion.no_action": "a su esqueleto le falta {actions}, a partir de lo cual se crea Testudo",
+ "eng.testudomotion.small_shield": "el escudo es demasiado pequeño para sostenerlo sobre la cabeza del soldado",
+ "testudo.default_name": "Testudo",
+ "testudo.plan_line": {
+  "one": "{count} unidad: {clips} animaciones nuevas, {size}",
+  "other": "{count} unidades: {clips} animaciones nuevas, {size}",
+  "many": "{count} unidades: {clips} animaciones nuevas, {size}"
+ },
+ "testudo.confirm": {
+  "one": "¿Dar Testudo a {count} unidad de {mod}? Puedes quitarla con una sola acción de deshacer en el registro.",
+  "other": "¿Dar Testudo a {count} unidades de {mod}? Puedes quitarla con una sola acción de deshacer en el registro.",
+  "many": "¿Dar Testudo a {count} unidades de {mod}? Puedes quitarla con una sola acción de deshacer en el registro."
+ },
+ "testudo.way_vanilla": "En lugar de Muro de lanzas",
+ "testudo.way_vanilla_note": "El botón Muro de lanzas activa Testudo. La unidad no tiene una postura normal: con el modo guardia desactivado, todos los soldados siguen sosteniendo el escudo en alto.",
+ "testudo.way_eop_new_note": "Un botón de Testudo la activa y desactiva; al desactivarla, la unidad vuelve a la normalidad. Añade una segunda entrada al archivo de unidades.",
+ "testudo.way_eop_wall": "En lugar de Muro de escudos",
+ "testudo.sides_title": "Los soldados de los extremos izquierdo y derecho orientan los escudos hacia fuera. Quedan mejor protegidos por los lados y algo menos desde arriba.",
+ "testudo.arrows_fixed": "Fijada en 4, el valor que el juego da a cualquier Muro de lanzas. Cada punto equivale a un punto de armadura.",
+ "testudo.arrows_spear": "Cada punto equivale a un punto de armadura. M2TWEOP usa un solo valor para todos los Muros de lanzas, así que también lo reciben las demás unidades que formen uno. El valor propio del juego es 4.",
+ "testudo.arrows_wall": "Cada punto equivale a un punto de armadura. M2TWEOP usa un solo valor para todos los Muros de escudos, así que también lo reciben las demás unidades que formen uno. El valor propio del juego es 0.",
+ "testudo.num_phalanx_missiles": "Todos los Muros de lanzas",
+ "testudo.num_shield_wall_missiles": "Todos los Muros de escudos",
+ "testudo.drag": "Arrastra para girar; desplaza para acercar o alejar",
+ "testudo.seen_dwarf": "{unit}, con esqueleto de enano: {x} m entre soldados, de lado a lado; {z} m de frente a fondo",
+ "eng.testudo.no_battle_txt": "el mod no tiene text/battle.txt, así que el botón usará el texto propio del motor",
+ "eng.testudo.other_body": "{unit}: con el esqueleto de {base} en lugar del de {own}",
+ "eng.testudomotion.no_head": "el modelo no tiene vértices en el hueso de la cabeza"
 }

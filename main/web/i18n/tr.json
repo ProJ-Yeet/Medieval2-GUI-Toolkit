@@ -679,6 +679,60 @@
   ],
   "eng.maphelpers.at_a_port": [
    "port_verb"
+  ],
+  "home.testudo": [
+   "unit"
+  ],
+  "home.testudo_note": [
+   "wall"
+  ],
+  "testudo.intro": [
+   "wall"
+  ],
+  "testudo.way_vanilla": [
+   "wall"
+  ],
+  "testudo.way_vanilla_note": [
+   "wall"
+  ],
+  "testudo.way_eop_new_note": [
+   "turn"
+  ],
+  "testudo.way_eop_wall": [
+   "wall"
+  ],
+  "testudo.sides_title": [
+   "turn"
+  ],
+  "testudo.tiers_2": [
+   "wall"
+  ],
+  "testudo.arrows_fixed": [
+   "wall"
+  ],
+  "testudo.arrows_spear": [
+   "wall"
+  ],
+  "testudo.arrows_wall": [
+   "wall"
+  ],
+  "testudo.num_phalanx_missiles": [
+   "wall"
+  ],
+  "testudo.num_shield_wall_missiles": [
+   "wall"
+  ],
+  "testudo.drag": [
+   "turn"
+  ],
+  "testudo.seen_dwarf": [
+   "bone"
+  ],
+  "eng.testudo.no_battle_txt": [
+   "battle"
+  ],
+  "eng.testudo.other_body": [
+   "bone"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Bir karakter'de tür başına bir ancillary bulunur; dolayısıyla yenisi bunun yerini alır",
@@ -15272,5 +15326,104 @@
  "eng.settlestretch.setting_other": "{file}, temel oyundaki yerde {value} bilgisini içermiyor; bu yüzden olduğu gibi bırakıldı",
  "eng.settlestretch.none_built": "Bu yerleşim yerlerinin hiçbiri genişletilemedi",
  "eng.settlestretch.summary": "{mod} modunda {n} savaş yerleşim yeri genişletildi",
- "stretch.from_game": "Temel oyunun (mod içine kopyalanır)"
+ "stretch.from_game": "Temel oyunun (mod içine kopyalanır)",
+ "testudo.title": "{mod} içinde Testudo",
+ "testudo.units": "Birimler",
+ "testudo.none_picked": "Henüz birim seçilmedi.",
+ "testudo.has": "zaten testudo düzeninde",
+ "testudo.how": "Savaşta kullanımı",
+ "testudo.way_eop_new": "Kendine ait bir yetenek",
+ "testudo.way_eop_wall_note": "Aynı düğme, ikinci girdi yok. Daha yeni: savaşta yalnızca kısmen görülür.",
+ "testudo.way_ex": "M2EX'e özgü yetenek",
+ "testudo.way_ex_note": "Kendine ait bir düğme, kendine ait ok savunması ve savaşta kalkanlarını kaldırmaya devam eden arka sıralar. Henüz savaşta görülmedi.",
+ "testudo.needs_none": "Gereken bir şey yok: normal Medieval II, M2TWEOP ve M2EX hepsi bunu çalıştırır.",
+ "testudo.needs_eop": "M2TWEOP gerekir. Bu modda scripti çalıştıracak luaPluginScript.lua yok.",
+ "testudo.needs_eop_found": "M2TWEOP gerekir. Bu modda mevcut.",
+ "testudo.needs_ex": "Testudo içeren bir M2EX derlemesi gerekir. Bu oyun klasöründe yok ve normal M2EX.exe'de de bulunmuyor.",
+ "testudo.needs_ex_found": "Testudo içeren bir M2EX derlemesi gerekir. Bulunan: {name}.",
+ "testudo.sides": "Yan kalkanlar",
+ "testudo.sides_note": "Yalnızca M2EX, açma ve kapama düğmesiyle",
+ "testudo.tiers": "Biçim",
+ "testudo.tiers_3": "Üç kademe: ön sıra diz çöker, ikinci sıranın kalkanları onların üstüne dikilir, ardından çatı gelir",
+ "testudo.body": "İskelet",
+ "testudo.body_auto": "Birimin kendi iskeleti",
+ "testudo.body_man": "İnsan",
+ "testudo.body_dwarf": "Cüce",
+ "testudo.arrows": "Oklara karşı ek savunma",
+ "testudo.arrows_ex": "Her puan bir zırh puanı eder. Bu değerleri yalnızca testudo düzenindeki birimler alır ve moddaki tüm bu birimler aynı değerleri paylaşır.",
+ "testudo.num_sides_flank": "Yan kalkanlar açık: yanlardan",
+ "testudo.num_sides_top": "Yan kalkanlar açık: diğer yönlerden",
+ "testudo.num_roof_flank": "Yan kalkanlar kapalı: yanlardan",
+ "testudo.num_roof_top": "Yan kalkanlar kapalı: diğer yönlerden",
+ "testudo.name": "Düğmedeki ad",
+ "testudo.preview": "Önizleme",
+ "testudo.act_stand": "Ayakta",
+ "testudo.act_march": "Yürüyüşte",
+ "testudo.act_form": "Diziliş alıyor",
+ "testudo.pick_to_see": "Dizilişini görmek için bir birim seç.",
+ "testudo.making": "Hareketler hazırlanıyor...",
+ "testudo.seen_man": "{unit}: yan yana {x} m aralık, ön ve arka arası {z} m",
+ "testudo.no_webgl": "Bu tarayıcı önizlemeyi çizemiyor.",
+ "testudo.check": "Kontrol et",
+ "testudo.write": "Moda yaz",
+ "testudo.writing": "Yazılıyor...",
+ "testudo.untried": "Bu şekilde yapılan hareketler henüz savaşta görülmedi. Önce bir birimi özel savaşta dene.",
+ "testudo.plan_line": {
+  "one": "{count} birim: {clips} yeni animasyon, {size}",
+  "other": "{count} birim: {clips} yeni animasyon, {size}"
+ },
+ "testudo.plan_files": "Dosyalar: {files}...",
+ "testudo.confirm": {
+  "one": "{mod} içindeki {count} birime testudo verilsin mi? Kayıttaki bir Geri Al işlemi bunu kaldırır.",
+  "other": "{mod} içindeki {count} birime testudo verilsin mi? Kayıttaki bir Geri Al işlemi bunu kaldırır."
+ },
+ "eng.testudo.not_infantry": "piyade değil",
+ "eng.testudo.eop_unit": "kendine ait bir M2TWEOP birim dosyasında tutuluyor",
+ "eng.testudo.mixed_unit": "birkaç modelden oluşan karma bir birim",
+ "eng.testudo.not_melee": "ilk silahı yakın dövüş için değil",
+ "eng.testudo.no_shield": "kalkan taşımıyor",
+ "eng.testudo.has_already": "zaten testudo düzeninde; değiştirmek için Kayıt'taki bu işlemi geri al",
+ "eng.testudo.no_body": "bu modun paketlerinde kullanılacak {body} iskeleti yok",
+ "eng.testudo.no_unit": "{mod} içinde {name} birimi yok",
+ "eng.testudo.no_mesh": "{rel} modda veya oyunda yok",
+ "eng.testudo.no_mirror": "modelinde yansıtılacak shield0 ve primaryactive0 parçaları yok",
+ "eng.testudo.too_many_points": "modeli ikinci bir kalkan için fazla ayrıntılı",
+ "eng.testudo.replaces": "{unit}: mevcut {formation} dizilişinin yerini alır",
+ "eng.testudo.no_plugin": "modda M2TWEOP'un testudoyu çalıştıracağı luaPluginScript.lua yok",
+ "eng.testudo.no_battle_config": "değerleri ekleyecek savaş dengeleme bölümü içeren battle_config.xml yok",
+ "eng.testudo.no_mode": "{mode}: testudo kullanmanın bir yolu değil",
+ "eng.testudo.pick_units": "en az bir birim seç",
+ "eng.testudo.needs_ex": "bu oyun klasöründe kendi testudosu olan bir M2EX derlemesi yok; normal M2EX.exe'de de bulunmuyor",
+ "eng.testudo.too_many_units": "birim dosyasında {n} birim olacak; bu, normal Medieval II'nin okuyabildiği {most} sınırını aşıyor. M2TWEOP ve M2EX daha fazlasını alır",
+ "eng.testudo.no_model": "{unit}: {model} modeli modeldb içinde yok",
+ "eng.testudo.no_pictures": "modda luaPluginScript.lua yok; bu nedenle testudo düğmelerinde oyunun kendi resimleri kullanılır",
+ "eng.testudo.two_engines": "{units} diğer motor için zaten testudo düzeninde; tek mod klasörü iki motordan yalnızca birine hizmet edebilir",
+ "eng.testudo.bad_number": "oklara karşı eklediği değer 0 ile {most} arasında bir tam sayı olmalı",
+ "eng.testudo.dwarf": "cüce",
+ "eng.testudo.man": "insan",
+ "eng.testudomotion.not_a_man": "bu iskelette insan kemikleri yok: {names} eksik",
+ "eng.testudomotion.no_skin": "modeli hareket ettirecek kemikler yok",
+ "eng.testudomotion.no_shield": "birimin modelinde kalkan parçası yok",
+ "eng.testudomotion.no_action": "iskeletinde testudonun yapıldığı {actions} yok",
+ "eng.testudomotion.small_shield": "kalkan, adamın başının üzerinde tutulamayacak kadar küçük",
+ "testudo.default_name": "Testudo",
+ "home.testudo": "Birimlere testudo ver...",
+ "home.testudo_note": "Seçtiğin birimler için önde bir kalkan duvarı, arkada kalkanlardan bir çatı. Herhangi bir şey yazılmadan önce dizilişi gösterir. Geri alma işlemi kayıtta.",
+ "testudo.intro": "Kalkan taşıyan birimleri seç. Ön sıra kalkan duvarı tutar, arka sıralar kalkan çatısı tutar. Hareketler her birimin kendi animasyonlarından yapılır ve kalkanına, miğerine ve boyuna göre ayarlanır.",
+ "testudo.way_vanilla": "Mızrak Duvarı yerine",
+ "testudo.way_vanilla_note": "Mızrak Duvarı düğmesi testudo olur. Birimin normal duruşu yoktur: nöbet modu kapalıyken de herkes kalkanını kaldırır.",
+ "testudo.way_eop_new_note": "Testudo düğmesi bunu açıp kapatır; kapalıyken birim normaldir. Birim dosyasına ikinci bir girdi ekler.",
+ "testudo.way_eop_wall": "Kalkan Duvarı yerine",
+ "testudo.sides_title": "Sol ve sağ kenardaki askerler kalkanlarını dışa çevirir. Yanlardan daha iyi, yukarıdan biraz daha az korunurlar.",
+ "testudo.tiers_2": "İki kademe: duvar, ardından çatı",
+ "testudo.arrows_fixed": "4'e sabit, oyunun her Mızrak Duvarına verdiği değer. Her puan bir zırh puanı eder.",
+ "testudo.arrows_spear": "Her puan bir zırh puanı eder. M2TWEOP tüm Mızrak Duvarları için tek değer kullanır; bu yüzden bu düzen içindeki diğer birimler de alır. Oyunun kendi değeri 4'tür.",
+ "testudo.arrows_wall": "Her puan bir zırh puanı eder. M2TWEOP tüm Kalkan Duvarları için tek değer kullanır; bu yüzden bu düzen içindeki diğer birimler de alır. Oyunun kendi değeri 0'dır.",
+ "testudo.num_phalanx_missiles": "Her Mızrak Duvarı",
+ "testudo.num_shield_wall_missiles": "Her Kalkan Duvarı",
+ "testudo.drag": "Döndürmek için sürükle, yakınlaştırmak için kaydır",
+ "testudo.seen_dwarf": "{unit}, cüce iskeletiyle: yan yana {x} m aralık, ön ve arka arası {z} m",
+ "eng.testudo.no_battle_txt": "modda text/battle.txt yok; bu nedenle düğmede oyunun kendi metni kullanılır",
+ "eng.testudo.other_body": "{unit}: {own} iskeleti yerine {base} iskeletiyle",
+ "eng.testudomotion.no_head": "modelin kafa kemiğinde vertex yok"
 }

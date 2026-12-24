@@ -15691,3 +15691,44 @@ the base game's files there and back (`test_settlestretch` 28). DaC's Minas Tiri
 refused (its stair lengths are not what the source expects). **Not tried: the game**,
 nor a write into an installed mod. Known from the source: walls falling are not
 scaled, and short stalls stay in the largest cities.
+
+## Phase 142 - a testudo for any shield unit
+
+Built 2026-12-24, asked for by the user: the testudo made by hand for three
+Divide and Conquer units, to be given to any unit from the toolkit, with the
+choices worked out for those.
+
+* **`unittransfer/testudomotion.py`**: the motion, made and not recorded. The legs,
+  the march and the step into it are the unit's own skeleton's (`ready`,
+  `stand_a_idle`, `advance`, `ready_to_advance`, `advance_to_ready`, `combat_jog`);
+  the shield arm, the weapon arm, the back and the head are placed by arithmetic.
+  Fitted to the model: the shield's face, size and place on the arm, the crown of the
+  helmet (a plume does not count), the weapon's length, the man's height. The roof is
+  tried over a grid of arm, shrug and tilt till it clears his own helmet; the weapon
+  hand is moved till the weapon misses the men and shields about it. 56 clips a unit,
+  2 to 7 seconds. Two tiers or three (the front kneels, the second rank's shields
+  stand on theirs). Nothing in it comes from another game or from a mod.
+* **`unittransfer/testudo.py`**: how it is had, by what the game can do. `vanilla`: the
+  unit's Spear Wall. `eop_new`: an ability of its own, a second entry and a script.
+  `eop_wall`: the unit's Shield Wall, one entry. `ex`: an M2EX build with a testudo of
+  its own, found by what its exe reads; side shields only there (a mirrored shield and
+  weapon in the model, and a skeleton for each place in the block). Several units, one
+  job, one Undo. Refused with the reason: no shield, not infantry, a missile unit, an
+  M2TWEOP unit file, a mixed unit, a unit that has one, two engines in one mod folder.
+* **What it adds against arrows** is set only where the game lets it be: nothing on
+  plain Medieval II (4, fixed), one number for all Spear Walls or all Shield Walls on
+  M2TWEOP, four of its own on that M2EX. A second job starts from the mod's numbers.
+  Raised armour on the entry was asked for and left out: men copy their stats as a
+  battle loads, so it would do nothing for those on the field.
+* **`animkit.KitPlan`** takes more than one new skeleton (`others`) and files outside
+  `data/` (`outside`).
+* Home > *Give units a testudo...*, behind *Opt into beta features* (`testudo.js`,
+  `/api/testudo`, `.../plan | apply | preview`): the unit picker with ticks, the ways
+  with what each needs, and the unit drawn in the formation, standing, marching or
+  forming up, in its own skin. `unitpick.js` can tick several and say why not.
+
+`test_testudo` 100: a man and a dwarf, two tiers and three, each way written and
+undone byte for byte on a small mod, the script run on a stand-in for M2TWEOP. Planned,
+not written, on the installed DaC and on a DaC under M2EX. **Not tried: the game.** The
+made motion has been seen only in the preview. Known: on the march the second rank's
+spear can pass through a man beside its path, as the first two ranks share one clip.

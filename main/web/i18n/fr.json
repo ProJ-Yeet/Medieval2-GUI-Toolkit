@@ -903,6 +903,42 @@
   ],
   "eng.weaponswap.too_many": [
    "mesh"
+  ],
+  "testudo.way_vanilla": [
+   "wall"
+  ],
+  "testudo.way_vanilla_note": [
+   "wall"
+  ],
+  "testudo.way_eop_new_note": [
+   "turn"
+  ],
+  "testudo.way_eop_wall": [
+   "wall"
+  ],
+  "testudo.arrows_fixed": [
+   "wall"
+  ],
+  "testudo.arrows_spear": [
+   "wall"
+  ],
+  "testudo.arrows_wall": [
+   "wall"
+  ],
+  "testudo.num_phalanx_missiles": [
+   "wall"
+  ],
+  "testudo.num_shield_wall_missiles": [
+   "wall"
+  ],
+  "testudo.seen_dwarf": [
+   "bone"
+  ],
+  "eng.testudo.no_battle_txt": [
+   "battle"
+  ],
+  "eng.testudo.other_body": [
+   "bone"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personnage détient un accessoire par type ; c’est donc celui que remplace un nouvel accessoire",
@@ -15965,5 +16001,106 @@
   "one": "Élargir une colonie dans {mod} jusqu'à un facteur de {scale} ?\n\nCela prend environ une demi-minute. Fermez d'abord le jeu. Les fichiers remplacés sont sauvegardés. L'annulation dans le journal les restaure.",
   "many": "Élargir {count} colonies dans {mod} jusqu'à un facteur de {scale} ?\n\nCela prend jusqu'à une minute ou plus par colonie, trois à la fois. Fermez d'abord le jeu. Les fichiers remplacés sont sauvegardés. L'annulation dans le journal les restaure.",
   "other": "Élargir {count} colonies dans {mod} jusqu'à un facteur de {scale} ?\n\nCela prend jusqu'à une minute ou plus par colonie, trois à la fois. Fermez d'abord le jeu. Les fichiers remplacés sont sauvegardés. L'annulation dans le journal les restaure."
- }
+ },
+ "home.testudo": "Donnez une formation Testudo aux unités...",
+ "home.testudo_note": "Une muraille de boucliers devant et un toit de boucliers derrière, pour les unités choisies. La formation s'affiche avant toute écriture. L'annulation est dans le journal.",
+ "testudo.title": "Testudo dans {mod}",
+ "testudo.intro": "Choisissez des unités qui portent un bouclier. Le rang de devant forme une muraille de boucliers et les rangs derrière forment un toit. Les mouvements sont créés à partir des animations propres à chaque unité et adaptés à son bouclier, son casque et sa taille.",
+ "testudo.units": "Unités",
+ "testudo.none_picked": "Aucune unité choisie pour l'instant.",
+ "testudo.has": "a déjà une formation Testudo",
+ "testudo.how": "Utilisation en bataille",
+ "testudo.way_eop_new": "Une capacité à part",
+ "testudo.way_eop_wall_note": "Le même bouton, sans deuxième entrée. Cette méthode est plus récente et n'est que partiellement visible en bataille.",
+ "testudo.way_ex": "Capacité propre à M2EX",
+ "testudo.way_ex_note": "Un bouton dédié, une défense contre les flèches spécifique et des rangs arrière qui gardent leurs boucliers levés pendant le combat. Pas encore testée en bataille.",
+ "testudo.needs_none": "Aucun prérequis : le jeu de base Medieval II, M2TWEOP et M2EX la prennent tous en charge.",
+ "testudo.needs_eop": "Nécessite M2TWEOP. Ce mod ne contient pas de luaPluginScript.lua pour lancer le script.",
+ "testudo.needs_eop_found": "Nécessite M2TWEOP. Ce mod le contient.",
+ "testudo.needs_ex": "Nécessite une version de M2EX qui inclut Testudo. Il n'y en a pas dans ce dossier de jeu, et M2EX.exe standard ne l'inclut pas.",
+ "testudo.needs_ex_found": "Nécessite une version de M2EX qui inclut Testudo. Trouvée : {name}.",
+ "testudo.sides": "Boucliers latéraux",
+ "testudo.sides_note": "M2EX uniquement, avec un bouton d'activation et de désactivation",
+ "testudo.sides_title": "Les soldats sur les bords gauche et droit tournent leurs boucliers vers l'extérieur. Ils sont mieux protégés sur les côtés, un peu moins par le haut.",
+ "testudo.tiers": "Forme",
+ "testudo.tiers_2": "Deux paliers : une muraille, puis le toit",
+ "testudo.tiers_3": "Trois paliers : le rang de devant s'agenouille, les boucliers du deuxième rang reposent sur les siens, puis vient le toit",
+ "testudo.body": "Squelette",
+ "testudo.body_auto": "Celui de l'unité",
+ "testudo.body_man": "Humain",
+ "testudo.body_dwarf": "Nain",
+ "testudo.arrows": "Défense supplémentaire contre les flèches",
+ "testudo.arrows_ex": "Chaque point équivaut à un point d'armure. Seules les unités en formation Testudo en bénéficient, avec la même valeur pour toutes dans le mod.",
+ "testudo.num_sides_flank": "Boucliers latéraux actifs : attaques sur les côtés",
+ "testudo.num_sides_top": "Boucliers latéraux actifs : attaques venant d'ailleurs",
+ "testudo.num_roof_flank": "Boucliers latéraux désactivés : attaques sur les côtés",
+ "testudo.num_roof_top": "Boucliers latéraux désactivés : attaques venant d'ailleurs",
+ "testudo.name": "Nom sur le bouton",
+ "testudo.preview": "Aperçu",
+ "testudo.act_stand": "Debout",
+ "testudo.act_march": "En marche",
+ "testudo.act_form": "Formation en cours",
+ "testudo.drag": "Faites glisser pour tourner, faites défiler pour zoomer",
+ "testudo.pick_to_see": "Choisissez une unité pour la voir en formation.",
+ "testudo.making": "Création des mouvements...",
+ "testudo.seen_man": "{unit} : {x} m d'écart côte à côte, {z} m d'avant en arrière",
+ "testudo.no_webgl": "Ce navigateur ne peut pas afficher l'aperçu.",
+ "testudo.check": "Vérifier",
+ "testudo.write": "Écrire dans le mod",
+ "testudo.writing": "Écriture...",
+ "testudo.untried": "Les mouvements créés ainsi n'ont pas encore été testés en bataille. Essayez d'abord avec une seule unité dans une bataille personnalisée.",
+ "testudo.plan_line": {
+  "one": "{count} unité : {clips} nouvelles animations, {size}",
+  "many": "{count} unités : {clips} nouvelles animations, {size}",
+  "other": "{count} unités : {clips} nouvelles animations, {size}"
+ },
+ "testudo.plan_files": "Fichiers : {files}...",
+ "testudo.confirm": {
+  "one": "Donner une formation Testudo à {count} unité dans {mod} ? Une annulation dans le journal permet de revenir en arrière.",
+  "many": "Donner une formation Testudo à {count} unités dans {mod} ? Une annulation dans le journal permet de revenir en arrière.",
+  "other": "Donner une formation Testudo à {count} unités dans {mod} ? Une annulation dans le journal permet de revenir en arrière."
+ },
+ "eng.testudo.not_infantry": "n'est pas de l'infanterie",
+ "eng.testudo.eop_unit": "conservée dans un fichier d'unité M2TWEOP à part",
+ "eng.testudo.mixed_unit": "est une unité mixte avec plusieurs modèles",
+ "eng.testudo.not_melee": "sa première arme n'est pas destinée au combat rapproché",
+ "eng.testudo.no_shield": "ne porte pas de bouclier",
+ "eng.testudo.has_already": "a déjà une formation Testudo ; annulez cette opération dans le journal pour la modifier",
+ "eng.testudo.no_body": "les packs de ce mod ne contiennent pas de squelette {body} utilisable",
+ "eng.testudo.no_unit": "{mod} ne contient pas l'unité {name}",
+ "eng.testudo.no_mesh": "{rel} n'est présent ni dans le mod ni dans le jeu",
+ "eng.testudo.no_mirror": "son modèle ne contient pas de parties shield0 et primaryactive0 à reproduire",
+ "eng.testudo.too_many_points": "son modèle est trop détaillé pour un deuxième bouclier",
+ "eng.testudo.replaces": "{unit} : remplace sa formation {formation}",
+ "eng.testudo.no_plugin": "le mod ne contient pas de luaPluginScript.lua pour que M2TWEOP lance Testudo",
+ "eng.testudo.no_battle_config": "aucun battle_config.xml avec une section d'équilibrage du combat où inscrire les valeurs",
+ "eng.testudo.no_mode": "{mode} : ce n'est pas une façon d'avoir une formation Testudo",
+ "eng.testudo.pick_units": "choisissez au moins une unité",
+ "eng.testudo.needs_ex": "ce dossier de jeu ne contient aucune version de M2EX avec Testudo ; M2EX.exe standard ne l'inclut pas",
+ "eng.testudo.too_many_units": "le fichier d'unité contiendra {n} unités, au-delà de la limite de {most} lue par Medieval II standard ; M2TWEOP et M2EX en acceptent davantage",
+ "eng.testudo.no_model": "{unit} : son modèle {model} est absent du modeldb",
+ "eng.testudo.no_pictures": "le mod ne contient pas de luaPluginScript.lua, les boutons de Testudo utilisent donc les images du jeu",
+ "eng.testudo.two_engines": "{units} ont déjà une formation Testudo pour l'autre moteur ; un dossier de mod ne peut servir qu'à l'un des deux",
+ "eng.testudo.bad_number": "la valeur ajoutée contre les flèches doit être un nombre entier entre 0 et {most}",
+ "eng.testudo.dwarf": "nain",
+ "eng.testudo.man": "humain",
+ "eng.testudomotion.not_a_man": "ce squelette ne contient pas les os d'un homme : {names} manquants",
+ "eng.testudomotion.no_skin": "le modèle ne contient pas d'os permettant de le déplacer",
+ "eng.testudomotion.no_shield": "le modèle de l'unité ne contient pas de partie bouclier",
+ "eng.testudomotion.no_action": "son squelette ne contient pas {actions}, nécessaires à la création de Testudo",
+ "eng.testudomotion.small_shield": "le bouclier est trop petit pour couvrir la tête du soldat",
+ "testudo.default_name": "Testudo",
+ "testudo.way_vanilla": "Remplace le Mur de lances",
+ "testudo.way_vanilla_note": "Le bouton Mur de lances active la formation Testudo. L'unité n'a pas de posture normale : même sans mode garde, chaque soldat garde son bouclier levé.",
+ "testudo.way_eop_new_note": "Un bouton Testudo l'active et la désactive. Une fois désactivée, l'unité reprend son comportement normal. Ajoute une deuxième entrée au fichier de l'unité.",
+ "testudo.way_eop_wall": "Remplace le Mur de boucliers",
+ "testudo.arrows_fixed": "Fixée à 4, comme pour tout Mur de lances dans le jeu. Chaque point équivaut à un point d'armure.",
+ "testudo.arrows_spear": "Chaque point équivaut à un point d'armure. M2TWEOP applique une seule valeur à tous les Murs de lances, donc les autres unités qui en forment un la reçoivent aussi. La valeur du jeu est 4.",
+ "testudo.arrows_wall": "Chaque point équivaut à un point d'armure. M2TWEOP applique une seule valeur à tous les Murs de boucliers, donc les autres unités qui en forment un la reçoivent aussi. La valeur du jeu est 0.",
+ "testudo.num_phalanx_missiles": "Tous les Murs de lances",
+ "testudo.num_shield_wall_missiles": "Tous les Murs de boucliers",
+ "testudo.seen_dwarf": "{unit}, avec un squelette de nain : {x} m d'écart côte à côte, {z} m d'avant en arrière",
+ "eng.testudo.no_battle_txt": "le mod ne contient pas text/battle.txt, le bouton affiche donc le texte du jeu",
+ "eng.testudo.other_body": "{unit} : utilise le squelette de {base} à la place de celui de {own}",
+ "eng.testudomotion.no_head": "le modèle n’a pas de sommets sur l’os de la tête"
 }

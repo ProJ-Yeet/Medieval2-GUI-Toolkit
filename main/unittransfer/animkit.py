@@ -136,6 +136,13 @@ class KitPlan:
     modeldb_text: str = ""
     #: 128h: other files the job writes under data/ (a model's copies), (rel, bytes)
     extra_files: List[Tuple[str, bytes]] = field(default_factory=list)
+    #: more new skeletons in the same job (name, base, bytes), their
+    #: animations among ``rows``, and files outside data/ (path, bytes): a
+    #: testudo's (:mod:`unittransfer.testudo`)
+    others: List[Tuple[str, str, bytes]] = field(default_factory=list)
+    outside: List[Tuple[Path, bytes]] = field(default_factory=list)
+    #: what the log says the job did, in place of the kit's own words
+    headline: str = ""
     notes: List[str] = field(default_factory=list)
     errors: List[str] = field(default_factory=list)
 
@@ -520,7 +527,7 @@ def apply_kit(p: KitPlan) -> dict:
     packs = animslot._own(data)
     if animpack._stamp(packs.dir) != p.stamp:
         raise KitError(_i18n.msg("eng.animkit.packs_changed", "the mod's packs changed since this was planned; plan it again"))
-    need = sum(len(r.data) for r in p.appends) + len(p.skeleton_bytes) + animpack.SPACE_MARGIN
+    need = sum(len(r.data) for r in p.appends) + len(p.skeleton_bytes) + sum(len(b) for _n, _b, b in p.others) + animpack.SPACE_MARGIN
     if shutil.disk_usage(packs.dir).free < need:
         raise KitError(_i18n.msg("eng.animkit.disk", "it needs {x:.0f} MB free on that drive", x=need / 1e6))
     rel_dir = packs.dir.relative_to(data).as_posix()
@@ -549,8 +556,8 @@ def apply_kit(p: KitPlan) -> dict:
                                              c.rot_bones, c.pos_bones), r.data))
         jobs.append((packs.anims, "pack", blobs))
     if not p.extend:
-        jobs.append((packs.skels, "skeletons", [(animpack.PackEntry(p.name, 0, len(p.skeleton_bytes)),
-                                                 p.skeleton_bytes)]))
+        jobs.append((packs.skels, "skeletons", [(animpack.PackEntry(n, 0, len(b)), b) for n, b in
+                                                [(p.name, p.skeleton_bytes)] + [(n, b) for n, _base_, b in p.others]]))
     for idx, stem, _b in jobs:
         keep(f"{rel_dir}/{stem}.idx")
     if p.extend:
@@ -579,7 +586,7 @@ def apply_kit(p: KitPlan) -> dict:
     files: List[str] = []
     notes = list(p.notes) + [n for r in p.rows for n in r.notes]
     if p.keep_rebuildable:
-        built = animloose.build(data, [(p.name, p.base)], data, f"kit_{animslot._tag(p.name)}", again=p.extend)
+        built = animloose.build(data, [(p.name, p.base)] + [(n, b) for n, b, _x in p.others], data, f"kit_{animslot._tag(p.name)}", again=p.extend)
         notes += built.notes + built.errors
         for f in built.files:
             if (data / f.rel).exists():
@@ -598,6 +605,19 @@ def apply_kit(p: KitPlan) -> dict:
         keep(rel).write_bytes(blob)
         file_op("WRITE", data / rel, f"{len(blob)} bytes (skeleton kit {p.name})")
         files.append(rel)
+    for path, blob in p.outside:
+        path = Path(path)
+        if path.exists():
+            b = backup_root / "outside" / f"{len(manifest.setdefault('outside_backed_up', [])):03d}_{path.name}"
+            b.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, b)
+            manifest["outside_backed_up"].append([str(path), str(b)])
+        else:
+            manifest.setdefault("outside_created", []).append(str(path))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(blob)
+        file_op("WRITE", path, f"{len(blob)} bytes (skeleton kit {p.name})")
+        files.append(str(path))
     if p.modeldb_text:
         rel = animslot.write_modeldb(p.mod, keep, p.modeldb_text)
         file_op("WRITE", data / rel, f"{p.entry}: {p.entry_skeleton} -> {p.name}")
@@ -608,7 +628,9 @@ def apply_kit(p: KitPlan) -> dict:
     summary = (f"skeleton {p.name} in {mod.name}: {p.base} with {taken} slot(s) taken and {cleared} cleared"
                if not p.extend else
                f"skeleton kit {p.name} in {mod.name}: {taken} slot(s) changed and {cleared} cleared")
-    if p.modeldb_text:
+    if p.headline:
+        summary = p.headline
+    elif p.modeldb_text:
         summary += f"; {p.entry} plays it"
     rec = {
         "id": tid, "when": time.strftime("%Y-%m-%d %H:%M:%S"),

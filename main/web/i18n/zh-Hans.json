@@ -986,6 +986,61 @@
   ],
   "campaint.carve_title": [
    "port_verb"
+  ],
+  "home.testudo_note": [
+   "wall"
+  ],
+  "testudo.intro": [
+   "wall"
+  ],
+  "testudo.way_vanilla": [
+   "wall"
+  ],
+  "testudo.way_vanilla_note": [
+   "wall"
+  ],
+  "testudo.way_eop_wall": [
+   "wall"
+  ],
+  "testudo.sides_title": [
+   "turn"
+  ],
+  "testudo.num_phalanx_missiles": [
+   "wall"
+  ],
+  "testudo.num_shield_wall_missiles": [
+   "wall"
+  ],
+  "testudo.drag": [
+   "turn"
+  ],
+  "testudo.seen_dwarf": [
+   "bone"
+  ],
+  "eng.testudo.no_battle_txt": [
+   "battle"
+  ],
+  "eng.testudo.other_body": [
+   "bone"
+  ],
+  "testudo.way_eop_new_note": [
+   "turn"
+  ],
+  "testudo.tiers_2": [
+   "wall",
+   "tier"
+  ],
+  "testudo.tiers_3": [
+   "tier"
+  ],
+  "testudo.arrows_fixed": [
+   "wall"
+  ],
+  "testudo.arrows_spear": [
+   "wall"
+  ],
+  "testudo.arrows_wall": [
+   "wall"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "人物每种类型只能持有一个随从，因此此项决定新随从会替换哪个随从",
@@ -15096,5 +15151,102 @@
  "home.stretch_note": "拓宽城镇、城堡和要塞，以容纳大型部队",
  "stretch.intro": "街道、城门和城墙顶都会加宽，高度保持不变，让由 200 人以上组成的部队也有空间。如果拓宽后城墙会过于靠近战斗地图边缘，就会少加宽一些。",
  "stretch.settings_title": "电脑控制的军队会在以城门为基准的位置集结，如果该位置超出地图，游戏就会卡住。火炮塔楼射程会变短，后备部队会立即入场，而不是排在被破坏的城门后面。文件：descr_walls.txt 和 config_ai_battle.xml。",
- "stretch.full": "以下定居点已占满战斗地图，已保持原样："
+ "stretch.full": "以下定居点已占满战斗地图，已保持原样：",
+ "home.testudo": "让部队摆出 Testudo阵型...",
+ "testudo.title": "{mod} 中的 Testudo",
+ "testudo.units": "部队",
+ "testudo.none_picked": "尚未选择部队。",
+ "testudo.has": "已有 Testudo 阵型",
+ "testudo.how": "战斗中的使用方式",
+ "testudo.way_eop_new": "独立能力",
+ "testudo.way_ex": "M2EX 自有能力",
+ "testudo.way_ex_note": "拥有专属按钮和箭矢防御，且后排士兵在战斗中会一直举着盾牌。尚未在战斗中验证。",
+ "testudo.needs_none": "无需额外要求：原版 Medieval II、M2TWEOP 和 M2EX 均可运行。",
+ "testudo.needs_eop": "需要 M2TWEOP。此模组没有 luaPluginScript.lua 来运行脚本。",
+ "testudo.needs_eop_found": "需要 M2TWEOP。此模组已包含。",
+ "testudo.needs_ex": "需要内置 Testudo 的 M2EX 构建版本。此游戏文件夹中没有这个版本，普通的 M2EX.exe 也不包含。",
+ "testudo.needs_ex_found": "需要内置 Testudo 的 M2EX 构建版本。找到：{name}。",
+ "testudo.sides": "侧面盾牌",
+ "testudo.sides_note": "仅限 M2EX，带有开关按钮",
+ "testudo.tiers": "结构",
+ "testudo.body": "骨架",
+ "testudo.body_auto": "部队自身的",
+ "testudo.body_man": "人类",
+ "testudo.body_dwarf": "矮人",
+ "testudo.arrows": "额外箭矢防御",
+ "testudo.num_sides_flank": "已开启侧面盾牌：从侧面",
+ "testudo.num_sides_top": "已开启侧面盾牌：从其他方向",
+ "testudo.num_roof_flank": "已关闭侧面盾牌：从侧面",
+ "testudo.num_roof_top": "已关闭侧面盾牌：从其他方向",
+ "testudo.name": "按钮上的名称",
+ "testudo.preview": "预览",
+ "testudo.act_stand": "站立",
+ "testudo.act_march": "行进",
+ "testudo.act_form": "列阵",
+ "testudo.pick_to_see": "选择部队以查看其阵型。",
+ "testudo.making": "正在生成动作...",
+ "testudo.seen_man": "{unit}：并排间隔 {x} 米，前后间隔 {z} 米",
+ "testudo.no_webgl": "此浏览器无法绘制预览。",
+ "testudo.check": "检查",
+ "testudo.write": "写入模组",
+ "testudo.writing": "正在写入...",
+ "testudo.untried": "这样生成的动作尚未在战斗中验证。请先在自定义战斗中试用一个部队。",
+ "testudo.plan_line": {
+  "other": "{count} 个部队：{clips} 个新动画，{size}"
+ },
+ "testudo.plan_files": "文件：{files}...",
+ "testudo.confirm": {
+  "other": "要让 {mod} 中的 {count} 个部队获得 Testudo 阵型吗？可在日志中撤销一次来移除。"
+ },
+ "eng.testudo.not_infantry": "不是步兵",
+ "eng.testudo.eop_unit": "单独收录在 M2TWEOP 部队文件中",
+ "eng.testudo.mixed_unit": "混合部队，包含多种士兵模型",
+ "eng.testudo.not_melee": "其第一件武器不用于近战",
+ "eng.testudo.no_shield": "没有携带盾牌",
+ "eng.testudo.has_already": "已有 Testudo 阵型；请在日志中撤销该操作后再更改",
+ "eng.testudo.no_body": "此模组的资源包中没有可用的 {body} 骨架",
+ "eng.testudo.no_unit": "{mod} 中没有部队 {name}",
+ "eng.testudo.no_mesh": "模组和游戏中都没有 {rel}",
+ "eng.testudo.no_mirror": "其模型没有可供镜像的 shield0 和 primaryactive0 部件",
+ "eng.testudo.too_many_points": "其模型细节过多，无法添加第二面盾牌",
+ "eng.testudo.replaces": "{unit}：替换其 {formation}",
+ "eng.testudo.no_plugin": "模组没有 luaPluginScript.lua，无法供 M2TWEOP 运行 Testudo 脚本",
+ "eng.testudo.no_battle_config": "没有包含战斗平衡部分的 battle_config.xml 来填写数值",
+ "eng.testudo.no_mode": "{mode}：不是可使用 Testudo 的方式",
+ "eng.testudo.pick_units": "请至少选择一个部队",
+ "eng.testudo.needs_ex": "此游戏文件夹中没有内置 Testudo 的 M2EX 构建版本；普通的 M2EX.exe 不包含该能力",
+ "eng.testudo.too_many_units": "部队文件将有 {n} 个部队，超过普通 Medieval II 能读取的上限 {most}；M2TWEOP 和 M2EX 可读取更多",
+ "eng.testudo.no_model": "{unit}：其模型 {model} 不在 modeldb 中",
+ "eng.testudo.no_pictures": "模组没有 luaPluginScript.lua，因此 Testudo 按钮会使用游戏自带的图片",
+ "eng.testudo.two_engines": "{units} 已有适用另一个引擎的 Testudo 阵型；一个模组文件夹只能服务两者之一",
+ "eng.testudo.bad_number": "增加的箭矢防御数值必须是 0 到 {most} 之间的整数",
+ "eng.testudo.dwarf": "矮人",
+ "eng.testudo.man": "人类",
+ "eng.testudomotion.not_a_man": "此骨架缺少人类骨骼：缺少 {names}",
+ "eng.testudomotion.no_skin": "模型没有可用于移动的骨骼",
+ "eng.testudomotion.no_shield": "部队模型没有盾牌部件",
+ "eng.testudomotion.no_action": "其骨架没有 {actions} 动画，无法以此生成 Testudo",
+ "eng.testudomotion.small_shield": "盾牌太小，无法举在士兵头顶",
+ "testudo.default_name": "Testudo",
+ "home.testudo_note": "前排举起盾牌墙，后排举起盾牌顶，用于你选择的部队。写入前会显示阵型。可在日志中撤销。",
+ "testudo.intro": "选择配有盾牌的部队。前排举起盾牌墙，后排举起盾牌顶。动作由各部队自身的动画拼合而成，并根据其盾牌、头盔和身高调整。",
+ "testudo.way_vanilla": "替换长矛墙",
+ "testudo.way_vanilla_note": "长矛墙按钮就是 Testudo。部队没有普通姿态：关闭警戒模式时，每名士兵仍会举起盾牌。",
+ "testudo.way_eop_wall": "替换盾墙",
+ "testudo.sides_title": "位于左右两端的士兵将盾牌朝外举起。侧面防护更强，上方防护稍弱。",
+ "testudo.num_phalanx_missiles": "所有长矛墙",
+ "testudo.num_shield_wall_missiles": "所有盾墙",
+ "testudo.drag": "拖动旋转，滚动缩放",
+ "testudo.seen_dwarf": "{unit}，使用矮人骨架：并排间隔 {x} 米，前后间隔 {z} 米",
+ "eng.testudo.no_battle_txt": "模组没有 text/battle.txt，因此按钮会显示引擎自带的文字",
+ "eng.testudo.other_body": "{unit}：使用 {base} 的骨架，代替 {own} 的骨架",
+ "testudo.way_eop_wall_note": "使用同一个按钮，不添加第二条条目。较新的方式：尚未在战斗中完整验证。",
+ "testudo.arrows_ex": "每点数值相当于一点盔甲。只有进入 Testudo 阵型的部队才获得这些数值，且同一模组内的部队共用这些数值。",
+ "testudo.way_eop_new_note": "用 Testudo 按钮切换开启和关闭，关闭时部队恢复普通状态。会在部队文件中添加第二条条目。",
+ "testudo.tiers_2": "两层：盾牌墙，然后是盾牌顶",
+ "testudo.tiers_3": "三层：前排跪下，第二排盾牌立在前排盾牌上，上方再盖上盾牌顶",
+ "testudo.arrows_fixed": "固定为 4，与游戏赋予任何长矛墙的数值相同。每点数值相当于一点盔甲。",
+ "testudo.arrows_spear": "每点数值相当于一点盔甲。M2TWEOP 为所有长矛墙共用一个数值，因此其他加入长矛墙的部队也会获得该数值。游戏默认值为 4。",
+ "testudo.arrows_wall": "每点数值相当于一点盔甲。M2TWEOP 为所有盾墙共用一个数值，因此其他加入盾墙的部队也会获得该数值。游戏默认值为 0。",
+ "eng.testudomotion.no_head": "模型的头骨骼上没有顶点"
 }

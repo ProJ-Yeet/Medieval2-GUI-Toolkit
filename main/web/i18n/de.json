@@ -1214,6 +1214,42 @@
   ],
   "eng.maphelpers.at_a_port": [
    "port_verb"
+  ],
+  "testudo.way_vanilla": [
+   "wall"
+  ],
+  "testudo.way_vanilla_note": [
+   "wall"
+  ],
+  "testudo.way_eop_new_note": [
+   "turn"
+  ],
+  "testudo.way_eop_wall": [
+   "wall"
+  ],
+  "testudo.sides_title": [
+   "turn"
+  ],
+  "testudo.arrows_fixed": [
+   "wall"
+  ],
+  "testudo.arrows_spear": [
+   "wall"
+  ],
+  "testudo.arrows_wall": [
+   "wall"
+  ],
+  "testudo.num_phalanx_missiles": [
+   "wall"
+  ],
+  "testudo.num_shield_wall_missiles": [
+   "wall"
+  ],
+  "testudo.drag": [
+   "turn"
+  ],
+  "eng.testudo.no_battle_txt": [
+   "battle"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Ein Charakter hat pro Typ ein Gefolgsmitglied; das ist also das, was ein neues ersetzt",
@@ -15807,5 +15843,104 @@
  "eng.settlestretch.setting_no_file": "{file} ist nicht in dieser Mod. {value} wurde daher nicht geändert.",
  "eng.settlestretch.setting_other": "{file} enthält {value} nicht an derselben Stelle wie im Grundspiel. Der Wert blieb unverändert.",
  "eng.settlestretch.none_built": "Keine dieser Siedlungen konnte verbreitert werden",
- "eng.settlestretch.summary": "{n} Schlacht-Siedlungen in {mod} verbreitert"
+ "eng.settlestretch.summary": "{n} Schlacht-Siedlungen in {mod} verbreitert",
+ "home.testudo": "Einheiten ein Testudo geben...",
+ "home.testudo_note": "Vorne eine Schildmauer und dahinter ein Schilddach für die ausgewählten Einheiten. Die Formation wird angezeigt, bevor etwas geschrieben wird. Rückgängig findest du im Protokoll.",
+ "testudo.title": "Testudo in {mod}",
+ "testudo.intro": "Wähle Einheiten mit Schild. Die vorderste Reihe bildet eine Schildmauer, die Reihen dahinter ein Dach. Die Bewegungen stammen aus den Animationen der jeweiligen Einheit und sind an Schild, Helm und Größe angepasst.",
+ "testudo.units": "Einheiten",
+ "testudo.none_picked": "Noch keine Einheit ausgewählt.",
+ "testudo.has": "hat bereits ein Testudo",
+ "testudo.how": "Verwendung in der Schlacht",
+ "testudo.way_eop_new": "Eigene Fähigkeit",
+ "testudo.way_eop_wall_note": "Dieselbe Schaltfläche, ohne zweiten Eintrag. Neuere Variante: in der Schlacht nur teilweise sichtbar.",
+ "testudo.way_ex": "Eigene Fähigkeit von M2EX",
+ "testudo.way_ex_note": "Eine eigene Schaltfläche, eigene Pfeilverteidigung und hintere Reihen, die im Kampf ihre Schilde oben halten. In einer Schlacht noch nicht getestet.",
+ "testudo.needs_none": "Keine Voraussetzungen: Funktioniert mit dem normalen Medieval II, M2TWEOP und M2EX.",
+ "testudo.needs_eop": "Benötigt M2TWEOP. In diesem Mod gibt es kein luaPluginScript.lua, um das Skript auszuführen.",
+ "testudo.needs_eop_found": "Benötigt M2TWEOP. In diesem Mod vorhanden.",
+ "testudo.needs_ex": "Benötigt einen M2EX-Build mit Testudo. Im Spielordner ist keiner vorhanden, und die normale M2EX.exe hat keines.",
+ "testudo.needs_ex_found": "Benötigt einen M2EX-Build mit Testudo. Gefunden: {name}.",
+ "testudo.sides": "Seitenschilde",
+ "testudo.sides_note": "Nur M2EX, mit Schaltfläche zum Ein- und Ausschalten",
+ "testudo.tiers": "Form",
+ "testudo.tiers_2": "Zwei Stufen: eine Mauer, dann das Dach",
+ "testudo.tiers_3": "Drei Stufen: Die vordere Reihe kniet, die Schilde der zweiten Reihe stehen auf ihren Schilden, dann folgt das Dach",
+ "testudo.body": "Skelett",
+ "testudo.body_auto": "Das eigene der Einheit",
+ "testudo.body_man": "Mensch",
+ "testudo.body_dwarf": "Zwerg",
+ "testudo.arrows": "Zusätzliche Verteidigung gegen Pfeile",
+ "testudo.arrows_ex": "Jeder Punkt zählt wie ein Rüstungspunkt. Nur Einheiten im Testudo erhalten diesen Wert, und alle teilen sich denselben Wert im Mod.",
+ "testudo.num_sides_flank": "Seitenschilde an: von den Seiten",
+ "testudo.num_sides_top": "Seitenschilde an: von anderen Richtungen",
+ "testudo.num_roof_flank": "Seitenschilde aus: von den Seiten",
+ "testudo.num_roof_top": "Seitenschilde aus: von anderen Richtungen",
+ "testudo.name": "Name auf der Schaltfläche",
+ "testudo.preview": "Vorschau",
+ "testudo.act_stand": "Stehend",
+ "testudo.act_march": "Im Marsch",
+ "testudo.act_form": "Formation einnehmen",
+ "testudo.pick_to_see": "Wähle eine Einheit, um sie in Formation zu sehen.",
+ "testudo.making": "Bewegungen werden erstellt...",
+ "testudo.seen_man": "{unit}: {x} m Abstand nebeneinander, {z} m von vorne nach hinten",
+ "testudo.seen_dwarf": "{unit}, auf Zwergenknochen: {x} m Abstand nebeneinander, {z} m von vorne nach hinten",
+ "testudo.no_webgl": "Dieser Browser kann die Vorschau nicht darstellen.",
+ "testudo.check": "Prüfen",
+ "testudo.write": "In den Mod schreiben",
+ "testudo.writing": "Wird geschrieben...",
+ "testudo.untried": "Bewegungen, die auf diese Weise erstellt wurden, sind noch nicht in einer Schlacht getestet. Probiere es zuerst mit einer Einheit in einer eigenen Schlacht aus.",
+ "testudo.plan_line": {
+  "one": "{count} Einheit: {clips} neue Animationen, {size}",
+  "other": "{count} Einheiten: {clips} neue Animationen, {size}"
+ },
+ "testudo.plan_files": "Dateien: {files}...",
+ "testudo.confirm": {
+  "one": "{count} Einheit in {mod} ein Testudo geben? Einmal Rückgängig im Protokoll macht es wieder rückgängig.",
+  "other": "{count} Einheiten in {mod} ein Testudo geben? Einmal Rückgängig im Protokoll macht es wieder rückgängig."
+ },
+ "eng.testudo.not_infantry": "keine Infanterie",
+ "eng.testudo.eop_unit": "in einer eigenen M2TWEOP-Einheitendatei gespeichert",
+ "eng.testudo.mixed_unit": "eine gemischte Einheit mit mehreren Modellen",
+ "eng.testudo.not_melee": "ihre erste Waffe ist keine Nahkampfwaffe",
+ "eng.testudo.no_shield": "trägt keinen Schild",
+ "eng.testudo.has_already": "hat bereits ein Testudo; mache diesen Vorgang im Protokoll rückgängig, um es zu ändern",
+ "eng.testudo.no_body": "in den Packs dieses Mods gibt es kein Skelett vom Typ {body}",
+ "eng.testudo.no_unit": "{mod} hat keine Einheit {name}",
+ "eng.testudo.no_mesh": "{rel} ist weder im Mod noch im Spiel vorhanden",
+ "eng.testudo.no_mirror": "ihr Modell hat keine shield0- und primaryactive0-Teile zum Spiegeln",
+ "eng.testudo.too_many_points": "ihr Modell ist für einen zweiten Schild zu detailliert",
+ "eng.testudo.replaces": "{unit}: ersetzt deren {formation}",
+ "eng.testudo.no_plugin": "dem Mod fehlt luaPluginScript.lua, damit M2TWEOP das Testudo daraus ausführen kann",
+ "eng.testudo.no_battle_config": "keine battle_config.xml mit einem Abschnitt zur Kampfbalance, in den die Werte eingetragen werden können",
+ "eng.testudo.no_mode": "{mode}: keine Möglichkeit, ein Testudo einzurichten",
+ "eng.testudo.pick_units": "Wähle mindestens eine Einheit",
+ "eng.testudo.needs_ex": "in diesem Spielordner gibt es keinen M2EX-Build mit eigenem Testudo; die normale M2EX.exe hat keines",
+ "eng.testudo.too_many_units": "Die Einheitendatei hätte {n} Einheiten und läge damit über dem Limit von {most}, das normales Medieval II liest. M2TWEOP und M2EX können mehr verarbeiten.",
+ "eng.testudo.no_model": "{unit}: ihr Modell {model} ist nicht in der modeldb",
+ "eng.testudo.no_pictures": "dem Mod fehlt luaPluginScript.lua, daher verwenden die Testudo-Schaltflächen die Standardbilder des Spiels",
+ "eng.testudo.two_engines": "{units} haben bereits ein Testudo für die andere Engine; ein Mod-Ordner kann nur eine der beiden bedienen",
+ "eng.testudo.bad_number": "der zusätzliche Wert gegen Pfeile muss eine ganze Zahl von 0 bis {most} sein",
+ "eng.testudo.other_body": "{unit}: auf den Knochen von {base} statt auf den Knochen von {own}",
+ "eng.testudo.dwarf": "Zwerg",
+ "eng.testudo.man": "Mensch",
+ "eng.testudomotion.not_a_man": "dieses Skelett hat keine Menschenknochen: {names} fehlen",
+ "eng.testudomotion.no_skin": "das Modell hat keine Knochen, mit denen es bewegt werden kann",
+ "eng.testudomotion.no_shield": "das Modell der Einheit hat keinen Schildteil",
+ "eng.testudomotion.no_action": "dem Skelett fehlt {actions}, aus denen das Testudo erstellt wird",
+ "eng.testudomotion.small_shield": "der Schild ist zu klein, um ihn über dem Kopf des Mannes zu halten",
+ "testudo.default_name": "Testudo",
+ "testudo.way_vanilla": "Anstelle des Speerwalls",
+ "testudo.way_vanilla_note": "Die Speerwall-Schaltfläche aktiviert das Testudo. Die Einheit hat keine normale Haltung: Bei ausgeschaltetem Wachmodus hält jeder Mann seinen Schild weiterhin hoch.",
+ "testudo.way_eop_new_note": "Eine Testudo-Schaltfläche schaltet es ein und aus. Im ausgeschalteten Zustand verhält sich die Einheit normal. Fügt der Einheitendatei einen zweiten Eintrag hinzu.",
+ "testudo.way_eop_wall": "Anstelle des Schildwalls",
+ "testudo.sides_title": "Die Männer an den linken und rechten Rändern drehen ihre Schilde nach außen. Besser von den Seiten geschützt, etwas weniger von oben.",
+ "testudo.arrows_fixed": "Fest auf 4 gesetzt, wie beim Speerwall im Spiel. Jeder Punkt zählt wie ein Rüstungspunkt.",
+ "testudo.arrows_spear": "Jeder Punkt zählt wie ein Rüstungspunkt. M2TWEOP verwendet einen Wert für alle Speerwälle, also gilt er auch für andere Einheiten darin. Der Wert im Spiel ist 4.",
+ "testudo.arrows_wall": "Jeder Punkt zählt wie ein Rüstungspunkt. M2TWEOP verwendet einen Wert für alle Schildwälle, also gilt er auch für andere Einheiten darin. Der Wert im Spiel ist 0.",
+ "testudo.num_phalanx_missiles": "Jeder Speerwall",
+ "testudo.num_shield_wall_missiles": "Jeder Schildwall",
+ "testudo.drag": "Ziehen zum Drehen, scrollen zum Zoomen",
+ "eng.testudo.no_battle_txt": "dem Mod fehlt text/battle.txt, daher zeigt die Schaltfläche die Standardtexte der Engine",
+ "eng.testudomotion.no_head": "das Modell hat keine Vertices am Kopfknochen"
 }

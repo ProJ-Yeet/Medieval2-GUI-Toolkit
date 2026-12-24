@@ -82,6 +82,11 @@ Unit-editor mode (edits inside ONE mod, see :mod:`unittransfer.edit`)
   POST /api/stretch/plan {mod}     -> the battle settlements that can be made wider;
                                     .../start {mod,names,scale,settings} -> {job},
                                     .../status and .../stop {job}
+  GET  /api/testudo?mod=         -> which units can have a testudo, and what the mod's
+                                    game can do (:mod:`unittransfer.testudo`)
+  POST /api/testudo/preview {mod,unit,how,tiers,body,sides} -> "TDOP", a JSON header, the
+                                    clips as bone matrices and the model's geometry
+  POST /api/testudo/plan, /apply {mod,units,how,tiers,body,sides,missiles,name}
   POST /api/browse_save          -> native Save-As dialog (unit pack export)
 
 BMDB mode (the whole battle_models.modeldb, see :mod:`unittransfer.bmdb`)
@@ -2837,6 +2842,12 @@ class Handler(BaseHTTPRequestHandler):
                     return self._err(404, "unknown mod")
                 m = walls if u.path == "/api/walls" else characters
                 return self._json(m.overview(self.registry.get(name)))
+            if u.path == "/api/testudo":
+                from . import testudo
+                name = (q.get("mod") or [""])[0]
+                if name not in self.registry.names():
+                    return self._err(404, "unknown mod")
+                return self._json(testudo.overview(self.registry.get(name)))
             if u.path in ("/api/heroabilities", "/api/areaeffects"):
                 # 66 and 67. descr_hero_abilities.xml and descr_area_effects.xml
                 name = (q.get("mod") or [None])[0]
@@ -4163,6 +4174,27 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(settlestretch.start(mod, body.get("names") or [], body.get("scale") or 0,
                                                           body.get("settings") is not False))
                 except (settlestretch.StretchError, OSError) as e:
+                    return self._err(400, str(e))
+            if u.path in ("/api/testudo/plan", "/api/testudo/apply", "/api/testudo/preview"):
+                # a shield wall and a roof of shields for the units picked, one job
+                from . import testudo
+                name = body.get("mod") or ""
+                if name not in self.registry.names():
+                    return self._err(404, "unknown mod")
+                try:
+                    mod = self.registry.get(name)
+                    opt = testudo.options_of(body)
+                    if u.path.endswith("/preview"):
+                        return self._send(200, testudo.preview_payload(mod, str(body.get("unit") or ""), opt),
+                                          "application/octet-stream")
+                    plan = testudo.plan(mod, [str(x) for x in body.get("units") or []], opt)
+                    out = {"plan": testudo.payload(plan)}
+                    if u.path.endswith("/apply"):
+                        out.update(animkit.apply_kit(plan))
+                        self.registry.invalidate(name)
+                    return self._json(out)
+                except (testudo.TestudoError, animkit.KitError, animslot.SlotError, animpack.PackError,
+                        mesh.MeshError, casanim.AnimError, OSError, ValueError) as e:
                     return self._err(400, str(e))
             if u.path == "/api/packs/duplicates/apply":
                 # 101h: the chosen copies and merged paths, one logged job

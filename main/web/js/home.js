@@ -186,7 +186,8 @@ function homeCardHtml(m){
       : `${homeM2exHtml(m)}${m.pack ? '' : `<div class="hcfork"><button onclick="homeFork('${q1(esc(m.name))}')"
       title="${ttA('home.fork_title')}">${tt('home.fork')}</button>
       <button onclick="ulOpen('${q1(esc(m.name))}')" title="${ttA('unitlib.open_title')}">${tt('unitlib.open')}</button>
-      ${betaOn() ? `<button onclick="ssOpen('${q1(esc(m.name))}')" title="${ttA('home.stretch_note')}">${tt('home.stretch')}</button>` : ''}</div>`}`}
+      ${betaOn() ? `<button onclick="ssOpen('${q1(esc(m.name))}')" title="${ttA('home.stretch_note')}">${tt('home.stretch')}</button>
+      <button onclick="tdOpen('${q1(esc(m.name))}')" title="${ttA('home.testudo_note')}">${tt('home.testudo')}</button>` : ''}</div>`}`}
     <div class="hcmods">${homeModulesHtml(m, r)}</div>
     <div class="hcfiles">${homeLaunchHtml(m, r)}${homePacksHtml(m)}${homeFilesHtml(m, r)}</div>
   </section>`;

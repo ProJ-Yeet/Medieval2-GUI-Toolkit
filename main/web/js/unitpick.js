@@ -12,6 +12,8 @@
      model(u)       the model line shown under a unit (its soldier by default)
      skip           types left out of the list
      mod            the mod the tiles' cards come from (the FROM mod by default)
+     picked         a Set of types ticked, where several are chosen
+     off(u)         why a unit cannot be taken, shown in its row, or ''
      facName(code)  a faction's shown name in the filter (facLabel: "Name (code)")
    Its filters are kept per id while the page lives. */
 const UPK = new Map();
@@ -46,8 +48,8 @@ function upkRows(id){
         <img loading="lazy" onerror="iconRetry(this)" src="${iconUrl(o.mod || state.src, u.type, 'card')}" alt="">
         <button class="icozoom" title="${ttA('core.img_zoom')}" onclick="imgZoom(this.previousElementSibling.src,event)" ondblclick="event.stopPropagation()">⤢</button>
         <div class="meta"><div class="nm">${esc(u.type)}</div><div class="sub">${esc(u.category)} · ${esc(u['class'])}</div><div class="sub">${esc(model(u))}</div></div></div>`
-    : `<button class="armexprowbtn${u.type === o.current ? ' on' : ''}" onclick="upkClick(${k},${t(u)},${take})" ondblclick="upkClick(${k},${t(u)},true)">
-        <b>${esc(u.type)}</b> <span class="count">${esc(u.category)} · ${esc(u['class'])} · ${esc(model(u))}</span></button>`).join('')
+    : `<button class="armexprowbtn${u.type === o.current || (o.picked && o.picked.has(u.type)) ? ' on' : ''}" ${o.off && o.off(u) ? 'disabled' : ''} onclick="upkClick(${k},${t(u)},${take})" ondblclick="upkClick(${k},${t(u)},true)">
+        ${o.picked ? `<input type="checkbox" tabindex="-1" style="pointer-events:none" ${o.picked.has(u.type) ? 'checked' : ''} ${o.off && o.off(u) ? 'disabled' : ''}> ` : ''}<b>${esc(u.type)}</b> <span class="count">${esc(u.category)} · ${esc(u['class'])} · ${esc((o.off && o.off(u)) || model(u))}</span></button>`).join('')
     || `<div class="count">${tt('armory.nothing_matches')}</div>`;
 }
 function upkClick(id, type, take){

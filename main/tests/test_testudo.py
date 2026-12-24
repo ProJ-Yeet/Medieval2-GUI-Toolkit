@@ -1,0 +1,314 @@
+"""A testudo for any shield unit: its motion made from the unit's own (unittransfer/testudo.py, testudomotion.py).
+
+    python -m tests.test_testudo
+
+The mod is small: DaC's text files, the packs of three of its skeletons
+(MTW2_Spear, MTW2_Mace, MTW2_Dwarf_Mace) and the models of the units used.
+
+1. The motion of a man and of a dwarf, two tiers and three: every clip there,
+   turns whole and unbroken, no joint thrown about, stands and marches that
+   loop, the moves between them starting and ending on them, the feet neither
+   sinking nor flying, the shield over the man's own head.
+2. Who may have one: refused with the reason for an archer, a rider, a man
+   with no shield, a unit that has one.
+3. Each way to have it, written and undone byte for byte: Spear Wall's place;
+   an ability with a second entry; Shield Wall's place; M2EX's own, with and
+   without side shields. What each needs, refused when it is not there.
+4. The script's settings keep what they had; a second job adds to them; the
+   script itself, run on a stand-in for M2TWEOP, reads names and numbers.
+5. The preview: matrices that put the model where the motion has it.
+"""
+import hashlib
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+import numpy as np  # noqa: E402
+
+from tests import _realmod, _tmp  # noqa: E402
+from unittransfer import animkit, animpack, animslot, config, mesh, skelslots, testudo, transfer  # noqa: E402
+from unittransfer import testudomotion as motion  # noqa: E402
+from unittransfer.mod import Mod  # noqa: E402
+
+DAC = _realmod.mods() / "Divide_and_Conquer_EUR"
+ok = []
+
+
+def check(label, cond):
+    ok.append(bool(cond))
+    print(f"  [{'OK ' if cond else 'FAIL'}] {label}")
+    return bool(cond)
+
+
+if not (DAC / "data" / "animations" / "pack.dat").is_file():
+    print("SKIPPED: needs Divide_and_Conquer_EUR installed")
+    sys.exit(0)
+
+cfg = Path(_tmp.mkdtemp(prefix="ut_cfg_"))
+config.CONFIG_DIR = cfg
+config.BACKUP_DIR = cfg / "backups"
+config.SETTINGS_PATH = cfg / "settings.json"
+config.LOG_PATH = cfg / "transfers.json"
+animpack.game_running = lambda: []
+
+real = Mod(DAC)
+SKELETONS = ("MTW2_Spear", "MTW2_Mace", "MTW2_Swordsman", "MTW2_Dwarf_Mace", "MTW2_Dwarf_Spear", "MTW2_Pike")
+by = real.modeldb.by_name()
+may = [u for u in real.edu.units if not testudo._brace_ready(u) and not testudo._has(u)]
+
+
+def fits(u, *kinds):
+    e = by.get(u.soldier_model.lower())
+    return e is not None and e.skeletons() and e.skeletons()[0] in kinds and all(
+        (DAC / "data" / by[m.lower()].lods[0][0]).is_file() for m in [u.soldier_model] + u.armour_ug_models if m.lower() in by)
+
+
+man = next(u for u in may if fits(u, "MTW2_Spear"))
+dwarf = next(u for u in may if fits(u, "MTW2_Dwarf_Mace", "MTW2_Dwarf_Spear"))
+print(f"  a man: {man.type}; a dwarf: {dwarf.type}")
+
+# ---- 0) the small mod -------------------------------------------------------------
+game = Path(_tmp.mkdtemp(prefix="ut_testudo_"))
+root = game / "mods" / "Small"
+data = root / "data"
+wear = {m.lower() for u in (man, dwarf) for m in [u.soldier_model] + u.armour_ug_models}
+for rel in ["descr_mount.txt"] + [by[m].lods[0][0] for m in wear if m in by]:
+    f = DAC / "data" / rel
+    if f.is_file():
+        (data / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(f, data / rel)
+# a dozen units and their models, so reading the mod again and again is quick
+few = [man, dwarf, next(u for u in real.edu.units if u.category == "cavalry"),
+       next(u for u in real.edu.units if u.kind() == "Infantry_Archer")] + real.edu.units[40:48]
+few = [u for u in real.edu.units if u in few]
+(data / "export_descr_unit.txt").write_bytes((real.edu.preamble + "".join(u.raw for u in few)).encode("latin-1"))
+db = real.modeldb
+was, need = list(db.entries), {n for u in few for n in u.model_names()} | wear
+db.entries = [e for i, e in enumerate(was) if i == 0 or e.name.lower() in need]
+(data / "unit_models").mkdir(exist_ok=True)
+(data / "unit_models" / "battle_models.modeldb").write_bytes(db.to_text().encode("latin-1"))
+db.entries = was
+(data / "descr_skeleton.txt").write_bytes(b"; skeletons\r\n")
+(data / "battle_config.xml").write_bytes(b"<config>\r\n    <combat-balancing>\r\n        <x>1</x>\r\n    </combat-balancing>\r\n</config>\r\n")
+(data / "text").mkdir(exist_ok=True)
+(data / "text" / "battle.txt").write_bytes("\ufeff{BMT_PHALANX}Special Ability: Spearwall formation\r\n".encode("utf-16-le"))
+packs = animpack.for_data(DAC / "data")
+skels, anims, seen = [], [], set()
+for name in SKELETONS:
+    e = packs.skels.first(name)
+    if e is None:
+        continue
+    skels.append(e)
+    for _i, slot in packs.skeleton(name).filled():
+        hit = animpack.resolve_slot(packs.anims, slot.path, 1.0)
+        if hit is not None and id(hit) not in seen:
+            seen.add(id(hit))
+            anims.append(hit)
+(data / "animations").mkdir()
+animpack._write_pack(packs.anims, anims, data / "animations" / "pack.dat", data / "animations" / "pack.idx")
+animpack._write_pack(packs.skels, skels, data / "animations" / "skeletons.dat", data / "animations" / "skeletons.idx")
+
+
+def shas():
+    return {str(f.relative_to(game)): hashlib.sha1(f.read_bytes()).hexdigest() for f in game.rglob("*") if f.is_file()}
+
+
+# ---- 1) the motion ----------------------------------------------------------------
+print("\n1) the motion")
+own = animpack.for_data(data)
+LOOPS = ("front_stand", "cover_stand", "roof_stand_b", "roof_stand_c", "front_advance", "roof_advance", "roof_jog")
+ENDS = {"ready_to_front": (None, "front_stand"), "roof_c_to_ready": ("roof_stand_c", None),
+        "front_to_roof": ("front_stand", "roof_stand_c"), "ready_to_advance": (None, "front_advance"),
+        "roof_c_to_advance": ("roof_stand_c", "roof_advance"), "roof_advance_to_stand": ("roof_advance", "roof_stand_c"),
+        "front_advance_to_roof_advance": ("front_advance", "roof_advance"), "cover_to_roof": ("cover_stand", "roof_stand_c")}
+
+
+def places(b, c, f):
+    r, t = b.world(c.at(f), travel=False)
+    return t[0]
+
+
+for u, tiers in ((man, 2), (man, 3), (dwarf, 2), (dwarf, 3)):
+    m = testudo.Made(Mod(root), own, u, tiers, "auto", True)
+    b, every = m.maker.body, {**m.clips, **m.places}
+    who = f"{u.type}, {tiers} tiers"
+    check(f"{who}: every action has its clip", set(testudo.SLOTS.values()) <= set(m.clips))
+    fast = {}
+    for n, c in every.items():
+        d = np.degrees(2 * np.arccos(np.clip(abs((c.rot[1:] * c.rot[:-1]).sum(-1)), 0, 1)))
+        fast[n] = float(d.max())
+    whole = all(np.isfinite(c.rot).all() and np.allclose(np.linalg.norm(c.rot, axis=-1), 1) and c.frames % 2 for c in every.values())
+    check(f"{who}: whole turns, an odd count of frames", whole)
+    top = max(fast, key=fast.get)
+    check(f"{who}: no joint thrown about ({top} {fast[top]:.0f} degrees a frame)", fast[top] < 45)
+    gap = max(float(abs(places(b, m.clips[n], 0) - places(b, m.clips[n], -1)).max()) for n in LOOPS)
+    check(f"{who}: stands and marches loop ({gap * 100:.1f} cm)", gap < 0.01)
+    ends = [(n, float(abs(places(b, m.clips[n], f) - (places(b, m.maker.ready, 0) if at is None else places(b, m.clips[at], 0))).max()))
+            for n, pair in ENDS.items() for f, at in zip((0, -1), pair)]
+    worst = max(ends, key=lambda x: x[1])
+    check(f"{who}: the moves meet what they join ({worst[0]} {worst[1] * 100:.1f} cm)", worst[1] < 0.015)
+    base = min(float(b.feet(m.maker.ready)[k][0][:, 1].min()) for k in ("lfoot", "rfoot"))
+    low = min(float(x[0][:, 1].min()) for c in m.clips.values() for x in b.feet(c).values())
+    check(f"{who}: the feet stay out of the ground ({(low - base) * 100:.1f} cm)", low > base - 0.04)
+    g = m.maker.gear
+    ids, inv = np.unique(g.shield, return_inverse=True)
+    v = g.skin(m.clips["roof_stand_c"])
+    over = motion.clearance(v[ids], inv.reshape(-1, 3), v[g.crown], 0.0)
+    check(f"{who}: the roof is over his head ({over if over is None else round(over * 100, 1)} cm)", over is not None and over > -0.03)
+    if tiers == 3:
+        a, z = (m.clips[n].root[0, 1] for n in ("front_stand", "cover_stand"))
+        check(f"{who}: the front man kneels ({a:.2f} under {z:.2f})", a < 0.75 * z)
+
+# ---- 2) who may have one ----------------------------------------------------------
+print("\n2) who may have one")
+o = testudo.overview(Mod(root))
+rows = {r["type"]: r for r in o["units"]}
+check("the man and the dwarf may", not rows[man.type]["why"] and not rows[dwarf.type]["why"])
+for what, u in (("a rider", next(u for u in real.edu.units if u.category == "cavalry")),
+                ("an archer", next(u for u in real.edu.units if u.kind() == "Infantry_Archer"))):
+    try:
+        testudo.plan(Mod(root), [u.type], testudo.options_of({"how": "vanilla"}))
+        check(f"{what} is refused", False)
+    except testudo.TestudoError as e:
+        check(f"{what} is refused: {e}", rows[u.type]["why"] and u.type in str(e))
+
+# ---- 3) each way, written and undone -----------------------------------------------
+print("\n3) each way, written and undone")
+
+
+def refused(how, why):
+    try:
+        testudo.plan(Mod(root), [man.type], testudo.options_of({"how": how}))
+        return check(f"{how} is refused without {why}", False)
+    except testudo.TestudoError as e:
+        return check(f"{how} is refused without {why}: {e}", True)
+
+
+refused("eop_new", "M2TWEOP's script")
+refused("eop_wall", "M2TWEOP's script")
+(game / "M2EX.exe").write_bytes(b"MZ an engine without")
+refused("ex", "an engine that has one")
+(game / "M2EX_own.exe").write_bytes(b"MZ combat-balancing/testudo/roof-only/top")
+check("the engine with a testudo is found by what it reads", testudo.ex_engine(Mod(root)) == "M2EX_own.exe")
+scripts = root / "eopData" / "eopScripts"
+scripts.mkdir(parents=True)
+(scripts / "luaPluginScript.lua").write_bytes(b"function draw(device)\r\nend\r\n")
+
+
+def fields(text, name):
+    block = next(u for u in Mod(root).edu.units if u.type == name)
+    return block, testudo._field(block.raw, "formation").split(", ")[5:], testudo._field(block.raw, "soldier").split(", ")
+
+
+before = shas()
+for how, tiers, sides in (("vanilla", 2, False), ("eop_new", 2, False), ("eop_wall", 3, False), ("ex", 2, False), ("ex", 2, True)):
+    who = [man.type, dwarf.type] if how == "eop_new" else [man.type]
+    mod = Mod(root)
+    p = testudo.plan(mod, who, testudo.options_of({"how": how, "tiers": tiers, "sides": sides, "name": "Shell",
+                                                   "missiles": {"phalanx_missiles": 7, "shield_wall_missiles": 6, "sides_flank": 15}}))
+    label = f"{how}{' with sides' if sides else ''}"
+    if not check(f"{label}: planned ({testudo.payload(p)['errors'][:2]}), nothing written", p.ok and shas() == before):
+        continue
+    done = animkit.apply_kit(p)
+    u, form, soldier = fields("", man.type)
+    m2 = Mod(root)
+    e = m2.modeldb.by_name()[soldier[0]]
+    sk = animpack.for_data(data).skeleton(e.skeletons()[0])
+    check(f"{label}: the unit has a model of its own on the new skeleton", soldier[0].endswith("_testudo") and sk is not None)
+    slot = lambda a: sk.slots[skelslots.slots_of(a)[0]]  # noqa: E731
+    clip = motion.read_clip(animpack.for_data(data), sk, "kneeling_brace")
+    check(f"{label}: the brace actions play its clips", slot("kneeling_brace").path.endswith("/front_stand.cas")
+          and slot("intermediate_brace_turn_45_ccw").delta_rot == -8192 and clip.frames == 61)
+    check(f"{label}: formation {form}", form == ["square", "shield_wall" if how.startswith("eop") else "phalanx"])
+    names = [x.type for x in m2.edu.units]
+    attrs = set(u.attributes) & {"testudo", "testudo_wall"}
+    check(f"{label}: attribute {attrs or 'none'}", attrs == {"vanilla": set(), "eop_new": {"testudo"}, "eop_wall": {"testudo_wall"}, "ex": {"testudo"}}[how])
+    if how == "eop_new":
+        second = next(x for x in m2.edu.units if x.type == man.type + " Testudo")
+        check("eop_new: a second entry each, a spear wall, for nobody", dwarf.type + " Testudo" in names and second.ownership == ["slave"]
+              and "phalanx" in second.raw and "no_custom" in second.attributes and "testudo" not in second.attributes)
+    else:
+        check(f"{label}: no other entry", len(names) == len(few))
+    others = [x.raw for x in m2.edu.units if x.type not in who and not x.type.endswith(" Testudo")]
+    check(f"{label}: every other unit as it was", others == [x.raw for x in few if x.type not in who and not x.type.endswith(" Testudo")])
+    now = testudo.numbers_now(m2).get(how, {})
+    check(f"{label}: the next job starts from its numbers {now}", all(now[k] == v for k, v in {
+        "eop_new": {"phalanx_missiles": 7}, "eop_wall": {"shield_wall_missiles": 6}, "ex": {"sides_flank": 15, "roof_top": 12}}.get(how, {}).items()))
+    if how.startswith("eop"):
+        text = (scripts / "testudo" / "testudo_settings.lua").read_text(encoding="utf-8")
+        want = "phalanx_missiles = 7" if how == "eop_new" else "shield_wall_missiles = 6"
+        check(f"{label}: the script, its settings and its line", want in text and f'["{man.type}"] = "Shell"' in text
+              and b'require("testudo/testudo")' in (scripts / "luaPluginScript.lua").read_bytes()
+              and (root / "eopData" / "images" / "testudo_on.png").is_file())
+    if how == "ex":
+        xml = (data / "battle_config.xml").read_bytes().decode()
+        check(f"{label}: the numbers and the words", "<flank>15</flank>" in xml and xml.count("<testudo>") == 1
+              and "{BMT_TURTLE}Special Ability: Shell" in (data / "text" / "battle.txt").read_bytes().decode("utf-16"))
+        own2 = animpack.for_data(data)
+        there = [s for s in ("left", "right", "rear", "second") if own2.skels.first(f"{e.skeletons()[0]}_{s}")]
+        check(f"{label}: places {there}", there == (["left", "right", "rear", "second"] if sides else ["rear", "second"]))
+        parts = {g.name for g in mesh.read_mesh(data / m2.modeldb.by_name()[Mod(root).edu.units[names.index(man.type)].armour_ug_models[0]].lods[0][0]).groups} \
+            if man.armour_ug_models else set()
+        check(f"{label}: a shield for the other hand {'there' if sides else 'not needed'}", ("ShieldMirrored0" in parts) == sides)
+    try:
+        testudo.plan(m2, [man.type], testudo.options_of({"how": how}))
+        check(f"{label}: not given twice", how == "vanilla" and False)
+    except testudo.TestudoError as e2:
+        check(f"{label}: not given twice: {e2}", True)
+    transfer.undo(done["id"])
+    after = shas()
+    check(f"{label}: Undo puts every file back {[k for k in set(after) ^ set(before)][:3]}", after == before)
+
+# ---- 4) the settings and the script ------------------------------------------------
+print("\n4) the settings and the script")
+one = testudo._settings_lua("", {'A "b"': "Shell"}, {"shield_wall_missiles": 9})
+two = testudo._settings_lua(one, {"C": "Testudo"}, {"phalanx_missiles": 5})
+check("a second job keeps the first's", all(x in two for x in ('["A \\"b\\""] = "Shell"', '["C"] = "Testudo"', "phalanx_missiles = 5", "shield_wall_missiles = 9")))
+try:
+    from lupa import lua51
+except ImportError:
+    lua51 = None
+    print("  (no lupa here: the script is not run)")
+if lua51:
+    lua = lua51.LuaRuntime()
+    lua.execute("""
+      M2TWEOP={setShieldWallMissileDefense=function(n) wall=n end,setPhalanxMissileDefense=function(n) phalanx=n end}
+      unitBattleProperties={guardMode=1}
+      local function E(t,a,i) return {eduType=t,index=i,canPhalanx=1,hasAttribute=function(_,x) return x==a end} end
+      edu={E("C","testudo",0),E("C Testudo","",1),E('A "b"',"testudo_wall",2)}
+      M2TWEOPDU={getEduEntryNum=function() return 3 end,getEduEntry=function(i) return edu[i+1] end,
+        getEduEntryByType=function(t) for _,e in ipairs(edu) do if e.eduType==t then return e end end end,
+        getEopEduEntryByID=function() return {} end}
+      sel={}; M2TW={battle={battleState=3,sidesNum=0},uiCardManager=setmetatable({getSelectedUnitCard=function(_,i) return sel[i+1] end},{__index=function() return #sel end})}
+    """)
+    lua.globals().settings = two
+    lua.execute('package.loaded["testudo/testudo_settings"]=loadstring(settings)()')
+    lua.globals().script = (testudo.ART / "testudo.lua").read_text(encoding="utf-8")
+    lua.execute('loadstring(script)("testudo/testudo"); onBattleDeploymentPhaseCommenced()')
+    g = lua.globals()
+    check(f"the numbers are set as a battle starts (wall {g.wall}, spear wall {g.phalanx})", g.wall == 9 and g.phalanx == 5)
+    lua.execute('sel={{eduEntry=edu[3]}}; a=onCreateTooltip("Special Ability: Shield wall"); sel={{eduEntry=edu[1]}}; b=onCreateTooltip("Special Ability: Shield wall"); '
+                'sel={{eduEntry=edu[1]},{eduEntry=edu[3]}}; c=onCreateTooltip("Special Ability: Shield wall")')
+    check(f"the button says each unit's name ({g.a}; {g.b}; both {g.c})", (g.a, g.b, g.c) == (
+        "Special Ability: Shell", "Special Ability: Testudo", "Special Ability: Testudo"))
+
+# ---- 5) the preview ----------------------------------------------------------------
+print("\n5) the preview")
+head, blob, _model = testudo.preview(Mod(root), man.type, testudo.options_of({"how": "ex", "sides": True, "tiers": 2}))
+m = testudo.Made(Mod(root), own, man, 2, "auto", True)
+raw = np.frombuffer(blob, "<f4")
+g = m.maker.gear
+c = head["clips"]["left_advance"]
+f = 5
+mats = raw[c["start"] + f * 240:c["start"] + (f + 1) * 240].reshape(20, 3, 4)
+pts = np.concatenate([g.points, np.ones((len(g.points), 1))], 1)
+drawn = sum(g.weights[:, k, None] * np.einsum("nij,nj->ni", mats[g.bone[:, k]], pts) for k in (0, 1))
+check("its matrices put the model where the motion does", np.allclose(drawn, g.skin(m.places["left_advance"], f), atol=1e-4))
+check("the men at the sides have their own", head["use"]["stand"]["left"] == "left_stand" and head["use"]["march"]["right"] == "right_advance")
+
+shutil.rmtree(game, ignore_errors=True)
+print(f"\n{sum(ok)}/{len(ok)} passed")
+sys.exit(0 if all(ok) else 1)
