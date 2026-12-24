@@ -478,6 +478,35 @@ def _ford_in_sea(d):
             lambda x, y, c: (0, 0, 200) if (x, y) in wet else None)
 
 
+def _greens(*at):
+    return lambda d: repaint(d, "map_features.tga",
+                             lambda x, y, c: (0, 255, 0) if (x, y) in at else None)
+
+
+broken(_greens((3, 3), (4, 4)), "feature.land_bridge",
+       "143f: a land bridge of two pixels", others=False)
+
+
+def bridges(m2ex, *at):
+    """The land bridge findings of the clean map with these pixels green."""
+    from unittransfer import modflags
+    root = tmp / "mods" / f"G_{len(ok)}_{m2ex}_{len(at)}"
+    shutil.copytree(clean_root, root)
+    _greens(*at)(root / "data")
+    modflags.set_m2ex(Mod(root), m2ex)
+    return [f for f in mapcheck.run(Mod(root), use_baseline=False).findings
+            if f.code == "feature.land_bridge"]
+
+
+check("three touching pixels, round a corner, are one bridge and no finding",
+      not bridges(True, (3, 3), (4, 3), (5, 4)))
+check("two groups are two findings, each at its own tile",
+      [f.tile for f in bridges(False, (1, 1), (4, 3), (5, 3))] == [(1, 1), (4, 3)])
+check("one that runs along the edge is M2EX's to leave out",
+      len(bridges(True, (0, 2), (0, 3), (0, 4))) == 1 and not bridges(False, (0, 2), (0, 3), (0, 4)))
+check("one that only ends on the edge is not",
+      not bridges(True, (0, 3), (1, 3), (2, 3)))
+
 broken(_ford_in_sea, "feature.ford_in_sea",
        "a river crossing with sea on all four sides",
        others=False)   # four land tiles became ocean, which is its own finding

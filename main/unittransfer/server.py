@@ -2676,6 +2676,20 @@ class Handler(BaseHTTPRequestHandler):
                         return self._err(404, str(e))
                     return self._send(200, blob, "image/png", {"X-Picture": where, "Cache-Control": "no-store"})
                 return self._json(menusheets.overview(mod))
+            if u.path in ("/api/radar", "/api/radar/png"):          # 143e
+                from . import radar
+                name = (q.get("mod") or [""])[0]
+                if name not in self.registry.names():
+                    return self._err(404, "unknown mod")
+                camp = (q.get("campaign") or [""])[0] or campstrat.DEFAULT_CAMPAIGN
+                try:
+                    if u.path == "/api/radar":
+                        return self._json(radar.view(self.registry.get(name), camp))
+                    pic = radar.pictures(self.registry.get(name), camp)[(q.get("n") or ["2"])[0] != "1"]
+                    return self._send(200, radar.png(radar.draw(self.registry.map_facts(name, camp), pic["size"])),
+                                      "image/png")
+                except (campmap.MapError, OSError, ValueError) as e:
+                    return self._json({"error": getattr(e, "message", None) or str(e)})
             if u.path in ("/api/mapdraw", "/api/mapdraw/png"):
                 # 96f: a faction's select-screen map drawn from the campaign map
                 name = (q.get("mod") or [None])[0]
@@ -3453,6 +3467,17 @@ class Handler(BaseHTTPRequestHandler):
                 rec = voices.apply_name_call(mod, p)
                 self.registry.invalidate(name)
                 return self._json({"ok": True, "id": rec["id"], "changes": p["changes"]})
+            if u.path == "/api/radar/apply":
+                from . import radar
+                name = body.get("mod") or ""
+                if name not in self.registry.names():
+                    return self._err(404, "unknown mod")
+                camp = str(body.get("campaign") or campstrat.DEFAULT_CAMPAIGN)
+                try:
+                    rec = radar.apply(self.registry.get(name), self.registry.map_facts(name, camp), camp)
+                    return self._json({"ok": True, "id": rec["id"]})
+                except (campmap.MapError, OSError, ValueError) as e:
+                    return self._json({"error": getattr(e, "message", None) or str(e)})
             if u.path == "/api/mapdraw/apply":
                 name = body.get("mod") or ""
                 if name not in self.registry.names():

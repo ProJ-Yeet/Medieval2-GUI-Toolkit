@@ -14649,5 +14649,16 @@
 "guided.ex_tier_card_doc": "One name for each armour level, in order: #<name>.tga in the faction's folder of ui/units. A level with no name or no file keeps the unit's own card.",
 "guided.ex_soldiers": "Soldiers, several models",
 "guided.ex_soldiers_syn": "<men>, <extras>, <mass>, <radius>, <height>",
-"guided.ex_soldiers_doc": "The numbers of a unit made of several models. The models are in the panel under it."
+"guided.ex_soldiers_doc": "The numbers of a unit made of several models. The models are in the panel under it.",
+"mapfe.radar": "Radar pictures",
+"mapfe.radar_note": "The two small pictures behind the campaign's corner map, drawn from the map as it is now: every province in the colour of whoever holds it at the start.",
+"mapfe.radar_draw": "Draw the radar pictures",
+"mapfe.radar_new": "new",
+"mapfe.radar_write": "Write both",
+"eng.radar.summary": "{campaign}'s radar pictures drawn from the map: {files}",
+"mapgen.low_land": "Keep land below sea level dry: polders and deltas (asks ESA WorldCover)",
+"eng.mapnewreal.low_land_kept": "land at or below 0 m kept dry by ESA WorldCover: {n:,} tile(s)",
+"eng.mapcheck.land_bridge_short": {"one": "The land bridge at {x},{y} is {count} pixel. A crossing needs {least} touching green pixels at least: one on each shore and one between them, so the game leaves this one out.", "other": "The land bridge at {x},{y} is {count} pixels. A crossing needs {least} touching green pixels at least: one on each shore and one between them, so the game leaves this one out."},
+"eng.mapcheck.land_bridge_long": "The land bridge at {x},{y} is {n:,} touching green pixels, and M2EX leaves out one of more than {most}.",
+"eng.mapcheck.land_bridge_edge": "The land bridge at {x},{y} runs along the map's edge, where M2EX leaves it out. Move it a tile in."
 }

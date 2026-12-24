@@ -282,6 +282,8 @@ function mgnHtml(){
   const heights = `<div class="brow" style="flex-wrap:wrap;gap:6px">
       <label class="mszbox">${tt('mapgen.where',{sel:sel('heights', 'area', [['land', tt('mapgen.the_land_the_map_has')], ['whole', tt('mapgen.the_whole_map_sea_floor_too')]])})}</label>
       <label class="mszbox">${tt('mapgen.scale',{sel:sel('heights', 'scale', [['true', tt('mapgen.true_by_max_land_height')], ['stretch', tt('mapgen.stretched_to_the_highest_peak')]])})}</label>
+      ${o.heights.area === 'whole' ? `<label class="chk"><input type="checkbox" ${o.heights.low_land ? 'checked' : ''}
+        onchange="mgnSet('heights','low_land',this.checked)"> ${tt('mapgen.low_land')}</label>` : ''}
     </div>`;
   // 87c: Mylae's three sliders and his Equalize, as one plan
   const a = o.adjust;

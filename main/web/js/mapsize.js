@@ -165,7 +165,7 @@ function mnwState(){
                  f: {name: '', title: '', source: '', width: 160, height: 120,
                      provinces: 10, land: 0.55, climate: '', factions: [],
                      // 87e: the real world under a box, cities picked on the world map
-                     shape: 'island', box: null, settlements: [], coast: true, lakes: false,
+                     shape: 'island', box: null, settlements: [], coast: true, lowLand: false, lakes: false,
                      rivers: 'major', climates: 'ground', min_island: 4},
                  plan: null, busy: false};
   return state.mnw;
@@ -214,7 +214,7 @@ function mnwBody(){
   // 87e: the height follows the box's shape (osmmap.size_for), so it is not sent
   return Object.assign(base, {shape: 'real', box: f.box, width: f.width,
     settlements: f.settlements, provinces: f.settlements.length ? 0 : f.provinces,
-    coast: f.coast, water: f.lakes ? ['lake', 'lagoon'] : [], rivers: f.rivers,
+    coast: f.coast, low_land: f.lowLand, water: f.lakes ? ['lake', 'lagoon'] : [], rivers: f.rivers,
     climates: f.climates, min_island: f.min_island});
 }
 
@@ -293,6 +293,8 @@ function mnwRealHtml(){
     <div class="brow" style="gap:12px">
       <label class="chk"><input type="checkbox" ${f.coast ? 'checked' : ''} onchange="mnwSet('coast', this.checked)">
         ${tt('mapsize.the_real_coastline')}</label>
+      <label class="chk"><input type="checkbox" ${f.lowLand ? 'checked' : ''} onchange="mnwSet('lowLand', this.checked)">
+        ${tt('mapgen.low_land')}</label>
       <label class="chk"><input type="checkbox" ${f.lakes ? 'checked' : ''} onchange="mnwSet('lakes', this.checked)">
         ${tt('mapsize.lakes_and_lagoons_as_sea')}</label>
     </div>`;

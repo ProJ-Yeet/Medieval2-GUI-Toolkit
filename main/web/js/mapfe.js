@@ -308,8 +308,46 @@ async function cfeExport(){
 function cfePaint(){
   const el = document.getElementById('cmFE');
   if(!el) return;
-  el.innerHTML = cfeHtml();
+  el.innerHTML = cfeHtml() + (state.cfe && state.cfe.open ? cradHtml() : '');
   cfeWire();
+}
+
+/* ---------- the radar's two pictures (143e) ----------
+   Drawn by the server (radar.py) out of the same map: every province in the
+   colour of whoever holds it at the start. Shown here, written on a click. */
+
+async function cradOpen(){
+  const c = state.cmap, k = state.cfe;
+  if(!c || !k) return;
+  k.radar = {busy: true};
+  cfePaint();
+  const q = `mod=${enc(c.mod)}${cmapCampQ()}`;
+  let r;
+  try{ r = await api.get('/api/radar?' + q); }
+  catch(e){ r = {error: errText(e)}; }
+  if(state.cfe !== k) return;
+  k.radar = r.error ? {msg: r.error} : {view: r, src: `/api/radar/png?${q}&t=${Date.now()}`};
+  cfePaint();
+}
+function cradHtml(){
+  const r = state.cfe.radar, head = `<div class="cmrow cmhdr">${tt('mapfe.radar')}</div>`;
+  if(!r || (!r.view && !r.busy)) return head + (r && r.msg ? `<div class="cmnote w-warn">${esc(r.msg)}</div>` : '')
+    + `<div class="cmnote">${tt('mapfe.radar_note')}</div>
+       <div class="cmbarrow"><button onclick="cradOpen()">${tt('mapfe.radar_draw')}</button></div>`;
+  if(r.busy) return head + `<div class="cmnote">${tt('common.reading_2')}</div>`;
+  return head + `<img class="cradpic" src="${esc(r.src)}&n=2" alt="">
+    ${r.view.pictures.map(p => `<div class="cmnote"><code>${esc(p.name)}</code> ${p.size[0]}x${p.size[1]}${
+      p.present ? '' : ` · ${tt('mapfe.radar_new')}`}</div>`).join('')}
+    <div class="cmbarrow"><button class="primary" onclick="cradWrite()">${tt('mapfe.radar_write')}</button></div>`;
+}
+async function cradWrite(){
+  const c = state.cmap, k = state.cfe;
+  let r;
+  try{ r = await api.post('/api/radar/apply', {mod: c.mod, campaign: (k.radar.view || {}).campaign}); }
+  catch(e){ r = {error: errText(e)}; }
+  if(r.error){ toast('✗ ' + r.error, 8000); return; }
+  toast(tt('common.saved_log_can_undo_it'));
+  if(state.cfe === k){ k.radar = null; cfePaint(); }
 }
 
 

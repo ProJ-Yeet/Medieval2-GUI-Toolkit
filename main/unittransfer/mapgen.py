@@ -479,6 +479,12 @@ def _plan_heights(p: GenPlan, cm, body: dict) -> None:
     land_now = ImageChops.invert(_sea_corners(cm))
     if whole:
         new_land = _math("convert((m > 0) * 255, 'L')", m=metres)
+        if body.get("low_land"):
+            from . import mapreal
+            kept = mapreal.low_land(box, osmmap.Projection(box, t.width, t.height), metres)
+            new_land = ImageChops.lighter(new_land, kept)
+            p.changes.append(f"{_count(kept):,} corner(s) at or below 0 m kept as land: "
+                             f"ESA WorldCover says they are not water")
     else:
         new_land = land_now
     m, mask = _floats(metres), new_land.tobytes()

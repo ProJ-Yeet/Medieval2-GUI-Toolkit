@@ -295,13 +295,8 @@ def _plan_landuse(p: GenPlan, cm, body: dict) -> None:
     p.changes.append("the sea is left as it is; land outside every outline keeps its type")
 
 
-def _plan_landcover(p: GenPlan, cm, body: dict) -> None:
-    """ESA WorldCover under every land corner, each class its ground type."""
-    mapping = {str(c): g for c, _, _, g in WORLDCOVER}
-    mapping.update({str(k): str(v) for k, v in (body.get("mapping") or {}).items()})
-    box, proj = _proj(cm)
-    img, info, rel = _layer(cm, "ground_types")
-    cols, rows = img.size
+def _cover(box: osmmap.Bbox, proj: osmmap.Projection, cols: int, rows: int) -> Image.Image:
+    """ESA WorldCover's class under every corner, 0 where it has none."""
     env = box.envelope()
     sw, sh = _merc_size(env, cols, rows)
     pic = wms(settings()["landcover_wms"], env, sw, sh, "land cover")
@@ -309,7 +304,29 @@ def _plan_landcover(p: GenPlan, cm, body: dict) -> None:
     # finer than the map: each corner the most common class around it
     if sw >= 2.5 * cols * (env.east - env.west) / max(box.east - box.west, 1e-9):
         codes = codes.filter(ImageFilter.ModeFilter(3))
-    at = _to_corners(codes, env, proj, cols, rows)
+    return _to_corners(codes, env, proj, cols, rows)
+
+
+def low_land(box: osmmap.Bbox, proj: osmmap.Projection, metres: Image.Image) -> Image.Image:
+    """143f: 255 at the corners that lie at or below 0 m and are land all the
+    same: a polder, a delta, the shore of an inland sea. By height alone they
+    are sea. WorldCover says what grows there, or that it is water, or (over
+    the open sea) nothing."""
+    cols, rows = metres.size
+    water = 80
+    dry = _cover(box, proj, cols, rows).point([0 if c in (0, water) else 255 for c in range(256)])
+    low = metres.point(lambda v: v * -1.0 + 1.0).convert("L").point(lambda v: 255 if v >= 1 else 0)
+    return ImageChops.multiply(dry, low)
+
+
+def _plan_landcover(p: GenPlan, cm, body: dict) -> None:
+    """ESA WorldCover under every land corner, each class its ground type."""
+    mapping = {str(c): g for c, _, _, g in WORLDCOVER}
+    mapping.update({str(k): str(v) for k, v in (body.get("mapping") or {}).items()})
+    box, proj = _proj(cm)
+    img, info, rel = _layer(cm, "ground_types")
+    cols, rows = img.size
+    at = _cover(box, proj, cols, rows)
     land = _land_corners(cm.layer("heights").convert("RGB"))
     out = img.copy()
     done, left = [], []

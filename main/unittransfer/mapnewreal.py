@@ -259,6 +259,16 @@ def _make(mod, p: NewMapPlan, box, proj, w: int, h: int, picks: Sequence[dict],
     centre = metres.transform((w, h), Image.AFFINE, (2, 0, 0.5, 0, 2, 0.5), Image.NEAREST)
     land = bytearray(1 if v > 0 else 0 for v in array_of(centre))
     notes.append(_i18n.msg("eng.mapnewreal.land_and_sea_from_the_real", "land and sea from the real ground: {sum:,} of {x:,} tiles above sea level", sum=sum(land), x=w * h))
+    if body.get("low_land"):
+        from . import mapreal
+        kept = mapreal.low_land(box, proj, metres).transform(
+            (w, h), Image.AFFINE, (2, 0, 0.5, 0, 2, 0.5), Image.NEAREST).tobytes()
+        n = 0
+        for i, v in enumerate(kept):
+            if v and not land[i]:
+                land[i] = 1
+                n += 1
+        notes.append(_i18n.msg("eng.mapnewreal.low_land_kept", "land at or below 0 m kept dry by ESA WorldCover: {n:,} tile(s)", n=n))
     if body.get("coast"):
         ways = osmmap.coastline(box)
         c = osmmap.analyse(ways, proj, bytes(w * h))

@@ -313,6 +313,28 @@ check("a map too big to read whole is refused, saying which to use",
 pn = mapgen.plan(mod, cm, {"kind": "koppen", "file": str(cfg / "nowhere.tif")})
 check("a file that is not there is said", not pn.payload()["ok"] and "no file" in pn.errors[0])
 
+print("\n== 3b) land below the sea (143f) ==")
+config.save_settings(osm_enabled=True, osm_landcover_wms=["http://wms.test/?LAYERS=WC_LOW&BBOX={bbox}&WIDTH={width}&HEIGHT={height}"])
+keep, WC[10] = WC[10], WC[80]                              # east of 7.5 E is water now
+box_, proj_ = mapreal._proj(cm)
+flat = Image.new("F", (V, 2 * cm.terrain.height + 1), -2.0)
+flat.paste(30.0, (0, 0, V, 20))
+low = mapreal.low_land(box_, proj_, flat)
+crop, lake, high = corner_at(42, 4), corner_at(42, 12), (corner_at(42, 4)[0], 5)
+check("a field at -2 m is kept as land, a lake at -2 m is not, high ground is not asked about",
+      low.getpixel(crop) == 255 and low.getpixel(lake) == 0 and low.getpixel(high) == 0)
+real_elevation, mapgen.elevation = mapgen.elevation, lambda box, cols, rows: flat
+rel_h = f"{campmap.BASE_REL}/map_heights.tga"
+by_height = _decode(mapgen.plan(mod, cm, {"kind": "heights", "area": "whole"}).data[rel_h]).convert("RGB")
+pl = mapgen.plan(mod, cm, {"kind": "heights", "area": "whole", "low_land": True})
+dry = _decode(pl.data[rel_h]).convert("RGB")
+mapgen.elevation = real_elevation
+check("the whole map written: by height alone the field is sea, with it the lowest land there is",
+      by_height.getpixel(crop)[2] > 0 and by_height.getpixel(crop)[0] == 0 and dry.getpixel(crop) == (1, 1, 1))
+check("the lake stays water, and the plan says how many corners it kept",
+      dry.getpixel(lake) == by_height.getpixel(lake) and any("WorldCover" in c for c in pl.changes))
+WC[10] = keep
+
 print("\n== 4) Köppen from a WMS ==")
 KR = [rgb for _, rgb, _ in mapreal.KOPPEN]
 

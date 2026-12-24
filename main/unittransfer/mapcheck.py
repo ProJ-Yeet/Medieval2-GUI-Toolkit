@@ -1070,6 +1070,77 @@ def _r_river_no_source(ck: Check) -> Iterable[Finding]:
             count=len(comp), what=f"{start[0]},{start[1]}", fix="river_repair")
 
 
+#: A land bridge is a run of touching green pixels, end to end over the water.
+#: Three is the least that is one; M2EX takes no more than this many.
+BRIDGE_MIN, BRIDGE_MAX = 3, 256
+
+
+@rule("feature.land_bridge", "A land bridge the game leaves out", "warn",
+      "measured on M2EX: its log names each group of green pixels it passes over")
+def _r_land_bridge(ck: Check) -> Iterable[Finding]:
+    """Green pixels of ``map_features.tga`` that make no crossing.
+
+    Touching pixels, corners too, are one group. Under three there is no tile
+    between two ends, in either game. M2EX draws bends and long ones where the
+    original game takes three in a line, and leaves out a group of more than
+    256 and a crossing that runs along the map's own edge.
+    """
+    data = ck.px("features")
+    f = mapvocab.feature("land_bridge")
+    if not data or not f:
+        return
+    w, h = ck.width, ck.height
+    want = bytes(f["rgb"])
+    green: Set[Tuple[int, int]] = set()
+    at = data.find(want)
+    while at >= 0:
+        if at % 3 == 0:
+            green.add((at // 3 % w, at // 3 // w))
+        at = data.find(want, at + 1)
+    around = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
+    m2ex = bool(getattr(ck.mod, "m2ex", False))
+    left = set(green)
+    for start in sorted(green, key=lambda p: (p[1], p[0])):
+        if start not in left:
+            continue
+        left.discard(start)
+        group = [start]
+        for x, y in group:                      # grows as it is walked
+            for dx, dy in around:
+                q = (x + dx, y + dy)
+                if q in left:
+                    left.discard(q)
+                    group.append(q)
+        n = len(group)
+        said = ""
+        if n < BRIDGE_MIN:
+            said = _i18n.msgN(
+                "eng.mapcheck.land_bridge_short", n,
+                "The land bridge at {x},{y} is {count} pixel. A crossing needs {least} touching green pixels at least: "
+                "one on each shore and one between them, so the game leaves this one out.",
+                "The land bridge at {x},{y} is {count} pixels. A crossing needs {least} touching green pixels at least: "
+                "one on each shore and one between them, so the game leaves this one out.",
+                x=start[0], y=start[1], least=BRIDGE_MIN)
+        elif m2ex and n > BRIDGE_MAX:
+            said = _i18n.msg(
+                "eng.mapcheck.land_bridge_long",
+                "The land bridge at {x},{y} is {n:,} touching green pixels, and M2EX leaves out one of more than {most}.",
+                x=start[0], y=start[1], n=n, most=BRIDGE_MAX)
+        elif m2ex:
+            # a crossing's ends may stand on the edge; what is between them may not
+            hit = next(((x, y) for x, y in group if (x in (0, w - 1) or y in (0, h - 1))
+                        and sum((x + dx, y + dy) in green for dx, dy in around) > 1), None)
+            if hit:
+                said = _i18n.msg(
+                    "eng.mapcheck.land_bridge_edge",
+                    "The land bridge at {x},{y} runs along the map's edge, where M2EX leaves it out. "
+                    "Move it a tile in.", x=hit[0], y=hit[1])
+                start = hit
+        if said:
+            yield Finding("feature.land_bridge", "warn", said, file=ck.rel("map_features.tga"),
+                          tile=start, count=n, what=f"{start[0]},{start[1]}")
+
+
 @rule("feature.ford_in_sea", "A ford standing in open water", "warn",
       "920841a, corrected: a river may run into the sea, a ford may not sit in it")
 def _r_ford_in_sea(ck: Check) -> Iterable[Finding]:

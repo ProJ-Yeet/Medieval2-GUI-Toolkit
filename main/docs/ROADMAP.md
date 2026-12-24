@@ -1027,19 +1027,20 @@ misreads or degrades a mod today.
   `dismount_as` or `dismount_skeleton` is missing over there, and leaves M2EX's
   lines out for a mod that is not M2EX, which would stop reading at the first.
   `test_m2ex_units` 31.
-* **143e - radar pictures, `radar_map1.tga` and `radar_map2.tga`.** S. Today
-  only `mapresize.py` touches them, to rescale. Drawn from the map instead:
-  provinces in their owner's colour over a plain sea, at the size of the
-  picture the mod ships (250x125 and 500x250 when it has none), beside
-  *Draw from the map* (`mapdraw.py`), with a preview and Undo.
-* **143f - two small map additions.** S.
-  - A validator rule: M2EX leaves out a land bridge (touching green pixels in
-    `map_features.tga`) of under 3 pixels, over 256, or on the map's edge.
-  - The heights layer, *when the whole map is written* or a new map is made
-    from the real world: land at or below 0 m (polders, deltas) becomes sea.
-    Ask ESA WorldCover, which `mapreal.py` already reads, what is water. The
-    default already leaves the sea as it is and needs nothing; look at
-    `mapnewreal.py` before building.
+* **143e - radar pictures, `radar_map1.tga` and `radar_map2.tga`. Done
+  2026-12-24.** Campaign Map > Map > *Front end* > *Radar pictures*
+  (`radar.py`): drawn from the map, every province in its starting owner's
+  colour, a line between two owners, a plain sea; a preview, both files in one
+  job and one Undo. The game stretches the whole map over the picture, so any
+  size is right: the shipped picture's own, and its kind of TGA, or 250x125 and
+  500x250. `test_radar` 14.
+* **143f - two small map additions. Done 2026-12-24.** The map check names a
+  land bridge the game leaves out: under 3 touching green pixels in either
+  game, over 256 or along the map's edge on M2EX (none on DaC or Big_Map). And
+  *Keep land below sea level dry*, off by default, on the heights generator
+  when the whole map is written and on a new map from the real world: ground at
+  or below 0 m stays land where ESA WorldCover has a class for it that is not
+  water. `test_mapcheck` and `test_mapreal` have the checks.
 
 **Later, a phase of its own if wanted: Scenery Studio.** Unique city, port,
 fort, resource and watchtower models placed on the campaign map in 3D, shown
