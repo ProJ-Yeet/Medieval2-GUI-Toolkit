@@ -1125,7 +1125,17 @@ CONDITION_ARGS: Dict[str, Tuple[str, ...]] = {
     "settlement_min": ("settlement",),
     "is_players_turn": (),
     "market_level": ("value",),
+    "governor_trait": ("trait", "compare", "value"),
+    "governor_attribute": ("attribute", "compare", "value"),
+    "governor_ancillary": ("ancillary",),
+    "faction_leader_trait": ("trait", "compare", "value"),
+    "faction_leader_attribute": ("attribute", "compare", "value"),
 }
+
+#: The ones only M2EX reads. Offered on a mod marked as running on it, and
+#: shown as what they are wherever they are already written.
+M2EX_CONDITIONS = ("governor_trait", "governor_attribute", "governor_ancillary",
+                   "faction_leader_trait", "faction_leader_attribute")
 
 #: What each condition means, for the editor's tooltips.
 CONDITION_HELP = {
@@ -1137,6 +1147,11 @@ CONDITION_HELP = {
     "building_present_min_level": "Another building line must be present, at this level or better.",
     "building_present": "Another building line must be present at any level.",
     "settlement_min": "The settlement must be at least this size.",
+    "governor_trait": "M2EX: the settlement's governor must have this trait at this level. 0 is a governor without it. With no governor there it never holds.",
+    "governor_attribute": "M2EX: the settlement's governor must have this much of an attribute, such as Chivalry or Piety. With no governor there it never holds.",
+    "governor_ancillary": "M2EX: the settlement's governor must have this ancillary.",
+    "faction_leader_trait": "M2EX: the faction's leader must have this trait at this level. 0 is a leader without it.",
+    "faction_leader_attribute": "M2EX: the faction's leader must have this much of an attribute, such as Chivalry or Authority.",
 }
 
 _JOIN_SPLIT = re.compile(r"\s+(and|or)\s+", re.I)
@@ -4291,6 +4306,8 @@ def overview(mod, culture: str = "") -> dict:
         # of real names instead of a free-text box - see :mod:`edbvocab`
         "vocab": mod.edb_vocab,
         "condition_kinds": [{"kind": k, "args": list(a),
+                             "offered": k not in M2EX_CONDITIONS or bool(
+                                 getattr(mod, "m2ex", False)),
                              "help": CONDITION_HELP.get(k, "")}
                             for k, a in CONDITION_ARGS.items()],
         "vanilla_ui": bool(config.get_vanilla_ui_root()) or game_ui(mod) is not None,

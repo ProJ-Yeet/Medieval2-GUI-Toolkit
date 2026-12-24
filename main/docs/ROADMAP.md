@@ -981,19 +981,18 @@ them is offered or written.
 Build in this order: 143a and 143b come first because there the toolkit
 misreads or degrades a mod today.
 
-* **143a - M2EX's newer lines, read right.** S.
-  - `fort <x> <y> <faction> <culture> [<variant>] [permanent] [name <name>]`:
-    `campstrat._FORT` files it as a problem today. Read, shown, edited and
-    written by `stratobj.py`, with vanilla's form untouched.
-  - EDB conditions `governor_trait`, `governor_attribute`,
-    `governor_ancillary`, `faction_leader_trait` and
-    `faction_leader_attribute`: kept as raw text today; into
-    `buildings.CONDITION_ARGS` with a tooltip and a picker each.
-  - `unit_cost_multiplier`, `unit_upkeep_multiplier` and
-    `building_cost_multiplier` in `descr_strat.txt`: fields on the campaign's
-    own settings (`stratcamp.py`); blank means no line.
-  - Done when: each form reads and writes back byte for byte, and one of each
-    is seen working in M2EX.
+* **143a - M2EX's newer lines, read right. Done 2026-12-24.** The fort line is
+  `fort <x> <y> [<type>] [faction <f>] [culture <c>] [permanent] [name <name>]`:
+  Mylae's `<faction> <culture>` without the keywords is not what the game reads
+  (the faction would be taken for the fort's type), so it is named as a fault
+  and never written. A `permanent` with neither type nor culture in front of it
+  gets `wooden_fort` written out, for the same reason. The five governor and
+  leader conditions have a picker each; the three price multipliers and
+  `free_upkeep_forts_permanent` are on the campaign's settings. Found with it:
+  the game reads the campaign header in one fixed order, and a flag or value
+  turned on was put after the last line there; it now goes to its place
+  (`stratcamp.header_spot`). A campaign imported into a mod that is not M2EX
+  leaves these lines behind. `test_m2ex_lines` 36.
 * **143b - 16-bit heights, `map_heights_ex.png`.** M. M2EX takes the PNG over
   `map_heights.tga` unless the TGA is the newer file. So a height edit here
   makes the TGA win, and the map drops to 256 levels with no word said.

@@ -102,7 +102,13 @@ CAMPAIGN_FLAGS = (
 
 #: ``keyword value`` globals on the campaign header
 CAMPAIGN_VALUES = ("start_date", "end_date", "timescale", "brigand_spawn_value",
-                   "pirate_spawn_value", "free_upkeep_forts")
+                   "pirate_spawn_value", "free_upkeep_forts",
+                   "free_upkeep_forts_permanent", "unit_cost_multiplier",
+                   "unit_upkeep_multiplier", "building_cost_multiplier")
+
+#: Those of them only M2EX reads: the price multipliers, and how many units a
+#: permanent fort keeps for free.
+M2EX_VALUES = CAMPAIGN_VALUES[-4:]
 
 #: Single-word flags inside a faction block. All three are measured, not
 #: guessed: ``dead_until_resurrected`` appears three times in DaC and twice in
@@ -874,9 +880,42 @@ def _region(p: _Parser, i: int, s: str) -> None:
     node.field_lines["name"] = i
 
 
-_FORT = re.compile(r"^fort\s+(?P<x>-?\d+)\s+(?P<y>-?\d+)"
-                   r"(?:\s+(?P<type>\S+))?(?:\s+culture\s+(?P<culture>\S+))?\s*$", re.I)
+_FORT = re.compile(r"^fort\s+(?P<x>-?\d+)\s+(?P<y>-?\d+)(?P<rest>\s.*)?$", re.I)
 _TOWER = re.compile(r"^watchtower\s+(?P<x>-?\d+)\s+(?P<y>-?\d+)\s*$", re.I)
+
+
+def fort_args(rest: str) -> Tuple[Dict[str, object], str]:
+    """What a fort line says after its two numbers, and the words left over.
+
+    ``[<type>] [faction <faction>] [culture <culture>] [permanent] [name <name>]``,
+    in that order and read as the game reads it: the first word is the type
+    whatever it is, unless it is ``faction`` or ``culture``. A faction and a
+    name both run to the end of the line or a comma. ``permanent`` and ``name``
+    are M2EX's. The three later fields are only in the answer when the line has
+    them, so a vanilla line reads as it always has.
+    """
+    words = rest.split()
+    out: Dict[str, object] = {"type": "", "culture": ""}
+
+    def at(word: str) -> bool:
+        return bool(words) and words[0].lower() == word
+
+    if words and not at("culture") and not at("faction"):
+        out["type"] = words.pop(0)
+    if at("faction") and len(words) > 1:
+        out["faction"] = words[1]
+        return out, " ".join(words[2:])
+    if at("culture") and len(words) > 1:
+        out["culture"] = words[1]
+        del words[:2]
+    if at("permanent"):
+        out["permanent"] = True
+        del words[0]
+    if at("name") and len(words) > 1:
+        name, comma, more = " ".join(words[1:]).partition(",")
+        out["fort_name"] = name.strip()
+        return out, comma + more
+    return out, " ".join(words)
 
 
 def _fortification(p: _Parser, i: int, s: str, word: str) -> None:
@@ -887,7 +926,7 @@ def _fortification(p: _Parser, i: int, s: str, word: str) -> None:
     ``fort <x> <y> <type> culture <culture>``. Both are the same record with the
     last two fields optional, which is the honest reading. Mylae's parser hunts
     the type with ``/(\\S+_fort\\S*)/`` instead, so a fort type not ending in
-    ``_fort`` comes back blank.
+    ``_fort`` comes back blank. M2EX's longer line is :func:`fort_args`.
     """
     node = p.record(word, i)
     m = (_FORT if word == "fort" else _TOWER).match(s)
@@ -895,7 +934,7 @@ def _fortification(p: _Parser, i: int, s: str, word: str) -> None:
         if word == "fort":
             node.problems.append(_i18n.msg(
                 "eng.campstrat.fort_line_does_not_read_as",
-                "{word} line does not read as `{word} <x> <y> [<type> culture <culture>]`: {line}",
+                "{word} line does not read as `{word} <x> <y> [<type>] [culture <culture>]`: {line}",
                 word=word, line=repr(s)))
         else:
             node.problems.append(_i18n.msg(
@@ -905,9 +944,15 @@ def _fortification(p: _Parser, i: int, s: str, word: str) -> None:
         return
     node.fields.update(x=int(m.group("x")), y=int(m.group("y")))
     if word == "fort":
-        node.fields["type"] = m.group("type") or ""
-        node.fields["culture"] = m.group("culture") or ""
+        args, extra = fort_args(m.group("rest") or "")
+        node.fields.update(args)
         node.name = node.fields["type"]
+        if extra:
+            node.problems.append(_i18n.msg(
+                "eng.campstrat.fort_line_words_not_read",
+                "the game does not read `{extra}` on this fort line. After the two "
+                "numbers it takes, in this order: a fort type, `culture <culture>`, "
+                "and on M2EX `permanent` and `name <name>`", extra=extra))
     for k in node.fields:
         node.field_lines[k] = i
     region = p.open_of("region")

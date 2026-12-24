@@ -128,7 +128,12 @@ VALUES = campstrat.CAMPAIGN_VALUES
 #: three campaigns write 2.00, 2.00 and 0.25 - and the two dates are a year and
 #: a season, so neither of those is a plain number either.
 INTEGER_VALUES = ("brigand_spawn_value", "pirate_spawn_value",
-                  "free_upkeep_forts")
+                  "free_upkeep_forts", "free_upkeep_forts_permanent")
+
+#: What only M2EX reads, and the three of those that multiply a price: 1 is the
+#: price as it is.
+M2EX_VALUES = campstrat.M2EX_VALUES
+MULTIPLIERS = M2EX_VALUES[1:]
 
 #: The header's single-word flags.
 FLAGS = campstrat.CAMPAIGN_FLAGS
@@ -157,6 +162,19 @@ FACTION_FLAGS = campstrat.FACTION_FLAGS
 SEPARATOR = {"campaign": "\t\t", "start_date": "\t", "end_date": "\t",
              "timescale": "\t", "brigand_spawn_value": " ",
              "pirate_spawn_value": " ", "free_upkeep_forts": " "}
+
+#: The header in the order the game reads it. It asks for each word once, in
+#: turn, so a line out of its place is not read. The words this module does not
+#: edit are here because they stand between ones it does.
+HEADER_ORDER = ("campaign", "start_date", "end_date", "intro_fmv", "intro_pic",
+                "timescale", "turns_per_year", "seasons",
+                "random_persona_weights", "marian_reforms_activated",
+                "marian_reforms_disabled", "rebelling_characters_active",
+                "gladiator_uprising_disabled", "night_battles_enabled",
+                "show_date_as_turns", "disable_all_ai_battle_participation",
+                "brigand_spawn_value", "pirate_spawn_value",
+                "restrict_autoresolve", "free_upkeep_forts",
+                "free_upkeep_forts_permanent") + MULTIPLIERS
 ROSTER_INDENT = "\t"
 STANDING_HEAD = "faction_standings\t"
 RELATION_HEAD = "faction_relationships \t"
@@ -314,9 +332,38 @@ def split_date(value) -> Tuple[str, str]:
     return (bits[0] if bits else "", bits[1] if len(bits) > 1 else "")
 
 
+def header_spot(sf: StratFile, key: str) -> int:
+    """Where a new header line goes for the game to read it.
+
+    Under the last line that comes before it in :data:`HEADER_ORDER`. The
+    multipliers are read in two places, above the flags and at the very end, so
+    ones already written above the flags stay above a flag put in after them.
+    """
+    rank = {w: i for i, w in enumerate(HEADER_ORDER)}
+    have = [(i, w) for i, w in header_words(sf) if w in rank]
+    later = [i for i, w in have if rank[w] > rank[key] and w not in MULTIPLIERS]
+    before = [i for i, w in have if rank[w] < rank[key]
+              or (w in MULTIPLIERS and later and i < min(later))]
+    return max(before, default=-1) + 1
+
+
 def check_globals(values: Dict[str, object], flags: Sequence[str]) -> List[dict]:
     """Everything wrong with the campaign header."""
     out: List[dict] = []
+    for key in MULTIPLIERS:
+        if key not in values:
+            continue
+        got = str(values[key]).strip()
+        if not _DECIMAL.match(got):
+            out.append(finding("camp.multiplier", True, _i18n.msg(
+                "eng.stratcamp.says_and_it_is_a_number",
+                "{key} says {got}, and it is a number: 1 leaves prices as they are",
+                key=key, got=repr(got or "(nothing)"))))
+        elif float(got) < 0:
+            out.append(finding("camp.multiplier_low", False, _i18n.msg(
+                "eng.stratcamp.multiplier_below_zero",
+                "{key} is {got}, and the game takes anything below zero as 0, so "
+                "everything it covers is free", key=key, got=got)))
     years: Dict[str, int] = {}
     for key in ("start_date", "end_date"):
         if key not in values:
@@ -1245,16 +1292,22 @@ def _globals_splice(sf: StratFile, p: CampPlan, body: dict):
     drop: set = set()
     inserts: Dict[int, List[str]] = {}
     spans: List[Tuple[int, int, int]] = []
+    new: Dict[str, str] = {}
 
-    tail = max([sf.global_lines[k] for k in VALUES if k in sf.global_lines]
-               + [sf.global_lines.get("campaign", -1)]) + 1
+    m2ex = bool(getattr(p.mod, "m2ex", False))
     for key in VALUES:
         at = sf.global_lines.get(key)
         got = "" if want.get(key) is None else str(want[key]).strip()
         if at is None:
             if key in want and got:
-                inserts.setdefault(tail, []).append(f"{key}{SEPARATOR[key]}{got}")
-                spans.append((tail, tail - 1, len(inserts[tail])))
+                if key in M2EX_VALUES and not m2ex:
+                    p.errors.append(_i18n.msg(
+                        "eng.stratcamp.only_m2ex_reads",
+                        "only M2EX reads {key}, and this mod is not marked as "
+                        "running on it. If it does, tick that on its Home card",
+                        key=key))
+                    continue
+                new[key] = value_line(sf, key, got)
             continue
         if key not in want:
             continue
@@ -1268,13 +1321,14 @@ def _globals_splice(sf: StratFile, p: CampPlan, body: dict):
     known = FLAGS
     have = {k: sf.global_lines[k] for k in known
             if k in sf.globals and k in sf.global_lines}
-    at_end = max(list(have.values()) + [tail - 1]) + 1
-    gone, added = _flag_lines(sf, flags, have, at_end)
+    gone, added = _flag_lines(sf, flags, have, 0)
     drop |= gone
-    for k, v in added.items():
-        inserts.setdefault(k, []).extend(v)
-        spans.append((k, k - 1, len(inserts[k])))
     spans += [(at, at, 0) for at in gone]
+    new.update({ln.strip(): ln for ln in added.get(0, [])})
+
+    for key in sorted(new, key=HEADER_ORDER.index):
+        inserts.setdefault(header_spot(sf, key), []).append(new[key])
+    spans += [(at, at - 1, len(rows)) for at, rows in inserts.items()]
 
     p.spans = spans
     return assemble(sf.lines, rewrites, drop, inserts)
@@ -1708,6 +1762,7 @@ def campaign_detail(facts) -> dict:
         "campaign": facts.campaign,
         "file": facts.strat_rel,
         "name": sf.campaign,
+        "m2ex": bool(getattr(facts.mod, "m2ex", False)),
         "values": {k: str(sf.globals.get(k, "")) for k in VALUES},
         "value_lines": {k: sf.global_lines[k] + 1 for k in VALUES
                         if k in sf.global_lines},

@@ -148,7 +148,8 @@ function cftSelect(r, keepPreview){
   const k = state.cft;
   k.sel = cftKey(r); k.adding = '';
   k.w = {kind: r.kind, x: r.x, y: r.y, type: r.type || '', culture: r.culture || '',
-         name: r.name || '', region: r.region || ''};
+         name: r.name || '', region: r.region || '', faction: r.faction || '',
+         permanent: !!r.permanent, fort_name: r.fort_name || ''};
   k.was = JSON.stringify(k.w);
   if(!keepPreview) k.preview = null;
 }
@@ -185,7 +186,7 @@ function cftPlace(kind, game){
   const type = kind === 'fort' ? cftDefaultType() : null;
   k.adding = kind; k.sel = null; k.preview = null;
   k.w = {kind, x: game[0], y: game[1], type: type ? type.name : '',
-         culture: type ? type.culture : '',
+         culture: type ? type.culture : '', permanent: false, fort_name: '',
          name: kind === 'resource' ? cftDefaultName() : '', region: ''};
   k.was = null;
   cftPaint();
@@ -270,7 +271,10 @@ function cftBody(action){
   const body = {mod: k.mod, campaign: k.campaign, kind: w.kind,
                 action: action || (k.adding ? 'add' : 'edit'),
                 x: w.x, y: w.y};
-  if(w.kind === 'fort'){ body.type = w.type; body.culture = w.culture; }
+  if(w.kind === 'fort'){
+    body.type = w.type; body.culture = w.culture;
+    body.permanent = !!w.permanent; body.fort_name = w.fort_name || '';
+  }
   if(w.kind === 'resource') body.name = w.name;
   if(k.sel){ body.line = k.sel.line; body.at = [k.sel.x, k.sel.y]; }
   // an existing one keeps its section unless the box names another; a new one
@@ -514,8 +518,18 @@ function cftFormHtml(){
         : `<input value="${esc(w.culture)}" oninput="cftSet('culture', this.value)"
             onchange="cftPlan()">
           <div class="count">${tt('campforts.descr_cultures_txt_is_not_on')}</div>`}
+        ${w.faction && !w.culture ? `<div class="count">${
+          tt('campforts.culture_of_faction', {faction: esc(w.faction)})}</div>` : ''}
       </div>
-    </div>` : ''}
+    </div>
+    ${v.m2ex || w.permanent || w.fort_name ? `<div class="csrow2">
+      <div class="cmfield"><label>${tt('campforts.fort_name')}</label>
+        <input value="${esc(w.fort_name || '')}" oninput="cftSet('fort_name', this.value)"
+          onchange="cftPlan()"></div>
+      <div class="cmfield"><label class="cjchk"><input type="checkbox"${w.permanent ? ' checked' : ''}
+          onchange="cftSet('permanent', this.checked); cftPlan()">${tt('campforts.permanent')}</label>
+        <div class="count">${tt('campforts.permanent_note')}</div></div>
+    </div>` : ''}` : ''}
     <div class="cmfield"><label>${res ? (headed ? tt('campforts.listed_under') : tt('campforts.where_it_goes'))
       : tt('campforts.region_section_2')}</label>${regionBox}</div>
     ${cftFindingsHtml(row)}

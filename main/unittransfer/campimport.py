@@ -526,7 +526,8 @@ def _list_line(line: str, keep) -> Tuple[str, bool]:
 def _plan_strat(p: ImportPlan, sf, d: Destination, fmap: Dict[str, str],
                 owners: Dict[str, str], body: dict) -> str:
     """The campaign file, every faction mapped and every missing thing resolved."""
-    from . import stratchar
+    from dataclasses import replace
+    from . import stratchar, stratobj
     lines = list(sf.lines)
     drop: set = set()
     after: Dict[int, List[str]] = {}
@@ -656,6 +657,25 @@ def _plan_strat(p: ImportPlan, sf, d: Destination, fmap: Dict[str, str],
         if d.cultures and culture and culture.lower() not in d.cultures:
             drop.add(f.start)
             gone["forts"][culture] += 1
+        elif f.get("faction"):
+            lines[f.start], _ = _swap_code(lines[f.start], swap)
+
+    # what only M2EX reads stays behind when the destination does not run on it
+    if not getattr(p.dst, "m2ex", False):
+        plain = 0
+        for key in campstrat.M2EX_VALUES:
+            if key in sf.global_lines:
+                drop.add(sf.global_lines[key])
+                plain += 1
+        for f in sf.of_kind("fort"):
+            was = stratobj.read_spec(f)
+            if f.start not in drop and (was.permanent or was.fort_name):
+                lines[f.start] = stratobj.render_line(
+                    lines[f.start], was, replace(was, permanent=False, fort_name=""))
+                plain += 1
+        if plain:
+            p.changes.append(f"{campstrat.STRAT_NAME}: {plain} line(s) only M2EX "
+                             f"reads left out or cut back to the original form")
 
     out: List[str] = []
     for i, line in enumerate(lines):

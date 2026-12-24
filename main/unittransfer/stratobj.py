@@ -141,10 +141,17 @@ class Spec:
     culture: str = ""
     #: a resource's name - ``timber``, ``iron`` - and nothing else's
     name: str = ""
+    #: a fort's culture given as a faction's instead
+    faction: str = ""
+    #: a fort's own two on M2EX: it is never dismantled, and what it is called
+    permanent: bool = False
+    fort_name: str = ""
 
     def payload(self) -> dict:
         return {"kind": self.kind, "x": self.x, "y": self.y,
-                "type": self.type, "culture": self.culture, "name": self.name}
+                "type": self.type, "culture": self.culture, "name": self.name,
+                "faction": self.faction, "permanent": self.permanent,
+                "fort_name": self.fort_name}
 
     def xy(self) -> Optional[Tuple[int, int]]:
         if is_int(self.x) and is_int(self.y):
@@ -156,7 +163,10 @@ def read_spec(node: Node) -> Spec:
     return Spec(kind=node.kind, x=node.get("x"), y=node.get("y"),
                 type=str(node.get("type") or ""),
                 culture=str(node.get("culture") or ""),
-                name=node.name if node.kind == "resource" else "")
+                name=node.name if node.kind == "resource" else "",
+                faction=str(node.get("faction") or ""),
+                permanent=bool(node.get("permanent")),
+                fort_name=str(node.get("fort_name") or ""))
 
 
 def spec_from_body(body: dict, base: Optional[Spec] = None) -> Spec:
@@ -168,11 +178,16 @@ def spec_from_body(body: dict, base: Optional[Spec] = None) -> Spec:
             v = str(body[key]).strip()
             s.__dict__[key] = int(v) if is_int(v) else v
     if s.kind == "fort":
-        for key in ("type", "culture"):
+        for key in ("type", "culture", "fort_name"):
             if key in body:
                 s.__dict__[key] = str(body[key] or "").strip()
+        if "permanent" in body:
+            s.permanent = bool(body["permanent"])
+        if s.culture:                      # one or the other says the culture
+            s.faction = ""
     else:
-        s.type = s.culture = ""
+        s.type = s.culture = s.faction = s.fort_name = ""
+        s.permanent = False
     if s.kind == "resource":
         if "name" in body:
             s.name = str(body["name"] or "").strip()
@@ -237,11 +252,25 @@ def shape_of(sf: StratFile) -> Shape:
     return out
 
 
+#: The type the game builds when a fort line names none.
+DEFAULT_FORT = "wooden_fort"
+
+
+def _fort_words(spec: Spec) -> Tuple:
+    return (spec.type, spec.culture, spec.faction, spec.permanent, spec.fort_name)
+
+
 def _tail(spec: Spec) -> str:
-    if spec.kind != "fort" or not (spec.type or spec.culture):
+    if spec.kind != "fort":
         return ""
-    return (f" {spec.type}" if spec.type else "") + \
-        (f" culture {spec.culture}" if spec.culture else "")
+    extra = (" permanent" if spec.permanent else "") + \
+        (f" name {spec.fort_name}" if spec.fort_name else "")
+    home = (f" culture {spec.culture}" if spec.culture else
+            f" faction {spec.faction}" if spec.faction else "")
+    # the first word is the type unless it is `culture` or `faction`, so a
+    # `permanent` with neither in front of it would be taken for one
+    type_ = spec.type or (DEFAULT_FORT if extra and not home else "")
+    return (f" {type_}" if type_ else "") + home + extra
 
 
 def new_line(spec: Spec, shape: Shape) -> str:
@@ -272,7 +301,7 @@ def render_line(line: str, before: Spec, spec: Spec) -> str:
     if not m:
         return new_line(spec, Shape(indent=indent_of(line)))
     rest = m.group("rest").rstrip("\t ")
-    same = (before.type, before.culture) == (spec.type, spec.culture)
+    same = _fort_words(before) == _fort_words(spec)
     body = (f"{m.group('word')}{m.group('gap')}{spec.x}{m.group('sep')}{spec.y}"
             f"{rest if same else _tail(spec)}")
     return stratedit.rewrite_line(line, body)
@@ -455,6 +484,7 @@ class Vocabulary:
     def __init__(self, mod, sf: StratFile, cm=None):
         self.mod = mod
         self.cm = cm
+        self.m2ex = bool(getattr(mod, "m2ex", False))
         data = Path(mod.data) if mod is not None else None
         #: None when descr_cultures.txt is not on disk, so nothing is checked
         self.cultures: Optional[List[str]] = None
@@ -603,6 +633,7 @@ class Vocabulary:
                 "provinces": self.provinces,
                 "resources": self.resource_names(),
                 "have_resources": self.resources is not None,
+                "m2ex": self.m2ex,
                 "grouped_by": self.layout.by}
 
     # -- D10 ------------------------------------------------------------------
@@ -1014,7 +1045,22 @@ def _tile_findings(voc: Vocabulary, spec: Spec, sf: StratFile, section: str,
 
 def _fort_findings(voc: Vocabulary, spec: Spec, sf: StratFile) -> List[dict]:
     out: List[dict] = []
-    if bool(spec.type) != bool(spec.culture):
+    if (spec.permanent or spec.fort_name) and not voc.m2ex:
+        out.append(finding("fort.m2ex", False, _i18n.msg(
+            "eng.stratobj.fort_words_need_m2ex",
+            "Only M2EX reads a fort's `permanent` and `name`, and this mod is not "
+            "marked as running on it. If it does, tick that on its Home card.")))
+    if spec.faction and (spec.permanent or spec.fort_name):
+        out.append(finding("fort.faction", True, _i18n.msg(
+            "eng.stratobj.fort_faction_ends_the_line",
+            "The game reads `faction` to the end of the line, so `permanent` and "
+            "`name` cannot follow it. Pick a culture instead.")))
+    if re.search(r"[,;]", spec.fort_name):
+        out.append(finding("fort.name", True, _i18n.msg(
+            "eng.stratobj.fort_name_ends_at_a_comma",
+            "A fort's name ends at the first comma or semicolon, so it cannot "
+            "have one in it.")))
+    if bool(spec.type) != bool(spec.culture or spec.faction):
         if spec.type:
             said = _i18n.msg(
                 "eng.stratobj.fort_writes_both_type_and_no_culture",
@@ -1231,6 +1277,14 @@ def plan(mod, facts, body: dict) -> ObjPlan:
         before = read_spec(node)
     spec = spec_from_body(body, before)
     spec.kind = kind
+    if not voc.m2ex and action != "delete" and (
+            (spec.permanent and not (before and before.permanent))
+            or (spec.fort_name and spec.fort_name != (before.fort_name if before else ""))):
+        p.errors.append(_i18n.msg(
+            "eng.stratobj.fort_words_need_m2ex",
+            "Only M2EX reads a fort's `permanent` and `name`, and this mod is not "
+            "marked as running on it. If it does, tick that on its Home card."))
+        return p
     if action != "delete":
         # a tile that is not a whole number or not on the map has no province,
         # and "no province under it" would be the wrong thing to say
@@ -1362,10 +1416,12 @@ def _describe(p: ObjPlan, before: Optional[Spec], after: Spec,
         return out
     if (before.x, before.y) != (after.x, after.y):
         out.append(f"tile: {before.x},{before.y} -> {after.x},{after.y}")
-    for slot in ("type", "culture", "name"):
+    for slot in ("type", "culture", "name", "faction", "fort_name"):
         a, b = getattr(before, slot), getattr(after, slot)
         if a != b:
-            out.append(f"{slot}: {a or '(none)'} -> {b or '(none)'}")
+            out.append(f"{slot.replace('_', ' ')}: {a or '(none)'} -> {b or '(none)'}")
+    if before.permanent != after.permanent:
+        out.append("permanent: " + ("yes" if after.permanent else "no"))
     if p.action == "move":
         out.append(("listed under: " if res else "filed under: ")
                    + f"{was or '(nothing)'} -> {p.region}")
@@ -1469,6 +1525,8 @@ def view(facts) -> dict:
         rows.append({
             "kind": n.kind, "x": spec.x, "y": spec.y,
             "type": spec.type, "culture": spec.culture, "name": spec.name,
+            "faction": spec.faction, "permanent": spec.permanent,
+            "fort_name": spec.fort_name,
             "region": home,
             "province": voc.province_at(*xy) if xy else "",
             "line": n.start + 1, "text": sf.lines[n.start],

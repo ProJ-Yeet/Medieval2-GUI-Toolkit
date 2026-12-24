@@ -339,7 +339,13 @@ def build(mod) -> dict:
         rel_rows.append({"code": rel, "regions": len([v for v in vals if v]),
                          "max": vals[0] if vals else 0})
 
+    # what M2EX's conditions about a governor or a faction leader name
+    from . import triggers
+    people = triggers.mod_operands(mod)
     return {
+        "traits": people["traits"],
+        "ancillaries": people["ancillaries"],
+        "attributes": sorted(triggers.vocab().get("attributes", [])),
         "factions": faction_rows,
         "cultures": culture_rows,
         "all_keyword": ALL,

@@ -555,6 +555,10 @@ function cjHtml(){
   </div>`;
 }
 
+//: The header values only M2EX reads, shown on such a mod or where one is written.
+const CJ_M2EX = ['unit_cost_multiplier', 'unit_upkeep_multiplier',
+                 'building_cost_multiplier', 'free_upkeep_forts_permanent'];
+
 function cjGlobalsHtml(){
   const k = state.cj, w = k.w, v = k.d.vocab;
   const box = (key, label, note) => `<div class="cmfield"><label>${label}</label>
@@ -574,6 +578,14 @@ function cjGlobalsHtml(){
       ${box('brigand_spawn_value', tt('stratcamp.brigands'), tt('stratcamp.higher_is_rarer'))}
       ${box('pirate_spawn_value', tt('stratcamp.pirates'), '')}
     </div>
+    ${k.d.m2ex || CJ_M2EX.some(x => w.values[x]) ? `<div class="csrow2">
+      ${box('unit_cost_multiplier', tt('stratcamp.unit_cost_times'), tt('stratcamp.times_note'))}
+      ${box('unit_upkeep_multiplier', tt('stratcamp.unit_upkeep_times'), '')}
+    </div>
+    <div class="csrow2">
+      ${box('building_cost_multiplier', tt('stratcamp.building_cost_times'), '')}
+      ${box('free_upkeep_forts_permanent', tt('stratcamp.free_upkeep_permanent'), tt('stratcamp.blank_means_no_line'))}
+    </div>` : ''}
     <div class="cmfield"><label>${tt('stratcamp.flags')}</label>
       <div class="cjflags">${v.flags.map(f => `<label class="cjchk">
         <input type="checkbox"${w.flags.indexOf(f) >= 0 ? ' checked' : ''}

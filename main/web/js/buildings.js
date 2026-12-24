@@ -1907,7 +1907,16 @@ const COND_LABEL={factions:tt('common.factions'),hidden_resource:tt('buildings.h
   resource:tt('buildings.trade_resource'),event_counter:tt('buildings.event'),region_religion:tt('buildings.region_religion'),
   building_present_min_level:tt('buildings.building_present_min_level'),
   building_present:tt('buildings.building_present'),settlement_min:tt('buildings.settlement_size'),
-  market_level:tt('buildings.market_level'),raw:tt('buildings.custom_text')};
+  market_level:tt('buildings.market_level'),
+  governor_trait:tt('buildings.governor_trait'),governor_attribute:tt('buildings.governor_attribute'),
+  governor_ancillary:tt('buildings.governor_ancillary'),
+  faction_leader_trait:tt('buildings.leader_trait'),
+  faction_leader_attribute:tt('buildings.leader_attribute'),raw:tt('buildings.custom_text')};
+// The kinds the "add" list offers: M2EX's own only on a mod marked as M2EX.
+function bldCondKinds(){
+  const off=((state.bld.ov.condition_kinds)||[]).filter(k=>k.offered===false).map(k=>k.kind);
+  return Object.keys(COND_LABEL).filter(k=>!off.includes(k));
+}
 
 const bldVocab=()=>((state.bld&&state.bld.ov&&state.bld.ov.vocab)||{});
 // A `factions { }` entry may be a faction, a whole culture, or the keyword
@@ -2057,7 +2066,7 @@ function renderClauseDialog(){
       <div class="brow" style="margin-top:8px">
         <select id="condAdd" style="flex:0 0 260px">
           <option value="">${tt('buildings.add_a_requirement')}</option>
-          ${Object.keys(COND_LABEL).map(k=>`<option value="${k}">${esc(COND_LABEL[k])}</option>`).join('')}
+          ${bldCondKinds().map(k=>`<option value="${k}">${esc(COND_LABEL[k])}</option>`).join('')}
         </select>
         <span class="count">${tt('buildings.terms_are_evaluated_left_to_right')}</span>
       </div>
@@ -2106,7 +2115,9 @@ function bldCondAdd(kind){
   const c=state.bld.clause;
   const blank={factions:[],hidden_resource:[''],resource:[''],event_counter:['','1'],
     region_religion:['',''],building_present_min_level:['',''],building_present:[''],
-    settlement_min:[''],market_level:['1'],raw:[]};
+    settlement_min:[''],market_level:['1'],governor_trait:['','>=','1'],
+    governor_attribute:['','>=','1'],governor_ancillary:[''],
+    faction_leader_trait:['','>=','1'],faction_leader_attribute:['','>=','1'],raw:[]};
   c.conds.push({join:c.conds.length?'and':'',negate:false,kind,
                 values:(blank[kind]||[]).slice(),raw:''});
   renderCondList();
@@ -2146,6 +2157,11 @@ function condRowHtml(cond,i){
     case 'building_present_min_level':
       body=condPick(i,0,'building',v[0])+condPick(i,1,'level',v[1],v[0]); break;
     case 'settlement_min': body=condPick(i,0,'settlement',v[0]); break;
+    case 'governor_trait': case 'faction_leader_trait':
+      body=condPick(i,0,'trait',v[0])+condCompare(i,v); break;
+    case 'governor_attribute': case 'faction_leader_attribute':
+      body=condPick(i,0,'attribute',v[0])+condCompare(i,v); break;
+    case 'governor_ancillary': body=condPick(i,0,'ancillary',v[0]); break;
     case 'raw': body=`<input data-craw="${i}" value="${esc(cond.raw||'')}"
       style="flex:1" placeholder="${ttA('buildings.written_into_the_clause_exactly_as')}">`; break;
     default: body=`<input data-cv="${i}:0" value="${esc(v[0]||'')}" style="flex:1">`;
@@ -2162,6 +2178,14 @@ function condRowHtml(cond,i){
     ${body}
     <button class="x danger" onclick="bldCondRemove(${i})" title="${ttA('buildings.remove_this_requirement')}">🗑</button>
   </div>`;
+}
+// `>= 2`: how the level is compared, and the level.
+function condCompare(i,v){
+  const ops=['>=','>','=','!=','<','<='];
+  if(v[1]&&!ops.includes(v[1]))ops.push(v[1]);
+  return `<select data-cv="${i}:1" style="flex:0 0 70px">${ops.map(o=>
+      `<option value="${esc(o)}" ${o===v[1]?'selected':''}>${esc(o)}</option>`).join('')}</select>
+    <input data-cv="${i}:2" value="${esc(v[2]||'')}" inputmode="numeric" style="flex:0 0 70px">`;
 }
 function bldCondKindHelp(kind){
   const k=((state.bld.ov.condition_kinds)||[]).find(x=>x.kind===kind);
@@ -2192,6 +2216,9 @@ function condOptions(list,dep){
       label:r.count?ttN('buildings.regions_listed',r.count,{regions:r.regions.slice(0,4).join(', '),more:r.regions.length>4?'…':''}):tt('buildings.no_region_carries_this')}));
     case 'resource': return (v.resources||[]).map(r=>({value:r.code||r,
       label:r.count?ttN('buildings.regions_listed',r.count,{regions:r.regions.slice(0,4).join(', '),more:r.regions.length>4?'…':''}):tt('buildings.not_placed_in_any_region')}));
+    case 'trait': return (v.traits||[]).map(t=>({value:t,label:''}));
+    case 'ancillary': return (v.ancillaries||[]).map(t=>({value:t,label:''}));
+    case 'attribute': return (v.attributes||[]).map(t=>({value:t,label:''}));
     case 'settlement': return (state.bld.ov.settlement_levels||[]).map(s=>({value:s,label:s}));
     case 'building': return (v.building_levels||[]).map(b=>({value:b.line,
       label:ttN('buildings.level_count',b.levels.length)}));
