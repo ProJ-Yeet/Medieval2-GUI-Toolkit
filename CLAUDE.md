@@ -72,7 +72,7 @@ decision rather than on the output of a grep.
 
 | agent | model | hand it |
 |---|---|---|
-| `suite-runner` | haiku | running one suite or all 103, and reporting what failed |
+| `suite-runner` | haiku | running one suite or a few named ones, and reporting what failed; all of them is `python main/dev/checks/run_suites.py` in the background |
 | `scout` | haiku | "where does X live", "what calls Y", "what would a change to Z touch" |
 | `doc-digest` | haiku | a question answered out of STATE.md, ROADMAP.md, RELEASE.md or the release notes |
 | `mod-probe` | haiku | what the installed mods' own data files actually contain |
