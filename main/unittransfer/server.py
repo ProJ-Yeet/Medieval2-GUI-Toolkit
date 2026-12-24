@@ -115,9 +115,14 @@ class Handler(*ALL, BaseHTTPRequestHandler):
         # is what lets the browser tell where this reply ends.
         for k, v in (headers or {}).items():
             self.send_header(k, v)
-        self.end_headers()
-        if self.command != "HEAD":
-            self.wfile.write(body)
+        try:
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+        except ConnectionError:
+            # The page went away: a closed tab, a picture scrolled past. There is
+            # nobody to tell, and it is no fault to fill the log with.
+            self.close_connection = True
 
     def _json(self, obj, code=200):
         # Phase 88: which strings are engine messages with a catalogue ID, so

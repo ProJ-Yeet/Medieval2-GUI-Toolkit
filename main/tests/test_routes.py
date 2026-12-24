@@ -113,6 +113,29 @@ check("while the page's own save does", ask(**SAVE, Origin=f"http://{own}") == 2
 check("an IPv6 loopback name is ours", origin.refusal({"Host": "[::1]:8756"}) is None)
 check("an address nobody answers is a 404", ask(path="/api/no_such_thing") == 404
       and ask("POST", "/api/no_such_thing", body={}) == 404)
+
+print("\n== a page that goes away ==")
+import logging                                                    # noqa: E402
+import socket                                                     # noqa: E402
+import struct                                                     # noqa: E402
+import time                                                       # noqa: E402
+from unittransfer.logutil import log                              # noqa: E402
+
+faults, broken = [], []
+grab = logging.Handler(logging.WARNING)
+grab.emit = faults.append
+log.addHandler(grab)
+srv.handle_error = lambda request, address: broken.append(sys.exc_info()[1])
+for _ in range(20):
+    s = socket.create_connection(("127.0.0.1", port))
+    # closed with a reset, as a browser drops a request it no longer wants
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh", 1, 0))
+    s.sendall(f"GET / HTTP/1.1\r\nHost: {own}\r\n\r\n".encode())
+    s.recv(1)
+    s.close()
+time.sleep(1)
+check("20 dropped requests are no fault in the log", not faults)
+check("and the next one is answered", ask() == 200)
 srv.shutdown()
 
 print(f"\n{sum(ok)}/{len(ok)} checks - {'ALL PASSED' if all(ok) else 'SOME FAILED'}")
