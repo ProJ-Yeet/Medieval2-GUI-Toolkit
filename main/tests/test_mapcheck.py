@@ -1090,6 +1090,13 @@ check("the compiled map goes too, or the game would load the old colour",
 check("both findings are gone", not {"region.undeclared", "region.no_pixels"}
       & {f.code for f in mapcheck.run(colmod, use_baseline=False).findings})
 
+cityroot = tmp / "mods" / "ColourCity"
+shutil.copytree(clean_root, cityroot)
+edit(cityroot / "data", campmap.REGIONS_REL, "\t10 20 30", "\t14 20 30")
+said = mapcheck.plan_fix(Mod(cityroot), ["region_colour"]).changes
+check(f"land with a city on it is known to have one: {said}",
+      len(said) == 1 and "A_Province" in said[0] and "no settlement" not in said[0])
+
 farroot = tmp / "mods" / "ColourFar"
 shutil.copytree(clean_root, farroot)
 edit(farroot / "data", campmap.REGIONS_REL, "\t40 50 60", "\t240 250 60")

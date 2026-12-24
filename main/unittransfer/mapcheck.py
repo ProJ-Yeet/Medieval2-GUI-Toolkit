@@ -70,7 +70,7 @@ import json
 import re
 import time
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple, Union
 
@@ -470,10 +470,16 @@ def _r_undeclared(ck: Check) -> Iterable[Finding]:
 
 
 def _undeclared(ck: Check) -> List[campmap.Region]:
-    """The land colours no record claims."""
-    sea = campmap.sea_pixels(ck.cm)
-    return [r for r in ck.index.regions if r.record is None and r.pixels
-            and sea.get(key(r.rgb), 0) * 2 < r.pixels]
+    """The land colours no record claims, each with the settlement standing on
+    it: the index gives one to declared provinces only."""
+    sea, idx = campmap.sea_pixels(ck.cm), ck.index
+    out = {key(r.rgb): replace(r) for r in idx.regions if r.record is None and r.pixels
+           and sea.get(key(r.rgb), 0) * 2 < r.pixels}
+    for x, y in idx.orphan_settlements + idx.extra_settlements if out else ():
+        owner = campmap._owner_of_marker(idx.labels, idx.colours, idx.width, idx.height, x, y, set(out))
+        if owner is not None and key(owner) in out:
+            out[key(owner)].settlement = (x, y)
+    return list(out.values())
 
 
 def pair_colours(painted: Sequence[campmap.Region], records: Sequence[campmap.RegionRecord]
