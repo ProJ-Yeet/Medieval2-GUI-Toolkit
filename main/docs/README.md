@@ -13,6 +13,7 @@
 | [MODULE_NOTES.md](MODULE_NOTES.md) | traps, by module |
 | [STATE.md](STATE.md) | where the work stands now, under 100 lines |
 | [ROADMAP.md](ROADMAP.md) | what is left to build, the locked decisions, the map formats |
+| [EXE_PLAN.md](EXE_PLAN.md) | the plan for a proper Windows program: the window, the installer, the Store, the signature |
 | [RELEASE.md](RELEASE.md) | how a release is cut |
 | [UNIT_DESIGNER.md](UNIT_DESIGNER.md), [BUILDER_RULES.md](BUILDER_RULES.md), [BUILDER_PROJECTS.md](BUILDER_PROJECTS.md), [UNIT_BUILDER_CONTRACT.md](UNIT_BUILDER_CONTRACT.md) | the unit designer: use, rules, project files, data contract |
 | [SHEET_INTERCHANGE.md](SHEET_INTERCHANGE.md) | Unit Sheets' CSV and XLSX |

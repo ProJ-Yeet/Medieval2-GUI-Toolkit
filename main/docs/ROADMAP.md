@@ -450,6 +450,11 @@ and their lettered pieces are commits. Build the majors in this order.
 | Major | Phase | Feature | Pieces | Line |
 |---|---|---|---|---|
 | **V. Translations** | 88 | The remaining catalogues through 88d's workflow: 88h Portuguese (Brazil), 88i Polish, 88m Russian, 88p Traditional Chinese, 88q Japanese, 88r Korean. French (88e), Simplified Chinese (88o) and Turkish (88l) are complete drafts | six catalogues | both |
+| **VII. A proper Windows program** | 144-148 | The toolkit as an exe in its own window, an installer, the Microsoft Store, a free signature. Design, steps and evidence in [EXE_PLAN.md](EXE_PLAN.md) | 144 groundwork inside normal releases, 145 the window, 146 the installer, 147 the Store, 148 the signature | v2.x |
+
+**Major VII planned on 2026-12-25** (the user: "in the future i want to start making our tool a
+proper exe file rather than html", then "ok go with the free routes and write the plan"). It is
+for later: it starts when the user says so.
 
 **Phase 129 put first on 2026-11-27** (the user: "i want to be able to create presets based on the most common skeletons ... Draft this into the roadmap and start working on it"), ahead of major V. Its write-up is under *What else is open*.
 
