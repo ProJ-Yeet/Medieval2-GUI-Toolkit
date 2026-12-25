@@ -79,8 +79,11 @@ release as it is, on Divide and Conquer. Source and pictures: `Reference/ExePlan
 | Started twice | the second one leaves |
 | Restart from Settings | a new server took over and the page came back |
 | Program files marked as downloaded from the internet | load all the same |
-| The first start | 33 s to the page, on a PC busy with seven other jobs: measure again before judging |
-| File pickers, fullscreen, an update with the window open, a second screen with other scaling | not seen yet, all part of 145 |
+| Clipboard, a file picker | work |
+| Closing the window | the server quits and nothing is left |
+| The window's process killed | **the server goes on running**, so it has to notice that by itself |
+| Start | 15 to 33 s to the page, on a PC at full load with the game running. WebView2 was ready in 2 to 4 of them, so the wait is the toolkit's own start. Measure again on a quiet PC |
+| Fullscreen, an update with the window open, a second screen with other scaling | not seen yet, all part of 145 |
 
 ## Phase 144 - Groundwork, inside normal releases
 
@@ -102,9 +105,9 @@ least one release before the exe is.**
 
 | Piece | What | Done when |
 |---|---|---|
-| 145a | The program, in `shell/`: one copy at a time, a free port, the server started hidden, a start page that shows what went wrong when it fails, sharp text on every screen, the server closed with the window | started twice there is one window; closed, no process is left |
-| 145b | What the browser did for us: links that open a unit in a new window (`window.open` in `editor.js`, `edrecruit.js`, `cardgen.js` and `healthx.js`, and a middle click), outside links in the user's own browser, downloads, fullscreen, folder dialogs in front of the window | each one tried by hand |
-| 145c | Hand-overs. The server replaces itself on Restart and on an update, and the update worker starts `python.exe`, not the exe (`update_worker.main`). The window waits for the new server. The programs the server opens (Explorer, Blender, an editor) must outlive the window, so no kill-on-close job object | Restart, an update and a crash of the server, each with the window open |
+| 145a | The program, in `shell/`: one copy at a time, a free port, the server started hidden, a start page at once that shows what went wrong when it fails, sharp text on every screen, the server closed with the window | started twice there is one window; closed, no process is left |
+| 145b | What the browser did for us: links that open a unit in a new window (`window.open` in `editor.js`, `edrecruit.js`, `cardgen.js` and `healthx.js`, and a middle click), outside links in the user's own browser, downloads (several in a row without a question), fullscreen, folder dialogs in front of the window | each one tried by hand |
+| 145c | Hand-overs. The server replaces itself on Restart and on an update, and the update worker starts `python.exe`, not the exe (`update_worker.main`). The window waits for the new server. The programs the server opens (Explorer, Blender, an editor) must outlive the window, so no kill-on-close job object: the server itself stops when the window's process is gone | Restart, an update and a crash of the server, each with the window open |
 | 145d | It goes out in `vendor/shell/`. The launcher .bat (`PORTABLE_BAT` in `build_release.py`) starts it when *Open in its own window* is ticked: off in the first release, on for everybody after one without trouble. No WebView2: the browser, as today. The `:done` label stays, because an old .bat may still be running while it is replaced | an update from v2.4.12 and from the release before, with the .bat still open |
 | 145e | The build makes the exe with `dotnet build` only when its source has changed. WebView2's own folder is set outside the program: [its default is beside the exe](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/user-data-folder), and files the updater does not know block every update | two builds in a row hold the same exe, byte for byte |
 
