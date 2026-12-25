@@ -378,10 +378,17 @@ class Mod:
         if self.text_models:
             from . import modeltext
             return modeltext.read_db(self)
-        return self._read_required(
-            self.modeldb_path, modeldb.parse_file,
-            "It holds the battle models every unit names, so a unit cannot be "
-            "opened without it. " + self._PACKED)
+        def read():
+            return self._read_required(
+                self.modeldb_path, modeldb.parse_file,
+                "It holds the battle models every unit names, so a unit cannot be "
+                "opened without it. " + self._PACKED)
+        try:
+            return read()
+        except ModDataError as err:
+            if modeldb.mend_count(self, err.__cause__):
+                return read()
+            raise
 
     @cached_property
     def model_view(self) -> modeldb.ModelDb:

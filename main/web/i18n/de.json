@@ -16284,5 +16284,8 @@
  "renameui.asset_from_game": {
   "one": "{dst}: {count} Bild aus dem Spiel selbst, unter dem neuen Namen kopiert",
   "other": "{dst}: {count} Bilder aus dem Spiel selbst, unter dem neuen Namen kopiert"
- }
+ },
+ "core.repaired_itself": "Automatisch repariert: {summary}. Die alte Datei wurde gesichert, und du kannst die Reparatur im Verlauf rückgängig machen. Wenn du selbst kein Modell gelöscht hast, fehlt möglicherweise das Dateiende: Stelle dann stattdessen deine eigene Sicherung wieder her.",
+ "eng.modeldb.count_too_high": "Die Anzahl der Modelle in Zeile {line}, Spalte {col} lautet {count}, und die Datei endet nach {held}. Wird ein Modell von Hand gelöscht, ohne diese Zahl zu verringern, sieht das genau so aus: Trage dort {held} ein, dann lässt sich die Datei lesen. Wenn kein Modell absichtlich gelöscht wurde, fehlt das Dateiende. Stelle dann stattdessen eine Sicherung wieder her",
+ "eng.modeldb.count_too_high_note": "Zeile {line}, Spalte {col}: Die Anzahl der Modelle lautete {count}, und die Datei enthält {held}, deshalb steht dort jetzt {held}"
 }

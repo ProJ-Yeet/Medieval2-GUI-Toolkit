@@ -19,6 +19,7 @@ untouched entries are never re-serialized.
 from __future__ import annotations
 
 import re
+import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -723,6 +724,23 @@ def _desync_message(text: str, r: "_Reader", e: "_Desync", n: int) -> str:
             f"{_suspect(text, r) or e.note} Here: {_snippet(text, e.at)}")
 
 
+def _count_too_high(text: str, span: Tuple[int, int], count: int, held: int) -> ValueError:
+    """The file ends cleanly after ``held`` entries and its first line promises more.
+
+    ago_beta: a model deleted by hand with the count left as it was. The read
+    then dies at the very end of the file, on nothing, and the usual sentence
+    sends the reader looking for a wrong name length that is not there.
+    """
+    line, col = _line_col(text, span[0])
+    err = ValueError(
+        _i18n.msg("eng.modeldb.count_too_high", "The count of models at line {line}, column {col} says {count}, and the file ends after {held}. A model deleted by hand without lowering that number reads exactly like this: write {held} there and the file reads. If no model was deleted on purpose, the end of the file is missing, so put a backup back instead", line=line, col=col, count=count, held=held))
+    err.at = len(text)
+    err.auto = True                 # mend_count makes this one without asking
+    err.fix = (span[0], span[1], str(held),
+               _i18n.msg("eng.modeldb.count_too_high_note", "line {line}, column {col}: the count of models said {count} and the file holds {held}, so it now says {held}", line=line, col=col, count=count, held=held))
+    return err
+
+
 def parse_text(text: str) -> ModelDb:
     r = _Reader(text)
     for mark in kb.BOMS:
@@ -736,7 +754,12 @@ def parse_text(text: str) -> ModelDb:
             _i18n.msg("eng.modeldb.this_does_not_start_like_a", "this does not start like a battle_models.modeldb: its first token should be the length of 'serialization::archive', and it is {split}. A file re-saved by a text editor in the wrong encoding usually looks like this.", split=repr(r.s[r.i:r.i + 24].split(chr(10))[0]))) from None
     if magic != ARCHIVE_MAGIC:
         raise ValueError(_i18n.msg("eng.modeldb.not_a_modeldb_archive_magic", "not a modeldb archive (magic={magic})", magic=repr(magic)))
-    header_ints = [r.get_int() for _ in range(8)]
+    header_ints, header_spans = [], []
+    for _ in range(8):
+        r._skip_ws()
+        at = r.i
+        header_ints.append(r.get_int())
+        header_spans.append((at, r.i))
     count = header_ints[5]
 
     # The body starts at the first token AFTER the header ints. Locating it by
@@ -767,6 +790,8 @@ def parse_text(text: str) -> ModelDb:
                 pad = True
             entry = _read_entry(r, pad=pad)
         except _Desync as e:
+            if entries and not text[prev_end:].strip():
+                raise _count_too_high(text, header_spans[5], count, n) from None
             # Re-raised as a plain ValueError carrying the whole story: the
             # caller (:meth:`unittransfer.mod.Mod.modeldb`) puts the file's name
             # in front of it and the UI shows the sentence, which is the only
@@ -893,8 +918,8 @@ def repair_text(text: str) -> Tuple[str, List[str]]:
     """Mend the hand-edit damage the reader can name for certain, until it reads.
 
     Each read that fails on a shape the reader recognises - a stray digit glued
-    to an attachment's ``0``, a skin left with its faction and none of its files
-    - comes back with the one edit that mends it, and that edit is made and the
+    to an attachment's ``0``, a skin left with its faction and none of its files,
+    a count of models higher than the file holds - comes back with the one edit that mends it, and that edit is made and the
     file read again, so a file broken in six places is mended in one go. Only a
     mend that moves the read past the place it failed is kept; anything else is
     reported as the error it was, untouched, with the file left exactly as
@@ -964,6 +989,37 @@ def apply_repair(mod) -> dict:
     })
     log.info("REPAIR %s, id=%s: %s", summary, tid, "; ".join(notes))
     return {"id": tid, "notes": notes, "summary": summary}
+
+
+#: mends made without being asked, until the page has shown them (the heartbeat's reply)
+MENDED: List[dict] = []
+_MEND_LOCK = threading.Lock()
+
+
+def mend_count(mod, err: Optional[BaseException]) -> bool:
+    """Put a wrong count of models right without asking; True when the file reads now.
+
+    Only the count: the other mends guess at what the modder meant, so they stay
+    an offer. Not after the same mend of this mod was undone in the Log, or the
+    next screen would make it again; the offer is what is left then."""
+    if not getattr(err, "auto", False):
+        return False
+    from . import config
+    from .logutil import log
+    note = str(err.fix[3])
+    with _MEND_LOCK:                # two requests can read a mod at once
+        if any(r.get("action") == "modeldb repair" and r.get("undone")
+               and r.get("dest_root") == str(mod.root) and r.get("warnings") == [note]
+               for r in config.load_log()):
+            return False
+        try:
+            res = apply_repair(mod)
+        except (OSError, ValueError) as e:
+            log.warning("REPAIR %s: the count could not be put right: %s", mod.name, e)
+            return False
+        if res["id"]:
+            MENDED.append(res)
+    return True
 
 
 import re as _re

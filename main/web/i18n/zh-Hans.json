@@ -15582,5 +15582,8 @@
  "ownarmies.intro": "不属于该派系的初始兵团：{campaign} 中共 {total} 个兵团，其中 {n} 个。它们使用其他派系的颜色。每个兵团都会替换为旁边指定的部队；经验和装备保持不变。",
  "renameui.asset_from_game": {
   "other": "{dst}：{count} 张游戏自带的图片，以新名称复制"
- }
+ },
+ "core.repaired_itself": "已自动修复：{summary}。旧文件已备份，可在日志中撤消修复。如果你没有亲自删除过模型，文件末尾可能缺失：请改为恢复你自己的备份。",
+ "eng.modeldb.count_too_high": "第 {line} 行第 {col} 列的模型数量为 {count}，但文件在第 {held} 个之后就结束了。手动删除模型却没有减少这个数字时，就会出现这种情况：把那里改为 {held}，文件即可读取。如果没有人有意删除过模型，则说明文件末尾缺失，请改为恢复备份",
+ "eng.modeldb.count_too_high_note": "第 {line} 行第 {col} 列：模型数量原为 {count}，文件中实际有 {held} 个，因此现已改为 {held}"
 }

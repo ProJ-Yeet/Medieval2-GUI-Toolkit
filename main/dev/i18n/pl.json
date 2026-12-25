@@ -17143,5 +17143,8 @@
   "few": "{dst}: {count} obrazy z samej gry, skopiowane pod nową nazwą",
   "many": "{dst}: {count} obrazów z samej gry, skopiowanych pod nową nazwą",
   "other": "{dst}: {count} obrazu z samej gry, skopiowanego pod nową nazwą"
- }
+ },
+ "core.repaired_itself": "Naprawiono automatycznie: {summary}. Powstała kopia zapasowa starego pliku, a naprawę można cofnąć w Dzienniku. Jeśli żaden model nie został usunięty celowo, może brakować końca pliku: przywróć wtedy własną kopię zapasową.",
+ "eng.modeldb.count_too_high": "Liczba modeli w wierszu {line}, kolumnie {col} wynosi {count}, a plik kończy się po {held}. Tak właśnie wygląda ręczne usunięcie modelu bez zmniejszenia tej liczby: wpisz tam {held}, a plik da się odczytać. Jeśli żaden model nie został usunięty celowo, brakuje końca pliku; przywróć wtedy kopię zapasową",
+ "eng.modeldb.count_too_high_note": "wiersz {line}, kolumna {col}: liczba modeli wynosiła {count}, a plik zawiera {held}, więc teraz wynosi {held}"
 }

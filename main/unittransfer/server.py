@@ -20,7 +20,7 @@ from typing import Optional
 
 from . import config, i18n, logutil, modfork, origin
 from . import i18n as _i18n
-from . import rawtext
+from . import modeldb, rawtext
 from .logutil import log, setup as setup_logging
 from .mod import ModDataError
 from .registry import REVALIDATE_SECONDS, Registry          # noqa: F401 - used by callers
@@ -253,7 +253,8 @@ class Handler(*ALL, BaseHTTPRequestHandler):
             _LIVENESS["last_beat"] = time.time()
             _LIVENESS["pending_close"] = None
             self._drain_body()
-            return self._json({"ok": True})
+            mended = [modeldb.MENDED.pop(0) for _ in range(len(modeldb.MENDED))]
+            return self._json({"ok": True, **({"mended": mended} if mended else {})})
         if u.path == "/api/bye":
             _LIVENESS["pending_close"] = time.time()
             self._drain_body()

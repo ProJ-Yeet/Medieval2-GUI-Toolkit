@@ -490,13 +490,27 @@ function toast(m,ms=2800){
    asked - rather than a button in each of them. The mend is kept in the Undo
    list like any other write, so saying yes is not a leap. */
 let _repairAsked='';
+function repairBar(){
+  let bar=document.getElementById('repairbar');
+  if(!bar){bar=document.createElement('div');bar.id='repairbar';bar.className='repairbar';document.body.appendChild(bar);}
+  return bar;
+}
+const repairNotes=notes=>notes&&notes.length?'<ul>'+notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'';
+/* A mend the toolkit made without asking (modeldb.mend_count), told once: it
+   arrives with the heartbeat's reply, whichever screen the read was for. */
+function repairedItself(m){
+  const bar=repairBar();
+  bar.innerHTML=`<span class="rbtext">${esc(tt('core.repaired_itself',{summary:m.summary}))}${repairNotes(m.notes)}</span>
+    <button id="repairno">${esc(tt('core.repair_close'))}</button>`;
+  bar.classList.add('on');
+  document.getElementById('repairno').onclick=()=>bar.classList.remove('on');
+}
 function repairOffer(rep){
   if(!rep||!rep.mod)return;
   const key=rep.mod+'|'+rep.file;
   if(_repairAsked===key)return;          // one offer per file, not one per request
   _repairAsked=key;
-  let bar=document.getElementById('repairbar');
-  if(!bar){bar=document.createElement('div');bar.id='repairbar';bar.className='repairbar';document.body.appendChild(bar);}
+  const bar=repairBar();
   const close=()=>{bar.classList.remove('on');_repairAsked='';};
   bar.innerHTML=`<span class="rbtext">${esc(tt('core.repair_offer',{file:rep.file,mod:rep.mod}))}</span>
     <button class="primary" id="repairgo">${esc(tt('core.repair_go'))}</button>
@@ -505,8 +519,7 @@ function repairOffer(rep){
   document.getElementById('repairno').onclick=close;
   document.getElementById('repairgo').onclick=async()=>{
     const r=await api.post('/api/repair_file',{mod:rep.mod}).catch(e=>({error:errText(e)}));
-    const notes=(r.notes||[]).map(n=>'<li>'+esc(n)+'</li>').join('');
-    bar.innerHTML=`<span class="rbtext">${esc(r.error||tt('core.repair_done',{summary:r.summary||rep.file}))}${notes?'<ul>'+notes+'</ul>':''}</span>
+    bar.innerHTML=`<span class="rbtext">${esc(r.error||tt('core.repair_done',{summary:r.summary||rep.file}))}${repairNotes(r.notes)}</span>
       <button id="repairno">${esc(tt('core.repair_close'))}</button>`;
     document.getElementById('repairno').onclick=close;
   };
@@ -571,7 +584,8 @@ function startHeartbeat(){
   // buffer behind them. Swallowed on purpose, which is what the try/catch here
   // was for: a heartbeat that does not arrive is a server that has gone, and
   // the page finds that out from every other request it makes.
-  const beat=()=>{fetch('/api/heartbeat',{method:'POST',keepalive:true}).catch(()=>{});};
+  const beat=()=>{fetch('/api/heartbeat',{method:'POST',keepalive:true}).then(r=>r.json())
+    .then(o=>(i18nFromServer(o).mended||[]).forEach(repairedItself)).catch(()=>{});};
   beat(); setInterval(beat,4000);
   const bye=()=>{try{navigator.sendBeacon('/api/bye');}catch(e){}};
   window.addEventListener('pagehide',bye);

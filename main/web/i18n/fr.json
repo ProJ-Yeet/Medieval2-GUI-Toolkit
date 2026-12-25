@@ -16456,5 +16456,8 @@
   "one": "{dst} : {count} image du jeu lui-même, copiée sous le nouveau nom",
   "many": "{dst} : {count} d'images du jeu lui-même, copiées sous le nouveau nom",
   "other": "{dst} : {count} images du jeu lui-même, copiées sous le nouveau nom"
- }
+ },
+ "core.repaired_itself": "Réparation automatique : {summary}. L’ancien fichier a été sauvegardé et la réparation peut être annulée depuis le journal. Si vous n’avez pas supprimé de modèle vous-même, la fin du fichier est peut-être manquante : restaurez plutôt votre propre sauvegarde.",
+ "eng.modeldb.count_too_high": "Le nombre de modèles à la ligne {line}, colonne {col} est {count}, et le fichier se termine après {held}. Un modèle supprimé à la main sans diminuer ce nombre donne exactement ce résultat : écrivez {held} à cet endroit et le fichier pourra être lu. Si aucun modèle n’a été supprimé volontairement, la fin du fichier est manquante ; restaurez plutôt une sauvegarde",
+ "eng.modeldb.count_too_high_note": "ligne {line}, colonne {col} : le nombre de modèles était {count} et le fichier en contient {held}, il est donc maintenant de {held}"
 }

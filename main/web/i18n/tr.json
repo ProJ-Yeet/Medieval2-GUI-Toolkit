@@ -15767,5 +15767,8 @@
  "renameui.asset_from_game": {
   "one": "{dst}: oyunun kendi dosyalarından {count} resim, yeni adla kopyalanır",
   "other": "{dst}: oyunun kendi dosyalarından {count} resim, yeni adla kopyalanır"
- }
+ },
+ "core.repaired_itself": "Otomatik olarak onarıldı: {summary}. Eski dosya yedeklendi; onarım Günlük üzerinden geri alınabilir. Bir modeli kendiniz silmediyseniz dosyanın sonu eksik olabilir: bu durumda kendi yedeğinizi geri yükleyin.",
+ "eng.modeldb.count_too_high": "{line}. satır, {col}. sütundaki model sayısı {count}, ancak dosya {held} modelden sonra bitiyor. Bir model elle silinip bu sayı azaltılmadığında tam olarak böyle görünür: oraya {held} yazın, dosya okunur. Hiçbir model bilerek silinmediyse dosyanın sonu eksiktir; bu durumda bir yedeği geri yükleyin",
+ "eng.modeldb.count_too_high_note": "{line}. satır, {col}. sütun: model sayısı {count} yazıyordu, dosyada {held} model var, bu yüzden şimdi {held} yazıyor"
 }

@@ -16843,5 +16843,8 @@
   "one": "{dst}: {count} imagen del propio juego, copiada con el nuevo nombre",
   "many": "{dst}: {count} de imágenes del propio juego, copiadas con el nuevo nombre",
   "other": "{dst}: {count} imágenes del propio juego, copiadas con el nuevo nombre"
- }
+ },
+ "core.repaired_itself": "Reparado automáticamente: {summary}. Se ha guardado una copia de seguridad del archivo anterior y puedes deshacer la reparación desde el Historial. Si no has borrado ningún modelo, puede que falte el final del archivo: en ese caso, restaura tu propia copia de seguridad.",
+ "eng.modeldb.count_too_high": "El número de modelos en la línea {line}, columna {col} es {count}, y el archivo termina después de {held}. Si se borra un modelo a mano sin reducir ese número, el resultado es exactamente este: escribe {held} ahí y el archivo se podrá leer. Si no se borró ningún modelo a propósito, falta el final del archivo; en ese caso, restaura una copia de seguridad",
+ "eng.modeldb.count_too_high_note": "línea {line}, columna {col}: el número de modelos era {count} y el archivo contiene {held}, así que ahora es {held}"
 }
