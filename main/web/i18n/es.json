@@ -16497,7 +16497,7 @@
   "many": "¿Dar Testudo a {count} unidades de {mod}? Puedes quitarla con una sola acción de deshacer en el registro."
  },
  "testudo.way_vanilla": "En lugar de Muro de lanzas",
- "testudo.way_vanilla_note": "El botón Muro de lanzas activa Testudo. La unidad no tiene una postura normal: con el modo guardia desactivado, todos los soldados siguen sosteniendo el escudo en alto.",
+ "testudo.way_vanilla_note": "El botón Muro de lanzas es el Testudo, y el modo guardia es su techo: actívalo. Cuando está desactivado, solo la última fila levanta sus escudos y el resto los sostiene delante de sí. La unidad no tiene una postura normal.",
  "testudo.way_eop_new_note": "Un botón de Testudo la activa y desactiva; al desactivarla, la unidad vuelve a la normalidad. Añade una segunda entrada al archivo de unidades.",
  "testudo.way_eop_wall": "En lugar de Muro de escudos",
  "testudo.sides_title": "Los soldados de los extremos izquierdo y derecho orientan los escudos hacia fuera. Quedan mejor protegidos por los lados y algo menos desde arriba.",

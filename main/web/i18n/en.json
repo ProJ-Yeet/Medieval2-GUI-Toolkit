@@ -14533,7 +14533,7 @@
 "testudo.has": "has a testudo already",
 "testudo.how": "How it is used in battle",
 "testudo.way_vanilla": "In place of Spear Wall",
-"testudo.way_vanilla_note": "The Spear Wall button is the testudo. The unit has no normal stance: with guard mode off, every man still holds his shield up.",
+"testudo.way_vanilla_note": "The Spear Wall button is the testudo, and guard mode is its roof: switch it on. With it off, only the last row lifts its shields and the rest hold them in front. The unit has no normal stance.",
 "testudo.way_eop_new": "An ability of its own",
 "testudo.way_eop_new_note": "A Testudo button turns it on and off, and off is a normal unit. Adds a second entry to the unit file.",
 "testudo.way_eop_wall": "In place of Shield Wall",

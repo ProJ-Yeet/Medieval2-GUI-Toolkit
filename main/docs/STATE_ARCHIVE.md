@@ -15,6 +15,30 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-25: the five things left to see in M2EX
+
+One small mod built with the toolkit's own writers, muted, on the user's word; all five
+are right in the game.
+
+- **Dismount** (143d): the button puts the knights on foot as the unit `dismount_as`
+  names: its attack 13 and sword for their 10 and lance, on its skeleton.
+- **The testudo in place of Spear Wall** (142, `vanilla`): wall and roof, but the roof
+  is whole only with guard mode on; off, only the last row lifts its shields. The note
+  in the window said every man does; put right in every language.
+- **A joined action** (after 143): idle, then the strike, then idle, with no jump. Feet
+  as in the game's own two actions, also where they dip into a slope. Undone after.
+- **A widened town and castle** (141, 1.6): walls closed, gates on their roads, men
+  walk in through the streets.
+- **Light Bake** (118): the feudal knights beside themselves baked, default settings:
+  9% darker on average, rivets and mail raised. On a PBR chest plate the difference
+  *Flip normal map green* makes is too small to say which way round it should be.
+
+How: `--debug.bypass_to_custom=<battle>`; a script in `script/modules` moves the battle
+on by `::battle.current().phase`, puts units before the camera (`placeAt`, with
+`cameraRestrict` off) and presses Dismount (`::ui.hud.useAbility`). Traps: a battle on a
+sea tile stops the game in its opening camera; a unit of another faction's has no skin
+and is not drawn.
+
 ## 2026-12-25: a damaged battle_models.modeldb, from a report to a window (report #25)
 
 `ago_beta` lost a model to a hand edit and kept the count at the top of the file. The read

@@ -1148,6 +1148,9 @@
   ],
   "eng.modeldb.name_mid_word": [
    "character"
+  ],
+  "testudo.way_vanilla_note": [
+   "wall"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Postać może mieć po jednym akcesorium każdego typu. Nowe akcesorium zastąpi więc właśnie to.",
@@ -16705,7 +16708,7 @@
  "testudo.has": "ma już formację Testudo",
  "testudo.how": "Działanie w bitwie",
  "testudo.way_vanilla": "Zamiast Mur Włóczni",
- "testudo.way_vanilla_note": "Przycisk Mur Włóczni uruchamia formację Testudo. Jednostka nie ma zwykłego ustawienia: gdy tryb straży jest wyłączony, każdy żołnierz nadal trzyma tarczę w górze.",
+ "testudo.way_vanilla_note": "Przycisk Mur Włóczni to testudo, a tryb straży stanowi dach tej formacji: włącz go. Gdy jest wyłączony, tylko ostatni rząd podnosi tarcze, a pozostali trzymają je przed sobą. Jednostka nie ma zwykłej postawy.",
  "testudo.way_eop_new": "Osobna umiejętność",
  "testudo.way_eop_wall": "Zamiast Mur Tarcz",
  "testudo.way_eop_wall_note": "Ten sam przycisk, bez drugiego wpisu. Nowsze rozwiązanie: widać je tylko częściowo w bitwie.",

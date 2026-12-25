@@ -15256,7 +15256,7 @@
  "home.testudo_note": "前排举起盾牌墙，后排举起盾牌顶，用于你选择的部队。写入前会显示阵型。可在日志中撤销。",
  "testudo.intro": "选择配有盾牌的部队。前排举起盾牌墙，后排举起盾牌顶。动作由各部队自身的动画拼合而成，并根据其盾牌、头盔和身高调整。",
  "testudo.way_vanilla": "替换长矛墙",
- "testudo.way_vanilla_note": "长矛墙按钮就是 Testudo。部队没有普通姿态：关闭警戒模式时，每名士兵仍会举起盾牌。",
+ "testudo.way_vanilla_note": "长矛墙按钮就是 Testudo，警戒模式是它的屋顶：请将其开启。关闭时，只有最后一排举起盾牌，其余士兵把盾牌持在身前。部队没有普通姿态。",
  "testudo.way_eop_wall": "替换盾墙",
  "testudo.sides_title": "位于左右两端的士兵将盾牌朝外举起。侧面防护更强，上方防护稍弱。",
  "testudo.num_phalanx_missiles": "所有长矛墙",

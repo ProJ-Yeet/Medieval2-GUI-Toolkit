@@ -15952,7 +15952,7 @@
  "eng.testudomotion.small_shield": "der Schild ist zu klein, um ihn über dem Kopf des Mannes zu halten",
  "testudo.default_name": "Testudo",
  "testudo.way_vanilla": "Anstelle des Speerwalls",
- "testudo.way_vanilla_note": "Die Speerwall-Schaltfläche aktiviert das Testudo. Die Einheit hat keine normale Haltung: Bei ausgeschaltetem Wachmodus hält jeder Mann seinen Schild weiterhin hoch.",
+ "testudo.way_vanilla_note": "Die Speerwall-Schaltfläche ist das Testudo, und der Wachmodus ist sein Dach: Schalte ihn ein. Bei ausgeschaltetem Wachmodus hebt nur die letzte Reihe ihre Schilde, der Rest hält sie vor sich. Die Einheit hat keine normale Haltung.",
  "testudo.way_eop_new_note": "Eine Testudo-Schaltfläche schaltet es ein und aus. Im ausgeschalteten Zustand verhält sich die Einheit normal. Fügt der Einheitendatei einen zweiten Eintrag hinzu.",
  "testudo.way_eop_wall": "Anstelle des Schildwalls",
  "testudo.sides_title": "Die Männer an den linken und rechten Rändern drehen ihre Schilde nach außen. Besser von den Seiten geschützt, etwas weniger von oben.",

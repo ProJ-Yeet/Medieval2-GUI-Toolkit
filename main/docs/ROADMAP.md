@@ -1285,8 +1285,8 @@ textures, with shadows (the Armory's own bake does that for project objects).
 
 Still to do:
 
-* Try it on a real PBR asset with `_s` and `_n` maps, at 2048 and 4096, and
-  look at the result in the game. If bumps read pressed in, the default of
+* Light Bake seen in the game on a game unit, 2026-12-25. Still to try: a real
+  PBR asset with `_s` and `_n` maps, at 2048 and 4096. If bumps read pressed in, the default of
   *Flip normal map green* in `armlit.RANGES` / `ARM_LIT_DEFAULT` is the wrong
   way round for those assets.
 * **Done 2026-11-25:** shadows, the spec map and the normal map drawn live.

@@ -16112,7 +16112,7 @@
  "eng.testudomotion.small_shield": "le bouclier est trop petit pour couvrir la tête du soldat",
  "testudo.default_name": "Testudo",
  "testudo.way_vanilla": "Remplace le Mur de lances",
- "testudo.way_vanilla_note": "Le bouton Mur de lances active la formation Testudo. L'unité n'a pas de posture normale : même sans mode garde, chaque soldat garde son bouclier levé.",
+ "testudo.way_vanilla_note": "Le bouton Mur de lances est le testudo, et le mode garde en est le toit : activez-le. Quand il est désactivé, seule la dernière rangée lève ses boucliers et les autres les tiennent devant eux. L'unité n'a pas de posture normale.",
  "testudo.way_eop_new_note": "Un bouton Testudo l'active et la désactive. Une fois désactivée, l'unité reprend son comportement normal. Ajoute une deuxième entrée au fichier de l'unité.",
  "testudo.way_eop_wall": "Remplace le Mur de boucliers",
  "testudo.arrows_fixed": "Fixée à 4, comme pour tout Mur de lances dans le jeu. Chaque point équivaut à un point d'armure.",

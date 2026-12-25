@@ -15423,7 +15423,7 @@
  "home.testudo_note": "Seçtiğin birimler için önde bir kalkan duvarı, arkada kalkanlardan bir çatı. Herhangi bir şey yazılmadan önce dizilişi gösterir. Geri alma işlemi kayıtta.",
  "testudo.intro": "Kalkan taşıyan birimleri seç. Ön sıra kalkan duvarı tutar, arka sıralar kalkan çatısı tutar. Hareketler her birimin kendi animasyonlarından yapılır ve kalkanına, miğerine ve boyuna göre ayarlanır.",
  "testudo.way_vanilla": "Mızrak Duvarı yerine",
- "testudo.way_vanilla_note": "Mızrak Duvarı düğmesi testudo olur. Birimin normal duruşu yoktur: nöbet modu kapalıyken de herkes kalkanını kaldırır.",
+ "testudo.way_vanilla_note": "Mızrak Duvarı düğmesi testudodur, nöbet modu da onun çatısıdır: onu açın. Kapalıyken yalnızca son sıra kalkanlarını kaldırır, geri kalanlar önlerinde tutar. Birimin normal duruşu yoktur.",
  "testudo.way_eop_new_note": "Testudo düğmesi bunu açıp kapatır; kapalıyken birim normaldir. Birim dosyasına ikinci bir girdi ekler.",
  "testudo.way_eop_wall": "Kalkan Duvarı yerine",
  "testudo.sides_title": "Sol ve sağ kenardaki askerler kalkanlarını dışa çevirir. Yanlardan daha iyi, yukarıdan biraz daha az korunurlar.",
