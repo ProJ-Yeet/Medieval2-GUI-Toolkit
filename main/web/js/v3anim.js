@@ -398,6 +398,7 @@ async function v3AnimInit(){
   if(v3.host === 'awsView' && typeof awsIdle === 'function') awsIdle();
   if(v3.host === 'mtV3' && typeof mtIdle === 'function') mtIdle();
   if(v3.line) v3LineIdle();
+  if(v3.host === 'akV3') akReady();                    // 149: the keyframe editor
 }
 
 /* 2026-12-09, the Models editor's Animations tab (animtab.js): the set that
@@ -412,7 +413,7 @@ function v3AnimWantSet(want){
   return false;
 }
 function v3AnimWantPlay(){
-  const sk = v3AnimSk(), row = sk && (sk.actions || []).find(r => r.playable);
+  const sk = v3AnimSk(), row = v3AnimRow(akBackKey()) || sk && (sk.actions || []).find(r => r.playable);
   if(row) v3AnimPick(v3AnimKey(row));
 }
 /* The tab's entry is open already: only the skeleton changes. */
@@ -789,7 +790,8 @@ function v3AnimWeaponsOn(on){
    action on a strip under the scrubber, and the editor for a loose file. */
 function v3AnimPlayHtml(){
   const a = v3.anim;
-  return `<div class="v3btns v3play">
+  return `${v3.host === 'atV3' && a.edit && !a.seqOn && !a.ms3d ? `<button class="primary" onclick="akOpenEditor()" title="${ttA('ak.open_title')}">${tt('ak.open')}</button>` : ''}
+    <div class="v3btns v3play">
       <button onclick="v3AnimPlay()" class="${a.playing?'on':''}">${a.playing?tt('v3anim.pause'):tt('v3anim.play')}</button>
       <input type="range" id="v3atime" min="0" max="1000" value="${v3AnimFrac()}"
         oninput="v3AnimScrub(this.value)" title="${ttA('v3anim.scrub_through_the_action')}">
@@ -1047,8 +1049,10 @@ function v3AnimStep(){
     v3AnimCrewStep(g, root);
   }
   v3aSkin(g, pose, a.bind, a.map, a.pos, a.nrm, shift);
+  a.shift = shift;
   a.bonePts = pose.map(b => b.p.map((v, k) => v + shift[k]));
   a.boneRot = pose.map(b => b.m);
+  if(v3.host === 'akV3') akFollow();
   if(v3.line) v3LineStep(pose, shift, !!root);
   v3AnimTwinStep(g);
   const gl = v3.gl;

@@ -40,7 +40,8 @@ function renderAnimTab(){
   count.textContent = a.list ? ttN('animtab.n_skeletons', (a.list.skeletons || []).length) : '';
   main.innerHTML = bmdbTabsHtml('') + `<div class="bmsplit" id="atSplit">
     <div class="bmmain">
-      <div class="dbhead"><h2>${tt('animtab.title')}</h2>${atModSelHtml()}</div>
+      <div class="dbhead"><h2>${tt('animtab.title')}</h2>${atModSelHtml()}
+        <button class="primary" onclick="akOpenEditor()" title="${ttA('ak.open_title')}">${tt('ak.open')}</button></div>
       ${atModNote()}
       <div class="count">${tt('animtab.intro')}</div>
       <input type="search" class="atfind" value="${esc(a.find)}" placeholder="${ttA('animtab.find')}"

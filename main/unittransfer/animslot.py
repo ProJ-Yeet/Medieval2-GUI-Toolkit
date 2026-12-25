@@ -523,13 +523,15 @@ def from_ms3d(data: bytes, template: casanim.Animation, name: str = "") -> Tuple
 
 def plan_edit(mod, skeleton: str, slot: int, edits: Optional[Dict], name: str = "",
               rel: str = "", keep_rebuildable: bool = True, ms3d: bytes = b"",
-              ms3d_name: str = "") -> SlotPlan:
+              ms3d_name: str = "", into: Optional[int] = None) -> SlotPlan:
     """Save the editor's ``edits`` to ``skeleton``'s ``slot`` into the mod's
     own pack. The action edited is the pack's (what the game plays), the
     loose file ``rel`` under ``data/`` when the editor opened one, or a
     MilkShape animation dropped on the slot (``ms3d``, its bytes, 128f).
     ``name`` is the new file's name; it goes under
-    ``animations/edited/<skeleton>/``."""
+    ``animations/edited/<skeleton>/``. ``into`` is another slot to put it in
+    (Phase 149), ``slot`` left as it is: a filled one keeps its own hit, sounds
+    and turn limits, an empty one takes those of ``slot``."""
     p = SlotPlan(kind="edit", mod=mod, skeleton=skeleton, slot=int(slot),
                  action=skelslots.label(int(slot)) if 0 <= int(slot) < animpack.SKELETON_SLOTS else "")
     if not rel and not ms3d and not any((v not in (None, "", 1) if k == "speed" else v not in (None, "", [], {}, False))
@@ -545,6 +547,9 @@ def plan_edit(mod, skeleton: str, slot: int, edits: Optional[Dict], name: str = 
             raise SlotError(_i18n.msg("eng.animslot.leaves_empty_there_is_no_action", "{name} leaves {x} empty; there is no action to edit", name=sk_entry.name, x=p.action or p.slot))
         p.old_path = cur.path
         nq = _rot_bones(packs, sk, p.slot)
+        put = p.slot if into is None else int(into)
+        if not 0 <= put < len(sk.slots):
+            raise SlotError(_i18n.msg("eng.animkit.no_slot", "there is no slot {slot}", slot=put))
         if rel:
             src = Path(mod.data) / rel
             if not src.is_file():
@@ -573,13 +578,21 @@ def plan_edit(mod, skeleton: str, slot: int, edits: Optional[Dict], name: str = 
                 p.source = ms3d_name or ".ms3d"
         after = _slot_of(packs, (edits or {}).get("join"), sk, nq) if (edits or {}).get("join") else None
         edited = animedit.apply_edits(base, edits, after and after[1])
-        p.data, p.scale = pack_for(packs, sk, p.slot, edited), sk.scale or 1.0
+        p.data, p.scale = pack_for(packs, sk, put, edited), sk.scale or 1.0
     except (SlotError, animpack.PackError, casanim.AnimError, animedit.EditError,
             animloose.LooseError, ValueError, TypeError) as exc:
         p.errors.append(str(exc))
         return p
     nf = animpack.PackedAnimation(p.data).frames
     p.new_slot = _with_cues(cur, base.key_times, edits or {}, nf, after) if not (rel or ms3d) else _retime(cur, 0, 1.0, nf)
+    if put != p.slot:
+        there = sk.slots[put]
+        if there is not None:
+            p.new_slot = _retime(there, 0, 1.0, nf)
+        p.slot, p.action, p.old_path = put, skelslots.label(put), there.path if there is not None else ""
+    impact = ((edits or {}).get("baked") or {}).get("impact")
+    if impact is not None:
+        p.new_slot.impact_frame = max(0, min(nf - 1, int(impact)))
     default = Path(ms3d_name.replace("\\", "/")).stem if ms3d and ms3d_name else Path(cur.path.replace("\\", "/")).stem + "_edited"
     stem = (name or default).strip().replace("\\", "/")
     stem = stem.rsplit("/", 1)[-1]

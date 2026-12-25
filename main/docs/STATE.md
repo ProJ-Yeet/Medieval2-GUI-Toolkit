@@ -52,11 +52,17 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 - Three suggestions from skorpio10 (pivot axis, bones in the animation editor, texture
   names and folders); PR #2 and #3; undo brings the compiled text back.
 
+- **The keyframe editor, 2026-12-26** (149a-d; asked for by the user): *Keyframe editor* in the
+  Animations tab poses an action by hand, by the IK rig's handles or bone by bone, fills in the
+  frames between the keys and saves it over the action, onto another or into an empty slot. Men,
+  riders, archers and horses. Tried on DaC and saved into a copy; not yet seen in the game.
+
 ## Phase status
 | Phase | Status | Note |
 |---|---|---|
 | 88, the languages | parked | by the user, 2026-12-09; new strings still go into every started language |
 | Rome 1 to Rome 8 | in-progress | Rome: Total War in the toolkit and units ported both ways; Rome 1, 2 and 3 are done, Rome 4 (edit Rome, and transfer inside it) is next |
+| 149, the keyframe editor | in-progress | a-d built; the hit and sounds dragged, a rider on his mount, keys as a project, and a look in the game are left |
 | 118, 119, 124, 128 | open ends | listed in `ROADMAP.md` under *What else is open* |
 
 ## In-progress detail

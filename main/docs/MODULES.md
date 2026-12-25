@@ -320,6 +320,8 @@ Plain scripts sharing one global scope, loaded in the order `web/index.html` lis
 
 | Script | |
 |---|---|
+| `akcore.js` | The keyframe editor's arithmetic (Phase 149a): keys on a skeleton's bones, the frames between them filled in, and the limbs' IK |
+| `akedit.js` | The keyframe editor (Phase 149b): a battle animation posed by hand |
 | `ancillaries.js` | Ancillaries mode: export_descr_ancillaries.txt, both halves |
 | `animtab.js` | The Animations tab of the Models editor (2026-12-09, on the user's word: "turn our animation editor into a new submenu inside models editor") |
 | `applog.js` | What the page did, for a problem report (the tester's notes on Armory Studio: "a detailed log system, a button to send it directly to you, with a box to write notes in") |

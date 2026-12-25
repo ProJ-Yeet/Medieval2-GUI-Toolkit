@@ -9,6 +9,8 @@ an edit changes what it says it changes and nothing else.
 
 The edits, applied in this order whatever order they are given in::
 
+    baked     {frames, bones, impact} every frame of it anew, from the keyframe
+                                      editor (Phase 149): see :func:`_baked`
     keys      [{bone, key, euler}]    set a bone's rotation at one key outright,
                                       the key numbered as the file has it
     trim      [first key, last key]   keep that stretch; its times start at 0
@@ -63,6 +65,10 @@ REPACK_NOTE = (
     "not override a path the pack holds: this file reaches the game only when "
     "the packs are removed and the game rebuilds them from descr_skeleton.txt. "
     "To change what the game plays now, save the edit into the pack.")
+
+
+#: the longest animation the keyframe editor may make: a minute
+MAX_FRAMES = 1201
 
 
 class EditError(ValueError):
@@ -158,6 +164,15 @@ def moments(times, edits: Optional[Dict]):
     away at the key that closed up, one past the end at the end (before a join)."""
     e, times = edits or {}, list(times)
     keys = len(times)
+    if e.get("baked"):
+        # every frame is new: a moment stays with the frame made from its own
+        # (``map``), or as far through the action as it was
+        last, end = int(e["baked"]["frames"]) - 1, times[-1] or 1.0
+        came = [float(v) for v in e["baked"].get("map") or []]
+        when = lambda key: times[max(0, min(keys - 1, int(key)))]
+        if len(came) != last + 1:
+            return lambda key: when(key) / end * last * 0.05
+        return lambda key: next((f for f, x in enumerate(came) if x >= when(key) / 0.05 - 1e-3), last) * 0.05
     lo, hi = (int(e["trim"][0]), int(e["trim"][1])) if e.get("trim") else (0, keys - 1)
     c0, c1 = (int(e["cut"][0]), int(e["cut"][1])) if e.get("cut") else (keys, -1)
     keep = [k for k in range(lo, hi + 1) if not c0 <= k <= c1]
@@ -221,12 +236,58 @@ def _joined(a: casanim.Animation, b: casanim.Animation, blend: float) -> casanim
     return out
 
 
+def _baked(a: casanim.Animation, baked: Dict) -> None:
+    """``a`` with every frame given anew, on the engine's 20 a second::
+
+        {"frames": 41, "bones": {"bone_pelvis": {"rot": [[x, y, z, w], ...],
+                                                 "pos": [[x, y, z], ...]}, ...}}
+
+    ``pos`` is the offset from the bone's pivot, as the file keys it, and may be
+    left out: the bone then sits at its pivot. A bone not named keeps its first
+    key. ``map``, which frame of the action each one was made from, moves the
+    sounds and the hit (:func:`moments`); ``impact``, the frame a blow lands on
+    when it was set by hand, is :mod:`animslot`'s."""
+    bones = baked.get("bones") or {}
+    try:
+        n = int(baked.get("frames") or 0)
+    except (TypeError, ValueError):
+        n = 0
+    if not 2 <= n <= MAX_FRAMES or not isinstance(bones, dict) or not bones:
+        raise EditError(_i18n.msg("eng.animedit.baked_frames", "an animation has 2 to {most} frames, and this has {n}", most=MAX_FRAMES, n=n))
+    named = {}
+    for name, b in bones.items():
+        t = _track(a, name)
+        keys = {}
+        for what, width in (("rot", 4), ("pos", 3)):
+            rows = (b or {}).get(what) or []
+            flat = [float(v) for row in rows for v in row]
+            if (rows or what == "rot") and (len(rows) != n or len(flat) != n * width or not all(map(math.isfinite, flat))):
+                raise EditError(_i18n.msg("eng.animedit.baked_bone", "{bone} does not have {n} whole frames", bone=t.name, n=n))
+            keys[what] = flat
+        if any(sum(v * v for v in keys["rot"][i:i + 4]) < 1e-6 for i in range(0, n * 4, 4)):
+            raise EditError(_i18n.msg("eng.animedit.baked_bone", "{bone} does not have {n} whole frames", bone=t.name, n=n))
+        named[t.name] = keys
+    for t in a.tracks:
+        keys = named.get(t.name)
+        if keys is None:
+            t.rot, t.pos = t.rot[:4], t.pos[:3]
+            continue
+        t.rot = array("f")
+        for i in range(0, n * 4, 4):
+            t.rot.extend(_norm(keys["rot"][i:i + 4]))
+        t.pos = array("f", keys["pos"])
+    a.key_times = array("f", [i * 0.05 for i in range(n)])
+    a.length = a.key_times[-1]
+
+
 def apply_edits(anim: casanim.Animation, edits: Optional[Dict],
                 other: Optional[casanim.Animation] = None) -> casanim.Animation:
     """A copy of ``anim`` with ``edits`` done to it; ``anim`` is left alone.
     ``other`` is the action a ``join`` names, on the same bones."""
     a = copy.deepcopy(anim)
     e = edits or {}
+    if e.get("baked"):
+        _baked(a, e["baked"])
     keys = len(a.key_times)
 
     for kv in e.get("keys") or []:

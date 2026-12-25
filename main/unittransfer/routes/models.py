@@ -513,7 +513,8 @@ class ModelsRoutes:
                 plan = animslot.plan_edit(
                     mod, skel, slot, body.get("edits") if isinstance(body.get("edits"), dict) else {},
                     name=str(body.get("name") or ""), rel=str(body.get("rel") or ""), keep_rebuildable=keep,
-                    ms3d=ms3d, ms3d_name=ms3d_name)
+                    ms3d=ms3d, ms3d_name=ms3d_name,
+                    into=int(body["into"]) if body.get("into") is not None else None)
             elif action in ("bring_plan", "bring_apply"):
                 plan = animslot.plan_bring(mod, skel, slot, self.registry.get(str(body.get("source") or "")),
                                            str(body.get("source_skeleton") or ""), keep_rebuildable=keep)

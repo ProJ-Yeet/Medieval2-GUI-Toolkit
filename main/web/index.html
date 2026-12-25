@@ -2318,6 +2318,53 @@
   .atrow{display:flex;justify-content:space-between;gap:8px;text-align:left;padding:4px 8px}
   .atrow.on{outline:2px solid var(--accent,#c9a24a)}
   .atrow .atname{font-family:var(--mono,monospace);overflow:hidden;text-overflow:ellipsis}
+  /* 149: the keyframe editor, over the whole window */
+  .ak{position:fixed;inset:0;z-index:28;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}
+  .aktop{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--edge);background:var(--panel)}
+  .akgap{flex:1}
+  .akmid{flex:1;display:flex;min-height:0}
+  .akstage{flex:1;position:relative;min-width:0;overflow:hidden}
+  .akstage.grab canvas{cursor:pointer}
+  .akv3{position:absolute;inset:0}
+  .akv3 .v3side,.akv3 .v3grip,.akv3 .v3hint{display:none!important}
+  .akv3 .v3wrap{height:100%;flex-wrap:nowrap}
+  .akv3 .v3stage{flex:1 1 auto!important;min-width:0;min-height:0!important;height:100%!important;border:0;border-radius:0}
+  #akOver{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .akhint{position:absolute;left:12px;bottom:8px;font-size:12px;color:var(--dim);pointer-events:none;text-shadow:0 1px 3px #000}
+  .akside{flex:0 0 310px;overflow:auto;padding:4px 12px 14px;border-left:1px solid var(--edge);background:var(--panel)}
+  .akside section{display:flex;flex-direction:column;gap:7px;padding:9px 0;border-bottom:1px solid var(--edge)}
+  .akside section:last-child{border-bottom:0}
+  .akside h4{margin:0;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+  .akside .count{font-size:11.5px;line-height:1.45}
+  .akside .v3f input{font-size:13px;padding:5px 7px}
+  .akseg{display:flex}
+  .akseg button{flex:1;border-radius:0;margin-left:-1px;padding:6px 4px;font-size:12.5px}
+  .akseg button:first-child{border-radius:6px 0 0 6px;margin-left:0} .akseg button:last-child{border-radius:0 6px 6px 0}
+  .akseg button.on{background:var(--accent);color:#1a1a1a;border-color:var(--accent)}
+  .akticks{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px}
+  .akbone{display:flex;flex-direction:column;gap:5px;padding:7px 8px;border:1px solid var(--edge);border-radius:6px;font-size:12.5px}
+  .aknums{display:grid;grid-template-columns:52px repeat(3,minmax(0,1fr));gap:4px;align-items:center;font-size:11.5px;color:var(--dim)}
+  .aknums input{width:100%;padding:3px 4px;font-size:12px}
+  .aklib{display:flex;gap:5px} .aklib select{flex:1;min-width:0;font-size:12px;padding:4px}
+  .akposes{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:190px;overflow:auto}
+  .akposes button{font-size:11.5px;padding:4px 6px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .aktime{border-top:1px solid var(--edge);background:var(--panel);padding:7px 12px 10px;user-select:none}
+  .akbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;margin-bottom:6px}
+  .akbar input[type=number]{width:62px;padding:3px 5px} .akbar select{padding:3px 5px;font-size:12.5px}
+  .akplay{min-width:74px}
+  .akrows{position:relative}
+  .akrow{display:flex;align-items:center;height:20px}
+  .aklab{flex:0 0 104px;font-size:11.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .aklane{position:relative;flex:1;height:100%;margin-right:8px;border-bottom:1px solid var(--edge);cursor:pointer;touch-action:none}
+  .akrow.all .aklab{color:var(--ink)} .akrow.all .aklane{background:var(--panel2)}
+  .akrow.ruler .aklane span{position:absolute;transform:translateX(-50%);font-size:10px;color:var(--dim);top:3px}
+  .akrow.ruler .aklane i{position:absolute;bottom:0;height:7px}
+  .akkey{position:absolute;top:50%;width:11px;height:11px;margin:-6px 0 0 -6px;transform:rotate(45deg);background:var(--accent);border:1px solid #14171c;border-radius:2px;cursor:ew-resize}
+  .akkey:hover{background:#fff} .akkey.on{background:#fff;box-shadow:0 0 0 2px var(--accent)}
+  .akkey.ghost{opacity:.35;pointer-events:none}
+  .akheadbox{position:absolute;left:104px;right:8px;top:0;bottom:0;pointer-events:none}
+  .akhead{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent2)}
+  .akhead::before{content:'';position:absolute;top:0;left:-4px;border:5px solid transparent;border-top-color:var(--accent2)}
   .cradpic{width:100%;border:1px solid var(--edge);border-radius:6px;margin:6px 0}
   /* 143d: several models in one unit */
   .mupanel{margin-top:8px;padding:8px 10px;border:1px solid var(--edge);border-radius:6px}
@@ -4630,6 +4677,9 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 <script src="js/cgrig.js"></script>
 <!-- 55b: after viewer3d.js, whose v3 state and tick it hooks into. -->
 <script src="js/v3anim.js"></script>
+<!-- 149: the keyframe editor, over both and the kit's rigs. -->
+<script src="js/akcore.js"></script>
+<script src="js/akedit.js"></script>
 <!-- 133: after both, whose drawing and posing it uses. -->
 <script src="js/v3line.js"></script>
 <!-- M18: after viewer3d.js, which owns the matrix helpers it shares. -->

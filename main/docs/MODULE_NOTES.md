@@ -137,3 +137,12 @@ every module in [MODULES.md](MODULES.md).
   packer leaves the named `.tga` at zero bytes and the real DDS beside it as
   `<name>.tga.dds`, so "the file exists" is not "the file has a picture in
   it". 1,171 of the 1,174 zero-byte files on the installed mods are that.
+- `web/js/akcore.js` - **before changing how frames are filled in.** The page fills
+  them in and sends every one (`edits.baked`), so there is no second copy of the
+  arithmetic in Python to keep in step. On a key's own frame a kept foot is not
+  solved for (`akPoseAt`): the key is the pose as it was left, and solving it again
+  would undo a leg turned by hand. A clip opened and not touched has to pack back to
+  what the pack plays; `tests/test_akbake.py` holds that.
+- `animloose.to_packed` - **before moving a man's hips sideways or ahead.** For every
+  action but `default` the engine turns the hips' x and z into the unit's own travel,
+  so a lunge moves the man on the field, and the place of the first frame is lost.

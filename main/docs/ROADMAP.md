@@ -1026,6 +1026,45 @@ through the port Phases 81 to 86 built.
 map. Measure each on Rome's files first; several formats look the same and none has been
 tried. Not needed for porting units.
 
+## Phase 149 - the keyframe editor
+
+Asked for by the user on 2026-12-25: "a very easy to use animations editor that uses both our
+ik rigs and the exiting bones to create new animations or edit existing ones where you can
+keyframe them and it will automatically interpolate between em". The editor of Phase 57 sets
+one bone's angles at one key by number; this is a screen to pose a man by hand.
+
+**How it works.** *Keyframe editor* in the Models editor's Animations tab opens the action on
+the whole window: the model, a timeline under it, a panel beside it. Pull a hand, a foot, the
+hips; the pose is a key at that frame, and the frames between keys are filled in.
+
+* **Three ways to start.** *The action* keeps the motion and lays the keys over it as
+  differences, eased in from the keys around them (a first key gets a key of no change at each
+  end). *Its key poses* turns the motion into as few keys as follow it: within 18, 8 or 3 cm
+  (*Few keys*, *Some*, *Many*), a fast attack of 33 frames in 10, 16 or 25. *One pose* starts
+  from the pose on the screen, for a new animation.
+* **Two sets of handles, one skeleton.** *IK rig*: the card maker's controllers (hips, chest,
+  head, shoulders, hands, elbows, feet, knees). *Bones*: every joint. Both write the same bone
+  turns. The kit's own armature is not used for dragging, because an action cannot be read back
+  into it: the limbs are solved on the mod's skeleton, so opening an action and touching
+  nothing gives the same action back. The kit's rigs and their 212 poses come in as poses.
+* **IK between the keys too.** A foot (or hand) that is *kept in place* has its place in the
+  world filled in between keys and its limb solved to it on every frame, so a planted foot
+  does not slide while the hips move.
+* **One implementation.** The page fills the frames in and sends them whole (`edits.baked`);
+  `animedit` puts them in, and `animslot` packs, retimes the hit and the sounds, backs up,
+  logs and undoes as for every other edit.
+
+| Piece | What | State |
+|---|---|---|
+| 149a | `akcore.js`: parts, filling in, the limbs' IK, keeping in place, key poses out of a motion, mirror; run under node | built 2026-12-26 |
+| 149b | `akedit.js`: the screen, handles, rings, timeline, keys, undo, a draft kept in the browser | built 2026-12-26 |
+| 149c | `edits.baked`; saved over the action, onto another one or into an empty slot | built 2026-12-26 |
+| 149d | The kit's poses, mirror, copy and paste | built 2026-12-26 |
+| 149e | The hit and the sounds dragged on the timeline; two hands on one weapon; the frames before and after shown faint | |
+| 149f | A rider on his mount while he is posed, the mount's own handles; weapon bones | |
+| 149g | Keys kept as a project on the disk, to reopen or share; an action joined on from another | |
+| 149h | Seen in the game: an action changed, and a new one in an empty slot | |
+
 ## Dismounted men keep the lance in hand - found 2026-12-25
 
 In M2EX a unit with `dismount_as` fights on foot with the named unit's weapon and
