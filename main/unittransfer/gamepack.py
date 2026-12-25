@@ -36,6 +36,17 @@ then the blocks, file after file. A file is cut into 64 KB pieces and each is
 packed on its own with LZO1X; a block whose packed size equals its own size was
 stored as it is. All 37,168 files of the seven packs read out at the size their
 record gives (``tests/test_gamepack.py`` keeps a sample of that).
+
+Rome: Total War's ``packs/*.pak``
+---------------------------------
+Another container, read by :class:`RomePack` (phase Rome 1), nothing in it packed::
+
+    char[4]  magic          PAK0
+    uint32   name length    of the names below, in characters
+    uint32   file count     n
+    names, one a file       UTF-16, NUL ended, ``DATA\\...`` in capitals
+    uint32   n of them      where each file ends in the archive; the first
+                            starts after this table, the next where it ended
 """
 from __future__ import annotations
 
@@ -221,6 +232,32 @@ class GamePack:
         return bytes(out)
 
 
+class RomePack(GamePack):
+    """One of Rome's ``.pak`` files, asked the same way."""
+
+    def __init__(self, path: Path):
+        self.path = Path(path)
+        st = self.path.stat()
+        self.stamp = (st.st_size, st.st_mtime_ns)
+        with open(self.path, "rb") as f:
+            head = f.read(12)
+            if len(head) < 12 or head[:4] != b"PAK0":
+                raise PackError(_i18n.msg("eng.gamepack.not_a_pack", "{name} is not a PACK file", name=self.path.name))
+            length, count = struct.unpack_from("<II", head, 4)
+            names = f.read(2 * length).decode("utf-16-le").split("\0")[:count]
+            ends = struct.unpack(f"<{count}I", f.read(4 * count))
+            starts = (f.tell(),) + ends[:-1]
+        self.entries = {}
+        for name, start, end in zip(names, starts, ends):
+            self.entries.setdefault(name.replace("\\", "/").lower(), (start, 0, end - start, end - start))
+
+    def read(self, name: str) -> bytes:
+        offset, _first, size, _packed = self.entries[name.lower()]
+        with open(self.path, "rb") as f:
+            f.seek(offset)
+            return f.read(size)
+
+
 # ---------------------------------------------------------------------------
 # a game's packs, and the one lookup
 
@@ -235,11 +272,11 @@ RECHECK_SECONDS = 1.0
 
 
 def pack_paths(root: Path) -> List[Path]:
-    """``<root>/packs/*.pack``, ``data_0`` to ``data_4`` first, by name."""
-    folder = Path(root) / "packs"
-    if not folder.is_dir():
-        return []
-    found = [p for p in folder.iterdir() if p.suffix.lower() == ".pack" and p.is_file()]
+    """``<root>/packs/*.pack``, ``data_0`` to ``data_4`` first, by name; Rome's
+    are ``<root>/data/packs/*.pak``."""
+    found = [p for folder, ext in (("packs", ".pack"), ("data/packs", ".pak"))
+             if (Path(root) / folder).is_dir()
+             for p in (Path(root) / folder).iterdir() if p.suffix.lower() == ext and p.is_file()]
     return sorted(found, key=lambda p: (not p.name.lower().startswith("data_"), p.name.lower()))
 
 
@@ -268,7 +305,7 @@ def packs(root) -> List[GamePack]:
         out = []
         for p in paths:
             try:
-                out.append(GamePack(p))
+                out.append((RomePack if p.suffix.lower() == ".pak" else GamePack)(p))
             except (OSError, PackError, struct.error, ValueError) as e:
                 log.warning("pack %s not read: %s", p, e)
         _PACKS[key] = (stamp, out, time.monotonic())

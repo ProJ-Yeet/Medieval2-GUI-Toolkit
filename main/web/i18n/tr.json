@@ -5113,7 +5113,6 @@
  "eng.cas.is_a_battle_mesh_not_a": "{name} bir savaş .mesh'idir, bir strat-map .cas değil - Unittransfer.mesh bunu okuyor",
  "eng.cas.is_not_a_medieval_ii_model": "{name} bir Medieval II model dosyası değil (ilk baytlar: {x} )",
  "eng.cas.its_bones_all_sit_at_the": "kemiklerinin tamamı başlangıç noktasında yer aldığından yanında herhangi bir iskelete rastlanmadığı için parçaları üst üste gelecek şekilde depolanmış olarak çizilmiştir.",
- "eng.cas.its_header_is_version_version_g": "başlık, {version:g} sürümüdür ve bu okuyucunun bildiği düzen 3.02'den başlar - düğüm adları {version2:g}'nin onları koyduğu yerde değildir",
  "eng.cas.its_meshes_come_to_base_vertices": "{name} : {objects_n} mesh, 16 bitlik endekslerin adlandırabildiğinin ötesinde {base:} köşe noktası'ye gelir",
  "eng.cas.material_names_which_is_not_a": "malzeme {materials_n}, bir doku yolu olmayan {texture} adını verir - bu malzemenin sayfası dosyanın yanında değil içindedir",
  "eng.cas.mesh_asks_for_material_of": "mesh {name}, {materials_n}'nin {material} malzemesini ister",

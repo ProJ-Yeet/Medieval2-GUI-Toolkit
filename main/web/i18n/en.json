@@ -4926,7 +4926,6 @@
 "eng.cas.is_a_battle_mesh_not_a": "{name} is a battle .mesh, not a strat-map .cas - unittransfer.mesh reads that one",
 "eng.cas.is_not_a_medieval_ii_model": "{name} is not a Medieval II model file (first bytes: {x})",
 "eng.cas.its_bones_all_sit_at_the": "its bones all sit at the origin and no skeleton was found beside it, so it is drawn as stored, its pieces on top of one another",
-"eng.cas.its_header_is_version_version_g": "its header is version {version:g}, and the layout this reader knows starts at 3.02 - the node names are not where {version2:g} puts them",
 "eng.cas.its_meshes_come_to_base_vertices": "{name}: its {objects_n} meshes come to {base:,} vertices, past what 16-bit indices can name",
 "eng.cas.material_names_which_is_not_a": "material {materials_n} names {texture}, which is not a texture path - this material's sheet is inside the file rather than beside it",
 "eng.cas.mesh_asks_for_material_of": "mesh {name} asks for material {material} of {materials_n}",

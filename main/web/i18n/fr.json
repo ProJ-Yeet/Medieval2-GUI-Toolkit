@@ -5482,7 +5482,6 @@
  "eng.cas.is_a_battle_mesh_not_a": "{name} est un maillage de bataille .mesh, pas un .cas de carte stratégique ; unittransfer.mesh permet de le lire",
  "eng.cas.is_not_a_medieval_ii_model": "{name} n’est pas un fichier de modèle Medieval II (premiers octets : {x})",
  "eng.cas.its_bones_all_sit_at_the": "tous ses os sont à l’origine et aucun squelette n’a été trouvé à côté ; il est donc dessiné tel qu’enregistré, avec ses pièces superposées",
- "eng.cas.its_header_is_version_version_g": "son en-tête est de version {version:g}, mais la structure connue de ce lecteur commence à 3.02 ; les noms de nœuds ne sont pas à l’emplacement prévu par {version2:g}",
  "eng.cas.its_meshes_come_to_base_vertices": "{name} : ses {objects_n} maillages totalisent {base:} sommets, au-delà des possibilités d’indices de 16 bits",
  "eng.cas.material_names_which_is_not_a": "le matériau {materials_n} désigne {texture}, qui n’est pas un chemin de texture ; sa planche est intégrée au fichier et non placée à côté",
  "eng.cas.mesh_asks_for_material_of": "le maillage {name} demande le matériau {material} sur {materials_n}",

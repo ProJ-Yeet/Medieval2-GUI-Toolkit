@@ -5876,7 +5876,6 @@
  "eng.cas.is_a_battle_mesh_not_a": "{name} to siatka bitewna.mesh, a nie plik.cas mapy kampanii; ten format odczytuje unittransfer.mesh",
  "eng.cas.is_not_a_medieval_ii_model": "{name} nie jest plikem modelu Medieval II (pierwsze bajty: {x})",
  "eng.cas.its_bones_all_sit_at_the": "Wszystkie kości znajdują się w początku układu współrzędnych, a obok nie znaleziono szkieletu. Model jest więc wyświetlany tak, jak go zapisano, z częściami nakładającymi się na siebie",
- "eng.cas.its_header_is_version_version_g": "Nagłówek ma wersję {version:g}, a układ obsługiwany przez ten czytnik zaczyna się od 3.02 — nazwy węzłów nie znajdują się tam, gdzie umieszcza je wersja {version2:g}",
  "eng.cas.its_meshes_come_to_base_vertices": "{name}: siatki (liczba: {objects_n}) mają łącznie {base:} wierzchołków, co przekracza zakres indeksów 16-bitowych",
  "eng.cas.material_names_which_is_not_a": "Materiał {materials_n} wskazuje {texture}, co nie jest ścieżką tekstury — arkusz tego materiału znajduje się wewnątrz pliku, a nie obok niego",
  "eng.cas.mesh_asks_for_material_of": "siatka {name} prosi o materiał {material} z {materials_n}",

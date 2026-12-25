@@ -5249,7 +5249,6 @@
  "eng.cas.is_a_battle_mesh_not_a": "{name} 是战斗 .mesh 网格，而非战略地图 .cas；应使用 unittransfer.mesh 读取",
  "eng.cas.is_not_a_medieval_ii_model": "{name} 不是 Medieval II 模型文件（起始字节为 {x}）",
  "eng.cas.its_bones_all_sit_at_the": "其骨骼均位于原点，旁边也未找到骨架，因此按存储状态绘制，各部件相互重叠",
- "eng.cas.its_header_is_version_version_g": "其文件头版本为 {version:g}，此读取器支持的布局始于 3.02；节点名称不在 {version2:g} 规定的位置",
  "eng.cas.its_meshes_come_to_base_vertices": "{name}：其 {objects_n} 个网格共有 {base:} 个顶点，超出 16 位索引可引用的范围",
  "eng.cas.material_names_which_is_not_a": "材质 {materials_n} 指定 {texture}，这不是贴图路径；此材质的贴图位于文件内部，而非文件旁边",
  "eng.cas.mesh_asks_for_material_of": "网格 {name} 引用第 {material} / {materials_n} 个材质",

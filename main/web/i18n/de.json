@@ -4845,7 +4845,6 @@
  "eng.cas.is_a_battle_mesh_not_a": "{name} ist ein Schlacht-.mesh, kein .cas der Kampagnenkarte - unittransfer.mesh liest jenes",
  "eng.cas.is_not_a_medieval_ii_model": "{name} ist keine Modelldatei von Medieval II (erste Bytes: {x})",
  "eng.cas.its_bones_all_sit_at_the": "alle Knochen liegen im Ursprung, und daneben wurde kein Skelett gefunden, daher wird es wie gespeichert gezeichnet, seine Teile übereinander",
- "eng.cas.its_header_is_version_version_g": "der Header hat Version {version:g}, und das Layout, das dieser Leser kennt, beginnt bei 3.02 - die Knotennamen stehen nicht dort, wo {version2:g} sie ablegt",
  "eng.cas.its_meshes_come_to_base_vertices": "{name}: seine {objects_n} Meshes ergeben {base:} Vertexe, mehr als 16-Bit-Indizes benennen können",
  "eng.cas.material_names_which_is_not_a": "Material {materials_n} nennt {texture}, was kein Texturpfad ist - das Sprite-Sheet dieses Materials liegt in der Datei, nicht daneben",
  "eng.cas.mesh_asks_for_material_of": "Mesh {name} verlangt Material {material} von {materials_n}",

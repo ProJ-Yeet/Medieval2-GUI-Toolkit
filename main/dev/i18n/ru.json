@@ -10911,7 +10911,6 @@
  "eng.cas.could_not_be_read": "Не удалось прочитать {name}: {exc}",
  "eng.cas.is_not_a_medieval_ii_model": "{name} не является файлом модели Medieval II (первые байты: {x})",
  "eng.cas.its_bones_all_sit_at_the": "все кости находятся в начале координат, а рядом не найден скелет, поэтому модель отображается как сохранена, с наложенными друг на друга частями",
- "eng.cas.its_header_is_version_version_g": "заголовок имеет версию {version:g}, а известная этому средству чтения структура начинается с 3.02; имена узлов находятся не там, где их размещает версия {version2:g}",
  "eng.cas.its_meshes_come_to_base_vertices": "{name}: меши ({objects_n}) содержат в сумме {base:} вершин, что превышает возможности 16-битных индексов",
  "eng.cas.material_names_which_is_not_a": "материал {materials_n} указывает {texture}, что не является путем к текстуре; лист этого материала находится внутри файла, а не рядом с ним",
  "eng.cas.mesh_asks_for_material_of": "меш {name} запрашивает материал {material} из {materials_n}",

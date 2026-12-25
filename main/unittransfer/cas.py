@@ -7,11 +7,14 @@ upstream's ``src/lib/casCodec.js`` documents a ``.cas`` as "uint32 numVerts, uin
 numFaces, no magic header", and every real file opens with a float, so its spec
 matches no file that exists. The layout below was read out of the bytes of the 484
 strat, terrain, effect and missile models installed here and checked against every
-one of them: **472 decode**, and the twelve that do not each say why by name -
-six are stamped version 2.19 or 2.23 and lay their header out differently, three
-are Third Age Reforged settlements whose own chunk size points past the end of a
-chunk, two are zero bytes long, and one is a material chunk one byte short of
-what it claims. Not one of them is a model this reader read wrongly and kept.
+one of them. The ones that do not decode say why by name: Third Age Reforged
+settlements whose own chunk size points past the end of a chunk, files of zero
+bytes, a material chunk one byte short of what it claims.
+
+**Rome: Total War writes the same format** (phase Rome 1), its soldiers included:
+a unit's model there is a skinned ``.cas``. Its files are older, 2.17 to 3.2, and
+the exporter added fields on the way, so what a version writes is :func:`_layout`.
+Measured on 1,176 of Rome's models and on Medieval II's few old ones.
 
 What a ``.cas`` is
 ------------------
@@ -23,17 +26,18 @@ with a material each, all in one file.
 
 The file, in order::
 
-    float32  version - 3.2 for most, and 2.19 to 3.21 across the installed set
+    float32  version - 3.2 for most, and 2.17 to 3.21 across the installed set
     uint32   38, uint32 9, uint32 0        - constant in every file measured
     float32  the scene's length in seconds
     uint32   1, uint32 0                   - constant
     22 bytes scene settings: two RGB triples (light and ambient) and a count
-    uint32   node count, uint16 pad
+    uint32   node count, uint16 pad          - one byte before 3.05
     uint32   parent index, one per node after the root
     uint32   key count, then that many float32 key times, starting at 0.0
     per node: uint32 length, name with its NUL, then 5 uint32 (rotation and
               position key counts, their offsets into the key block, 0) and
-              the bone's properties string - 25 bytes when it is empty
+              the bone's properties string - 25 bytes when it is empty,
+              and no such string before 3.16
     the key block, when a node has keys: 16 bytes a rotation, 12 a position
     per node: 3 float32 - the node's pivot, relative to its parent
     then chunks to the end of the file:
@@ -43,8 +47,7 @@ The file, in order::
 in the middle of a run of 32-bit fields puts everything after them two bytes off
 the grid, which is why the node count sits at 0x32 and not at 0x30, and why two
 pad bytes follow it to put the parent table back on the grid. Nothing here is
-guesswork: :data:`NODE_COUNT_AT` is where the count is in every file from 3.02
-on, and a 2.x file is refused by version rather than read at the wrong offset.
+guesswork: :data:`NODE_COUNT_AT` is where the count is in every file.
 
 **The parent table is one index per node except the root**, and it reads exactly
 as a skeleton: on ``shadow_staff.cas`` it gives bone_pelvis the Scene Root,
@@ -53,11 +56,19 @@ That is the check that the header is being read correctly rather than plausibly.
 
 The chunk kinds
 ---------------
-Five kinds turn up, and every file has all five - empty ones included, which is
-what makes the chain checkable::
+The same kinds turn up in every file, empty ones included, which is what makes
+the chain checkable::
 
     1  static meshes      2  skinned meshes      5  materials
-    3, 8, 10             always empty in every file measured
+    3  the skin over a joint: Rome's officers, generals and heavy infantry
+       have it at the shoulders. A skinned object whose vertices sit between two
+       bones. To 3.05 the mesh names one bone before its 28 header bytes, and a
+       float32 per vertex after the positions is that bone's share, the rest its
+       parent's. From 3.12 that float is the other bone's share, and the other
+       bone and the bone follow it, a uint32 each per vertex. In both the
+       positions are relative to the bone, not to the other one
+    8, 10                 empty in every file measured
+    7                     only in some files, and its few contents not decoded
 
 An empty mesh chunk is 16 or 18 bytes - the 8-byte header, a zero object count,
 and the chunk's own trailer - so a static model still carries an empty *skinned*
@@ -68,8 +79,10 @@ were pinned down.
 An object, in either mesh chunk::
 
     uint32 length, name with its NUL
-    uint32 length, 3ds-max user properties with their NUL - usually just the NUL
-    37 bytes (static) or 28 bytes (skinned): a flag and the object's quaternion
+    uint32 length, 3ds-max user properties with their NUL - usually just the NUL;
+                   from 3.05
+    uint32 length, the object's group with its NUL - static only, from 3.0
+    32 bytes (static: a number, the quaternion, the place) or 28 (skinned)
     uint16 vertices, uint16 triangles, uint8 has UVs, uint8 has colours
     uint32 bone index per vertex          - skinned objects only
     float32 position, 3 per vertex
@@ -78,7 +91,7 @@ An object, in either mesh chunk::
     uint32  the material this object is painted with, or -1 for none
     float32 u, v per vertex               - only when the UV flag is set
     uint32  colour per vertex             - only when the colour flag is set
-    uint32  0
+    uint32  0                             - one byte before 3.18
 
 **The material index is the field that was nearly missed.** It sits between the
 indices and the UVs, reads 0 in three quarters of all objects, and would have
@@ -97,7 +110,7 @@ nothing else. UVs are stored as the renderer wants them, and are not doubled.
 
 What is measured and not decoded
 --------------------------------
-The 25 bytes after a node's name, the 37 or 28 bytes after an object's name
+The 25 bytes after a node's name, the 32 or 28 bytes after an object's strings
 beyond the quaternion, and the per-material tail past the two colours. They are
 constant or near-constant across every file here, they are counted so that a
 file that disagrees is caught rather than mis-read, and they are reported in
@@ -133,7 +146,7 @@ import sys
 from array import array
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import List, Optional, Sequence, Tuple
+from typing import List, NamedTuple, Optional, Sequence, Tuple
 
 from unittransfer import mesh
 from . import i18n as _i18n
@@ -146,22 +159,44 @@ NODE_COUNT_AT = 0x32
 #: refused by number rather than parsed into nonsense.
 MIN_VERSION, MAX_VERSION = 2.0, 4.0
 
-#: Bytes between an object's user-properties string and its vertex counts, by
-#: the chunk it is in. The static form carries nine floats - the object's
-#: quaternion is four of them - and the skinned form nine bytes fewer.
-OBJECT_HEADER = {1: 37, 2: 28}
+STATIC_MESHES, SKINNED_MESHES, JOINT_MESHES, MATERIALS = 1, 2, 3, 5
+MESHES = (STATIC_MESHES, SKINNED_MESHES, JOINT_MESHES)
 
-#: What a mesh chunk has after its last object, by chunk kind. The static
-#: trailer lost three bytes before version 3.17; :func:`_trailer` picks.
-CHUNK_TRAILER = {1: 6, 2: 4}
-CHUNK_TRAILER_OLD = {1: 3, 2: 4}
-TRAILER_VERSION = 3.17
 
-STATIC_MESHES, SKINNED_MESHES, MATERIALS = 1, 2, 5
+class _Layout(NamedTuple):
+    """What one exporter version writes: see :func:`_layout`."""
+
+    pad: int                    #: bytes between the node count and the parents
+    node_props: bool            #: a node ends in a properties string
+    object_props: bool          #: an object's name is followed by its properties
+    group: bool                 #: and a static one's by the name of its group
+    header: Tuple[int, int]     #: bytes before the vertex count: static, skinned
+    joint_each: bool            #: a joint's skin names its bones per vertex
+    tail: int                   #: bytes after an object
+    trailer: Tuple[int, int]    #: bytes after the last object: static, skinned
+
+
+#: ``(up to this version, layout)``. The bounds sit between the versions seen
+#: (2.17-2.2, 2.21-2.23, 3.0-3.02, 3.05-3.12, 3.16, 3.18-3.21), clear of the
+#: float32 each is stored as.
+_LAYOUTS = (
+    (2.205, _Layout(1, False, False, False, (4, 0), False, 1, (4, 4))),
+    (2.9, _Layout(1, False, False, False, (4, 0), False, 1, (6, 4))),
+    (3.04, _Layout(1, False, False, True, (32, 28), False, 1, (6, 4))),
+    (3.1, _Layout(2, False, True, True, (32, 28), False, 1, (6, 4))),
+    (3.14, _Layout(2, False, True, True, (32, 28), True, 1, (6, 4))),
+    (3.17, _Layout(2, True, True, True, (32, 28), True, 1, (6, 4))),
+    (math.inf, _Layout(2, True, True, True, (32, 28), True, 4, (6, 4))),
+)
+
+
+def _layout(version: float) -> _Layout:
+    return next(lay for upto, lay in _LAYOUTS if version < upto)
+
 
 #: Chunk kinds that are empty in every file measured. Named so that a file that
 #: puts something in one says so instead of being walked past.
-ALWAYS_EMPTY = (3, 8, 10)
+ALWAYS_EMPTY = (8, 10)
 
 #: Bytes a key takes in the key block: a rotation is a quaternion, a position
 #: three floats (the layout :mod:`unittransfer.casanim` reads).
@@ -225,7 +260,16 @@ class CasObject:
     colours: array = field(default_factory=lambda: array("I"))
     #: one node index per vertex on a skinned object, empty otherwise
     bones: array = field(default_factory=lambda: array("I"))
+    #: only on the skin over a joint (chunk 3): each vertex's second bone, and
+    #: the share, 0 to 1, that is :attr:`bones`' own; the rest is this one's
+    other_bones: array = field(default_factory=lambda: array("I"))
+    weights: array = field(default_factory=lambda: array("f"))
     indices: array = field(default_factory=lambda: array("H"))
+
+    @property
+    def kind(self) -> int:
+        """The chunk this mesh is written in."""
+        return JOINT_MESHES if self.weights else SKINNED_MESHES if self.skinned else STATIC_MESHES
 
     @property
     def vertices(self) -> int:
@@ -408,7 +452,8 @@ def _read_header(r: _Reader, out: CasScene) -> None:
     out.length = r.f32()
     r.p = NODE_COUNT_AT                         # over the two RGB triples
     nodes = r.count("the node count")
-    out._wire["pad"] = r.skip(2)                 # preserve exporter padding
+    lay = _layout(out.version)
+    out._wire["pad"] = r.skip(lay.pad)           # preserve exporter padding
     out.parents = [-1] + [r.u32() for _ in range(max(nodes - 1, 0))]
     keys = r.count("the key count")
     out.key_times = r.floats(keys)
@@ -423,16 +468,11 @@ def _read_header(r: _Reader, out: CasScene) -> None:
     block = 0
     for _ in range(nodes):
         name_start = r.p
-        try:
-            out.nodes.append(r.text())
-        except CasError:
-            # Six terrain models here - two bridges, two volcanoes, a river
-            # wall - are stamped 2.23 and lay their header out differently.
-            # Saying so by version beats a string length in the billions.
-            raise r.fail(_i18n.msg("eng.cas.its_header_is_version_version_g", "its header is version {version:g}, and the layout this reader knows starts at 3.02 - the node names are not where {version2:g} puts them", version=out.version, version2=out.version)) from None
+        out.nodes.append(r.text())
         name_end = r.p
         nrot, npos, roff, poff, zero = struct.unpack_from("<5I", r.skip(20), 0)
-        r.text()                                # the bone's properties
+        if lay.node_props:
+            r.text()                            # the bone's properties
         out._wire["nodes"].append((out.nodes[-1], r.d[name_start:name_end], r.d[name_end:r.p]))
         if nrot > len(out.key_times) or npos > len(out.key_times) or zero:
             raise r.fail(_i18n.msg("eng.cas.node_has_rotation_and_position_keys", "node {nodes} has {nrot} rotation and {npos} position keys of the file's {key_times_n}", nodes=repr(out.nodes[-1]), nrot=nrot, npos=npos, key_times_n=len(out.key_times)))
@@ -452,18 +492,23 @@ def _read_header(r: _Reader, out: CasScene) -> None:
 # the chunks
 
 
-def _trailer(version: float, kind: int) -> int:
-    table = CHUNK_TRAILER if version >= TRAILER_VERSION else CHUNK_TRAILER_OLD
-    return table[kind]
-
-
 def _read_object(r: _Reader, kind: int, out: CasScene) -> CasObject:
     """One mesh: its name, its counts, and the arrays those counts size."""
-    obj = CasObject(name="", skinned=(kind == SKINNED_MESHES))
+    obj = CasObject(name="", skinned=(kind != STATIC_MESHES))
     obj._wire = {}
     obj.name = _remember(r, obj, "name", r.text)
-    obj.properties = _remember(r, obj, "properties", r.text)
-    obj._wire["header"] = r.skip(OBJECT_HEADER[kind])
+    lay = _layout(out.version)
+    if lay.object_props:
+        obj.properties = _remember(r, obj, "properties", r.text)
+    header_at = r.p
+    if lay.group and not obj.skinned:
+        r.text()
+    if kind == JOINT_MESHES and not lay.joint_each:
+        joint = r.u32()
+        header_at = r.p
+    r.skip(lay.header[obj.skinned])
+    obj._wire["header"] = r.d[header_at:r.p]
+    obj._wire["layout"] = lay
     verts = r.u16()
     faces = r.u16()
     has_uvs = r.u8()
@@ -472,9 +517,19 @@ def _read_object(r: _Reader, kind: int, out: CasScene) -> CasObject:
     if has_uvs > 1 or has_colours > 1:
         raise r.fail(_i18n.msg("eng.cas.mesh_says_its_uv_flag_is", "mesh {name} says its UV flag is {has_uvs} and its colour flag is {has_colours}; both are 0 or 1 in every file measured, so the record is not where we think", name=repr(obj.name), has_uvs=has_uvs, has_colours=has_colours))
 
-    if obj.skinned:
+    if kind == SKINNED_MESHES:
         obj.bones = r.u32s(verts)
     obj.positions = r.floats(verts * 3)
+    if kind == JOINT_MESHES and lay.joint_each:
+        obj.weights = _remember(r, obj, "weights", lambda: array("f", [1 - w for w in r.floats(verts)]))
+        obj.other_bones = r.u32s(verts)
+        obj.bones = r.u32s(verts)
+    elif kind == JOINT_MESHES:
+        if joint >= len(out.nodes):
+            raise r.fail(_i18n.msg("eng.cas.mesh_weights_vertices_to_node_of", "mesh {name} weights vertices to node {stray} of {nodes_n}", name=repr(obj.name), stray=joint, nodes_n=len(out.nodes)))
+        obj.weights = r.floats(verts)
+        obj.other_bones = array("I", [max(out.parents[joint], 0)]) * verts
+        obj.bones = array("I", [joint]) * verts
     obj.normals = r.floats(verts * 3)
     obj.indices = r.u16s(faces * 3)
     material = r.u32()
@@ -483,7 +538,7 @@ def _read_object(r: _Reader, kind: int, out: CasScene) -> CasObject:
         obj.uvs = r.floats(verts * 2)
     if has_colours:
         obj.colours = r.u32s(verts)
-    obj._wire["tail"] = r.skip(4)                 # exporter object terminator
+    obj._wire["tail"] = r.skip(lay.tail)          # exporter object terminator
 
     if verts and obj.indices and max(obj.indices) >= verts:
         raise r.fail(_i18n.msg("eng.cas.mesh_indexes_vertex_of", "mesh {name} indexes vertex {max} of {verts}", name=repr(obj.name), max=max(obj.indices), verts=verts))
@@ -519,7 +574,7 @@ def _read_meshes(r: _Reader, kind: int, end: int, out: CasScene) -> None:
             out.notes.append(_i18n.msg("eng.cas.mesh_of_in_the_chunk_and", "{split} - mesh {x} of {count} in the {kind_name} chunk and every mesh after it was left out", split=str(exc).split(': ', 1)[-1], x=i + 1, count=count, kind_name=_kind_name(kind)))
             r.p = end
             return
-    want = _trailer(out.version, kind)
+    want = _layout(out.version).trailer[kind != STATIC_MESHES]
     if r.p + want != end:
         out._wire["partial"] = True
         out.notes.append(_i18n.msg("eng.cas.the_chunk_ends_at_byte_end", "the {kind_name} chunk ends at byte {end:,} and its {count} meshes end at {p:,}, {x:+,} bytes out - what was read may not be the whole of it", kind_name=_kind_name(kind), end=end, count=count, p=r.p, x=end - r.p - want))
@@ -528,7 +583,7 @@ def _read_meshes(r: _Reader, kind: int, end: int, out: CasScene) -> None:
 
 
 def _kind_name(kind: int) -> str:
-    return "skinned mesh" if kind == SKINNED_MESHES else "static mesh"
+    return "static mesh" if kind == STATIC_MESHES else "skinned mesh"
 
 
 def _looks_like_path(text: str) -> bool:
@@ -594,12 +649,12 @@ def _read_chunks(r: _Reader, out: CasScene) -> None:
             raise r.fail(_i18n.msg("eng.cas.the_chunk_at_byte_start_says", "the chunk at byte {start:,} says it is {size:,} bytes of the {d_n:,} in the file", start=start, size=size, d_n=len(r.d)))
         end = start + size
         out._wire["chunk_tail"] = b""
-        if kind in (STATIC_MESHES, SKINNED_MESHES):
+        if kind in MESHES:
             _read_meshes(r, kind, end, out)
         elif kind == MATERIALS:
             _read_materials(r, end, out)
         else:
-            if kind not in ALWAYS_EMPTY:
+            if kind not in ALWAYS_EMPTY and (kind != 7 or size > 12):
                 out.notes.append(_i18n.msg("eng.cas.chunk_kind_at_byte_start_is", "chunk kind {kind} at byte {start:,} is not one of the five this format writes; {size:,} bytes skipped", kind=kind, start=start, size=size))
             elif size > 20:
                 out.notes.append(_i18n.msg("eng.cas.chunk_kind_is_size_bytes_and", "chunk kind {kind} is {size:,} bytes and is empty in every file measured", kind=kind, size=size))
@@ -729,11 +784,12 @@ def _validate_write(scene):
         require(all(integer(c, 0, 0xffffffff) for c in obj.colours),
                 _i18n.msg("eng.cas.w_colour_value", "mesh {name} has a vertex colour that is not a 32-bit number", name=name))
         require(all(integer(i, 0, v - 1) for i in obj.indices), _i18n.msg("eng.cas.w_index", "mesh {name} has a triangle on a vertex it has not got", name=name))
-        require(len(obj.bones) == (v if obj.skinned else 0), _i18n.msg("eng.cas.w_bone_count", "mesh {name} needs one bone per vertex when skinned and none when not", name=name))
-        require(all(integer(b, 0, n - 1) for b in obj.bones), _i18n.msg("eng.cas.w_bone", "mesh {name} ties a vertex to a node the model has not got", name=name))
+        require(len(obj.bones) == (v if obj.skinned else 0) and len(obj.weights) in (0, len(obj.bones))
+                and len(obj.other_bones) == len(obj.weights), _i18n.msg("eng.cas.w_bone_count", "mesh {name} needs one bone per vertex when skinned and none when not", name=name))
+        require(all(integer(b, 0, n - 1) for b in (*obj.bones, *obj.other_bones)), _i18n.msg("eng.cas.w_bone", "mesh {name} ties a vertex to a node the model has not got", name=name))
         require(obj.material is None or integer(obj.material, 0, len(scene.materials) - 1),
                 _i18n.msg("eng.cas.w_material", "mesh {name} names material {material} of {materials_n}", name=name, material=obj.material, materials_n=len(scene.materials)))
-        for values, label in ((obj.positions, "positions"), (obj.normals, "normals"), (obj.uvs, "UVs")):
+        for values, label in ((obj.positions, "positions"), (obj.normals, "normals"), (obj.uvs, "UVs"), (obj.weights, "weights")):
             floats(values, _i18n.msg("eng.cas.w_mesh_label", "mesh {name}'s {label}", name=name, label=label))
     for mat in scene.materials:
         require(not mat.name, _i18n.msg("eng.cas.w_material_name", "external CAS textures have no material-name field; keep the material name empty"))
@@ -743,24 +799,35 @@ def _validate_write(scene):
         floats(mat.specular, "a specular colour")
 
 
-def _write_object(obj):
-    kind = SKINNED_MESHES if obj.skinned else STATIC_MESHES
+def _write_object(obj, lay):
     wire = getattr(obj, "_wire", {})
-    header = wire.get("header", b"")
-    if len(header) != OBJECT_HEADER[kind]:
-        # Static objects carry an identity quaternion after their zero fields;
+    # what was read is written back to the version it was read from only
+    same = wire.get("layout") == lay
+    header = wire["header"] if same else b""
+    if not same:
+        # Static objects carry an identity quaternion after a zero field;
         # skinned objects' transform block is zero in the measured exporter.
-        header = (bytes.fromhex("0100000000000000000000000000000000000000000000803f000000000000000000000000")
-                  if kind == STATIC_MESHES else b"\0" * 28)
+        if lay.group and not obj.skinned:
+            header = _text_bytes("")
+        header += (b"\0" * 16 + struct.pack("<f", 1.0) + b"\0" * 12 if lay.header[obj.skinned] == 32
+                   else b"\0" * lay.header[obj.skinned])
+    joint, blend = b"", b""
+    if obj.weights and lay.joint_each:
+        blend = (_encoded(obj, "weights", obj.weights, lambda v: _numbers([1 - w for w in v], "f"))
+                 + _numbers(obj.other_bones, "I") + _numbers(obj.bones, "I"))
+    elif obj.weights:
+        joint, blend = _numbers(obj.bones[:1], "I"), _numbers(obj.weights, "f")
     flags = wire.get("flags", (0, 0)) if obj.vertices == 0 else (bool(obj.uvs), bool(obj.colours))
     out = [_encoded(obj, "name", obj.name, _text_bytes),
-           _encoded(obj, "properties", obj.properties, _text_bytes), header,
+           _encoded(obj, "properties", obj.properties, _text_bytes) if lay.object_props else b"",
+           joint, header,
            struct.pack("<HHBB", obj.vertices, obj.triangles, *flags)]
-    if obj.skinned:
+    if obj.skinned and not obj.weights:
         out.append(_numbers(obj.bones, "I"))
-    out += [_numbers(obj.positions, "f"), _numbers(obj.normals, "f"),
+    out += [_numbers(obj.positions, "f"), blend, _numbers(obj.normals, "f"),
             _numbers(obj.indices, "H"), struct.pack("<I", NO_MATERIAL if obj.material is None else obj.material),
-            _numbers(obj.uvs, "f"), _numbers(obj.colours, "I"), wire.get("tail", b"\0" * 4)]
+            _numbers(obj.uvs, "f"), _numbers(obj.colours, "I"),
+            wire["tail"] if same else b"\0" * lay.tail]
     return b"".join(out)
 
 
@@ -811,17 +878,20 @@ def write_cas(scene: CasScene) -> bytes:
         raise CasError(_i18n.msg("eng.cas.w_baked_hierarchy", "this model carries baked animation, so its nodes and key times cannot change here (casanim edits those)"))
     try:
         version = scene.version or 3.2
+        lay = _layout(version)
         prefix = bytearray(wire.get("prefix", bytes.fromhex(
             "000000002600000009000000000000000000000001000000000000000000000100000000000000000000f107000000000000")))
         struct.pack_into("<f", prefix, 0, version)
         struct.pack_into("<f", prefix, 16, scene.length)
-        out = [bytes(prefix), struct.pack("<I", len(scene.nodes)), wire.get("pad", b"\0\0"),
+        out = [bytes(prefix), struct.pack("<I", len(scene.nodes)), wire.get("pad", b"").ljust(lay.pad, b"\0")[:lay.pad],
                _numbers(scene.parents[1:], "I"), struct.pack("<I", len(scene.key_times)), _numbers(scene.key_times, "f")]
         old_nodes = wire.get("nodes", [])
         for i, name in enumerate(scene.nodes):
             old = old_nodes[i] if i < len(old_nodes) else None
             out += [old[1] if old and old[0] == name else _text_bytes(name),
-                    old[2] if old else b"\0" * 20 + _text_bytes("")]
+                    (old[2] if old else b"\0" * 20)[:None if lay.node_props else 20]]
+            if lay.node_props and (not old or len(old[2]) == 20):
+                out.append(_text_bytes(""))
         out += [keys, _numbers(scene.pivots, "f")]
         # The last eight prefix bytes start the skeleton chunk (size, kind 0).
         # Preserve a noncanonical original declaration unless its layout grows.
@@ -831,12 +901,12 @@ def write_cas(scene: CasScene) -> bytes:
             out[0] = bytes(prefix)
         chunks = list(wire.get("chunks", []))
         kinds = [c[0] for c in chunks]
-        for kind in (STATIC_MESHES, SKINNED_MESHES, MATERIALS):
-            needed = (any((SKINNED_MESHES if o.skinned else STATIC_MESHES) == kind for o in scene.objects)
-                      if kind in OBJECT_HEADER else bool(scene.materials))
+        for kind in (*MESHES, MATERIALS):
+            needed = (any(o.kind == kind for o in scene.objects)
+                      if kind != MATERIALS else bool(scene.materials))
             if kind not in kinds and (not wire or needed):
                 # Keep even empty categories in fresh scene exports.
-                tail = b"\0" * _trailer(version, kind) if kind in OBJECT_HEADER else b""
+                tail = b"\0" * lay.trailer[kind != STATIC_MESHES] if kind != MATERIALS else b""
                 chunks.append((kind, b"", tail))
                 kinds.append(kind)
         if not wire:
@@ -858,19 +928,19 @@ def write_cas(scene: CasScene) -> bytes:
             target = original if 0 <= original < len(chunks) and chunks[original][0] == kind else last[kind]
             return target == i
         for i, (kind, raw, tail) in enumerate(chunks):
-            if kind in OBJECT_HEADER:
-                members = [o for o in scene.objects if (SKINNED_MESHES if o.skinned else STATIC_MESHES) == kind and belongs(o, kind, i)]
+            if kind in MESHES:
+                members = [o for o in scene.objects if o.kind == kind and belongs(o, kind, i)]
                 # A version change may alter the known static trailer width.
-                if len(tail) != _trailer(version, kind):
-                    tail = b"\0" * _trailer(version, kind)
-                # Known exporter trailers repeat the mesh count. Older static
-                # trailers and unrecognized source bytes remain opaque.
+                if len(tail) != lay.trailer[kind != STATIC_MESHES]:
+                    tail = b"\0" * lay.trailer[kind != STATIC_MESHES]
+                # Known exporter trailers repeat the mesh count. The shorter
+                # static ones and unrecognized source bytes remain opaque.
                 count_at = 2 if kind == STATIC_MESHES else 0
                 if len(tail) == count_at + 4:
                     old_count = struct.unpack_from("<I", raw, 8)[0] if raw else None
                     if not raw or struct.unpack_from("<I", tail, count_at)[0] == old_count:
                         tail = tail[:count_at] + struct.pack("<I", len(members))
-                payload = struct.pack("<I", len(members)) + b"".join(_write_object(o) for o in members) + tail
+                payload = struct.pack("<I", len(members)) + b"".join(_write_object(o, lay) for o in members) + tail
             elif kind == MATERIALS:
                 members = material_members[i]
                 payload = struct.pack("<I", len(members)) + b"".join(_write_material(m) for m in members) + tail

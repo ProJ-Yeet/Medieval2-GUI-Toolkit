@@ -17,13 +17,17 @@ def chunk(kind, payload):
 
 
 def fixture(*, unknown=False, baked=False, partial=False, version=3.2):
-    """Pack documented fields directly, independently of the production writer."""
+    """Pack documented fields directly, independently of the production writer.
+
+    3.02 is laid out as Rome's 3.02 files are: one byte after the node count, no
+    properties on a node or a mesh, one byte after a mesh."""
+    old = version < 3.04
     head = bytearray(50)
     struct.pack_into('<fIII fII', head, 0, version, 38, 9, 0, 2.0, 1, 0)
     head[28:50] = bytes(range(22))
-    data = bytes(head) + struct.pack('<IHII', 2, 0x4321, 0, 1) + struct.pack('<f', 0)
+    data = bytes(head) + struct.pack('<I', 2) + b'\x21\x43'[:1 if old else 2] + struct.pack('<II', 0, 1) + struct.pack('<f', 0)
     for i, name in enumerate(('Scene Root', 'bone_pelvis')):
-        data += text(name) + struct.pack('<5I', int(baked and i == 1), 0, 0, 0, 0) + text('node_prop' if i else '')
+        data += text(name) + struct.pack('<5I', int(baked and i == 1), 0, 0, 0, 0) + (b'' if old else text('node_prop' if i else ''))
     if baked:
         data += struct.pack('<4f', 0, 0, 0, 1)
     data += struct.pack('<6f', 0, 0, 0, 0.5, 1.5, -0.5)
@@ -31,8 +35,8 @@ def fixture(*, unknown=False, baked=False, partial=False, version=3.2):
     struct.pack_into('<II', header, 42, len(data) - 42, 0)
     data = bytes(header)
     for kind in (1, 2):
-        body = struct.pack('<I', 1) + text('static' if kind == 1 else 'skin') + text('Mass = 4')
-        body += bytes([0x61 + kind]) * (37 if kind == 1 else 28)
+        body = struct.pack('<I', 1) + text('static' if kind == 1 else 'skin') + (b'' if old else text('Mass = 4'))
+        body += text('Group01') + b'b' * 32 if kind == 1 else b'c' * 28
         body += struct.pack('<HHBB', 3, 1, 1, 1)
         if kind == 2:
             body += struct.pack('<3I', 1, 0, 1)
@@ -40,8 +44,8 @@ def fixture(*, unknown=False, baked=False, partial=False, version=3.2):
         body += struct.pack('<9f', 0, 0, 1, 0, 0, 1, 0, 0, 1)
         body += struct.pack('<3H', 0, 1, 2) + struct.pack('<I', 0)
         body += struct.pack('<6f', 0, 0, 1, 0, 0, 1)
-        body += struct.pack('<3I', 0xff001122, 0xff334455, 0xff667788) + b'TAIL'
-        body += b'UVWXYZ' if kind == 1 and version >= 3.17 else (b'UVW' if kind == 1 else b'ABCD')
+        body += struct.pack('<3I', 0xff001122, 0xff334455, 0xff667788) + (b'T' if old else b'TAIL')
+        body += b'UVWXYZ' if kind == 1 else b'ABCD'
         if partial and kind == 1:
             body = struct.pack('<I', 2) + body[4:]  # second advertised object is absent
         data += chunk(kind, body)
@@ -101,6 +105,27 @@ class CasWriterTests(unittest.TestCase):
                 self.assertEqual(getattr(actual, field), getattr(expected, field))
         self.assertFalse(out.notes)
 
+    def test_version_change_writes_that_version(self):
+        scene = self.decode(fixture(version=3.02))
+        scene.version = 3.2
+        out = self.roundtrip(scene)
+        self.assertFalse(out.notes)
+        self.assertEqual([o.positions for o in out.objects], [o.positions for o in scene.objects])
+
+    def test_skin_over_a_joint(self):
+        scene = self.decode()
+        scene.objects.append(cas.CasObject(name='shoulder', skinned=True, material=0, positions=array('f', range(9)), normals=array('f', [0, 0, 1] * 3), indices=array('H', [0, 1, 2]), bones=array('I', [1, 1, 1]), other_bones=array('I', [0, 0, 0]), weights=array('f', [0, 0.5, 1])))
+        for version in (3.02, 3.05, 3.12, 3.2):
+            scene.version = version
+            old = self.roundtrip(scene)
+            self.assertFalse(old.notes)
+            for field in ('bones', 'other_bones', 'weights', 'positions', 'normals'):
+                self.assertEqual(getattr(old.objects[2], field), getattr(scene.objects[2], field))
+        out = self.roundtrip(scene)
+        self.assertEqual([o.kind for o in out.objects], [1, 2, 3])
+        self.assertEqual(out.objects[2], scene.objects[2])
+        self.assertEqual(cas.write_cas(self.decode(cas.write_cas(out))), cas.write_cas(out))
+
     def test_edits_reserialize_all_known_fields(self):
         scene = self.decode()
         scene.length = 4.5
@@ -126,7 +151,7 @@ class CasWriterTests(unittest.TestCase):
             self.assertEqual(getattr(out, field), getattr(scene, field))
         self.assertEqual(out.objects[1], obj)
         self.assertEqual(out.materials[0], mat)
-        for opaque in (b'TAIL', b'UVWXYZ', b'ABCD', b'b' * 37, b'c' * 28, bytes(range(90,119)), b'node_prop'):
+        for opaque in (b'TAIL', b'UVWXYZ', b'ABCD', text('Group01') + b'b' * 32, b'c' * 28, bytes(range(90,119)), b'node_prop'):
             self.assertIn(opaque, raw)
         self.assertEqual(raw[20:42], fixture()[20:42])
         self.assertEqual(raw[46:50], fixture()[46:50])

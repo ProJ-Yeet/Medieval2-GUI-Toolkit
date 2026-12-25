@@ -963,6 +963,90 @@ rows, which became Phases 56-73 and 25-27. Their write-ups are in
 `ROADMAP_ARCHIVE.md`, with how the ratings were reconciled with the 2026-09-05
 triage board.
 
+## The Rome phases - scoped 2026-12-25
+
+Asked for by the user on 2026-12-25: the toolkit works on Rome: Total War too, and a
+unit can be ported from either game to the other. They are numbered Rome 1 to Rome 8
+so they do not mix with the numbered phases above.
+
+**What Rome means here.** The original game with Barbarian Invasion, as Steam installs
+it ("Rome Total War Collection"). Rome Remastered is a different set of files and is not
+covered; ask the user before taking it on.
+
+**Measured on that install, 2026-12-25**
+
+| Rome's file | Against Medieval II's | What the toolkit does with it today |
+|---|---|---|
+| `export_descr_unit.txt`, 265 units and Barbarian Invasion's 210 | the same format; no `armour_ug_*`, `banner`, `era`, `accent` or card folder lines | reads it |
+| `descr_model_battle.txt`, 211 models | takes the place of `battle_models.modeldb`: `model_flexi` lines a distance, one `texture` a faction | `modeltext.py` reads M2EX's file of that name, not these lines |
+| `models_unit/*.cas`, 811 | takes the place of `.mesh`: one bone a vertex but at the shoulders, one texture a man | `cas.py` reads them all since 2026-12-25; before that 267 were read whole, 115 in part and 429 not at all |
+| `*.tga.dds` | takes the place of `.texture` | plain DDS |
+| `packs/*.pak`, 8 archives | not the `.pack` format: `PAK0`, UTF-16 names, end offsets, nothing compressed | `gamepack.RomePack` since 2026-12-25 |
+| `animations/pack.idx` and `skeletons.idx` | the same container, versions 4 and 3 where Medieval II has 9 and 14 | not read |
+| a soldier's skeleton, 19 bones | 16 are Medieval II's by name and nearly by place (the shoulders differ most); Rome adds three cloak bones, Medieval II two collarbones, a jaw and an eyebrow | - |
+
+The last row is what makes a port practical: a Rome soldier can stand on Medieval II's
+own skeleton and play its animations, and the other way round, with nothing written into
+an animation pack.
+
+**Rules for all of them**
+
+- One parser a format still holds: `cas.py`, `edu.py`, `modeltext.py` and `animpack.py`
+  learn Rome's variant. No Rome copy of a module.
+- Which game a mod is for is read off its files (`Mod.game`), never asked.
+- Nothing changes for Medieval II: its suites stay green in every phase.
+- Rome's own `data/` is read only, as Medieval II's is.
+- What a port cannot carry over is said in the plan, before anything is written.
+
+**Rome 1 - read Rome's files.** The older `.cas` versions, the `.pak` archives,
+`descr_model_battle.txt`, the animation and skeleton packs.
+*Done when* every one on the install reads, and what is written back is the same bytes.
+*Built 2026-12-25:* the `.cas` versions (`cas._layout`; 1,176 of 1,176 open and write back to
+their own bytes, 37 with something left out, 2 of those among the 811 units) and the `.pak`
+archives. The test is `test_rome.py`. The reader's mistakes were Medieval II's too: a mesh before 3.18 ends in one
+byte, not four, so a file with several lost all but the first; 11 of its models open that did not.
+*Left:* the `model_flexi` lines of `descr_model_battle.txt` in `modeltext.py`, and versions 4
+and 3 of the animation and skeleton packs in `animpack.py`. A version 4 animation is
+`5 + frames * (16 nq + 12 np + 20) + 32` bytes on all 1,116 entries; a skeleton has not been
+taken apart.
+
+**Rome 2 - Rome in the toolkit.** Rome's folder in Settings, the game and the mod folders
+beside its `data/` (`bi` is one) in the mod list with the game's name on them, and screens
+that have nothing to show for Rome left out. Units, cards and names listed; models drawn
+and moving in the Models viewer.
+*Done when* every screen offered opens on Rome and on Barbarian Invasion.
+
+**Rome 3 - a Rome unit into Medieval II.** The first port, and before any editing of Rome
+because it writes only files the toolkit already writes. `.cas` to `.mesh` on Medieval II's
+skeleton (cloak bones joined to the torso), textures to `.texture` with a flat normal map,
+a `.modeldb` entry, the unit's lines translated, cards, name and description. The composer
+shows which Medieval II skeleton each Rome one becomes, and it can be changed.
+*Done when* a foot, a missile and a cavalry unit have been seen in a Medieval II battle.
+
+**Rome 4 - edit Rome, and transfer inside it.** Unit Editor, Bulk stats and Unit Transfer
+between Rome mods, with Rome's own limits: the list Phase 39 set aside because it was
+Rome's.
+*Done when* an edited and a transferred unit have been seen in Rome, and Undo puts back
+every byte.
+
+**Rome 5 - a Medieval II unit into Rome.** The harder direction, because Rome holds less:
+one body for every man (one variation is picked), one bone a vertex, one texture (figure
+and attachments put on one sheet), no armour levels, no normal map. Medieval II's lower
+LODs serve as Rome's models. Sprites are made for the far distance.
+*Done when* the same three kinds of unit have been seen in a Rome battle.
+
+**Rome 6 - mounts, elephants, chariots, animals and engines, both ways.** Look first in
+each game for what it still plays: Medieval II may have nothing for Rome's chariots, dogs
+and pigs, and the plan has to say so.
+
+**Rome 7 - animations across.** Only for a unit whose motion the other game has no match
+for, such as a pilum throw or a phalanx: its animations put into the other game's pack,
+through the port Phases 81 to 86 built.
+
+**Rome 8 - the campaign screens on Rome.** Buildings, traits, ancillaries, factions, the
+map. Measure each on Rome's files first; several formats look the same and none has been
+tried. Not needed for porting units.
+
 ## Dismounted men keep the lance in hand - found 2026-12-25
 
 In M2EX a unit with `dismount_as` fights on foot with the named unit's weapon and

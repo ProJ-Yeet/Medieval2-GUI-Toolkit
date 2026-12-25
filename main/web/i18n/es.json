@@ -5115,7 +5115,6 @@
  "eng.cas.is_a_battle_mesh_not_a": "{name} es una malla de batalla (.mesh), no un .cas de mapa estratégico: esa la lee unittransfer.mesh",
  "eng.cas.is_not_a_medieval_ii_model": "{name} no es un archivo de modelo de Medieval II (primeros bytes: {x})",
  "eng.cas.its_bones_all_sit_at_the": "todos sus huesos están en el origen y no se encontró ningún esqueleto a su lado, así que se dibuja tal como está guardado, con sus piezas unas encima de otras",
- "eng.cas.its_header_is_version_version_g": "su cabecera es la versión {version:g}, y el formato que conoce este lector empieza en 3.02: los nombres de nodo no están donde los pone {version2:g}",
  "eng.cas.its_meshes_come_to_base_vertices": "{name}: sus {objects_n} mallas suman {base:} vértices, más de lo que pueden nombrar los índices de 16 bits",
  "eng.cas.material_names_which_is_not_a": "el material {materials_n} nombra {texture}, que no es una ruta de textura: la hoja de este material está dentro del archivo y no a su lado",
  "eng.cas.mesh_asks_for_material_of": "la malla {name} pide el material {material} de {materials_n}",
