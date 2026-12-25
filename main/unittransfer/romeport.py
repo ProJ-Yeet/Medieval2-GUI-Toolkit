@@ -10,7 +10,8 @@ What becomes what:
 
 * **a model** (``.cas``) is a ``.mesh`` on the skeleton it will be played by, one a level of
   detail, through :func:`unittransfer.rome.battle_mesh`, which the viewer draws with too. The
-  two games' soldiers stand and hold their weapons alike, so nothing is turned or moved;
+  two games' soldiers stand alike and hold a sword, a spear and a bow alike. A javelin and a
+  shield they do not, seen in the first battle: :func:`_hold` turns those;
 * **his movements** are a soldier's of the destination: every set of skeletons its own units
   use is offered, the one for the same weapons first (:func:`_moves`). Rome's animations stay
   behind, so nothing is written into an animation pack;
@@ -30,18 +31,21 @@ import re
 import shutil
 import struct
 import threading
+from array import array
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from . import animpack, cas, config, edu, factions, localization, mesh, meshwrite, modeldb, modeltext, rome, sprites
+import numpy as np
+
+from . import animpack, animview, cas, config, edu, factions, localization, mesh, meshwrite, modeldb, modeltext, rome, skelslots, sprites
 from . import i18n as _i18n
 from .armbake import NORMAL_FLAT, STANDARD_BONES
 from .mod import Mod, ModDataError
 
 #: Part of the cache's key: a change to what is written makes every unit anew.
-VERSION = 1
+VERSION = 3
 #: The furthest level of detail is drawn to here (a ``.modeldb`` distance, the square of
 #: 316): there is no far sprite to take over, and Rome's last model is a hundred triangles.
 FAR = 100000
@@ -243,6 +247,94 @@ def _table(m: mesh.MeshFile, bow: bool) -> None:
     m.bone_ids, m.bones, m.bone_links = bytes(ids), [n for n, _s in STANDARD_BONES], [s for _n, s in STANDARD_BONES]
 
 
+#: Where the plain game's shields are in the T-pose: strapped to the outside of the left
+#: forearm, the middle of the Mailed Knights' and the Town Militia's.
+SHIELD_AT = (-0.75, 0.60, -0.03)
+
+
+def _stance(mod: Mod, skeleton: str, bone: str) -> np.ndarray:
+    """How a Rome skeleton's bone is turned as its man stands ready, as a matrix; no turn at
+    all for a skeleton with no such action."""
+    packs, _whose = animpack.packs_for(mod.data)
+    sk = packs.skeleton(skeleton) if packs is not None and skeleton else None
+    slot = next((s for i, s in sk.filled() if "ready" in skelslots.names(i, True)), None) if sk is not None else None
+    if slot is None:
+        return np.eye(3)
+    tracks = animview.read(mod.data, skeleton, path=slot.path).tracks
+    out = np.eye(3)
+    at = next((i for i, t in enumerate(tracks) if t.name.lower() == bone), -1)
+    while at >= 0:
+        x, y, z, w = tracks[at].rot[:4] if len(tracks[at].rot) else (0.0, 0.0, 0.0, 1.0)
+        out = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]) @ out
+        at = tracks[at].parent
+    return out
+
+
+def _part(m: mesh.MeshFile, name: str) -> Tuple[List[int], np.ndarray]:
+    """A part's vertices: their numbers, and their places a row each."""
+    at = sorted({v for g in m.groups if g.name == name for v in g.indices})
+    return at, np.array([m.positions[3 * v:3 * v + 3] for v in at]).reshape(-1, 3)
+
+
+def _shield_named(models: Sequence[mesh.MeshFile]) -> None:
+    """The shield is ``shield0`` on every level of detail. The Nile infantry's nearest model
+    calls it ``Plane01``: a part in the very place of the others' shield."""
+    boxes = [(p.min(axis=0), p.max(axis=0)) for p in (_part(m, "shield0")[1] for m in models) if len(p)]
+    for m in models if boxes else ():
+        if any(g.name == "shield0" for g in m.groups):
+            continue
+        for name in {g.name for g in m.groups}:
+            p = _part(m, name)[1]
+            if np.abs(p.min(axis=0) - boxes[0][0]).max() < 0.05 and np.abs(p.max(axis=0) - boxes[0][1]).max() < 0.05:
+                for g in m.groups:
+                    g.name = "shield0" if g.name == name else g.name
+                break
+
+
+def _hold(source: Mod, entry, m: mesh.MeshFile, bow: bool) -> Dict[str, Optional[Tuple[np.ndarray, np.ndarray, np.ndarray]]]:
+    """What a man holds otherwise in Medieval II, by part: a turn, about a point, to a point;
+    None for a part he has and holds alike.
+
+    * **A javelin.** Rome's comes to its point behind the hand and Medieval II's before it,
+      and his weapon skeleton turns it over as he makes ready: as it was, a pilum was carried
+      point down. One end is a point (a single vertex, no width) and the
+      other is not; a spear with a spike at both is held by its long side in both games.
+    * **A shield.** Rome's is held in the fist, so upright is along the forearm; Medieval II's
+      is strapped on, upright across it, its face to the outside. Which way was up and out is
+      read off the man himself as he stands ready in Rome, since a hoplite's hangs from the
+      forearm there too. A scutum left as it was lay on its side."""
+    out = {}
+    at, p = _part(m, "primaryactive0")
+    if at and not bow:
+        z = p[:, 2]
+        out["primaryactive0"] = None
+        width = [float(np.ptp(p[abs(z - e) < 0.02 * np.ptp(z)][:, :2], axis=0).max()) for e in (z.min(), z.max())]
+        if width[0] < 0.005 < width[1]:
+            hand = np.array([p[:, 0].mean(), p[:, 1].mean(), 0.0])
+            out["primaryactive0"] = (np.diag([1.0, -1.0, -1.0]), hand, hand)
+    at, p = _part(m, "shield0")
+    if len(at) > 3:
+        turned = _stance(source, entry.animations[0].primary_skeleton if entry.animations else "",
+                         m.bones[m.bone_ids[4 * at[0] + 2]].lower())
+        middle = (p.min(axis=0) + p.max(axis=0)) / 2
+        face = np.linalg.svd(p - p.mean(axis=0))[2][2]
+        face = face if (turned @ face)[2] > 0 else -face            # to the enemy
+        up = turned[1] - face * float(turned[1] @ face)
+        up /= np.linalg.norm(up)
+        out["shield0"] = (np.array([np.cross(face, up), face, up]), middle, np.array(SHIELD_AT))
+    return out
+
+
+def _turned(m: mesh.MeshFile, hold: Dict[str, Optional[Tuple[np.ndarray, np.ndarray, np.ndarray]]]) -> None:
+    for name, (turn, about, to) in ((k, v) for k, v in hold.items() if v):
+        at, p = _part(m, name)
+        for v, place in zip(at, (p - about) @ turn.T + to if at else ()):
+            m.positions[3 * v:3 * v + 3] = array("f", place)
+            m.normals[3 * v:3 * v + 3] = array("f", turn @ np.array(m.normals[3 * v:3 * v + 3]))
+
+
 def _dxt5(dds: bytes) -> bytes:
     """A DXT3 picture as DXT5, which is all a ``.texture`` holds besides DXT1: the colours
     are the same bits, and sixteen written alphas become eight steps and an index each."""
@@ -287,16 +379,21 @@ def _model(source: Mod, dest: Mod, entry, row: dict, mounted: str, owners: Seque
     """One battle model's files written under ``data``, and its ``.modeldb`` entry."""
     packs, _whose = animpack.packs_for(dest.data)
     sk = packs.skeleton(_row(row, mounted).primary_skeleton)
-    lods, sheets = [], []
-    for i, (rel, distance) in enumerate(entry.lods):
+    models, lods, sheets, hold = [], [], [], {}
+    bow = _weapon(_row(row, mounted).primary_skeleton) == "bow"
+    for rel, _distance in entry.lods:
         src = factions.read_path(source, rel)
         if src is None:
             raise ModDataError(_i18n.msg("eng.mod.is_not_there", "{name}: {rel} is not there. {missing}", name=source.name, rel=rel, missing=""))
         try:
-            m = rome.battle_mesh(cas.read_cas(src), sk.bone_table(), row["man"], units=1)
+            models.append(rome.battle_mesh(cas.read_cas(src), sk.bone_table(), row["man"], units=1))
         except cas.CasError as e:
             raise ModDataError(str(e)) from e
-        _table(m, _weapon(_row(row, mounted).primary_skeleton) == "bow")
+    _shield_named(models)
+    for i, (m, (_rel, distance)) in enumerate(zip(models, entry.lods)):
+        hold = {**_hold(source, entry, m, bow), **hold}         # a part goes by the nearest model that has it
+        _turned(m, hold)
+        _table(m, bow)
         m.lod_name, m.format = f"characterlod{i}", "mesh"
         to = f"unit_models/{entry.name}_lod{i}.mesh"
         _write(data / to, meshwrite.write_mesh(m))

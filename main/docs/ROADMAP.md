@@ -172,7 +172,7 @@ finishes; the schedule holds only what is left.
 | 137 | Stats from tags | uncut |
 | Rome 1 | Rome: Total War's own files read: models, archives, model lists, animations and skeletons | uncut |
 | Rome 2 | Rome: Total War in the mod list: its units, cards and names, its models drawn and moving | uncut |
-| Rome 3 | A Rome unit into a Medieval II mod, through Unit Transfer | uncut, not yet seen in a battle |
+| Rome 3 | A Rome unit into a Medieval II mod, through Unit Transfer | uncut |
 
 Nothing below Phase 16 gates anything still to be built - the dependency rules
 that mattered while V2 was being built are recorded in the archive. What *does*
@@ -970,8 +970,8 @@ triage board.
 
 Asked for by the user on 2026-12-25: the toolkit works on Rome: Total War too, and a
 unit can be ported from either game to the other. They are numbered Rome 1 to Rome 8
-so they do not mix with the numbered phases above. Rome 1 and Rome 2 are done, their
-write-ups in `ROADMAP_ARCHIVE.md`.
+so they do not mix with the numbered phases above. Rome 1, Rome 2 and Rome 3 are done,
+their write-ups in `ROADMAP_ARCHIVE.md`.
 
 **What Rome means here.** The original game with Barbarian Invasion, as Steam installs
 it ("Rome Total War Collection"). Rome Remastered is a different set of files and is not
@@ -1001,12 +1001,6 @@ an animation pack.
 - Nothing changes for Medieval II: its suites stay green in every phase.
 - Rome's own `data/` is read only, as Medieval II's is.
 - What a port cannot carry over is said in the plan, before anything is written.
-
-**Rome 3 - a Rome unit into Medieval II.** Built 2026-12-25, write-up in
-`ROADMAP_ARCHIVE.md`. **Open: seen in a battle.** Ported soldiers play Medieval II's
-actions in the viewer; a foot, a missile and a cavalry unit still have to be seen in the
-game. The small mod for it is `C:/Games/M2EX/mods/rome_port_test`, made for this and to be
-deleted after.
 
 **Rome 4 - edit Rome, and transfer inside it.** Unit Editor, Bulk stats and Unit Transfer
 between Rome mods, with Rome's own limits: the list Phase 39 set aside because it was

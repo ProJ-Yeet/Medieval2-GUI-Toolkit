@@ -10,6 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+import numpy as np
+
 from tests import _minimod, _realmod, _tmp
 from unittransfer import animview, config, edu, mesh, modeldb, rome, romeport, sprites, transfer
 from unittransfer.armbake import STANDARD_BONES
@@ -141,6 +143,29 @@ else:
                              path=next(s.path for s in animview.packs_for(dest.data)[0].skeleton(e.animations[0].primary_skeleton).slots if s))
         body = {b for g, bones in held.items() for b in bones} - {"bone_weapon01"}
         check("  every bone he uses is in the action played", body <= {t.name.lower() for t in anim.tracks})
+    print("what Medieval II holds otherwise")
+    lods = lambda q: [mesh.read_mesh(q.mod.data / rel) for rel, _d in q.mod.modeldb.entries[0].lods]           # noqa: E731
+    size = lambda m, part: [round(float(b - a), 2) for a, b in zip(romeport._part(m, part)[1].min(0), romeport._part(m, part)[1].max(0))]  # noqa: E731
+    legion = lods(romeport.port(source, "roman hastati", dest))
+    pilum = romeport._part(legion[0], "primaryactive0")[1]
+    check("a pilum's point is before the hand, on every model", np.ptp(pilum[pilum[:, 2] > 0.98][:, :2], axis=0).max() < 0.005
+          and all(abs(size(m, "primaryactive0")[2] - 1.98) < 0.05 for m in legion))
+    wide, deep, high = size(legion[0], "shield0")
+    check(f"a scutum stands upright on the forearm, its face out ({wide} wide, {high} high)", high > 1.0 and wide < 0.6 and deep < 0.3
+          and all(size(m, "shield0")[2] > 1.0 for m in legion))
+    lit, m = [], legion[0]
+    for g in (g for g in m.groups if g.name == "shield0"):
+        for tri in zip(*[iter(g.indices)] * 3):
+            p0, p1, p2 = (np.array(m.positions[3 * v:3 * v + 3]) for v in tri)
+            face = np.cross(p1 - p0, p2 - p0)
+            lit.append(float(face @ sum(np.array(m.normals[3 * v:3 * v + 3]) for v in tri)) / 3 / np.linalg.norm(face))
+    check(f"its light with it: every face looks where its normals do ({len(lit)} faces)", len(lit) > 10 and min(lit) > 0.9)
+    nile = [size(m, "shield0") if romeport._part(m, "shield0")[0] else None for m in lods(romeport.port(source, "egyptian nile infantry", dest))]
+    check(f"the Nile infantry's too, whose nearest model calls it Plane01 ({nile})", None not in nile and all(s[2] > 0.95 and s[0] < 0.7 for s in nile))
+    spear = romeport._part(lods(romeport.port(source, "roman triarii", dest))[0], "primaryactive0")[1]
+    check("a spear with a spike at its foot is not turned", spear[:, 2].max() > 2 and spear[:, 2].min() > -1.2)
+    bow = romeport._part(lods(romeport.port(source, "greek archer", dest))[0], "primaryactive0")[1]
+    check("nor a bow", bow[:, 0].max() < -0.4)
     p = romeport.port(source, "roman hastati", dest, {"moves": {"roman_hastati": p.moves[0]["choices"][0]["id"]}})
     again = romeport.port(source, "roman hastati", dest)
     check("another pick is another mod, and the same one is made once",

@@ -15931,20 +15931,28 @@ unasked. `rome.py`, `Mod.game`, `test_rome_toolkit.py`.
   own): a later exporter, 3.22, writes its log before the node count. All 856 open now and
   write back to their own bytes.
 
-## Rome 3 - a Rome unit into Medieval II - BUILT 2026-12-25
+## Rome 3 - a Rome unit into Medieval II - DONE 2026-12-26
 
 Pick Rome (or a mod of its) as *From* in Unit Transfer and a unit goes into a Medieval II
 mod like any other: preview, faction map, field edits, a base unit, Apply, Undo.
-`romeport.py`, `test_romeport.py`. Not yet seen in a battle: that is open in `ROADMAP.md`.
+`romeport.py`, `test_romeport.py`. Seen in a battle in M2EX on 2026-12-26: Hastati,
+Greek archers, Equites and Triarii with their officers, standing, marching, charging and
+hand to hand until enemy units fled.
 
 * **The unit is made into a small Medieval II mod in the toolkit's cache and transferred from
   there**, as a unit pack is. No second planner: name conflicts, the faction map, relocation,
   backups and Undo are the transfer's own. The folder is named by a hash of everything the
   unit is made from, so what the preview planned is what Apply writes.
-* **Nothing is turned or moved.** Swords, spears, javelins, bows and shields lie in the T-pose
-  within a few centimetres of Medieval II's in both games. A weapon is hung from
-  `bone_weapon01` and a shield from the forearm, where the plain game hangs its own, so a
-  weapon skeleton turns the one in the grip and his moves suit the other.
+* **Swords, spears and bows lie in the T-pose where Medieval II's do**, within a few
+  centimetres, and are only hung from `bone_weapon01`, as the plain game's are. **A javelin
+  and a shield are held otherwise** (`_hold`), which only the first battle showed. Rome's
+  pilum comes to its point behind the hand and Medieval II's javelin before it, so the men
+  carried theirs point down: it is turned over. Rome's shield is held in the fist, upright
+  along the forearm, and Medieval II's is strapped upright across it, so a scutum lay on its
+  side: it is stood up by which way is up and out as the man stands ready in Rome, and put
+  where the plain game straps its own. Each part goes by the nearest model that has it, and
+  a shield that only one level of detail calls otherwise is given its name first (the Nile
+  infantry's nearest model says `Plane01`).
 * **He moves as a soldier of the destination.** Every set of skeletons its units use is on
   offer, scored by weapon, shield, speed and who rides with it, each with how many units use
   it; a goblin's, a dwarf's or a rider's is not proposed for a man on foot. Nothing is
@@ -15967,4 +15975,11 @@ mod like any other: preview, faction map, field edits, a base unit, Apply, Undo.
   sheet its own file names (74 of them).
 
 Tried: every other unit of Barbarian Invasion into Divide and Conquer and all of Rome's into
-the plain game, 279 in all, every sixth planned through to the end with nothing missing.
+the plain game, 284 in all, every sixth planned through to the end with nothing missing.
+Not seen: the throw and the shot from close by in the game (in the viewer they are right), a mod that reads the `.modeldb` (the battle was on M2EX's text models, whose entries
+the same transfer writes), M2TWEOP or the original game, and a camel rider.
+
+How the battle was run: a mod forked from the plain game, a `.cbx` with the four units
+(`FactionType` counts from 0 in the plain game's order), and a script on `battleTick` that
+moves the phases on, puts each unit before the camera and sends them in. A battle on a tile
+of the campaign map that is mostly water drowns both armies.
