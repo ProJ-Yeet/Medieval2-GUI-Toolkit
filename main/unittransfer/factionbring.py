@@ -719,7 +719,8 @@ def _lay_art(p: BringPlan, src_rf, frame_cards: bool) -> None:
     items: List[fc.AssetCopy] = []
     for hit in fc._asset_hits(p.src_mod, p.faction, _STAND_IN + p.faction, slots):
         dst = pat.sub(named, hit.dst)
-        if (mine / dst).exists():
+        # a campaign this mod does not have gets no folder with one picture in it
+        if (mine / dst).exists() or (dst.startswith("world/") and not (mine / dst).parent.is_dir()):
             continue
         items.append(fc.AssetCopy(hit.src, dst, hit.is_dir, hit.files, hit.bytes,
                                   root=str(p.src_mod.data)))

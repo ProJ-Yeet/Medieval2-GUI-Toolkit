@@ -38,7 +38,11 @@ only loose art was looked for; the game's archives have 106 (`factionclone.game_
 the unit cards only those of units the mod has). Renaming looked for the slot as a whole
 word, where `_` counts as a letter, so `faction_banner_sicily` and `symbol24_sicily_roll`
 stayed behind: 5 of 27 in Divide and Conquer. It uses the clone's rule now, and
-`descr_banners_new.xml`, which finds its pictures by path, follows.
+`descr_banners_new.xml`, which finds its pictures by path, follows. Doing the rename on a
+copy and running the faction audit on the result showed the next one: M2EX's text models
+(`descr_model_battle.txt`) were not renamed, so the faction's men had no skins. The
+picker's pictures beside a campaign's files (`leader_pic_<slot>`, `map_<slot>`) come along
+in a copy and a rename as well.
 
 **A trap for tests.** `config.save_settings` in a worktree is kept: a demo copy named
 there as the game made three suites fail on a mod with half its files.

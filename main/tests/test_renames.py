@@ -387,6 +387,9 @@ between = [f for r in renames.ART_ROOTS for f in (Path(mod.data) / r).rglob("*")
 missed = [f.name for f in between if not any(f.relative_to(mod.data).as_posix() == a.src
                                              or f.relative_to(mod.data).as_posix().startswith(a.src + "/") for a in loose)]
 check(f"so does the art with the slot between underscores ({len(between)} file(s)): {missed[:3]}", not missed)
+picker = [f.relative_to(mod.data).as_posix() for d in renames.campaign_dirs(mod) for f in Path(d).glob(f"*_{slot}.tga")]
+check(f"the faction picker's pictures beside a campaign's files come along ({len(picker)})",
+      picker and set(picker) <= {a.src for a in loose})
 flags = next((e.text for e in fp.written() if e.rel == "descr_banners_new.xml"), "")
 gone = [f'"{a.src.rsplit("/", 1)[-1]}"' for a in loose if a.src.startswith("banners/")]
 check("the banner list follows: its rows have the new name, and no path names a picture that moved",

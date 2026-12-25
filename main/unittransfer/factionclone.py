@@ -946,11 +946,15 @@ def _asset_hits(mod, src: str, new: str, slots=(),
                     key=len, reverse=True)
     rival_res = [(s, re.compile(_key_tok(s), re.I)) for s in rivals]
     out: List[AssetCopy] = []
-    for root in ART_ROOTS:
-        base = data / root
+    # the faction picker's own pictures (leader_pic_<slot>, map_<slot>) lie beside a campaign's
+    # files. Files only there: a campaign's folder may be called after a faction itself
+    from . import campstrat
+    places = [(data / r, "**/*") for r in ART_ROOTS]
+    places += [(data / campstrat.CAMPAIGN_DIR_REL / c, "*.tga") for c in campstrat.campaign_paths(mod)]
+    for base, found in places:
         if not base.exists():
             continue
-        for path in sorted(base.rglob("*")):
+        for path in sorted(base.glob(found)):
             name = path.name
             if not tok.search(name):
                 continue
