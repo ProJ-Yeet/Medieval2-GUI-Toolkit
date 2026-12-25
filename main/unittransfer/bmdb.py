@@ -509,8 +509,9 @@ def _descr_tokens(mod: Mod) -> Dict[str, str]:
     """
     out: Dict[str, str] = {}
     for path in sorted(mod.data.glob("descr_*.txt")):
-        if path.name.lower() in DESCR_SKIP:
-            continue
+        if path.name.lower() in DESCR_SKIP or (
+                mod.game == "rome" and path.name.lower() == "descr_model_battle.txt"):
+            continue                    # on Rome that is where the models are defined
         text = _read_text(path).lower()
         if not text:
             continue

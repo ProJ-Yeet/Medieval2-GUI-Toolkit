@@ -318,6 +318,8 @@ def game_root_of(mod=None) -> Optional[Path]:
     The game folder two above ``mods/<name>`` when it has ``packs/`` or a loose
     ``data/``, else the install the settings name (or the registry finds).
     """
+    if getattr(mod, "rome_root", None) is not None:
+        return mod.rome_root
     if mod is not None:
         root = Path(getattr(mod, "root", "") or "")
         up = root.parent.parent if root.parent.name.lower() == "mods" else None
@@ -407,6 +409,8 @@ def own_prefix(mod) -> str:
     lays it over the base game's.
     """
     root = Path(getattr(mod, "root", "") or "")
+    if getattr(mod, "rome_root", None) is not None:
+        return "data/" if root == mod.rome_root else ""
     if not (root / "packs").is_dir():
         return ""
     if root.parent.name.lower() == "mods":
@@ -473,6 +477,8 @@ def home_of(mod) -> Optional[Path]:
     """The game folder ``mod`` sits in (``<game>/mods/<name>``), or None. Never the
     install the settings name: a mod outside any game folder is evidence only of itself."""
     root = Path(getattr(mod, "root", "") or "")
+    if getattr(mod, "rome_root", None) is not None:
+        return mod.rome_root if root != mod.rome_root else None
     up = root.parent.parent if root.parent.name.lower() == "mods" else None
     return up if up is not None and ((up / "packs").is_dir() or (up / "data").is_dir()) else None
 

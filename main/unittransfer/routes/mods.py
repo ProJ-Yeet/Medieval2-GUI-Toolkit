@@ -6,7 +6,7 @@ import re
 
 from .. import (
     changesets, config, edit, eop as _eop, fileswap, health, i18n as _i18n, launchcheck,
-    modeldb, modeltext, modfiles, modflags, modfork, packfiles, projectzip, rehearse,
+    modeldb, modeltext, modfiles, modflags, modfork, packfiles, projectzip, rehearse, rome,
     unitlib, vegtext)
 from ..logutil import log
 from ..mod import ModDataError
@@ -25,6 +25,10 @@ class ModsRoutes:
         # demand rather than only as an initial prefill.
         return self._json({"path": config.detect_med2_root()})
 
+    @get("/api/detect_rome_root")
+    def _get_detect_rome_root(self, u, q):
+        return self._json({"path": rome.detect(config.get_med2_root())})
+
     @get("/api/mods")
     def _get_mods(self, u, q):
         # `m2ex` comes off the settings table by path, not off a parsed
@@ -34,7 +38,10 @@ class ModsRoutes:
                             # the base game is not a destination either, unless unlocked
                             "library": unitlib.info(p) if self.registry.is_library(n) else None,
                             "pack": self.registry.is_pack(n) or self.registry.is_library(n) or (self.registry.is_base(n)
-                                                                 and self.registry.base_locked()),
+                                                                 and self.registry.base_locked())
+                                    or rome.game_root(p) is not None,
+                            "game": "rome" if rome.game_root(p) is not None else "med2",
+                            "game_title": rome.title(p),
                             "base": self.registry.is_base(n),
                             "m2ex": modflags.is_m2ex(p),
                             # 92a: reads descr_model_battle.txt, not the .modeldb

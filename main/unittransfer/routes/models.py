@@ -6,7 +6,7 @@ import base64
 from .. import (
     animedit, animkit, animpack, animslot, animview, bmdb, casanim, charmodels, config,
     dupes, edit, engines as engines_mod, factions, folderimport, i18n as _i18n, icons,
-    loosemesh, mesh, meshfolder, modelexport, modeltext, packdupes, packhouse, sprites)
+    loosemesh, mesh, meshfolder, modelexport, modeltext, packdupes, packhouse, rome, sprites)
 from ..logutil import log
 from ..payloads import (
     _cleanup_payload, _edit_payload, _log_summary, _sprite_convert_payload,
@@ -1043,7 +1043,7 @@ class ModelsRoutes:
                 "of that name and its base game has none either",
                 path=rels[lod], mod=name))
         try:
-            decoded = mesh.read_mesh(src)
+            decoded = rome.read_model(mod, entry, src)
         except mesh.MeshError as e:
             return self._err(400, str(e))
         return self._send(200, mesh.geometry_payload(decoded),

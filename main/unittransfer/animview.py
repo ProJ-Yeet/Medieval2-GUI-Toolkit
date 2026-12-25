@@ -109,8 +109,8 @@ def skeleton_view(data_dir, name: str, packs: Optional[animpack.Packs],
     rows = []
     with open(packs.anims.dat_path, "rb") as fid:
         for i, s in sk.filled():
-            label = skelslots.label(i)
-            first = (skelslots.names(i) or ("",))[0]
+            label = skelslots.label(i, sk.rome)
+            first = (skelslots.names(i, sk.rome) or ("",))[0]
             row = {"slot": i, "action": label, "family": skelslots.family(first) if first else "other",
                    "path": s.path, "file": s.path.replace("\\", "/").rsplit("/", 1)[-1],
                    "impact_frame": s.impact_frame, "turn": [_deg(s.min_turn), _deg(s.max_turn)],

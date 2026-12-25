@@ -17192,5 +17192,23 @@
  "modelspot.still_stops": "Po tej zmianie odczyt nadal się zatrzymuje:",
  "modelspot.saved": "Zapisano i teraz da się odczytać cały plik. Otwórz ponownie element, który nie działał. Zmianę można cofnąć w Dzienniku.",
  "modelspot.saved_next": "Zapisano. Odczyt nadal się zatrzymuje, teraz tutaj:",
- "modelspot.reads_already": "Ten plik da się teraz odczytać. Otwórz ponownie element, który nie działał."
+ "modelspot.reads_already": "Ten plik da się teraz odczytać. Otwórz ponownie element, który nie działał.",
+ "core.rome_no_screen": "{screen} nie ma nic do wyświetlenia dla Rome: Total War, więc {mod} otwarto na stronie głównej.",
+ "eng.modfork.rome_read_only": "Rome: Total War jest tutaj tylko do odczytu: można przeglądać jego jednostki, ale nie można ich zmieniać ({path})",
+ "eng.transfer.other_game": "{source} i {dest} to mody do dwóch różnych gier, a ich pliki do siebie nie pasują",
+ "home.rome_folder": "Folder Rome: Total War",
+ "home.rome_optional": "Opcjonalnie. Wskaż folder, aby można tu było przeglądać także jednostki i modele Rome.",
+ "home.rome_leave_out": "Pomiń Rome",
+ "home.rome_found": {
+  "one": "Znaleziono {count} folder Rome. Jest już na liście modów.",
+  "few": "Znaleziono {count} foldery Rome. Są już na liście modów.",
+  "many": "Znaleziono {count} folderów Rome. Są już na liście modów.",
+  "other": "Znaleziono {count} folderu Rome. Jest już na liście modów."
+ },
+ "home.rome_not_there": "{path} nie jest folderem Rome: Total War: nie ma w nim pliku RomeTW.exe z folderem data obok.",
+ "home.rome_not_found": "Nie znaleziono Rome: Total War obok Medieval II. Użyj opcji Przeglądaj, aby wybrać jego folder.",
+ "home.rome_pick": "Wybierz folder Rome: Total War, ten z plikiem RomeTW.exe",
+ "home.rome_note": "Tylko do odczytu. Przeglądaj jednostki, karty i modele; żadne pliki nie są zapisywane w Rome.",
+ "settings.rome_hint": "Folder z plikiem RomeTW.exe. Rome, Barbarian Invasion i znajdujące się obok mody dołączą wtedy do listy modów w trybie tylko do odczytu. To gra z 2004 roku, a nie Rome Remastered. Pozostaw to pole puste, aby pominąć Rome na liście.",
+ "eng.modfiles.battle_models_rome": "Modele bitewne"
 }

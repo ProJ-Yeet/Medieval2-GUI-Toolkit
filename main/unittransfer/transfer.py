@@ -35,7 +35,7 @@ from . import animloose, animpack
 from . import keyblock as kb
 from .logutil import block, caught, counted, file_op, fingerprint, log
 from . import weaponsounds
-from .mod import Mod
+from .mod import Mod, ModDataError
 from . import i18n as _i18n
 
 
@@ -2740,6 +2740,8 @@ def _packed_sprite_sheets(plan: "TransferPlan", source: Mod, dest: Mod, rel: str
 
 def plan_transfer(source: Mod, unit_type: str, dest: Mod,
                   options: Optional[TransferOptions] = None, unit=None) -> TransferPlan:
+    if source.game != dest.game:
+        raise ModDataError(_i18n.msg("eng.transfer.other_game", "{source} and {dest} are mods of two different games, and their files do not fit each other", source=source.name, dest=dest.name))
     opts = options or TransferOptions()
     picked = unit if isinstance(unit, PickedModels) else None
     if unit is None:

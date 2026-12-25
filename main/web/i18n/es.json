@@ -16889,5 +16889,22 @@
  "modelspot.still_stops": "Con este cambio, la lectura sigue deteniéndose:",
  "modelspot.saved": "Guardado, y ahora se puede leer todo el archivo. Vuelve a abrir lo que falló. Puedes deshacerlo desde el Historial.",
  "modelspot.saved_next": "Guardado. La lectura sigue deteniéndose, ahora aquí:",
- "modelspot.reads_already": "Ahora se puede leer este archivo. Vuelve a abrir lo que falló."
+ "modelspot.reads_already": "Ahora se puede leer este archivo. Vuelve a abrir lo que falló.",
+ "core.rome_no_screen": "{screen} no tiene nada que mostrar para Rome: Total War, así que {mod} se abrió en Inicio.",
+ "eng.modfork.rome_read_only": "Rome: Total War es de solo lectura aquí: puedes consultar sus unidades, pero no modificarlas ({path})",
+ "eng.transfer.other_game": "{source} y {dest} son mods de dos juegos distintos y sus archivos no son compatibles",
+ "home.rome_folder": "Carpeta de Rome: Total War",
+ "home.rome_optional": "Opcional. Indícala para consultar también aquí las unidades y los modelos de Rome.",
+ "home.rome_leave_out": "Excluir Rome",
+ "home.rome_found": {
+  "one": "Se ha encontrado {count} carpeta de Rome. Ya está en la lista de mods.",
+  "many": "Se han encontrado {count} carpetas de Rome. Ya están en la lista de mods.",
+  "other": "Se han encontrado {count} carpetas de Rome. Ya están en la lista de mods."
+ },
+ "home.rome_not_there": "{path} no es una carpeta de Rome: Total War: no hay ningún RomeTW.exe con una carpeta data al lado.",
+ "home.rome_not_found": "No se ha encontrado Rome: Total War junto a Medieval II. Usa Examinar para elegir su carpeta.",
+ "home.rome_pick": "Elige tu carpeta de Rome: Total War, la que contiene RomeTW.exe",
+ "home.rome_note": "Solo lectura. Consulta sus unidades, cartas y modelos; nunca se escribe nada en Rome.",
+ "settings.rome_hint": "La carpeta que contiene RomeTW.exe. Rome, Barbarian Invasion y los mods que haya junto a ellos se añadirán a la lista de mods en modo de solo lectura. Este es el juego de 2004, no Rome Remastered. Déjalo vacío para excluir Rome de la lista.",
+ "eng.modfiles.battle_models_rome": "Modelos de batalla"
 }

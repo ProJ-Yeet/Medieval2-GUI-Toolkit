@@ -20,7 +20,7 @@ AREAS = {
         "fileswap projectzip gamepack packfiles vanilla engines eop rawtext modelspot codeview gamelog",
     "Checks": "health crashrules launchcheck rehearse diplocheck educeil standcalc",
     "Text and file formats": "textdiff flatrecord keyblock leafxml localization strings stringsbin namekeys minorfiles "
-        "sidefiles maptga cas casanim",
+        "sidefiles maptga cas casanim rome",
     "Units": "edu edit vocab edusort bulkstats marks unitlib unitrefs unittypical unrecruitable unusedunits "
         "lookalike mounts mountedit projectiles effects weaponsounds weaponrest weaponswap",
     "Unit designer and Unit Sheets": "builder_calculator builder_contract builder_designer builder_mercs "

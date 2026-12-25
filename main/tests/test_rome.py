@@ -2,7 +2,7 @@
 
 The first part needs no game: a ``.pak`` and a model list written here. The rest reads
 the installed Rome, when there is one beside Medieval II in the Steam library: every
-soldier, strat map, engine and missile model, its archives, its animations and
+soldier of it and of Barbarian Invasion, strat map, engine and missile model, its archives, its animations and
 skeletons, and both its model lists.
 """
 import struct, sys
@@ -78,7 +78,8 @@ else:
     print("every model of the installed Rome")
     refused, differs, partly, joints, count = [], [], {}, 0, {}
     for sub in ("models_unit", "models_strat", "models_engine", "models_missile"):
-        paths = [p for p in sorted((rome / "data" / sub).iterdir()) if p.suffix.lower() == ".cas"]
+        paths = [p for game in (rome, rome / "bi") if (game / "data" / sub).is_dir()
+                 for p in sorted((game / "data" / sub).rglob("*")) if p.suffix.lower() == ".cas"]
         count[sub] = len(paths)
         for p in paths:
             data = p.read_bytes()

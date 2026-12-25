@@ -15628,5 +15628,20 @@
  "modelspot.still_stops": "应用此更改后，读取仍会停止：",
  "modelspot.saved": "已保存，现在整个文件都能读取。请重新打开之前出错的内容。可在日志中撤消。",
  "modelspot.saved_next": "已保存。读取仍会停止，现在停在此处：",
- "modelspot.reads_already": "现在可以读取此文件。请重新打开之前出错的内容。"
+ "modelspot.reads_already": "现在可以读取此文件。请重新打开之前出错的内容。",
+ "core.rome_no_screen": "Rome: Total War 没有可在“{screen}”中显示的内容，因此 {mod} 已在首页打开。",
+ "eng.modfork.rome_read_only": "Rome: Total War 在此处为只读：可查看其部队，但不能修改（{path}）",
+ "eng.transfer.other_game": "{source} 和 {dest} 是两款不同游戏的模组，它们的文件不能相互配用",
+ "home.rome_folder": "Rome: Total War 文件夹",
+ "home.rome_optional": "可选。提供此文件夹后，也可以在此查看 Rome 的部队和模型。",
+ "home.rome_leave_out": "不包含 Rome",
+ "home.rome_found": {
+  "other": "已找到 {count} 个 Rome 文件夹。现已加入模组列表。"
+ },
+ "home.rome_not_there": "{path} 不是 Rome: Total War 文件夹：其中没有旁边带 data 文件夹的 RomeTW.exe。",
+ "home.rome_not_found": "在 Medieval II 旁边未找到 Rome: Total War。请使用“浏览”选择其文件夹。",
+ "home.rome_pick": "请选择您的 Rome: Total War 文件夹，其中包含 RomeTW.exe",
+ "home.rome_note": "只读。可查看其部队、卡片和模型；不会向 Rome 写入任何内容。",
+ "settings.rome_hint": "包含 RomeTW.exe 的文件夹。Rome、Barbarian Invasion 及其旁边的模组将以只读方式加入模组列表。这是 2004 年的游戏，不是 Rome Remastered。留空即不将 Rome 加入列表。",
+ "eng.modfiles.battle_models_rome": "战斗模型"
 }

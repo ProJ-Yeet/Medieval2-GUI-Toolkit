@@ -152,6 +152,14 @@ async function openSettings(){
         </div>
         <div id="rootStatus" class="count" style="margin-top:8px"></div>
       </fieldset>
+      <fieldset><legend>${tt('home.rome_folder')}</legend>
+        <div class="count" style="margin-bottom:8px">${tt('settings.rome_hint')}</div>
+        <div style="display:flex;gap:6px">
+          <input id="romeInput" style="width:100%" value="${esc(s.rome_root||'')}" onchange="romeSet(this.value.trim())">
+          <button onclick="romeFind().then(p=>{if(p)romeInput.value=p;})">${tt('settings.auto_detect')}</button>
+          <button onclick="romeBrowse().then(p=>{if(p)romeInput.value=p;})">${tt('settings.browse')}</button>
+        </div>
+      </fieldset>
       <fieldset><legend>${tt('settings.launcher')}</legend>
         <label class="chk"><input type="checkbox" id="browserChk" ${s.open_browser===false?'':'checked'} onchange="saveBrowserLaunch()">
           ${tt('settings.open_the_browser_automatically_off_the')}</label>

@@ -68,6 +68,17 @@ class Mod:
     def name(self) -> str:
         return self.root.name
 
+    @cached_property
+    def rome_root(self) -> Optional[Path]:
+        """Rome: Total War's folder when this is Rome or a mod folder of its, else None."""
+        from . import rome
+        return rome.game_root(self.root)
+
+    @property
+    def game(self) -> str:
+        """Which game this is for, off its files: ``"med2"`` or ``"rome"``."""
+        return "rome" if self.rome_root is not None else "med2"
+
     # ---- canonical file paths ------------------------------------------
     @property
     def edu_path(self) -> Path:
@@ -124,6 +135,12 @@ class Mod:
 
     @property
     def expanded_path(self) -> Path:
+        if self.rome_root is not None:
+            # Barbarian Invasion's, which the Rome it is installed with reads too: only
+            # it names the factions
+            for data in (self.data, self.rome_root / "data"):
+                if (data / "text" / "expanded_bi.txt").is_file():
+                    return data / "text" / "expanded_bi.txt"
         return self.data / "text" / "expanded.txt"
 
     @property
@@ -375,7 +392,8 @@ class Mod:
         ``model_battle_source text`` in its own ``descr_caps_ex.txt``) rather
         than the ``.modeldb``? See :mod:`unittransfer.modeltext`."""
         from . import modeltext
-        return modeltext.reads_text(self) and modeltext.text_path(self).is_file()
+        return modeltext.reads_text(self) and (
+            self.game == "rome" or modeltext.text_path(self).is_file())
 
     @cached_property
     def modeldb(self) -> modeldb.ModelDb:

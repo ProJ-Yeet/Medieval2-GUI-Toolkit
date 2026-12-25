@@ -68,7 +68,40 @@ function homeRootHtml(){
     </span>
     <button onclick="homeAutoDetect()" title="${ttA('home.look_the_install_path_up_from')}">${tt('home.auto_detect')}</button>
     <button class="${root ? '' : 'primary'}" onclick="homeBrowseRoot()">${tt('home.browse')}</button>
+  </div>${homeRomeHtml()}`;
+}
+/* Rome: Total War beside it (phase Rome 2): nothing of it shows until its folder
+   is given here or in Settings. */
+function homeRomeHtml(){
+  const rome = state.settings.rome_root || '';
+  return `<div class="homestep">
+    <span class="n">+</span>
+    <span class="t">${tt('home.rome_folder')}
+      <div class="p">${rome ? esc(rome) : tt('home.rome_optional')}</div></span>
+    ${rome ? `<button onclick="romeSet('')">${tt('home.rome_leave_out')}</button>`
+      : `<button onclick="romeFind()">${tt('home.auto_detect')}</button>`}
+    <button onclick="romeBrowse()">${tt('home.browse')}</button>
   </div>`;
+}
+async function romeSet(path){
+  await api.post('/api/settings', {rome_root: path});
+  state.settings.rome_root = path;
+  await refreshMods(state.src, state.dst);
+  const n = (state.mods || []).filter(m => m.game === 'rome').length;
+  if(path) toast(n ? ttN('home.rome_found', n) : tt('home.rome_not_there', {path}), 6000);
+  if(state.mode === 'home') renderHome();
+  return n;
+}
+async function romeFind(){
+  const r = await api.get('/api/detect_rome_root');
+  if(!r.path){ toast(tt('home.rome_not_found'), 6000); return ''; }
+  await romeSet(r.path);
+  return r.path;
+}
+async function romeBrowse(){
+  const r = await api.post('/api/browse_folder', {title: tt('home.rome_pick')});
+  if(r.path) await romeSet(r.path);
+  return r.path || '';
 }
 // Both reuse the settings dialog's own actions, then re-read the mods and repaint
 // Home - the point of doing it here is that the card grid below answers straight
@@ -179,9 +212,9 @@ function homeCardHtml(m){
         <div class="nm">${esc(m.name)}</div>
         <div class="sub" title="${esc(m.root)}">${esc(m.root)}</div>
       </div>
-      ${m.base?`<span class="badge">${tt(m.pack?'home.base_game':'home.base_game_editable')}</span>`:m.library?`<span class="badge">${tt('unitlib.badge')}</span>`:m.pack?`<span class="badge">${tt('home.mounted_pack')}</span>`:''}
+      ${m.game==='rome'?`<span class="badge">${esc(m.game_title)}</span>`:m.base?`<span class="badge">${tt(m.pack?'home.base_game':'home.base_game_editable')}</span>`:m.library?`<span class="badge">${tt('unitlib.badge')}</span>`:m.pack?`<span class="badge">${tt('home.mounted_pack')}</span>`:''}
     </div>
-    ${m.library ? ulCardHtml(m) : m.base ? `<div class="count" style="margin:6px 0">${tt(m.pack?'home.base_game_note':'home.base_game_editable_note')}</div>
+    ${m.game === 'rome' ? `<div class="count" style="margin:6px 0">${tt('home.rome_note')}</div>` : m.library ? ulCardHtml(m) : m.base ? `<div class="count" style="margin:6px 0">${tt(m.pack?'home.base_game_note':'home.base_game_editable_note')}</div>
       <div class="hcfork"><button onclick="homeFork('', true)" title="${ttA('home.fork_game_title')}">${tt('home.fork_game')}</button></div>`
       : `${homeM2exHtml(m)}${m.pack ? '' : `<div class="hcfork"><button onclick="homeFork('${q1(esc(m.name))}')"
       title="${ttA('home.fork_title')}">${tt('home.fork')}</button>
@@ -189,7 +222,7 @@ function homeCardHtml(m){
       ${betaOn() ? `<button onclick="ssOpen('${q1(esc(m.name))}')" title="${ttA('home.stretch_note')}">${tt('home.stretch')}</button>
       <button onclick="tdOpen('${q1(esc(m.name))}')" title="${ttA('home.testudo_note')}">${tt('home.testudo')}</button>` : ''}</div>`}`}
     <div class="hcmods">${homeModulesHtml(m, r)}</div>
-    <div class="hcfiles">${homeLaunchHtml(m, r)}${homePacksHtml(m)}${homeFilesHtml(m, r)}</div>
+    <div class="hcfiles">${m.game === 'rome' ? '' : homeLaunchHtml(m, r) + homePacksHtml(m)}${homeFilesHtml(m, r)}</div>
   </section>`;
 }
 // ids have to survive a mod folder called anything at all
@@ -297,7 +330,7 @@ function homeModulesHtml(m, r){
   if(!r) return `<span class="count">${tt('home.reading_the_mods_files')}</span>`;
   if(r.error) return `<span class="w-bad">✗ ${esc(r.error)}</span>`;
   // a library copy holds units: something to transfer from, and models to look at
-  return menuModes().filter(d => d.id !== 'home').filter(d => !m.library || ['transfer', 'bmdb'].includes(d.id)).map(d => {
+  return menuModes(m.name).filter(d => d.id !== 'home').filter(d => !m.library || ['transfer', 'bmdb'].includes(d.id)).map(d => {
     const s = r.modules[d.id];
     if(!s) return '';
     const why = s.ready

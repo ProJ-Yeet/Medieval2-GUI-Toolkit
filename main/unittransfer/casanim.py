@@ -222,6 +222,11 @@ def _data_of(p: Path) -> Optional[Path]:
 PACKED_FPS = 20.0
 
 
+def _rome(data: bytes, nf: int, nq: int, npb: int) -> bool:
+    """Whether a pack entry is Rome's, which has shorter steps (animpack.PackedAnimation)."""
+    return nf % 2 == 1 and len(data) == 5 + nf * (16 * nq + 12 * npb + 20) + 32
+
+
 def packed_counts(data: bytes) -> Optional[Tuple[int, int, int]]:
     """``(frames, nq, np)`` when ``data`` is a pack entry to the byte, else
     None. A loose .cas opens with a float version and never fits."""
@@ -230,7 +235,7 @@ def packed_counts(data: bytes) -> Optional[Tuple[int, int, int]]:
     nf, nq, npb = struct.unpack_from("<HHB", data, 0)
     if not nf or not nq or npb > nq or npb > 64:
         return None
-    if len(data) != 5 + nf * (16 * nq + 12 * npb + 24) + 40:
+    if len(data) != 5 + nf * (16 * nq + 12 * npb + 24) + 40 and not _rome(data, nf, nq, npb):
         return None
     mask = int.from_bytes(data[-8:], "little")
     return (nf, nq, npb) if bin(mask).count("1") == npb else None
@@ -291,6 +296,9 @@ def _pack_bones(data_dir, name: str) -> Optional[List[Tuple[str, int, tuple]]]:
     """The same bones out of the skeleton pack the mod plays, its own or the game's."""
     from . import animpack
     packs, _where = animpack.packs_for(data_dir)
+    sk = packs.skeleton(name) if packs is not None and packs.skels is not None else None
+    if sk is not None and sk.rome:
+        return sk.bone_table()
     found = packs.skels.find(name) if packs is not None else []
     return packed_skeleton_bones(packs.skels.read_entry(found[0]), name) if found else None
 
@@ -317,7 +325,8 @@ def read_packed_bytes(data: bytes, source: str, bones: List[Tuple[str, int, tupl
     o = 5
     rot = array("f", data[o:o + nf * nq * 16]); o += nf * nq * 16
     pos = array("f", data[o:o + nf * npb * 12]); o += nf * npb * 12
-    o += nf * 8 + nf * 4                      # the steps and distances, derived
+    rome = _rome(data, nf, nq, npb)
+    o += (nf - 1) // 2 * 16 if rome else nf * 12          # the steps and distances, derived
     ctrl = array("f", data[o:o + nf * 12])
     mask = int.from_bytes(data[-8:], "little")
     moving = [b for b in range(64) if mask >> b & 1]
@@ -334,7 +343,12 @@ def read_packed_bytes(data: bytes, source: str, bones: List[Tuple[str, int, tupl
                 t.rot.extend(rot[at:at + 4])
         if b in moving:
             src, stride, at = (ctrl, 3, 0) if b == 0 else (pos, npb * 3, moving.index(b) * 3)
-            px, py, pz = t.pivot
+            # Rome writes the root's place from its pivot, which is up at an animal's back;
+            # a man's is the origin in both games. The first of a wardog's root motions is
+            # 1.7e25, and its place in `pos` is good
+            px, py, pz = (0.0, 0.0, 0.0) if rome and b == 0 else t.pivot
+            if rome and b == 0 and any(abs(v) > 1e6 for v in ctrl):
+                src, stride = pos, npb * 3
             for f in range(nf):
                 x, y, z = src[f * stride + at:f * stride + at + 3]
                 t.pos.extend((x * rescale - px, y * rescale - py, z * rescale - pz))

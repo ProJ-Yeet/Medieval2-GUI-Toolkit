@@ -40,6 +40,9 @@ from typing import Dict, List, Optional, Tuple
 from . import animpack, casanim
 
 _TABLE_PATH = Path(__file__).resolve().parent / "data" / "skeleton_slots.json"
+#: Rome: Total War's 300 (phase Rome 2), another list in another order.
+_ROME_PATH = _TABLE_PATH.with_name("skeleton_slots_rome.json")
+_ROME: Tuple[str, ...] = ()
 _TABLE: Optional[Tuple[Tuple[str, ...], ...]] = None
 _BY_NAME: Dict[str, Tuple[int, ...]] = {}
 _MEASURED: set = set()
@@ -61,15 +64,19 @@ def _load():
     return _TABLE
 
 
-def names(slot: int) -> Tuple[str, ...]:
+def names(slot: int, rome: bool = False) -> Tuple[str, ...]:
     """The slot's name, or its group's names; empty for a slot nothing names."""
+    global _ROME
+    if rome:
+        _ROME = _ROME or tuple(json.loads(_ROME_PATH.read_text(encoding="utf-8"))["slots"])
+        return (_ROME[slot],) if _ROME[slot] else ()
     return _load()[slot]
 
 
-def label(slot: int) -> str:
+def label(slot: int, rome: bool = False) -> str:
     """``stand_a_idle``, ``crew_right / crew_right_to_crew_stand`` for a group,
     or ``slot 312`` for one with no name."""
-    n = names(slot)
+    n = names(slot, rome)
     return " / ".join(n) if n else f"slot {slot}"
 
 
@@ -281,7 +288,7 @@ FAMILIES = (
     ("charge", "Charging", r"^charge"),
     ("attack", "Attacking", r"^(eager_attack|attack|run_attack)"),
     ("defend", "Defending", r"^eager_defend"),
-    ("brace", "Braced formation", r"brace"),
+    ("brace", "Braced formation", r"brace|^testudo"),
     ("die", "Hit, knocked down and dying", r"^(die|knockback|knockdown|kill_mount|impact)"),
     ("crew", "Crews, carrying and siege", r"^(crew|carry|push|pull|raise_hand|siege|elephant)"),
     ("climb", "Climbing and swimming", r"^(climb|swim)"),

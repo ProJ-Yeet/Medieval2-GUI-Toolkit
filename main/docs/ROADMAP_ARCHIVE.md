@@ -15894,5 +15894,39 @@ and Barbarian Invasion; `test_rome.py` holds it, and skips by name without a Rom
   own bytes. Rome keeps the root motion's step every second frame, 300 slots where
   Medieval II has 687, and no bone names: they are the model's, in its order.
 
-Not done: names for Rome's 300 slots, which `descr_skeleton.txt` can give the way
-Phase 78 did it. Rome 2 needs them for the Models viewer.
+Left for Rome 2, which did it: names for Rome's 300 slots. And Barbarian Invasion's own 856
+models, which the count above left out: 16 of them did not open (below).
+
+## Rome 2 - Rome: Total War in the toolkit - DONE 2026-12-25
+
+Rome's folder in Settings or on Home (*Auto-detect* looks beside Medieval II), and Rome,
+Barbarian Invasion and every mod folder beside their `data/` are in the mod list with the
+game's name on them, read only. Empty, nothing of Rome shows anywhere: it is not looked up
+unasked. `rome.py`, `Mod.game`, `test_rome_toolkit.py`.
+
+* **Screens**: Unit Transfer (units, names, cards, model and mount galleries), Model
+  entries, CAS models and Animations. The list is `ROME_MODES` in `core.js`; the menu, the
+  Home cards and the tab strips follow it by themselves, and picking a Rome mod on another
+  screen goes Home and says why. What edits (clean-up, ownership, an action, a kit) is not
+  offered. A transfer between two games is refused in one sentence until Rome 3.
+* **A soldier is drawn as the Medieval II model he would be** (`rome.battle_mesh`): two
+  weights a vertex, parts by name (`primary weapon` is `primaryactive0`), one sheet across
+  both units of u. So no viewer, gallery or card maker had to learn about Rome, and the port
+  writes what the viewer shows.
+* **A weapon, shield, crest or quiver hangs from the bone its header names, its vertices
+  relative to it.** The turn and the place that follow the bone's number look like a
+  transform and are how the part lay in the artist's scene. Believed for an hour: swords
+  looked nearly right with them, and a legionary's crest floated behind his head. Settled by
+  what must sit square on a man: helmet rims, crests, shoulder pads.
+* **Rome's shoulder is Medieval II's.** The upper arm hangs from the torso at 0.179, 0.078,
+  -0.024, and Medieval II's collarbone and upper arm add up to the same.
+* **The bones of a Rome skeleton have no names**: they are taken from a model with the same
+  tree, all 35 and all 40 of the ones battle models play.
+* **All 275 slots Rome fills have names** (`skeleton_slots.py --rome`,
+  `data/skeleton_slots_rome.json`), aligned the way Phase 78 did it.
+* **An animal's root moves from its pivot**, up at its back, where a man's is the origin. A
+  skeleton's scale is in its bones: a horse is drawn at 0.875 of its model, the giant
+  elephant at 4 times his.
+* **Sixteen of Barbarian Invasion's models did not open** (Rome 1 had counted only Rome's
+  own): a later exporter, 3.22, writes its log before the node count. All 856 open now and
+  write back to their own bytes.

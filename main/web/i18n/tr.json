@@ -15804,5 +15804,21 @@
  "modelspot.still_stops": "Bu değişiklikle okuma yine duruyor:",
  "modelspot.saved": "Kaydedildi ve dosyanın tamamı artık okunabiliyor. Hata veren bölümü yeniden açın. Günlük üzerinden geri alınabilir.",
  "modelspot.saved_next": "Kaydedildi. Okuma yine duruyor, şimdi burada:",
- "modelspot.reads_already": "Bu dosya artık okunabiliyor. Hata veren bölümü yeniden açın."
+ "modelspot.reads_already": "Bu dosya artık okunabiliyor. Hata veren bölümü yeniden açın.",
+ "core.rome_no_screen": "Rome: Total War için {screen} ekranında gösterilecek bir şey yok, bu nedenle {mod} Ana Sayfa'da açıldı.",
+ "eng.modfork.rome_read_only": "Rome: Total War burada salt okunur: birimlerini inceleyebilirsiniz, ancak değiştiremezsiniz ({path})",
+ "eng.transfer.other_game": "{source} ve {dest} farklı oyunların modlarıdır ve dosyaları birbirine uymaz",
+ "home.rome_folder": "Rome: Total War klasörü",
+ "home.rome_optional": "İsteğe bağlı. Rome'un birimlerini ve modellerini burada da incelemek için klasörü seçin.",
+ "home.rome_leave_out": "Rome'u dahil etme",
+ "home.rome_found": {
+  "one": "{count} Rome klasörü bulundu. Artık mod listesinde.",
+  "other": "{count} Rome klasörü bulundu. Artık mod listesinde."
+ },
+ "home.rome_not_there": "{path} bir Rome: Total War klasörü değil: içinde, yanında data klasörü bulunan bir RomeTW.exe yok.",
+ "home.rome_not_found": "Medieval II'nin yanında Rome: Total War bulunamadı. Klasörü seçmek için Gözat'ı kullanın.",
+ "home.rome_pick": "RomeTW.exe dosyasını içeren Rome: Total War klasörünü seçin",
+ "home.rome_note": "Salt okunur. Birimleri, kartları ve modelleri inceleyin; Rome klasörüne hiçbir şey yazılmaz.",
+ "settings.rome_hint": "RomeTW.exe dosyasını içeren klasör. Rome, Barbarian Invasion ve yanlarındaki modlar salt okunur olarak mod listesine eklenir. Bu, Rome Remastered değil, 2004 yapımı oyundur. Rome'u listeden çıkarmak için boş bırakın.",
+ "eng.modfiles.battle_models_rome": "Savaş modelleri"
 }

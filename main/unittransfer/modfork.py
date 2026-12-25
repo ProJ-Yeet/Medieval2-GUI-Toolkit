@@ -33,6 +33,8 @@ PACKED_EXT = (".modeldb", ".db")
 
 # folder prefixes (absolute, forward slashes, lower case, trailing "/") no write may land in
 READ_ONLY: list = []
+#: the ones of them that are Rome: Total War's, the game's and its mods'
+ROME: list = []
 # and those of them that are the unit library's (unitlib.py)
 LIBRARY: list = []
 
@@ -321,6 +323,11 @@ def install_write_guard():
                             raise ReadOnlyError(_i18n.msg(
                                 "eng.modfork.library_read_only",
                                 "a unit library copy is read only: transfer the unit into a mod and change it there ({path})",
+                                path=p))
+                        if norm.startswith(pre) and pre in ROME:
+                            raise ReadOnlyError(_i18n.msg(
+                                "eng.modfork.rome_read_only",
+                                "Rome: Total War is read only here: its units can be looked at, not changed ({path})",
                                 path=p))
                         if norm.startswith(pre):
                             raise ReadOnlyError(_i18n.msg(

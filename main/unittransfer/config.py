@@ -193,6 +193,13 @@ def get_med2_root() -> Optional[str]:
     return load_settings().get("med2_root") or detect_med2_root()
 
 
+def get_rome_root() -> Optional[str]:
+    """Rome: Total War's folder as Settings has it; "" when it was never given. Unlike
+    Medieval II's it is not looked up unasked, so nobody finds Rome in their mod list who
+    did not put it there."""
+    return load_settings().get("rome_root") or ""
+
+
 #: Where vanilla building art is looked for when the user hasn't pointed
 #: elsewhere. Since Phase 98f the art is read out of the game itself (its
 #: data/ui, then its packs: ``buildings.game_ui``) and nothing ships with the

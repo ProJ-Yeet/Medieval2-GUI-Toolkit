@@ -701,9 +701,13 @@ async function init(){
 }
 
 const realMods=()=>state.mods.filter(m=>!m.pack);
+// a mod as the pickers name it: the base game, a pack, or which game it is of
+const modLabel=m=>m.base?tt('core.base_game_name',{name:m.name})
+  :m.game==='rome'?`${m.name} (${m.game_title})`:m.pack?'📦 '+m.name:m.name;
+const romeMod=name=>((state.mods||[]).find(m=>m.name===(name||state.src))||{}).game==='rome';
 async function refreshMods(pSrc,pDst){
   state.mods=await api.get('/api/mods');
-  const opt=m=>`<option value="${esc(m.name)}">${esc(m.base?tt('core.base_game_name',{name:m.name}):m.pack?'📦 '+m.name:m.name)}</option>`;
+  const opt=m=>`<option value="${esc(m.name)}">${esc(modLabel(m))}</option>`;
   srcSel.innerHTML=state.mods.map(opt).join('');
   // A mounted unit pack can only ever be a SOURCE: it holds a handful of units
   // and nothing else, and writing into it would go nowhere - it is deleted when
@@ -739,8 +743,23 @@ const unitListFailedHtml=(mod,why)=>`<div class="empty">${tt('core.couldnt_load'
 // workspace, so this must not paint over one of those just because the units
 // finished loading underneath it.
 const unitListMode=()=>state.mode==='transfer'||state.mode==='edit';
+/* The screens follow the mod: the menu is drawn again for it, and a screen it
+   does not have is left for Home. */
+//: Rome is only looked at, so there is nothing to clean up or fix in it
+function romeButtons(){
+  if(state.mode==='bmdb')for(const b of [cleanBtn,ownBtn,allFacBtn])b.style.display=romeMod()?'none':'inline-block';
+}
+function modeFit(){
+  navModesPaint(); romeButtons();
+  const d=modeDef(state.mode);
+  if(!modeOff(d))return;
+  if(!fetchBarArmed){state.mode='home';return;}     // still starting up: init() draws it
+  toast(tt('core.rome_no_screen',{screen:d.name,mod:state.src}),5000);
+  setAppMode('home');
+}
 async function loadSource(){
   const mod=state.src;
+  modeFit();
   // A crumb's href carries the mod it points into, so the bar is redrawn when
   // the mod changes under it - otherwise middle-clicking a crumb would open a
   // new tab on the mod you had left, while clicking it goes to the one you are
@@ -978,11 +997,13 @@ const modeDef=id=>MODES.find(m=>m.id===id)||MODES[0];
 //: it is offered only to someone who ticks *Opt into beta features* at the top
 //: of Settings, off by default. `off:true` still means offered nowhere at all.
 const betaOn=()=>!!(state.settings||{}).beta_features;
-const modeOff=m=>!!m.off||(!!m.beta&&!betaOn());
+//: Rome: Total War is read only and has these screens; `mod` is the one looked at.
+const ROME_MODES=['home','transfer','bmdb','casmodels','animtab'];
+const modeOff=(m,mod)=>!!m.off||(!!m.beta&&!betaOn())||(romeMod(mod)&&!ROME_MODES.includes(m.id));
 //: The modes anything OFFERS: the burger menu, the Home readiness cards and the
 //: resume button all read this, so a mode is hidden in one place rather than in
 //: three that can drift apart.
-const menuModes=()=>MODES.filter(m=>!m.sub&&!modeOff(m));
+const menuModes=mod=>MODES.filter(m=>!m.sub&&!modeOff(m,mod));
 //: Whether a mode is in this build's menu at all - `minorFactions` asks before
 //: it routes the Factions tab into the map.
 const modeOffered=id=>menuModes().some(m=>m.id===id);
@@ -1536,7 +1557,7 @@ const bmdbTabsHtml=note=>`<div class="mftabs">${BMDB_TABS.filter(t=>!modeOff(mod
   `<button class="mftab${state.mode===t.mode?' on':''}" onclick="setAppMode('${t.mode}')"
     >${esc(t.label)}</button>`).join('')}${
   note?`<span class="count" style="margin-left:auto">${esc(note)}</span>`:''}${
-  ['bmdb','stratmap'].includes(state.mode)?`<button class="mftab" onclick="openFactionModels()">${tt('charmodels.title')}</button>`:''}</div>`;
+  ['bmdb','stratmap'].includes(state.mode)&&!romeMod()?`<button class="mftab" onclick="openFactionModels()">${tt('charmodels.title')}</button>`:''}</div>`;
 /* 93b: a screen switch is a real link to its `navUrl`, so a middle click, a
    Ctrl+click and the context menu's "Open in new tab" are the browser's own,
    and a plain left click still switches this tab in place. Space presses it as
@@ -2026,6 +2047,7 @@ function applyMode(persist){
   // the two faction-record fixers are about the modeldb itself, so they belong
   // to the Model entries tab and nowhere else
   ownBtn.style.display=allFacBtn.style.display=bm?'inline-block':'none';
+  romeButtons();
   if(bm||stm)cleanBtn.textContent=bm?tt('core.clean_up_bmdb'):tt('core.clean_up_strat_map');
   sndBtn.style.display=snd?'inline-block':'none';
   unusedWrap.style.display=(bm||stm)?'inline-flex':'none';

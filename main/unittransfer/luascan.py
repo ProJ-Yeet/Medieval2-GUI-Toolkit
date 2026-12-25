@@ -130,6 +130,8 @@ def mod_files(mod, limit: int = 4000) -> Dict[str, List[Path]]:
     than silently scanning half of itself.
     """
     root = Path(getattr(mod, "root", mod))
+    if getattr(mod, "rome_root", None) == root:
+        root = root / "data"            # Rome's mods are folders beside its data/
     out: Dict[str, List[Path]] = {"lua": [], "campaign": [], "text": []}
     if not root.is_dir():
         return out

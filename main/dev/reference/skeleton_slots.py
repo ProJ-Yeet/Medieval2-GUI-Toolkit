@@ -2,6 +2,7 @@
 
     python dev/reference/skeleton_slots.py            # rebuild unittransfer/data/skeleton_slots.json
     python dev/reference/skeleton_slots.py --check    # say what would change, write nothing
+    python dev/reference/skeleton_slots.py --rome     # Rome's 300 instead (skeleton_slots_rome.json)
 
 A packed skeleton (``skeletons.dat``) holds its animations in 687 slots in the
 engine's fixed order, and a slot has no name in the pack: only its position.
@@ -31,6 +32,11 @@ included), so it names the 232 slots no installed skeleton fills and says which
 slot of a group is which. It is used only after the measurement, and the build
 stops if the two ever disagree on a measured slot. The table records which
 slots were measured.
+
+**Rome's 300** (phase Rome 2) are measured the same way off the installed Rome: Total War
+and Barbarian Invasion, whose texts and packs agree on all 106 skeletons. 258 settle, one
+slot and one name are left over for each other, and the rest are groups that share a path
+in every skeleton: those take the names in the order the text writes them.
 
 The output ``skeleton_slots.json`` ships; this script does not.
 """
@@ -165,7 +171,39 @@ def build():
     }
 
 
+ROME_OUT = MAIN / "unittransfer" / "data" / "skeleton_slots_rome.json"
+
+
+def build_rome():
+    game = next(p for p in sorted(GAME.parent.glob("Rome Total War*")) if (p / "RomeTW.exe").is_file())
+    srcs = [(label, animpack.for_data(d), casanim.skeleton_types(d))
+            for label, d in (("Rome", game / "data"), ("Barbarian Invasion", game / "bi" / "data"))]
+    obs, used = observations(srcs)
+    name_of, shared = solve(obs)
+    said = list(dict.fromkeys(a.lower() for _l, _p, types in srcs for t in types.values() for a, _x in t.anims))
+    for slots, names in shared:
+        name_of.update(zip(slots, sorted(names, key=said.index)))
+    filled = {i for _l, packs, _t in srcs for _e, sk in animpack.iter_skeletons(packs) for i, _s in sk.filled()}
+    left, over = sorted(filled - set(name_of)), sorted(set(said) - set(name_of.values()))
+    if len(left) != 1 or len(over) != 1:
+        raise SystemExit(f"slots with no name {left}, names with no slot {over}")
+    name_of[left[0]] = over[0]
+    return {
+        "about": "Rome: Total War's 300 slots of a packed skeleton, by position, each by its "
+                 "descr_skeleton.txt anim name; null for one no skeleton fills. "
+                 "Built by dev/reference/skeleton_slots.py --rome.",
+        "built": time.strftime("%Y-%m-%d"),
+        "skeletons_used": dict(used),
+        "slots": [name_of.get(i) for i in range(animpack.ROME_SLOTS)],
+    }
+
+
 def main(argv):
+    if "--rome" in argv:
+        table = build_rome()
+        ROME_OUT.write_text(json.dumps(table, indent=1) + "\n", encoding="utf-8")
+        print(f"{sum(1 for n in table['slots'] if n)} of Rome's slots named; wrote {ROME_OUT.relative_to(MAIN)}")
+        return 0
     table = build()
     text = json.dumps(table, indent=1) + "\n"
     named = len(table["measured"])

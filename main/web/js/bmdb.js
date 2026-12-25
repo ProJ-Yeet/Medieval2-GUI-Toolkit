@@ -59,11 +59,11 @@ function renderBmdb(){
   bmPrevDetach();
   // 2000+ rows of HTML in one go is fine; it's the icons that are expensive and
   // there are none here.
-  main.innerHTML=bmdbTabsHtml('data/unit_models/battle_models.modeldb')+`<div class="bmsplit" id="bmSplit">
+  main.innerHTML=bmdbTabsHtml(romeMod()?'data/descr_model_battle.txt':'data/unit_models/battle_models.modeldb')+`<div class="bmsplit" id="bmSplit">
     <div class="bmmain">
     <div class="dbhead">
       <h2>${tt('bmdb.battle_model_entries',{src:esc(state.src),names:state.bmdb.names})}</h2>
-      ${tt('bmdb.referenced_by_nothing',{nUnused,nUnused2:nUnused?tt('bmdb.clean_up_bmdb_moves_them_out'):'',x:dupBlocks?ttN('bmdb.entry_blocks_share_a_name',dupBlocks):'',x2:dupBlocks?`<button onclick="openDupes()"
+      ${tt('bmdb.referenced_by_nothing',{nUnused,nUnused2:nUnused&&!romeMod()?tt('bmdb.clean_up_bmdb_moves_them_out'):'',x:dupBlocks?ttN('bmdb.entry_blocks_share_a_name',dupBlocks):'',x2:dupBlocks?`<button onclick="openDupes()"
         title="${ttA('bmdb.m2tw_reads_the_first_entry_with')}">${tt('bmdb.duplicates',{dupBlocks})}</button>`:''})}
       <button onclick="bmFolderJump()"
         title="${ttA('bmdb.folder_button_title')}">${tt('bmdb.folder_button')}</button>
@@ -125,7 +125,7 @@ function bmFilterSet(k,v){
 function renderBmdbFolder(){
   bmPrevMake('');
   bmPrevDetach();
-  main.innerHTML=bmdbTabsHtml('data/unit_models/battle_models.modeldb')+`<div class="bmsplit" id="bmSplit">
+  main.innerHTML=bmdbTabsHtml(romeMod()?'data/descr_model_battle.txt':'data/unit_models/battle_models.modeldb')+`<div class="bmsplit" id="bmSplit">
     <div class="bmmain bmfoldercol">${bmFolderColHtml()}</div>
   </div>`;
   bmPrevAttach();

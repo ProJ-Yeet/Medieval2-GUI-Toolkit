@@ -75,6 +75,7 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 | `maptga.py` | The campaign map's TGA layers, read and written as the game actually ships them |
 | `cas.py` | Decode M2TW strat-map models (`.cas`) to plain geometry the web UI can draw |
 | `casanim.py` | Read an animation `.cas`: which bones turn, and how, over time (Phase 55a) |
+| `rome.py` | Rome: Total War, for the screens and the port (the Rome phases, 2026-12-25) |
 
 ## Units
 

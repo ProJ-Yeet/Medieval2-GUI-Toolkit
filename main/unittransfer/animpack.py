@@ -585,7 +585,11 @@ class Packs:
         if e is None:
             return None
         if e.offset not in self._skel_cache:
-            self._skel_cache[e.offset] = PackedSkeleton(self.skels.read_entry(e), e.name)
+            sk = self._skel_cache[e.offset] = PackedSkeleton(self.skels.read_entry(e), e.name)
+            if sk.rome:
+                from . import rome
+                for b, bone in zip(rome.bone_names(self.dir.parent, [b.parent for b in sk.bones]), sk.bones):
+                    bone.name = b
         return self._skel_cache[e.offset]
 
     def skeleton_names(self) -> List[str]:
@@ -642,7 +646,10 @@ def packs_for(data_dir) -> Tuple[Optional[Packs], str]:
         van = for_data(data.parent.parent.parent / "data")
         if van is not None and van.skels is not None:
             return van, "vanilla"
-    return None, ""
+    from . import rome
+    install = rome.game_root(data.parent)
+    van = for_data(install / "data") if install is not None else None
+    return (van, "vanilla") if van is not None and van.skels is not None else (None, "")
 
 
 def _vanilla_animations(data_dir) -> Optional[Path]:

@@ -63,7 +63,7 @@ function renderAnimTab(){
    a pick is the From picker's, so the rest of the app follows. */
 function atModSelHtml(){
   const opt = m => `<option value="${esc(m.name)}" ${m.name === state.src ? 'selected' : ''}>${
-    esc(m.base ? tt('core.base_game_name', {name: m.name}) : m.pack ? '📦 ' + m.name : m.name)}</option>`;
+    esc(modLabel(m))}</option>`;
   return `<select class="atmod" onchange="atMod(this.value)">${(state.mods || []).map(opt).join('')}</select>`;
 }
 function atModNote(){

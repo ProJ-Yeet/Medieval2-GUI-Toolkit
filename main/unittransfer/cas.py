@@ -14,7 +14,9 @@ bytes, a material chunk one byte short of what it claims.
 **Rome: Total War writes the same format** (phase Rome 1), its soldiers included:
 a unit's model there is a skinned ``.cas``. Its files are older, 2.17 to 3.2, and
 the exporter added fields on the way, so what a version writes is :func:`_layout`.
-Measured on 1,176 of Rome's models and on Medieval II's few old ones.
+Measured on 1,176 of Rome's models, 856 of Barbarian Invasion's and on Medieval II's few
+old ones. Sixteen of Barbarian Invasion's (3.22, four of its last fixes) put the exporter's
+log before the node count, a chunk of kind 13 like the ones after the pivots.
 
 What a ``.cas`` is
 ------------------
@@ -443,14 +445,19 @@ def _signature(scene):
 
 def _read_header(r: _Reader, out: CasScene) -> None:
     """Version, scene length, node hierarchy and key times."""
-    out._wire = {"prefix": r.d[:NODE_COUNT_AT], "nodes": [], "chunks": [], "partial": False}
+    out._wire = {"nodes": [], "chunks": [], "partial": False}
     out.version = r.f32()
     if not MIN_VERSION <= out.version <= MAX_VERSION:
         raise r.fail(_i18n.msg("eng.cas.opens_with_version_g_which_is", "opens with {version:g}, which is not a .cas version (the installed set runs {MIN_VERSION:g} to {MAX_VERSION:g})", version=out.version, MIN_VERSION=MIN_VERSION, MAX_VERSION=MAX_VERSION))
     r.skip(8)                                   # 38 and 9, constant everywhere
     r.skip(4)                                   # 0, constant everywhere
     out.length = r.f32()
-    r.p = NODE_COUNT_AT                         # over the two RGB triples
+    r.p = NODE_COUNT_AT - 8                     # over the two RGB triples
+    while r.u32() and r.u32():                  # a chunk's size and its kind: the nodes are kind 0
+        size, _log = struct.unpack_from("<II", r.d, r.p - 8)
+        r.skip(max(size, 8) - 8)
+    node_at = r.p
+    out._wire["prefix"] = r.d[:node_at]
     nodes = r.count("the node count")
     lay = _layout(out.version)
     out._wire["pad"] = r.skip(lay.pad)           # preserve exporter padding
@@ -481,7 +488,7 @@ def _read_header(r: _Reader, out: CasScene) -> None:
     if block:
         out.baked_keys = block
     out.pivots = r.floats(nodes * 3)
-    out._wire["skeleton_size"] = r.p - (NODE_COUNT_AT - 8)
+    out._wire["skeleton_size"] = r.p - (node_at - 8)
 
     bad = [p for p in out.parents[1:] if not 0 <= p < nodes]
     if bad:
@@ -895,9 +902,9 @@ def write_cas(scene: CasScene) -> bytes:
         out += [keys, _numbers(scene.pivots, "f")]
         # The last eight prefix bytes start the skeleton chunk (size, kind 0).
         # Preserve a noncanonical original declaration unless its layout grows.
-        skeleton_size = sum(map(len, out)) - (NODE_COUNT_AT - 8)
+        skeleton_size = sum(map(len, out)) - (len(prefix) - 8)
         if not wire or skeleton_size != wire.get("skeleton_size", skeleton_size):
-            struct.pack_into("<I", prefix, NODE_COUNT_AT - 8, skeleton_size)
+            struct.pack_into("<I", prefix, len(prefix) - 8, skeleton_size)
             out[0] = bytes(prefix)
         chunks = list(wire.get("chunks", []))
         kinds = [c[0] for c in chunks]
@@ -1039,12 +1046,22 @@ def find_skeleton(path: Path, scene: CasScene) -> Optional[Tuple[Path, CasScene]
     return None
 
 
+def hung_from(obj: CasObject) -> int:
+    """The node a static mesh hangs from: a weapon from a hand, a crest from the head, its
+    vertices relative to that bone. 0, the Scene Root, for everything that stands by itself.
+    The turn and the place after it in the header are how the part lay in the artist's scene
+    and move nothing (phase Rome 2)."""
+    header = getattr(obj, "_wire", {}).get("header", b"")
+    return struct.unpack_from("<I", header, len(header) - 32)[0] if not obj.skinned and len(header) >= 32 else 0
+
+
 def posed_positions(obj: CasObject, world: Sequence[Tuple[float, float, float]]) -> array:
-    """A skinned object's vertices moved to their bones; a static one as it is."""
-    if not obj.skinned or not obj.bones:
+    """An object's vertices moved to their bones; one that hangs from none as it is."""
+    bones = obj.bones if obj.skinned else [hung_from(obj)] * obj.vertices
+    if not any(bones):
         return obj.positions
     out = array("f", obj.positions)
-    for i, b in enumerate(obj.bones):
+    for i, b in enumerate(bones):
         if b < len(world):
             x, y, z = world[b]
             out[3 * i] += x
@@ -1082,7 +1099,7 @@ def as_mesh(scene: CasScene, skeleton: Optional[CasScene] = None,
     # 80b: a placed skinned model carries its skin, one bone a vertex at weight
     # 1, so the viewer can play it; the four bytes a vertex are laid out as a
     # .mesh lays them (the first weight's bone third). An object with no bones
-    # hangs off the Scene Root, which never moves. A node past 255 cannot be
+    # hangs off one node, mostly the Scene Root, which never moves. A node past 255 cannot be
     # named in a byte, so such a model is served unskinned, as before.
     skin = bool(world) and len(scene.nodes) <= 0xFF
     ids = bytearray()
@@ -1090,7 +1107,7 @@ def as_mesh(scene: CasScene, skeleton: Optional[CasScene] = None,
     for obj in scene.objects:
         if skin:
             out.weights.extend((1.0, 0.0) * obj.vertices)
-            bones = obj.bones if obj.skinned and len(obj.bones) == obj.vertices else [0] * obj.vertices
+            bones = obj.bones if obj.skinned and len(obj.bones) == obj.vertices else [hung_from(obj)] * obj.vertices
             for b in bones:
                 ids += bytes((0, 0, b if b < len(scene.nodes) else 0, 0))
         out.positions.extend(posed_positions(obj, world) if world else obj.positions)

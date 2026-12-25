@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from . import campaint, campmap, campstrat, config, mapquery, modfork, unitlib
+from . import campaint, campmap, campstrat, config, mapquery, modfork, rome, unitlib
 from .icons import IconCache
 from .logutil import log
 from .mod import Mod
@@ -108,7 +108,20 @@ class Registry:
         game = self.base_root()
         if game is not None and game.name not in out:
             out[game.name] = game
+        # Rome: Total War and its mods, read only (phase Rome 2)
+        install = config.get_rome_root()
+        found = rome.folders(install) if install else {}
+        for name, root in found.items():
+            out.setdefault(name, root)
+        guard = [os.path.abspath(p / "data").replace("\\", "/").lower() + "/" for p in found.values()]
+        if guard != modfork.ROME:
+            modfork.READ_ONLY[:] = [x for x in modfork.READ_ONLY if x not in modfork.ROME] + guard
+            modfork.ROME[:] = guard
         return out
+
+    def is_rome(self, name: str) -> bool:
+        root = self.discover().get(name)
+        return root is not None and rome.game_root(root) is not None
 
     def base_root(self) -> Optional[Path]:
         mr = self.mods_root()

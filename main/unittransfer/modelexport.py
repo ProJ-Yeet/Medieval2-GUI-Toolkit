@@ -46,7 +46,7 @@ from array import array
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from . import casanim, mesh, sprites
+from . import casanim, mesh, rome, sprites
 from . import i18n as _i18n
 
 
@@ -425,7 +425,7 @@ def entry_export(mod, entry, *, fmt: str, lod: int = 0, skin: int = 0,
     src = factions.read_path(mod, rels[lod])
     if src is None or not src.is_file():
         raise ExportError(_i18n.msg("eng.modelexport.is_not_in_this_mod", "{rels} is not in this mod", rels=rels[lod]))
-    m = mesh.read_mesh(src)
+    m = rome.read_model(mod, entry, src)
     view = mesh.entry_view(entry, Path(mod.data), mod)
     skins = view.get("skins") or []
     s = skins[skin] if 0 <= skin < len(skins) else None

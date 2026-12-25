@@ -1493,7 +1493,8 @@ async function v3AnimOwnPacks(){
 function v3AnimPackable(row){
   const L = v3 && v3.anim && v3.anim.list, sk = v3AnimSk();
   // [util] no_animdb: the game skips the packs and reads the loose files
-  return !!(row && row.slot != null && sk && sk.packed && L && L.packs && L.packs !== 'vanilla' && !L.no_animdb);
+  // and Rome: Total War is only looked at
+  return !!(row && row.slot != null && sk && sk.packed && L && L.packs && L.packs !== 'vanilla' && !L.no_animdb && !romeMod(v3AnimMod()));
 }
 
 function v3AnimEditNew(data, row){
@@ -1816,6 +1817,7 @@ function v3AnimPortHtml(){
   const a = v3.anim, L = a.list;
   if(!L || !L.packs || L.packs === 'vanilla') return '';
   const f = a.port;
+  if(romeMod(v3AnimMod())) return '';
   if(!f) return `<div class="v3btns"><button onclick="v3AnimPortOpen()" title="${ttA('v3anim.a_skeleton_and_every_animation_it')}">${tt('v3anim.bring_a_skeleton_from_another_mod')}</button></div>`;
   const mods = (state.mods || []).filter(x => !x.pack && x.name !== v3AnimMod());
   const p = f.plan;
@@ -1905,7 +1907,7 @@ function v3AnimKitHtml(){
   if(!L || !L.packs || L.packs === 'vanilla' || v3.cas || !sk || !sk.packed) return '';
   const k = a.kit;
   if(!k || k.base !== a.skel)
-    return `<div class="v3btns"><button onclick="v3AnimKitOpen()" title="${ttA('v3kit.open_title')}">${tt('v3kit.open',{skeleton:esc(a.skel)})}</button></div>`;
+    return romeMod(v3AnimMod()) ? '' : `<div class="v3btns"><button onclick="v3AnimKitOpen()" title="${ttA('v3kit.open_title')}">${tt('v3kit.open',{skeleton:esc(a.skel)})}</button></div>`;
   const d = k.add, here = v3AnimMod();
   const mods = [here, ...(state.mods || []).filter(x => !x.pack && x.name !== here).map(x => x.name)];
   const filled = new Set((sk.actions || []).filter(r => r.slot != null).map(r => r.slot));

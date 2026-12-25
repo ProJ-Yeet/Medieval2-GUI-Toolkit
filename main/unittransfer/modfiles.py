@@ -195,6 +195,16 @@ KNOWN: List[Known] = [
 ]
 
 
+#: What takes the place of Medieval II's files on Rome: Total War, for the screens it has.
+KNOWN_ROME: List[Known] = [
+    k for k in KNOWN if k.rel in ("export_descr_unit.txt", "text/export_units.txt", "descr_mount.txt",
+                                  "ui/units", "ui/unit_info")] + [
+    Known("descr_model_battle.txt", _i18n.msg("eng.modfiles.battle_models_rome", "Battle models"), ("transfer", "bmdb")),
+    Known("text/expanded_bi.txt", _i18n.msg("eng.modfiles.faction_names", "Faction names"), ("transfer",), required=False),
+    Known("models_unit", _i18n.msg("eng.modfiles.model_and_texture_files", "Model and texture files"), ("bmdb",), folder=True),
+]
+
+
 def _sniff(path: Path) -> str:
     """The file's text encoding, from its first bytes. Never parses."""
     try:
@@ -215,6 +225,8 @@ def _sniff(path: Path) -> str:
 
 def _entry(mod, k: Known) -> Dict:
     path = mod.data / k.rel
+    if mod.game == "rome" and not path.exists() and not k.folder:
+        path = mod.game_or(path)
     row = {"rel": k.rel, "label": k.label, "modules": list(k.modules),
            "required": k.required, "folder": k.folder,
            "state": "missing", "size": 0, "encoding": "", "note": ""}
@@ -299,7 +311,7 @@ def campaign_title(mod) -> str:
 
 def report(mod) -> Dict:
     """The whole readiness matrix for one mod."""
-    files = [_entry(mod, k) for k in KNOWN]
+    files = [_entry(mod, k) for k in (KNOWN_ROME if mod.game == "rome" else KNOWN)]
     title = campaign_title(mod)
     return {
         "mod": mod.name,

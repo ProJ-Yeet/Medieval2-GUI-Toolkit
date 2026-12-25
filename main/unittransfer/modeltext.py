@@ -66,7 +66,10 @@ _CAPS = re.compile(r"^\s*model_battle_source\s+(\S+)", re.M | re.I)
 
 
 def reads_text(mod) -> bool:
-    """Does this mod read ``descr_model_battle.txt``? Its own caps file decides."""
+    """Does this mod read ``descr_model_battle.txt``? Its own caps file decides; Rome
+    knows no other."""
+    if getattr(mod, "game", "") == "rome":
+        return True
     data = getattr(mod, "data", None)
     path = Path(data if data is not None else Path(mod) / "data") / CAPS_REL
     if not path.is_file():
@@ -85,6 +88,12 @@ def text_path(mod) -> Path:
 
 def _rome_path(v: str) -> str:
     return _ROME_DATA.sub("", v.replace("\\", "/"))
+
+
+def _on_disk(mod, rel: str) -> str:
+    """Rome's list names a ``.tga`` and the file is ``<name>.tga.dds``, which it reads first."""
+    from . import gamepack
+    return rel + ".dds" if gamepack.exists(rel + ".dds", mod) else rel
 
 
 def _vals(rest: str) -> List[str]:
@@ -259,7 +268,9 @@ def read_db(mod, mounts: Optional[Callable[[], Dict[str, str]]] = None) -> mdb.M
     """The text file as a :class:`~unittransfer.modeldb.ModelDb`, each entry
     with ``.modeldb`` distances and a ``raw`` in ``.modeldb`` form, so every
     reader of models works on it unchanged."""
-    text = text_path(mod).read_text(encoding=ENCODING, errors="replace")
+    rome = getattr(mod, "game", "") == "rome"
+    path = mod.game_or(text_path(mod)) if rome else text_path(mod)
+    text = path.read_text(encoding=ENCODING, errors="replace")
     firsts = (mounts or (lambda: first_mounts(mod)))()
     entries = []
     for e in parse(text):
@@ -269,6 +280,8 @@ def read_db(mod, mounts: Optional[Callable[[], Dict[str, str]]] = None) -> mdb.M
         if e.animations and not e.animations[0].mount_type:
             only = len(e.animations) == 1
             e.animations[0].mount_type = firsts.get(e.name, "none") if only else "none"
+        for t in e.main_textures if rome else ():
+            t.texture = _on_disk(mod, t.texture)
         conv = mdb.ModelEntry(e.name, e.scale, [(m, int(round(float(d) ** 2))) for m, d in e.lods],
                               e.main_textures, e.attach_textures, e.animations,
                               e.torch_index, e.torch)

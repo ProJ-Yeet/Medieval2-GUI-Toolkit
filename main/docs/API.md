@@ -69,6 +69,7 @@ Mods as a whole: the list, their folders, health, the change log and Undo.
 | | Address | |
 |---|---|---|
 | GET | `/api/detect_med2_root` | explicit re-lookup for the Settings "Auto-detect" button, on demand rather than only as an initial prefill |
+| GET | `/api/detect_rome_root` |  |
 | GET | `/api/mods` | `m2ex` comes off the settings table by path, not off a parsed mod: this list is the header dropdown and it has to answer before anything is read |
 | GET | `/api/dirs` |  |
 | GET | `/api/health` | Phase 54: every fast validator, one list |

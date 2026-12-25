@@ -16330,5 +16330,21 @@
  "modelspot.still_stops": "Mit dieser Änderung bricht das Lesen weiterhin ab:",
  "modelspot.saved": "Gespeichert, und die ganze Datei lässt sich jetzt lesen. Öffne noch einmal, was fehlgeschlagen ist. Im Verlauf lässt sich das rückgängig machen.",
  "modelspot.saved_next": "Gespeichert. Das Lesen bricht weiterhin ab, jetzt hier:",
- "modelspot.reads_already": "Diese Datei lässt sich jetzt lesen. Öffne noch einmal, was fehlgeschlagen ist."
+ "modelspot.reads_already": "Diese Datei lässt sich jetzt lesen. Öffne noch einmal, was fehlgeschlagen ist.",
+ "core.rome_no_screen": "{screen} hat für Rome: Total War nichts anzuzeigen, daher wurde {mod} auf der Seite „Start“ geöffnet.",
+ "eng.modfork.rome_read_only": "Rome: Total War ist hier schreibgeschützt: Seine Einheiten können angesehen, aber nicht geändert werden ({path})",
+ "eng.transfer.other_game": "{source} und {dest} sind Mods für zwei verschiedene Spiele, und ihre Dateien passen nicht zusammen",
+ "home.rome_folder": "Rome: Total War-Ordner",
+ "home.rome_optional": "Optional. Wählen Sie ihn aus, um sich hier auch die Einheiten und Modelle von Rome anzusehen.",
+ "home.rome_leave_out": "Rome nicht aufnehmen",
+ "home.rome_found": {
+  "one": "{count} Rome-Ordner gefunden. Er ist jetzt in der Mod-Liste.",
+  "other": "{count} Rome-Ordner gefunden. Sie sind jetzt in der Mod-Liste."
+ },
+ "home.rome_not_there": "{path} ist kein Rome: Total War-Ordner: Es gibt dort keine RomeTW.exe mit einem data-Ordner daneben.",
+ "home.rome_not_found": "Rome: Total War wurde neben Medieval II nicht gefunden. Wählen Sie mit Durchsuchen den Ordner aus.",
+ "home.rome_pick": "Wählen Sie Ihren Rome: Total War-Ordner aus, also den mit RomeTW.exe",
+ "home.rome_note": "Schreibgeschützt. Sehen Sie sich Einheiten, Karten und Modelle an; in Rome wird niemals etwas geschrieben.",
+ "settings.rome_hint": "Der Ordner mit RomeTW.exe. Rome, Barbarian Invasion und die danebenliegenden Mods werden dann schreibgeschützt in die Mod-Liste aufgenommen. Dies ist das Spiel von 2004, nicht Rome Remastered. Lassen Sie das Feld leer, wenn Rome nicht in die Liste aufgenommen werden soll.",
+ "eng.modfiles.battle_models_rome": "Schlachtmodelle"
 }

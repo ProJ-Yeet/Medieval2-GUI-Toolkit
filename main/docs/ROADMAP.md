@@ -171,6 +171,7 @@ finishes; the schedule holds only what is left.
 | 136 | The unit library | uncut |
 | 137 | Stats from tags | uncut |
 | Rome 1 | Rome: Total War's own files read: models, archives, model lists, animations and skeletons | uncut |
+| Rome 2 | Rome: Total War in the mod list: its units, cards and names, its models drawn and moving | uncut |
 
 Nothing below Phase 16 gates anything still to be built - the dependency rules
 that mattered while V2 was being built are recorded in the archive. What *does*
@@ -968,8 +969,8 @@ triage board.
 
 Asked for by the user on 2026-12-25: the toolkit works on Rome: Total War too, and a
 unit can be ported from either game to the other. They are numbered Rome 1 to Rome 8
-so they do not mix with the numbered phases above. Rome 1 is done, its write-up in
-`ROADMAP_ARCHIVE.md`.
+so they do not mix with the numbered phases above. Rome 1 and Rome 2 are done, their
+write-ups in `ROADMAP_ARCHIVE.md`.
 
 **What Rome means here.** The original game with Barbarian Invasion, as Steam installs
 it ("Rome Total War Collection"). Rome Remastered is a different set of files and is not
@@ -985,7 +986,7 @@ covered; ask the user before taking it on.
 | `*.tga.dds` | takes the place of `.texture` | plain DDS |
 | `packs/*.pak`, 8 archives | not the `.pack` format: `PAK0`, UTF-16 names, end offsets, nothing compressed | `gamepack.RomePack` since 2026-12-25 |
 | `animations/pack.idx` and `skeletons.idx` | the same container, versions 4 and 3 where Medieval II has 9 and 14 | `animpack.py` reads and writes both |
-| a soldier's skeleton, 19 bones | 16 are Medieval II's by name and nearly by place (the shoulders differ most); Rome adds three cloak bones, Medieval II two collarbones, a jaw and an eyebrow | - |
+| a soldier's skeleton, 19 bones | 16 are Medieval II's by name and by place: the collarbone Medieval II puts in between adds up to Rome's one step to the shoulder. Rome adds three cloak bones, Medieval II two collarbones, a jaw and an eyebrow | `rome.battle_mesh` stands a soldier on either |
 
 The last row is what makes a port practical: a Rome soldier can stand on Medieval II's
 own skeleton and play its animations, and the other way round, with nothing written into
@@ -999,12 +1000,6 @@ an animation pack.
 - Nothing changes for Medieval II: its suites stay green in every phase.
 - Rome's own `data/` is read only, as Medieval II's is.
 - What a port cannot carry over is said in the plan, before anything is written.
-
-**Rome 2 - Rome in the toolkit.** Rome's folder in Settings, the game and the mod folders
-beside its `data/` (`bi` is one) in the mod list with the game's name on them, and screens
-that have nothing to show for Rome left out. Units, cards and names listed; models drawn
-and moving in the Models viewer.
-*Done when* every screen offered opens on Rome and on Barbarian Invasion.
 
 **Rome 3 - a Rome unit into Medieval II.** The first port, and before any editing of Rome
 because it writes only files the toolkit already writes. `.cas` to `.mesh` on Medieval II's
