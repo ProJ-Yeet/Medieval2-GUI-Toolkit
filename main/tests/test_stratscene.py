@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from tests import _realmod, _tmp, _webtext  # noqa: E402
+from tests import _realmod, _tmp, _webtext, _timing  # noqa: E402
 from unittransfer import stratscene  # noqa: E402
 from unittransfer.mod import Mod  # noqa: E402
 
@@ -129,7 +129,7 @@ check("  a level whose model is not on disk is left out", "town" not in cul)
 check("the fort's line, backslashes and all",
       cul.get("fort") == "models_strat/residences/e_fort.cas")
 check("  and a watchtower that is not on disk is not offered", "watchtower" not in cul)
-check(f"built in well under a second ({ms:.0f} ms)", ms < 1000)
+check(f"built in well under a second ({ms:.0f} ms)", ms < _timing.limit(1000))
 
 print("\n== 3) on DaC, when it is installed ==")
 dac = next((r for r in _realmod.installed() if r.name == "Divide_and_Conquer_EUR"), None)

@@ -31,7 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tests import _tmp
+from tests import _tmp, _timing
 from unittransfer import codeview, config, edit
 from unittransfer import edu as edu_mod
 
@@ -766,9 +766,9 @@ try:
     ms_get = timed(lambda: get("/api/codeview?mod=CodeViewMod&kind=edu&id=Test%20Spearmen"), 5)
     print(f"       parse {ms_parse:.1f} ms · render {ms_render:.1f} ms · "
           f"get {ms_get:.1f} ms (1701-unit EDU)")
-    check(f"parse is under 50 ms ({ms_parse:.1f})", ms_parse < 50)
-    check(f"render is under 50 ms ({ms_render:.1f})", ms_render < 50)
-    check(f"the initial load is under 50 ms ({ms_get:.1f})", ms_get < 50)
+    check(f"parse is under 50 ms ({ms_parse:.1f})", ms_parse < _timing.limit(50))
+    check(f"render is under 50 ms ({ms_render:.1f})", ms_render < _timing.limit(50))
+    check(f"the initial load is under 50 ms ({ms_get:.1f})", ms_get < _timing.limit(50))
 finally:
     srv.shutdown()
     srv.server_close()

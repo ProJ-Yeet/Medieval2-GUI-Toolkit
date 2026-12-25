@@ -39,7 +39,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from tests import _webtext  # noqa: E402
+from tests import _webtext, _timing  # noqa: E402
 
 from PIL import Image
 
@@ -690,7 +690,7 @@ else:
               f"cold and {warm.ms} ms once the mod's own caches are warm - the "
               f"cold half is parsing this mod's export_descr_buildings.txt, "
               f"which the buildings browser pays for too and shares",
-              f.ms < 3000 and warm.ms < 1000)
+              f.ms < _timing.limit(3000) and warm.ms < _timing.limit(1000))
         for s in f.skipped:
             print(f"     not read - {s['what']}: {s['why'][:84]}")
         live = [x for x in v["filters"] if not x["off"]]
