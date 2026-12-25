@@ -424,16 +424,12 @@ def file_for(rel: str, mod) -> Path:
     """Where ``data/<rel>`` is read for ``mod``, in the game's own order: the mod's
     folder, its packs, the game's unpacked ``data/``, the game's packs (out of a pack it
     is a copy in the cache). When nobody has it, the mod's own place, which is not there.
+    The game is the one the mod sits in (:func:`lookup_own`): a folder outside any game, a
+    mounted unit pack for one, is never given the factions of the install in Settings.
 
     For READING. A save goes to ``mod.data / rel``, and that gives a mod that played the
     game's file a copy of its own, whole. Nobody is asked to unpack anything."""
-    own = Path(mod.data) / rel
-    if own.is_file():
-        return own
-    try:
-        return lookup(rel, mod)[0] or own
-    except (OSError, ValueError):
-        return own
+    return lookup_own(rel, mod) or Path(mod.data) / rel
 
 
 def home_of(mod) -> Optional[Path]:

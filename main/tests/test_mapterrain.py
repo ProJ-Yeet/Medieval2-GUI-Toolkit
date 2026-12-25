@@ -38,7 +38,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tests import _realmod, _tmp
-from unittransfer import campmap, campstrat, config, gamepack, mapcheck, mapterrain, mapvocab
+from unittransfer import campmap, campstrat, config, mapcheck, mapterrain, mapvocab
 from unittransfer.maptga import TgaInfo, encode
 from unittransfer.mod import Mod
 
@@ -368,8 +368,6 @@ check(f"the screen is told: {vw['textures']} textures, {vw['pink_tiles']} pink "
       and vw["width"] == W * S and len(vw["gaps"]) == 3)
 
 # and a mod with no aerial file at all turns the whole thing off by name
-# (with no game to take it from either; test_packed_first has one)
-gamepack.game_root_of = lambda mod=None: None
 bare = Path(_tmp.mkdtemp(prefix="ut_bare_"))
 bare_mod = tiny_mod(bare / "mods" / "Bare")
 (bare_mod.data / mapterrain.AERIAL_REL).unlink()

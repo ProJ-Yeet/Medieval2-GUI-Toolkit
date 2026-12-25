@@ -44,6 +44,10 @@ copy and running the faction audit on the result showed the next one: M2EX's tex
 picker's pictures beside a campaign's files (`leader_pic_<slot>`, `map_<slot>`) come along
 in a copy and a rename as well.
 
+The first full run failed four suites, all for one reason: a folder outside any game was
+given the faction list of the install in Settings. `file_for` now stays with the game the
+mod sits in, as `lookup_own` has since 2026-12-21.
+
 **A trap for tests.** `config.save_settings` in a worktree is kept: a demo copy named
 there as the game made three suites fail on a mod with half its files.
 
