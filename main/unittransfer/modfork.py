@@ -18,6 +18,7 @@ import shutil
 import threading
 from pathlib import Path
 
+from . import config
 from . import i18n as _i18n
 
 MARKER = "toolkit_linked_mod.json"
@@ -285,7 +286,7 @@ def break_link(path):
     tmp = os.fspath(path) + ".unlinking"
     try:
         shutil.copy2(path, tmp)
-        os.replace(tmp, path)
+        config.replace(tmp, path)
     except BaseException:
         try:
             os.remove(tmp)

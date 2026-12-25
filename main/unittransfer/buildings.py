@@ -3164,7 +3164,7 @@ def _atomic_edb_write(target: Path, blob: bytes) -> None:
     try:
         with os.fdopen(fd,'wb') as out:
             out.write(blob);out.flush();os.fsync(out.fileno())
-        os.replace(name,target)
+        config.replace(name,target)
     finally:
         if os.path.exists(name):os.unlink(name)
 

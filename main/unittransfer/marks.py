@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import threading
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -54,7 +53,7 @@ def _save(everything: Dict[str, dict]) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_suffix(".tmp")
     tmp.write_text(json.dumps(everything, indent=1, ensure_ascii=False), encoding="utf-8")
-    os.replace(tmp, p)
+    config.replace(tmp, p)
 
 
 def load(mod) -> Dict[str, dict]:

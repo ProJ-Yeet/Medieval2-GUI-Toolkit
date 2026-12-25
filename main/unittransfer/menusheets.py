@@ -165,7 +165,7 @@ def replace(mod, sheet_rel: str, culture: str, name: str, raw: bytes, how: str =
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_name(target.name + ".new")
     page.save(tmp, "TGA")
-    tmp.replace(target)
+    config.replace(tmp, target)
     file_op("WRITE", target, "menu sprite")
     rec = {"id": tid, "when": time.strftime("%Y-%m-%d %H:%M:%S"), "mode": "cards",
            "action": "menu_sprite", "source": mod.name, "source_root": str(mod.root),

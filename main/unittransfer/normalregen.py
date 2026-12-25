@@ -14,7 +14,6 @@ mod has it now and how many other entries name the same normal.
 from __future__ import annotations
 
 import io
-import os
 import shutil
 import time
 from pathlib import Path
@@ -120,7 +119,7 @@ def apply(mod, names: List[str], setting: dict = None) -> dict:
             raw = armbake.dds_with_mipmaps(img, normal=True)
             tmp = out.with_name(out.name + ".new")
             tmp.write_bytes(raw if out.suffix.lower() == ".dds" else sprites.dds_to_texture(raw))
-            os.replace(tmp, out)
+            config.replace(tmp, out)
             file_op("WRITE", out, "normal map made again")
             done.append(rel)
     except BaseException:

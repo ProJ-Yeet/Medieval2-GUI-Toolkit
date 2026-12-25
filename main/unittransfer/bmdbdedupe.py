@@ -15,7 +15,6 @@ the user's answer to what it keeps when two factions' sheets differ.
 from __future__ import annotations
 
 import hashlib
-import os
 import shutil
 import time
 from collections import defaultdict
@@ -147,7 +146,7 @@ def apply(mod, delete: bool = True) -> dict:
         out = data / db_rel
         tmp = out.with_name(out.name + ".new")
         tmp.write_text(text, encoding=enc)
-        os.replace(tmp, out)
+        config.replace(tmp, out)
         file_op("WRITE", out, f"{changed} texture lines pointed at one copy")
         if delete:
             copies = [c["rel"] for g in p["groups"] for c in g["copies"]]

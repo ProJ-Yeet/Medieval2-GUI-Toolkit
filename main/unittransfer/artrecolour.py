@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import base64
 import io
-import os
 import re
 import shutil
 import time
@@ -884,7 +883,7 @@ def apply(mod, body) -> dict:
             out.parent.mkdir(parents=True, exist_ok=True)
             tmp = out.with_name(out.name + ".new")
             _picture_bytes(new, pp.suffix, tmp)
-            os.replace(tmp, out)
+            config.replace(tmp, out)
             file_op("WRITE", out, "recoloured")
             n_written += 1
             if row["shared"]:

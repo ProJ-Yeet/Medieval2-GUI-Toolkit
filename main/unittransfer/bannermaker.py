@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import base64
 import io
-import os
 import re
 import shutil
 import threading
@@ -693,7 +692,7 @@ def apply(mod, body: dict) -> dict:
         dest.parent.mkdir(parents=True, exist_ok=True)
         tmp = dest.with_name(dest.name + ".new")
         tmp.write_bytes(data)
-        os.replace(tmp, dest)
+        config.replace(tmp, dest)
         file_op("WRITE", dest, note)
 
     rec = {

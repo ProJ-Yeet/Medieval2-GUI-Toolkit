@@ -103,7 +103,7 @@ class _Prints:
         try:
             tmp = self.path.with_suffix(f".{os.getpid()}.part")
             tmp.write_text(json.dumps(self.held), encoding="utf-8")
-            os.replace(tmp, self.path)
+            config.replace(tmp, self.path)
         except OSError as exc:
             caught("LOOK   the fingerprints were not kept: %s", exc)
 

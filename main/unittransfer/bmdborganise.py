@@ -27,7 +27,6 @@ moves each one back; the modeldb and any deleted copy are backed up first.
 from __future__ import annotations
 
 import filecmp
-import os
 import re
 import shutil
 import time
@@ -225,7 +224,7 @@ def apply(mod, groups: List[dict]) -> dict:
         for m in p["moves"]:
             src, dst = data / m["old"], data / m["new"]
             dst.parent.mkdir(parents=True, exist_ok=True)
-            os.replace(src, dst)
+            config.replace(src, dst)
             manifest["moved"].append([m["old"], m["new"]])
             file_op("MOVE", src, f"-> {dst}")
             emptied.add(src.parent)
@@ -237,7 +236,7 @@ def apply(mod, groups: List[dict]) -> dict:
         out = data / db_rel
         tmp = out.with_name(out.name + ".new")
         tmp.write_text(text, encoding=enc)
-        os.replace(tmp, out)
+        config.replace(tmp, out)
         file_op("WRITE", out, f"{changed} entries pointed at their folders")
     except BaseException:
         from . import transfer

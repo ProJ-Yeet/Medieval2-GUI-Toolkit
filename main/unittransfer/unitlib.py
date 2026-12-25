@@ -323,12 +323,12 @@ def gather(mod: Mod, full: bool = False, progress: Optional[Callable[[int, str],
         (tmp / MARKER).write_text(json.dumps(meta, indent=1), encoding="utf-8")
         _rmtree(old)
         if final.is_dir():
-            os.replace(final, old)
+            config.replace(final, old)
         try:
-            os.replace(tmp, final)
+            config.replace(tmp, final)
         except OSError:
             if old.is_dir():
-                os.replace(old, final)         # the copy there was, back in its place
+                config.replace(old, final)         # the copy there was, back in its place
             raise
     except BaseException:
         _rmtree(tmp)

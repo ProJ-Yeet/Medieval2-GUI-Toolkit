@@ -1009,7 +1009,7 @@ def rename(name: str, new: str) -> str:
         meta = load(name)
         if set_dir(new).exists():
             raise ChangeSetError(_i18n.msg("eng.changesets.there_is_already_a_change_set_2", "there is already a change set called {new}", new=new))
-        set_dir(name).rename(set_dir(new))
+        config.replace(set_dir(name), set_dir(new))
         meta["name"] = new
         _save(meta)
     return new

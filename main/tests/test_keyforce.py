@@ -73,7 +73,7 @@ with tempfile.TemporaryDirectory() as t:
     # Python standing in for Blender: it refuses Blender's own arguments at once
     j = keyforce.start(t, 0, 512, blender=sys.executable)
     check("the job starts, writing to <folder>/Pre-rendered", Path(j["out"]) == Path(t) / "Pre-rendered")
-    for _ in range(100):
+    for _ in range(600):                  # a program can take a while to start on a busy computer
         s = keyforce.status(j["job"])
         if s.get("done"):
             break

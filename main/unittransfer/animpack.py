@@ -91,6 +91,7 @@ import subprocess
 from array import array
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
+from . import config
 from . import i18n as _i18n
 
 HEADER_SIZE = 20
@@ -1051,7 +1052,7 @@ def _append(idx: PackIndex, blobs: List[Tuple[PackEntry, bytes]], rel_dat: str) 
         new = PackIndex(idx.magic, list(idx.entries) + [e for e, _d in blobs], idx.version,
                         idx.version2, idx.filler, idx.path)
         tmp.write_bytes(new.to_bytes())
-        os.replace(tmp, idx.path)
+        config.replace(tmp, idx.path)
         head_after = new.header()
         with open(dat, "r+b") as f:
             f.write(head_after)
@@ -1340,8 +1341,8 @@ def replace_entry(idx: PackIndex, target: PackEntry, data: bytes) -> None:
         back = PackIndex.read(idx_new)
         if len(back) != len(idx) or back.first(target.name) is None:
             raise PackError(_i18n.msg("eng.animpack.does_not_read_back_as_written", "{name} does not read back as written", name=idx_new.name))
-        os.replace(dat_new, idx.dat_path)
-        os.replace(idx_new, idx.path)
+        config.replace(dat_new, idx.dat_path)
+        config.replace(idx_new, idx.path)
     finally:
         for p in (dat_new, idx_new):
             try:
@@ -1431,9 +1432,9 @@ def write_compacted(anim_dir, keep: Dict[str, List[PackEntry]], kept_dir,
         for stem, _idx, _entries in jobs:
             for ext in (".idx", ".dat"):
                 live = anim_dir / f"{stem}{ext}"
-                os.replace(live, kept_dir / live.name)
+                config.replace(live, kept_dir / live.name)
                 moved.append((kept_dir / live.name, live))
-                os.replace(anim_dir / f"{stem}{ext}.compact", live)
+                config.replace(anim_dir / f"{stem}{ext}.compact", live)
                 moved.append((live, anim_dir / f"{stem}{ext}.compact"))
             dat = anim_dir / f"{stem}.dat"
             size = dat.stat().st_size
@@ -1445,7 +1446,7 @@ def write_compacted(anim_dir, keep: Dict[str, List[PackEntry]], kept_dir,
     except BaseException:
         for a, b in reversed(moved):
             try:
-                os.replace(a, b)
+                config.replace(a, b)
             except OSError:
                 pass
         for p in made:
@@ -1484,7 +1485,7 @@ def undo_compacted(anim_dir, kept_dir, rows: List[dict]) -> None:
         for ext in (".idx", ".dat"):
             live = anim_dir / f"{r['stem']}{ext}"
             live.unlink()
-            os.replace(kept_dir / live.name, live)
+            config.replace(kept_dir / live.name, live)
     for d in (kept_dir, kept_dir.parent):
         try:
             d.rmdir()

@@ -902,7 +902,7 @@ def sheet_copy(src: Path) -> Path:
         SHEETS_DIR.mkdir(parents=True, exist_ok=True)
         tmp = out.with_suffix(".tmp")
         tmp.write_bytes(data)
-        tmp.replace(out)
+        config.replace(tmp, out)
     return out
 
 
@@ -1093,7 +1093,7 @@ def _write(path: Path, data) -> None:
     # last save and its goodbye) must not trip over one another
     tmp = path.with_name(f"{path.stem}.{os.getpid()}.{threading.get_ident()}.tmp")
     tmp.write_text(json.dumps(data, indent=1), encoding="utf-8")
-    tmp.replace(path)
+    config.replace(tmp, path)
 
 
 def save_project(project: dict, now: Optional[float] = None) -> None:

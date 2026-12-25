@@ -43,6 +43,34 @@ check("each with what was added to it afterwards",
 at_once([lambda i=i: config.save_settings(**{f"k{i}": i}) for i in range(24)])
 check("every setting saved at once is kept", all(config.load_settings().get(f"k{i}") == i for i in range(24)))
 
+print("\n== a file somebody else has open ==")
+import os                                                         # noqa: E402
+import re                                                         # noqa: E402
+
+new, live = tmp / "new.txt", tmp / "live.txt"
+live.write_text("old", encoding="utf-8")
+new.write_text("new", encoding="utf-8")
+held = open(live, encoding="utf-8")                # as a virus scanner holds what was just written
+try:
+    os.replace(new, live)
+    print("  SKIPPED part: this system renames over an open file")
+except PermissionError:
+    threading.Timer(0.2, held.close).start()
+    config.replace(new, live)
+    check("the save waits for it and goes through", live.read_text(encoding="utf-8") == "new")
+    new.write_text("newer", encoding="utf-8")
+    with open(live, encoding="utf-8"):
+        try:
+            config.replace(new, live)
+            said = False
+        except PermissionError:
+            said = True
+    check("one that is never let go is still an error", said and live.read_text(encoding="utf-8") == "new")
+bare = [p.name for p in Path(config.__file__).parent.rglob("*.py")
+        if re.search(r"(?<![\w.])os\.replace\(|\btmp\.replace\(\w+\)", p.read_text(encoding="utf-8"))]
+check("every module goes through config.replace (two caches and the update worker apart)",
+      sorted(bare) == ["config.py", "gamepack.py", "icons.py", "update_worker.py"])
+
 print("\n== the file ==")
 old = [{"id": "a", "note": "caf\u00e9 \"quoted\"\nline"}, {"id": "b", "same": "a"}, {"id": "a2"}]
 config.LOG_PATH.write_text(json.dumps(old, indent=2), encoding="utf-8")

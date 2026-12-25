@@ -1785,7 +1785,7 @@ def apply_cleanup(plan: CleanupPlan, progress: Progress = None,
                     t.unlink()
                 else:
                     try:
-                        os.replace(t, bpath)
+                        config.replace(t, bpath)
                     except OSError:             # another drive: copy, then remove
                         shutil.copy2(t, bpath)
                         t.unlink()

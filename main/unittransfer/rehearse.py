@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Dict, List
 
 from . import changesets, health
+from . import config
 from . import i18n as _i18n
 from .mod import Mod
 
@@ -92,7 +93,7 @@ def _write_fresh(path: Path, content: bytes) -> None:
     tmp = path.with_name(path.name + ".rehearse")
     with open(tmp, "xb") as f:
         f.write(content)
-    os.replace(tmp, path)
+    config.replace(tmp, path)
 
 
 def _drop(copy: _Copy, tmp: str) -> None:

@@ -300,13 +300,13 @@ class _Writer:
         return out
 
     def move(self, src: Path, rel: str) -> None:
-        os.replace(src, self._ready(rel))
+        config.replace(src, self._ready(rel))
 
     def write(self, rel: str, raw: bytes) -> None:
         out = self._ready(rel)
         tmp = out.with_name(out.name + ".new")
         tmp.write_bytes(raw)
-        os.replace(tmp, out)
+        config.replace(tmp, out)
 
 
 def _swing(raw: bytes, s: float) -> bytes:

@@ -397,7 +397,7 @@ def _job(mod, files: Dict[str, bytes], action: str, unit: str, summary, who: str
         target.parent.mkdir(parents=True, exist_ok=True)
         tmp = target.with_name(target.name + ".new")
         tmp.write_bytes(raw)
-        tmp.replace(target)
+        config.replace(tmp, target)
         file_op("WRITE", target, f"{len(raw)} bytes")
     rec = {"id": tid, "when": time.strftime("%Y-%m-%d %H:%M:%S"), "mode": "campmap",
            "action": action, "source": mod.name, "source_root": str(mod.root),

@@ -169,7 +169,7 @@ class Plan:
             with temp.open('xb') as stream:
                 stream.write(blob)
             preserve(path, True)
-            os.replace(temp, path)
+            config.replace(temp, path)
             file_op('WRITE', path, action)
         for filename in self.deletions:
             path = Path(filename)

@@ -210,7 +210,7 @@ def apply(mod, campaign: str, faction: str, colour: str) -> Dict:
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_name(target.name + ".new")
     img.convert("RGBA").save(tmp, "TGA")
-    tmp.replace(target)
+    config.replace(tmp, target)
     file_op("WRITE", target, f"{img.width}x{img.height}, drawn from the map")
     rec = {"id": tid, "when": time.strftime("%Y-%m-%d %H:%M:%S"), "mode": "factions",
            "action": "map-drawn", "source": mod.name, "source_root": str(mod.root),

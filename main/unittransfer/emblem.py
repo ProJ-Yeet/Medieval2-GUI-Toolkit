@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import base64
 import io
-import os
 import shutil
 import statistics
 import time
@@ -286,7 +285,7 @@ def apply(mod, slot, raw, only=None):
             created.append(rel)
         tmp = dest.with_name(dest.name + ".tmp")
         made[rel].save(tmp, "TGA")
-        os.replace(tmp, dest)
+        config.replace(tmp, dest)
         logutil.file_op("WRITE", dest, "emblem")
     n = len(tg)
     rec = {

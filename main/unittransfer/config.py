@@ -36,8 +36,24 @@ _WRITE_LOCK = threading.Lock()
 #: save had no Undo (2026-12-25).
 STATE_LOCK = threading.RLock()
 
-#: How many times to retry the rename when Windows says the file is in use.
-_REPLACE_TRIES = 8
+#: Seconds to wait before each new try of :func:`replace`, about one and a quarter in all.
+_REPLACE_WAITS = (0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64)
+
+
+def replace(src, dst) -> None:
+    """``os.replace``, tried again while Windows says the file is in use.
+
+    A virus scanner or the search index opens what was just written for a moment,
+    and a page may be reading the file being replaced. ``os.replace`` fails at once
+    then, "Access is denied", and the save with it: five of them in one person's
+    Armory Studio log (2026-12-25). A name somebody really holds still raises.
+    """
+    for wait in _REPLACE_WAITS:
+        try:
+            return os.replace(src, dst)
+        except PermissionError:
+            time.sleep(wait)
+    os.replace(src, dst)
 
 
 #: path -> ((size, mtime_ns), the file's TEXT). :func:`get_med2_root` is called
@@ -116,28 +132,19 @@ def _write_text(path: Path, body: str) -> None:
     and POSIX alike, so a reader sees either the old file or the new one. It also
     means a crash mid-write can no longer lose the settings outright.
 
-    The retry is Windows', not paranoia: ``os.replace`` there fails with a sharing
-    violation if any reader has the destination open at that instant, which under
-    a burst of icon requests happens often enough to measure. Losing the write
-    would put the same bug back the other way round, so it waits and tries again.
+    :func:`replace` waits out a reader that has the destination open at that instant,
+    which under a burst of icon requests happens often enough to measure. Losing the
+    write would put the same bug back the other way round.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     with _WRITE_LOCK:
         tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
         try:
             tmp.write_text(body, encoding="utf-8")
-            for attempt in range(_REPLACE_TRIES):
-                try:
-                    os.replace(tmp, path)
-                except PermissionError:
-                    if attempt == _REPLACE_TRIES - 1:
-                        raise
-                    time.sleep(0.01 * (attempt + 1))
-                    continue
-                # our own write is authoritative straight away, whatever the
-                # filesystem's mtime resolution has to say about it
-                _JSON_CACHE[str(path)] = (_stamp(path), body)
-                return
+            replace(tmp, path)
+            # our own write is authoritative straight away, whatever the
+            # filesystem's mtime resolution has to say about it
+            _JSON_CACHE[str(path)] = (_stamp(path), body)
         finally:
             try:
                 tmp.unlink()

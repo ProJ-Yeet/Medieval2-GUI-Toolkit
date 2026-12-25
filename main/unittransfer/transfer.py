@@ -4778,7 +4778,7 @@ def _put_back(data: Path, backup_root: Path, manifest: Dict) -> None:
         src, dst = data / new, data / old
         if src.is_file() and not dst.exists():
             dst.parent.mkdir(parents=True, exist_ok=True)
-            os.replace(src, dst)
+            config.replace(src, dst)
             made.add(src.parent)
     for d in sorted(made, key=lambda p: len(p.parts), reverse=True):
         while d != data and data in d.parents:
