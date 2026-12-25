@@ -211,6 +211,13 @@ def _spans_any(line: str, old: str) -> List[Tuple[int, int]]:
     return _token_spans(line, old, 0, _code_end(line))
 
 
+def _spans_second(line: str, old: str) -> List[Tuple[int, int]]:
+    """The token after the keyword only: ``texture sicily, <paths>``, where a folder
+    in a path may be called the same and must keep its name."""
+    m = re.match(r"\s*\S+\s+[^\s,]+", line[:_code_end(line)])
+    return _token_spans(line, old, 0, m.end()) if m else []
+
+
 def _spans_first(line: str, old: str) -> List[Tuple[int, int]]:
     """The first whitespace-delimited token only.
 
@@ -306,7 +313,7 @@ def _spans_all(line: str, old: str) -> List[Tuple[int, int]]:
 
 
 RULES: Dict[str, Callable[[str, str], List[Tuple[int, int]]]] = {
-    "any": _spans_any, "first": _spans_first, "all": _spans_all,
+    "any": _spans_any, "first": _spans_first, "second": _spans_second, "all": _spans_all,
     "braced": _spans_braced, "operand": _spans_operand,
     "key": _spans_key, "key_word": _spans_key_word}
 
@@ -538,7 +545,7 @@ def _find_xml(text: str, subject: str) -> Dict[int, str]:
     return {i: "all" for i, _ in enumerate(text.split("\n"))}
 
 
-def _find_keyword(*words: str) -> Callable[[str, str], Dict[int, str]]:
+def _find_keyword(*words: str, rule: str = "any") -> Callable[[str, str], Dict[int, str]]:
     """A finder for any file whose names sit on lines a fixed keyword opens.
 
     ``ownership england, france``, ``requires factions { sicily, }``,
@@ -553,7 +560,7 @@ def _find_keyword(*words: str) -> Callable[[str, str], Dict[int, str]]:
         for i, line in enumerate(text.split("\n")):
             code = kb.code_of(line)
             if code and code.split(None, 1)[0].lower().rstrip(":") in heads:
-                out[i] = "any"
+                out[i] = rule
         return out
     return find
 
@@ -638,8 +645,11 @@ FACTION_SITES: Tuple[Site, ...] = (
          note="which character types it may field"),
     Site(_one("descr_sounds_accents.txt"), "Voice accent", _find_keyword("factions"),
          note="the accent its characters speak with"),
-    Site(_one("descr_model_strat.txt"), "Campaign map models", _find_keyword("texture"),
+    Site(_one("descr_model_strat.txt"), "Campaign map models", _find_keyword("texture", rule="second"),
          note="the strat-map art for each agent type"),
+    Site(_one("descr_model_battle.txt"), "Battle model skins",
+         _find_keyword("texture", "texture_attachments", rule="second"),
+         note="M2EX's text models: its skin in every model it fields"),
     Site(_one("descr_names.txt"), "Character names", _find_keyword("faction"),
          note="the name pool its characters are drawn from"),
     Site(_one("descr_lbc_db.txt"), "Settlement populace", _find_keyword("faction"),

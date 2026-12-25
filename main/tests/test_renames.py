@@ -367,6 +367,16 @@ check("descr_strat.txt is in the list - a clone refuses it and a rename cannot",
       any(f.endswith(campstrat.STRAT_NAME) for f in fp.files()))
 check("so are the five files a clone reports rather than writes",
       len({f for f in fp.files()} & set(renames.CLONE_REVIEW_FILES)) >= 2)
+# 2026-12-25: M2EX's text models name the faction as the .modeldb does, and were left as they
+# were, so every man of a renamed faction in such a mod was invisible
+skins = next(s for s in renames.FACTION_SITES if s.label == "Battle model skins")
+TEXT = ("type\t\tspearmen\ntexture\t\tsicily, unit_models/sicily/a_sicily.texture, n.texture, s.spr\n"
+        "texture\t\tmilan, unit_models/sicily/a.texture, n.texture, s.spr\ntexture_attachments\tsicily, x.texture, n.texture\n")
+out, touched = renames.rewrite_lines(TEXT.split("\n"), skins.find(TEXT, "faction"), "sicily", "gondor")
+check("M2EX's text models: the faction of a skin is renamed, its paths are not",
+      "\n".join(out) == TEXT.replace("texture\t\tsicily,", "texture\t\tgondor,").replace("attachments\tsicily,", "attachments\tgondor,")
+      and touched == [1, 3])
+
 loose = [a for a in fp.assets if not a.root]
 check(f"the art the engine finds by convention moves with the slot ({len(loose)} item(s))",
       loose and all(a.src != a.dst and slot in a.src.lower() for a in loose))
