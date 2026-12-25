@@ -70,6 +70,21 @@ is exactly a ``pack.idx`` name, which is how a skeleton names its animations.
 its own bytes, and every index serializes back to its own file
 (``tests/test_animpack.py``).
 
+Rome: Total War's packs (phase Rome 1)
+--------------------------------------
+The same container, version 4 for animations and 3 for skeletons, told apart by the
+entry's own bytes (all 1,116 animations and 106 skeletons of Rome and Barbarian Invasion
+serialize back to theirs, ``tests/test_rome.py``)::
+
+    an animation   the root motion's step is kept every second frame, x y z, and so is
+                   the distance still to travel: ``(frames - 1) / 2`` of each. The rest
+                   is as above
+    a skeleton     a uint32 bone count; a bone is its type, place, parent and flags,
+                   24 bytes, with no name, second number or matrix; **300 slots**, each
+                   without the last six bytes; 14 bytes after them, the speeds first
+
+A bone's name is its model's: the packed order is the ``.cas`` order less its Scene Root.
+
 A port (Phase 81)
 -----------------
 :func:`plan_port` says what bringing some skeletons and every animation their
@@ -272,14 +287,19 @@ def anim_size(frames: int, nq: int, npb: int) -> int:
     return 5 + frames * (16 * nq + 12 * npb + 24) + 40
 
 
+def rome_anim_size(frames: int, nq: int, npb: int) -> int:
+    return 5 + frames * (16 * nq + 12 * npb + 20) + 32
+
+
 class PackedAnimation:
     """One ``pack.dat`` entry, as flat float arrays (frame-major, as stored).
 
     ``rotations[(f * nq + b) * 4:][:4]`` is bone ``b``'s quaternion at frame
     ``f``, x y z w; ``positions`` holds only the bones in :attr:`moving`,
-    in bone order; ``control`` is the root motion, three floats a frame."""
+    in bone order; ``control`` is the root motion, three floats a frame.
+    :attr:`rome` says ``steps`` and ``distance_left`` are Rome's shorter ones."""
 
-    __slots__ = ("frames", "rot_bones", "pos_bones", "rotations", "positions", "steps",
+    __slots__ = ("rome", "frames", "rot_bones", "pos_bones", "rotations", "positions", "steps",
                  "distance_left", "control", "summary", "mask")
 
     def __init__(self, data: bytes, source: str = ""):
@@ -287,7 +307,8 @@ class PackedAnimation:
         if len(data) < 45:
             raise PackError(_i18n.msg("eng.animpack.bytes_is_too_short_for_an", "{where}: {data_n} bytes is too short for an animation", where=where, data_n=len(data)))
         nf, nq, npb = struct.unpack_from("<HHB", data, 0)
-        if len(data) != anim_size(nf, nq, npb):
+        self.rome = nf % 2 == 1 and len(data) == rome_anim_size(nf, nq, npb)
+        if not self.rome and len(data) != anim_size(nf, nq, npb):
             raise PackError(_i18n.msg("eng.animpack.bytes_and_frames_of_bones_moving", "{where}: {data_n} bytes, and {nf} frames of {nq} bones ({npb} moving) is {anim_size}", where=where, data_n=len(data), nf=nf, nq=nq, npb=npb, anim_size=anim_size(nf, nq, npb)))
         self.frames, self.rot_bones, self.pos_bones = nf, nq, npb
         o = 5
@@ -301,8 +322,8 @@ class PackedAnimation:
 
         self.rotations = take(nf * nq * 4)
         self.positions = take(nf * npb * 3)
-        self.steps = take(nf * 2)
-        self.distance_left = take(nf)
+        self.steps = take((nf - 1) // 2 * 3 if self.rome else nf * 2)
+        self.distance_left = take((nf - 1) // 2 if self.rome else nf)
         self.control = take(nf * 3)
         self.summary = take(8)
         self.mask = int.from_bytes(data[o:o + 8], "little")
@@ -375,12 +396,15 @@ class Bone:
 
     __slots__ = ("name", "type", "pos", "parent", "flags", "other", "matrix")
     _FMT = struct.Struct("<i3fi4si12f")
+    _ROME = struct.Struct("<i3fi4s")
 
-    def __init__(self, name, type_, pos, parent, flags, other, matrix):
+    def __init__(self, name, type_, pos, parent, flags, other=0, matrix=()):
         self.name, self.type, self.pos, self.parent = name, type_, pos, parent
         self.flags, self.other, self.matrix = flags, other, matrix
 
-    def to_bytes(self) -> bytes:
+    def to_bytes(self, rome: bool = False) -> bytes:
+        if rome:
+            return self._ROME.pack(self.type, *self.pos, self.parent, self.flags)
         return (self._FMT.pack(self.type, *self.pos, self.parent, self.flags, self.other,
                                *self.matrix)
                 + self.name.encode("latin-1") + b"\0")
@@ -411,33 +435,45 @@ class Slot:
     _MID = struct.Struct("<h3fhfhfhh3f")
     _END = struct.Struct("<ih")
 
-    def to_bytes(self) -> bytes:
+    def to_bytes(self, rome: bool = False) -> bytes:
         return (self.path.encode("latin-1") + b"\0"
                 + self._MID.pack(self.delta_rot, *self.impact, self.delta_angle,
                                  self.delta_length, self.impact_frame, self.impact_dist,
                                  self.min_turn, self.max_turn, *self.launch)
                 + struct.pack("<I", len(self.events))
                 + b"".join(e.to_bytes() for e in self.events)
-                + self._END.pack(self.evade_parry, self.probability))
+                + (b"" if rome else self._END.pack(self.evade_parry, self.probability)))
+
+
+#: Rome's slot count.
+ROME_SLOTS = 300
 
 
 class PackedSkeleton:
     """One ``skeletons.dat`` entry: the bones, the 687 slots (None where
-    empty), and ``tail``, everything after the last slot, as bytes."""
+    empty), and ``tail``, everything after the last slot, as bytes.
+    :attr:`rome` marks one of Rome's: 300 slots, and bones with no name."""
 
     def __init__(self, data: bytes, source: str = ""):
         where = source or "skeleton"
         r = _Reader(data, where)
+        # the first bone is the root in both games, its parent -1, two bytes further
+        # on in Rome's longer header
+        self.rome = data[26:30] != b"\xff" * 4 and data[28:32] == b"\xff" * 4
         try:
-            self.scale, nbones, self.ik_lerp = r.f("fHf")
+            self.scale, nbones, self.ik_lerp = r.f("fIf" if self.rome else "fHf")
             self.bones: List[Bone] = []
             for _ in range(nbones):
+                if self.rome:
+                    btype, x, y, z, parent, flags = r.f("i3fi4s")
+                    self.bones.append(Bone("", btype, (x, y, z), parent, flags))
+                    continue
                 btype, x, y, z, parent, flags, other, *matrix = r.f("i3fi4si12f")
                 name, _stop = r.cstr()
                 self.bones.append(Bone(name, btype, (x, y, z), parent, flags, other,
                                        tuple(matrix)))
             self.slots: List[Optional[Slot]] = []
-            for _ in range(SKELETON_SLOTS):
+            for _ in range(ROME_SLOTS if self.rome else SKELETON_SLOTS):
                 if data[r.p] == 0:
                     r.p += 1
                     self.slots.append(None)
@@ -453,7 +489,7 @@ class PackedSkeleton:
                     name, stop = r.cstr(b"\0\1")
                     rnd, looped = r.f("BB")
                     s.events.append(Event(etype, start, end, name, stop, rnd, looped))
-                s.evade_parry, s.probability = r.f("ih")
+                s.evade_parry, s.probability = (0, 0) if self.rome else r.f("ih")
                 self.slots.append(s)
         except (struct.error, IndexError):
             raise PackError(_i18n.msg("eng.animpack.cut_short_at_byte_of", "{where}: cut short at byte {p} of {data_n}", where=where, p=r.p, data_n=len(data))) from None
@@ -462,9 +498,9 @@ class PackedSkeleton:
         self.tail = bytes(data[r.p:])
 
     def to_bytes(self) -> bytes:
-        return b"".join([struct.pack("<fHf", self.scale, len(self.bones), self.ik_lerp),
-                         *(b.to_bytes() for b in self.bones),
-                         *(s.to_bytes() if s else b"\0" for s in self.slots),
+        return b"".join([struct.pack("<fIf" if self.rome else "<fHf", self.scale, len(self.bones), self.ik_lerp),
+                         *(b.to_bytes(self.rome) for b in self.bones),
+                         *(s.to_bytes(self.rome) if s else b"\0" for s in self.slots),
                          self.tail])
 
     @property

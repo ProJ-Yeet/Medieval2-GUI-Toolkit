@@ -32,6 +32,17 @@ ASCII, ``;`` comments), not guessed:
   text back into a ``.modeldb`` has to be told the first block's type: the
   units that use the model say it (:func:`read_db`), ``horse`` for a mounted
   unit and ``none`` otherwise.
+
+**Rome: Total War's file of the same name** (phase Rome 1) is the older one, read by the
+same :func:`parse`: 211 models in Rome, 235 in Barbarian Invasion. A man is
+``model_flexi <path>, <distance>`` per LOD (``model_flexi_m`` the nearer ones, which the
+game may draw shinier), the last at ``max``; ``texture <faction>, <path>``, or the path
+alone for every faction; ``model_sprite <faction>, <distance>, <path>`` or without the
+faction. There is no normal map, attachment sheet or weapon skeleton, and
+``skeleton_chariot`` and ``skeleton_scorpion_cart`` stand beside the other mounts.
+``indiv_range`` and ``model_tri`` stay in ``raw``. A path is from the game's folder
+(``data/models_unit/...``, ``bi/data/...``) and is given from the ``data/`` it names, as
+every other path in the toolkit is.
 """
 from __future__ import annotations
 
@@ -46,7 +57,11 @@ CAPS_REL = "descr_caps_ex.txt"
 TEXT_REL = "descr_model_battle.txt"
 ENCODING = "latin-1"
 MOUNT_KEYS = {"skeleton_horse": "horse", "skeleton_camel": "camel",
-              "skeleton_elephant": "elephant"}
+              "skeleton_elephant": "elephant", "skeleton_chariot": "chariot",
+              "skeleton_scorpion_cart": "scorpion_cart"}
+#: What Rome's ``max`` is given as: further than any distance its files write.
+ROME_MAX = 1000.0
+_ROME_DATA = re.compile(r"^(?:bi/|alexander/)?data/", re.I)
 _CAPS = re.compile(r"^\s*model_battle_source\s+(\S+)", re.M | re.I)
 
 
@@ -68,6 +83,10 @@ def text_path(mod) -> Path:
     return Path(mod.data) / TEXT_REL
 
 
+def _rome_path(v: str) -> str:
+    return _ROME_DATA.sub("", v.replace("\\", "/"))
+
+
 def _vals(rest: str) -> List[str]:
     return [v.strip() for v in rest.split(",")]
 
@@ -79,19 +98,23 @@ def parse(text: str) -> List[mdb.ModelEntry]:
     out: List[mdb.ModelEntry] = []
     cur: Optional[mdb.ModelEntry] = None
     lines: List[str] = []
+    sprites: Dict[str, str] = {}
 
     def close():
         nonlocal cur, lines
         if cur is not None:
             cur.raw = "\n".join(lines).rstrip() + "\n"
+            for t in cur.main_textures if sprites else ():
+                t.sprite = sprites.get(t.faction, sprites.get("", ""))
             out.append(cur)
         cur, lines = None, []
+        sprites.clear()
 
     for line in text.splitlines():
         body = line.split(";", 1)[0].strip()
+        # a blank line does not end an entry, the next type does: Barbarian
+        # Invasion's file has them between a model's skeletons and its textures
         if not body:
-            if cur is not None and not line.strip():
-                close()
             continue
         parts = body.split(None, 1)
         key, rest = parts[0].lower(), (parts[1].strip() if len(parts) > 1 else "")
@@ -115,6 +138,13 @@ def parse(text: str) -> List[mdb.ModelEntry]:
             cur.animations[-1].sec_weapons.append(v[0])
         elif key == "mesh":
             cur.lods.append((v[0], float(v[1]) if len(v) > 1 and v[1] else 0.0))
+        elif key in ("model_flexi", "model_flexi_m"):
+            far = v[1] if len(v) > 1 else "max"
+            cur.lods.append((_rome_path(v[0]), ROME_MAX if far.lower() == "max" else float(far)))
+        elif key == "model_sprite":
+            sprites[v[0].lower() if len(v) > 2 else ""] = _rome_path(v[-1])
+        elif key == "texture" and len(v) < 3 and _ROME_DATA.match(v[-1]):
+            cur.main_textures.append(mdb.Texture(v[0].lower() if len(v) > 1 else "", _rome_path(v[-1]), "", ""))
         elif key == "texture":
             cur.main_textures.append(mdb.Texture(v[0].lower(), v[1] if len(v) > 1 else "",
                                                  v[2] if len(v) > 2 else "",

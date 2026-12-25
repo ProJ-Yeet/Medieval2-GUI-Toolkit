@@ -170,6 +170,7 @@ finishes; the schedule holds only what is left.
 | 135 | Marks on units, applied together | uncut |
 | 136 | The unit library | uncut |
 | 137 | Stats from tags | uncut |
+| Rome 1 | Rome: Total War's own files read: models, archives, model lists, animations and skeletons | uncut |
 
 Nothing below Phase 16 gates anything still to be built - the dependency rules
 that mattered while V2 was being built are recorded in the archive. What *does*
@@ -967,7 +968,8 @@ triage board.
 
 Asked for by the user on 2026-12-25: the toolkit works on Rome: Total War too, and a
 unit can be ported from either game to the other. They are numbered Rome 1 to Rome 8
-so they do not mix with the numbered phases above.
+so they do not mix with the numbered phases above. Rome 1 is done, its write-up in
+`ROADMAP_ARCHIVE.md`.
 
 **What Rome means here.** The original game with Barbarian Invasion, as Steam installs
 it ("Rome Total War Collection"). Rome Remastered is a different set of files and is not
@@ -978,11 +980,11 @@ covered; ask the user before taking it on.
 | Rome's file | Against Medieval II's | What the toolkit does with it today |
 |---|---|---|
 | `export_descr_unit.txt`, 265 units and Barbarian Invasion's 210 | the same format; no `armour_ug_*`, `banner`, `era`, `accent` or card folder lines | reads it |
-| `descr_model_battle.txt`, 211 models | takes the place of `battle_models.modeldb`: `model_flexi` lines a distance, one `texture` a faction | `modeltext.py` reads M2EX's file of that name, not these lines |
+| `descr_model_battle.txt`, 211 models | takes the place of `battle_models.modeldb`: `model_flexi` lines a distance, one `texture` a faction | `modeltext.py` reads it, with Barbarian Invasion's 235 |
 | `models_unit/*.cas`, 811 | takes the place of `.mesh`: one bone a vertex but at the shoulders, one texture a man | `cas.py` reads them all since 2026-12-25; before that 267 were read whole, 115 in part and 429 not at all |
 | `*.tga.dds` | takes the place of `.texture` | plain DDS |
 | `packs/*.pak`, 8 archives | not the `.pack` format: `PAK0`, UTF-16 names, end offsets, nothing compressed | `gamepack.RomePack` since 2026-12-25 |
-| `animations/pack.idx` and `skeletons.idx` | the same container, versions 4 and 3 where Medieval II has 9 and 14 | not read |
+| `animations/pack.idx` and `skeletons.idx` | the same container, versions 4 and 3 where Medieval II has 9 and 14 | `animpack.py` reads and writes both |
 | a soldier's skeleton, 19 bones | 16 are Medieval II's by name and nearly by place (the shoulders differ most); Rome adds three cloak bones, Medieval II two collarbones, a jaw and an eyebrow | - |
 
 The last row is what makes a port practical: a Rome soldier can stand on Medieval II's
@@ -997,18 +999,6 @@ an animation pack.
 - Nothing changes for Medieval II: its suites stay green in every phase.
 - Rome's own `data/` is read only, as Medieval II's is.
 - What a port cannot carry over is said in the plan, before anything is written.
-
-**Rome 1 - read Rome's files.** The older `.cas` versions, the `.pak` archives,
-`descr_model_battle.txt`, the animation and skeleton packs.
-*Done when* every one on the install reads, and what is written back is the same bytes.
-*Built 2026-12-25:* the `.cas` versions (`cas._layout`; 1,176 of 1,176 open and write back to
-their own bytes, 37 with something left out, 2 of those among the 811 units) and the `.pak`
-archives. The test is `test_rome.py`. The reader's mistakes were Medieval II's too: a mesh before 3.18 ends in one
-byte, not four, so a file with several lost all but the first; 11 of its models open that did not.
-*Left:* the `model_flexi` lines of `descr_model_battle.txt` in `modeltext.py`, and versions 4
-and 3 of the animation and skeleton packs in `animpack.py`. A version 4 animation is
-`5 + frames * (16 nq + 12 np + 20) + 32` bytes on all 1,116 entries; a skeleton has not been
-taken apart.
 
 **Rome 2 - Rome in the toolkit.** Rome's folder in Settings, the game and the mod folders
 beside its `data/` (`bi` is one) in the mod list with the game's name on them, and screens

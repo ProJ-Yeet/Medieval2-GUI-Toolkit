@@ -15864,3 +15864,35 @@ What each does:
 Looked at and left: Mylae's building, family, trait and map checks (ours cover
 them) and script word lists (some names are wrong). Not looked at for porting:
 Scenery Studio, in `ROADMAP.md`.
+
+## Rome 1 - Rome: Total War's own files read - DONE 2026-12-25
+
+The first of the Rome phases (the rest are in `ROADMAP.md`). Nothing of it shows in the
+interface: it is what Rome 2 and the ports stand on. Measured on the Steam install, Rome
+and Barbarian Invasion; `test_rome.py` holds it, and skips by name without a Rome.
+
+* **Models** (`cas.py`). Rome's soldiers are `.cas` files, by exporters from 2.17 to 3.2
+  that added fields on the way, so what each version writes is a table now (`_layout`).
+  All 1,176 models under `models_unit`, `models_strat`, `models_engine` and
+  `models_missile` open and are written back to their own bytes; 498 opened before, 337 of
+  them whole. 37 still have something left out, which the model's notes name: textures kept inside the
+  file, and blocks 7 and 8.
+* **Chunk 3 is geometry**, not always empty: the skin over the shoulders, each vertex
+  shared between two bones (`CasObject.weights`, `other_bones`). 105 models have it. To
+  3.05 a mesh names one bone and the share is that bone's; from 3.12 each vertex names both
+  and the share is the other one's. Settled by which body vertices the pads touch.
+* **Two faults of the old reader were Medieval II's as well.** Before 3.18 a mesh ends in
+  one byte, not four, so a file with several lost all after the first; and a static mesh's
+  first header bytes are the name of its group, which moved everything when it was not
+  empty. 11 of Medieval II's models open that did not, and none that read whole changed.
+* **Archives** (`gamepack.RomePack`): `data/packs/*.pak`, eight of them, 19,498 files,
+  nothing compressed.
+* **Model lists** (`modeltext.parse`): `descr_model_battle.txt` with its `model_flexi`
+  lines, 211 models and 235. A blank line no longer ends an entry: Barbarian Invasion has
+  them between a model's skeletons and its textures, and 47 models came out with no body.
+* **Animations and skeletons** (`animpack.py`): 2,235 and 106, all written back to their
+  own bytes. Rome keeps the root motion's step every second frame, 300 slots where
+  Medieval II has 687, and no bone names: they are the model's, in its order.
+
+Not done: names for Rome's 300 slots, which `descr_skeleton.txt` can give the way
+Phase 78 did it. Rome 2 needs them for the Models viewer.
