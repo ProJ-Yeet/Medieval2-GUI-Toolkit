@@ -15739,5 +15739,29 @@
  "v3anim.join": "Ardından oynat",
  "v3anim.join_none": "başka bir şey yok",
  "v3anim.join_blend": "geçiş {x} sn",
- "v3anim.join_title": "Bu animasyondan sonra aynı animasyonda bu iskelete ait başka bir eylem oynatılır. Geçiş, bu animasyonun sonunu sonrakinin başlangıcına bağlar; karakter kaldığı yerden devam eder ve sonraki animasyonun sesleri de ona eşlik eder."
+ "v3anim.join_title": "Bu animasyondan sonra aynı animasyonda bu iskelete ait başka bir eylem oynatılır. Geçiş, bu animasyonun sonunu sonrakinin başlangıcına bağlar; karakter kaldığı yerden devam eder ve sonraki animasyonun sesleri de ona eşlik eder.",
+ "eng.ownarmies.summary": "{faction} fraksiyonunun {mod}/{campaign} başlangıç orduları: {n} alay kendi birimleriyle değiştirildi",
+ "eng.ownarmies.no_block": "{faction} fraksiyonunun {campaign} içindeki descr_strat.txt dosyasında bloğu yok",
+ "eng.ownarmies.not_its_own": "{unit}, {faction} fraksiyonuna ait bir birim değil",
+ "eng.ownarmies.other_role": "{now}, {was} yerine geçemez: gemi, generalin muhafızı ve ordu birimi yalnızca kendi türlerinin yerine geçebilir",
+ "eng.ownarmies.would_break": "Kampanya dosyası aynı şekilde yeniden okunamayacağından hiçbir şey yazılmadı.",
+ "ownarmies.title": "{faction}: başlangıç orduları",
+ "ownarmies.intro": "Sahip olmadığı birimlerden oluşan başlangıç alayları: {campaign} kampanyasında {total} alaydan {n} tanesi. Başka bir fraksiyonun renklerini taşırlar. Her biri yanında belirtilen birimle değiştirilir; deneyim ve donanım aynı kalır.",
+ "ownarmies.col_now": "Mevcut birim",
+ "ownarmies.col_regiments": "Alaylar",
+ "ownarmies.col_becomes": "Yeni birim",
+ "ownarmies.stays": "aynı kalır",
+ "ownarmies.none_of_its_own": "bu türden bir birimi yok",
+ "ownarmies.change": "Değiştir…",
+ "ownarmies.leave": "Olduğu gibi bırak",
+ "ownarmies.none": "Başlangıç alaylarının tümü kendi birimleridir.",
+ "ownarmies.use_its_own": "Kendi birimlerini kullan…",
+ "ownarmies.write": {
+  "one": "{count} alayı değiştir",
+  "other": "{count} alayı değiştir"
+ },
+ "ownarmies.done": {
+  "one": "{count} alay değiştirildi. İşlemi Günlük'ten geri alabilirsiniz.",
+  "other": "{count} alay değiştirildi. İşlemi Günlük'ten geri alabilirsiniz."
+ }
 }

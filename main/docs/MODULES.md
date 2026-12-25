@@ -286,6 +286,7 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 | `stratchar.py` | `descr_strat.txt`, write: characters, armies and the family tree |
 | `stratedit.py` | `descr_strat.txt`, write: settlements and buildings |
 | `stratfamily.py` | A faction's family tree in a campaign's descr_strat.txt, and the pictures that go with it |
+| `ownarmies.py` | Starting armies made of units their faction does not own, and the swap for its own |
 | `stratobj.py` | `descr_strat.txt`, write: forts, watchtowers and trade resources |
 | `stratmap.py` | The campaign map's models and textures - the strat-map half of the cleanup |
 | `stratbuild.py` | A campaign map (strat) model from an Armory bake |
@@ -408,6 +409,7 @@ Plain scripts sharing one global scope, loaded in the order `web/index.html` lis
 | `mounttab.js` | the Mounts tab of the Models editor (Phase 143c) |
 | `osmmap.js` | Campaign Map: the real world behind the map (Phase 25) |
 | `osmworld.js` | Campaign Map: the world picker (Phase 87a) |
+| `ownarmies.js` | a faction's starting armies, changed to units of its own |
 | `packdupes.js` | duplicate animations in a mod's packs, compared and chosen (101h) |
 | `packfiles.js` | the game's .pack archives, listed and unpacked |
 | `packs.js` | unit packs - units in a zip you can send someone |

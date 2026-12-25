@@ -16812,5 +16812,31 @@
  "v3anim.join": "Después reproducir",
  "v3anim.join_none": "nada más",
  "v3anim.join_blend": "fundido cruzado {x} s",
- "v3anim.join_title": "Otra acción de este esqueleto después de esta, dentro de una sola animación. El fundido cruzado enlaza el final de esta con el inicio de la siguiente, el personaje continúa desde donde está y se incluyen los sonidos de la siguiente."
+ "v3anim.join_title": "Otra acción de este esqueleto después de esta, dentro de una sola animación. El fundido cruzado enlaza el final de esta con el inicio de la siguiente, el personaje continúa desde donde está y se incluyen los sonidos de la siguiente.",
+ "eng.ownarmies.summary": "Ejércitos iniciales de {faction} en {mod}/{campaign}: {n} regimiento(s) sustituido(s) por sus propias unidades",
+ "eng.ownarmies.no_block": "{faction} no tiene ningún bloque en descr_strat.txt de {campaign}",
+ "eng.ownarmies.not_its_own": "{unit} no es una unidad que pertenezca a {faction}",
+ "eng.ownarmies.other_role": "{now} no puede sustituir a {was}: un barco, la escolta de un general y una unidad de ejército solo pueden sustituir a elementos de su mismo tipo",
+ "eng.ownarmies.would_break": "El archivo de campaña no se podría volver a leer sin cambios, así que no se ha escrito nada.",
+ "ownarmies.title": "Ejércitos iniciales de {faction}",
+ "ownarmies.intro": "Regimientos iniciales de unidades que no le pertenecen: {n} de {total}, en {campaign}. Llevan los colores de otra facción. Cada uno se convierte en la unidad indicada a su lado; la experiencia y el equipo se mantienen.",
+ "ownarmies.col_now": "Unidad actual",
+ "ownarmies.col_regiments": "Regimientos",
+ "ownarmies.col_becomes": "Se convierte en",
+ "ownarmies.stays": "se mantiene igual",
+ "ownarmies.none_of_its_own": "no tiene ninguna unidad de este tipo",
+ "ownarmies.change": "Cambiar…",
+ "ownarmies.leave": "Dejar como está",
+ "ownarmies.none": "Todos los regimientos iniciales son unidades propias.",
+ "ownarmies.use_its_own": "Usar sus propias unidades…",
+ "ownarmies.write": {
+  "one": "Cambiar {count} regimiento",
+  "many": "Cambiar {count} regimientos",
+  "other": "Cambiar {count} regimientos"
+ },
+ "ownarmies.done": {
+  "one": "Se ha cambiado {count} regimiento. Puedes deshacerlo en el registro.",
+  "many": "Se han cambiado {count} regimientos. Puedes deshacerlo en el registro.",
+  "other": "Se han cambiado {count} regimientos. Puedes deshacerlo en el registro."
+ }
 }

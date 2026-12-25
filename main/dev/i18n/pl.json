@@ -17109,5 +17109,33 @@
  "v3anim.join": "Potem odtwórz",
  "v3anim.join_none": "nic więcej",
  "v3anim.join_blend": "przejście {x} s",
- "v3anim.join_title": "Kolejna akcja tego szkieletu po tej, w ramach jednej animacji. Płynne przejście łączy koniec tej akcji z początkiem następnej, postać rusza dalej z miejsca, w którym stoi, a dźwięki następnej akcji są przenoszone razem z nią."
+ "v3anim.join_title": "Kolejna akcja tego szkieletu po tej, w ramach jednej animacji. Płynne przejście łączy koniec tej akcji z początkiem następnej, postać rusza dalej z miejsca, w którym stoi, a dźwięki następnej akcji są przenoszone razem z nią.",
+ "eng.ownarmies.summary": "Armie początkowe frakcji {faction} w {mod}/{campaign}: liczba oddziałów zastąpionych własnymi jednostkami: {n}",
+ "eng.ownarmies.no_block": "Frakcja {faction} nie ma bloku w pliku descr_strat.txt kampanii {campaign}",
+ "eng.ownarmies.not_its_own": "Jednostka {unit} nie należy do frakcji {faction}",
+ "eng.ownarmies.other_role": "{now} nie może zastąpić {was}: okręt, straż przyboczna generała i jednostka armii mogą zastępować tylko elementy tego samego typu",
+ "eng.ownarmies.would_break": "Plik kampanii nie dałby się ponownie odczytać bez zmian, więc niczego nie zapisano.",
+ "ownarmies.title": "Armie początkowe frakcji {faction}",
+ "ownarmies.intro": "Początkowe oddziały jednostek, które nie należą do tej frakcji: {n} z {total} w kampanii {campaign}. Noszą barwy innej frakcji. Każdy zostanie zastąpiony wskazaną obok jednostką; doświadczenie i wyposażenie pozostaną bez zmian.",
+ "ownarmies.col_now": "Obecna jednostka",
+ "ownarmies.col_regiments": "Oddziały",
+ "ownarmies.col_becomes": "Zostanie zastąpiony przez",
+ "ownarmies.stays": "pozostaje bez zmian",
+ "ownarmies.none_of_its_own": "nie ma jednostki tego typu",
+ "ownarmies.change": "Zmień…",
+ "ownarmies.leave": "Pozostaw bez zmian",
+ "ownarmies.use_its_own": "Użyj własnych jednostek…",
+ "ownarmies.write": {
+  "one": "Zmień {count} oddział",
+  "few": "Zmień {count} oddziały",
+  "many": "Zmień {count} oddziałów",
+  "other": "Zmień {count} oddziału"
+ },
+ "ownarmies.done": {
+  "one": "Zmieniono {count} oddział. Możesz cofnąć zmianę w dzienniku.",
+  "few": "Zmieniono {count} oddziały. Możesz cofnąć zmiany w dzienniku.",
+  "many": "Zmieniono {count} oddziałów. Możesz cofnąć zmiany w dzienniku.",
+  "other": "Zmieniono {count} oddziału. Możesz cofnąć zmianę w dzienniku."
+ },
+ "ownarmies.none": "Każdy początkowy oddział to jednostka należąca do tej frakcji."
 }

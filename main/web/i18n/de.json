@@ -16256,5 +16256,29 @@
  "v3anim.join": "Danach abspielen",
  "v3anim.join_none": "nichts mehr",
  "v3anim.join_blend": "Überblendung {x} s",
- "v3anim.join_title": "Eine weitere Aktion dieses Skeletts, die danach in derselben Animation läuft. Die Überblendung führt vom Ende dieser Animation zum Anfang der nächsten. Die Figur setzt ihre Bewegung an ihrer aktuellen Position fort, und die Sounds der nächsten Aktion werden mit abgespielt."
+ "v3anim.join_title": "Eine weitere Aktion dieses Skeletts, die danach in derselben Animation läuft. Die Überblendung führt vom Ende dieser Animation zum Anfang der nächsten. Die Figur setzt ihre Bewegung an ihrer aktuellen Position fort, und die Sounds der nächsten Aktion werden mit abgespielt.",
+ "eng.ownarmies.summary": "Startarmeen von {faction} in {mod}/{campaign}: {n} Regiment(er) auf eigene Einheiten umgestellt",
+ "eng.ownarmies.no_block": "{faction} hat keinen Block in der descr_strat.txt von {campaign}",
+ "eng.ownarmies.not_its_own": "{unit} ist keine Einheit, die {faction} besitzt",
+ "eng.ownarmies.other_role": "{now} kann {was} nicht ersetzen: Ein Schiff, die Leibwache eines Generals und eine Armee-Einheit ersetzen jeweils nur ihre eigene Art",
+ "eng.ownarmies.would_break": "Die Kampagnendatei ließe sich danach nicht unverändert einlesen, daher wurde nichts geschrieben",
+ "ownarmies.title": "{faction}: Startarmeen",
+ "ownarmies.intro": "Startregimenter aus Einheiten, die ihr nicht gehören: {n} von {total}, in {campaign}. Sie tragen die Farben einer anderen Fraktion. Aus jedem wird die daneben genannte Einheit; Erfahrung und Ausrüstung bleiben gleich.",
+ "ownarmies.col_now": "Einheit jetzt",
+ "ownarmies.col_regiments": "Regimenter",
+ "ownarmies.col_becomes": "Wird zu",
+ "ownarmies.stays": "bleibt, wie sie ist",
+ "ownarmies.none_of_its_own": "sie besitzt keine Einheit dieser Art",
+ "ownarmies.change": "Ändern…",
+ "ownarmies.leave": "So lassen",
+ "ownarmies.none": "Jedes Startregiment ist bereits eine eigene Einheit.",
+ "ownarmies.use_its_own": "Eigene Einheiten verwenden…",
+ "ownarmies.write": {
+  "one": "{count} Regiment ändern",
+  "other": "{count} Regimenter ändern"
+ },
+ "ownarmies.done": {
+  "one": "{count} Regiment geändert. Das Log kann es rückgängig machen.",
+  "other": "{count} Regimenter geändert. Das Log kann es rückgängig machen."
+ }
 }

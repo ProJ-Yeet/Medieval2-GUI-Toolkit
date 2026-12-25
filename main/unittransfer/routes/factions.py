@@ -5,7 +5,8 @@ from base64 import b64decode as _b64decode
 
 from .. import (
     areaeffects, campmap, campstrat, charmodels, culturechange, factionaudit,
-    factionbring, factionclone, factions, factionsites, heroabilities, stratfamily)
+    factionbring, factionclone, factions, factionsites, heroabilities, ownarmies,
+    stratfamily)
 from .table import get, post
 
 
@@ -224,6 +225,30 @@ class FactionsRoutes:
             return self._json(out)
         out.update(factionsites.apply(plan))
         self.registry.invalidate(body["mod"])
+        return self._json(out)
+
+    @get("/api/factions/armies")
+    def _get_factions_armies(self, u, q):
+        """The starting regiments of units a faction does not own, and its own unit for each."""
+        name = (q.get("mod") or [None])[0]
+        if not name or name not in self.registry.names():
+            return self._err(404, "unknown mod")
+        return self._json(ownarmies.view(self.registry.get(name), (q.get("campaign") or [""])[0],
+                                         (q.get("faction") or [""])[0]))
+
+    @post("/api/factions/armies/plan", "/api/factions/armies/apply")
+    def _post_factions_armies(self, u, body):
+        """Those regiments changed to the faction's own units, one Undo for all of them."""
+        name = body.get("mod") or ""
+        if name not in self.registry.names():
+            return self._err(404, "unknown mod")
+        p = ownarmies.plan(self.registry.get(name), body)
+        out = {"plan": p.payload(), "count": p.count}
+        if p.errors:
+            out["error"] = "; ".join(p.errors)
+        elif u.path.endswith("/apply"):
+            out.update(ownarmies.apply(p))
+            self.registry.invalidate(name)
         return self._json(out)
 
     # ---- what the routes above call ----

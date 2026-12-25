@@ -41,7 +41,7 @@ AREAS = {
         "mapquery mapreal mapresize mapsnap mapterrain mapvocab osmmap osmsites hydrorivers heightsex riverfix "
         "climatenew regiondel renames spawns",
     "Campaigns and descr_strat": "campnew campimport campstrat campdb campevents campfiles stratcamp stratchar "
-        "stratedit stratfamily stratobj stratmap stratbuild stratscene hordestart manytowns",
+        "stratedit stratfamily ownarmies stratobj stratmap stratbuild stratscene hordestart manytowns",
     "Scripts and Lua": "scripts scriptbuilder scriptfiles scriptaddons scriptcompat scriptdocs scriptwords "
         "campscript luaapi luarun luascan lua_cli",
 }

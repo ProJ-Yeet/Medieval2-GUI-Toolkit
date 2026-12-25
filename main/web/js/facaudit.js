@@ -181,6 +181,8 @@ function fauRowHtml(f, r, tpl){
   }else if(miss && r.fix === 'strat' && state.mode === 'campmap' && state.cj && state.cj.d){
     fix = `<button onclick="fauGoCreate('${esc(f.slot)}')"
       title="${ttA('facaudit.the_campaign_screens_new_faction_tab')}">${tt('facaudit.new_faction_tab')}</button>`;
+  }else if(miss && r.fix === 'armies'){
+    fix = `<button onclick="oaOpen('${esc(f.slot)}',state.fau.mod,state.fau.campaign)">${tt('ownarmies.use_its_own')}</button>`;
   }else if(miss && r.fix === 'wins' && state.mode === 'campmap' && state.cj && state.cj.d){
     fix = `<button onclick="fauGoWins('${esc(f.slot)}')">${tt('facaudit.add_a_record')}</button>`;
   }else if(miss && r.fix === 'addfaction' && typeof facCloneOpen === 'function'){

@@ -1400,6 +1400,8 @@ async function facBringApply(){
   if(failed.length) setTimeout(() => toast(tt('factions.bring_failed',{n:failed.length,
     list:failed.map(x => `${x.unit}: ${x.error}`).join('; ')}), 12000), 6200);
   if(typeof fauStale === 'function') fauStale();
-  if(state.mode === 'factions'){ await loadFactions(); facOpen(name); return; }
-  try{ await facFetch(f.mod); }catch(e){}
+  if(state.mode === 'factions'){ await loadFactions(); facOpen(name); }
+  else{ try{ await facFetch(f.mod); }catch(e){} }
+  // the campaign may have armies for it already, written from another faction's units
+  oaOpen(name, f.mod, '', true);
 }

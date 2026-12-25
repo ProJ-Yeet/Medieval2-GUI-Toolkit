@@ -15557,5 +15557,27 @@
  "v3anim.join": "然后播放",
  "v3anim.join_none": "不再播放",
  "v3anim.join_blend": "交叉淡化 {x} 秒",
- "v3anim.join_title": "在同一动画中，让此骨架在当前动作之后接着执行另一个动作。交叉淡化会把当前动作的结尾过渡到下一个动作的开头，人物从所在位置继续，下一个动作的音效也会一并带入。"
+ "v3anim.join_title": "在同一动画中，让此骨架在当前动作之后接着执行另一个动作。交叉淡化会把当前动作的结尾过渡到下一个动作的开头，人物从所在位置继续，下一个动作的音效也会一并带入。",
+ "eng.ownarmies.no_block": "{faction} 在 {campaign} 的 descr_strat.txt 中没有区块",
+ "eng.ownarmies.would_break": "战役文件无法原样重新读取，因此未写入任何内容。",
+ "ownarmies.title": "{faction}：初始军队",
+ "ownarmies.col_becomes": "替换为",
+ "ownarmies.stays": "保持不变",
+ "ownarmies.change": "更改…",
+ "ownarmies.leave": "保持原样",
+ "ownarmies.col_regiments": "兵团",
+ "ownarmies.write": {
+  "other": "更改 {count} 个兵团"
+ },
+ "ownarmies.done": {
+  "other": "已更改 {count} 个兵团。可以在日志中撤销。"
+ },
+ "eng.ownarmies.summary": "{faction} 在 {mod}/{campaign} 中的初始军队：{n} 个兵团被替换为自有部队",
+ "eng.ownarmies.not_its_own": "{unit} 不是 {faction} 拥有的部队",
+ "eng.ownarmies.other_role": "{now} 不能替换 {was}：船只、将军亲卫和军队部队各自只能替换同类型的对象",
+ "ownarmies.col_now": "当前部队",
+ "ownarmies.none_of_its_own": "没有这种类型的自有部队",
+ "ownarmies.none": "所有初始兵团都是该派系自有的部队。",
+ "ownarmies.use_its_own": "使用自有部队…",
+ "ownarmies.intro": "不属于该派系的初始兵团：{campaign} 中共 {total} 个兵团，其中 {n} 个。它们使用其他派系的颜色。每个兵团都会替换为旁边指定的部队；经验和装备保持不变。"
 }

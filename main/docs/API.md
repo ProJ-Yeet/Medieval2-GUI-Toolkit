@@ -262,6 +262,8 @@ Factions: the roster, adding and auditing one, families, hero abilities.
 | POST | `/api/factions/repair_plan`<br>`/api/factions/repair_apply` |  |
 | POST | `/api/heroabilities/plan`<br>`/api/heroabilities/apply`<br>`/api/areaeffects/plan`<br>`/api/areaeffects/apply` |  |
 | POST | `/api/factionsites/plan`<br>`/api/factionsites/apply` |  |
+| GET | `/api/factions/armies` | The starting regiments of units a faction does not own, and its own unit for each |
+| POST | `/api/factions/armies/plan`<br>`/api/factions/armies/apply` | Those regiments changed to the faction's own units, one Undo for all of them |
 
 ## textfiles
 

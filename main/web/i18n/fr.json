@@ -16425,5 +16425,31 @@
  "v3anim.join": "Puis jouer",
  "v3anim.join_none": "rien de plus",
  "v3anim.join_blend": "fondu enchaîné {x} s",
- "v3anim.join_title": "Enchaînez une autre action de ce squelette après celle-ci, dans une seule animation. Le fondu enchaîné relie la fin de celle-ci au début de la suivante ; le personnage reprend depuis l'endroit où il se trouve, et les sons de l'action suivante l'accompagnent."
+ "v3anim.join_title": "Enchaînez une autre action de ce squelette après celle-ci, dans une seule animation. Le fondu enchaîné relie la fin de celle-ci au début de la suivante ; le personnage reprend depuis l'endroit où il se trouve, et les sons de l'action suivante l'accompagnent.",
+ "eng.ownarmies.summary": "Armées de départ de {faction} dans {mod}/{campaign} : {n} régiment(s) remplacé(s) par ses propres unités",
+ "eng.ownarmies.no_block": "{faction} n'a aucun bloc dans descr_strat.txt de {campaign}",
+ "eng.ownarmies.not_its_own": "{unit} n'est pas une unité appartenant à {faction}",
+ "eng.ownarmies.other_role": "{now} ne peut pas remplacer {was} : un navire, la garde du corps d'un général et une unité d'armée ne peuvent remplacer que leur propre type",
+ "eng.ownarmies.would_break": "Le fichier de campagne ne pourrait pas être relu à l'identique. Rien n'a donc été enregistré.",
+ "ownarmies.title": "Armées de départ de {faction}",
+ "ownarmies.intro": "Régiments de départ qui n'appartiennent pas à cette faction : {n} sur {total}, dans {campaign}. Ils portent les couleurs d'une autre faction. Chacun devient l'unité indiquée à côté ; l'expérience et l'équipement restent inchangés.",
+ "ownarmies.col_now": "Unité actuelle",
+ "ownarmies.col_regiments": "Régiments",
+ "ownarmies.col_becomes": "Devient",
+ "ownarmies.stays": "reste inchangé",
+ "ownarmies.none_of_its_own": "elle ne possède aucune unité de ce type",
+ "ownarmies.change": "Modifier…",
+ "ownarmies.leave": "Laisser tel quel",
+ "ownarmies.none": "Chaque régiment de départ est une unité de cette faction.",
+ "ownarmies.use_its_own": "Utiliser ses propres unités…",
+ "ownarmies.write": {
+  "one": "Modifier {count} régiment",
+  "many": "Modifier {count} régiments",
+  "other": "Modifier {count} régiments"
+ },
+ "ownarmies.done": {
+  "one": "{count} régiment modifié. Vous pouvez annuler l'opération dans le journal.",
+  "many": "{count} régiments modifiés. Vous pouvez annuler l'opération dans le journal.",
+  "other": "{count} régiments modifiés. Vous pouvez annuler l'opération dans le journal."
+ }
 }

@@ -126,6 +126,8 @@ CHECKS: Tuple[Check, ...] = (
           "clone", "the standing rules that name it, on either side"),
     Check("campaign", "Campaign start", STRAT_NAME, "note", "strat",
           "a block in this campaign's descr_strat.txt"),
+    Check("armies", "Starting armies", STRAT_NAME, "note", "armies",
+          "a regiment of a unit it does not own wears another faction's colours"),
     Check("wins", "Win conditions", WINS_NAME, "gap", "wins",
           "a faction with a campaign block needs a record here"),
 )
@@ -380,7 +382,7 @@ class Census:
 
     def _campaigns(self) -> None:
         """Every campaign's faction blocks, and this campaign's win records."""
-        from . import campstrat, winconds
+        from . import campstrat, ownarmies, winconds
         self.campaigns: List[str] = []
         try:
             self.campaigns = campstrat.campaign_paths(self.mod)
@@ -389,6 +391,8 @@ class Census:
         #: campaign -> slot -> (settlements, characters, has a leader)
         self.strat: Dict[str, Dict[str, Tuple[int, int, bool]]] = {}
         self.strat_errors: Dict[str, str] = {}
+        #: slot -> its regiments in this campaign, and those it does not own
+        self.armies: Dict[str, dict] = {}
         for camp in self.campaigns:
             try:
                 sf = campstrat.read_strat(self.mod, camp)
@@ -402,6 +406,11 @@ class Census:
                     len(sf.descendants_of(node, "settlement")), len(people),
                     any(c.get("rank") == "leader" for c in people))
             self.strat[camp] = blocks
+            if camp == self.campaign:
+                try:
+                    self.armies = ownarmies.foreign(self.mod, sf)
+                except (OSError, ValueError):      # no unit file to say who owns what
+                    pass
         self.wins: Optional[Set[str]] = None
         if self.campaign in self.strat:
             try:
@@ -610,6 +619,19 @@ def evaluate(c: Census, slot: str) -> List[Dict]:
         out.append(_row(chk, "ok", f"{_plural(settle, 'settlement')}, "
                         f"{_plural(people, 'character')}"
                         + (", a leader" if leader else "") + elsewhere, 1))
+
+    chk = BY_ID["armies"]
+    army = c.armies.get(slot)
+    if block is None or not army or not army["total"]:
+        out.append(_row(chk, "ok" if camp in c.strat else "unknown",
+                        "no army in this campaign" if camp in c.strat else "no campaign to check against", 0))
+    else:
+        # (the rebels' are never counted: they field anybody's, and are meant to)
+        n, total = sum(army["units"].values()), army["total"]
+        out.append(_row(chk, "missing" if n else "ok",
+                        f"{n} of its {_plural(total, 'starting regiment')} {'is' if n == 1 else 'are'} of a unit it does not own"
+                        if n else f"{_plural(total, 'starting regiment')}, "
+                        + ("of any faction's units" if slot in NEVER_TEMPLATE else "all its own units"), n))
 
     chk = BY_ID["wins"]
     if block is None:
