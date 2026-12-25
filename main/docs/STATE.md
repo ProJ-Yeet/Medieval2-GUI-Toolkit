@@ -35,8 +35,8 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
   `.sd.xml` sheets, part speed and joined actions in the animation editor, undeclared
   province colours given back to their provinces.
 - **Seen in M2EX, 2026-12-25**: governor and leader conditions on buildings, all five
-  add-ons (faults in four fixed), Dismount and the foot unit it names, the testudo in place
-  of Spear Wall, a widened town and castle, a joined action, Light Bake. **Seen in
+  add-ons (faults in four fixed), Dismount (the men keep their lances in hand, open in
+  `ROADMAP.md`), the testudo in place of Spear Wall, a widened town and castle, a joined action, Light Bake. **Seen in
   M2TWEOP, 2026-12-25**: the generated testudo, two rows and three, men and dwarves.
 - **Reports #23 and #24**: a faction brought into a mod on M2EX's text models.
 - Three suggestions from skorpio10 (pivot axis, bones in the animation editor, texture

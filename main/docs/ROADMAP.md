@@ -963,6 +963,15 @@ rows, which became Phases 56-73 and 25-27. Their write-ups are in
 `ROADMAP_ARCHIVE.md`, with how the ratings were reconciled with the 2026-09-05
 triage board.
 
+## Dismounted men keep the lance in hand - found 2026-12-25
+
+In M2EX a unit with `dismount_as` fights on foot with the named unit's weapon and
+skeleton but is drawn with its own model, so vanilla's Mailed Knights stand there
+with their lances and a swordsman's stance. The Unit Editor's note on *On foot:
+fights as* says the riders take that unit's weapons, which reads as if it showed.
+To do: try `dismount_model` with the foot unit's model in the game; if that draws
+it, offer it beside *On foot: fights as*, and reword the note either way.
+
 ## Scenery Studio - only if the user wants it
 
 Left over from Phase 143 (built 2026-12-24, write-up in

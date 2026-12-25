@@ -17,11 +17,12 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 ## 2026-12-25: the five things left to see in M2EX
 
-One small mod built with the toolkit's own writers, muted, on the user's word; all five
-are right in the game.
+One small mod built with the toolkit's own writers, muted, on the user's word. All five
+work; two findings, on Dismount and on the testudo.
 
 - **Dismount** (143d): the button puts the knights on foot as the unit `dismount_as`
-  names: its attack 13 and sword for their 10 and lance, on its skeleton.
+  names: its attack 13 for their 10, on its skeleton. **They still hold their lances**:
+  the line changes how they fight, not the model. In `ROADMAP.md`, open.
 - **The testudo in place of Spear Wall** (142, `vanilla`): wall and roof, but the roof
   is whole only with guard mode on; off, only the last row lifts its shields. The note
   in the window said every man does; put right in every language.

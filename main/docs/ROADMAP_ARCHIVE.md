@@ -15822,8 +15822,18 @@ program does not need.
 
 **After 143: four pieces for what the toolkit already had. Done 2026-12-25**
 (the user: "look mostly for codes that can help improve our current systems",
-"improve or add onto it"; his code may be copied). Each starts from his and goes
-further:
+"improve or add onto it"; Mylae's code may be copied, with permission). Each starts
+from a file of Mylae's editor (at `43a21a4`) and goes further:
+
+| Piece | Taken from Mylae's editor | Added here |
+|---|---|---|
+| Texts nobody wrote | `shared/effectsDescriptionBuilder.jsx`: an effects text written from the effects themselves | finding every missing text, all of them in one job with Undo, the key in words for the rest, hidden traits left out, UTF-8 text files read |
+| Interface sheets | `minorfiles/spritesheet/sdXmlParser.jsx`: how a `.sd.xml` is laid out | writing whichever file the mod's game reads, `.sd` and `.sd.xml` kept in step, the last pixel of a box |
+| Part of an action at its own speed | `lib/slerpUtils.js`, `slerpTwoSegment`: an animation split and each part resampled by itself | any stretch, no key changed, sounds and the hit moved with their keys |
+| One action after another | `lib/slerpUtils.js`, `concatenateAnimations`: two set end to end | the blend, bones matched by name, the man going on from where he stands, the second one's sounds, saved into the packs |
+| Province colours | `map/RegionColorDetector.jsx`: a colour and a province paired by nearest colour, none over 80 apart | the closest pair first, land with a city before a stray tile, shown before it writes, the compiled map removed |
+
+What each does:
 
 * **Texts nobody wrote.** Health names every trait and ancillary text the game
   asks for and the texts file lacks, and *Add the missing texts* writes them all
@@ -15842,7 +15852,8 @@ further:
   blend, the man going on from where he stands. Sounds and the hit go with their
   keys (`animedit.moments`), now also through a cut, which moved none before.
   The join is for actions in the mod's own packs, where the skeleton's other
-  actions are. `test_animjoin`; on DaC's own packs, planned and not written.
+  actions are. `test_animjoin`; planned on DaC's own packs, saved into a test mod's
+  and seen in M2EX the same day.
 * **Province colours.** A painted colour nobody declares goes to the province
   with no tiles whose colour is closest, no further than 80 apart
   (`mapcheck.pair_colours`, fix `region_colour`): the closest pair first, land
@@ -15850,5 +15861,6 @@ further:
   the compiled map goes. Three of DaC's provinces given wrong colours on a copy
   came back exactly. `test_mapcheck`.
 
-Looked at and left: his building, family, trait and map checks (ours cover
-them), his script word lists (some names are wrong).
+Looked at and left: Mylae's building, family, trait and map checks (ours cover
+them) and script word lists (some names are wrong). Not looked at for porting:
+Scenery Studio, in `ROADMAP.md`.

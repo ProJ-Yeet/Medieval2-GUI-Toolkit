@@ -677,7 +677,12 @@ are created as they are needed and are not in the repository.
 **Built on the work of, and thanking them for permission to take reference from
 their code**
 
-* [M2TW Editor](https://github.com/Machiavello-1441/m2tw-editor) by Mylae
+* [M2TW Editor](https://github.com/Machiavello-1441/m2tw-editor) by Mylae, whose code may be
+  used here with permission. From it, among others: several map and diplomacy checks and the
+  river repair, M2EX's formats (fort lines, exact heights, radar pictures, `.sd.xml` interface
+  sheets), the mount editor, the effects line for a trait or ancillary with no text, one
+  stretch of an animation at its own speed, two animations joined, and undeclared province
+  colours matched to their provinces
 * [Medieval II Total War Modding Tool](https://www.twcenter.net/ubs/medieval-2-total-war-modding-tool.26/) by Fynn
 * [Bare Geomod](https://www.moddb.com/mods/bare-geomod-and-tools) by Sinople and Gigantus
 * [TWMapReader](https://www.twcenter.net/threads/tw-map-reader-v2-24-1-jul-2015-update.438278/) by Withwnar
