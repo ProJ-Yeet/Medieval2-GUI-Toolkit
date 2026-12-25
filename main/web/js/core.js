@@ -23,15 +23,17 @@
    gets the same answer: fetch it again, in the order index.html lists them
    (a file may not depend on one loaded after it), and only give up out loud,
    naming the file, once it really will not come. */
-const uiFailedFiles=[];
+// 2026-12-25: i18n.js stands before this file, so nothing was listening when it
+// was fetched. Without it every file from here on throws, and the page never began.
+const uiFailedFiles=typeof tt==='function'?[]:['js/i18n.js'];
 /* 2026-11-25: a file that THREW while the page loaded, after one before it was
    dropped: armory.js missing, armtex.js stops at "ARM is not defined". Running
    it again cannot mend it - its `const` names, made but never set by the first
    run, refuse a second - so startUi loads the page again instead. */
 const uiBrokenFiles=[];
 // A resource error does not bubble, so this is a CAPTURING listener on window -
-// the one place that sees it. core.js is first in index.html precisely so this
-// is armed before any of the others are fetched.
+// the one place that sees it. core.js stands near the top of index.html precisely
+// so this is armed before the modules are fetched.
 window.addEventListener('error',e=>{
   const t=e.target;
   if(t&&t.tagName==='SCRIPT'&&t.src){uiFailedFiles.push(t.src);return;}
@@ -96,8 +98,9 @@ async function startUi(){
   if(uiStarted)return;
   uiStarted=true;
   if(uiBrokenFiles.length){
-    // once: the same thing twice is not a blip, and must not loop
-    if(!sessionStorage.getItem('uiReloaded')){ sessionStorage.setItem('uiReloaded','1'); return location.reload(); }
+    // three times: the same thing every time is not a blip, and must not loop
+    const n=+sessionStorage.getItem('uiReloaded')||0;
+    if(n<3){ sessionStorage.setItem('uiReloaded',n+1); return location.reload(); }
     sessionStorage.removeItem('uiReloaded');
     return uiLoadFailed([...new Set(uiBrokenFiles)]);
   }

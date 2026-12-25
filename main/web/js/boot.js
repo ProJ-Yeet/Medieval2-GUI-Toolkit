@@ -14,10 +14,18 @@
    run at most once between them.
 
    The one failure left is core.js itself not arriving, and then there is no
-   startUi to call - no state, no api, no esc(), nothing. So the message below
-   is built out of plain DOM, and it offers the only fix there is. */
+   startUi to call - no state, no api, no esc(), nothing. The page is loaded
+   again, three times at most (startUi's own count); after that the message
+   below, built out of plain DOM, offers the only fix there is. */
 if(typeof startUi==='function')startUi();
-else uiRescue();
+else uiAgain();
+
+function uiAgain(){
+  const n=+sessionStorage.getItem('uiReloaded')||0;
+  if(n>=3)return uiRescue();
+  sessionStorage.setItem('uiReloaded',n+1);
+  location.reload();
+}
 
 function uiRescue(){
   const el=document.createElement('div');
