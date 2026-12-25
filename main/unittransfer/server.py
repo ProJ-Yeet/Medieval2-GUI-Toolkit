@@ -172,9 +172,9 @@ class Handler(*ALL, BaseHTTPRequestHandler):
 
     def _mod_data_err(self, e: ModDataError):
         """409 with the sentence - and, when the parser knows the mend, the offer
-        of it, which the page turns into a Repair button (core.js)."""
-        repair = getattr(e, "repair", None)
-        return self._err(409, str(e), **({"repair": repair} if repair else {}))
+        of it, which the page turns into a Repair button, and of the place it stopped
+        at, which becomes Show me the place (core.js)."""
+        return self._err(409, str(e), **{k: getattr(e, k) for k in ("repair", "spot") if getattr(e, k, None)})
 
     def _read_body(self) -> dict:
         n = int(self.headers.get("Content-Length", 0))

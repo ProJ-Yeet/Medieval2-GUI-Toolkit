@@ -15616,5 +15616,18 @@
  "eng.modeldb.name_runs_off": "第 {line} 行第 {col} 列的名称标明长度为 {length} 个字符，因此超出了所在行的末尾。很可能是这个数字有误；该行剩余部分的长度为 {rest}。",
  "eng.modeldb.name_mid_word": "第 {line} 行第 {col} 列的名称标明长度为 {length} 个字符，读出来是 {val}，在下一个词的中间断开。很可能是这个数字有误。",
  "eng.modeldb.stopped": "读取模型条目 #{n}{who} 时，从第 {line} 行第 {col} 列开始内容对不上了：{what}。此文件中的每个名称都以“<length> <name>”（长度、名称）的形式存储。只要有一个长度与其后的名称不符，后面的所有字段都会错开一位，读取就会在更靠后的地方失败，停在一个本身没有问题的词上。 此处：{here}",
- "eng.modeldb.stopped_hint": "读取模型条目 #{n}{who} 时，从第 {line} 行第 {col} 列开始内容对不上了：{what}。此文件中的每个名称都以“<length> <name>”（长度、名称）的形式存储。只要有一个长度与其后的名称不符，后面的所有字段都会错开一位，读取就会在更靠后的地方失败，停在一个本身没有问题的词上。 {hint} 此处：{here}"
+ "eng.modeldb.stopped_hint": "读取模型条目 #{n}{who} 时，从第 {line} 行第 {col} 列开始内容对不上了：{what}。此文件中的每个名称都以“<length> <name>”（长度、名称）的形式存储。只要有一个长度与其后的名称不符，后面的所有字段都会错开一位，读取就会在更靠后的地方失败，停在一个本身没有问题的词上。 {hint} 此处：{here}",
+ "eng.modelspot.count_follows": "这样一来，文件开头的模型数量就会偏大。工具会自动更正。",
+ "modelspot.show": "显示位置",
+ "modelspot.cause": "可能的原因，第 {line} 行",
+ "modelspot.stop": "读取在此处停止，第 {line} 行",
+ "modelspot.hint": "修改文本，然后点击“检查”。保存前不会写入任何内容。",
+ "modelspot.check": "检查",
+ "modelspot.save": "保存",
+ "modelspot.reading": "正在读取整个文件...",
+ "modelspot.reads": "应用此更改后，整个文件都能读取。其中的模型数量：{n}。",
+ "modelspot.still_stops": "应用此更改后，读取仍会停止：",
+ "modelspot.saved": "已保存，现在整个文件都能读取。请重新打开之前出错的内容。可在日志中撤消。",
+ "modelspot.saved_next": "已保存。读取仍会停止，现在停在此处：",
+ "modelspot.reads_already": "现在可以读取此文件。请重新打开之前出错的内容。"
 }

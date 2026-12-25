@@ -42,6 +42,7 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 | `engines.py` | Parsers for the siege-engine files: `descr_engines.txt`, `descr_mounted_engines.txt` and `descr_engine_skeleton.txt` |
 | `eop.py` | EOP units: EDU blocks that live *outside* export_descr_unit.txt |
 | `rawtext.py` | A raw text editor for the files the toolkit reads (Phase 21, D11) |
+| `modelspot.py` | The place where battle_models.modeldb stopped reading, to be mended by hand |
 | `codeview.py` | Code View - the server half of "the GUI and the raw file, side by side" |
 | `gamelog.py` | Reads Medieval II's own system.log.txt (what the game said on its last run) and turns it into data for the Health screen's "Game log" panel: a crash verdict, every error ... |
 
@@ -406,6 +407,7 @@ Plain scripts sharing one global scope, loaded in the order `web/index.html` lis
 | `minorfiles.js` | Minor Files mode: the five small campaign files, one screen |
 | `mixedunit.js` | several models in one unit (Phase 143d, M2EX) |
 | `modelpicker.js` | the soldier-model picker (it also picks the animation set) |
+| `modelspot.js` | Show me the place: a modeldb that stops reading, opened at the spot, marked, checked and saved |
 | `mounttab.js` | the Mounts tab of the Models editor (Phase 143c) |
 | `osmmap.js` | Campaign Map: the real world behind the map (Phase 25) |
 | `osmworld.js` | Campaign Map: the world picker (Phase 87a) |

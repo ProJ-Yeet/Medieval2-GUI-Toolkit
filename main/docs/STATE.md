@@ -6,8 +6,8 @@ session's write-up goes to the top of `STATE_ARCHIVE.md`. `tests/test_docs.py` h
 this file under 100 lines.
 
 ## Next up
-Cut a release when the user says so: the list under *Uncut* is large, and reports #23
-and #24 and the Discord suggestions are answered with "in the next version".
+Cut a release when the user says so: the list under *Uncut* is large, and reports #23,
+#24 and #25 and the Discord suggestions are answered with "in the next version".
 
 ## Uncut since v2.5.6
 Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest).
@@ -22,6 +22,9 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
   archives, the game's unpacked `data/` or the game's archives, in that order, and no text
   asks anybody to unpack. Copying, bringing and renaming a faction take its pictures and
   lists from there too; a rename now moves all its pictures and follows the banner list.
+- **A damaged modeldb, 2026-12-25** (report #25): a count of models too high is put right
+  as the file is read; the errors are translated whole; *Show me the place* on the error
+  opens the file at the spot to be mended by hand (`modelspot.py`).
 - **Starting armies, 2026-12-25** (`ownarmies.py`): the starting regiments of units a
   faction does not own, changed to its own together. Asked for on Discord.
 - **Phases 132 to 143**: M2EX Total Mod's and Mylae's work, the unit library, weapon swap,

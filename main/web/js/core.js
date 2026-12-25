@@ -240,7 +240,7 @@ const api={
           continue;
         }
         const out=i18nFromServer(await r.json());
-        if(out&&out.repair)repairOffer(out.repair);
+        if(out&&(out.repair||out.spot))repairOffer(out);
         return out;
       }
     }catch(e){ if(e===ABORTED||isAborted(e))throw ABORTED; throw e&&e.apiFailure?e:apiFailed(e,u); }
@@ -269,7 +269,7 @@ const apiWait=i=>300*Math.pow(2,i);
    up. */
 async function httpAnswer(r){
   let said='';
-  try{ const b=i18nFromServer(await r.json()); said=(b&&b.error)||''; if(b&&b.repair)repairOffer(b.repair); }catch(e){}
+  try{ const b=i18nFromServer(await r.json()); said=(b&&b.error)||''; if(b&&(b.repair||b.spot))repairOffer(b); }catch(e){}
   const err=new Error(said||('HTTP '+r.status));
   err.status=r.status;
   err.serverSaid=said;
@@ -466,6 +466,7 @@ function imgZoomShut(){
 function toast(m,ms=2800){
   const t=document.getElementById('toast'); if(!t)return;
   const text=String(m==null?'':m);
+  if(_brokenSaid&&text.includes(_brokenSaid))return;    // the bar has it, with its buttons
   const words=text.split(/\s+/).length;
   const life=Math.max(ms,Math.min(15000,1800+words*130));
   t.innerHTML='';
@@ -488,8 +489,11 @@ function toast(m,ms=2800){
    mends it (modeldb.repair_text). The server sends that offer with its 409, and
    it is put here, in one bar, whichever of the forty places that print an error
    asked - rather than a button in each of them. The mend is kept in the Undo
-   list like any other write, so saying yes is not a leap. */
-let _repairAsked='';
+   list like any other write, so saying yes is not a leap.
+
+   A reader that knows where it stopped sends that too (`spot`), mend or none:
+   the bar then says the whole error and opens the file there (modelspot.js). */
+let _repairAsked='', _brokenSaid='';
 function repairBar(){
   let bar=document.getElementById('repairbar');
   if(!bar){bar=document.createElement('div');bar.id='repairbar';bar.className='repairbar';document.body.appendChild(bar);}
@@ -500,24 +504,30 @@ const repairNotes=notes=>notes&&notes.length?'<ul>'+notes.map(n=>'<li>'+esc(n)+'
    arrives with the heartbeat's reply, whichever screen the read was for. */
 function repairedItself(m){
   const bar=repairBar();
+  _repairAsked=_brokenSaid='';
   bar.innerHTML=`<span class="rbtext">${esc(tt('core.repaired_itself',{summary:m.summary}))}${repairNotes(m.notes)}</span>
     <button id="repairno">${esc(tt('core.repair_close'))}</button>`;
   bar.classList.add('on');
   document.getElementById('repairno').onclick=()=>bar.classList.remove('on');
 }
-function repairOffer(rep){
+function repairOffer(ans){
+  const rep=ans.repair||ans.spot;
   if(!rep||!rep.mod)return;
-  const key=rep.mod+'|'+rep.file;
+  const key=rep.mod+'|'+rep.file+'|'+ans.error;
   if(_repairAsked===key)return;          // one offer per file, not one per request
   _repairAsked=key;
   const bar=repairBar();
-  const close=()=>{bar.classList.remove('on');_repairAsked='';};
-  bar.innerHTML=`<span class="rbtext">${esc(tt('core.repair_offer',{file:rep.file,mod:rep.mod}))}</span>
-    <button class="primary" id="repairgo">${esc(tt('core.repair_go'))}</button>
+  const close=()=>{bar.classList.remove('on');_repairAsked=_brokenSaid='';};
+  bar.innerHTML=`<span class="rbtext">${esc(ans.error||'')}${ans.repair?
+      `<div class="rbmore">${esc(tt('core.repair_offer',{file:rep.file,mod:rep.mod}))}</div>`:''}</span>
+    ${ans.repair?`<button class="primary" id="repairgo">${esc(tt('core.repair_go'))}</button>`:''}
+    ${ans.spot?`<button${ans.repair?'':' class="primary"'} id="repairspot">${esc(tt('modelspot.show'))}</button>`:''}
     <button id="repairno">${esc(tt('core.repair_not_now'))}</button>`;
   bar.classList.add('on');
+  _brokenSaid=ans.error||'';
   document.getElementById('repairno').onclick=close;
-  document.getElementById('repairgo').onclick=async()=>{
+  if(ans.spot)document.getElementById('repairspot').onclick=()=>{close();mspotOpen(rep.mod);};
+  if(ans.repair)document.getElementById('repairgo').onclick=async()=>{
     const r=await api.post('/api/repair_file',{mod:rep.mod}).catch(e=>({error:errText(e)}));
     bar.innerHTML=`<span class="rbtext">${esc(r.error||tt('core.repair_done',{summary:r.summary||rep.file}))}${repairNotes(r.notes)}</span>
       <button id="repairno">${esc(tt('core.repair_close'))}</button>`;

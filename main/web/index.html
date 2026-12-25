@@ -359,7 +359,17 @@
     background:var(--panel);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;z-index:51;
     box-shadow:0 6px 20px #000a;display:none;align-items:center;gap:10px;flex-wrap:wrap}
   .repairbar.on{display:flex}
-  .repairbar .rbtext{flex:1 1 320px}
+  .repairbar .rbtext{flex:1 1 320px;overflow-wrap:anywhere;max-height:40vh;overflow:auto}
+  .repairbar .rbmore{margin-top:6px;color:var(--dim);font-size:12.5px}
+  /* Show me the place (modelspot.js): over the dialog the failed read came from */
+  #mspotDlg{z-index:40}
+  .mspoterr{line-height:1.45;overflow-wrap:anywhere;max-height:22vh;overflow:auto}
+  .mspotbox,#mspotDlg .CodeMirror{height:calc(46vh / var(--uiz));border:1px solid var(--edge);font-size:13px;
+    font-family:Consolas,monospace}
+  #mspotPlan{margin-top:8px;line-height:1.45;overflow-wrap:anywhere}
+  .mspotline{background:rgba(255,200,60,.09)}
+  .mspotcause{background:var(--bad);color:#fff;border-radius:3px}
+  .mspotstop{background:rgba(255,200,60,.34);border-radius:3px}
   .repairbar ul{margin:6px 0 0;padding-left:18px;color:var(--dim);font-size:12px}
   /* Loading bar: pinned to the bottom edge, full width, out of the way of the
      content but impossible to miss. Hidden until a burst of requests has run
@@ -4509,6 +4519,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 <script src="js/facaudit.js"></script>
 <script src="js/ownarmies.js"></script>
 <script src="js/rawtext.js"></script>
+<script src="js/modelspot.js"></script>
 <script src="js/changes.js"></script>
 <script src="js/health.js"></script>
 <script src="js/healthx.js"></script>

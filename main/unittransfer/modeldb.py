@@ -158,6 +158,11 @@ class _Desync(ValueError):
         #: whichever loop knows - a list whose count is one too many is the
         #: commonest hand-edit in this file and the only one worth naming.
         self.note: Optional[Callable[[], str]] = None
+        #: the number to doubt, as ``(start, end)``, when the message names one: the
+        #: list's count that goes with ``note``, or the length :func:`_suspect` saw
+        self.cause: Optional[Tuple[int, int]] = None
+        #: how many of that list's textures did read
+        self.held = 0
         #: True when ``what`` is pointing AT the mistake rather than at where the
         #: read fell over. The long explanation below - "the number that did this
         #: is somewhere above" - is for the second case; printing it after a
@@ -538,7 +543,7 @@ def _skin_without_files(r: _Reader, g_at: int, clean: List[Tuple[str, int, int]]
         return False
     donor = _whole_group(r.s, nxt[0], what)
     line = _line_col(r.s, g_at)[0]
-    e.at, e.exact, e.note = g_at, True, None
+    e.at, e.exact, e.note, e.cause = g_at, True, None, None
     if donor:
         # the files after that skin: a second set with no faction in front of
         # them means nothing was lost - the next faction's line has slipped up
@@ -593,6 +598,7 @@ def _read_entry(r: _Reader, pad: bool = False) -> ModelEntry:
         r._skip_ws()
         cnt_at = r.i
         cnt = r.get_int()
+        cnt_end = r.i
         if pad_after_count:
             firstpad()
         out = []
@@ -617,6 +623,7 @@ def _read_entry(r: _Reader, pad: bool = False) -> ModelEntry:
                 # the reader into the NEXT field entirely, and everything it
                 # says after that is about the wrong place. Say which count.
                 line, col = _line_col(r.s, cnt_at)
+                e.cause, e.held = (cnt_at, cnt_end), k
                 e.note = lambda: _i18n.msg("eng.modeldb.list_count", "This entry's {list} says it holds {count} (line {line}, column {col}) and only {read} read cleanly, so that count is the first number to check: a texture removed without lowering it reads exactly like this.", list=_list_name(what), count=cnt, line=line, col=col, read=k)
                 raise
             out.append(Texture(fac, tex, nrm, spr))
@@ -655,8 +662,8 @@ def _read_entry(r: _Reader, pad: bool = False) -> ModelEntry:
 _BOM = kb.BOMS[0]
 
 
-def _suspect(text: str, r: "_Reader") -> str:
-    """The wrong number, if the trail shows one.
+def _suspect(text: str, r: "_Reader") -> Optional[Tuple[str, Tuple[int, int]]]:
+    """The wrong number, if the trail shows one: the sentence, and where it stands.
 
     A length that does not match its name leaves a mark right where it is: the
     slice it took ends in the middle of the next token instead of on a space, or
@@ -672,16 +679,28 @@ def _suspect(text: str, r: "_Reader") -> str:
     """
     for at, length, val, end in r.trail:
         line, col = _line_col(text, at)
+        span = (at, at + len(re.match(r"\S+", text[at:at + 20]).group()))
         if "\n" in val:
             start = end - length
             rest = text[start:text.index("\n", start)].rstrip()
-            return _i18n.msg("eng.modeldb.name_runs_off", "The name at line {line} column {col} says it is {length} characters long and so runs off the end of its own line - that number is the likely culprit, and the rest of that line measures {rest}.", line=line, col=col, length=length, rest=len(rest))
+            return _i18n.msg("eng.modeldb.name_runs_off", "The name at line {line} column {col} says it is {length} characters long and so runs off the end of its own line - that number is the likely culprit, and the rest of that line measures {rest}.", line=line, col=col, length=length, rest=len(rest)), span
         if end < r.n and not text[end].isspace():
-            return _i18n.msg("eng.modeldb.name_mid_word", "The name at line {line} column {col} says it is {length} characters long and reads {val}, which stops in the middle of the word after it - that number is the likely culprit.", line=line, col=col, length=length, val=repr(val))
-    return ""
+            return _i18n.msg("eng.modeldb.name_mid_word", "The name at line {line} column {col} says it is {length} characters long and reads {val}, which stops in the middle of the word after it - that number is the likely culprit.", line=line, col=col, length=length, val=repr(val)), span
+    return None
 
 
-def _desync_message(text: str, r: "_Reader", e: "_Desync", n: int) -> str:
+def _count_did_it(text: str, start: int, e: "_Desync") -> bool:
+    """Does the entry at ``start`` read once its list's count is the number of
+    textures that did read? Then the count is the mistake, whatever else looks odd."""
+    a, b = e.cause
+    try:
+        _read_entry(_Reader(text[start:a] + str(e.held) + text[b:b + 200_000]))
+    except ValueError:
+        return False
+    return True
+
+
+def _desync_message(text: str, r: "_Reader", e: "_Desync", n: int, start: int = 0) -> str:
     """The failure as a sentence - which entry, which line, which number to doubt.
 
     Two things can name that number, and they are not equally sure of themselves.
@@ -691,14 +710,20 @@ def _desync_message(text: str, r: "_Reader", e: "_Desync", n: int) -> str:
     exactly the same place. So the sighting outranks the inference: BOTET's
     ``mount_elephant_rocket`` has an honest count of 2 above a normal-map length
     written 64 for a 61-character name, and led with the count it sent the reader
-    off to delete a texture group that was never the problem.
+    off to delete a texture group that was never the problem. Only a count that is
+    shown to be wrong (:func:`_count_did_it`) goes before it: one too high makes the
+    reader take the next list's count for a length, which then looks like a sighting.
     """
     line, col = _line_col(text, e.at)
     who = f" ({r.entry!r})" if r.entry else ""
     at = {"n": n + 1, "who": who, "line": line, "col": col, "what": e.what(), "here": _snippet(text, e.at)}
     if e.exact:
         return _i18n.msg("eng.modeldb.stopped_at", "Reading model entry #{n}{who} it stopped at line {line}, column {col}: {what}. Here: {here}", **at)
-    hint = _suspect(text, r) or (e.note() if e.note else "")
+    seen = _suspect(text, r)
+    if seen and not (e.note and _count_did_it(text, start, e)):
+        hint, e.cause = seen
+    else:
+        hint = e.note() if e.note else ""
     if hint:
         return _i18n.msg("eng.modeldb.stopped_hint", "Reading model entry #{n}{who} it stopped making sense at line {line}, column {col}: {what}. Every name in this file is stored as '<length> <name>', so one length that does not match the name after it shifts every field that follows by one and the read dies further down, on a word that is fine where it is. {hint} Here: {here}", hint=hint, **at)
     return _i18n.msg("eng.modeldb.stopped", "Reading model entry #{n}{who} it stopped making sense at line {line}, column {col}: {what}. Every name in this file is stored as '<length> <name>', so one length that does not match the name after it shifts every field that follows by one and the read dies further down, on a word that is fine where it is. Here: {here}", **at)
@@ -716,6 +741,7 @@ def _count_too_high(text: str, span: Tuple[int, int], count: int, held: int) -> 
         _i18n.msg("eng.modeldb.count_too_high", "The count of models at line {line}, column {col} says {count}, and the file ends after {held}. A model deleted by hand without lowering that number reads exactly like this: write {held} there and the file reads. If no model was deleted on purpose, the end of the file is missing, so put a backup back instead", line=line, col=col, count=count, held=held))
     err.at = len(text)
     err.auto = True                 # mend_count makes this one without asking
+    err.cause = span
     err.fix = (span[0], span[1], str(held),
                _i18n.msg("eng.modeldb.count_too_high_note", "line {line}, column {col}: the count of models said {count} and the file holds {held}, so it now says {held}", line=line, col=col, count=count, held=held))
     return err
@@ -776,8 +802,9 @@ def parse_text(text: str) -> ModelDb:
             # caller (:meth:`unittransfer.mod.Mod.modeldb`) puts the file's name
             # in front of it and the UI shows the sentence, which is the only
             # form of this failure anyone can act on.
-            err = ValueError(_desync_message(text, r, e, n))
+            err = ValueError(_desync_message(text, r, e, n, prev_end))
             err.at, err.fix = e.at, e.fix      # for repair_text
+            err.cause, err.entry_at = e.cause, prev_end     # for modelspot
             raise err from None
         entry.raw = text[prev_end:r.i]
         entries.append(entry)

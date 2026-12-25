@@ -4,7 +4,7 @@ from __future__ import annotations
 from base64 import b64decode as _b64decode
 
 from .. import (
-    ancillaries, characters, codeview, guilds, minorfiles, namekeys, rawtext, renames,
+    ancillaries, characters, codeview, guilds, minorfiles, modelspot, namekeys, rawtext, renames,
     scripts, sidefiles, soundbanks, sounds, soundscripts, strings, traits, triggers,
     vegtext, voices, walls)
 from ..logutil import log
@@ -372,6 +372,22 @@ class TextfilesRoutes:
     @post("/api/ancillaries/plan", "/api/ancillaries/apply")
     def _post_ancillaries_plan(self, u, body):
         return self._json(self._ancillaries(u.path.rsplit("/", 1)[-1], body))
+
+    @get("/api/modelspot/file")
+    def _get_modelspot_file(self, u, q):
+        """The part of battle_models.modeldb where reading stopped, with the marks on it."""
+        name = (q.get("mod") or [None])[0]
+        if not name or name not in self.registry.names():
+            return self._err(404, "unknown mod")
+        try:
+            return self._json(modelspot.read(self.registry.describe(name)))
+        except (rawtext.RawError, OSError) as e:
+            return self._err(404, str(e))
+
+    @post("/api/modelspot/plan", "/api/modelspot/apply")
+    def _post_modelspot_plan(self, u, body):
+        """Check an edit to that part against the whole file, or save it."""
+        return self._json(self._raw(u.path.rsplit("/", 1)[-1], body, via=modelspot))
 
     @post("/api/raw/plan", "/api/raw/apply")
     def _post_raw_plan(self, u, body):

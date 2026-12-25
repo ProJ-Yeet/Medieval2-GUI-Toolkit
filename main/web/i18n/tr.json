@@ -15792,5 +15792,18 @@
  "eng.modeldb.name_mid_word": "{line}. satır, {col}. sütundaki adın {length} karakter uzunluğunda olduğu yazılmış ve {val} olarak okunuyor; bu da sonraki sözcüğün ortasında bitiyor. Büyük olasılıkla bu sayı yanlış.",
  "eng.modeldb.stopped_at": "{n} numaralı model girdisinin{who} okunması {line}. satır, {col}. sütunda durdu: {what}. Burada: {here}",
  "eng.modeldb.stopped": "{n} numaralı model girdisi{who} okunurken {line}. satır, {col}. sütunda içerik anlamını yitirdi: {what}. Bu dosyadaki her ad '<length> <name>' biçiminde (uzunluk, sonra ad) saklanır. Bir uzunluk, ardından gelen adla eşleşmezse sonraki tüm alanlar birer kayar ve okuma daha aşağıda, aslında yerinde doğru duran bir sözcükte durur. Burada: {here}",
- "eng.modeldb.stopped_hint": "{n} numaralı model girdisi{who} okunurken {line}. satır, {col}. sütunda içerik anlamını yitirdi: {what}. Bu dosyadaki her ad '<length> <name>' biçiminde (uzunluk, sonra ad) saklanır. Bir uzunluk, ardından gelen adla eşleşmezse sonraki tüm alanlar birer kayar ve okuma daha aşağıda, aslında yerinde doğru duran bir sözcükte durur. {hint} Burada: {here}"
+ "eng.modeldb.stopped_hint": "{n} numaralı model girdisi{who} okunurken {line}. satır, {col}. sütunda içerik anlamını yitirdi: {what}. Bu dosyadaki her ad '<length> <name>' biçiminde (uzunluk, sonra ad) saklanır. Bir uzunluk, ardından gelen adla eşleşmezse sonraki tüm alanlar birer kayar ve okuma daha aşağıda, aslında yerinde doğru duran bir sözcükte durur. {hint} Burada: {here}",
+ "eng.modelspot.count_follows": "Bu durumda dosyanın başındaki model sayısı fazla kalır. Araç bunu kendisi düzeltir.",
+ "modelspot.show": "Konumu göster",
+ "modelspot.cause": "Olası neden, satır {line}",
+ "modelspot.stop": "Okuma burada durdu, satır {line}",
+ "modelspot.hint": "Metni düzeltin, sonra kontrol edin. Siz kaydedene kadar hiçbir şey yazılmaz.",
+ "modelspot.check": "Kontrol et",
+ "modelspot.save": "Kaydet",
+ "modelspot.reading": "Dosyanın tamamı okunuyor...",
+ "modelspot.reads": "Bu değişiklikle dosyanın tamamı okunabiliyor. Model sayısı: {n}.",
+ "modelspot.still_stops": "Bu değişiklikle okuma yine duruyor:",
+ "modelspot.saved": "Kaydedildi ve dosyanın tamamı artık okunabiliyor. Hata veren bölümü yeniden açın. Günlük üzerinden geri alınabilir.",
+ "modelspot.saved_next": "Kaydedildi. Okuma yine duruyor, şimdi burada:",
+ "modelspot.reads_already": "Bu dosya artık okunabiliyor. Hata veren bölümü yeniden açın."
 }

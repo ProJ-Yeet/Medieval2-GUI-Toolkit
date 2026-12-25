@@ -16490,5 +16490,18 @@
  "eng.modeldb.name_runs_off": "Le nom à la ligne {line}, colonne {col} est annoncé avec {length} caractères et dépasse donc la fin de sa propre ligne. Ce nombre est probablement en cause ; le reste de la ligne mesure {rest}.",
  "eng.modeldb.name_mid_word": "Le nom à la ligne {line}, colonne {col} est annoncé avec {length} caractères et donne {val}, qui s’arrête au milieu du mot suivant. Ce nombre est probablement en cause.",
  "eng.modeldb.stopped": "À la lecture de l’entrée de modèle n° {n}{who}, le contenu a cessé d’avoir du sens à la ligne {line}, colonne {col} : {what}. Chaque nom de ce fichier est enregistré sous la forme « <length> <name> » (longueur, puis nom). Une longueur qui ne correspond pas au nom qui la suit décale d’un cran tous les champs suivants, et la lecture échoue plus bas, sur un mot qui est correct là où il se trouve. Ici : {here}",
- "eng.modeldb.stopped_hint": "À la lecture de l’entrée de modèle n° {n}{who}, le contenu a cessé d’avoir du sens à la ligne {line}, colonne {col} : {what}. Chaque nom de ce fichier est enregistré sous la forme « <length> <name> » (longueur, puis nom). Une longueur qui ne correspond pas au nom qui la suit décale d’un cran tous les champs suivants, et la lecture échoue plus bas, sur un mot qui est correct là où il se trouve. {hint} Ici : {here}"
+ "eng.modeldb.stopped_hint": "À la lecture de l’entrée de modèle n° {n}{who}, le contenu a cessé d’avoir du sens à la ligne {line}, colonne {col} : {what}. Chaque nom de ce fichier est enregistré sous la forme « <length> <name> » (longueur, puis nom). Une longueur qui ne correspond pas au nom qui la suit décale d’un cran tous les champs suivants, et la lecture échoue plus bas, sur un mot qui est correct là où il se trouve. {hint} Ici : {here}",
+ "eng.modelspot.count_follows": "Le nombre de modèles indiqué en haut du fichier est alors trop élevé. L’outil le corrige automatiquement.",
+ "modelspot.show": "Afficher l’endroit",
+ "modelspot.cause": "Cause probable, ligne {line}",
+ "modelspot.stop": "La lecture s’est arrêtée ici, ligne {line}",
+ "modelspot.hint": "Corrigez le texte, puis vérifiez-le. Rien n’est écrit avant l’enregistrement.",
+ "modelspot.check": "Vérifier",
+ "modelspot.save": "Enregistrer",
+ "modelspot.reading": "Lecture du fichier entier...",
+ "modelspot.reads": "Avec cette modification, le fichier entier est lisible. Modèles : {n}.",
+ "modelspot.still_stops": "Avec cette modification, la lecture s’arrête toujours :",
+ "modelspot.saved": "Enregistré, et le fichier entier est maintenant lisible. Rouvrez l’élément qui échouait. Vous pouvez annuler cette modification depuis le journal.",
+ "modelspot.saved_next": "Enregistré. La lecture s’arrête toujours, maintenant ici :",
+ "modelspot.reads_already": "Ce fichier est maintenant lisible. Rouvrez l’élément qui échouait."
 }

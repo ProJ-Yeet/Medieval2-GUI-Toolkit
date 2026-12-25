@@ -72,7 +72,8 @@ function renderBmdb(){
       ${galBarHtml()}
     </div>
     ${(state.bmdb.skipped||[]).length?`<div class="w-warn" style="margin:6px 0">${ttN('bmdb.entries_not_read',state.bmdb.skipped.length,
-      {names:esc(state.bmdb.skipped.slice(0,6).join(', '))})}</div>`:''}
+      {names:esc(state.bmdb.skipped.slice(0,6).join(', '))})}
+      <button class="mini" onclick="mspotOpen(state.src)">${tt('modelspot.show')}</button></div>`:''}
     ${bmFilterHtml()}
     ${galUnits()?bmUnitsHtml(rows,qq)
       :!rows.length?`<div class="empty">${tt('bmdb.no_entries_match')}</div>`

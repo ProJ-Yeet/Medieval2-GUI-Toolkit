@@ -16318,5 +16318,18 @@
  "eng.modeldb.name_runs_off": "Der Name in Zeile {line}, Spalte {col} ist mit {length} Zeichen Länge angegeben und reicht damit über das Ende seiner Zeile hinaus. Wahrscheinlich ist diese Zahl falsch; der Rest der Zeile ist {rest} Zeichen lang.",
  "eng.modeldb.name_mid_word": "Der Name in Zeile {line}, Spalte {col} ist mit {length} Zeichen Länge angegeben und lautet damit {val}, was mitten im nächsten Wort endet. Wahrscheinlich ist diese Zahl falsch.",
  "eng.modeldb.stopped": "Beim Lesen von Modelleintrag #{n}{who} passte ab Zeile {line}, Spalte {col} nichts mehr zusammen: {what}. Jeder Name in dieser Datei wird als '<length> <name>' gespeichert (Länge, dann Name). Wenn eine Länge nicht zum folgenden Namen passt, verschiebt sich jedes nachfolgende Feld um eins, und das Lesen scheitert weiter unten an einem Wort, das dort völlig richtig steht. Hier: {here}",
- "eng.modeldb.stopped_hint": "Beim Lesen von Modelleintrag #{n}{who} passte ab Zeile {line}, Spalte {col} nichts mehr zusammen: {what}. Jeder Name in dieser Datei wird als '<length> <name>' gespeichert (Länge, dann Name). Wenn eine Länge nicht zum folgenden Namen passt, verschiebt sich jedes nachfolgende Feld um eins, und das Lesen scheitert weiter unten an einem Wort, das dort völlig richtig steht. {hint} Hier: {here}"
+ "eng.modeldb.stopped_hint": "Beim Lesen von Modelleintrag #{n}{who} passte ab Zeile {line}, Spalte {col} nichts mehr zusammen: {what}. Jeder Name in dieser Datei wird als '<length> <name>' gespeichert (Länge, dann Name). Wenn eine Länge nicht zum folgenden Namen passt, verschiebt sich jedes nachfolgende Feld um eins, und das Lesen scheitert weiter unten an einem Wort, das dort völlig richtig steht. {hint} Hier: {here}",
+ "eng.modelspot.count_follows": "Die Modellanzahl oben in der Datei ist dann zu hoch. Das Toolkit korrigiert sie selbst.",
+ "modelspot.show": "Stelle anzeigen",
+ "modelspot.cause": "Wahrscheinliche Ursache, Zeile {line}",
+ "modelspot.stop": "Lesen hier abgebrochen, Zeile {line}",
+ "modelspot.hint": "Korrigiere den Text und prüfe ihn dann. Geschrieben wird erst beim Speichern.",
+ "modelspot.check": "Prüfen",
+ "modelspot.save": "Speichern",
+ "modelspot.reading": "Ganze Datei wird gelesen...",
+ "modelspot.reads": "Mit dieser Änderung lässt sich die ganze Datei lesen. Modelle darin: {n}.",
+ "modelspot.still_stops": "Mit dieser Änderung bricht das Lesen weiterhin ab:",
+ "modelspot.saved": "Gespeichert, und die ganze Datei lässt sich jetzt lesen. Öffne noch einmal, was fehlgeschlagen ist. Im Verlauf lässt sich das rückgängig machen.",
+ "modelspot.saved_next": "Gespeichert. Das Lesen bricht weiterhin ab, jetzt hier:",
+ "modelspot.reads_already": "Diese Datei lässt sich jetzt lesen. Öffne noch einmal, was fehlgeschlagen ist."
 }

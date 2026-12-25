@@ -17177,5 +17177,18 @@
  "eng.modeldb.name_runs_off": "Nazwa w wierszu {line}, kolumnie {col} ma według zapisu {length} znaków, więc wykracza poza koniec własnego wiersza. Prawdopodobnie błędna jest ta liczba; pozostała część wiersza ma długość {rest}.",
  "eng.modeldb.name_mid_word": "Nazwa w wierszu {line}, kolumnie {col} ma według zapisu {length} znaków i brzmi {val}, czyli urywa się w połowie następnego słowa. Prawdopodobnie błędna jest ta liczba.",
  "eng.modeldb.stopped": "Podczas odczytu wpisu modelu nr {n}{who} dane przestały mieć sens w wierszu {line}, kolumnie {col}: {what}. Każda nazwa w tym pliku jest zapisana jako „<length> <name>” (długość, potem nazwa). Jeśli długość nie zgadza się z nazwą, która po niej następuje, wszystkie kolejne pola przesuwają się o jedno miejsce, a odczyt zatrzymuje się dalej, na słowie, które stoi tam poprawnie. W tym miejscu: {here}",
- "eng.modeldb.stopped_hint": "Podczas odczytu wpisu modelu nr {n}{who} dane przestały mieć sens w wierszu {line}, kolumnie {col}: {what}. Każda nazwa w tym pliku jest zapisana jako „<length> <name>” (długość, potem nazwa). Jeśli długość nie zgadza się z nazwą, która po niej następuje, wszystkie kolejne pola przesuwają się o jedno miejsce, a odczyt zatrzymuje się dalej, na słowie, które stoi tam poprawnie. {hint} W tym miejscu: {here}"
+ "eng.modeldb.stopped_hint": "Podczas odczytu wpisu modelu nr {n}{who} dane przestały mieć sens w wierszu {line}, kolumnie {col}: {what}. Każda nazwa w tym pliku jest zapisana jako „<length> <name>” (długość, potem nazwa). Jeśli długość nie zgadza się z nazwą, która po niej następuje, wszystkie kolejne pola przesuwają się o jedno miejsce, a odczyt zatrzymuje się dalej, na słowie, które stoi tam poprawnie. {hint} W tym miejscu: {here}",
+ "eng.modelspot.count_follows": "Liczba modeli podana na początku pliku jest wtedy za duża. Narzędzie samo ją poprawia.",
+ "modelspot.show": "Pokaż miejsce",
+ "modelspot.cause": "Prawdopodobna przyczyna, wiersz {line}",
+ "modelspot.stop": "Odczyt zatrzymał się tutaj, wiersz {line}",
+ "modelspot.hint": "Popraw tekst, a potem sprawdź. Zapis nastąpi dopiero po użyciu przycisku Zapisz.",
+ "modelspot.check": "Sprawdź",
+ "modelspot.save": "Zapisz",
+ "modelspot.reading": "Odczytywanie całego pliku...",
+ "modelspot.reads": "Po tej zmianie da się odczytać cały plik. Liczba modeli: {n}.",
+ "modelspot.still_stops": "Po tej zmianie odczyt nadal się zatrzymuje:",
+ "modelspot.saved": "Zapisano i teraz da się odczytać cały plik. Otwórz ponownie element, który nie działał. Zmianę można cofnąć w Dzienniku.",
+ "modelspot.saved_next": "Zapisano. Odczyt nadal się zatrzymuje, teraz tutaj:",
+ "modelspot.reads_already": "Ten plik da się teraz odczytać. Otwórz ponownie element, który nie działał."
 }

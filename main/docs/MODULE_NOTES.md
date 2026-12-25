@@ -125,6 +125,9 @@ every module in [MODULES.md](MODULES.md).
 - `unittransfer/rawtext.py` - `rtOpen(rel, line)` is how any screen offers
   "open this file as text"; a parser that meets a line it does not model points
   there rather than growing a special case.
+- `unittransfer/modelspot.py` - the same for `battle_models.modeldb`, which is too big
+  for a text box: only the part around the spot. A reader that sets `at` on the error it
+  raises gets the offer (`Mod._read_required`); `cause` is the number to mark.
 - `unittransfer/icons.py`'s `fault` and `png_bytes(strict=)` - **before any
   screen shows a picture that might not be there.** Absent and unreadable are
   two answers now and collapsing them is what Phase 29 undid; absent stays

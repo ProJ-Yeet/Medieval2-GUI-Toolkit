@@ -16877,5 +16877,18 @@
  "eng.modeldb.name_runs_off": "El nombre de la línea {line}, columna {col} dice tener {length} caracteres, así que se sale del final de su propia línea. Lo más probable es que ese número esté mal; el resto de la línea mide {rest}.",
  "eng.modeldb.name_mid_word": "El nombre de la línea {line}, columna {col} dice tener {length} caracteres y se lee como {val}, que termina a mitad de la palabra siguiente. Lo más probable es que ese número esté mal.",
  "eng.modeldb.stopped": "Al leer la entrada de modelo n.º {n}{who}, el contenido dejó de tener sentido en la línea {line}, columna {col}: {what}. Cada nombre de este archivo se guarda como '<length> <name>' (longitud y nombre). Si una longitud no coincide con el nombre que la sigue, todos los campos posteriores se desplazan una posición y la lectura falla más abajo, en una palabra que está bien donde está. Aquí: {here}",
- "eng.modeldb.stopped_hint": "Al leer la entrada de modelo n.º {n}{who}, el contenido dejó de tener sentido en la línea {line}, columna {col}: {what}. Cada nombre de este archivo se guarda como '<length> <name>' (longitud y nombre). Si una longitud no coincide con el nombre que la sigue, todos los campos posteriores se desplazan una posición y la lectura falla más abajo, en una palabra que está bien donde está. {hint} Aquí: {here}"
+ "eng.modeldb.stopped_hint": "Al leer la entrada de modelo n.º {n}{who}, el contenido dejó de tener sentido en la línea {line}, columna {col}: {what}. Cada nombre de este archivo se guarda como '<length> <name>' (longitud y nombre). Si una longitud no coincide con el nombre que la sigue, todos los campos posteriores se desplazan una posición y la lectura falla más abajo, en una palabra que está bien donde está. {hint} Aquí: {here}",
+ "eng.modelspot.count_follows": "El número de modelos al principio del archivo queda entonces demasiado alto. La herramienta lo corrige por sí sola.",
+ "modelspot.show": "Mostrar el lugar",
+ "modelspot.cause": "Causa probable, línea {line}",
+ "modelspot.stop": "La lectura se detuvo aquí, línea {line}",
+ "modelspot.hint": "Corrige el texto y luego compruébalo. No se escribe nada hasta que lo guardes.",
+ "modelspot.check": "Comprobar",
+ "modelspot.save": "Guardar",
+ "modelspot.reading": "Leyendo todo el archivo...",
+ "modelspot.reads": "Con este cambio se puede leer todo el archivo. Modelos que contiene: {n}.",
+ "modelspot.still_stops": "Con este cambio, la lectura sigue deteniéndose:",
+ "modelspot.saved": "Guardado, y ahora se puede leer todo el archivo. Vuelve a abrir lo que falló. Puedes deshacerlo desde el Historial.",
+ "modelspot.saved_next": "Guardado. La lectura sigue deteniéndose, ahora aquí:",
+ "modelspot.reads_already": "Ahora se puede leer este archivo. Vuelve a abrir lo que falló."
 }

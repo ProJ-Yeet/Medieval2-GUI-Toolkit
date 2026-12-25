@@ -15,6 +15,26 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-25: a damaged battle_models.modeldb, from a report to a window (report #25)
+
+`ago_beta` lost a model to a hand edit and kept the count at the top of the file. The read
+died at the very end, on nothing, and the message blamed the length of a name.
+
+**The count is put right as the file is read** (`modeldb.mend_count`): backed up, in the
+Log, and told to the page with the heartbeat's reply. Only the count, which is certain; the
+other mends stay an offer. An undone one is not made again.
+
+**An error is translated whole.** A message inside a message was left in English; `annotate`
+marks both now. The reader's 22 sentences have IDs, made into text only when asked for,
+since a view of a broken file tries thousands of places and every message is remembered.
+
+**Show me the place.** A refused read that knows where it stopped sends `spot`; the bar says
+the error and opens the part of the file around it (`modelspot.py`, `modelspot.js`), the
+likely cause and the stop marked. An edit is checked against the whole file, then saved by
+Raw text's writer. Writing its test showed that a texture list's count one too high was
+blamed on the next list's count; the entry is now read once more with the lower count, and
+if that reads the count is what gets named.
+
 ## 2026-12-25: the audit, the Discord suggestions, and files that fetch themselves
 
 The audit's report is `AUDIT_2026-12-25.md`: what was found, changed, measured and left.

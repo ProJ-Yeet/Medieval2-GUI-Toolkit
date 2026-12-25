@@ -297,6 +297,8 @@ The mod's text files: strings, traits, guilds, scripts, sounds, raw text.
 | POST | `/api/strings/plan`<br>`/api/strings/apply` |  |
 | POST | `/api/traits/plan`<br>`/api/traits/apply` |  |
 | POST | `/api/ancillaries/plan`<br>`/api/ancillaries/apply` |  |
+| GET | `/api/modelspot/file` | The part of battle_models.modeldb where reading stopped, with the marks on it |
+| POST | `/api/modelspot/plan`<br>`/api/modelspot/apply` | Check an edit to that part against the whole file, or save it |
 | POST | `/api/raw/plan`<br>`/api/raw/apply` |  |
 | POST | `/api/minor/plan`<br>`/api/minor/apply` |  |
 | POST | `/api/guilds/plan`<br>`/api/guilds/apply` |  |

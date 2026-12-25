@@ -236,6 +236,10 @@ class Mod:
                 # the parser recognised the damage and knows the mend; the
                 # server offers it as a button (POST /api/repair_file)
                 err.repair = {"mod": self.name, "file": self._rel(path)}
+            if getattr(e, "at", None) is not None and path.is_relative_to(self.data):
+                # it knows where it stopped, and the file is the mod's own: the page
+                # offers to open it there (:mod:`unittransfer.modelspot`)
+                err.spot = {"mod": self.name, "file": self._rel(path)}
             raise err from e
         except OSError as e:
             raise ModDataError(
