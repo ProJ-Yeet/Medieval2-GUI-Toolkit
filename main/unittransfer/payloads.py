@@ -490,6 +490,7 @@ def _plan_payload(plan) -> dict:
         "base_soldier_model": plan.base_soldier_model,
         "soldier_anim_changed": list(plan.soldier_anim_changed),
         "missing_assets": plan.missing_assets[:20],
+        "rome": plan.rome,
         "warnings": plan.warnings,
         "summary": plan.summary(),
     }

@@ -15818,7 +15818,27 @@
  "home.rome_not_there": "{path} bir Rome: Total War klasörü değil: içinde, yanında data klasörü bulunan bir RomeTW.exe yok.",
  "home.rome_not_found": "Medieval II'nin yanında Rome: Total War bulunamadı. Klasörü seçmek için Gözat'ı kullanın.",
  "home.rome_pick": "RomeTW.exe dosyasını içeren Rome: Total War klasörünü seçin",
- "home.rome_note": "Salt okunur. Birimleri, kartları ve modelleri inceleyin; Rome klasörüne hiçbir şey yazılmaz.",
+ "home.rome_note": "Salt okunur: Rome'a hiçbir şey yazılmaz. Birimlerine, kartlarına ve modellerine bakın ya da Birim Aktarımı'nda bir birimi Medieval II moduna aktarın.",
  "settings.rome_hint": "RomeTW.exe dosyasını içeren klasör. Rome, Barbarian Invasion ve yanlarındaki modlar salt okunur olarak mod listesine eklenir. Bu, Rome Remastered değil, 2004 yapımı oyundur. Rome'u listeden çıkarmak için boş bırakın.",
- "eng.modfiles.battle_models_rome": "Savaş modelleri"
+ "eng.modfiles.battle_models_rome": "Savaş modelleri",
+ "eng.romeport.stays_behind": "ROME'DAN: beraberinde gelmeyenler: {things}",
+ "eng.romeport.only_units": "Rome modelleri bir birimle birlikte gelir: onu Birimler listesinden seçin. Binekleri şimdilik Rome'da kalır.",
+ "eng.romeport.not_yet": "{unit} henüz bir Medieval II moduna aktarılamaz ({kind}): şimdilik yalnızca yaya, atlı ve develi birlikler aktarılabilir.",
+ "eng.romeport.no_moves": "aktardığınız modda hiçbir birimin askeri şuna binmiyor: {mount}",
+ "eng.romeport.left_attributes": "Medieval II birimlerinde animasyonu olmayan özellikler: {names}",
+ "eng.romeport.left_general": "modun kendi generallerine ait olan, general muhafızlığı görevi",
+ "eng.romeport.left_testudo": "testudo dizilişi",
+ "eng.romeport.left_phalanx": "Medieval II'de yalnızca kargılı askerde bulunan falanks: onun yerine schiltrom düzeninde durur",
+ "eng.romeport.left_sprites": "uzaktaki askerler için çizilen sprite'lar: bunun yerine en basit model her mesafede çizilir",
+ "transfer.rome_legend": "Rome'dan Medieval II'ye",
+ "transfer.rome_lead": "Bir Rome askeri, Medieval II askerleri gibi durur ve silahlarını öyle tutar; bu yüzden {dst} modundaki bir asker gibi hareket eder. Silahlarına göre en yakın seçenek belirlenir; daha uygunu varsa onu seçin.",
+ "transfer.rome_moves": "{model} hareket biçimi",
+ "transfer.rome_rides": "Biner",
+ "transfer.rome_shoots": "Ateş eder veya fırlatır",
+ "transfer.rome_units": {
+  "one": "{count} birim",
+  "other": "{count} birim"
+ },
+ "transfer.rome_left": "Beraberinde gelmeyenler:",
+ "eng.romeport.bare_mount": "BİNEK DOKUSU: {mount} bineğinin {factions} için dokusu yok ve oyun dokusu olmayan bir atı çizmez. «Rome'dan Medieval II'ye» kutusunda başka bir binek seçin."
 }

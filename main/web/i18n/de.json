@@ -16344,7 +16344,27 @@
  "home.rome_not_there": "{path} ist kein Rome: Total War-Ordner: Es gibt dort keine RomeTW.exe mit einem data-Ordner daneben.",
  "home.rome_not_found": "Rome: Total War wurde neben Medieval II nicht gefunden. Wählen Sie mit Durchsuchen den Ordner aus.",
  "home.rome_pick": "Wählen Sie Ihren Rome: Total War-Ordner aus, also den mit RomeTW.exe",
- "home.rome_note": "Schreibgeschützt. Sehen Sie sich Einheiten, Karten und Modelle an; in Rome wird niemals etwas geschrieben.",
+ "home.rome_note": "Nur Lesezugriff: In Rome wird niemals etwas geschrieben. Sehen Sie sich Einheiten, Karten und Modelle an oder übertragen Sie unter „Einheiten übertragen“ eine Einheit in einen Medieval II-Mod.",
  "settings.rome_hint": "Der Ordner mit RomeTW.exe. Rome, Barbarian Invasion und die danebenliegenden Mods werden dann schreibgeschützt in die Mod-Liste aufgenommen. Dies ist das Spiel von 2004, nicht Rome Remastered. Lassen Sie das Feld leer, wenn Rome nicht in die Liste aufgenommen werden soll.",
- "eng.modfiles.battle_models_rome": "Schlachtmodelle"
+ "eng.modfiles.battle_models_rome": "Schlachtmodelle",
+ "eng.romeport.stays_behind": "AUS ROME: Was nicht mitkommt: {things}",
+ "eng.romeport.only_units": "Modelle aus Rome kommen mit einer Einheit: Wählen Sie sie in der Einheitenliste aus. Ihre Reittiere bleiben vorerst in Rome.",
+ "eng.romeport.not_yet": "{unit} kann noch nicht in einen Medieval II-Mod übernommen werden ({kind}): bislang geht das mit Fußsoldaten, Reitern und Kamelreitern.",
+ "eng.romeport.no_moves": "keine Einheit des Zielmods hat einen Soldaten auf: {mount}",
+ "eng.romeport.left_general": "seinen Platz als Leibwache eines Generals, der den eigenen Generälen des Mods vorbehalten ist",
+ "eng.romeport.left_testudo": "die Testudo-Formation",
+ "eng.romeport.left_phalanx": "die Phalanx, die in Medieval II nur ein Pikenier hat: dort steht er stattdessen in einem Schiltron",
+ "eng.romeport.left_sprites": "seine Fern-Sprites: stattdessen wird das einfachste Modell bei jeder Entfernung gezeichnet",
+ "transfer.rome_legend": "Aus Rome nach Medieval II",
+ "transfer.rome_lead": "Ein Soldat aus Rome steht und hält seine Waffen wie die Soldaten in Medieval II, also bewegt er sich wie ein Soldat aus {dst}. Die passendste Animation wird anhand seiner Waffen ausgewählt; wählen Sie eine andere, wenn sie besser passt.",
+ "transfer.rome_moves": "{model} bewegt sich wie",
+ "transfer.rome_rides": "Reitet",
+ "transfer.rome_shoots": "Schießt oder wirft",
+ "transfer.rome_units": {
+  "one": "{count} Einheit",
+  "other": "{count} Einheiten"
+ },
+ "transfer.rome_left": "Was nicht mitkommt:",
+ "eng.romeport.left_attributes": "Attribute, für die Medieval II-Einheiten keine Bewegungen haben: {names}",
+ "eng.romeport.bare_mount": "REITTIER-TEXTUR: {mount} hat keine Textur für {factions}, und das Spiel stellt ein Pferd ohne Textur nicht dar. Wählen Sie im Feld „Aus Rome nach Medieval II“ ein anderes Reittier."
 }

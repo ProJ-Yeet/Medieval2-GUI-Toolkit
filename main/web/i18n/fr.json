@@ -16517,7 +16517,28 @@
  "home.rome_not_there": "{path} n'est pas un dossier de Rome: Total War : il n'y a pas de RomeTW.exe accompagné d'un dossier data.",
  "home.rome_not_found": "Aucun Rome: Total War trouvé à côté de Medieval II. Utilisez Parcourir pour choisir son dossier.",
  "home.rome_pick": "Choisissez votre dossier Rome: Total War, celui qui contient RomeTW.exe",
- "home.rome_note": "En lecture seule. Consultez ses unités, ses cartes et ses modèles ; aucun fichier n'est jamais écrit dans Rome.",
+ "home.rome_note": "Lecture seule : rien n’est jamais écrit dans Rome. Consultez ses unités, ses cartes et ses modèles, ou transférez une unité vers un mod Medieval II avec « Transférer des unités ».",
  "settings.rome_hint": "Le dossier qui contient RomeTW.exe. Rome, Barbarian Invasion et les mods voisins rejoignent alors la liste des mods en lecture seule. Il s'agit du jeu de 2004, pas de Rome Remastered. Laissez ce champ vide pour ne pas inclure Rome dans la liste.",
- "eng.modfiles.battle_models_rome": "Modèles de bataille"
+ "eng.modfiles.battle_models_rome": "Modèles de bataille",
+ "eng.romeport.stays_behind": "DEPUIS ROME : ce qui ne suit pas : {things}",
+ "eng.romeport.only_units": "Les modèles de Rome viennent avec une unité : choisissez-la dans la liste des unités. Leurs montures restent pour l’instant dans Rome.",
+ "eng.romeport.not_yet": "{unit} ne peut pas encore entrer dans un mod Medieval II ({kind}) : pour l’instant, seuls les soldats à pied, à cheval et à dos de chameau le peuvent.",
+ "eng.romeport.no_moves": "aucune unité du mod de destination n’a de soldat monté sur : {mount}",
+ "eng.romeport.left_attributes": "les attributs pour lesquels les unités de Medieval II n’ont pas d’animations : {names}",
+ "eng.romeport.left_general": "sa place de garde du corps d’un général, réservée aux généraux du mod",
+ "eng.romeport.left_testudo": "la formation Testudo",
+ "eng.romeport.left_phalanx": "la phalange, que seul un piquier possède dans Medieval II : il se met à la place en schiltrom",
+ "eng.romeport.left_sprites": "ses sprites de loin : le modèle le plus simple est dessiné à toutes les distances",
+ "transfer.rome_legend": "De Rome vers Medieval II",
+ "transfer.rome_lead": "Un soldat de Rome se tient debout et tient ses armes comme ceux de Medieval II ; il se déplace donc comme un soldat de {dst}. Le choix le plus proche est déterminé par ses armes ; choisissez-en un autre s’il convient mieux.",
+ "transfer.rome_moves": "{model} se déplace comme",
+ "transfer.rome_rides": "Monture",
+ "transfer.rome_shoots": "Tire ou lance",
+ "transfer.rome_units": {
+  "one": "{count} unité",
+  "many": "{count} unités",
+  "other": "{count} unités"
+ },
+ "transfer.rome_left": "Ce qui ne suit pas :",
+ "eng.romeport.bare_mount": "TEXTURE DE MONTURE : {mount} n’a pas de texture pour {factions}, et le jeu n’affiche pas un cheval sans texture. Choisissez une autre monture dans « De Rome vers Medieval II »."
 }

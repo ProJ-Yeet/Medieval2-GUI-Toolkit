@@ -993,6 +993,12 @@ def entry_view(entry, data_dir: Path, mod=None) -> dict:
             skins.append(row)
         if faction not in row["factions"]:
             row["factions"].append(faction)
+    if not skins and getattr(mod, "game", "") == "rome":
+        from . import rome
+        rel = rome.own_sheet(mod, entry)
+        if rel:
+            skins.append({"rel": rel, "exists": True, "from_game": found(rel)[1], "attach": "",
+                          "attach_exists": False, "attach_from_game": False, "factions": []})
     return {"name": entry.name, "scale": entry.scale, "lods": lods,
             "skins": skins, "skeletons": entry.skeletons()}
 

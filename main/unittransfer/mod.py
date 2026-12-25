@@ -285,6 +285,13 @@ class Mod:
         units, preambles = eop_mod.parse(self)
         parsed.units.extend(units)
         parsed.eop_preambles = preambles
+        if self.game == "rome":
+            # Rome gives a unit to a culture ("roman") as often as to a faction, and each
+            # faction of it fields the unit with a card of its own
+            of = {f.lower(): (c or "").lower() for f, c in self.faction_cultures.items()}
+            for u in parsed.units:
+                u.ownership = list(dict.fromkeys(
+                    f for o in u.ownership for f in ([o] if o in of or o not in of.values() else [k for k, c in of.items() if c == o])))
         return parsed
 
     @cached_property

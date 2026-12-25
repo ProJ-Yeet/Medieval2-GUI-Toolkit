@@ -32,6 +32,8 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 - **Rome 1 and 2, 2026-12-25**: with its folder given in Settings, Rome: Total War and its
   mods are in the mod list, read only: units, cards, names, models drawn and moving. Some of
   Medieval II's older models open or read whole now.
+- **Rome 3, 2026-12-25**: a Rome unit goes into a Medieval II mod through Unit Transfer, on
+  foot, on a horse or on a camel, moving as that mod's own soldiers do.
 - **Phases 132 to 143**: M2EX Total Mod's and Mylae's work, the unit library, weapon swap,
   map helpers, M2EX add-ons, wider battle settlements, a testudo for any shield unit.
 - **After 143, 2026-12-25**: missing trait and ancillary texts added from Health, M2EX's
@@ -49,11 +51,12 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 | Phase | Status | Note |
 |---|---|---|
 | 88, the languages | parked | by the user, 2026-12-09; new strings still go into every started language |
-| Rome 1 to Rome 8 | in-progress | Rome: Total War in the toolkit and units ported both ways; Rome 1 and 2 are done, Rome 3 (a Rome unit into Medieval II) is next |
+| Rome 1 to Rome 8 | in-progress | Rome: Total War in the toolkit and units ported both ways; Rome 1 and 2 are done, Rome 3 (a Rome unit into Medieval II) is built and not yet seen in a battle |
 | 118, 119, 124, 128 | open ends | listed in `ROADMAP.md` under *What else is open* |
 
 ## In-progress detail
-Clean.
+Rome 3: a foot, a missile and a cavalry unit still to be seen in a battle, in the test mod
+`C:/Games/M2EX/mods/rome_port_test` (made for it; delete after).
 
 ## Releases
 One line, v2.x, `--latest`. A mode still being tested is `beta:true` in `web/js/core.js`,

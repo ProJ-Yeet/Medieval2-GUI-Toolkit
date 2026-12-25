@@ -15641,7 +15641,26 @@
  "home.rome_not_there": "{path} 不是 Rome: Total War 文件夹：其中没有旁边带 data 文件夹的 RomeTW.exe。",
  "home.rome_not_found": "在 Medieval II 旁边未找到 Rome: Total War。请使用“浏览”选择其文件夹。",
  "home.rome_pick": "请选择您的 Rome: Total War 文件夹，其中包含 RomeTW.exe",
- "home.rome_note": "只读。可查看其部队、卡片和模型；不会向 Rome 写入任何内容。",
+ "home.rome_note": "只读：不会向Rome写入任何内容。可查看其中的部队、卡片和模型，也可在“部队转移”中将部队转入Medieval II模组。",
  "settings.rome_hint": "包含 RomeTW.exe 的文件夹。Rome、Barbarian Invasion 及其旁边的模组将以只读方式加入模组列表。这是 2004 年的游戏，不是 Rome Remastered。留空即不将 Rome 加入列表。",
- "eng.modfiles.battle_models_rome": "战斗模型"
+ "eng.modfiles.battle_models_rome": "战斗模型",
+ "eng.romeport.stays_behind": "来自Rome：以下内容不会随行：{things}",
+ "eng.romeport.only_units": "Rome中的模型都随部队一起提供：请在部队列表中选择。其坐骑目前仍留在Rome。",
+ "eng.romeport.not_yet": "{unit}目前无法转入Medieval II模组（{kind}）：目前只支持步兵、骑兵和骆驼兵。",
+ "eng.romeport.no_moves": "目标模组中没有任何部队的士兵骑乘：{mount}",
+ "eng.romeport.left_attributes": "Medieval II部队没有对应动作的属性：{names}",
+ "eng.romeport.left_general": "作为将军卫队的身份，该身份属于模组自己的将军",
+ "eng.romeport.left_testudo": "龟甲阵",
+ "eng.romeport.left_phalanx": "方阵：在Medieval II中只有长枪兵能使用方阵，因此改为以schiltrom阵型列阵",
+ "eng.romeport.left_sprites": "远景精灵图：改为在所有距离都绘制最简模型",
+ "transfer.rome_legend": "从Rome转入Medieval II",
+ "transfer.rome_lead": "Rome士兵的站姿和持械方式与Medieval II士兵相同，因此会按{dst}中的士兵动作来行动。系统会根据其武器选择最相似的动作；如果其他动作更合适，也可手动选择。",
+ "transfer.rome_moves": "{model}采用的动作",
+ "transfer.rome_rides": "骑乘",
+ "transfer.rome_shoots": "射击或投掷",
+ "transfer.rome_units": {
+  "other": "{count} 个部队"
+ },
+ "transfer.rome_left": "以下内容不会随行：",
+ "eng.romeport.bare_mount": "坐骑贴图：{mount}没有适用于{factions}的贴图，而游戏不会绘制没有贴图的马。请在“从Rome转入Medieval II”框中选择其他坐骑。"
 }

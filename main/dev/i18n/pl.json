@@ -17208,7 +17208,29 @@
  "home.rome_not_there": "{path} nie jest folderem Rome: Total War: nie ma w nim pliku RomeTW.exe z folderem data obok.",
  "home.rome_not_found": "Nie znaleziono Rome: Total War obok Medieval II. Użyj opcji Przeglądaj, aby wybrać jego folder.",
  "home.rome_pick": "Wybierz folder Rome: Total War, ten z plikiem RomeTW.exe",
- "home.rome_note": "Tylko do odczytu. Przeglądaj jednostki, karty i modele; żadne pliki nie są zapisywane w Rome.",
+ "home.rome_note": "Tylko do odczytu: w Rome nigdy nic nie jest zapisywane. Przeglądaj jednostki, karty i modele albo przenieś jednostkę do moda Medieval II w oknie „Przenoszenie jednostek”.",
  "settings.rome_hint": "Folder z plikiem RomeTW.exe. Rome, Barbarian Invasion i znajdujące się obok mody dołączą wtedy do listy modów w trybie tylko do odczytu. To gra z 2004 roku, a nie Rome Remastered. Pozostaw to pole puste, aby pominąć Rome na liście.",
- "eng.modfiles.battle_models_rome": "Modele bitewne"
+ "eng.modfiles.battle_models_rome": "Modele bitewne",
+ "eng.romeport.stays_behind": "Z ROME: co nie przechodzi: {things}",
+ "eng.romeport.only_units": "Modele z Rome przychodzą razem z jednostką: wybierz ją na liście jednostek. Ich wierzchowce na razie zostają w Rome.",
+ "eng.romeport.not_yet": "{unit} nie może jeszcze trafić do moda Medieval II ({kind}): na razie można przenosić piechotę, jazdę i jeźdźców na wielbłądach.",
+ "eng.romeport.no_moves": "żadna jednostka moda docelowego nie ma żołnierza dosiadającego: {mount}",
+ "eng.romeport.left_attributes": "atrybuty, dla których jednostki z Medieval II nie mają animacji: {names}",
+ "eng.romeport.left_general": "miejsce w straży przybocznej generała, zarezerwowane dla własnych generałów moda",
+ "eng.romeport.left_testudo": "formacja Testudo",
+ "eng.romeport.left_phalanx": "falanga, którą w Medieval II ma tylko pikinier: zamiast niej staje on w schiltronie",
+ "eng.romeport.left_sprites": "jej dalekie sprite'y: zamiast nich z każdej odległości rysowany jest najprostszy model",
+ "transfer.rome_legend": "Z Rome do Medieval II",
+ "transfer.rome_lead": "Żołnierz z Rome stoi i trzyma broń tak jak żołnierze z Medieval II, więc porusza się jak żołnierz z {dst}. Najbardziej podobny zestaw wybierany jest na podstawie broni; jeśli inny pasuje lepiej, wybierz go.",
+ "transfer.rome_moves": "{model} porusza się jak",
+ "transfer.rome_rides": "Wierzchowiec",
+ "transfer.rome_shoots": "Strzela lub rzuca",
+ "transfer.rome_units": {
+  "one": "{count} jednostka",
+  "few": "{count} jednostki",
+  "many": "{count} jednostek",
+  "other": "{count} jednostki"
+ },
+ "transfer.rome_left": "Co nie przechodzi:",
+ "eng.romeport.bare_mount": "TEKSTURA WIERZCHOWCA: {mount} nie ma tekstury dla frakcji {factions}, a gra nie wyświetla konia bez tekstury. Wybierz innego wierzchowca w polu „Z Rome do Medieval II”."
 }

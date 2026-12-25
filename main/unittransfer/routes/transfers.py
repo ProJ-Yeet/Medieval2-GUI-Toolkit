@@ -1,16 +1,26 @@
 """Moving things between mods: unit transfer, traits and ancillaries, unit packs."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
-from .. import i18n as _i18n, portrecords
+from .. import i18n as _i18n, portrecords, romeport
 from ..logutil import log
+from ..mod import ModDataError
 from ..payloads import _log_summary, _options_from, _plan_payload
 from ..transfer import (
     apply_transfer, base_field_groups_for, compose_with_base, mount_base_import,
     officer_base_import, plan_picked, plan_transfer)
 from ..webstate import _clear_cache, _strings_bin_wanted
 from .table import get, post
+
+
+def _rome_picks(q) -> dict:
+    """The composer's picks for a Rome unit, sent as JSON beside a GET."""
+    try:
+        return json.loads((q.get("rome") or ["{}"])[0])
+    except ValueError:
+        return {}
 
 
 class TransfersRoutes:
@@ -43,16 +53,36 @@ class TransfersRoutes:
         return self._json(self._apply(body))
 
     # ---- what the routes above call ----
+    def _from_rome(self, source, unit, dest, picks):
+        """The mod a unit is taken from: ``source`` itself, or a Rome unit made into a
+        Medieval II mod of its own (:mod:`unittransfer.romeport`) and that port."""
+        if source.game != "rome" or dest.game == "rome":
+            return source, None
+        got = romeport.port(source, unit, dest, picks if isinstance(picks, dict) else {})
+        return got.mod, got
+
     def _plan_of(self, body):
         """A unit's plan, or (no `unit`) the plan of the `entries` or the
         `mount` picked in the Model entries / Mounts galleries."""
         src = self.registry.get(body["source"])
         dest = self.registry.get(body["dest"])
         opts = _options_from(body.get("options", {}))
+        if src.game == "rome" and ("unit" not in body or opts.mode == "mount"):
+            raise ModDataError(_i18n.msg("eng.romeport.only_units", "Rome's models come with a unit: pick it in the Units list. Its mounts stay in Rome so far."))
         if "unit" not in body:
             return plan_picked(src, dest, entries=body.get("entries") or [],
                                mount=str(body.get("mount") or ""), options=opts)
-        return plan_transfer(src, body["unit"], dest, opts)
+        src, port = self._from_rome(src, body["unit"], dest, (body.get("options") or {}).get("rome"))
+        if port is not None:
+            opts.include_mount = False                  # it rides one of the destination's
+        plan = plan_transfer(src, body["unit"], dest, opts)
+        plan.rome = port.payload() if port is not None else None
+        if port is not None:
+            plan.warnings.insert(0, _i18n.msg("eng.romeport.stays_behind", "FROM ROME: what does not come along: {things}", things="; ".join(port.left)))
+            bare = romeport.unskinned(dest, port.mount["pick"], {f for f in plan.faction_map.values() if f}) if port.mount else []
+            if bare:
+                plan.warnings.insert(1, _i18n.msg("eng.romeport.bare_mount", "MOUNT SKIN: {mount} has no skin for {factions}, and the game does not draw a horse without one. Pick another under From Rome into Medieval II.", mount=port.mount["pick"], factions=", ".join(bare)))
+        return plan
 
     def _plan(self, body):
         return _plan_payload(self._plan_of(body))
@@ -180,8 +210,10 @@ class TransfersRoutes:
         names = self.registry.names()
         if not (sname in names and dname in names and utype and btype):
             return {"error": _i18n.msg("eng.server.bad_params", "bad params")}
-        unit = self.registry.get(sname).edu.by_type().get(utype)
-        base = self.registry.get(dname).edu.by_type().get(btype)
+        dest = self.registry.get(dname)
+        src, _port = self._from_rome(self.registry.get(sname), utype, dest, _rome_picks(q))
+        unit = src.edu.by_type().get(utype)
+        base = dest.edu.by_type().get(btype)
         if unit is None or base is None:
             return {"error": _i18n.msg("eng.server.unit_or_not_found", "unit or {what} not found", what=what)}
         if base.kind() != unit.kind():
@@ -198,9 +230,9 @@ class TransfersRoutes:
         # a group goes back to the source when its models are being imported over
         # the base's (only their animations are borrowed) - the composed preview
         # has to show the same block the transfer will actually write
-        if mount_base_import(base, self.registry.get(dname), unit, opts)[0]:
+        if mount_base_import(base, dest, unit, opts)[0]:
             groups = [g for g in groups if g != "mount"]
-        if officer_base_import(base, self.registry.get(dname), unit, opts)[0]:
+        if officer_base_import(base, dest, unit, opts)[0]:
             groups = [g for g in groups if g != "officer"]
         composed = compose_with_base(unit.raw, base.raw, groups, copy_keys=keys)
         return {"unit": utype, "base": btype,

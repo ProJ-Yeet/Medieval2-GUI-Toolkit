@@ -511,6 +511,8 @@ class TransferPlan:
     # Fatal planner findings that do not fit the more specific base/option fields.
     # Keep these separate so callers can render every blocking problem together.
     errors: List[str] = field(default_factory=list)
+    # Rome 3: what was chosen for a Rome unit and what stays behind (romeport.Port)
+    rome: Optional[dict] = None
 
     @property
     def models_mode(self) -> bool:

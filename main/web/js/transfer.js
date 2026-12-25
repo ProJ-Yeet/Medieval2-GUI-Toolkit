@@ -393,8 +393,10 @@ async function renderComposer(){
           :isModels(cc)?tt('transfer.models_only')
           :!cc.base_type?tt('transfer.new_unit')
           :(isReplace(cc)?tt('transfer.replaces'):tt('transfer.base'))+esc(cc.base_type)}</div></div>`;}).join('')}</div>` : '';
-  const hasOff=u.officers.length>0, hasMount=!!u.mount, hasCrew=!!(u.crew&&u.crew.length);
-  const proj=u.projectiles||[]; const hasProj=proj.length>0;
+  // a Rome unit rides and shoots what romeUI below picks out of this mod
+  const rome=romeMod(), noRome=rome?'display:none;':'';
+  const hasOff=u.officers.length>0, hasMount=!!u.mount&&!rome, hasCrew=!!(u.crew&&u.crew.length);
+  const proj=rome?[]:u.projectiles||[]; const hasProj=proj.length>0;
   // siege engine: descr_engines.txt entry + its skeletons/meshes/baked textures
   const eng=u.engine||u.mounted_engine||''; const hasEng=!!eng;
   const engMounted=!u.engine&&!!u.mounted_engine;
@@ -471,10 +473,10 @@ async function renderComposer(){
          <label class="chk" style="display:block;margin-top:6px"><input type="checkbox" id="optFx" ${c.import_effects?'checked':''}> ${tt('transfer.projectile_effects_bring_anyway',{dst:esc(state.dst)})}</label></div>`):''}
      ${mo?'':`<fieldset><legend>${tt('transfer.include_secondary_models')}</legend>
        <label class="chk${offOn?'':' off'}"><input type="checkbox" id="optOff" ${offOn&&c.include_officers?'checked':''} ${offOn?'':'disabled'}> ${tt('transfer.officers',{x:!hasOff?`(${tt('common.none')})`:offBase?kw:`(${u.officers.length})`})}</label>
-       <label class="chk${mntOn?'':' off'}" style="margin-left:12px"><input type="checkbox" id="optMount" ${mntOn&&c.include_mount?'checked':''} ${mntOn?'':'disabled'}> ${tt('transfer.mount',{x:!hasMount?` (${tt('common.none')})`:mntBase?' '+kw:` (${esc(u.mount)})`})}</label>
+       <label class="chk${mntOn?'':' off'}" style="${noRome}margin-left:12px"><input type="checkbox" id="optMount" ${mntOn&&c.include_mount?'checked':''} ${mntOn?'':'disabled'}> ${tt('transfer.mount',{x:!hasMount?` (${tt('common.none')})`:mntBase?' '+kw:` (${esc(u.mount)})`})}</label>
        <label class="chk${crwOn?'':' off'}" style="margin-left:12px"><input type="checkbox" id="optCrew" ${crwOn&&c.include_crew?'checked':''} ${crwOn?'':'disabled'}> ${tt('transfer.crew',{x:!hasCrew?` (${tt('common.none')})`:crwBase?' '+kw:` (${u.crew.length})`})}</label>
-       <label class="chk${projOn?'':' off'}" style="margin-left:12px"><input type="checkbox" id="optProj" ${projOn&&c.include_projectile?'checked':''} ${projOn?'':'disabled'}> ${tt('transfer.projectile_2',{x:!hasProj?` (${tt('common.none')})`:projBase?' '+kw:` (${proj.map(esc).join(', ')})`})}</label>
-       <label class="chk${engOn?'':' off'}" style="margin-left:12px"><input type="checkbox" id="optEngine" ${engOn&&c.include_engine!==false?'checked':''} ${engOn?'':'disabled'}> ${tt('transfer.siege_engine_2',{x:!hasEng?` (${tt('common.none')})`:engBase?' '+kw:` (${esc(eng)})`})}</label>
+       <label class="chk${projOn?'':' off'}" style="${noRome}margin-left:12px"><input type="checkbox" id="optProj" ${projOn&&c.include_projectile?'checked':''} ${projOn?'':'disabled'}> ${tt('transfer.projectile_2',{x:!hasProj?` (${tt('common.none')})`:projBase?' '+kw:` (${proj.map(esc).join(', ')})`})}</label>
+       <label class="chk${engOn?'':' off'}" style="${noRome}margin-left:12px"><input type="checkbox" id="optEngine" ${engOn&&c.include_engine!==false?'checked':''} ${engOn?'':'disabled'}> ${tt('transfer.siege_engine_2',{x:!hasEng?` (${tt('common.none')})`:engBase?' '+kw:` (${esc(eng)})`})}</label>
        ${hasOff?`<div class="optnames">${tt('transfer.officers_2',{x:offBase?`<span class="frombase">${insteadMsg(c.base_type)}</span>`:modelChecks(u.officers,offOn,c),x2:offImport?`<span class="frombase">${tt('transfer.brought_across_animated_like_where_lacks',{x:esc(bU.officers[0]),dst:esc(state.dst)})}</span>`:''})}</div>`:''}
        ${hasMount?`<div class="optnames">${tt('transfer.mount_2',{mount:esc(u.mount),x:mntBase?`<span class="frombase">${insteadMsg(c.base_type)}</span>`
          :mntImport?`<span class="frombase">${tt('transfer.brought_across_animated_like_where_lacks_2',{mount:esc(bU.mount),dst:esc(state.dst)})}</span>`:''})}</div>`:''}
@@ -510,7 +512,7 @@ async function renderComposer(){
            ${tt('transfer.replace_an_existing_unit_no_new',{name:esc(u.name)})}</label>
          <label><input type="radio" name="tmode" value="models" ${modeOf(c)==='models'?'checked':''}>
            ${tt('transfer.battle_model_entries_only_no_unit',{name:esc(u.name)})}</label>
-         <label class="${hasMount?'':'off'}"><input type="radio" name="tmode" value="mount" ${isMountOnly(c)?'checked':''} ${hasMount?'':'disabled'}>
+         <label class="${hasMount?'':'off'}" style="${noRome}"><input type="radio" name="tmode" value="mount" ${isMountOnly(c)?'checked':''} ${hasMount?'':'disabled'}>
            ${tt('transfer.mount_only_no_unit',{name:esc(u.name),mount:esc(u.mount||tt('common.none'))})}</label>
        </div>
        <div id="baseArea" style="margin-top:8px;${modeOf(c)==='new'||mo?'display:none':''}">
@@ -797,7 +799,7 @@ function soundFieldset(c,u){
       ${radio('unit',tt('transfer.use_another_units_sound'),
               isReplace(c)?tt('transfer.copy_another_units_barks_over_it')
                           :tt('transfer.take_the_voice_from_a_different'))}
-      ${radio('own',tt('transfer.use_its_own_voice'),tt('transfer.its_name_call_and_barks'))}
+      ${romeMod()?'':radio('own',tt('transfer.use_its_own_voice'),tt('transfer.its_name_call_and_barks'))}
       ${radio('none',tt('transfer.dont_import_sound'),isReplace(c)
               ?tt('transfer.same_as_keeping_it')
               :tt('transfer.use_the_classs_generic_barks'))}
@@ -856,8 +858,10 @@ async function loadFields(type){
   // block ends up with, so it is part of both the URL and the cache key
   const impMount=c.import_mount_with_base!==false;
   const impOff=c.import_officers_with_base!==false;
+  // a Rome unit's lines are the ones it arrives with, so they follow the picks made for it
+  const rome=romeMod()?`&rome=${enc(JSON.stringify(c.rome||{}))}`:'';
   const key=c.base_type
-    ?[modeOf(c),c.base_type,...froms.map(k=>c[k]||'source'),impMount,impOff].join('|'):'';
+    ?[modeOf(c),c.base_type,...froms.map(k=>c[k]||'source'),impMount,impOff].join('|')+rome:rome;
   if(!c._fields || c._fieldsKey!==key){
     const url=c.base_type
       ? `/api/base_fields?source=${encodeURIComponent(state.src)}&unit=${encodeURIComponent(type)}`
@@ -865,8 +869,8 @@ async function loadFields(type){
         +`&mode=${encodeURIComponent(modeOf(c))}`
         +froms.map(k=>`&${k}=${encodeURIComponent(c[k]||'source')}`).join('')
         +`&import_mount_with_base=${impMount?1:0}`
-        +`&import_officers_with_base=${impOff?1:0}`
-      : `/api/unit_fields?mod=${encodeURIComponent(state.src)}&type=${encodeURIComponent(type)}`;
+        +`&import_officers_with_base=${impOff?1:0}`+rome
+      : `/api/unit_fields?mod=${encodeURIComponent(state.src)}&type=${encodeURIComponent(type)}`+(rome&&`&dest=${enc(state.dst)}${rome}`);
     let r;
     try{ r=await api.get(url); }catch(e){ r={error:''+e}; }
     if(r.error){ if(state.editing===type){const b=document.getElementById('allFields');
@@ -879,7 +883,7 @@ async function loadFields(type){
     if(c.base_type&&!c._srcFields){
       try{
         const s=await api.get(`/api/unit_fields?mod=${encodeURIComponent(state.src)}`
-                              +`&type=${encodeURIComponent(type)}`);
+                              +`&type=${encodeURIComponent(type)}`+(rome&&`&dest=${enc(state.dst)}${rome}`));
         c._srcFields=Object.fromEntries(s.fields||[]);
       }catch(e){ c._srcFields={}; }
     }
@@ -1174,6 +1178,7 @@ function optsPayload(type){const c=cfgFor(type);
     own_skins_only:!!c.own_skins_only,
     // the picks saved for this pair of mods first, then this unit's own
     faction_map:Object.assign({},trFacSaved(),c.faction_map||{}),
+    rome:c.rome||{},
     mount_skins:Object.assign({},c.mount_skins||{}),
     import_effects:!!c.import_effects,
     set_recruitment:!!c.set_recruitment,
@@ -1569,12 +1574,12 @@ async function doPreview(){
   if(r.unit_conflict) html+=conflictUI(type);
   html+=eopUI(type,r);
   html+=bannerUI(type,r);
-  html+=factionsUI(type,r);
+  html=romeUI(r)+html+factionsUI(type,r);
   html+=mountSkinsUI(r);
   html+=skinsUI(type,r);
   html+=recruitUI(type,r);
   html+=assetConflictUI(type,r);
-  box.innerHTML=html; wireConflict(type); wireEop(type); wireBanner(type); wireSkins(type); wireFactions(type); wireMountSkins(type); wireRecruit(type); wireAssetConflict(type);
+  box.innerHTML=html; wireConflict(type); wireEop(type); wireBanner(type); wireSkins(type); wireFactions(type); wireRome(type); wireMountSkins(type); wireRecruit(type); wireAssetConflict(type);
   return r;
 }
 /* Missing animations, shown against the row that can fix them.
@@ -1757,6 +1762,27 @@ function factionsUI(type,r){
     <div class="count">${saved?`${ttN('transfer.fac_saved',saved,{src:esc(state.src),dst:esc(state.dst)})}
       <button class="mini" onclick="trFacForget()">${tt('transfer.fac_forget')}</button>`
       :tt('transfer.fac_saved_none',{src:esc(state.src),dst:esc(state.dst)})}</div></fieldset>`;
+}
+/* A Rome: Total War unit (romeport.py): it moves, rides and shoots as this mod's own
+   units do, the likest one chosen by its weapons, and each choice can be changed. */
+function romeUI(r){
+  const x=r.rome; if(!x) return '';
+  const pick=(kind,key,row)=>`<select class="romePick" data-kind="${kind}" data-key="${esc(key)}">${row.choices.map(o=>
+    `<option value="${esc(o.id)}"${o.id===row.pick?' selected':''}>${esc(o.label)} (${ttN('transfer.rome_units',o.units)})</option>`).join('')}</select>`;
+  const line=(what,theirs,html)=>`<tr><td>${what}</td><td class="count">${esc(theirs)}</td><td>&rarr;</td><td>${html}</td></tr>`;
+  return `<fieldset class="assetconf" style="margin-top:10px"><h4>${tt('transfer.rome_legend')}</h4>
+    <div class="count">${tt('transfer.rome_lead',{dst:esc(state.dst)})}</div>
+    <table class="trfactable">${x.moves.map(m=>line(tt('transfer.rome_moves',{model:esc(m.entry)}),m.rome,pick('moves',m.entry,m))).join('')}${
+      x.mount?line(tt('transfer.rome_rides'),x.mount.rome,pick('mount','',x.mount)):''}${
+      x.missiles.map(m=>line(tt('transfer.rome_shoots'),m.rome,pick('missiles',m.rome,m))).join('')}</table>
+    <div class="count">${tt('transfer.rome_left')}<ul>${x.left.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></fieldset>`;
+}
+function wireRome(type){const c=cfgFor(type);
+  document.querySelectorAll('.romePick').forEach(s=>s.onchange=()=>{
+    const r=c.rome=Object.assign({},c.rome);
+    if(s.dataset.kind==='mount')r.mount=s.value;
+    else r[s.dataset.kind]=Object.assign({},r[s.dataset.kind],{[s.dataset.key]:s.value});
+    doPreview();loadFields(type);});
 }
 /* The picks are remembered per source and destination pair (user request
    2026-12-02: "setup default configuration for xy mod link ... remember what we

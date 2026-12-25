@@ -15,12 +15,12 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
-## 2026-12-25: the Rome phases scoped, Rome 1 and Rome 2
+## 2026-12-25: the Rome phases scoped, Rome 1 to Rome 3
 
 The user asked for the toolkit to work on Rome: Total War and for units to be ported
 between the games, in phases called the Rome phases. Scoped as Rome 1 to Rome 8 in
 `ROADMAP.md` from measurements of the installed game; the order (a Rome unit into Medieval
-II before the other way) is the user's choice. Rome 1 and Rome 2 built the same day,
+II before the other way) is the user's choice. Rome 1, 2 and 3 built the same day,
 write-ups in `ROADMAP_ARCHIVE.md`.
 
 ## 2026-12-25: the five things left to see in M2EX

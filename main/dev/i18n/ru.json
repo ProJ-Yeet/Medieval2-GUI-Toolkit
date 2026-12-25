@@ -17370,7 +17370,29 @@
  "home.rome_not_there": "{path} не является папкой Rome: Total War: в ней нет файла RomeTW.exe с папкой data рядом.",
  "home.rome_not_found": "Рядом с Medieval II не найдена Rome: Total War. Выберите папку с помощью «Обзор».",
  "home.rome_pick": "Выберите папку Rome: Total War, в которой находится RomeTW.exe",
- "home.rome_note": "Только для чтения. Просматривайте отряды, карточки и модели; в папку Rome ничего не записывается.",
+ "home.rome_note": "Только чтение: в Rome ничего не записывается. Просматривайте его отряды, карточки и модели или переносите отряд в мод Medieval II в окне «Перенос отрядов».",
  "settings.rome_hint": "Папка, в которой находится RomeTW.exe. Rome, Barbarian Invasion и расположенные рядом моды появятся в списке модов только для чтения. Это игра 2004 года, а не Rome Remastered. Оставьте поле пустым, чтобы не добавлять Rome в список.",
- "eng.modfiles.battle_models_rome": "Модели битв"
+ "eng.modfiles.battle_models_rome": "Модели битв",
+ "eng.romeport.stays_behind": "ИЗ ROME: не переносится: {things}",
+ "eng.romeport.only_units": "Модели Rome переносятся вместе с отрядом: выберите его в списке отрядов. Их верховые животные пока остаются в Rome.",
+ "eng.romeport.not_yet": "{unit} пока нельзя перенести в мод Medieval II ({kind}): пока переносятся только пешие, конные и верблюжьи отряды.",
+ "eng.romeport.no_moves": "ни у одного отряда мода, в который вы переносите, нет солдата на: {mount}",
+ "eng.romeport.left_attributes": "атрибуты, для которых у отрядов Medieval II нет анимаций: {names}",
+ "eng.romeport.left_general": "место телохранителей полководца, которое принадлежит собственным полководцам мода",
+ "eng.romeport.left_testudo": "построение тестудо",
+ "eng.romeport.left_phalanx": "фаланга, которая в Medieval II есть только у пикинеров: вместо нее отряд строится в schiltrom",
+ "eng.romeport.left_sprites": "дальние спрайты: вместо них на любом расстоянии рисуется самая простая модель",
+ "transfer.rome_legend": "Из Rome в Medieval II",
+ "transfer.rome_moves": "{model} двигается как",
+ "transfer.rome_rides": "Ездит на",
+ "transfer.rome_shoots": "Стреляет или метает",
+ "transfer.rome_units": {
+  "one": "{count} отряд",
+  "few": "{count} отряда",
+  "many": "{count} отрядов",
+  "other": "{count} отряда"
+ },
+ "transfer.rome_left": "Что не переносится:",
+ "transfer.rome_lead": "Солдат Rome стоит и держит оружие так же, как солдаты Medieval II, поэтому двигается как солдат из {dst}. Ближайший вариант выбирается по оружию; если другой подходит лучше, выберите его.",
+ "eng.romeport.bare_mount": "ТЕКСТУРА ВЕРХОВОГО ЖИВОТНОГО: у {mount} нет текстуры для фракций {factions}, и игра не отрисовывает коня без неё. Выберите другого в поле «Из Rome в Medieval II»."
 }

@@ -131,10 +131,12 @@ def _world(bones: Bones) -> List[Tuple[float, float, float]]:
     return out
 
 
-def battle_mesh(scene: cas.CasScene, bones: Optional[Bones] = None, scale: float = 1.0) -> mesh.MeshFile:
+def battle_mesh(scene: cas.CasScene, bones: Optional[Bones] = None, scale: float = 1.0,
+                units: int = 2) -> mesh.MeshFile:
     """``scene`` on the skeleton ``bones``, laid out as a Medieval II battle model is: the
     vertices in the skeleton's rest pose, two weights each, one group a part, and the one
-    texture across both units of u.
+    texture across both ``units`` of u, as an entry with no attachment sheet has it (1 for
+    an entry that names its sheet as the attachment sheet too).
 
     ``bones`` is the skeleton it is to be played by, Rome's or Medieval II's; without one the
     model's own. A bone of the model's that it has not got (Rome's cloak bones on Medieval
@@ -175,7 +177,7 @@ def battle_mesh(scene: cas.CasScene, bones: Optional[Bones] = None, scale: float
             out.positions.extend(scale * v[k] + w1 * d1[k] + w2 * d2[k] for k in range(3))
             out.weights.extend((w1, w2))
             ids += bytes((0, b2, b1, 0))
-            out.uvs.extend((2 * obj.uvs[2 * i], obj.uvs[2 * i + 1]) if obj.uvs else (0.0, 0.0))
+            out.uvs.extend((units * obj.uvs[2 * i], obj.uvs[2 * i + 1]) if obj.uvs else (0.0, 0.0))
         out.normals.extend(obj.normals)
         name = PARTS.get(obj.name.strip().lower(), obj.name.strip() or "body")
         part = groups.setdefault(name.lower(), mesh.MeshGroup(name=name, texture_group=obj.name, indices=array("H")))
@@ -209,3 +211,19 @@ def read_model(mod, entry, path) -> mesh.MeshFile:
             if named else battle_mesh(scene)
     except cas.CasError as e:
         raise mesh.MeshError(str(e)) from e
+
+
+def own_sheet(mod, entry) -> str:
+    """The sheet an entry with no ``texture`` line is painted with, which its model names (a
+    peasant, a war dog): its path under ``data/``, or ""."""
+    from . import factions
+    for rel in reversed(entry.mesh_files()):
+        src = factions.read_path(mod, rel)
+        try:
+            names = cas.read_cas(src).textures() if src is not None else []
+        except cas.CasError:
+            continue
+        found = next((t for t in (cas.texture_rel(mod, rel, src, n) for n in names) if t), "")
+        if found:
+            return found
+    return ""

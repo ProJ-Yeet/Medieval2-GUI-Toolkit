@@ -172,6 +172,7 @@ finishes; the schedule holds only what is left.
 | 137 | Stats from tags | uncut |
 | Rome 1 | Rome: Total War's own files read: models, archives, model lists, animations and skeletons | uncut |
 | Rome 2 | Rome: Total War in the mod list: its units, cards and names, its models drawn and moving | uncut |
+| Rome 3 | A Rome unit into a Medieval II mod, through Unit Transfer | uncut, not yet seen in a battle |
 
 Nothing below Phase 16 gates anything still to be built - the dependency rules
 that mattered while V2 was being built are recorded in the archive. What *does*
@@ -1001,12 +1002,11 @@ an animation pack.
 - Rome's own `data/` is read only, as Medieval II's is.
 - What a port cannot carry over is said in the plan, before anything is written.
 
-**Rome 3 - a Rome unit into Medieval II.** The first port, and before any editing of Rome
-because it writes only files the toolkit already writes. `.cas` to `.mesh` on Medieval II's
-skeleton (cloak bones joined to the torso), textures to `.texture` with a flat normal map,
-a `.modeldb` entry, the unit's lines translated, cards, name and description. The composer
-shows which Medieval II skeleton each Rome one becomes, and it can be changed.
-*Done when* a foot, a missile and a cavalry unit have been seen in a Medieval II battle.
+**Rome 3 - a Rome unit into Medieval II.** Built 2026-12-25, write-up in
+`ROADMAP_ARCHIVE.md`. **Open: seen in a battle.** Ported soldiers play Medieval II's
+actions in the viewer; a foot, a missile and a cavalry unit still have to be seen in the
+game. The small mod for it is `C:/Games/M2EX/mods/rome_port_test`, made for this and to be
+deleted after.
 
 **Rome 4 - edit Rome, and transfer inside it.** Unit Editor, Bulk stats and Unit Transfer
 between Rome mods, with Rome's own limits: the list Phase 39 set aside because it was

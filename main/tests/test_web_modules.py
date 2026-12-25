@@ -179,16 +179,16 @@ check("every menu module has a MODULES entry"
 # `menuModes()`/`modeOffered()` so that hiding a mode is one edit, not three.
 core_js = core
 check("core.js declares menuModes() dropping both sub and off",
-      "const menuModes=()=>MODES.filter(m=>!m.sub&&!modeOff(m));" in core_js)
-check("modeOff() hides a beta mode unless the user opted in",
-      "const modeOff=m=>!!m.off||(!!m.beta&&!betaOn());" in core_js)
+      "const menuModes=mod=>MODES.filter(m=>!m.sub&&!modeOff(m,mod));" in core_js)
+check("modeOff() hides a beta mode unless the user opted in, and what Rome has not got",
+      "const modeOff=(m,mod)=>!!m.off||(!!m.beta&&!betaOn())||(romeMod(mod)&&!ROME_MODES.includes(m.id));" in core_js)
 check("Settings offers the opt-in at its top",
       'onchange="betaSet(this.checked)"' in _webtext.read((JS / "settings.js")))
 check("the burger menu is built from menuModes()",
       "navModes.innerHTML=menuModes().map(" in core_js)
 home = _webtext.read((JS / "home.js"))
 check(f"Home's module cards drop the {len(subs)} sub modes and {len(off)} off",
-      "menuModes().filter(d => d.id !== 'home')" in home)
+      "menuModes(m.name).filter(d => d.id !== 'home')" in home)
 check("the resume button only offers a mode that is on the menu",
       "!modeOffered(last)" in home)
 # 17f routed the Factions tab into the map's combined screen when the mod had a

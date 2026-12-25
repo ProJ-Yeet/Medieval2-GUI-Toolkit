@@ -15930,3 +15930,41 @@ unasked. `rome.py`, `Mod.game`, `test_rome_toolkit.py`.
 * **Sixteen of Barbarian Invasion's models did not open** (Rome 1 had counted only Rome's
   own): a later exporter, 3.22, writes its log before the node count. All 856 open now and
   write back to their own bytes.
+
+## Rome 3 - a Rome unit into Medieval II - BUILT 2026-12-25
+
+Pick Rome (or a mod of its) as *From* in Unit Transfer and a unit goes into a Medieval II
+mod like any other: preview, faction map, field edits, a base unit, Apply, Undo.
+`romeport.py`, `test_romeport.py`. Not yet seen in a battle: that is open in `ROADMAP.md`.
+
+* **The unit is made into a small Medieval II mod in the toolkit's cache and transferred from
+  there**, as a unit pack is. No second planner: name conflicts, the faction map, relocation,
+  backups and Undo are the transfer's own. The folder is named by a hash of everything the
+  unit is made from, so what the preview planned is what Apply writes.
+* **Nothing is turned or moved.** Swords, spears, javelins, bows and shields lie in the T-pose
+  within a few centimetres of Medieval II's in both games. A weapon is hung from
+  `bone_weapon01` and a shield from the forearm, where the plain game hangs its own, so a
+  weapon skeleton turns the one in the grip and his moves suit the other.
+* **He moves as a soldier of the destination.** Every set of skeletons its units use is on
+  offer, scored by weapon, shield, speed and who rides with it, each with how many units use
+  it; a goblin's, a dwarf's or a rider's is not proposed for a man on foot. Nothing is
+  written into an animation pack.
+* **His horse and what he shoots are the destination's**, the ones its own units use most, a
+  horse with skins for most factions first. A picked horse with no skin for an owner is
+  warned of: the game draws none.
+* **His lines** keep their numbers. `thrown ap` is two attributes, `Light_1` is `Light`, the
+  two last numbers of the cost and the banners are what Medieval II's own units have. `prec`
+  stays: a pilum is thrown just before the charge in both.
+* **One sheet is named as the attachment sheet too**, since all 690 of the plain game's
+  soldiers name one, with a flat normal map of the sheet's size. A DXT3 picture becomes DXT5
+  without being compressed again.
+* **What stays behind is said before anything is written**: sapping, warcry, the testudo, a
+  phalanx without pikes (a schiltrom instead), a general's bodyguard, the far sprites.
+  Elephants, chariots, animals, engines and ships are refused by name: Rome 6.
+* **A Rome unit owned by a culture is owned by its factions** when the file is read
+  (`Mod.edu`): Hastati are `roman`, and now stand under each house with that house's card.
+  253 of Rome's 265 units have a card, 229 before. A model with no `texture` line shows the
+  sheet its own file names (74 of them).
+
+Tried: every other unit of Barbarian Invasion into Divide and Conquer and all of Rome's into
+the plain game, 279 in all, every sixth planned through to the end with nothing missing.

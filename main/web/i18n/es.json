@@ -16904,7 +16904,28 @@
  "home.rome_not_there": "{path} no es una carpeta de Rome: Total War: no hay ningún RomeTW.exe con una carpeta data al lado.",
  "home.rome_not_found": "No se ha encontrado Rome: Total War junto a Medieval II. Usa Examinar para elegir su carpeta.",
  "home.rome_pick": "Elige tu carpeta de Rome: Total War, la que contiene RomeTW.exe",
- "home.rome_note": "Solo lectura. Consulta sus unidades, cartas y modelos; nunca se escribe nada en Rome.",
+ "home.rome_note": "Solo lectura: nunca se escribe nada en Rome. Consulta sus unidades, cartas y modelos, o lleva una unidad a un mod de Medieval II desde Transferir unidades.",
  "settings.rome_hint": "La carpeta que contiene RomeTW.exe. Rome, Barbarian Invasion y los mods que haya junto a ellos se añadirán a la lista de mods en modo de solo lectura. Este es el juego de 2004, no Rome Remastered. Déjalo vacío para excluir Rome de la lista.",
- "eng.modfiles.battle_models_rome": "Modelos de batalla"
+ "eng.modfiles.battle_models_rome": "Modelos de batalla",
+ "eng.romeport.stays_behind": "DE ROME: Lo que no se transfiere: {things}",
+ "eng.romeport.only_units": "Los modelos de Rome vienen con una unidad: elígela en la lista Unidades. Sus monturas se quedan por ahora en Rome.",
+ "eng.romeport.not_yet": "{unit} todavía no se puede llevar a un mod de Medieval II ({kind}): por ahora sí se puede con soldados de infantería, jinetes y jinetes de camello.",
+ "eng.romeport.no_moves": "ninguna unidad del mod de destino tiene un soldado montado en: {mount}",
+ "eng.romeport.left_attributes": "atributos para los que las unidades de Medieval II no tienen movimientos: {names}",
+ "eng.romeport.left_general": "su puesto como escolta de un general, reservado a los generales propios del mod",
+ "eng.romeport.left_testudo": "la formación Testudo",
+ "eng.romeport.left_phalanx": "la falange, que en Medieval II solo tiene un piquero: allí forma un schiltron en su lugar",
+ "eng.romeport.left_sprites": "sus sprites lejanos: en su lugar, el modelo más sencillo se dibuja a cualquier distancia",
+ "transfer.rome_legend": "De Rome a Medieval II",
+ "transfer.rome_lead": "Un soldado de Rome se mantiene en pie y sostiene sus armas como los de Medieval II, así que se mueve como un soldado de {dst}. Se elige el más parecido según sus armas; elige otro si encaja mejor.",
+ "transfer.rome_moves": "{model} se mueve como",
+ "transfer.rome_rides": "Cabalga",
+ "transfer.rome_shoots": "Dispara o lanza",
+ "transfer.rome_units": {
+  "one": "{count} unidad",
+  "many": "{count} unidades",
+  "other": "{count} unidades"
+ },
+ "transfer.rome_left": "Lo que no se transfiere:",
+ "eng.romeport.bare_mount": "TEXTURA DE MONTURA: {mount} no tiene textura para {factions}, y el juego no muestra un caballo sin ella. Elige otra montura en «De Rome a Medieval II»."
 }

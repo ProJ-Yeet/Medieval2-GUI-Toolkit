@@ -74,6 +74,10 @@ class UnitsRoutes:
         if not name or name not in self.registry.names() or not utype:
             return self._err(404, "unknown mod/unit")
         m = self.registry.get(name)
+        dest = (q.get("dest") or [""])[0]
+        if dest in self.registry.names():               # a Rome unit as it would arrive there
+            from .transfers import _rome_picks
+            m, _port = self._from_rome(m, utype, self.registry.get(dest), _rome_picks(q))
         unit = m.edu.by_type().get(utype)
         if unit is None:
             return self._err(404, "unit not found")
