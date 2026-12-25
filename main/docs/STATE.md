@@ -27,6 +27,11 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
   opens the file at the spot to be mended by hand (`modelspot.py`).
 - **Window sizes, 2026-12-25**: every Minor Files tab in sight on a laptop, 150% by itself on
   a 4K screen until a size is picked, more room for Armory Studio's 3D view in a short window.
+  Opened units, buildings and dialogs fit too: the Report box and Import's tabs are no longer
+  pressed flat, the city and castle comparison fits half a screen, and there Armory Studio and
+  the campaign map have the model or the map on top with their panels under it.
+- **The page starts, 2026-12-25**: Windows now and then refuses one of the browser's
+  connections. Losing `i18n.js` or `core.js` that way left a dead page; it loads again now.
 - **Starting armies, 2026-12-25** (`ownarmies.py`): the starting regiments of units a
   faction does not own, changed to its own together. Asked for on Discord.
 - **Rome 1 and 2, 2026-12-25**: with its folder given in Settings, Rome: Total War and its
