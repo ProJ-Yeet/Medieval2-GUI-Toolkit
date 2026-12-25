@@ -33,7 +33,15 @@ the error and opens the part of the file around it (`modelspot.py`, `modelspot.j
 likely cause and the stop marked. An edit is checked against the whole file, then saved by
 Raw text's writer. Writing its test showed that a texture list's count one too high was
 blamed on the next list's count; the entry is now read once more with the lower count, and
-if that reads the count is what gets named.
+if that reads the count is what gets named. Only the modeldb's reader says where it stopped
+(`at` on the error); another file's reader gets the button by saying so too.
+
+Tried in the page on a damaged copy of Divide and Conquer's 16 MB file, in English and
+Chinese; the reporter's own file was never seen. 382 suites, none failing once two text IDs
+were written out whole. Answered, all with "in the next version": report #25, and on Discord
+napoleon6978 (packed files) and skorpio10 (unit filters, bulk changes). The answer to #25
+names the count only, not *Show me the place*. A draft for sugarymedusa84 (starting armies,
+rosters apart) is with the user and was not posted from here.
 
 ## 2026-12-25: the audit, the Discord suggestions, and files that fetch themselves
 

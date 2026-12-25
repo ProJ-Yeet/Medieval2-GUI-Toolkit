@@ -40,7 +40,10 @@ Then `python -m unittransfer.routes.apidoc`.
 **A sentence people read.** In the page `tt('area.id')`, in Python
 `i18n.msg("eng.module.id", "English")`, and the English added by hand to
 `web/i18n/en.json`. Then every language already started:
-`python dev/checks/i18n_todo.py <tag>` shows what it lacks.
+`python dev/checks/i18n_todo.py <tag>` shows what it lacks. A message can be a parameter
+of another (`"{rel} could not be read. {e}"`): both are translated, so pass the error
+itself and do not join strings. Write an ID out whole where the page asks for it; one
+put together from pieces is not seen by `tests/test_i18n.py`.
 
 **Something that reads a mod's file.** `gamepack.file_for(rel, mod)`, never
 `mod.data / rel` alone: the file may be in an archive, or be the game's.

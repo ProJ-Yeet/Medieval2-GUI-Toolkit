@@ -124,6 +124,15 @@ mod is carrying and cannot reach: rename one to make it reachable, or remove it.
 
 ![Duplicate entries](main/docs/images/bmdb-duplicates.png)
 
+A hand edit can leave the file unreadable: one wrong number shifts everything after
+it. The error then says what is wrong, and **Show me the place** opens the file at that
+spot, the likely wrong number in red and the place reading stopped in yellow. Fix it
+there, **Check** it against the whole file, then save, with a backup and an Undo in the
+Log. A model deleted by hand without lowering the count at the top of the file is
+put right by itself, and the page says so.
+
+![The place where reading stopped](main/docs/images/bmdb-place.png)
+
 The **Strat map** tab is the other tree: everything `descr_model_strat.txt`
 declares - the generals, agents, heroes and faction symbols - with who uses each
 one and what it would free to remove it. Every entry that ships a `.CAS` has its
