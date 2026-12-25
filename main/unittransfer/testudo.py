@@ -414,7 +414,10 @@ def _entry_for(unit, mode: str, names: Dict[str, str], spacing: Tuple[float, flo
     s = _numbers(_field(raw, "soldier"))
     s[0] = names[s[0].lower()]
     s += ["0", "1", "0.4"][len(s) - 2:] if len(s) < 5 else []
-    s[4] = f"{min(float(s[4] or 0.4), 0.21):g}"
+    # the game lets no two men stand closer than twice this and 0.2, side by
+    # side or front to back: wider, he would open the roof again
+    room = int((min(spacing) - 0.2) / 2 * 100 + 1e-6) / 100
+    s[4] = f"{min(float(s[4] or 0.4), 0.21, room):g}"
     raw = edu_mod.set_field(raw, "soldier", ", ".join(s))
     if unit.armour_ug_models:
         raw = edu_mod.set_field(raw, "armour_ug_models", ", ".join(names[m.lower()] for m in unit.armour_ug_models))
@@ -639,6 +642,11 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
     if seconds:
         nl = "\r\n" if "\r\n" in text else "\n"
         text = text.rstrip("\r\n") + nl + "".join(seconds)
+    # read, the file has bare line ends; written so, the game stops reading it
+    # at the first mount_effect of two kinds, and every unit after it is gone
+    text = text.replace("\r\n", "\n")
+    if b"\r\n" in Path(mod.edu_path).read_bytes():
+        text = text.replace("\n", "\r\n")
     p.extra_files.insert(0, ("export_descr_unit.txt", text.encode(edu_mod.ENCODING)))
     was = list(db.entries)
     try:

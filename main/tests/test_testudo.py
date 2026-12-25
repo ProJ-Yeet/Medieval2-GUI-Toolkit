@@ -8,12 +8,16 @@ The mod is small: DaC's text files, the packs of three of its skeletons
 1. The motion of a man and of a dwarf, two tiers and three: every clip there,
    turns whole and unbroken, no joint thrown about, stands and marches that
    loop, the moves between them starting and ending on them, the feet neither
-   sinking nor flying, the shield over the man's own head.
+   sinking nor flying, the shield over the man's own head. The weapon arm bent
+   as the unit has it when it is ready to fight, through nobody; a long spear
+   let down under the roof.
 2. Who may have one: refused with the reason for an archer, a rider, a man
    with no shield, a unit that has one.
 3. Each way to have it, written and undone byte for byte: Spear Wall's place;
    an ability with a second entry; Shield Wall's place; M2EX's own, with and
-   without side shields. What each needs, refused when it is not there.
+   without side shields. What each needs, refused when it is not there. The
+   unit file keeps its line ends, without which the game stops reading it, and
+   a man is no wider than his ranks let him be.
 4. The script's settings keep what they had; a second job adds to them; the
    script itself, run on a stand-in for M2TWEOP, reads names and numbers.
 5. The preview: matrices that put the model where the motion has it.
@@ -84,7 +88,8 @@ for rel in ["descr_mount.txt"] + [by[m].lods[0][0] for m in wear if m in by]:
 few = [man, dwarf, next(u for u in real.edu.units if u.category == "cavalry"),
        next(u for u in real.edu.units if u.kind() == "Infantry_Archer")] + real.edu.units[40:48]
 few = [u for u in real.edu.units if u in few]
-(data / "export_descr_unit.txt").write_bytes((real.edu.preamble + "".join(u.raw for u in few)).encode("latin-1"))
+small_edu = (real.edu.preamble + "".join(u.raw for u in few)).replace("\r\n", "\n")
+(data / "export_descr_unit.txt").write_bytes(small_edu.replace("\n", "\r\n").encode("latin-1"))     # as every mod's is
 db = real.modeldb
 was, need = list(db.entries), {n for u in few for n in u.model_names()} | wear
 db.entries = [e for i, e in enumerate(was) if i == 0 or e.name.lower() in need]
@@ -131,6 +136,16 @@ def places(b, c, f):
     return t[0]
 
 
+def weapon_arm(b, c, k):
+    """The weapon hand from its shoulder, as the chest has it, and the elbow's bend."""
+    r, t = (x[0] for x in b.world(c.at(0), travel=False))
+    s, e, h = (t[b.i[n]] for n in ("rupperarm", "relbow", "rhand"))
+    yaw = np.radians(motion.yaw_of(r[b.i["torso"]]))
+    turned = np.array([[np.cos(yaw), 0, -np.sin(yaw)], [0, 1, 0], [np.sin(yaw), 0, np.cos(yaw)]])
+    bend = np.degrees(np.arccos(np.clip(motion._unit(s - e) @ motion._unit(h - e), -1, 1)))
+    return turned @ (h - s) / k, float(bend)
+
+
 for u, tiers in ((man, 2), (man, 3), (dwarf, 2), (dwarf, 3)):
     m = testudo.Made(Mod(root), own, u, tiers, "auto", True)
     b, every = m.maker.body, {**m.clips, **m.places}
@@ -158,6 +173,21 @@ for u, tiers in ((man, 2), (man, 3), (dwarf, 2), (dwarf, 3)):
     v = g.skin(m.clips["roof_stand_c"])
     over = motion.clearance(v[ids], inv.reshape(-1, 3), v[g.crown], 0.0)
     check(f"{who}: the roof is over his head ({over if over is None else round(over * 100, 1)} cm)", over is not None and over > -0.03)
+    hold, bend = weapon_arm(b, m.maker.ready, m.maker.k)
+    wall = ["front_stand", "front_advance"] + (["cover_stand"] if tiers == 3 else [])
+    roof = [n for n in ("cover_stand", "roof_stand_b", "roof_stand_c", "roof_advance") if n not in wall]
+    off = {n: (float(np.linalg.norm(weapon_arm(b, m.clips[n], m.maker.k)[0] - hold)), abs(weapon_arm(b, m.clips[n], m.maker.k)[1] - bend))
+           for n in wall + ([] if g.long else roof)}
+    far = max(off, key=lambda n: max(off[n][0] / 0.2, off[n][1] / 45))
+    check(f"{who}: the weapon held as he fights ({far}: {off[far][0] * 100:.0f} cm and {off[far][1]:.0f} degrees off)",
+          all(d < 0.2 and a < 45 for d, a in off.values()))
+    if g.long:
+        drop = min(float(hold[1] - weapon_arm(b, m.clips[n], m.maker.k)[0][1]) for n in roof)
+        check(f"{who}: the spear let down under the roof ({drop * 100:.0f} cm)", drop > 0.1)
+    # ten for his own shield; one for each of the sampled faces of the men and shields about him
+    through = m.maker.crossing
+    rank = max(through, key=through.get)
+    check(f"{who}: no weapon through his shield, or more than brushing a neighbour ({rank} {through[rank]:.1f})", through[rank] < 3)
     if tiers == 3:
         a, z = (m.clips[n].root[0, 1] for n in ("front_stand", "cover_stand"))
         check(f"{who}: the front man kneels ({a:.2f} under {z:.2f})", a < 0.75 * z)
@@ -223,6 +253,15 @@ for how, tiers, sides in (("vanilla", 2, False), ("eop_new", 2, False), ("eop_wa
     check(f"{label}: the brace actions play its clips", slot("kneeling_brace").path.endswith("/front_stand.cas")
           and slot("intermediate_brace_turn_45_ccw").delta_rot == -8192 and clip.frames == 61)
     check(f"{label}: formation {form}", form == ["square", "shield_wall" if how.startswith("eop") else "phalanx"])
+    raw = (data / "export_descr_unit.txt").read_bytes()
+    check(f"{label}: the unit file's line ends as they were", raw.count(b"\n") == raw.count(b"\r\n") > 0)
+    wide = {}
+    for x in m2.edu.units:
+        if x.type in who or x.type.endswith(" Testudo"):
+            ranks, thick = testudo._field(x.raw, "formation").split(","), testudo._field(x.raw, "soldier").split(",")[4]
+            wide[x.type] = 2 * float(thick) + 0.2 - min(float(ranks[0]), float(ranks[1]))
+    check(f"{label}: a man no wider than his ranks let him be",
+          wide and max(wide.values()) < 1e-6)
     names = [x.type for x in m2.edu.units]
     attrs = set(u.attributes) & {"testudo", "testudo_wall"}
     check(f"{label}: attribute {attrs or 'none'}", attrs == {"vanilla": set(), "eop_new": {"testudo"}, "eop_wall": {"testudo_wall"}, "ex": {"testudo"}}[how])
@@ -261,6 +300,16 @@ for how, tiers, sides in (("vanilla", 2, False), ("eop_new", 2, False), ("eop_wa
     transfer.undo(done["id"])
     after = shas()
     check(f"{label}: Undo puts every file back {[k for k in set(after) ^ set(before)][:3]}", after == before)
+
+names = {m.lower(): m for m in [man.soldier_model] + man.armour_ug_models}
+for ranks, want in (((0.7, 0.62), 0.21), ((0.7, 0.45), 0.12), ((0.5, 0.62), 0.15)):
+    thick = {float(testudo._field(x, "soldier").split(",")[4]) for x in testudo._entry_for(man, "eop_new", names, ranks)[::2]}
+    check(f"ranks {ranks} apart: a man counts {thick} wide, as the game lets none closer than twice that and 0.2", thick == {want})
+
+(data / "export_descr_unit.txt").write_bytes(small_edu.encode("latin-1"))
+bare = dict(testudo.plan(Mod(root), [man.type], testudo.options_of({"how": "eop_new"})).extra_files)["export_descr_unit.txt"]
+check("a unit file with bare line ends keeps those", b"\r" not in bare and bare.count(b"\n") > small_edu.count("\n"))
+(data / "export_descr_unit.txt").write_bytes(small_edu.replace("\n", "\r\n").encode("latin-1"))
 
 # ---- 4) the settings and the script ------------------------------------------------
 print("\n4) the settings and the script")

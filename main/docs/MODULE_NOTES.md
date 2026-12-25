@@ -25,6 +25,13 @@ every module in [MODULES.md](MODULES.md).
   layer.** The engine reads a campaign's own copy of a map file where it ships
   one, and so does the screen; a texture built from the base map's ground layer
   is not Fellowship's.
+- `testudo.plan` and `KitPlan.extra_files` - **before writing a mod's text file as
+  bytes.** `mod.edu` and the other parsed files hold bare line ends; writing them
+  as text puts the file's own back, writing them as bytes does not. The game stops
+  reading an `export_descr_unit.txt` with bare ones at the first `mount_effect` of
+  two kinds and closes at the start: every unit after it is missing. The same
+  function holds the other rule the preview cannot show: no two men stand closer
+  than twice the `soldier` line's fifth number and 0.2.
 - `unittransfer/spawns.py` - **before reading a campaign script for anything.**
   Reading one is allowed and writing one is not, which is 19b's refusal and the
   reason this module exists. Two traps are banked in it: a `character` line

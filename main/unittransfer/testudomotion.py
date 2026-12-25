@@ -3,9 +3,11 @@ r"""The motion of a testudo, made from a unit's own animations.
 Nothing here is a recording. The legs, the march and the step into it are the
 unit's own skeleton's (``ready``, ``stand_a_idle``, ``advance``,
 ``ready_to_advance``, ``advance_to_ready``, ``combat_jog``); the shield arm,
-the weapon arm, the back and the head are placed by arithmetic, to the size of
-the man and of the shield and helmet his model has. So it suits any man of the
-usual twenty bones who carries a shield: a man, a dwarf, a spear or a sword.
+the back and the head are placed by arithmetic, to the size of the man and of
+the shield and helmet his model has. The weapon arm is bent as in his ``ready``
+and moved from there only as far as it takes to miss the shields and men about
+him. So it suits any man of the usual twenty bones who carries a shield: a man,
+a dwarf, a spear or a sword.
 
 What each rank plays, by the names the clips go by here:
 
@@ -389,8 +391,9 @@ class Style:
     """How a rank stands. Measures are a man's, scaled to the skeleton."""
 
     def __init__(self, shield, arm, hand, point, height, hips, chest, look=0.0, up=6.0, gaze=6.0, shrug=0.0,
-                 feet=(0.17, -0.20)):
+                 feet=(0.17, -0.20), eased=True):
         self.shield, self.arm, self.hand, self.point = shield, arm, hand, point
+        self.eased = eased                      # the weapon arm let down, not as he holds it to fight
         self.height, self.hips, self.chest, self.look = height, hips, chest, look
         self.up, self.gaze, self.shrug, self.feet = up, gaze, shrug, feet
 
@@ -421,9 +424,29 @@ class Maker:
         #: the triangles a weapon should miss: the shield's, then the body's
         self._solid = np.concatenate([self.gear.shield, self.gear.trunk[::3]])
         self._shield_count = len(self.gear.shield)
+        self._natural()
         self._styles()
 
     # ---- fitting
+    def _natural(self) -> None:
+        """How the unit holds its weapon when it is ready to fight: the arm's
+        own turns, where the hand is from the shoulder as the chest has it, and
+        where the weapon points."""
+        b, i = self.body, self.body.i
+        r, t = b.world(self.ready, travel=False)
+        chest = mat(turn([0, 1, 0], -yaw_of(r[:, i["torso"]])))[0]
+        self.arm = {n: self.ready.rot[0, i[n]].copy() for n in ("rclavical", "rupperarm", "relbow", "rhand")}
+        self.hold = chest @ (t[0, i["rhand"]] - t[0, i["rupperarm"]]) / self.k
+        if self.hold[1] > -0.12:                # overarm: under a roof it is held low
+            self.hold = np.array([0.26, -0.34, 0.12])
+        way = r[0, i["rhand"], :, 2]
+        self.aim = _unit([min(0.3, max(-0.1, way[0])), min(0.12, max(-0.1, way[1])), max(0.6, way[2])])
+
+    def _ready_arm(self, style: "Style") -> "Style":
+        """The rank with its weapon held so."""
+        hand = mat(turn([0, 1, 0], float(style.chest))) @ self.hold
+        return style.but(hand=tuple(hand), point=tuple(self.aim), eased=False)
+
     def _styles(self) -> None:
         long = self.gear.long
         ahead = (0.05, 0.09, 1) if long else (0.04, -0.08, 1)
@@ -443,6 +466,11 @@ class Maker:
         self.roof_march = self.roof.but(height=0.86)
         if self.tiers == 3:
             self._three_tiers(ahead)
+        # the ranks of the wall are ready to fight; under the roof a long spear is let down along the leg
+        eased = ("roof", "roof_b", "roof_march") + (("cover",) if self.tiers == 2 else ()) if long else ()
+        for name in ("front", "cover", "roof_b", "roof", "front_march", "roof_march"):
+            if name not in eased:
+                setattr(self, name, self._ready_arm(getattr(self, name)))
         self._clear_weapons()
 
     def _three_tiers(self, ahead) -> None:
@@ -472,7 +500,7 @@ class Maker:
     def _clear_weapons(self) -> None:
         """Each rank's weapon hand and point moved, as little as will do, to
         where the weapon goes past the men and shields about it, standing and
-        marching."""
+        marching. Looked for close by first, and wider only when it has to be."""
         g, b = self.gear, self.body
         if not len(g.weapon):
             return
@@ -485,25 +513,36 @@ class Maker:
                  ("roof", None, ["roof_b", "cover"]),
                  ("front_march", some, ["front_march"]), ("roof_march", some, ["roof_march", "front_march"])]
         solid: Dict[str, list] = {}
+        self.crossing: Dict[str, float] = {}
         for name, src, ahead in ranks:
             style = getattr(self, name)
             src = still(style) if src is None else src
             posed = self._posed(src, style)
             solid[name] = mine = [g.skin(posed, f)[self._solid] for f in range(posed.frames)]
             shoulder = b.world(posed, travel=False)[1][:, b.i["rupperarm"]]
-            tries = np.array([(x, y, side) for x in (0, -.06, .06, -.12, .12, -.18, .18, -.24, .24)
-                              for y in (0, .1, -.1) for side in (0, -.05, .05, -.1, .1, -.16)], float)
-            hands = np.array(style.hand) + tries * [1, 1, 0]
-            points = _unit(np.array(style.point, float) + tries[:, 2:] * [1, 0, 0])
-            at = shoulder.mean(0) + hands * self.k
-            a, z = at - points * g.butt, at + points * g.reach
-            bad = np.zeros(len(tries))
+            about = []
             for f in range(posed.frames):
                 near = [mine[f] + [s * dx, 0, 0] for s in (-1, 1)]
                 for n, who in enumerate(ahead, 1):
                     near += [solid[who][f % len(solid[who])] + [s * dx, 0, n * dz] for s in (-1, 0, 1)]
-                bad += 10 * crossed(a, z, mine[f][:self._shield_count]) + crossed(a, z, np.concatenate(near))
-            best = (bad / posed.frames + 0.6 * abs(tries[:, 0]) + 0.4 * abs(tries[:, 1]) + 0.5 * abs(tries[:, 2])).argmin()
+                about.append(np.concatenate(near))
+            for xs, ys, sides, nods in (((0, -.06, .06, .12), (0, -.05), (0, -.08, .08, -.16), (0, -.1)),
+                                        ((0, -.08, .08, -.16, .16, .24), (0, .08, .04, -.06, -.12),
+                                         (0, -.1, .1, -.2, .2), (0, -.1, .08, -.2))):
+                # the hand to the side and up or down (not far down: the arm
+                # would hang straight), the point to the side and up or down
+                tries = np.array([(x, y, s, d) for x in xs for y in ys for s in sides for d in nods], float)
+                hands = np.array(style.hand) + tries[:, [0, 1, 0]] * [1, 1, 0]
+                points = _unit(np.array(style.point, float) + tries[:, [2, 3, 0]] * [1, 1, 0])
+                at = shoulder.mean(0) + hands * self.k
+                a, z = at - points * g.butt, at + points * g.reach
+                bad = np.zeros(len(tries))
+                for f in range(posed.frames):
+                    bad += 10 * crossed(a, z, mine[f][:self._shield_count]) + crossed(a, z, about[f])
+                best = (bad / posed.frames + abs(tries) @ [0.8, 0.8, 0.4, 0.4]).argmin()
+                if not bad[best]:
+                    break
+            self.crossing[name] = float(bad[best] / posed.frames)
             setattr(self, name, style.but(hand=tuple(hands[best]), point=tuple(points[best])))
 
     def _posed(self, src: Clip, style: Style) -> Clip:
@@ -671,14 +710,25 @@ class Maker:
         sway = np.array([0.004, 0.006, 0.0]) * np.sin(2 * np.pi * np.arange(n) / max(n - 1, 1) + 0.7)[:, None]
         point = _unit(np.array(style.point, float) + sway)
         still = Clip(c.rot, c.root * [0, 1, 0])
-        c.rot[:, i["rupperarm"]] = quat(np.swapaxes(_r[:, b.parent[i["rupperarm"]]], -1, -2)
-                                        @ mat(turn([0, 0, 1], -75)))
-        c.rot[:, i["relbow"]] = turn([0, 1, 0], -40)
+        if style.eased:
+            c.rot[:, i["rupperarm"]] = quat(np.swapaxes(_r[:, b.parent[i["rupperarm"]]], -1, -2)
+                                            @ mat(turn([0, 0, 1], -75)))
+            c.rot[:, i["relbow"]] = turn([0, 1, 0], -40)
+            still.rot = c.rot
+            b.limb(still, "rupperarm", "relbow", "rhand", hand)
+            fa = b.world(still)[0][:, i["relbow"], :, 0]
+            x = _unit(fa - (fa * point).sum(1, keepdims=True) * point)
+            b.set_world(still, "rhand", np.stack([x, np.cross(point, x), point], -1))
+            return Clip(still.rot, c.root).tidy()
+        for name, q in self.arm.items():        # bent as when he is ready to fight, and moved from there
+            c.rot[:, i[name]] = q
         still.rot = c.rot
+        rs = b.world(still)[1][:, i["rupperarm"]]
+        hand = rs.mean(0) + (rs - rs.mean(0)) * 0.5 + np.array(style.hand) * self.k
         b.limb(still, "rupperarm", "relbow", "rhand", hand)
-        fa = b.world(still)[0][:, i["relbow"], :, 0]
-        x = _unit(fa - (fa * point).sum(1, keepdims=True) * point)
-        b.set_world(still, "rhand", np.stack([x, np.cross(point, x), point], -1))
+        still.rot[:, i["rhand"]] = self.arm["rhand"]
+        held = b.world(still)[0][:, i["rhand"]]
+        b.set_world(still, "rhand", _aim(held[:, :, 2], point) @ held)
         return Clip(still.rot, c.root).tidy()
 
     def on(self, src: Clip, style: Style, steady: float = 0.45) -> Clip:

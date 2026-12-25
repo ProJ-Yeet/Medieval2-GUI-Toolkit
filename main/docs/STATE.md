@@ -30,8 +30,9 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
   `.sd.xml` sheets, part speed and joined actions in the animation editor, undeclared
   province colours given back to their provinces.
 - **Seen in M2EX, 2026-12-25**: governor and leader conditions on buildings, all five
-  add-ons (faults in four fixed). **Not seen in the game**: dismount order, the generated
-  testudo, a widened town and castle, the bake looks, a joined action.
+  add-ons (faults in four fixed). **Seen in M2TWEOP, 2026-12-25**: the generated testudo,
+  two rows and three, men and dwarves. **Not seen in the game**: dismount order, a widened
+  town and castle, the bake looks, a joined action.
 - **Reports #23 and #24**: a faction brought into a mod on M2EX's text models.
 - Three suggestions from skorpio10 (pivot axis, bones in the animation editor, texture
   names and folders); PR #2 and #3; undo brings the compiled text back.
