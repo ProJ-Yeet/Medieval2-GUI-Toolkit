@@ -445,8 +445,9 @@ function armPaintSliders(){
     <div class="armanimhost" id="armAnimHost"></div>`;
   if(typeof armAnimPaint === 'function') armAnimPaint();
 }
-/* The bar under the view folds to one line, remembered (armory_foot_shut). */
-const armFootShut = () => !!(state.settings || {}).armory_foot_shut;
+/* The bar under the view folds to one line, remembered (armory_foot_shut). Until it was
+   folded or opened once, a window too short for it and the view starts with it folded. */
+const armFootShut = () => (state.settings || {}).armory_foot_shut ?? innerHeight < 760;
 function armFootToggle(){
   state.settings.armory_foot_shut = !armFootShut();
   api.post('/api/settings', {armory_foot_shut: state.settings.armory_foot_shut}).catch(() => {});

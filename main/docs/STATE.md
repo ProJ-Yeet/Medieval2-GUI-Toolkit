@@ -25,6 +25,8 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 - **A damaged modeldb, 2026-12-25** (report #25): a count of models too high is put right
   as the file is read; the errors are translated whole; *Show me the place* on the error
   opens the file at the spot to be mended by hand (`modelspot.py`).
+- **Window sizes, 2026-12-25**: every Minor Files tab in sight on a laptop, 150% by itself on
+  a 4K screen until a size is picked, more room for Armory Studio's 3D view in a short window.
 - **Starting armies, 2026-12-25** (`ownarmies.py`): the starting regiments of units a
   faction does not own, changed to its own together. Asked for on Discord.
 - **Phases 132 to 143**: M2EX Total Mod's and Mylae's work, the unit library, weapon swap,

@@ -135,7 +135,7 @@ async function openSettings(){
       <fieldset><legend>${tt('settings.display')}</legend>
         <label>${tt('settings.interface_size')}
           <select onchange="uiScaleSet(this.value)" style="margin-left:6px">${UI_SCALES.map(p=>
-            `<option value="${p}" ${p===(+s.ui_scale||100)?'selected':''}>${p}%</option>`).join('')}</select></label>
+            `<option value="${p}" ${p===uiScaleNow()?'selected':''}>${p}%</option>`).join('')}</select></label>
         <div class="count" style="margin-top:6px">${tt('settings.draws_the_whole_tool_smaller_or')}</div>
         <label style="display:block;margin-top:10px">${tt('settings.interface_language')}
           <select id="uiLang" onchange="i18nChoose(this.value)" style="margin-left:6px">${i18nOptionsHtml()}</select></label>

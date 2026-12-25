@@ -2615,9 +2615,15 @@ document.addEventListener('click',e=>{
    The building editor with the code view beside it wants more than a 1080p
    screen gives it at 100%. The browser's own Ctrl+minus does this too, but it is
    remembered per address, and the tool's address changes with its port. */
-const UI_SCALES=[60,70,75,80,85,90,95,100,110,125];
+const UI_SCALES=[60,70,75,80,85,90,95,100,110,125,150];
+/* Until somebody picks a size: 100%, and 150% in a window as wide as a 4K screen
+   that Windows does not enlarge itself, where 100% is too small to read. */
+const uiScaleNow=()=>+((state.settings||{}).ui_scale)||(innerWidth>=3000?150:100);
+addEventListener('resize',()=>{
+  if(document.documentElement.style.getPropertyValue('--uiz')!==String(uiScaleNow()/100)) uiScaleApply();
+});
 function uiScaleApply(){
-  const pct=+((state.settings||{}).ui_scale)||100;
+  const pct=uiScaleNow();
   document.documentElement.style.zoom=pct===100?'':String(pct/100);
   document.documentElement.style.setProperty('--uiz',String(pct/100));
 }

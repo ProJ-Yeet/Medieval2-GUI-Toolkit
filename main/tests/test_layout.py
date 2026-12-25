@@ -77,6 +77,16 @@ check("the map's workspace reaches the page's foot, with no band under it",
       "height:calc(calc(100vh / var(--uiz)) - 96px)" in css
       and "body.topshut .cmworkspace,body.topshut .cmwrap{height:calc(calc(100vh / var(--uiz)) - 16px)}" in css)
 
+print("\n== every window size, from a small laptop to 4K (2026-12-25) ==")
+check("a strip too long for the page goes on in a second row", re.search(r"\.mftabs\{[^}]*flex-wrap:wrap\}", css) is not None)
+forgets = [d for d in re.findall(r"[\w-]+:[^;{}\n]*\d+v[hw][^;{}\n]*", css) if "--uiz" not in d]
+check(f"no height or width in the page forgets the interface size {forgets[:3]}", not forgets)
+js = {f: (ROOT / "web" / "js" / f"{f}.js").read_text(encoding="utf-8") for f in ("core", "settings", "armview")}
+check("until a size is picked, a window as wide as a 4K screen is drawn at 150%",
+      "ui_scale)||(innerWidth>=3000?150:100)" in js["core"] and "p===uiScaleNow()" in js["settings"])
+check("the Armory's tools start folded where the window is too short for them and the view",
+      "armory_foot_shut ?? innerHeight < 760" in js["armview"])
+
 print(f"\n{sum(ok)}/{len(ok)} checks passed")
 print("ALL PASSED" if all(ok) else "SOME FAILED")
 sys.exit(0 if all(ok) else 1)

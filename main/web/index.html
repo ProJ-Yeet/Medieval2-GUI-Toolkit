@@ -340,22 +340,22 @@
   .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--panel);
     border:1px solid var(--edge);border-radius:8px;padding:10px 16px;z-index:50;box-shadow:0 6px 20px #000a;display:none}
   .toast.show{display:flex}
-  .toast{gap:12px;align-items:flex-start;max-width:min(720px,92vw);line-height:1.45;user-select:text}
+  .toast{gap:12px;align-items:flex-start;max-width:min(720px,calc(92vw / var(--uiz)));line-height:1.45;user-select:text}
   .toast.bad{border-color:var(--bad);border-left:4px solid var(--bad)}
   .toast .toasttext{flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
   .fetchbar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;display:none;
     gap:12px;align-items:center;background:var(--panel);border:1px solid var(--bad);border-left:4px solid var(--bad);
-    border-radius:6px;padding:8px 12px;max-width:min(720px,92vw);box-shadow:0 4px 16px rgba(0,0,0,.4)}
+    border-radius:6px;padding:8px 12px;max-width:min(720px,calc(92vw / var(--uiz)));box-shadow:0 4px 16px rgba(0,0,0,.4)}
   .fetchbar.show{display:flex}
   .fetchbar .toastx{background:none;border:none;color:var(--dim);cursor:pointer;padding:0 2px;font-size:13px}
   .toast .toastx{background:none;border:none;color:var(--dim);cursor:pointer;padding:0 2px;font-size:13px}
   /* a screen's own code went wrong: one bar, not silence */
   .uibug{position:fixed;left:50%;transform:translateX(-50%);top:62px;z-index:60;display:none;gap:10px;align-items:center;
-    background:var(--panel);border:1px solid var(--bad);border-left:4px solid var(--bad);border-radius:8px;padding:9px 14px;box-shadow:0 6px 20px #000a;max-width:min(760px,94vw)}
+    background:var(--panel);border:1px solid var(--bad);border-left:4px solid var(--bad);border-radius:8px;padding:9px 14px;box-shadow:0 6px 20px #000a;max-width:min(760px,calc(94vw / var(--uiz)))}
   .uibug.on{display:flex}
   /* The mend a refused read offered (core.js repairOffer): pinned above the
      loading bar, whichever screen hit the broken file. */
-  .repairbar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);max-width:min(760px,92vw);
+  .repairbar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);max-width:min(760px,calc(92vw / var(--uiz)));
     background:var(--panel);border:1px solid var(--warn);border-radius:8px;padding:10px 14px;z-index:51;
     box-shadow:0 6px 20px #000a;display:none;align-items:center;gap:10px;flex-wrap:wrap}
   .repairbar.on{display:flex}
@@ -800,7 +800,7 @@
      to take it from (98c). Hidden in full screen. ---- */
   .stmbrowse{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;
     padding-bottom:6px;border-bottom:1px solid var(--edge);
-    max-height:min(320px, 38vh);overflow:auto}
+    max-height:min(320px, calc(38vh / var(--uiz)));overflow:auto}
   .stmbrowse .cmodlist{max-height:none}
   .stmbrowse .k{font-size:10.5px;color:var(--dim);text-transform:uppercase;
     letter-spacing:.04em;font-weight:600;margin-top:3px}
@@ -815,7 +815,7 @@
   /* ...and the one that opens a folder outside the mod */
   .bmfolderpick{display:flex;gap:4px;margin:4px 0}
   .bmfolderpick input{flex:1;min-width:0}
-  .bmimp .bmimplist{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0}
+  .bmimp .bmimplist{max-height:calc(52vh / var(--uiz));overflow:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0}
   .bmimprow{padding:6px 8px;border:1px solid var(--edge);border-radius:6px;background:var(--panel2)}
   .bmimprow.off{opacity:.6}
   .bmimplist.bmimpgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-items:start}
@@ -2127,14 +2127,14 @@
   .ssrow{display:flex;gap:8px;align-items:baseline}
   .tdgrid{display:grid;grid-template-columns:minmax(250px,1fr) minmax(300px,1.15fr) minmax(360px,1.7fr);gap:14px;align-items:start}
   @container page (max-width:1100px){.tdgrid{grid-template-columns:1fr}}
-  .tdgrid .armexplist{min-width:0;max-height:46vh}
+  .tdgrid .armexplist{min-width:0;max-height:calc(46vh / var(--uiz))}
   .tdgrid .armexprow{flex-wrap:wrap}
   .tdgrid h3{margin:0 0 6px}
   .tdway{display:block;border:1px solid var(--edge);border-radius:8px;padding:7px 9px;margin:0 0 7px;cursor:pointer;background:var(--panel2)}
   .tdway.on{border-color:var(--accent)} .tdway.off{opacity:.55;cursor:default}
   .tdway .needs{display:block;font-size:11.5px;margin-top:3px}
   .tdstage{position:relative;border:1px solid var(--edge);border-radius:8px;overflow:hidden;background:#59636d}
-  .tdstage canvas{display:block;width:100%;height:min(52vh,460px);touch-action:none;cursor:grab}
+  .tdstage canvas{display:block;width:100%;height:min(calc(52vh / var(--uiz)),460px);touch-action:none;cursor:grab}
   .tdstage .tdmsg{position:absolute;left:10px;bottom:8px;right:10px;font-size:12px;color:#fff;text-shadow:0 1px 3px #000}
   .tdnums label{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:4px 0}
   .tdnums input{width:62px}
@@ -2289,7 +2289,7 @@
   .tcwrap .lbl{min-width:150px}
   .atfind{width:100%;margin:6px 0}
   .atmod{max-width:340px}
-  .atlist{display:flex;flex-direction:column;gap:2px;overflow:auto;max-height:calc(100vh - 220px)}
+  .atlist{display:flex;flex-direction:column;gap:2px;overflow:auto;max-height:calc(calc(100vh / var(--uiz)) - 220px)}
   .atrow{display:flex;justify-content:space-between;gap:8px;text-align:left;padding:4px 8px}
   .atrow.on{outline:2px solid var(--accent,#c9a24a)}
   .atrow .atname{font-family:var(--mono,monospace);overflow:hidden;text-overflow:ellipsis}
@@ -2302,14 +2302,14 @@
   /* 143c: the Mounts tab */
   .mtmain{display:flex;gap:12px;align-items:flex-start}
   .mtlist{flex:0 0 260px;min-width:0}
-  .mtform{flex:1 1 0;min-width:0;overflow:auto;max-height:calc(100vh - 170px)}
+  .mtform{flex:1 1 0;min-width:0;overflow:auto;max-height:calc(calc(100vh / var(--uiz)) - 170px)}
   .mtbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
   .mtseats{position:absolute;inset:0;overflow:hidden;pointer-events:none}
   .mtdot{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;pointer-events:auto;
     cursor:grab;touch-action:none;background:var(--accent,#c9a24a);color:#111;border:2px solid #111;
     font-size:11px;line-height:16px;text-align:center;font-weight:600}
   @container page (max-width:1100px){ .mtmain{flex-direction:column} .mtlist,.mtform{flex:none;width:100%} }
-  .tclist{font-family:var(--mono,monospace);font-size:11px;max-height:50vh;overflow:auto;
+  .tclist{font-family:var(--mono,monospace);font-size:11px;max-height:calc(50vh / var(--uiz));overflow:auto;
     border:1px solid var(--edge);border-radius:6px;padding:6px 8px}
   /* the unit card beside the name - the voice bank is hundreds of rows of type
      names, and a type name is the one thing about a unit nobody recognises */
@@ -3046,7 +3046,7 @@
   .attrlist .facrow{flex-wrap:wrap;position:static;row-gap:0}
   .attrlist .facrow .fc{position:static;display:block;flex-basis:100%;padding:0 0 3px 24px;background:none;border:none;box-shadow:none;
     font-size:11.5px;color:var(--dim);white-space:normal;font-family:inherit}
-  details.drop[open]>.dropbody:has(.attrlist){min-width:min(460px,80vw);max-height:340px}
+  details.drop[open]>.dropbody:has(.attrlist){min-width:min(460px,calc(80vw / var(--uiz)));max-height:340px}
   .facrow.edited{background:#241f0d;box-shadow:0 0 0 1px var(--accent) inset}
   .facrow.edited:hover{background:#2e2712}
   .ownwarn{margin-top:10px;border:1px solid var(--warn);background:#2a2410;border-radius:7px;
@@ -3393,7 +3393,7 @@
 .nutab td,.nutab th{padding:1px 10px 1px 0;text-align:left}
 .sxview{margin-left:auto}
 .sxblocks{display:flex;gap:14px;align-items:flex-start;margin-top:10px}
-.sxbpalette{flex:0 0 220px;max-height:70vh;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.sxbpalette{flex:0 0 220px;max-height:calc(70vh / var(--uiz));overflow:auto;display:flex;flex-direction:column;gap:4px}
 .sxbpalette h4{margin:8px 0 2px}
 .sxbscript{flex:1;min-width:0}
 .sxb{border-radius:6px;padding:6px 8px;margin:3px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;
@@ -3419,7 +3419,7 @@
 body.look-editing .look-hidden{display:revert!important;opacity:.35;outline:1px dashed var(--bad)}
 body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outline:2px solid var(--accent);cursor:context-menu}
 .lookbar{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:9500;background:var(--panel2);
-  border:1px solid var(--accent);border-radius:6px;padding:8px 12px;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 32px)}
+  border:1px solid var(--accent);border-radius:6px;padding:8px 12px;display:flex;gap:10px;align-items:center;max-width:calc(calc(100vw / var(--uiz)) - 32px)}
 .lookpop{position:fixed;z-index:9600;background:var(--panel2);border:1px solid var(--edge);border-radius:6px;padding:8px;width:270px}
 .lookpop input{width:100%}
 .lookcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
@@ -3467,7 +3467,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 .facmapdraw{max-width:min(100%,384px);border:1px solid var(--line,#444);margin:6px 0}
 .mftemplefac{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px}
 .mftemplefac .chk{flex:0 0 auto}
-.sxcslist{max-height:60vh;overflow:auto;margin-top:6px}
+.sxcslist{max-height:calc(60vh / var(--uiz));overflow:auto;margin-top:6px}
   .sxcsrow{display:block;padding:2px 0;overflow-wrap:anywhere}
   .trgrid{display:grid;grid-template-columns:170px 1fr;gap:6px 10px;align-items:center}
   .trgrid input,.trgrid select{width:100%}
@@ -3659,8 +3659,10 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   .anpicbox button:not(.icoedit){padding:3px 7px;font-size:11px}
 
   /* ---- Minor Files: five files behind one tab strip ---- */
-  /* 90c: one row that scrolls in itself; the path under it on its own line */
-  .mftabs{overflow-x:auto;overflow-y:hidden}
+  /* Every tab in sight: a strip too long for the page goes on in a second row, each
+     tab one line high (90c). Only a narrow page has the one row that scrolls in itself */
+  .mftabs{overflow-x:auto;overflow-y:hidden;flex-wrap:wrap}
+  @container page (max-width:600px){.mftabs{flex-wrap:nowrap}}
   .mftab{flex:0 0 auto;white-space:nowrap}
   .mfpath{padding:5px 0 0;font-size:11.5px;overflow-wrap:anywhere}
   /* 90c: "+ New ..." and "Port from another mod" the size of their labels, in
@@ -3746,14 +3748,14 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 
   /* 95e on: Armory Studio, the kitbash workbench (armory.js) */
   .armgrid{display:grid;grid-template-columns:min(var(--armL,300px),30%) 6px minmax(0,1fr) 6px min(var(--armR,300px),30%);gap:2px;
-    height:calc(100vh - 150px);min-height:420px;margin-top:8px}
-  body.topshut .armgrid{height:calc(100vh - 14px);margin-top:4px}
+    height:calc(100vh / var(--uiz) - 150px);min-height:420px;margin-top:8px}
+  body.topshut .armgrid{height:calc(100vh / var(--uiz) - 14px);margin-top:4px}
   /* 100i: full view */
   .armfullexit{display:none}
-  body.armfull .armgrid{position:fixed;inset:0;z-index:900;height:100vh;margin:0;grid-template-columns:1fr;background:var(--bg)}
+  body.armfull .armgrid{position:fixed;inset:0;z-index:900;height:calc(100vh / var(--uiz));margin:0;grid-template-columns:1fr;background:var(--bg)}
   body.armfull #armLeft,body.armfull #armRight,body.armfull #armBar,body.armfull #armFoot{display:none}
-  body.armfull .armmid{height:100vh}
-  body.armfull .armview{height:100vh;min-height:0;flex:1}
+  body.armfull .armmid{height:calc(100vh / var(--uiz))}
+  body.armfull .armview{height:calc(100vh / var(--uiz));min-height:0;flex:1}
   body.armfull .armfullexit{display:block;position:fixed;top:8px;left:8px;z-index:901;opacity:.55}
   body.armfull .armfullexit:hover{opacity:1}
   .armleft,.armright{overflow:auto;overflow-anchor:none;background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:8px}
@@ -3846,6 +3848,16 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   .armgrp{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--edge);border-radius:6px;padding:2px 5px}
   .armgrp .armcheck{white-space:nowrap}
   .armbarbreak{flex-basis:100%;height:0}
+  .armanimwin button{white-space:nowrap}
+  /* a small laptop: tighter bars and a shorter tools box, the room goes to the model */
+  @media (max-height:760px){
+    .armbar{gap:4px}
+    .armbar button,.armbar select{padding:3px 7px}
+    .armgrp{padding:1px 3px}
+    .armbarbreak{display:none}
+    .armmid{gap:4px}
+    .armfoot{max-height:calc(20vh / var(--uiz))}
+  }
   /* the UV editor's Sheet and M2 view: one pair, a click anywhere on it swaps */
   .armuvpair{cursor:pointer}
   .armuvpair .count{padding:0 2px}
@@ -3917,7 +3929,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   /* 100l: the Textures tab */
   .armtexctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
   .armtexctl input{width:260px}
-  .armtexrows{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}
+  .armtexrows{display:flex;flex-direction:column;gap:6px;max-height:calc(60vh / var(--uiz));overflow:auto}
   .armtexrow{display:flex;gap:10px;align-items:center;border:1px solid var(--edge);border-radius:6px;padding:6px}
   .armtexthumb{width:72px;height:72px;object-fit:contain;background:#111;border-radius:4px}
   .armtexthumb.bad{opacity:.3}
@@ -3947,7 +3959,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   .awsside{position:sticky;top:0;min-width:0;display:flex;flex-direction:column;gap:6px}
   .awsside .armexpv3 .v3wrap.dock .v3stage{height:calc(52vh / var(--uiz))}
   .awsside .empty{padding:40px 12px}
-  .awspick .upktiles{max-height:38vh;overflow:auto}
+  .awspick .upktiles{max-height:calc(38vh / var(--uiz));overflow:auto}
   .armexpmine{width:100%;height:300px;border-radius:6px;background:#22272e;cursor:grab;touch-action:none}
   @container page (max-width:1500px){.armexpmod{grid-template-columns:minmax(0,1fr) 340px}.armexpside{flex-direction:column}.armexpside>.armexpsec{width:100%}}
   @container page (max-width:1000px){.armexpmod{grid-template-columns:1fr}}
@@ -3969,15 +3981,15 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   .armtoggles{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;flex:1}
   .armhint{flex-basis:100%}
   .armanimhost{flex-basis:100%}
-  .armkeys{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:3px 14px;max-height:60vh;overflow:auto}
+  .armkeys{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:3px 14px;max-height:calc(60vh / var(--uiz));overflow:auto}
   .armkeyrow{display:flex;gap:6px;align-items:center}
   .armkeyrow span{flex:1}
   .armdetailbar{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;
     background:rgba(20,23,28,.86);border:1px solid var(--edge);border-radius:7px;padding:5px 8px;font-size:12.5px}
-  .armimp{padding:14px 16px;display:flex;flex-direction:column;gap:8px;max-height:84vh}
+  .armimp{padding:14px 16px;display:flex;flex-direction:column;gap:8px;max-height:calc(84vh / var(--uiz))}
   .armimpctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   .armimpctl input{flex:1;min-width:160px}
-  .armimprows{overflow:auto;max-height:52vh;border:1px solid var(--edge);border-radius:7px;padding:4px}
+  .armimprows{overflow:auto;max-height:calc(52vh / var(--uiz));border:1px solid var(--edge);border-radius:7px;padding:4px}
   .armimprow{display:flex;gap:8px;align-items:center;padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.04);flex-wrap:wrap}
   .armimpunit{min-width:200px;display:flex;flex-direction:column}
   /* 99g: the import dialog's lists as tiles (gallery.js draws them) */
@@ -4014,7 +4026,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   .trgalbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:2;
     background:var(--bg);padding:6px 2px;border-bottom:1px solid var(--edge)}
   /* the import from disk, the library tab's groups, a closer look at a file */
-  .armextlook .gtile{width:100%;height:56vh;cursor:default}
+  .armextlook .gtile{width:100%;height:calc(56vh / var(--uiz));cursor:default}
   .armextlook .gtile canvas{width:100%;height:100%}
   .armimpfail{border:1px solid var(--bad,#e06c6c);border-radius:7px;padding:6px 8px;margin:6px 0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
   .armlibhead{display:flex;align-items:center;gap:6px;border-radius:5px}
@@ -4047,7 +4059,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   .armexpfull>summary{cursor:pointer}
   .armexpfullbody{display:flex;flex-direction:column;gap:5px;margin-top:5px}
   .armexpuv{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
-  .armexplist{flex:1;min-width:420px;max-height:52vh;overflow:auto}
+  .armexplist{flex:1;min-width:420px;max-height:calc(52vh / var(--uiz));overflow:auto}
   .armexptable{width:100%;border-collapse:collapse;font-size:12.5px}
   .armexptable th,.armexptable td{padding:3px 6px;border-bottom:1px solid var(--edge);text-align:left}
   .armexptable td.num{text-align:right;font-variant-numeric:tabular-nums}
@@ -4056,7 +4068,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   .armexpsheet canvas{width:480px;height:480px;max-width:100%;border:1px solid var(--edge);border-radius:4px;image-rendering:pixelated;cursor:pointer}
   .armexplist[hidden]{display:none}  /* its display:flex beat [hidden]: the list stayed and pushed the sheets below */
   .armexpuv.nolist .armexpsheets{flex-direction:row;flex-wrap:wrap}
-  .armexpuv.nolist .armexpsheet canvas{width:min(620px,36vw);height:auto;aspect-ratio:1}
+  .armexpuv.nolist .armexpsheet canvas{width:min(620px,calc(36vw / var(--uiz)));height:auto;aspect-ratio:1}
   .armexptable tr.armexpsel td{background:rgba(255,214,64,.12)}
   .armexptable tbody tr{cursor:pointer}
   .armexptable tr.armexpleft td:first-child{box-shadow:inset 3px 0 #e06c66}
@@ -4073,11 +4085,11 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   /* 95l: the asset library (armlib.js) */
   .armlib{display:flex;flex-direction:column;gap:8px}
   /* 99o: saved sessions and their backups */
-  .armsesslist{display:flex;flex-direction:column;gap:3px;max-height:30vh;overflow:auto}
+  .armsesslist{display:flex;flex-direction:column;gap:3px;max-height:calc(30vh / var(--uiz));overflow:auto}
   .armsessrow{display:flex;gap:8px;align-items:center;padding:4px 6px;border:1px solid var(--edge);border-radius:6px;background:var(--panel2);flex-wrap:wrap}
   .armsessrow.on{border-color:var(--accent)}
   button.mini.warn{border-color:var(--warn);color:var(--warn)}
-  .armlibrows{max-height:60vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  .armlibrows{max-height:calc(60vh / var(--uiz));overflow:auto;display:flex;flex-direction:column;gap:6px}
   .armlibgroup{border:1px solid var(--edge);border-radius:7px;padding:4px 6px;background:var(--panel2)}
   .armlibrow{border-top:1px solid var(--edge);padding:5px 2px;display:flex;flex-direction:column;gap:4px}
   .armlibname{width:240px;font-weight:600}
@@ -4111,8 +4123,8 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   .cgsec>summary{cursor:pointer;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);padding:2px 0;user-select:none}
   .cgsec[open]>summary{margin-bottom:4px}
   .cgsecbody{display:flex;flex-direction:column;gap:4px;min-width:0;padding-bottom:4px}
-  .cgctl .armexplist{min-width:0;max-height:55vh;flex:none}
-  .upktiles{max-height:60vh;overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));padding-right:4px}
+  .cgctl .armexplist{min-width:0;max-height:calc(55vh / var(--uiz));flex:none}
+  .upktiles{max-height:calc(60vh / var(--uiz));overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));padding-right:4px}
   .upktiles .card{cursor:pointer}
   .cgctl .armexplist>*{flex:none}
   .cgctl .armexprowbtn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
@@ -4203,7 +4215,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   .cgpeekv3 .v3wrap.dock .v3grip{display:none}
   .cgpeek .cgpeekhint{margin:0;font-size:11px;line-height:1.3}
   .cgpeek canvas{flex:1;min-height:200px;width:100%;border:1px solid var(--edge);border-radius:6px;cursor:grab;touch-action:none}
-  @container page (max-width:1250px){.cgout{grid-template-columns:1fr;grid-template-rows:none}.cghdview{flex:none;height:calc(var(--cgh,80vh) - 40px)}}
+  @container page (max-width:1250px){.cgout{grid-template-columns:1fr;grid-template-rows:none}.cghdview{flex:none;height:calc(var(--cgh,calc(80vh / var(--uiz))) - 40px)}}
   .cgcard canvas{image-rendering:pixelated;background:repeating-conic-gradient(#2a2f37 0 25%,#323844 0 50%) 0 0/16px 16px;border:1px solid var(--edge)}
   @container page (max-width:900px){.cggrid{grid-template-columns:1fr}}
   .armstamp{border:1px solid var(--edge);border-radius:6px;padding:4px 6px;margin-bottom:4px}
@@ -4238,7 +4250,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 .unit-sheets th.us-kind-annotation{font-style:italic}
 .unit-sheets th.us-kind-derived{color:var(--accent2)}
 .us-legend span{padding:3px 8px;background:var(--panel2);color:var(--ink)}
-.us-comparison{max-height:50vh;overflow:auto}
+.us-comparison{max-height:calc(50vh / var(--uiz));overflow:auto}
 .us-compare-table small{display:block;color:var(--dim)}
 .us-compare-table td:first-child,.us-compare-table th:first-child{left:0;min-width:160px}
 .us-compare-table td:nth-child(2),.us-compare-table th:nth-child(2){position:static;min-width:80px}
