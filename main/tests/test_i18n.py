@@ -169,6 +169,11 @@ check("a literal { } in a message is left alone", i18n.msg("eng.test.z", "requir
 marks = i18n.annotate({"error": str(m), "rows": [{"why": str(m)}], "name": "not a message"})
 check("annotate() marks a message by its text, anywhere in the reply, and nothing else",
       marks == {str(m): ["eng.test.y", m.params]})
+inner = i18n.msg("eng.test.inner", "the count says {n}", n=3)
+outer = i18n.msg("eng.test.outer", "{name} could not be read. {e}", name="M", e=ValueError(inner))
+check("a message inside a message is marked too, an exception's included",
+      i18n.annotate({"error": str(outer)}) == {str(outer): ["eng.test.outer", outer.params],
+                                               str(inner): ["eng.test.inner", {"n": 3}]})
 from unittransfer import modfiles  # noqa: E402
 readiness = {"files": [{"label": k.label} for k in modfiles.KNOWN],
              "modules": {"edit": {"partial": ["Faction names", "Unit info cards"]}}}
@@ -192,7 +197,7 @@ const fs=require('fs'),vm=require('vm');
 const [,,src,lang,base,catJson]=process.argv;
 const en={'a.plain':'Save','a.p':'{n} tiles in <b>{region}</b> &amp; more','a.code':'<code>descr_strat.txt</code> read',
   'a.pl':{one:'{count} file',few:'{count} files (few)',many:'{count} files (many)',other:'{count} files'},
-  'a.lit':'requires factions { }','eng.t.m':'{n} units',
+  'a.lit':'requires factions { }','eng.t.m':'{n} units','eng.t.o':'{name} broke. {e}',
   'a.title':'disabled title="No UVs"'};
 global.window={I18N_BOOT:{lang,dir:lang==='ar-XB'?'rtl':'ltr',status:'',base,en,cat:JSON.parse(catJson),offered:[]}};
 global.document={documentElement:{},querySelectorAll:()=>[]};
@@ -232,7 +237,11 @@ r.cache=cleanerBoxHtml('building');
 r.missing=tt('a.nope'); r.attr=ttA('a.plain');
 r.pl=[1,2,5,22,1.5].map(n=>ttN('a.pl',n));
 const reply={error:'4 units',_i18n:{'4 units':['eng.t.m',{n:4}]}};
-r.srv=i18nFromServer(reply).error; r.dir=document.documentElement.dir; r.lang=document.documentElement.lang;
+r.srv=i18nFromServer(reply).error;
+r.nested=i18nFromServer({error:'M broke. 4 units',_i18n:{'4 units':['eng.t.m',{n:4}],
+  'M broke. 4 units':['eng.t.o',{name:'M',e:'4 units'}]}}).error;
+r.itself=i18nFromServer({error:'x',_i18n:{x:['eng.t.o',{name:'',e:'x'}]}}).error.length<200;
+ r.dir=document.documentElement.dir; r.lang=document.documentElement.lang;
 console.log(JSON.stringify(r));
 """
     hp = Path(_tmp.mkdtemp(prefix="ut_i18n_node_")) / "h.js"
@@ -264,6 +273,9 @@ console.log(JSON.stringify(r));
           r.get("dir") == "rtl" and r["plain"] == "‮Save‬" and "<b>" in r["p"])
     r = node("pl", "", {"a.plain": "Zapisz", "a.pl": {"one": "{count} plik", "few": "{count} pliki",
                                                         "many": "{count} plików", "other": "{count} pliku"}})
+    r2 = node("pl", "", {"eng.t.o": "{name} zepsuty. {e}", "eng.t.m": "{n} jednostki"})
+    check("a message inside a message is shown in the language too", r2.get("nested") == "M zepsuty. 4 jednostki")
+    check("...and one that names itself does not go round for ever", r2.get("itself"))
     check("a real locale: its string, the English for what it lacks",
           r.get("plain") == "Zapisz" and r["code"] == "<code>descr_strat.txt</code> read")
     check("translated settlement controls read and write the engine's actual keys",

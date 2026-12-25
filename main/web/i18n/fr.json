@@ -951,6 +951,15 @@
   ],
   "eng.mountedit.driver_reads_as": [
    "model"
+  ],
+  "eng.modeldb.name_past_end": [
+   "character"
+  ],
+  "eng.modeldb.name_runs_off": [
+   "character"
+  ],
+  "eng.modeldb.name_mid_word": [
+   "character"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personnage détient un accessoire par type ; c’est donc celui que remplace un nouvel accessoire",
@@ -16459,5 +16468,27 @@
  },
  "core.repaired_itself": "Réparation automatique : {summary}. L’ancien fichier a été sauvegardé et la réparation peut être annulée depuis le journal. Si vous n’avez pas supprimé de modèle vous-même, la fin du fichier est peut-être manquante : restaurez plutôt votre propre sauvegarde.",
  "eng.modeldb.count_too_high": "Le nombre de modèles à la ligne {line}, colonne {col} est {count}, et le fichier se termine après {held}. Un modèle supprimé à la main sans diminuer ce nombre donne exactement ce résultat : écrivez {held} à cet endroit et le fichier pourra être lu. Si aucun modèle n’a été supprimé volontairement, la fin du fichier est manquante ; restaurez plutôt une sauvegarde",
- "eng.modeldb.count_too_high_note": "ligne {line}, colonne {col} : le nombre de modèles était {count} et le fichier en contient {held}, il est donc maintenant de {held}"
+ "eng.modeldb.count_too_high_note": "ligne {line}, colonne {col} : le nombre de modèles était {count} et le fichier en contient {held}, il est donc maintenant de {held}",
+ "eng.modeldb.number_expected": "un nombre était attendu ici, mais {tok} a été trouvé",
+ "eng.modeldb.two_numbers": "{tok} correspond à deux nombres, {a} et {b}, dont l’espace de séparation a disparu. Un champ manquant ici décale tout ce qui suit. Rétablissez l’espace et le fichier pourra être lu",
+ "eng.modeldb.two_numbers_fix": "ligne {line}, colonne {col} : {tok} a été de nouveau séparé en {a} et {b}, l’espace entre les deux avait disparu",
+ "eng.modeldb.stray_glued": "un {stray} superflu est collé au {zero} qui indique que cet élément attaché n’a pas de sprite, sans doute à la suite d’une modification manuelle. Supprimez-le et le fichier pourra être lu",
+ "eng.modeldb.stray_glued_fix": "ligne {line}, colonne {col} : un {stray} superflu collé au 0 après une texture d’élément attaché a été supprimé",
+ "eng.modeldb.length_expected": "la longueur d’un nom était attendue ici, mais {tok} a été trouvé",
+ "eng.modeldb.sprite_length": "la longueur du sprite d’une texture d’élément attaché est indiquée ici comme {tok} ; ce n’est ni le 0 qui indique que cet élément n’a pas de sprite, ni la longueur d’un chemin de sprite écrit ensuite. Un chiffre resté collé au 0 après une modification manuelle donne exactement ce résultat. Supprimez ce qui suit le 0 à cet endroit et le fichier pourra être lu",
+ "eng.modeldb.list_main": "liste des textures principales",
+ "eng.modeldb.list_attachment": "liste des textures d’éléments attachés",
+ "eng.modeldb.lines_slipped": "les lignes de faction de cette {list} se sont décalées : {fac} est directement suivi de {next}, et plus bas une deuxième texture et une deuxième carte de normales n’ont aucune faction devant elles. Descendez la ligne {next} d’une apparence, après la première texture et sa carte de normales, et la liste pourra être lue",
+ "eng.modeldb.lines_slipped_fix": "ligne {line} : dans la {list} de {name}, la ligne {next} avait glissé au-dessus des fichiers de {fac} ; elle a été redescendue à sa place",
+ "eng.modeldb.skin_no_files": "la {list} nomme la faction {fac} sans lui donner de texture ni de carte de normales ; juste après vient {follows}. Supprimer à la main les trois lignes de fichiers d’une apparence en laissant sa ligne de faction donne exactement ce résultat. Rendez à {fac} sa texture et sa carte de normales, ou supprimez sa ligne et diminuez de un le nombre indiqué au-dessus de la liste",
+ "eng.modeldb.follows_skin": "l’apparence de {next}",
+ "eng.modeldb.follows_end": "ce qui suit la liste",
+ "eng.modeldb.skin_no_files_fix": "ligne {line} : dans la {list} de {name}, {fac} n’avait ni texture ni carte de normales ; celles de {donor} lui ont donc été attribuées",
+ "eng.modeldb.list_count": "La {list} de cette entrée annonce {count} (ligne {line}, colonne {col}), mais seulement {read} ont été lues correctement. Vérifiez d’abord ce nombre : supprimer une texture sans le diminuer donne exactement ce résultat.",
+ "eng.modeldb.stopped_at": "La lecture de l’entrée de modèle n° {n}{who} s’est arrêtée à la ligne {line}, colonne {col} : {what}. Ici : {here}",
+ "eng.modeldb.name_past_end": "un nom est annoncé avec {length} caractères, mais il n’en reste que {left} dans le fichier",
+ "eng.modeldb.name_runs_off": "Le nom à la ligne {line}, colonne {col} est annoncé avec {length} caractères et dépasse donc la fin de sa propre ligne. Ce nombre est probablement en cause ; le reste de la ligne mesure {rest}.",
+ "eng.modeldb.name_mid_word": "Le nom à la ligne {line}, colonne {col} est annoncé avec {length} caractères et donne {val}, qui s’arrête au milieu du mot suivant. Ce nombre est probablement en cause.",
+ "eng.modeldb.stopped": "À la lecture de l’entrée de modèle n° {n}{who}, le contenu a cessé d’avoir du sens à la ligne {line}, colonne {col} : {what}. Chaque nom de ce fichier est enregistré sous la forme « <length> <name> » (longueur, puis nom). Une longueur qui ne correspond pas au nom qui la suit décale d’un cran tous les champs suivants, et la lecture échoue plus bas, sur un mot qui est correct là où il se trouve. Ici : {here}",
+ "eng.modeldb.stopped_hint": "À la lecture de l’entrée de modèle n° {n}{who}, le contenu a cessé d’avoir du sens à la ligne {line}, colonne {col} : {what}. Chaque nom de ce fichier est enregistré sous la forme « <length> <name> » (longueur, puis nom). Une longueur qui ne correspond pas au nom qui la suit décale d’un cran tous les champs suivants, et la lecture échoue plus bas, sur un mot qui est correct là où il se trouve. {hint} Ici : {here}"
 }

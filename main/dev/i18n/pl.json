@@ -1139,6 +1139,15 @@
   ],
   "eng.mountedit.driver_reads_as": [
    "model"
+  ],
+  "eng.modeldb.name_past_end": [
+   "character"
+  ],
+  "eng.modeldb.name_runs_off": [
+   "character"
+  ],
+  "eng.modeldb.name_mid_word": [
+   "character"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Postać może mieć po jednym akcesorium każdego typu. Nowe akcesorium zastąpi więc właśnie to.",
@@ -17146,5 +17155,27 @@
  },
  "core.repaired_itself": "Naprawiono automatycznie: {summary}. Powstała kopia zapasowa starego pliku, a naprawę można cofnąć w Dzienniku. Jeśli żaden model nie został usunięty celowo, może brakować końca pliku: przywróć wtedy własną kopię zapasową.",
  "eng.modeldb.count_too_high": "Liczba modeli w wierszu {line}, kolumnie {col} wynosi {count}, a plik kończy się po {held}. Tak właśnie wygląda ręczne usunięcie modelu bez zmniejszenia tej liczby: wpisz tam {held}, a plik da się odczytać. Jeśli żaden model nie został usunięty celowo, brakuje końca pliku; przywróć wtedy kopię zapasową",
- "eng.modeldb.count_too_high_note": "wiersz {line}, kolumna {col}: liczba modeli wynosiła {count}, a plik zawiera {held}, więc teraz wynosi {held}"
+ "eng.modeldb.count_too_high_note": "wiersz {line}, kolumna {col}: liczba modeli wynosiła {count}, a plik zawiera {held}, więc teraz wynosi {held}",
+ "eng.modeldb.number_expected": "oczekiwano tu liczby, a znaleziono {tok}",
+ "eng.modeldb.two_numbers": "{tok} to dwie liczby, {a} i {b}, między którymi zginęła spacja. Brak pola w tym miejscu przesuwa wszystko, co po nim następuje. Przywróć spację, a plik da się odczytać",
+ "eng.modeldb.two_numbers_fix": "wiersz {line}, kolumna {col}: {tok} rozdzielono z powrotem na {a} i {b}, brakowało spacji między nimi",
+ "eng.modeldb.stray_glued": "zbędny znak {stray} jest doklejony do {zero}, które oznacza, że ten element dołączony nie ma sprite'a; najpewniej pozostał po ręcznej edycji. Usuń go, a plik da się odczytać",
+ "eng.modeldb.stray_glued_fix": "wiersz {line}, kolumna {col}: usunięto zbędny znak {stray} doklejony do 0 po teksturze elementu dołączonego",
+ "eng.modeldb.length_expected": "oczekiwano tu długości nazwy, a znaleziono {tok}",
+ "eng.modeldb.sprite_length": "długość sprite'a tekstury elementu dołączonego jest tu zapisana jako {tok}; nie jest to ani 0 oznaczające, że ten element nie ma sprite'a, ani długość zapisanej dalej ścieżki sprite'a. Dokładnie tak wygląda cyfra doklejona do 0 podczas ręcznej edycji. Usuń to, co w tym miejscu następuje po 0, a plik da się odczytać",
+ "eng.modeldb.list_main": "lista tekstur głównych",
+ "eng.modeldb.list_attachment": "lista tekstur elementu dołączonego",
+ "eng.modeldb.lines_slipped": "wiersze frakcji na tej liście ({list}) przesunęły się: zaraz po {fac} występuje {next}, a niżej znajdują się druga tekstura i mapa normalnych bez frakcji przed nimi. Przenieś wiersz {next} o jedną skórkę niżej, za pierwszą teksturę i mapę normalnych, a listę da się odczytać",
+ "eng.modeldb.lines_slipped_fix": "wiersz {line}: na liście ({list}) wpisu {name} wiersz {next} przesunął się nad pliki frakcji {fac}; przeniesiono go z powrotem niżej",
+ "eng.modeldb.skin_no_files": "lista ({list}) wymienia frakcję {fac}, ale nie podaje dla niej tekstury ani mapy normalnych; zaraz po niej następuje {follows}. Dokładnie tak wygląda ręczne usunięcie trzech wierszy plików skórki z pozostawieniem wiersza frakcji. Przywróć teksturę i mapę normalnych frakcji {fac} albo usuń jej wiersz i zmniejsz o jeden liczbę nad listą",
+ "eng.modeldb.follows_skin": "skórka frakcji {next}",
+ "eng.modeldb.follows_end": "to, co znajduje się za listą",
+ "eng.modeldb.skin_no_files_fix": "wiersz {line}: na liście ({list}) wpisu {name} frakcja {fac} nie miała tekstury ani mapy normalnych, więc otrzymała pliki frakcji {donor}",
+ "eng.modeldb.list_count": "Lista ({list}) tego wpisu podaje liczbę {count} (wiersz {line}, kolumna {col}), ale poprawnie odczytano tylko {read}. Najpierw sprawdź tę liczbę: dokładnie tak wygląda usunięcie tekstury bez jej zmniejszenia.",
+ "eng.modeldb.stopped_at": "Odczyt wpisu modelu nr {n}{who} zatrzymał się w wierszu {line}, kolumnie {col}: {what}. W tym miejscu: {here}",
+ "eng.modeldb.name_past_end": "nazwa ma według zapisu {length} znaków, ale w pliku pozostało tylko {left}",
+ "eng.modeldb.name_runs_off": "Nazwa w wierszu {line}, kolumnie {col} ma według zapisu {length} znaków, więc wykracza poza koniec własnego wiersza. Prawdopodobnie błędna jest ta liczba; pozostała część wiersza ma długość {rest}.",
+ "eng.modeldb.name_mid_word": "Nazwa w wierszu {line}, kolumnie {col} ma według zapisu {length} znaków i brzmi {val}, czyli urywa się w połowie następnego słowa. Prawdopodobnie błędna jest ta liczba.",
+ "eng.modeldb.stopped": "Podczas odczytu wpisu modelu nr {n}{who} dane przestały mieć sens w wierszu {line}, kolumnie {col}: {what}. Każda nazwa w tym pliku jest zapisana jako „<length> <name>” (długość, potem nazwa). Jeśli długość nie zgadza się z nazwą, która po niej następuje, wszystkie kolejne pola przesuwają się o jedno miejsce, a odczyt zatrzymuje się dalej, na słowie, które stoi tam poprawnie. W tym miejscu: {here}",
+ "eng.modeldb.stopped_hint": "Podczas odczytu wpisu modelu nr {n}{who} dane przestały mieć sens w wierszu {line}, kolumnie {col}: {what}. Każda nazwa w tym pliku jest zapisana jako „<length> <name>” (długość, potem nazwa). Jeśli długość nie zgadza się z nazwą, która po niej następuje, wszystkie kolejne pola przesuwają się o jedno miejsce, a odczyt zatrzymuje się dalej, na słowie, które stoi tam poprawnie. {hint} W tym miejscu: {here}"
 }

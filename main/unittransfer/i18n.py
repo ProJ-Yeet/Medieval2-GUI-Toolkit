@@ -288,8 +288,8 @@ def lookup(text: str) -> Optional[Tuple[str, Dict[str, Any]]]:
 
 def annotate(obj: Any) -> Optional[Dict[str, list]]:
     """``{text: [id, params]}`` for every string in ``obj`` that is a message
-    made by :func:`msg`, or None when there are none. Only walked when a
-    message has been made at all."""
+    made by :func:`msg`, and for every message among its parameters, or None
+    when there are none. Only walked when a message has been made at all."""
     if not _RECENT:
         return None
     found: Dict[str, list] = {}
@@ -302,6 +302,7 @@ def annotate(obj: Any) -> Optional[Dict[str, list]]:
                 hit = lookup(v)
                 if hit:
                     found[v] = [hit[0], hit[1]]
+                    walk(hit[1], depth + 1)     # "{file} could not be read. {e}"
         elif isinstance(v, dict):
             for x in v.values():
                 walk(x, depth + 1)

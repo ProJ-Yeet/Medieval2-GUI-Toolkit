@@ -1057,6 +1057,15 @@
   "mapgen.low_land": [
    "level",
    "sea"
+  ],
+  "eng.modeldb.name_past_end": [
+   "character"
+  ],
+  "eng.modeldb.name_runs_off": [
+   "character"
+  ],
+  "eng.modeldb.name_mid_word": [
+   "character"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "人物每种类型只能持有一个随从，因此此项决定新随从会替换哪个随从",
@@ -15585,5 +15594,27 @@
  },
  "core.repaired_itself": "已自动修复：{summary}。旧文件已备份，可在日志中撤消修复。如果你没有亲自删除过模型，文件末尾可能缺失：请改为恢复你自己的备份。",
  "eng.modeldb.count_too_high": "第 {line} 行第 {col} 列的模型数量为 {count}，但文件在第 {held} 个之后就结束了。手动删除模型却没有减少这个数字时，就会出现这种情况：把那里改为 {held}，文件即可读取。如果没有人有意删除过模型，则说明文件末尾缺失，请改为恢复备份",
- "eng.modeldb.count_too_high_note": "第 {line} 行第 {col} 列：模型数量原为 {count}，文件中实际有 {held} 个，因此现已改为 {held}"
+ "eng.modeldb.count_too_high_note": "第 {line} 行第 {col} 列：模型数量原为 {count}，文件中实际有 {held} 个，因此现已改为 {held}",
+ "eng.modeldb.number_expected": "此处应为数字，实际却是 {tok}",
+ "eng.modeldb.two_numbers": "{tok} 其实是两个数字 {a} 和 {b}，中间的空格丢失了。此处少一个字段，后面的内容就会全部错位。补上空格后，文件即可读取",
+ "eng.modeldb.two_numbers_fix": "第 {line} 行第 {col} 列：已将 {tok} 重新拆分为 {a} 和 {b}，两者之间的空格此前丢失了",
+ "eng.modeldb.stray_glued": "表示此附件没有精灵图的 {zero} 后面粘着多余的 {stray}，很可能是手动编辑时留下的。将其删除后，文件即可读取",
+ "eng.modeldb.stray_glued_fix": "第 {line} 行第 {col} 列：已删除附件贴图后面粘在 0 上的多余 {stray}",
+ "eng.modeldb.length_expected": "此处应为名称的长度，实际却是 {tok}",
+ "eng.modeldb.sprite_length": "此处附件贴图的精灵图长度写成了 {tok}，它既不是表示附件没有精灵图的 0，也不是后面所写精灵图路径的长度。手动编辑时有数字粘在 0 上，就会出现这种情况。删除此处 0 后面的内容，文件即可读取",
+ "eng.modeldb.list_main": "主贴图列表",
+ "eng.modeldb.list_attachment": "附件贴图列表",
+ "eng.modeldb.lines_slipped": "此{list}中的派系行错位了：{fac} 后面紧接着 {next}，而下方还有第二组贴图和法线贴图，前面却没有派系。将 {next} 这一行下移一个外观，放到第一组贴图和法线贴图之后，列表即可读取",
+ "eng.modeldb.lines_slipped_fix": "第 {line} 行：在 {name} 的{list}中，{next} 这一行错位到了 {fac} 的文件上方，现已移回下方",
+ "eng.modeldb.skin_no_files": "{list}中写有派系 {fac}，却没有给出它的贴图或法线贴图，后面紧接着{follows}。手动删除某个外观的三行文件却留下派系行时，就会出现这种情况。请为 {fac} 补回贴图和法线贴图，或者删除这一行，并将列表上方的数量减一",
+ "eng.modeldb.follows_skin": "{next} 的外观",
+ "eng.modeldb.follows_end": "列表之后的内容",
+ "eng.modeldb.skin_no_files_fix": "第 {line} 行：在 {name} 的{list}中，{fac} 没有贴图或法线贴图，因此已改用 {donor} 的文件",
+ "eng.modeldb.list_count": "此条目的{list}标明有 {count} 项（第 {line} 行第 {col} 列），但只有 {read} 项能正常读取。请首先检查这个数量：移除贴图却没有相应减少数量时，就会出现这种情况。",
+ "eng.modeldb.stopped_at": "读取模型条目 #{n}{who} 时，在第 {line} 行第 {col} 列停止：{what}。此处：{here}",
+ "eng.modeldb.name_past_end": "某个名称标明的长度为 {length} 个字符，但文件中只剩 {left} 个字符",
+ "eng.modeldb.name_runs_off": "第 {line} 行第 {col} 列的名称标明长度为 {length} 个字符，因此超出了所在行的末尾。很可能是这个数字有误；该行剩余部分的长度为 {rest}。",
+ "eng.modeldb.name_mid_word": "第 {line} 行第 {col} 列的名称标明长度为 {length} 个字符，读出来是 {val}，在下一个词的中间断开。很可能是这个数字有误。",
+ "eng.modeldb.stopped": "读取模型条目 #{n}{who} 时，从第 {line} 行第 {col} 列开始内容对不上了：{what}。此文件中的每个名称都以“<length> <name>”（长度、名称）的形式存储。只要有一个长度与其后的名称不符，后面的所有字段都会错开一位，读取就会在更靠后的地方失败，停在一个本身没有问题的词上。 此处：{here}",
+ "eng.modeldb.stopped_hint": "读取模型条目 #{n}{who} 时，从第 {line} 行第 {col} 列开始内容对不上了：{what}。此文件中的每个名称都以“<length> <name>”（长度、名称）的形式存储。只要有一个长度与其后的名称不符，后面的所有字段都会错开一位，读取就会在更靠后的地方失败，停在一个本身没有问题的词上。 {hint} 此处：{here}"
 }

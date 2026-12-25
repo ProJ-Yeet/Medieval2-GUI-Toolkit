@@ -1374,6 +1374,15 @@
   ],
   "eng.mountedit.driver_reads_as": [
    "model"
+  ],
+  "eng.modeldb.name_past_end": [
+   "character"
+  ],
+  "eng.modeldb.name_runs_off": [
+   "character"
+  ],
+  "eng.modeldb.name_mid_word": [
+   "character"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personaje solo puede tener un séquito de cada tipo, así que este es el que sustituiría uno nuevo",
@@ -16846,5 +16855,27 @@
  },
  "core.repaired_itself": "Reparado automáticamente: {summary}. Se ha guardado una copia de seguridad del archivo anterior y puedes deshacer la reparación desde el Historial. Si no has borrado ningún modelo, puede que falte el final del archivo: en ese caso, restaura tu propia copia de seguridad.",
  "eng.modeldb.count_too_high": "El número de modelos en la línea {line}, columna {col} es {count}, y el archivo termina después de {held}. Si se borra un modelo a mano sin reducir ese número, el resultado es exactamente este: escribe {held} ahí y el archivo se podrá leer. Si no se borró ningún modelo a propósito, falta el final del archivo; en ese caso, restaura una copia de seguridad",
- "eng.modeldb.count_too_high_note": "línea {line}, columna {col}: el número de modelos era {count} y el archivo contiene {held}, así que ahora es {held}"
+ "eng.modeldb.count_too_high_note": "línea {line}, columna {col}: el número de modelos era {count} y el archivo contiene {held}, así que ahora es {held}",
+ "eng.modeldb.number_expected": "aquí se esperaba un número y se encontró {tok}",
+ "eng.modeldb.two_numbers": "{tok} son dos números, {a} y {b}, que han perdido el espacio que los separaba. Si aquí falta un campo, todo lo que viene después se desplaza. Vuelve a poner el espacio y el archivo se podrá leer",
+ "eng.modeldb.two_numbers_fix": "línea {line}, columna {col}: {tok} se separó de nuevo en {a} y {b}, faltaba el espacio entre ambos",
+ "eng.modeldb.stray_glued": "hay un {stray} suelto pegado al {zero} que indica que este elemento acoplado no tiene sprite, probablemente un resto de una edición a mano. Bórralo y el archivo se podrá leer",
+ "eng.modeldb.stray_glued_fix": "línea {line}, columna {col}: se borró un {stray} suelto pegado al 0 después de una textura de elemento acoplado",
+ "eng.modeldb.length_expected": "aquí se esperaba la longitud de un nombre y se encontró {tok}",
+ "eng.modeldb.sprite_length": "la longitud del sprite de una textura de elemento acoplado aparece aquí como {tok}, y no es ni el 0 que indica que ese elemento no tiene sprite ni la longitud de una ruta de sprite escrita a continuación. Una cifra que una edición a mano dejó pegada al 0 se ve exactamente así. Borra lo que sigue al 0 en este punto y el archivo se podrá leer",
+ "eng.modeldb.list_main": "lista de texturas principales",
+ "eng.modeldb.list_attachment": "lista de texturas de elementos acoplados",
+ "eng.modeldb.lines_slipped": "las líneas de facción de esta {list} se han desplazado: a {fac} le sigue directamente {next}, y más abajo hay una segunda textura y un segundo mapa de normales sin ninguna facción delante. Baja la línea {next} un aspecto, hasta después de la primera textura y su mapa de normales, y la lista se podrá leer",
+ "eng.modeldb.lines_slipped_fix": "línea {line}: en la {list} de {name}, la línea {next} se había desplazado por encima de los archivos de {fac}; se volvió a bajar",
+ "eng.modeldb.skin_no_files": "la {list} nombra la facción {fac} sin darle textura ni mapa de normales; justo después viene {follows}. Cuando se borran a mano las tres líneas de archivos de un aspecto y se deja su línea de facción, el resultado es exactamente este. Devuelve a {fac} su textura y su mapa de normales, o borra su línea y reduce en uno el número que hay encima de la lista",
+ "eng.modeldb.follows_skin": "el aspecto de {next}",
+ "eng.modeldb.follows_end": "lo que haya después de la lista",
+ "eng.modeldb.skin_no_files_fix": "línea {line}: en la {list} de {name}, {fac} no tenía textura ni mapa de normales, así que se le asignaron los de {donor}",
+ "eng.modeldb.list_count": "La {list} de esta entrada dice que contiene {count} (línea {line}, columna {col}), pero solo {read} se leyeron bien. Ese número es lo primero que debes revisar: quitar una textura sin reducirlo da exactamente este resultado.",
+ "eng.modeldb.stopped_at": "La lectura de la entrada de modelo n.º {n}{who} se detuvo en la línea {line}, columna {col}: {what}. Aquí: {here}",
+ "eng.modeldb.name_past_end": "se indica que un nombre tiene {length} caracteres, pero en el archivo solo quedan {left}",
+ "eng.modeldb.name_runs_off": "El nombre de la línea {line}, columna {col} dice tener {length} caracteres, así que se sale del final de su propia línea. Lo más probable es que ese número esté mal; el resto de la línea mide {rest}.",
+ "eng.modeldb.name_mid_word": "El nombre de la línea {line}, columna {col} dice tener {length} caracteres y se lee como {val}, que termina a mitad de la palabra siguiente. Lo más probable es que ese número esté mal.",
+ "eng.modeldb.stopped": "Al leer la entrada de modelo n.º {n}{who}, el contenido dejó de tener sentido en la línea {line}, columna {col}: {what}. Cada nombre de este archivo se guarda como '<length> <name>' (longitud y nombre). Si una longitud no coincide con el nombre que la sigue, todos los campos posteriores se desplazan una posición y la lectura falla más abajo, en una palabra que está bien donde está. Aquí: {here}",
+ "eng.modeldb.stopped_hint": "Al leer la entrada de modelo n.º {n}{who}, el contenido dejó de tener sentido en la línea {line}, columna {col}: {what}. Cada nombre de este archivo se guarda como '<length> <name>' (longitud y nombre). Si una longitud no coincide con el nombre que la sigue, todos los campos posteriores se desplazan una posición y la lectura falla más abajo, en una palabra que está bien donde está. {hint} Aquí: {here}"
 }

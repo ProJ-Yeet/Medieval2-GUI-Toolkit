@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import keyblock as kb
-from typing import Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 from . import i18n as _i18n
 
 # modeldb is single-byte text (paths are ASCII). latin-1 round-trips every byte
@@ -148,13 +148,16 @@ class _Desync(ValueError):
     person can actually go and look.
     """
 
-    def __init__(self, at: int, what: str, exact: bool = False):
+    def __init__(self, at: int, what: Callable[[], str], exact: bool = False):
         self.at = at
+        #: ``what`` and ``note`` make their text when it is asked for: a view of a
+        #: broken file (:func:`parse_view`) tries thousands of places, and every
+        #: message made is remembered for the page
         self.what = what
         #: what the reader was counting through when it lost the thread, set by
         #: whichever loop knows - a list whose count is one too many is the
         #: commonest hand-edit in this file and the only one worth naming.
-        self.note = ""
+        self.note: Optional[Callable[[], str]] = None
         #: True when ``what`` is pointing AT the mistake rather than at where the
         #: read fell over. The long explanation below - "the number that did this
         #: is somewhere above" - is for the second case; printing it after a
@@ -165,7 +168,10 @@ class _Desync(ValueError):
         #: shape this module recognises for certain: ``(start, end, replacement,
         #: note)``. :func:`repair_text` applies it; the reader never does.
         self.fix: Optional[Tuple[int, int, str, str]] = None
-        super().__init__(what)
+        super().__init__()
+
+    def __str__(self) -> str:
+        return self.what()
 
 
 def _is_number(v: str) -> bool:
@@ -233,14 +239,11 @@ class _Reader:
         cut = next((k for k in range(1, len(tok)) if tok[k] == "-"
                     and _is_number(tok[:k]) and _is_number(tok[k:])), 0)
         if not cut:
-            return _Desync(at, f"expected a number here and found {tok!r}")
-        e = _Desync(at, f"{tok!r} is two numbers, {tok[:cut]} and {tok[cut:]}, with the "
-                        f"space between them lost - a field short here shifts everything "
-                        f"after it. Put the space back and the file reads", exact=True)
+            return _Desync(at, lambda: _i18n.msg("eng.modeldb.number_expected", "expected a number here and found {tok}", tok=repr(tok)))
+        e = _Desync(at, lambda: _i18n.msg("eng.modeldb.two_numbers", "{tok} is two numbers, {a} and {b}, with the space between them lost - a field short here shifts everything after it. Put the space back and the file reads", tok=repr(tok), a=tok[:cut], b=tok[cut:]), exact=True)
         line, col = _line_col(self.s, at)
         e.fix = (at + cut, at + cut, " ",
-                 f"line {line}, column {col}: {tok!r} split back into "
-                 f"{tok[:cut]} and {tok[cut:]}, the space between them lost")
+                 _i18n.msg("eng.modeldb.two_numbers_fix", "line {line}, column {col}: {tok} split back into {a} and {b}, the space between them lost", line=line, col=col, tok=repr(tok), a=tok[:cut], b=tok[cut:]))
         return e
 
     def skip_blank_fields(self, fields: int) -> None:
@@ -314,16 +317,13 @@ class _Reader:
         except ValueError:
             lead = len(tok) - len(tok.lstrip("0123456789"))
             if lead and tok[:lead] == "0" * lead:
-                e = _Desync(at + lead, f"a stray {tok[lead:]!r} is glued to the {tok[:lead]} "
-                            f"that says this attachment has no sprite, most likely left by a "
-                            f"hand edit. Delete it and the file reads", exact=True)
+                e = _Desync(at + lead, lambda: _i18n.msg("eng.modeldb.stray_glued", "a stray {stray} is glued to the {zero} that says this attachment has no sprite, most likely left by a hand edit. Delete it and the file reads", stray=repr(tok[lead:]), zero=tok[:lead]), exact=True)
                 line, col = _line_col(self.s, at + lead)
                 e.fix = (at + lead, at + len(tok), "",
-                         f"line {line}, column {col}: deleted a stray {tok[lead:]!r} "
-                         f"glued to the 0 after an attachment texture")
+                         _i18n.msg("eng.modeldb.stray_glued_fix", "line {line}, column {col}: deleted a stray {stray} glued to the 0 after an attachment texture", line=line, col=col, stray=repr(tok[lead:])))
                 raise e
             raise _Desync(
-                at, f"expected the length of a name here and found {tok!r}") from None
+                at, lambda: _i18n.msg("eng.modeldb.length_expected", "expected the length of a name here and found {tok}", tok=repr(tok))) from None
         if length == 0:
             return ""
         before = self.i
@@ -338,19 +338,13 @@ class _Reader:
             del self.trail[:-6]
             return val
         self.i = before
-        e = _Desync(at, f"an attachment texture's sprite length is written as {tok!r} "
-                        f"here, and it is neither the 0 that says this attachment has "
-                        f"no sprite nor the length of a sprite path written after it. "
-                        f"A digit left glued to the 0 by a hand edit reads exactly like "
-                        f"this. Delete what follows the 0 at this spot and the file "
-                        f"reads", exact=True)
+        e = _Desync(at, lambda: _i18n.msg("eng.modeldb.sprite_length", "an attachment texture's sprite length is written as {tok} here, and it is neither the 0 that says this attachment has no sprite nor the length of a sprite path written after it. A digit left glued to the 0 by a hand edit reads exactly like this. Delete what follows the 0 at this spot and the file reads", tok=repr(tok)), exact=True)
         if len(tok) > 1 and tok[0] == "0":
             # ``01``: the 0 is there and something is glued to it - certain
             # enough to mend. A bare ``1`` might be anything, so it is not.
             line, col = _line_col(self.s, at)
             e.fix = (at + 1, at + len(tok), "",
-                     f"line {line}, column {col}: deleted a stray {tok[1:]!r} "
-                     f"glued to the 0 after an attachment texture")
+                     _i18n.msg("eng.modeldb.stray_glued_fix", "line {line}, column {col}: deleted a stray {stray} glued to the 0 after an attachment texture", line=line, col=col, stray=repr(tok[1:])))
         raise e
 
     def _blank_name(self, length: int) -> bool:
@@ -391,13 +385,13 @@ class _Reader:
             length = int(tok)
         except ValueError:
             raise _Desync(
-                at, f"expected the length of a name here and found {tok!r}") from None
+                at, lambda: _i18n.msg("eng.modeldb.length_expected", "expected the length of a name here and found {tok}", tok=repr(tok))) from None
         if length <= 0 or self._blank_name(length):
             return ""
         self._skip_ws()
         if self.i + length > self.n:
-            raise _Desync(at, f"a name is written as {length} characters long, and only "
-                              f"{self.n - self.i} are left in the file")
+            left = self.n - self.i
+            raise _Desync(at, lambda: _i18n.msg("eng.modeldb.name_past_end", "a name is written as {length} characters long, and only {left} are left in the file", length=length, left=left))
         val = self.s[self.i:self.i + length]
         self.i += length
         self.trail.append((at, length, val, self.i))
@@ -504,6 +498,11 @@ def _whole_group(text: str, start: int, what: str) -> Optional[Tuple[int, int, s
     return (fac_end, end, fac[1]) if end is not None else None
 
 
+def _list_name(what: str) -> str:
+    return (_i18n.msg("eng.modeldb.list_attachment", "attachment texture list") if what == "attachment"
+            else _i18n.msg("eng.modeldb.list_main", "main texture list"))
+
+
 def _skin_without_files(r: _Reader, g_at: int, clean: List[Tuple[str, int, int]],
                         what: str, e: _Desync) -> bool:
     """Name the commonest hand-edit in a texture list exactly, and how to mend it.
@@ -539,7 +538,7 @@ def _skin_without_files(r: _Reader, g_at: int, clean: List[Tuple[str, int, int]]
         return False
     donor = _whole_group(r.s, nxt[0], what)
     line = _line_col(r.s, g_at)[0]
-    e.at, e.exact, e.note = g_at, True, ""
+    e.at, e.exact, e.note = g_at, True, None
     if donor:
         # the files after that skin: a second set with no faction in front of
         # them means nothing was lost - the next faction's line has slipped up
@@ -549,30 +548,21 @@ def _skin_without_files(r: _Reader, g_at: int, clean: List[Tuple[str, int, int]]
         stray_end = _files_end(g, what)
         if stray_end is not None:
             n_end = donor[0]
-            e.what = (f"the faction lines in this {what} texture list have slipped: "
-                      f"{fac[1]!r} is followed straight by {nxt[1]!r}, and below that a "
-                      f"second texture and normal map stand with no faction in front of "
-                      f"them. Move the {nxt[1]!r} line down one skin, past the first "
-                      f"texture and normal map, and the list reads")
+            e.what = lambda: _i18n.msg("eng.modeldb.lines_slipped", "the faction lines in this {list} have slipped: {fac} is followed straight by {next}, and below that a second texture and normal map stand with no faction in front of them. Move the {next} line down one skin, past the first texture and normal map, and the list reads", list=_list_name(what), fac=repr(fac[1]), next=repr(nxt[1]))
             e.fix = (fac_end, donor[1], r.s[n_end:donor[1]] + r.s[fac_end:n_end],
-                     f"line {line}: in the {what} textures of {r.entry!r} the {nxt[1]!r} line "
-                     f"had slipped above the files of {fac[1]!r}; moved it back down")
+                     _i18n.msg("eng.modeldb.lines_slipped_fix", "line {line}: in the {list} of {name} the {next} line had slipped above the files of {fac}; moved it back down", line=line, list=_list_name(what), name=repr(r.entry), next=repr(nxt[1]), fac=repr(fac[1])))
             return True
-    follows = f"the {nxt[1]!r} skin" if donor else "whatever comes after the list"
+    follows = (_i18n.msg("eng.modeldb.follows_skin", "the {next} skin", next=repr(nxt[1])) if donor
+               else _i18n.msg("eng.modeldb.follows_end", "whatever comes after the list"))
     if donor is None:
         if not clean:
             return False
         d_fac, d_fac_end, d_end = clean[-1]
         donor = (d_fac_end, d_end, d_fac)
     d_fac_end, d_end, d_fac = donor
-    e.what = (f"the {what} texture list names the faction {fac[1]!r} and gives it no texture "
-              f"or normal map - straight after it comes {follows}. A skin's three file lines "
-              f"deleted by hand, with its faction line left behind, reads exactly like this. "
-              f"Give {fac[1]!r} its texture and normal map back, or delete its line and lower "
-              f"the count above the list by one")
+    e.what = lambda: _i18n.msg("eng.modeldb.skin_no_files", "the {list} names the faction {fac} and gives it no texture or normal map - straight after it comes {follows}. A skin's three file lines deleted by hand, with its faction line left behind, reads exactly like this. Give {fac} its texture and normal map back, or delete its line and lower the count above the list by one", list=_list_name(what), fac=repr(fac[1]), follows=follows)
     e.fix = (fac_end, fac_end, r.s[d_fac_end:d_end],
-             f"line {line}: in the {what} textures of {r.entry!r}, {fac[1]!r} had no texture or "
-             f"normal map, so it was given the ones {d_fac!r} has")
+             _i18n.msg("eng.modeldb.skin_no_files_fix", "line {line}: in the {list} of {name}, {fac} had no texture or normal map, so it was given the ones {donor} has", line=line, list=_list_name(what), name=repr(r.entry), fac=repr(fac[1]), donor=repr(d_fac)))
     return True
 
 
@@ -627,10 +617,7 @@ def _read_entry(r: _Reader, pad: bool = False) -> ModelEntry:
                 # the reader into the NEXT field entirely, and everything it
                 # says after that is about the wrong place. Say which count.
                 line, col = _line_col(r.s, cnt_at)
-                e.note = (f" This entry's {what} texture list says it holds {cnt}"
-                          f" (line {line}, column {col}) and only {k} read cleanly,"
-                          f" so that count is the first number to check: a texture"
-                          f" removed without lowering it reads exactly like this.")
+                e.note = lambda: _i18n.msg("eng.modeldb.list_count", "This entry's {list} says it holds {count} (line {line}, column {col}) and only {read} read cleanly, so that count is the first number to check: a texture removed without lowering it reads exactly like this.", list=_list_name(what), count=cnt, line=line, col=col, read=k)
                 raise
             out.append(Texture(fac, tex, nrm, spr))
             clean.append((fac, fac_end, r.i))
@@ -688,14 +675,9 @@ def _suspect(text: str, r: "_Reader") -> str:
         if "\n" in val:
             start = end - length
             rest = text[start:text.index("\n", start)].rstrip()
-            return (f" The name at line {line} column {col} says it is {length} "
-                    f"characters long and so runs off the end of its own line - that "
-                    f"number is the likely culprit, and the rest of that line "
-                    f"measures {len(rest)}.")
+            return _i18n.msg("eng.modeldb.name_runs_off", "The name at line {line} column {col} says it is {length} characters long and so runs off the end of its own line - that number is the likely culprit, and the rest of that line measures {rest}.", line=line, col=col, length=length, rest=len(rest))
         if end < r.n and not text[end].isspace():
-            return (f" The name at line {line} column {col} says it is {length} "
-                    f"characters long and reads {val!r}, which stops in the middle of "
-                    f"the word after it - that number is the likely culprit.")
+            return _i18n.msg("eng.modeldb.name_mid_word", "The name at line {line} column {col} says it is {length} characters long and reads {val}, which stops in the middle of the word after it - that number is the likely culprit.", line=line, col=col, length=length, val=repr(val))
     return ""
 
 
@@ -713,15 +695,13 @@ def _desync_message(text: str, r: "_Reader", e: "_Desync", n: int) -> str:
     """
     line, col = _line_col(text, e.at)
     who = f" ({r.entry!r})" if r.entry else ""
+    at = {"n": n + 1, "who": who, "line": line, "col": col, "what": e.what(), "here": _snippet(text, e.at)}
     if e.exact:
-        return (f"Reading model entry #{n + 1}{who} it stopped at line {line}, "
-                f"column {col}: {e.what}. Here: {_snippet(text, e.at)}")
-    return (f"Reading model entry #{n + 1}{who} it stopped making sense at line {line}, "
-            f"column {col}: {e.what}. Every name in this file is stored as "
-            f"'<length> <name>', so one length that does not match the name after it "
-            f"shifts every field that follows by one and the read dies further down, "
-            f"on a word that is fine where it is."
-            f"{_suspect(text, r) or e.note} Here: {_snippet(text, e.at)}")
+        return _i18n.msg("eng.modeldb.stopped_at", "Reading model entry #{n}{who} it stopped at line {line}, column {col}: {what}. Here: {here}", **at)
+    hint = _suspect(text, r) or (e.note() if e.note else "")
+    if hint:
+        return _i18n.msg("eng.modeldb.stopped_hint", "Reading model entry #{n}{who} it stopped making sense at line {line}, column {col}: {what}. Every name in this file is stored as '<length> <name>', so one length that does not match the name after it shifts every field that follows by one and the read dies further down, on a word that is fine where it is. {hint} Here: {here}", hint=hint, **at)
+    return _i18n.msg("eng.modeldb.stopped", "Reading model entry #{n}{who} it stopped making sense at line {line}, column {col}: {what}. Every name in this file is stored as '<length> <name>', so one length that does not match the name after it shifts every field that follows by one and the read dies further down, on a word that is fine where it is. Here: {here}", **at)
 
 
 def _count_too_high(text: str, span: Tuple[int, int], count: int, held: int) -> ValueError:

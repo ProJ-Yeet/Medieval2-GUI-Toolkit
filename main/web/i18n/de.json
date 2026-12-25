@@ -1262,6 +1262,15 @@
   ],
   "mapgen.low_land": [
    "level"
+  ],
+  "eng.modeldb.name_past_end": [
+   "character"
+  ],
+  "eng.modeldb.name_runs_off": [
+   "character"
+  ],
+  "eng.modeldb.name_mid_word": [
+   "character"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Ein Charakter hat pro Typ ein Gefolgsmitglied; das ist also das, was ein neues ersetzt",
@@ -16287,5 +16296,27 @@
  },
  "core.repaired_itself": "Automatisch repariert: {summary}. Die alte Datei wurde gesichert, und du kannst die Reparatur im Verlauf rückgängig machen. Wenn du selbst kein Modell gelöscht hast, fehlt möglicherweise das Dateiende: Stelle dann stattdessen deine eigene Sicherung wieder her.",
  "eng.modeldb.count_too_high": "Die Anzahl der Modelle in Zeile {line}, Spalte {col} lautet {count}, und die Datei endet nach {held}. Wird ein Modell von Hand gelöscht, ohne diese Zahl zu verringern, sieht das genau so aus: Trage dort {held} ein, dann lässt sich die Datei lesen. Wenn kein Modell absichtlich gelöscht wurde, fehlt das Dateiende. Stelle dann stattdessen eine Sicherung wieder her",
- "eng.modeldb.count_too_high_note": "Zeile {line}, Spalte {col}: Die Anzahl der Modelle lautete {count}, und die Datei enthält {held}, deshalb steht dort jetzt {held}"
+ "eng.modeldb.count_too_high_note": "Zeile {line}, Spalte {col}: Die Anzahl der Modelle lautete {count}, und die Datei enthält {held}, deshalb steht dort jetzt {held}",
+ "eng.modeldb.number_expected": "hier wurde eine Zahl erwartet, gefunden wurde {tok}",
+ "eng.modeldb.two_numbers": "{tok} sind zwei Zahlen, {a} und {b}, zwischen denen das Leerzeichen fehlt. Ein fehlendes Feld an dieser Stelle verschiebt alles danach. Füge das Leerzeichen wieder ein, dann lässt sich die Datei lesen",
+ "eng.modeldb.two_numbers_fix": "Zeile {line}, Spalte {col}: {tok} wieder in {a} und {b} getrennt, das Leerzeichen dazwischen fehlte",
+ "eng.modeldb.stray_glued": "ein überflüssiges {stray} klebt an der {zero}, die angibt, dass dieses Attachment kein Sprite hat, wahrscheinlich ein Rest einer Handbearbeitung. Lösche es, dann lässt sich die Datei lesen",
+ "eng.modeldb.stray_glued_fix": "Zeile {line}, Spalte {col}: ein überflüssiges {stray} gelöscht, das nach einer Attachment-Textur an der 0 klebte",
+ "eng.modeldb.length_expected": "hier wurde die Länge eines Namens erwartet, gefunden wurde {tok}",
+ "eng.modeldb.sprite_length": "als Sprite-Länge einer Attachment-Textur steht hier {tok}. Das ist weder die 0, die angibt, dass dieses Attachment kein Sprite hat, noch die Länge eines danach angegebenen Sprite-Pfads. Eine Ziffer, die bei einer Handbearbeitung an der 0 kleben blieb, sieht genau so aus. Lösche an dieser Stelle, was nach der 0 steht, dann lässt sich die Datei lesen",
+ "eng.modeldb.list_main": "Haupttexturliste",
+ "eng.modeldb.list_attachment": "Attachment-Texturliste",
+ "eng.modeldb.lines_slipped": "in dieser Texturliste ({list}) sind die Fraktionszeilen verrutscht: Auf {fac} folgt direkt {next}, und darunter stehen eine zweite Textur und Normalmap ohne Fraktion davor. Verschiebe die Zeile {next} um einen Skin nach unten, hinter die erste Textur und Normalmap, dann lässt sich die Liste lesen",
+ "eng.modeldb.lines_slipped_fix": "Zeile {line}: In der Texturliste ({list}) von {name} war die Zeile {next} über die Dateien von {fac} gerutscht; sie wurde wieder nach unten verschoben",
+ "eng.modeldb.skin_no_files": "die Texturliste ({list}) nennt die Fraktion {fac}, gibt ihr aber keine Textur und keine Normalmap. Direkt danach kommt {follows}. Wenn die drei Dateizeilen eines Skins von Hand gelöscht werden und seine Fraktionszeile stehen bleibt, sieht das genau so aus. Gib {fac} die Textur und die Normalmap zurück, oder lösche die Zeile und verringere die Anzahl über der Liste um eins",
+ "eng.modeldb.follows_skin": "der Skin von {next}",
+ "eng.modeldb.follows_end": "das, was nach der Liste steht",
+ "eng.modeldb.skin_no_files_fix": "Zeile {line}: In der Texturliste ({list}) von {name} hatte {fac} keine Textur und keine Normalmap und hat deshalb die von {donor} bekommen",
+ "eng.modeldb.list_count": "Die Texturliste ({list}) dieses Eintrags gibt {count} an (Zeile {line}, Spalte {col}), aber nur {read} ließen sich fehlerfrei lesen. Prüfe zuerst diese Anzahl: Genau so sieht es aus, wenn eine Textur entfernt und die Anzahl nicht verringert wurde.",
+ "eng.modeldb.stopped_at": "Das Lesen von Modelleintrag #{n}{who} endete in Zeile {line}, Spalte {col}: {what}. Hier: {here}",
+ "eng.modeldb.name_past_end": "ein Name ist mit {length} Zeichen Länge angegeben, aber in der Datei sind nur noch {left} übrig",
+ "eng.modeldb.name_runs_off": "Der Name in Zeile {line}, Spalte {col} ist mit {length} Zeichen Länge angegeben und reicht damit über das Ende seiner Zeile hinaus. Wahrscheinlich ist diese Zahl falsch; der Rest der Zeile ist {rest} Zeichen lang.",
+ "eng.modeldb.name_mid_word": "Der Name in Zeile {line}, Spalte {col} ist mit {length} Zeichen Länge angegeben und lautet damit {val}, was mitten im nächsten Wort endet. Wahrscheinlich ist diese Zahl falsch.",
+ "eng.modeldb.stopped": "Beim Lesen von Modelleintrag #{n}{who} passte ab Zeile {line}, Spalte {col} nichts mehr zusammen: {what}. Jeder Name in dieser Datei wird als '<length> <name>' gespeichert (Länge, dann Name). Wenn eine Länge nicht zum folgenden Namen passt, verschiebt sich jedes nachfolgende Feld um eins, und das Lesen scheitert weiter unten an einem Wort, das dort völlig richtig steht. Hier: {here}",
+ "eng.modeldb.stopped_hint": "Beim Lesen von Modelleintrag #{n}{who} passte ab Zeile {line}, Spalte {col} nichts mehr zusammen: {what}. Jeder Name in dieser Datei wird als '<length> <name>' gespeichert (Länge, dann Name). Wenn eine Länge nicht zum folgenden Namen passt, verschiebt sich jedes nachfolgende Feld um eins, und das Lesen scheitert weiter unten an einem Wort, das dort völlig richtig steht. {hint} Hier: {here}"
 }

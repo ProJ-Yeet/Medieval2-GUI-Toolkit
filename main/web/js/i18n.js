@@ -190,16 +190,22 @@ function i18nFromServer(obj){
   if(!obj||typeof obj!=='object'||!obj._i18n)return obj;
   const marks=obj._i18n; delete obj._i18n;
   if(I18N.isSource)return obj;
-  const swap=s=>{
+  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+  const swap=(s,d)=>{
     const m=marks[s]; if(!m)return s;
-    const [id,params]=m;
+    const [id,given]=m, params={};
+    // a parameter can be a message itself: "{file} could not be read. {e}"
+    for(const k of Object.keys(given||{})){
+      const x=given[k];
+      params[k]=typeof x==='string'&&d<4&&own(marks,x)?swap(x,d+1):x;
+    }
     const have=I18N.pseudo?Object.prototype.hasOwnProperty.call(I18N.en,id)
       :Object.prototype.hasOwnProperty.call(I18N.cat,id);
     if(!have)return s;
     // a message with a count carries {count}, and the catalogue holds a form per category
     const raw=I18N.pseudo?I18N.en[id]:I18N.cat[id];
-    if(raw&&typeof raw==='object'&&params&&typeof params.count==='number')return ttN(id,params.count,params);
-    return tt(id,params||{});
+    if(raw&&typeof raw==='object'&&typeof params.count==='number')return ttN(id,params.count,params);
+    return tt(id,params);
   };
   const walk=(v,d)=>{
     if(d>12||!v||typeof v!=='object')return;
@@ -207,7 +213,7 @@ function i18nFromServer(obj){
       const x=v[k];
       // own keys only: a reply holding the word "constructor" found Object's own
       // function under marks[x], and swap() threw on it
-      if(typeof x==='string'){if(Object.prototype.hasOwnProperty.call(marks,x))v[k]=swap(x);}
+      if(typeof x==='string'){if(own(marks,x))v[k]=swap(x,0);}
       else if(x&&typeof x==='object')walk(x,d+1);
     }
   };
