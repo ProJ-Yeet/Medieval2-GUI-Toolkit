@@ -2619,7 +2619,7 @@ const UI_SCALES=[60,70,75,80,85,90,95,100,110,125,150];
 /* Until somebody picks a size: 100%, and 150% in a window as wide as a 4K screen
    that Windows does not enlarge itself, where 100% is too small to read. */
 const uiScaleNow=()=>+((state.settings||{}).ui_scale)||(innerWidth>=3000?150:100);
-addEventListener('resize',()=>{
+window.addEventListener('resize',()=>{
   if(document.documentElement.style.getPropertyValue('--uiz')!==String(uiScaleNow()/100)) uiScaleApply();
 });
 function uiScaleApply(){
