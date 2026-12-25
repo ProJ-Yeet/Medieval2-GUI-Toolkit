@@ -341,7 +341,7 @@ function edPrevBar(){
   const el = document.getElementById('edPrevBar');
   if(!el) return;
   const list = edPrevEntries(), cur = edPrevEntry(), min = !!(state.ed && state.ed.prevMin);
-  el.innerHTML = `<b>3D</b>
+  el.innerHTML = `<div class="edprevwhat"><b>3D</b>
     ${list.length > 1
       ? `<select title="${ttA('editor.which_of_this_units_battle_model')}"
            onchange="edPrevPick(this.value)">${edPrevLineOn() ? `<option value="" selected disabled>${tt('editor.line_pick_one')}</option>` : ''}${list.map(n =>
@@ -349,8 +349,7 @@ function edPrevBar(){
       : `<span class="count" title="${esc(cur)}">${esc(cur || tt('editor.no_entry'))}</span>`}
     ${edPrevLineOn() ? '' : edPrevArmourHtml(cur)}
     ${edPrevLineHtml()}
-    ${edPrevEngineHtml()}
-    <span class="sp"></span>
+    ${edPrevEngineHtml()}</div>
     <button onclick="edPrevFull()" title="${ttA('editor.full_screen_esc_comes_back')}">&#10530;</button>
     <button onclick="edPrevMin()" title="${min?tt('editor.unfold_the_preview'):tt('editor.fold_the_preview_away')}"
       >${min?'&#9656;':'&#9662;'}</button>

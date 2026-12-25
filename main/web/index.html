@@ -274,7 +274,15 @@
   .modal .mbody{padding:16px}
   .modal .foot{padding:12px 16px;border-top:1px solid var(--edge);display:flex;gap:8px;justify-content:flex-end;
     align-items:center;position:sticky;bottom:0;background:var(--panel)}
+  /* the texts beside them take the second line, not the buttons */
+  .modal .foot button{white-space:nowrap}
   label.chk.cleanerbox{max-width:52%;line-height:1.35}
+  /* half a screen: it takes a line of its own over the buttons, which German fills by themselves */
+  @container page (max-width:1100px){
+    .modal .foot:has(>.cleanerbox){flex-wrap:wrap}
+    .modal .foot>label.chk.cleanerbox{flex:1 1 100%;order:-1;max-width:none}
+    .modal .foot>button.danger:first-child{margin-right:auto}
+  }
   fieldset{border:1px solid var(--edge);border-radius:8px;margin:0 0 14px;padding:10px 12px}
   legend{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:0 6px}
   .radio-row label{display:block;margin:4px 0;cursor:pointer}
@@ -693,8 +701,9 @@
   .v3side{flex:0 1 330px;min-width:260px;display:flex;flex-direction:column;gap:10px;
     max-height:calc(62vh / var(--uiz));overflow:auto}
   /* docked in a side panel: one narrow column, canvas on top of its controls */
-  .v3wrap.dock{flex-direction:column;gap:8px;height:100%}
-  .v3wrap.dock .v3stage{flex:1 1 auto;min-width:0;min-height:240px}
+  /* nowrap: a column that may wrap is as wide as its widest line, not as its box */
+  .v3wrap.dock{flex-direction:column;flex-wrap:nowrap;gap:8px;height:100%}
+  .v3wrap.dock .v3stage{flex:1 1 240px;min-width:0;min-height:240px}
   .v3wrap.dock .v3side{flex:0 0 auto;min-width:0;max-height:calc(34vh / var(--uiz))}
   .v3wrap.dock .v3hint{font-size:10px}
   /* The grab bar between the canvas and its controls, the horizontal twin of
@@ -725,9 +734,13 @@
   .edprev.min .edprevbody{display:none}
   .edprevbar{display:flex;gap:6px;align-items:center;font-size:12px}
   .edprevbar .sp{flex:1}
+  /* what is drawn, on as many rows as it needs; the window buttons after it stay
+     at the end of the first */
+  .edprevwhat{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .edprevwhat~button{align-self:flex-start}
   .edprevbar select{font:inherit;font-size:11.5px;background:var(--panel2);color:var(--ink);
-    border:1px solid var(--edge);border-radius:5px;padding:2px 5px;max-width:170px}
-  .edprevbar button{padding:2px 7px;font-size:12px;line-height:18px}
+    border:1px solid var(--edge);border-radius:5px;padding:2px 5px;max-width:170px;min-width:0}
+  .edprevbar button{padding:2px 7px;font-size:12px;line-height:18px;white-space:nowrap}
   .edprevbar .count{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .edprevbody{flex:1 1 auto;min-height:0;overflow:auto}
   /* full screen: the browser paints the backdrop, so the panel has to own its
@@ -953,10 +966,10 @@
     padding:0 4px;line-height:15px;white-space:nowrap}
   .v3part{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:12.5px;
     border-bottom:1px solid var(--edge)}
-  .v3part.v3var{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
-  .v3part.v3var .v3nm{display:flex;align-items:center;gap:6px}
+  .v3part.v3var{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+  .v3part.v3var .v3nm{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
   .v3part.v3var select{grid-column:2;font:inherit;font-size:12px;background:var(--panel2);
-    color:var(--ink);border:1px solid var(--edge);border-radius:5px;padding:3px 6px;max-width:190px}
+    color:var(--ink);border:1px solid var(--edge);border-radius:5px;padding:3px 6px;max-width:min(190px,100%)}
   .v3part.v3var .count{grid-column:1/-1}
   .v3part .v3nm{font-weight:600}
   .v3part .count{font-size:11px;color:var(--dim)}
@@ -1120,11 +1133,21 @@
     .cmworkspace .cmpalcol{flex-basis:150px;min-width:120px}
     .cmworkspace .cmstage{min-width:180px}
   }
+  /* the width at which .cmwrap (below) puts the side under the map: the page
+     scrolls then. Kept at the window's height, the side ran on over the bar;
+     the bar stays at the window's foot, where Undo and Review & save are. */
+  @container page (max-width:1000px){
+    .cmworkspace,body.topshut .cmworkspace{height:auto;min-height:0}
+    .cmworkspacehead{position:sticky;bottom:-16px;z-index:7}   /* over the page's own foot */
+    /* the palette lies over the map, not beside it: its width as a height hid the colours */
+    .cmworkspace .cmpalcol{flex:0 0 auto;max-height:calc(34vh / var(--uiz))}
+    .cmpallay,.cmpalcol .cppal{flex-direction:row;flex-wrap:wrap}
+    .cmpalcol .cprg,.cmpalcol .cpsw2{width:auto}
+  }
   @container page (max-width:760px){
-    .cmworkspace{height:auto;min-height:0}
     .cmworkspace .cmwrap{flex-wrap:wrap}
     .cmworkspace .cmstage{height:calc(55vh / var(--uiz));min-height:300px}
-    .cmworkspace .cmside{flex:1 1 100% !important;max-height:calc(65vh / var(--uiz))}
+    .cmworkspace .cmside{flex:1 1 100% !important}
     .cmworkspace .cmside.hid{flex:0 0 40px !important}
     .cmworkspacehead>.cmworkstate{border-left:0;padding-left:0}
     .cmhelp>div{position:fixed;left:12px;right:12px;bottom:65px;width:auto;max-width:none;max-height:calc(65vh / var(--uiz));overflow:auto}
@@ -1218,11 +1241,12 @@
      the gesture is a turn rather than a pan. */
   #cm3Canvas{cursor:grab;touch-action:none}
   #cm3Canvas:active{cursor:grabbing}
-  /* On the right, because the layer stack and the readout own the left and the
-     toolbar owns the top. Capped and scrolling for the same reason the stack
-     is: a short stage must not lose the Fit button off the bottom. */
-  .cm3card{position:absolute;right:8px;top:8px;z-index:6;width:238px;
-    max-width:calc(100% - 16px);max-height:calc(100% - 60px);overflow:auto;
+  /* On the right, because the layer stack and the readout own the left, and at
+     the foot, because the toolbar owns the top as far as it reaches: over it,
+     the card hid the 3D button that shuts it. Capped and scrolling for the same
+     reason the stack is: a short stage must not lose the Fit button. */
+  .cm3card{position:absolute;right:8px;bottom:38px;z-index:6;width:238px;
+    max-width:calc(100% - 16px);max-height:calc(100% - 138px);overflow:auto;
     background:rgba(10,12,16,.94);border:1px solid var(--edge);border-radius:8px;
     padding:8px 9px;box-shadow:0 8px 26px rgba(0,0,0,.45);font-size:12px}
   .cm3card[hidden]{display:none}
@@ -1864,7 +1888,7 @@
   .cspanel{display:flex;flex-direction:column;gap:9px;border:1px solid var(--edge);
     border-radius:7px;padding:8px 9px;background:var(--panel2);font-size:11.5px}
   .cshead{display:flex;flex-direction:column;gap:2px}
-  .csrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .csrow2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .cspanel select,.cspanel input{font:inherit;font-size:11.5px;padding:3px 6px;
     border-radius:6px;border:1px solid var(--edge);background:var(--panel);
     color:var(--ink);min-width:0}
@@ -2431,13 +2455,12 @@
   .gfcard{border:1px solid var(--edge);border-radius:8px;background:var(--panel);padding:9px 11px 11px;
     margin-bottom:9px}
   /* Cards that are one drop-down each, sitting on one line - see GF_PAIRS.
-     `--gfn` is how many are on this row; the fallbacks below are for a window
-     too narrow to give each of them a usable box. */
+     `--gfn` is how many are on this row, and fewer where that leaves a card
+     under 200px: the form's own width decides, which the 3D column beside it
+     cuts whatever the window has. */
   .gfpair{display:grid;gap:0 9px;align-items:stretch;
-    grid-template-columns:repeat(var(--gfn,2),minmax(0,1fr))}
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,max(200px,(100% - (var(--gfn,2) - 1)*9px)/var(--gfn,2))),1fr))}
   .gfpair>.gfcard{min-width:0}
-  @container page (max-width:1250px){.gfpair{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @container page (max-width:780px){.gfpair{grid-template-columns:minmax(0,1fr)}}
   .gfcard.changed{border-color:var(--accent)}
   .gfcard.gone{opacity:.55}
   .gfcard.gone .gfhead .t{text-decoration:line-through}
@@ -2465,6 +2488,7 @@
   .gfpart.w3 input,.gfpart.w3 select{width:210px}
   .gfpart.grow{flex:1;min-width:190px}
   .gfpart.grow input,.gfpart.grow select{width:100%}
+  .gfpart input,.gfpart select{max-width:100%}
   .gfcombo{display:flex;gap:4px;align-items:stretch}
   .gfbrowse{flex:0 0 auto;padding:0 8px;font-size:13px;line-height:1}
   /* ---- the soldier-model picker ---- */
@@ -2755,6 +2779,7 @@
     display:flex;align-items:center;gap:8px}
   .bsec>h4 .n{color:var(--accent);font-weight:600}
   .bsec>h4 button{margin-left:auto;padding:3px 8px;font-size:11.5px}
+  .bsec .tags .opt{white-space:nowrap}
   .bnote{font-size:11.5px;color:var(--dim);margin:4px 0 0}
   .badge.good{color:var(--good);border-color:var(--good)}
   /* ---- "used by" grid under a bmdb entry ---- */
@@ -2897,6 +2922,7 @@
   .eduband label.chk{flex-direction:row;align-items:center;gap:6px}
   .eduband input[type=number]{width:80px}
   .eduband input{width:110px}
+  .eduband input[type=checkbox]{width:auto}
   .edusample{margin:8px 0 6px;padding:7px 9px;background:#0d0f13;border:1px solid var(--edge);
     border-radius:6px;overflow-x:auto}
   .edusample code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;
@@ -2971,6 +2997,13 @@
   .vcrow .vccopy{padding:2px 7px;font-size:10.5px;white-space:nowrap}
   .vcrow .vca{flex:0 0 110px;text-align:right}
   .vcrow .vca button{padding:3px 8px;font-size:11.5px}
+  /* narrow windows: the unit takes a line of its own, the two halves the next */
+  @container page (max-width:1100px){
+    .vcrow{flex-wrap:wrap}
+    .vcrow .vcu{flex:1 0 calc(100% - 234px)}
+    .vcrow .vca{order:1}
+    .vcrow .vcn{order:2}
+  }
   /* ---- requires clauses ---- */
   .clausebar{display:flex;gap:8px;align-items:center;min-width:0}
   .clausebar .sum{background:none;border:none;padding:0;max-height:none;overflow:visible;
@@ -3471,7 +3504,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 .sxcslist{max-height:calc(60vh / var(--uiz));overflow:auto;margin-top:6px}
   .sxcsrow{display:block;padding:2px 0;overflow-wrap:anywhere}
   .trgrid{display:grid;grid-template-columns:170px 1fr;gap:6px 10px;align-items:center}
-  .trgrid input,.trgrid select{width:100%}
+  .trgrid input:not([type=checkbox]),.trgrid select{width:100%}
   .trhint{font-size:11px;margin-top:3px}
   /* 38: campaign constants. One row a tag - name, the type the file declares,
      the box, then whatever the mod's comment or the archive says about it */
@@ -3858,6 +3891,10 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
     .armbarbreak{display:none}
     .armmid{gap:4px}
     .armfoot{max-height:calc(20vh / var(--uiz))}
+    /* more bars than room (Reskin): the column scrolls rather than losing its end */
+    .armmid{overflow:auto}
+    .armreskin{width:100%;min-width:0}
+    .armreskin>.armexpwarn:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   }
   /* the UV editor's Sheet and M2 view: one pair, a click anywhere on it swaps */
   .armuvpair{cursor:pointer}
@@ -3922,11 +3959,16 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   .armoptrow{display:flex;gap:6px;align-items:center;margin:3px 0}
   .armoptreport{margin-top:10px;padding:8px;border:1px solid var(--edge);border-radius:6px;display:flex;flex-direction:column;gap:4px}
   /* 100m: the UV editor */
-  .armuvpanel{position:absolute;left:8px;top:44px;z-index:6;background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:6px;max-width:calc(100% - 16px)}
+  .armuvpanel{position:absolute;left:8px;top:44px;z-index:6;background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:6px;max-width:calc(100% - 16px);
+    max-height:calc(100% - 52px);overflow:auto;display:flex;flex-direction:column}
+  .armuvpanel>*{flex:none}
   .armuvhead,.armuvbar{display:flex;gap:6px;align-items:center;margin-bottom:4px;font-size:12px;flex-wrap:wrap}
   .armuvbar select{max-width:200px}
-  #armUvCanvas{display:block;width:460px;height:460px;max-width:100%;cursor:crosshair;outline:none;border-radius:4px}
+  /* the sheet gives way to the height there is, square, so the whole of it shows */
+  .armuvpanel>#armUvCanvas{flex:0 1 460px;min-height:200px;align-self:flex-start;max-width:100%;cursor:crosshair;outline:none;border-radius:4px}
   .armuvhint{max-width:460px;margin-top:4px}
+  /* a low window: the editor stands over the page, the view under it is too low for a sheet */
+  @media (max-height:760px){.armuvpanel{position:fixed;top:8px;z-index:40;max-height:calc(100vh / var(--uiz) - 16px)}}
   /* 100l: the Textures tab */
   .armtexctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
   .armtexctl input{width:260px}
@@ -3988,6 +4030,12 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   .armdetailbar{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;
     background:rgba(20,23,28,.86);border:1px solid var(--edge);border-radius:7px;padding:5px 8px;font-size:12.5px}
   .armimp{padding:14px 16px;display:flex;flex-direction:column;gap:8px;max-height:calc(84vh / var(--uiz))}
+  /* on a low window the list gives way, not the tabs over it or a box written in */
+  .armimp>.mftabs,.armimp>textarea{flex:none}
+  #armImpBody,#armLibPick{display:flex;flex-direction:column;min-height:0}
+  #armImpBody>*,#armLibPick>*{flex:none}
+  #armImpBody>#armLibPick,#armImpBody .armimprows{flex:0 1 auto}
+  #armImpBody .armimprows{min-height:120px}
   .armimpctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   .armimpctl input{flex:1;min-width:160px}
   .armimprows{overflow:auto;max-height:calc(52vh / var(--uiz));border:1px solid var(--edge);border-radius:7px;padding:4px}
@@ -4085,6 +4133,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   .armwide{width:320px;max-width:100%}
   /* 95l: the asset library (armlib.js) */
   .armlib{display:flex;flex-direction:column;gap:8px}
+  .armlib,.armtex{padding:14px 16px}
   /* 99o: saved sessions and their backups */
   .armsesslist{display:flex;flex-direction:column;gap:3px;max-height:calc(30vh / var(--uiz));overflow:auto}
   .armsessrow{display:flex;gap:8px;align-items:center;padding:4px 6px;border:1px solid var(--edge);border-radius:6px;background:var(--panel2);flex-wrap:wrap}
@@ -4226,7 +4275,19 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
   .armnormrow{flex-wrap:wrap}
   .armpathrow{display:flex;gap:6px}
   .armpathrow input{flex:1}
-  @container page (max-width:1100px){.armgrid{grid-template-columns:1fr;height:auto}.armview{min-height:380px}.armgrip{display:none}}
+  /* half a screen: the model above, the two side panels next to each other under it;
+     with both folded to strips the model stands between them */
+  @container page (max-width:1100px){
+    .armgrid{height:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .armgrid.lshut{grid-template-columns:34px minmax(0,1fr)}
+    .armgrid.rshut{grid-template-columns:minmax(0,1fr) 34px}
+    .armgrid.lshut.rshut{grid-template-columns:34px minmax(0,1fr) 34px}
+    .armgrid:not(.lshut.rshut)>.armmid{grid-column:1/-1;order:-1}
+    .armgrid:not(.lshut.rshut)>.armleft,.armgrid:not(.lshut.rshut)>.armright{height:calc(60vh / var(--uiz));min-height:300px}
+    .armview{min-height:max(380px,calc(48vh / var(--uiz)))}
+    .armview:has(>.armuvpanel){min-height:max(380px,calc(72vh / var(--uiz)))}
+    .armgrip{display:none}
+  }
   /* 88o: script-specific Windows fonts, also shared by the later CJK locales.
      Keep monospace declarations on paths and source editors intact. */
   html:lang(zh){--ui-font:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif}

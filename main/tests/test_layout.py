@@ -81,11 +81,36 @@ print("\n== every window size, from a small laptop to 4K (2026-12-25) ==")
 check("a strip too long for the page goes on in a second row", re.search(r"\.mftabs\{[^}]*flex-wrap:wrap\}", css) is not None)
 forgets = [d for d in re.findall(r"[\w-]+:[^;{}\n]*\d+v[hw][^;{}\n]*", css) if "--uiz" not in d]
 check(f"no height or width in the page forgets the interface size {forgets[:3]}", not forgets)
-js = {f: (ROOT / "web" / "js" / f"{f}.js").read_text(encoding="utf-8") for f in ("core", "settings", "armview")}
+js = {f: (ROOT / "web" / "js" / f"{f}.js").read_text(encoding="utf-8") for f in ("core", "settings", "armview", "armanim", "editor")}
 check("until a size is picked, a window as wide as a 4K screen is drawn at 150%",
       "ui_scale)||(innerWidth>=3000?150:100)" in js["core"] and "p===uiScaleNow()" in js["settings"])
 check("the Armory's tools start folded where the window is too short for them and the view",
-      "armory_foot_shut ?? innerHeight < 760" in js["armview"])
+      "armory_foot_shut ?? globalThis.innerHeight < 760" in js["armview"])
+check("and so does its animations window, which would cover the model",
+      "{open: !(globalThis.innerHeight < 760)," in js["armanim"])
+
+print("\n== opened things: units, buildings, the Armory and its dialogs (2026-12-25) ==")
+# a flex or grid column that names a scroller lets it shrink to nothing: whatever
+# has to stay readable says flex:none, and the list beside it gives way instead
+check("the 3D column's window buttons stay on its bar, whatever else stands there",
+      'class="edprevwhat"' in js["editor"] and re.search(r"\.edprevwhat\{flex:1 1 0;min-width:0;[^}]*flex-wrap:wrap", css) is not None)
+check("on a low window a dialog's list gives way, not its tabs or the box written in",
+      ".armimp>.mftabs,.armimp>textarea{flex:none}" in css)
+half = re.search(r"@container page \(max-width:1100px\)\{\s*\.armgrid\{height:auto.*?\n  \}", css, re.S)
+check("half a screen: the Armory's model stands above its two panels, folded sides or not",
+      half is not None and "order:-1" in half.group(0)
+      and all(f".armgrid{side}{{grid-template-columns:" in half.group(0) for side in (".lshut", ".rshut", ".lshut.rshut")))
+check("the UV editor's sheet takes the height its view has", ".armuvpanel>#armUvCanvas{flex:0 1 460px" in css)
+check("cards on one row are counted by the form's width, which the 3D column cuts",
+      re.search(r"\.gfpair\{[^}]*repeat\(auto-fit,", css) is not None)
+check("and no field is wider than its card", ".gfpart input,.gfpart select{max-width:100%}" in css)
+check("the map stacked over its panel has the page's height, not the window's, with its bar at the foot",
+      re.search(r"@container page \(max-width:1000px\)\{\s*\.cmworkspace,body\.topshut \.cmworkspace\{height:auto;min-height:0\}"
+                r"\s*\.cmworkspacehead\{position:sticky;bottom:-16px", css) is not None)
+card = re.search(r"\.cm3card\{([^}]*)\}", css).group(1)
+check("the map's 3D card stands at the foot, off the toolbar and its 3D button", "bottom:38px" in card and "top:" not in card)
+check("the city and castle comparison goes on two lines where one is too long",
+      re.search(r"@container page \(max-width:1100px\)\{\s*\.vcrow\{flex-wrap:wrap\}", css) is not None)
 
 print(f"\n{sum(ok)}/{len(ok)} checks passed")
 print("ALL PASSED" if all(ok) else "SOME FAILED")

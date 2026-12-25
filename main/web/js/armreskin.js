@@ -92,7 +92,7 @@ function armReskinHtml(){
   const entries = armReskinEntries(), dyed = Object.keys(armReskinDyes()).length;
   const p = r.plan;
   return `<div class="armreskin" id="armReskin">
-    <div class="armexpwarn"><b>${tt('armory.reskin_title')}</b> ${tt('armory.reskin_banner')} ${tt('armory.reskin_locked')}</div>
+    <div class="armexpwarn" title="${ttA('armory.reskin_banner')} ${ttA('armory.reskin_locked')}"><b>${tt('armory.reskin_title')}</b> ${tt('armory.reskin_banner')} ${tt('armory.reskin_locked')}</div>
     <div class="armexprow"><label>${tt('armory.reskin_entry')}<select onchange="armReskinSet('key',this.value);armReskinFactions()">${entries.map(a =>
       `<option value="${esc(armAssetKey(a))}"${armAssetKey(a) === r.key ? ' selected' : ''}>${esc(a.entry)} (${esc(a.mod)})</option>`).join('')}</select></label>
       <span class="count">${tt('armory.reskin_from', {faction: fl(armReskinSource()) || '-'})} · ${ttN('armory.reskin_dyed', dyed)}</span>

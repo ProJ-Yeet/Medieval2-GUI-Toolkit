@@ -16,7 +16,8 @@
    to a bone the skeleton has not got goes with the pelvis and is named.
    ========================================================================= */
 
-function armAnim(){ return ARM.anim = ARM.anim || {open: true, list: null, asset: '', skel: '', key: '', find: '',
+// a low window opens with it folded: it would cover the model
+function armAnim(){ return ARM.anim = ARM.anim || {open: !(globalThis.innerHeight < 760), list: null, asset: '', skel: '', key: '', find: '',
   data: null, t: 0, playing: true, speed: 1, err: '', geos: new Map()}; }
 
 function armAnimEntries(){ return armProj().assets.filter(a => a.kind === 'entry'); }
