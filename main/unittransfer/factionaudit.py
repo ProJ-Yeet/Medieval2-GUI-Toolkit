@@ -63,6 +63,7 @@ from . import factionclone as fc
 from . import factions as fac
 from . import flatrecord as fr
 from . import keyblock as kb
+from . import gamepack
 from . import i18n as _i18n
 
 ENCODING = fc.ENCODING
@@ -148,9 +149,11 @@ def _tok_set(value: str) -> List[str]:
     return [t.strip().lower() for t in value.split(";", 1)[0].split(",") if t.strip()]
 
 
-def _read(data: Path, rel: str, encoding: str = ENCODING) -> Optional[str]:
-    path = data / rel
-    if not path.is_file():
+def _read(mod, rel: str, encoding: str = ENCODING) -> Optional[str]:
+    """``data/<rel>`` as the game reads it for ``mod``: a mod without the file plays its
+    game's, and a faction that is not in that one is missing from it all the same."""
+    path = gamepack.lookup_own(rel, mod)
+    if path is None:
         return None
     try:
         return kb.to_newline(kb.read_text(path, encoding), "\n")
@@ -165,8 +168,8 @@ def _read(data: Path, rel: str, encoding: str = ENCODING) -> Optional[str]:
 class Census:
     """How often every file names every faction, read once.
 
-    Each attribute is ``None`` when its file is not on disk - "a rule with no
-    evidence reports nothing" (Locked decisions) - and otherwise a dict keyed by
+    Each attribute is ``None`` when its file is nowhere, in the mod or its game - "a rule
+    with no evidence reports nothing" (Locked decisions) - and otherwise a dict keyed by
     the lower-case slot. Nothing here is parsed twice: the EDU and the modeldb
     are the mod's own cached parses.
     """
@@ -196,24 +199,22 @@ class Census:
             except (fr.RecordError, OSError, UnicodeError) as e:
                 self.roster_error = str(e)
         else:
-            self.roster_error = (f"{getattr(mod, 'name', '?')} keeps no loose "
-                                 f"{fac.REL} - it is inside the game's .pack "
-                                 "archives until the mod is unpacked")
+            self.roster_error = fac.no_file_note(mod)
 
-        #: the mod's own loose sheets; a packed one is not here (no evidence)
+        #: the sheets the game reads for it; one found nowhere is not here (no evidence)
         self.sheets = fac.logo_sheets(mod)
         self._text(data)
-        self._name_pools(data)
-        self._characters(data)
+        self._name_pools()
+        self._characters()
         self._units()
-        self.edb = self._braced(_read(data, "export_descr_buildings.txt"), ("factions",))
-        self._accents(data)
-        self._strat_models(data)
+        self.edb = self._braced(_read(mod, "export_descr_buildings.txt"), ("factions",))
+        self._accents()
+        self._strat_models()
         self._skins()
-        self.populace = self._heads(_read(data, "descr_lbc_db.txt"), "faction")
-        self.navy = self._heads(_read(data, "descr_offmap_models.txt"), "faction")
-        self._banners(data)
-        self.standing = self._braced(_read(data, "descr_faction_standing.txt"),
+        self.populace = self._heads(_read(mod, "descr_lbc_db.txt"), "faction")
+        self.navy = self._heads(_read(mod, "descr_offmap_models.txt"), "faction")
+        self._banners()
+        self.standing = self._braced(_read(mod, "descr_faction_standing.txt"),
                                      ("factions", "exclude_factions"))
         self._campaigns()
 
@@ -227,7 +228,7 @@ class Census:
         txt = data / "text" / "expanded.txt"
         if txt.is_file():
             try:
-                body = kb.read_text(txt, "utf-16")
+                body = kb.read_text(txt, stringsbin.encoding_of(txt))
             except (OSError, UnicodeError):
                 body = None
             if body is not None:
@@ -236,7 +237,8 @@ class Census:
                                   for m in re.finditer(
                                       r"^[ \t]*\{([A-Za-z0-9_]+)\}([^\r\n]*)", body, re.M)}
                 return
-        pairs = stringsbin.load_pairs(stringsbin.bin_path_for(txt))
+        found = gamepack.lookup_own("text/expanded.txt.strings.bin", self.mod)
+        pairs = stringsbin.load_pairs(found) if found else None
         if pairs:
             self.text_source = "bin"
             self.text_keys = {k.upper(): v for k, v in pairs.items()}
@@ -249,9 +251,9 @@ class Census:
         tok = re.compile(r"(?<![A-Za-z0-9])" + re.escape(up) + r"(?![A-Za-z0-9])")
         return sum(1 for k in self.text_keys if k != up and tok.search(k))
 
-    def _name_pools(self, data: Path) -> None:
+    def _name_pools(self) -> None:
         """``faction: x`` sections, with how many names of each kind."""
-        text = _read(data, "descr_names.txt")
+        text = _read(self.mod, "descr_names.txt")
         self.pools: Optional[Dict[str, Dict[str, int]]] = None
         if text is None:
             return
@@ -272,9 +274,9 @@ class Census:
             elif cur and sub:
                 self.pools[cur][sub] += 1
 
-    def _characters(self, data: Path) -> None:
+    def _characters(self) -> None:
         """Which ``type`` sections of descr_character.txt list each faction."""
-        text = _read(data, "descr_character.txt")
+        text = _read(self.mod, "descr_character.txt")
         self.char_types: List[str] = []
         self.chars: Optional[Dict[str, Set[str]]] = None
         if text is None:
@@ -324,8 +326,8 @@ class Census:
                 out[slot] = out.get(slot, 0) + 1
         return out
 
-    def _accents(self, data: Path) -> None:
-        text = _read(data, "descr_sounds_accents.txt")
+    def _accents(self) -> None:
+        text = _read(self.mod, "descr_sounds_accents.txt")
         self.accents: Optional[Dict[str, str]] = None
         if text is None:
             return
@@ -342,8 +344,8 @@ class Census:
                 for slot in _tok_set(m.group(1)):
                     self.accents.setdefault(slot, cur)
 
-    def _strat_models(self, data: Path) -> None:
-        text = _read(data, "descr_model_strat.txt")
+    def _strat_models(self) -> None:
+        text = _read(self.mod, "descr_model_strat.txt")
         self.strat_models: Optional[Dict[str, int]] = None
         if text is None:
             return
@@ -355,8 +357,6 @@ class Census:
 
     def _skins(self) -> None:
         self.skins: Optional[Dict[str, int]] = None
-        if not Path(self.mod.data, "unit_models/battle_models.modeldb").is_file():
-            return
         try:
             db = self.mod.modeldb
         except Exception:
@@ -366,10 +366,10 @@ class Census:
             for slot in {t.faction.lower() for t in e.main_textures}:
                 self.skins[slot] = self.skins.get(slot, 0) + 1
 
-    def _banners(self, data: Path) -> None:
+    def _banners(self) -> None:
         """slot -> how many ``<FactionBanners>`` banners give it a texture."""
         from . import banners as bn
-        text = _read(data, bn.REL, bn.ENCODING)
+        text = _read(self.mod, bn.REL, bn.ENCODING)
         self.banners: Optional[Dict[str, int]] = None if text is None else bn.coverage(text)
 
     @staticmethod
@@ -436,7 +436,7 @@ class Census:
 
 
 def logo_gaps(c: Census, slot: str) -> Dict[str, str]:
-    """key -> value, for each of the faction's shield names its loose sheet
+    """key -> value, for each of the faction's shield names its sheet
     does not have (91)."""
     names = c.logos.get(slot) or {}
     return {k: names[k] for k, sheet in c.sheets.items()
@@ -460,14 +460,14 @@ def _verb(n: int) -> str:
 def evaluate(c: Census, slot: str) -> List[Dict]:
     """Every check for one faction: ``ok``, ``missing`` or ``unknown``.
 
-    ``unknown`` is the evidence rule: the file is not on disk, so nothing was
+    ``unknown`` is the evidence rule: the file is nowhere, so nothing was
     checked and nothing is claimed. Whether a ``missing`` row is counted is its
     check's ``level``, never this function's.
     """
     slot = slot.lower()
     out: List[Dict] = []
     up = slot.upper()
-    nofile = lambda chk: _row(chk, "unknown", f"this mod has no loose {chk.rel}, "
+    nofile = lambda chk: _row(chk, "unknown", f"{chk.rel} is in neither this mod nor its game, "
                                               "so nothing was checked")
 
     chk = BY_ID["roster"]
@@ -485,9 +485,8 @@ def evaluate(c: Census, slot: str) -> List[Dict]:
     if names is None:
         out.append(_row(chk, "unknown", "it has no roster record to read a shield from"))
     elif not c.sheets:
-        out.append(_row(chk, "unknown", "this mod ships neither ui/strategy.sd nor "
-                        "ui/shared.sd loose - the game reads its packed ones, so "
-                        "nothing was checked"))
+        out.append(_row(chk, "unknown", "neither this mod nor its game has ui/strategy.sd "
+                        "or ui/shared.sd, so nothing was checked"))
     else:
         gone = logo_gaps(c, slot)
         held = [names[k] for k in c.sheets if names.get(k)]

@@ -19,6 +19,7 @@
 
 | History, not edited | |
 |---|---|
+| [AUDIT_2026-12-25.md](AUDIT_2026-12-25.md) | the audit of the whole toolkit: found, changed, measured, left |
 | [ROADMAP_ARCHIVE.md](ROADMAP_ARCHIVE.md) | the write-up of every finished phase |
 | [STATE_ARCHIVE.md](STATE_ARCHIVE.md) | the session log, newest first |
 | [CODEX_HANDOFF.md](CODEX_HANDOFF.md) | what Codex changed |

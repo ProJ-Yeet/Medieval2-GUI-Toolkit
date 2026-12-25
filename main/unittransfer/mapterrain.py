@@ -79,7 +79,7 @@ from typing import Dict, List, Optional, Tuple
 
 from PIL import Image, ImageChops
 
-from . import campmap, mapvocab
+from . import campmap, gamepack, mapvocab
 from .campmap import CampaignMap, MapError
 from .maptga import TgaError, probe, read
 from .mapvocab import Rgb
@@ -282,22 +282,25 @@ def texture_dir(mod) -> Path:
     return Path(mod.data) / TEXTURE_DIR_REL
 
 
+def texture_path(mod, name: str) -> Path:
+    """One ground texture as the game finds it: the mod's, or its own."""
+    return gamepack.file_for(f"{TEXTURE_DIR_REL}/{name}", mod)
+
+
 def read_vocabulary(mod) -> Vocabulary:
     """The mod's aerial ground types, never raising.
 
     A mod without the file comes back ``present: False`` with the reason, and
     every caller turns itself off rather than reporting a map with no textures
-    as a map whose textures are all missing. That is the same ruling
-    ``climate.unknown`` was written for: the game's own copy is inside a
-    ``.pack``, so "not on disk" is the ordinary state of a mod that changed
-    nothing about its terrain.
+    as a map whose textures are all missing. A mod that changed nothing about its
+    terrain plays the game's file, and that is the one read then.
     """
     v = Vocabulary(climates=mapvocab.climates(mod), textures=texture_dir(mod))
-    path = Path(mod.data) / AERIAL_REL
+    path = gamepack.file_for(AERIAL_REL, mod)
     if not path.is_file():
-        v.problem = (f"{AERIAL_REL} is not in this mod's data folder, so which "
+        v.problem = (f"neither this mod nor the game has {AERIAL_REL}, so which "
                      f"texture goes with which climate and ground type is not "
-                     f"known here. The game keeps its own copy inside a .pack.")
+                     f"known here. Check the game folder in Settings.")
         return v
     try:
         v.blocks = parse(path.read_text(encoding=ENCODING))
@@ -607,23 +610,21 @@ def plan(mod, cm: CampaignMap, campaign: str = "", season: str = "summer") -> Pl
     # so thirty times over, once per filename, blaming the aerial file for a
     # folder that is simply absent. One row says it once and names the folder.
     raw_slots = p.slots.tobytes()
-    folder = texture_dir(mod)
-    if not folder.is_dir():
+    if not texture_dir(mod).is_dir() and not any(texture_path(mod, n).is_file() for n in p.names):
         want = sum(n for n in p.counts if n)
         at = next((_first_tile(raw_slots, p.width, k)
                    for k, n in enumerate(p.counts, start=1) if n), None)
         if want:
             p.gaps.append({"climate": "", "ground": "", "file": "",
                            "tiles": want, "tile": list(at) if at else None,
-                           "why": _i18n.msg("eng.mapterrain.this_mod_has_no_at_all", "this mod has no {TEXTURE_DIR_REL} at all, so not one of the {used} textures {AERIAL_REL} names can be read and all {want:,} land tiles are drawn as a gap. A mod that keeps its aerial textures inside the packed data looks exactly like this; nothing here reads a .pack.", TEXTURE_DIR_REL=TEXTURE_DIR_REL, used=p.used, AERIAL_REL=AERIAL_REL, want=want)})
+                           "why": _i18n.msg("eng.mapterrain.this_mod_has_no_at_all", "neither this mod nor the game has {TEXTURE_DIR_REL}, so not one of the {used} textures {AERIAL_REL} names can be read and all {want:,} land tiles are drawn as a gap. Check the game folder in Settings.", TEXTURE_DIR_REL=TEXTURE_DIR_REL, used=p.used, AERIAL_REL=AERIAL_REL, want=want)})
             p.gaps.sort(key=lambda g: -g["tiles"])
             _PLANS[memo] = (sig, p)
             return p
     for k, name in enumerate(p.names, start=1):
         if not p.counts[k - 1]:
             continue
-        path = folder / name
-        if path.is_file():
+        if texture_path(mod, name).is_file():
             continue
         at = _first_tile(raw_slots, p.width, k)
         p.gaps.append({"climate": "", "ground": "", "file": name,
@@ -691,11 +692,10 @@ def composite(mod, p: Plan, scale: int = SCALE,
     out = Image.new("RGB", (cw, ch), GAP_FILLS.get(gap, MISSING_RGB))
     if p.slots is None:
         return out
-    folder = texture_dir(mod)
     for k, name in enumerate(p.names, start=1):
         if not p.counts[k - 1]:
             continue
-        path = folder / name
+        path = texture_path(mod, name)
         if not path.is_file():
             continue                        # pink, and already a gap row
         try:
@@ -734,7 +734,6 @@ def check_textures(mod, p: Plan, seen: Optional[Dict[str, str]] = None) -> List[
     order of magnitude.
     """
     out: List[dict] = []
-    folder = texture_dir(mod)
     raw = p.slots.tobytes() if p.slots is not None else b""
     for k, name in enumerate(p.names, start=1):
         if not p.counts[k - 1]:
@@ -742,7 +741,7 @@ def check_textures(mod, p: Plan, seen: Optional[Dict[str, str]] = None) -> List[
         if seen is not None and name in seen:
             why = seen[name]
         else:
-            path = folder / name
+            path = texture_path(mod, name)
             if not path.is_file():
                 why = ""                    # plan already said so
             else:
@@ -796,15 +795,14 @@ def signature(mod, cm: CampaignMap, campaign: str, season: str, scale: int,
     data = Path(mod.data)
     bits.append(f"aerial|{_sig(data / AERIAL_REL)}")
     bits.append(f"climates|{_sig(data / mapvocab.CLIMATES_REL)}")
-    folder = texture_dir(mod)
     names = set()
     try:
-        names = {n for block in parse((data / AERIAL_REL).read_text(encoding=ENCODING)).values()
+        names = {n for block in parse(gamepack.file_for(AERIAL_REL, mod).read_text(encoding=ENCODING)).values()
                  for pair in block.values() for n in pair}
     except OSError:
         pass
     for name in sorted(names):
-        bits.append(f"{name}|{_sig(folder / name)}")
+        bits.append(f"{name}|{_sig(texture_path(mod, name))}")
     return "|".join(bits)
 
 

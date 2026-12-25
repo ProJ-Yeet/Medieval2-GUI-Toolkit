@@ -106,7 +106,8 @@ function renamePlanHtml(p){
       <td>${esc(f.label)}<div class="count">${esc(f.note || '')}</div></td>
     </tr>`).join('');
   const assets = (p.assets || []).map(a =>
-    `<div class="rnmono">${a.dir ? ttN('renameui.asset_move_dir', a.files, {src:esc(a.src),dst:esc(a.dst)})
+    `<div class="rnmono">${a.game ? ttN('renameui.asset_from_game', a.files, {dst:esc(a.dst)})
+      : a.dir ? ttN('renameui.asset_move_dir', a.files, {src:esc(a.src),dst:esc(a.dst)})
       : tt('renameui.asset_move', {src:esc(a.src),dst:esc(a.dst)})}</div>`).join('');
   const shown = renameUi.showAll ? (p.script || []) : (p.script || []).slice(0, 20);
   const script = !(p.script || []).length ? '' : `

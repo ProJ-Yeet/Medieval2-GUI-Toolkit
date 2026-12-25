@@ -2041,7 +2041,7 @@
  "buildings.name_description_text_export_buildings_txt": "Nombre y descripción <span class=\"count\">text/export_buildings.txt</span> <span style=\"margin-left:auto;display:flex;align-items:center;flex:0 0 auto\"> {qm}",
  "buildings.name_help": "El nombre que se muestra en el explorador de edificios y en el panel de construcción. Se escribe como {{key}}.",
  "buildings.named_in_a_recruit_pool_but": "Aparece en una reserva de reclutamiento, pero no en el EDU de este mod: {missing_units}",
- "buildings.neither_this_mod_nor_the_unpacked": "Ni este mod ni la interfaz vanilla sin empaquetar tienen arte para este edificio",
+ "buildings.neither_this_mod_nor_the_unpacked": "Ni este mod ni el juego tienen imágenes para este edificio",
  "buildings.never": "nunca",
  "buildings.new_building_tree": "＋ Nuevo árbol de edificios",
  "buildings.new_building_tree_in": "Nuevo árbol de edificios en {mod}",
@@ -3337,7 +3337,7 @@
   "other": " · {count} unidades"
  },
  "campmark.that_factions_people_could_not_be": "✗ no se pudo leer a la gente de esa facción",
- "campmark.this_mod_ships_its_own_picture": "Este mod incluye su propia imagen para {art} de los\n        {n} recursos comerciales de aquí; el resto dibuja un glifo,\n        porque el arte original está dentro de un archivo empaquetado .pack.",
+ "campmark.this_mod_ships_its_own_picture": "{art} de los {n} recursos comerciales de aquí tienen una imagen de este mod o del juego; el resto se muestra como glifo.",
  "campmark.this_tile_is_sea": "esta casilla es mar",
  "campmark.trade_resources": "Recursos comerciales",
  "campmark.turn": " · turno {date}",
@@ -5128,7 +5128,7 @@
  "eng.casanim.from_the_packs_own_format_with": "del formato propio del pack, con los huesos de {x}",
  "eng.casanim.has_more_keys_than_the_files": "{name} tiene más claves que las {keys} del archivo",
  "eng.casanim.is_an_animation_from_the_pack": "{name} es una animación del pack, no un .cas suelto, y para leerla hay que conocer su esqueleto",
- "eng.casanim.is_an_animation_from_the_pack_2": "{name} es una animación del pack, y este mod no tiene desempaquetado el esqueleto {skeleton} (animations/skeleton/{skeleton2}) que le daría sus huesos",
+ "eng.casanim.is_an_animation_from_the_pack_2": "{name} es una animación del paquete, y su esqueleto {skeleton} no está ni en este mod ni en un paquete de animaciones que le proporcione los huesos",
  "eng.casanim.its_key_times_do_not_start": "sus tiempos de clave no empiezan en 0 ni van en aumento",
  "eng.casanim.node_has_keys_of_the_files": "el nodo {name} tiene {max} claves de las {keys} del archivo; la última contiene",
  "eng.casanim.node_has_rotation_and_position_keys": "el nodo {name} tiene {nrot} claves de rotación y {npos} de posición, y el archivo tiene {keys}",
@@ -5199,7 +5199,7 @@
  "eng.climatenew.heat_is_a_whole_number_the": "el calor es un número entero, el efecto de fatiga por armadura",
  "eng.climatenew.heat_is_outside_the_range_is": "el calor {heat} queda fuera de {HEAT_MIN}-{HEAT_MAX}. El rango es el del comentario de cabecera del propio archivo: cero significaría que no hay ningún efecto de armadura que provoque fatiga.",
  "eng.climatenew.is_not_a_colour_channel_each": "{v} no es un canal de color: cada uno de los tres es un número entero de 0 a 255",
- "eng.climatenew.is_not_in_this_mods_data": "{CLIMATES_REL} no está en la carpeta data de este mod. El juego guarda su propia copia dentro de un .pack, y no se puede declarar un clima en un archivo que no existe.",
+ "eng.climatenew.is_not_in_this_mods_data": "Ni este mod ni el juego tienen {CLIMATES_REL}, y no se puede declarar un clima en un archivo que no existe. Comprueba la carpeta del juego en Ajustes.",
  "eng.climatenew.is_outside_0_255_which_is": "{n} queda fuera de 0-255, que es lo que admite un canal TGA",
  "eng.climatenew.names_no_ground_types_at_all": "{AERIAL_REL} no nombra ningún tipo de suelo",
  "eng.climatenew.names_no_texture_for_so_will": "{donor} no nombra ninguna textura para {ground_gaps}, así que {code} tampoco, y esas casillas pasan al bloque {DEFAULT_CLIMATE}. Si este tampoco la tiene, no las dibuja nada, que es el hueco que cuenta la capa de terreno.",
@@ -5755,7 +5755,7 @@
  },
  "eng.mapterrain.no_entry": "sin entrada",
  "eng.mapterrain.no_such_season_it_is_one": "no existe la estación {season}: es una de {SEASONS}",
- "eng.mapterrain.this_mod_has_no_at_all": "este mod no tiene {TEXTURE_DIR_REL} en absoluto, así que ninguna de las {used} texturas que nombra {AERIAL_REL} se puede leer y las {want:} casillas de tierra se dibujan como un hueco. Un mod que guarda sus texturas aéreas dentro de los datos empaquetados se ve exactamente así; aquí nada lee un .pack.",
+ "eng.mapterrain.this_mod_has_no_at_all": "Ni este mod ni el juego tienen {TEXTURE_DIR_REL}, así que no se puede leer ninguna de las {used} texturas que indica {AERIAL_REL} y las {want:,} casillas de tierra se muestran como huecos. Comprueba la carpeta del juego en Ajustes.",
  "eng.maptga.a_literal_packet_is_cut_off": "{name}: un paquete literal se corta a {x:} píxel(es) del final",
  "eng.maptga.a_run_packet_is_cut_off": "{name}: un paquete de repetición se corta a {x:} píxel(es) del final",
  "eng.maptga.bit_is_neither_24_nor_32": "{name}: {depth} bits no es ni 24 ni 32",
@@ -5914,7 +5914,7 @@
  "eng.namekeys.a_the_player_reads_cannot_be": "{what} que lee el jugador no puede estar en blanco: sin ninguna línea el juego muestra el nombre en clave, que al menos es una palabra",
  "eng.namekeys.cannot_apply": "no se puede aplicar: {why}",
  "eng.namekeys.has_no_faction_block_adding_one": "{POOL_REL} no tiene bloque `faction: {faction}`. Añadir uno se hace en la pestaña de nombres de Archivos menores, o con el clon de la pantalla Facciones, que escriben una reserva completa y no una línea de una",
- "eng.namekeys.has_no_so_there_is_no": "{getattr} no tiene {POOL_REL}, así que no hay reserva a la que añadir un nombre. El juego original la guarda dentro de sus datos empaquetados",
+ "eng.namekeys.has_no_so_there_is_no": "Ni {getattr} ni el juego tienen {POOL_REL}, así que no hay ninguna reserva a la que añadir un nombre. Comprueba la carpeta del juego en Ajustes.",
  "eng.namekeys.is_already_in_s_list_and": "{part} ya está en la lista `{section}` de {faction} y ya tiene clave de texto",
  "eng.namekeys.is_already_in_s_list_what": "{part} ya está en la lista `{section}` de {faction}; lo que falta es su clave de texto",
  "eng.namekeys.no_region_called_in_descr_regions": "no hay ninguna región llamada {region} en descr_regions.txt",
@@ -6725,7 +6725,7 @@
  "factions.and_more": "\n…y {changes} más",
  "factions.another_faction": "＋ Otra facción",
  "factions.art_and_banners": "Arte y estandartes",
- "factions.art_and_banners_symbol_lines_name": "Arte y estandartes <span class=\"count\">Las líneas Symbol nombran MODELOS estratégicos .CAS, no texturas. Un logotipo de carga suele vivir dentro de los archivos empaquetados .pack del juego, así que «no encontrado» aquí no significa «falta»</span>",
+ "factions.art_and_banners_symbol_lines_name": "Arte y estandartes <span class=\"count\">Las líneas Symbol indican MODELOS estratégicos .CAS, no texturas. Los archivos que no tiene este mod se toman del juego.</span>",
  "factions.art_file_s": " · {asset_files} archivo(s) de arte",
  "factions.art_file_s_copied_and_renamed": "\n  {asset_files} archivo(s) de arte, copiados y renombrados",
  "factions.art_file_s_mb": " · {asset_files} archivo(s) de arte, {asset_bytes} MB",
@@ -6781,7 +6781,7 @@
  "factions.no_faction_matches": "Ninguna facción coincide.",
  "factions.no_faction_roster": "No hay lista de facciones.",
  "factions.no_religion": "sin religión",
- "factions.no_unpacked_pictures_for_normal_most": "No hay imágenes desempaquetadas para <code>{slot}</code>. Es lo normal: la mayoría de los mods guardan el arte de las facciones dentro de los archivos empaquetados <code>.pack</code> del juego.",
+ "factions.no_unpacked_pictures_for_normal_most": "Ni este mod ni el juego tienen una imagen para <code>{slot}</code>.",
  "factions.not_a_unit_in_this_mod": "✗ no es una unidad de este mod",
  "factions.not_in_file_yet": "aún no está en {loc_file}",
  "factions.not_in_the_sheet": "{cur} (no está en la hoja: sin escudo)",
@@ -7338,7 +7338,7 @@
  "guilds.show_this_guild_exactly_as_export": "Muestra este gremio tal como lo\nguarda export_descr_guilds.txt, junto al formulario. Al pasar el cursor por un recuadro se\nresalta su línea; si se edita un lado, el otro se actualiza.",
  "guilds.the_export_descr_buildings_txt_line": "La línea de <code>export_descr_buildings.txt</code> que concede este gremio. {known}",
  "guilds.the_guild_two_lines_and_the": "El gremio <span class=\"count\">Dos líneas, y el motor lee ambas</span>",
- "guilds.this_mod_keeps_its_edb_packed": "Este mod guarda su EDB en los datos empaquetados, así que no hay lista que ofrecer y nada de aquí se comprueba contra una.",
+ "guilds.this_mod_keeps_its_edb_packed": "Ni este mod ni el juego tienen un archivo de edificios, así que no hay ninguna lista que ofrecer ni nada que comprobar con ella.",
  "guilds.three_numbers_counting_upward_one_per": "Tres números en orden ascendente, uno por cada grado del gremio. 20 de los 21 gremios de los mods instalados escriben tres.",
  "guilds.tier_1_at_guild_points_tier": "Grado 1 con {levels} puntos de gremio, grado 2 con {levels2}, grado 3 con {levels3}.",
  "guilds.trigger_count": {
@@ -8090,7 +8090,7 @@
  "minorfiles.already_there": ", {present} ya presentes",
  "minorfiles.also_rewritten": "\n\nTambién se reescribe: {files}",
  "minorfiles.and_more": "\n…y {changes} más",
- "minorfiles.blank_here_means_the_file_is": "{x}. Vacío aquí significa que el archivo no está desempaquetado en este mod, lo cual es normal: puede estar dentro de un archivo empaquetado .pack.\nClic para reemplazarlo; clic derecho para su ubicación.",
+ "minorfiles.blank_here_means_the_file_is": "{x}\nHaz clic para reemplazarlo; clic derecho para ver la ubicación del archivo.",
  "minorfiles.card": "Tarjeta",
  "minorfiles.category_chance_units": {
   "one": "{category} · probabilidad {chance} · {count} unidad",
@@ -15876,11 +15876,11 @@
  "eng.animpack.own_packs_no_base": "no se encontraron los paquetes de animación del juego base en data/animations junto a la carpeta de mods",
  "eng.animpack.own_packs_done": "{mod}: se copiaron los paquetes de animación del juego base ({mb:.0f} MB), para poder editar sus acciones y guardarlas en ellos",
  "eng.ancillaries.pictures_unverified": {
-  "one": "`{image}` no está en ui/ancillaries. No pasa nada si es una de las imágenes originales del juego, pero no se encontraron los archivos .pack del juego. Indica la carpeta del juego en Ajustes (o `vanilla_ancillaries_dir` con copias desempaquetadas) para que se pueda comprobar (y {count} séquito más).",
-  "many": "`{image}` no está en ui/ancillaries. No pasa nada si es una de las imágenes originales del juego, pero no se encontraron los archivos .pack del juego. Indica la carpeta del juego en Ajustes (o `vanilla_ancillaries_dir` con copias desempaquetadas) para que se pueda comprobar (y {count} séquitos más).",
-  "other": "`{image}` no está en ui/ancillaries. No pasa nada si es una de las imágenes originales del juego, pero no se encontraron los archivos .pack del juego. Indica la carpeta del juego en Ajustes (o `vanilla_ancillaries_dir` con copias desempaquetadas) para que se pueda comprobar (y {count} séquitos más)."
+  "one": "`{image}` no está en ui/ancillaries. No pasa nada si es una de las imágenes originales del juego, pero no se encontró el juego. Indica su carpeta en Ajustes para que se pueda comprobar (y {count} séquito más).",
+  "many": "`{image}` no está en ui/ancillaries. No pasa nada si es una de las imágenes originales del juego, pero no se encontró el juego. Indica su carpeta en Ajustes para que se pueda comprobar (y {count} séquitos más).",
+  "other": "`{image}` no está en ui/ancillaries. No pasa nada si es una de las imágenes originales del juego, pero no se encontró el juego. Indica su carpeta en Ajustes para que se pueda comprobar (y {count} séquitos más)."
  },
- "eng.ancillaries.picture_unverified": "`{image}` no está en ui/ancillaries. No pasa nada si es una de las imágenes originales del juego, pero no se encontraron los archivos .pack del juego. Indica la carpeta del juego en Ajustes (o `vanilla_ancillaries_dir` con copias desempaquetadas) para que se pueda comprobar.",
+ "eng.ancillaries.picture_unverified": "La imagen de séquito `{image}` no está en ui/ancillaries. No pasa nada si es una de las imágenes originales del juego, pero no se encontró el juego. Indica su carpeta en Ajustes para que se pueda comprobar.",
  "eng.transfer.area_effect_not_in_source": "el efecto de área '{name}' lo nombra un proyectil, pero {mod} no lo declara en descr_area_effects.xml",
  "eng.transfer.area_effect_differs": "el efecto de área '{name}' ya existe en el destino y difiere del de origen; se conserva el del destino",
  "eng.transfer.area_effect_no_file": "no se pudo añadir el efecto de área '{name}': el destino no tiene descr_area_effects.xml y no se pudo leer el del juego base",
@@ -16838,5 +16838,10 @@
   "one": "Se ha cambiado {count} regimiento. Puedes deshacerlo en el registro.",
   "many": "Se han cambiado {count} regimientos. Puedes deshacerlo en el registro.",
   "other": "Se han cambiado {count} regimientos. Puedes deshacerlo en el registro."
+ },
+ "renameui.asset_from_game": {
+  "one": "{dst}: {count} imagen del propio juego, copiada con el nuevo nombre",
+  "many": "{dst}: {count} de imágenes del propio juego, copiadas con el nuevo nombre",
+  "other": "{dst}: {count} imágenes del propio juego, copiadas con el nuevo nombre"
  }
 }

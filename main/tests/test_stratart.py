@@ -307,24 +307,25 @@ check("the failure path asks the server why, and the panel prints it",
 
 
 # =====================================================================
-print("\n== B4. the file is in a .pack, and nothing said so ==")
+print("\n== B4. a mod with no faction list of its own ==")
 
-bare = Path(_tmp.mkdtemp(prefix="ut_bare_"))
-(bare / "data").mkdir()
+from tests import _pack                                            # noqa: E402
+from unittransfer import gamepack                                 # noqa: E402
+
+bare = Path(_tmp.mkdtemp(prefix="ut_bare_")) / "game" / "mods" / "Lonely"
+(bare / "data").mkdir(parents=True)
+(bare.parent.parent / "data").mkdir()
 lonely = Mod(bare)
 note = fac.no_file_note(lonely)
-check("with no archives anywhere, the sentence claims nothing about packs",
-      ".pack" not in note and "descr_sm_factions.txt" in note)
-
-(bare / "packs").mkdir()
-check("an EMPTY packs folder is not an archive - Third Age Reforged has one",
-      fac.packs_beside(lonely) == [])
-(bare / "packs" / "data_0.pack").write_bytes(b"PACK")
+check("when nobody has the file, it is named and the game folder is asked for",
+      "descr_sm_factions.txt" in note and "Settings" in note)
+(bare.parent.parent / "packs").mkdir()
+_pack.write_pack(bare.parent.parent / "packs" / "data_0.pack", {"data/descr_sm_factions.txt": b"faction\tmilan\r\n"})
+gamepack.RECHECK_SECONDS = 0
 note = fac.no_file_note(lonely)
-check("with one, the sentence names the archive and says what to do",
-      "1 .pack archive" in note and "Unpack it" in note)
-check("overview refuses the screen with that same sentence",
-      fac.overview(lonely).get("error") == note)
+check("with the game's in an archive, that one is read and nobody is told to unpack it",
+      fac.path_for(lonely).read_bytes() == b"faction\tmilan\r\n" and "npack" not in note and "plays the game's" in note)
+check("and the Factions screen opens on it", not fac.overview(lonely).get("error"))
 
 p = renames.plan(lonely, {"subject": "faction", "old": "england", "new": "wessex"})
 check("Rename slot refuses with it too, instead of claiming the faction is "

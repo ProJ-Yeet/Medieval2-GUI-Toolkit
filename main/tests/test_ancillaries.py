@@ -293,7 +293,7 @@ found = ancillaries.check_file(af, None, mod)
 check("no vanilla copies to check against: reported, but not called missing",
       [f["kind"] for f in found if f["ancillary"] == "rohan_horn" and f["kind"] != "missing-text"] == ["unverified-image"])
 check("...and it says how to get the check back",
-      any("vanilla_ancillaries_dir" in f["message"] for f in found))
+      any("set its folder in Settings" in f["message"] for f in found))
 
 ancillaries.vanilla_images = lambda: stock
 check("vanilla copies visible and it is in neither: a real missing picture",

@@ -233,7 +233,8 @@ def climates(mod) -> List[dict]:
     Names come from ``text/climates.txt``, which is UTF-16 and keyed by the code
     name in braces. A climate with no entry there keeps its code name.
     """
-    text = _read(mod.data / CLIMATES_REL)
+    from . import gamepack
+    text = _read(gamepack.file_for(CLIMATES_REL, mod))
     if not text:
         return []
     loc = dict(re.findall(r"^\{([^}]+)\}(.*)$", _read_utf16(mod.data / CLIMATE_NAMES_REL),

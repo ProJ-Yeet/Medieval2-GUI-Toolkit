@@ -367,8 +367,23 @@ check("descr_strat.txt is in the list - a clone refuses it and a rename cannot",
       any(f.endswith(campstrat.STRAT_NAME) for f in fp.files()))
 check("so are the five files a clone reports rather than writes",
       len({f for f in fp.files()} & set(renames.CLONE_REVIEW_FILES)) >= 2)
-check("the art the engine finds by convention moves with the slot",
-      all(a.src != a.dst and slot in a.src for a in fp.assets))
+loose = [a for a in fp.assets if not a.root]
+check(f"the art the engine finds by convention moves with the slot ({len(loose)} item(s))",
+      loose and all(a.src != a.dst and slot in a.src.lower() for a in loose))
+# 2026-12-25: a name between underscores is the slot's too. The rename looked for the slot
+# as a whole word and left faction_banner_<slot> and symbol24_<slot>_roll behind
+between = [f for r in renames.ART_ROOTS for f in (Path(mod.data) / r).rglob("*")
+           if "_" + slot + "." in f.name.lower() and f.is_file()]
+missed = [f.name for f in between if not any(f.relative_to(mod.data).as_posix() == a.src
+                                             or f.relative_to(mod.data).as_posix().startswith(a.src + "/") for a in loose)]
+check(f"so does the art with the slot between underscores ({len(between)} file(s)): {missed[:3]}", not missed)
+flags = next((e.text for e in fp.written() if e.rel == "descr_banners_new.xml"), "")
+gone = [f'"{a.src.rsplit("/", 1)[-1]}"' for a in loose if a.src.startswith("banners/")]
+check("the banner list follows: its rows have the new name, and no path names a picture that moved",
+      'faction="ut_testonia"' in flags.lower() and f'faction="{slot}"' not in flags.lower()
+      and not any(g.strip('"').lower() in flags.lower() for g in gone))
+check("the art this mod leaves to its game is copied from there, one item a file",
+      all(a.src != a.dst and (Path(a.root) / a.src).is_file() for a in fp.assets if a.root))
 check("no campaign script is written, and every line of one is reported",
       not ({renames._rel(mod, s) for s in renames.script_files(mod)} & set(fp.files()))
       and all(m.line > 0 for m in fp.script))

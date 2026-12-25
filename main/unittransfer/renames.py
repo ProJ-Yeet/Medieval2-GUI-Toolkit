@@ -70,7 +70,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
 from . import (campfiles, campmap, campstrat, cleaner, config, factionclone,
-               factions as fac, keyblock as kb, modeldb as mdb, winconds)
+               factions as fac, gamepack, keyblock as kb, modeldb as mdb, stringsbin, winconds)
 from .logutil import file_op, log
 from . import i18n as _i18n
 
@@ -573,7 +573,10 @@ class Site:
 
 
 def _one(rel: str) -> Callable[[object], List[Path]]:
-    return lambda mod: [p for p in [Path(mod.data) / rel] if p.is_file()]
+    """Where ``rel`` is written: one place in the mod, whether the file is its own yet
+    or the game's (:func:`_text_of` reads it either way)."""
+    return lambda mod: [Path(mod.data) / rel] if gamepack.lookup_own(rel, mod) or (
+        rel.startswith("text/") and gamepack.lookup_own(rel + ".strings.bin", mod)) else []
 
 
 def _each_campaign(name: str) -> Callable[[object], List[Path]]:
@@ -729,6 +732,8 @@ class AssetMove:
     dst: str
     is_dir: bool = False
     files: int = 0
+    #: the folder ``src`` is in when it is the game's own picture: copied, not moved
+    root: str = ""
 
 
 def art_moves(mod, old: str, new: str) -> List[AssetMove]:
@@ -736,33 +741,14 @@ def art_moves(mod, old: str, new: str) -> List[AssetMove]:
 
     ``symbol24_sicily_roll.tga``, ``faction_banner_sicily``, ``ui/units/sicily/``
     - nothing points at any of these, the engine builds the path out of the slot,
-    so a renamed faction whose art kept the old name has none. Found by globbing
-    for the slot as a token under the art roots, which is
-    :func:`unittransfer.factionclone._asset_hits`' rule and is right for the same
-    reason: a hardcoded list would be wrong for every mod that ships a folder
-    vanilla does not.
+    so a renamed faction whose art kept the old name has none. Found by the
+    clone's own two rules: the art the mod ships (:func:`factionclone._asset_hits`),
+    which moves, and the art it leaves to its game (:func:`factionclone.game_art`),
+    which is copied, the game's own staying where it is.
     """
-    data = Path(mod.data)
-    tok = re.compile(factionclone._tok(old))
-    out: List[AssetMove] = []
-    seen: set = set()
-    for root in ART_ROOTS:
-        base = data / root
-        if not base.is_dir():
-            continue
-        for p in sorted(base.rglob("*")):
-            if not tok.search(p.name):
-                continue
-            # a file inside an already-matched folder moves with the folder
-            rel = p.relative_to(data).as_posix()
-            if any(rel.startswith(s + "/") for s in seen):
-                continue
-            seen.add(rel)
-            dst = p.with_name(tok.sub(new, p.name)).relative_to(data).as_posix()
-            out.append(AssetMove(src=rel, dst=dst, is_dir=p.is_dir(),
-                                 files=sum(1 for f in p.rglob("*") if f.is_file())
-                                 if p.is_dir() else 1))
-    return out
+    slots = _names(mod, "faction")["faction"]
+    return [AssetMove(a.src, a.dst, a.is_dir, a.files, a.root)
+            for a in factionclone._asset_hits(mod, old, new, slots) + factionclone.game_art(mod, old, new, slots)]
 
 
 # ---------------------------------------------------------------------------
@@ -812,6 +798,15 @@ class RenamePlan:
     def written(self) -> List[FileEdit]:
         return [e for e in self.edits if e.text]
 
+    def from_game(self) -> Dict[str, int]:
+        """folder -> how many of the game's own pictures are copied into it."""
+        out: Dict[str, int] = {}
+        for a in self.assets:
+            if a.root:
+                folder = a.dst.rsplit("/", 1)[0]
+                out[folder] = out.get(folder, 0) + 1
+        return out
+
     def touched(self) -> bool:
         return bool(self.written() or self.assets)
 
@@ -835,7 +830,8 @@ class RenamePlan:
                       for e in self.written()],
             "hits": self.hits(),
             "assets": [{"src": a.src, "dst": a.dst, "dir": a.is_dir,
-                        "files": a.files} for a in self.assets],
+                        "files": a.files} for a in self.assets if not a.root]
+                      + [{"dst": folder, "files": n, "game": True} for folder, n in self.from_game().items()],
             "script": [{"rel": m.rel, "line": m.line, "text": m.text}
                        for m in self.script],
             "review": list(self.review),
@@ -875,8 +871,8 @@ def _validate(p: RenamePlan, known: Dict[str, List[str]]) -> None:
         # B4. An empty slot list and a name that is not in it look identical
         # here, and they are not the same thing: with no descr_sm_factions.txt
         # loose, EVERY faction was refused with "there is no faction slot
-        # called X", which is a claim about the faction and is untrue. The
-        # file is in a .pack. factions.no_file_note is the one place that
+        # called X", which is a claim about the faction and is untrue. It
+        # plays the game's. factions.no_file_note is the one place that
         # sentence is written, so the rename screen and the Factions screen
         # cannot drift into saying different things about one absence.
         if p.subject == "faction" and not known["faction"]:
@@ -920,6 +916,20 @@ def _read(path: Path, encoding: str) -> str:
     return kb.read_text(path, encoding)
 
 
+def _text_of(mod, path: Path, encoding: str) -> Tuple[str, str]:
+    """``(text, encoding)`` of a file the rename rewrites. A mod without it plays its
+    game's, which names the faction as it was: that one is read, and is written whole."""
+    rel = _rel(mod, path)
+    if not path.is_file():
+        body = factionclone._compiled_text(rel, mod) if rel.startswith("text/") else None
+        if body is not None:
+            return body, encoding
+        path = gamepack.lookup_own(rel, mod) or path
+    if encoding == LOC_ENCODING:
+        encoding = stringsbin.encoding_of(path)          # an M2EX mod may keep its texts in UTF-8
+    return _read(path, encoding), encoding
+
+
 def _plan_sites(p: RenamePlan) -> None:
     """Every file the rename rewrites, in the order the plan reports it."""
     done: set = set()
@@ -930,7 +940,7 @@ def _plan_sites(p: RenamePlan) -> None:
                 continue
             done.add(rel)
             try:
-                text = _read(path, site.encoding)
+                text, encoding = _text_of(p.mod, path, site.encoding)
             except (OSError, UnicodeError) as exc:
                 p.warnings.append(_i18n.msg("eng.renames.could_not_be_read_so_nothing", "{rel} could not be read ({exc}), so nothing in it was renamed", rel=rel, exc=exc))
                 continue
@@ -945,7 +955,7 @@ def _plan_sites(p: RenamePlan) -> None:
                 continue
             body = newline.join(out) + (newline if trailing else "")
             p.edits.append(FileEdit(rel=rel, label=site.label, text=body,
-                                    encoding=site.encoding, count=len(touched),
+                                    encoding=encoding, count=len(touched),
                                     note=site.note,
                                     lines=[i + 1 for i in touched]))
             p.changes.append(f"{rel}: {len(touched)} line(s) - {site.note}")
@@ -953,8 +963,8 @@ def _plan_sites(p: RenamePlan) -> None:
 
 def _plan_modeldb(p: RenamePlan) -> None:
     """The one file in the set that is length-prefixed rather than lines."""
-    path = Path(p.mod.data) / "unit_models/battle_models.modeldb"
-    if not path.is_file():
+    path = gamepack.lookup_own("unit_models/battle_models.modeldb", p.mod)
+    if path is None:
         return
     text = _read(path, ENCODING)
     try:
@@ -970,6 +980,34 @@ def _plan_modeldb(p: RenamePlan) -> None:
                                      "length in front of each one"))
         p.changes.append(f"unit_models/battle_models.modeldb: {hits} texture "
                          f"record(s), each with its length token")
+
+
+def _plan_banners(p: RenamePlan) -> None:
+    """``descr_banners_new.xml``: the faction's own rows, and every row naming a banner
+    picture that gets the new name with the rest of the art, since these are found by
+    path (2026-12-25: the file was left alone, and a renamed faction had no banners)."""
+    from . import banners as bn
+    path = gamepack.lookup_own(bn.REL, p.mod)
+    if path is None:
+        return
+    tok = re.compile(factionclone._key_tok(p.old), re.I)
+    row = re.compile(r'(\bFaction\s*=\s*")' + re.escape(p.old) + r'(?=")', re.I)
+    there = {a.dst.lower() for a in p.assets}
+
+    def moved(m) -> str:
+        head, name = re.match(r"(.*[\\/])?(.*)", m.group(1)).groups("")
+        value = head + tok.sub(p.new, name)
+        rel = value.replace("\\", "/").lower()
+        return f'"{value}"' if (rel[5:] if rel.startswith("data/") else rel) in there else m.group(0)
+
+    lines, newline, trailing = campmap._split_lines(_read(path, bn.ENCODING))
+    out = [re.sub(r'"([^"]*)"', moved, row.sub(lambda m: m.group(1) + p.new, x)) for x in lines]
+    touched = [i + 1 for i, (a, b) in enumerate(zip(lines, out)) if a != b]
+    if touched:
+        p.edits.append(FileEdit(rel=bn.REL, label="Battle banners", encoding=bn.ENCODING, count=len(touched),
+                                text=newline.join(out) + (newline if trailing else ""), lines=touched,
+                                note="its rows, and the pictures they name"))
+        p.changes.append(f"{bn.REL}: {len(touched)} line(s) - its rows, and the pictures they name")
 
 
 def _scan_mentions(p: RenamePlan) -> None:
@@ -1052,8 +1090,12 @@ def plan(mod, body: dict) -> RenamePlan:
             _plan_modeldb(p)
             p.assets = art_moves(mod, p.old, p.new)
             for a in p.assets:
-                p.changes.append(f"{a.src} -> {a.dst}"
-                                 + (f" ({a.files} file(s))" if a.is_dir else ""))
+                if not a.root:
+                    p.changes.append(f"{a.src} -> {a.dst}"
+                                     + (f" ({a.files} file(s))" if a.is_dir else ""))
+            for folder, n in p.from_game().items():
+                p.changes.append(f"{folder}: {n} picture(s) copied from the game's own files")
+            _plan_banners(p)
         _scan_mentions(p)
     except (RenameError, campmap.MapError, OSError) as exc:
         p.errors.append(getattr(exc, "message", None) or str(exc))
@@ -1142,18 +1184,19 @@ def apply(p: RenamePlan) -> Dict:
 
     moved = 0
     for a in p.assets:
-        src, dst = data / a.src, data / a.dst
+        src, dst = Path(a.root or data) / a.src, data / a.dst
         if not src.exists() or dst.exists():
             continue
         pairs = ([(f, dst / f.relative_to(src)) for f in sorted(src.rglob("*"))
                   if f.is_file()] if a.is_dir else [(src, dst)])
         for one, other in pairs:
-            rel = one.relative_to(data).as_posix()
-            keep(rel)                                   # its bytes, for the undo
+            if not a.root:
+                keep(one.relative_to(data).as_posix())  # its bytes, for the undo
             other.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(one, other)
             manifest["created"].append(other.relative_to(data).as_posix())
-            one.unlink()
+            if not a.root:
+                one.unlink()
             moved += 1
         file_op("MOVE", dst, f"<- {src} ({len(pairs)} file(s))")
 

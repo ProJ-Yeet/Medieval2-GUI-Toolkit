@@ -283,10 +283,11 @@ def name_parts(name: str) -> Tuple[str, str]:
 
 def read_pool(mod) -> Tuple[minorfiles.NameFile, str]:
     """``descr_names.txt`` through the module that owns it, plus its own text."""
-    path = Path(mod.data) / POOL_REL
+    from . import gamepack
+    path = gamepack.file_for(POOL_REL, mod)
     if not path.is_file():
         raise NameKeyError(
-            _i18n.msg("eng.namekeys.has_no_so_there_is_no", "{getattr} has no {POOL_REL}, so there is no pool to add a name to. The stock game keeps it inside its packed data", getattr=getattr(mod, 'name', '?'), POOL_REL=POOL_REL))
+            _i18n.msg("eng.namekeys.has_no_so_there_is_no", "neither {getattr} nor the game has {POOL_REL}, so there is no pool to add a name to. Check the game folder in Settings.", getattr=getattr(mod, 'name', '?'), POOL_REL=POOL_REL))
     text = kb.read_text(path, ENCODING)
     return minorfiles.parse_names(text), text
 

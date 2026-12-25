@@ -2397,16 +2397,15 @@ RESOURCE_ART = "ui/resources/resource_{name}.tga"
 
 
 def _resource_art(mod, name: str) -> str:
-    """The mod's own picture for one resource, as a path under ``data/``.
-
-    ``''`` when the mod ships none - which is the ordinary case, because the
-    stock game's copy is inside a ``.pack`` archive that nothing here reads. The
-    browser draws its own glyph then, rather than a broken image.
+    """The picture of one resource, the mod's own or the game's, as a path under
+    ``data/``. ``''`` when neither has one: the browser draws its own glyph then,
+    rather than a broken image.
     """
+    from . import gamepack
     rel = RESOURCE_ART.format(name=re.sub(r"[^A-Za-z0-9_.-]", "", name or ""))
     try:
-        return rel if (Path(mod.data) / rel).is_file() else ""
-    except OSError:
+        return rel if gamepack.exists(rel, mod) else ""
+    except (OSError, ValueError):
         return ""
 
 

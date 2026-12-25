@@ -18,6 +18,12 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 - **Discord, 2026-12-25**: a Packed files screen and *Unpack into this mod*; unit filters
   by attribute, weapon attribute and formation; charge distance, attributes and words in
   Bulk stats.
+- **Files fetch themselves, 2026-12-25**: what a mod does not ship is read from its own
+  archives, the game's unpacked `data/` or the game's archives, in that order, and no text
+  asks anybody to unpack. Copying, bringing and renaming a faction take its pictures and
+  lists from there too; a rename now moves all its pictures and follows the banner list.
+- **Starting armies, 2026-12-25** (`ownarmies.py`): the starting regiments of units a
+  faction does not own, changed to its own together. Asked for on Discord.
 - **Phases 132 to 143**: M2EX Total Mod's and Mylae's work, the unit library, weapon swap,
   map helpers, M2EX add-ons, wider battle settlements, a testudo for any shield unit.
 - **After 143, 2026-12-25**: missing trait and ancillary texts added from Health, M2EX's
@@ -56,5 +62,7 @@ cbf962b, with 284 commits and 41 new files not triaged (`dev/reference/upstream_
 ## Decisions
 - 2026-12-25: **the package stays flat, `routes/` apart.** Moving 200 modules would break
   every import, test and write-up that names them; `MODULES.md` groups them instead.
+- 2026-12-25: **nobody is asked to unpack.** A reader goes through `gamepack.file_for` or
+  `Mod.game_or`; a save writes the mod a whole copy of its own.
 - 2026-12-25: **a missing mod is a skip with its name, never a failure**, so a red suite
   means something again.

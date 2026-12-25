@@ -190,8 +190,8 @@ try:
 except ModDataError as e:
     check("a mod with no roster refuses to be read", True)
     check("naming the file", "data/export_descr_unit.txt" in str(e))
-    check("and saying what to do about a mod that is still packed",
-          "packs/" in str(e) and "has to be unpacked" in str(e))
+    check("and that its archives were looked in too, without telling anybody to unpack them",
+          "packs/" in str(e) and "unpack" not in str(e))
 check("it is still an OSError and a ValueError, so every best-effort guard "
       "still catches it",
       issubclass(ModDataError, OSError) and issubclass(ModDataError, ValueError))

@@ -2883,7 +2883,7 @@
  "guilds.show_this_guild_exactly_as_export": "Показать эту гильдию рядом с формой точно в том виде,\nв котором она хранится в export_descr_guilds.txt. Наведите указатель на поле,\nчтобы подсветить его строку. Правки с любой стороны отражаются на другой.",
  "guilds.the_export_descr_buildings_txt_line": "Строка <code>export_descr_buildings.txt</code>, которую открывает эта гильдия. {known}",
  "guilds.the_guild_two_lines_and_the": "Гильдия <span class=\"count\">Две строки, и движок читает обе</span>",
- "guilds.this_mod_keeps_its_edb_packed": "В этом моде EDB хранится в упакованных данных, поэтому список недоступен и ничего здесь не проверяется по нему.",
+ "guilds.this_mod_keeps_its_edb_packed": "Ни в этом моде, ни в игре нет файла зданий, поэтому нет списка и нечего сверять с ним.",
  "guilds.three_numbers_counting_upward_one_per": "Три возрастающих числа, по одному на ступень гильдии. Три числа указаны у 20 из 21 гильдии в установленных модах.",
  "guilds.tier_1_at_guild_points_tier": "Ступень 1 при {levels} очках гильдии, ступень 2 при {levels2}, ступень 3 при {levels3}.",
  "guilds.trigger_count": {
@@ -3046,7 +3046,7 @@
  "factions.and_more": "\n…и еще {changes}",
  "factions.another_faction": "＋ Еще одна фракция",
  "factions.art_and_banners": "Изображения и знамена",
- "factions.art_and_banners_symbol_lines_name": "Изображения и знамена <span class=\"count\">Строки символов указывают стратегические МОДЕЛИ .CAS, а не текстуры. Логотип загрузки обычно хранится в архивах .pack игры, поэтому «не найдено» здесь не означает «отсутствует»</span>",
+ "factions.art_and_banners_symbol_lines_name": "Графика и знамёна <span class=\"count\">Строки Symbol указывают на стратегические модели .CAS, а не текстуры. Файлы, которых нет в этом моде, берутся из игры.</span>",
  "factions.art_file_s": " · файлов изображений: {asset_files}",
  "factions.art_file_s_copied_and_renamed": "\n  Скопировано и переименовано файлов изображений: {asset_files}",
  "factions.art_file_s_mb": " · файлов изображений: {asset_files}, {asset_bytes} МБ",
@@ -3135,7 +3135,7 @@
  "factions.no_faction_matches": "Подходящих фракций нет.",
  "factions.no_faction_roster": "Нет списка фракций.",
  "factions.no_religion": "нет религии",
- "factions.no_unpacked_pictures_for_normal_most": "Нет распакованных изображений для <code>{slot}</code>. Это нормально: большинство модов хранят изображения фракций в архивах <code>.pack</code> игры.",
+ "factions.no_unpacked_pictures_for_normal_most": "Ни в этом моде, ни в игре нет изображения для <code>{slot}</code>.",
  "factions.not_a_unit_in_this_mod": "✗ такого отряда нет в этом моде",
  "factions.not_in_file_yet": "пока нет в {loc_file}",
  "factions.not_in_the_sheet": "{cur} (нет на листе, щита нет)",
@@ -4964,7 +4964,7 @@
  "buildings.name_description_text_export_buildings_txt": "Имя и описание <span class=\"count\">text/export_buildings.txt</span> <span style=\"margin-left:auto;display:flex;align-items:center;flex:0 0 auto\"> {qm}",
  "buildings.name_help": "Имя в списке зданий и на панели строительства. Записывается как {{key}}.",
  "buildings.named_in_a_recruit_pool_but": "Указаны в пуле набора, но отсутствуют в EDU этого мода: {missing_units}",
- "buildings.neither_this_mod_nor_the_unpacked": "Ни в этом моде, ни в распакованном интерфейсе ванильной игры нет изображения этого здания",
+ "buildings.neither_this_mod_nor_the_unpacked": "Ни в этом моде, ни в игре нет графики для этого здания",
  "buildings.never": "никогда",
  "buildings.new_building_tree": "＋ Новое дерево зданий",
  "buildings.new_building_tree_in": "Новое дерево зданий в {mod}",
@@ -7262,7 +7262,7 @@
   "other": " · {count} отряда"
  },
  "campmark.that_factions_people_could_not_be": "✗ не удалось прочитать персонажей этой фракции",
- "campmark.this_mod_ships_its_own_picture": "Этот мод содержит собственные изображения для {art} из\n        {n} торговых ресурсов; остальные обозначаются символами,\n        поскольку стандартные изображения находятся в архиве .pack.",
+ "campmark.this_mod_ships_its_own_picture": "У {art} из {n} торговых ресурсов здесь есть изображение из этого мода или игры; остальные обозначаются глифом.",
  "campmark.this_tile_is_sea": "этот тайл находится в море",
  "campmark.trade_resources": "Торговые ресурсы",
  "campmark.turn": " · ход {date}",
@@ -7997,7 +7997,7 @@
  "eng.casanim.from_the_packs_own_format_with": "из собственного формата пакета, с костями {x}",
  "eng.casanim.has_more_keys_than_the_files": "У {name} больше ключей, чем {keys}, указанных в файле",
  "eng.casanim.is_an_animation_from_the_pack": "{name} является анимацией из пакета, а не отдельным .cas; для ее чтения нужно знать ее скелет",
- "eng.casanim.is_an_animation_from_the_pack_2": "{name} является анимацией из пакета, а в этом моде нет распакованного скелета {skeleton} (animations/skeleton/{skeleton2}), из которого можно получить ее кости",
+ "eng.casanim.is_an_animation_from_the_pack_2": "{name}: это анимация из пакета, а её скелета {skeleton}, дающего ей кости, нет ни в этом моде, ни в пакете анимаций",
  "eng.casanim.its_key_times_do_not_start": "времена ключей не образуют возрастающую последовательность, начинающуюся с 0",
  "eng.casanim.node_has_keys_of_the_files": "У узла {name} ключей: {max} из {keys}, указанных в файле; последний сохраняет свое значение",
  "eng.casanim.node_has_rotation_and_position_keys": "У узла {name} ключей вращения: {nrot}, положения: {npos}, а в файле указано {keys}",
@@ -8441,7 +8441,7 @@
  "minorfiles.already_there": ", уже есть: {present}",
  "minorfiles.also_rewritten": "\n\nТакже перезаписано: {files}",
  "minorfiles.and_more": "\n…и еще {changes}",
- "minorfiles.blank_here_means_the_file_is": "{x}. Пустое поле означает, что файл не распакован в этом моде. Это нормально: он может находиться в архиве .pack.\nНажмите, чтобы заменить его; щелкните правой кнопкой, чтобы узнать расположение файла.",
+ "minorfiles.blank_here_means_the_file_is": "{x}\nНажмите, чтобы заменить; правый клик покажет расположение файла.",
  "minorfiles.card": "Карточка",
  "minorfiles.category_chance_units": {
   "one": "{category} · вероятность {chance} · {count} отряд",
@@ -8956,7 +8956,7 @@
  "eng.climatenew.heat_is_a_whole_number_the": "heat должно быть целым числом, задающим влияние брони на утомление",
  "eng.climatenew.heat_is_outside_the_range_is": "heat {heat} вне диапазона {HEAT_MIN}-{HEAT_MAX}. Этот диапазон указан в комментарии заголовка файла: ноль означал бы полное отсутствие влияния брони на утомление.",
  "eng.climatenew.is_not_a_colour_channel_each": "{v} не является значением цветового канала; каждый из трех каналов должен быть целым числом от 0 до 255",
- "eng.climatenew.is_not_in_this_mods_data": "В папке data этого мода нет {CLIMATES_REL}. Игра хранит собственную копию внутри .pack, а объявить климат в отсутствующем файле нельзя.",
+ "eng.climatenew.is_not_in_this_mods_data": "Ни в этом моде, ни в игре нет {CLIMATES_REL}, а объявить климат в отсутствующем файле нельзя. Проверьте папку игры в настройках.",
  "eng.climatenew.is_outside_0_255_which_is": "{n} вне диапазона 0-255, допустимого для канала TGA",
  "eng.climatenew.names_no_ground_types_at_all": "В {AERIAL_REL} вообще не указаны типы грунта",
  "eng.climatenew.names_no_texture_for_so_will": "{donor} не указывает текстуру для {ground_gaps}, поэтому ее не будет и у {code}; эти тайлы используют блок {DEFAULT_CLIMATE}. Если и там текстуры нет, тайлы ничем не отображаются; именно такие пробелы подсчитывает слой местности.",
@@ -11031,7 +11031,7 @@
  "eng.namekeys.a_the_player_reads_cannot_be": "Текст для игрока ({what}) не может быть пустым; при полном отсутствии строки игра показывает кодовое имя, которое хотя бы содержит слово",
  "eng.namekeys.cannot_apply": "невозможно применить: {why}",
  "eng.namekeys.has_no_faction_block_adding_one": "В {POOL_REL} нет блока фракции `faction: {faction}`. Его можно добавить на вкладке имен раздела «Прочие файлы» или клонированием на экране «Фракции»; оба способа записывают целый пул, а не одну строку",
- "eng.namekeys.has_no_so_there_is_no": "В {getattr} нет {POOL_REL}, поэтому нет пула для добавления имени. Стандартная игра хранит его внутри упакованных данных",
+ "eng.namekeys.has_no_so_there_is_no": "Ни у {getattr}, ни у игры нет {POOL_REL}, поэтому нет пула, куда добавить имя. Проверьте папку игры в настройках.",
  "eng.namekeys.is_already_in_s_list_and": "{part} уже есть в списке `{section}` фракции {faction} и уже имеет текстовый ключ",
  "eng.namekeys.is_already_in_s_list_what": "{part} уже есть в списке `{section}` фракции {faction}; отсутствует только текстовый ключ",
  "eng.namekeys.no_region_called_in_descr_regions": "В descr_regions.txt нет региона {region}",
@@ -11744,7 +11744,7 @@
  },
  "eng.mapterrain.no_entry": "нет элемента",
  "eng.mapterrain.no_such_season_it_is_one": "нет сезона {season}; допустимы {SEASONS}",
- "eng.mapterrain.this_mod_has_no_at_all": "В этом моде вообще нет {TEXTURE_DIR_REL}, поэтому нельзя прочитать ни одну из текстур ({used}), указанных в {AERIAL_REL}, и все тайлы суши ({want:}) отображаются пробелом. Мод, хранящий текстуры вида сверху в упакованных данных, выглядит точно так же; здесь файлы .pack не читаются.",
+ "eng.mapterrain.this_mod_has_no_at_all": "Ни в этом моде, ни в игре нет {TEXTURE_DIR_REL}, поэтому нельзя прочитать ни одну из текстур ({used}), указанных в {AERIAL_REL}, и все тайлы суши ({want:,}) отображаются пробелом. Проверьте папку игры в настройках.",
  "eng.osmsites.give_the_map_its_real_world": "сначала задайте географические границы карты",
  "eng.osmsites.not_a_historic_tag_this_knows": "неизвестный исторический тег: {bad}",
  "eng.osmsites.tick_at_least_one_kind_of": "отметьте хотя бы один тип исторических объектов",
@@ -16302,12 +16302,12 @@
  "eng.animpack.own_packs_done": "{mod}: пакеты анимации базовой игры скопированы ({mb:.0f} МБ), чтобы его действия можно было редактировать и сохранять в них",
  "eng.animpack.own_packs_no_base": "пакеты анимации базовой игры (data/animations) не найдены рядом с папкой модов (mods)",
  "eng.ancillaries.pictures_unverified": {
-  "one": "`{image}` нет в ui/ancillaries. Если это одна из оригинальных картинок игры, это не проблема, но файлы .pack игры не найдены. Укажите папку с игрой в настройках (или укажите распакованные копии в `vanilla_ancillaries_dir`), чтобы это можно было проверить (и еще {count} приближенный).",
-  "few": "`{image}` нет в ui/ancillaries. Если это одна из оригинальных картинок игры, это не проблема, но файлы .pack игры не найдены. Укажите папку с игрой в настройках (или укажите распакованные копии в `vanilla_ancillaries_dir`), чтобы это можно было проверить (и еще {count} приближенных).",
-  "many": "`{image}` нет в ui/ancillaries. Если это одна из оригинальных картинок игры, это не проблема, но файлы .pack игры не найдены. Укажите папку с игрой в настройках (или укажите распакованные копии в `vanilla_ancillaries_dir`), чтобы это можно было проверить (и еще {count} приближенных).",
-  "other": "`{image}` нет в ui/ancillaries. Если это одна из оригинальных картинок игры, это не проблема, но файлы .pack игры не найдены. Укажите папку с игрой в настройках (или укажите распакованные копии в `vanilla_ancillaries_dir`), чтобы это можно было проверить (и еще {count} приближенных)."
+  "one": "Картинки `{image}` (приближенный) нет в ui/ancillaries. Если это одна из оригинальных картинок игры, это не проблема, но игра не найдена. Укажите её папку в настройках, чтобы это можно было проверить (и еще {count} приближенный).",
+  "few": "Картинки `{image}` (приближенный) нет в ui/ancillaries. Если это одна из оригинальных картинок игры, это не проблема, но игра не найдена. Укажите её папку в настройках, чтобы это можно было проверить (и еще {count} приближенных).",
+  "many": "Картинки `{image}` (приближенный) нет в ui/ancillaries. Если это одна из оригинальных картинок игры, это не проблема, но игра не найдена. Укажите её папку в настройках, чтобы это можно было проверить (и еще {count} приближенных).",
+  "other": "Картинки `{image}` (приближенный) нет в ui/ancillaries. Если это одна из оригинальных картинок игры, это не проблема, но игра не найдена. Укажите её папку в настройках, чтобы это можно было проверить (и еще {count} приближенных)."
  },
- "eng.ancillaries.picture_unverified": "`{image}` нет в ui/ancillaries. Если это одна из оригинальных картинок игры, это не проблема, но файлы .pack игры не найдены. Укажите папку с игрой в настройках (или укажите распакованные копии в `vanilla_ancillaries_dir`), чтобы это можно было проверить.",
+ "eng.ancillaries.picture_unverified": "Картинки `{image}` (приближенный) нет в ui/ancillaries. Если это одна из оригинальных картинок игры, это не проблема, но игра не найдена. Укажите её папку в настройках, чтобы это можно было проверить.",
  "eng.transfer.area_effect_not_in_source": "снаряд ссылается на эффект области '{name}', но в descr_area_effects.xml мода {mod} он не объявлен",
  "eng.transfer.area_effect_differs": "эффект области '{name}' уже существует в целевом моде и отличается от исходного; сохранён вариант целевого мода",
  "eng.transfer.area_effect_no_file": "эффект области '{name}' не удалось добавить: в целевом моде нет descr_area_effects.xml, а файл из базовой игры не удалось прочитать",
@@ -17299,5 +17299,11 @@
   "other": "Изменено {count} полка. Изменения можно отменить в журнале."
  },
  "eng.ownarmies.not_its_own": "{unit}: это не отряд фракции {faction}",
- "eng.ownarmies.other_role": "{now} не может заменить {was}: корабль, телохранители полководца и отряд армии могут заменять только элементы своего типа"
+ "eng.ownarmies.other_role": "{now} не может заменить {was}: корабль, телохранители полководца и отряд армии могут заменять только элементы своего типа",
+ "renameui.asset_from_game": {
+  "one": "{dst}: {count} картинка самой игры, скопирована под новым именем",
+  "few": "{dst}: {count} картинки самой игры, скопированы под новым именем",
+  "many": "{dst}: {count} картинок самой игры, скопировано под новым именем",
+  "other": "{dst}: {count} картинки самой игры, скопировано под новым именем"
+ }
 }

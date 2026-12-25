@@ -2252,7 +2252,7 @@
  "buildings.name_description_text_export_buildings_txt": "名称与描述 <span class=\"count\">text/export_buildings.txt</span> <span style=\"margin-left:auto;display:flex;align-items:center;flex:0 0 auto\"> {qm}",
  "buildings.name_help": "建筑浏览器和建造面板中显示的名称，写入为 {{key}}。",
  "buildings.named_in_a_recruit_pool_but": "招募池引用了此模组 EDU 中不存在的部队：{missing_units}",
- "buildings.neither_this_mod_nor_the_unpacked": "此模组和已解包的原版界面均无此建筑的图片",
+ "buildings.neither_this_mod_nor_the_unpacked": "这个模组和游戏都没有这座建筑的图像",
  "buildings.never": "永不",
  "buildings.new_building_tree": "＋ 新建建筑树",
  "buildings.new_building_tree_in": "在 {mod} 中新建建筑树",
@@ -3421,7 +3421,7 @@
   "other": " · {count} 个部队"
  },
  "campmark.that_factions_people_could_not_be": "✗ 无法读取该派系的人物",
- "campmark.this_mod_ships_its_own_picture": "此处 {n} 种贸易资源中，此模组有 {art} 种专属图片；\n        其余显示符号，\n        因为原始图片位于 .pack 归档中。",
+ "campmark.this_mod_ships_its_own_picture": "这里 {n} 种贸易资源中有 {art} 种拥有来自这个模组或游戏的图像，其余的会显示为符号。",
  "campmark.this_tile_is_sea": "此图块是海洋",
  "campmark.trade_resources": "贸易资源",
  "campmark.turn": " · 回合 {date}",
@@ -5293,7 +5293,7 @@
  "eng.casanim.from_the_packs_own_format_with": "来自包自身的格式，使用 {x} 的骨骼",
  "eng.casanim.has_more_keys_than_the_files": "{name} 的关键帧数超过文件的 {keys} 个",
  "eng.casanim.is_an_animation_from_the_pack": "{name} 是包中的动画，而非独立 .cas，读取时需要知道其骨架",
- "eng.casanim.is_an_animation_from_the_pack_2": "{name} 是包中的动画，但此模组没有解包后的骨架 {skeleton}（animations/skeleton/{skeleton2}）可提供骨骼",
+ "eng.casanim.is_an_animation_from_the_pack_2": "{name} 是来自动画包的动画，但提供其骨骼的骨架 {skeleton} 既不在此模组中，也不在动画包中",
  "eng.casanim.its_key_times_do_not_start": "其关键帧时间没有从 0 开始递增",
  "eng.casanim.node_has_keys_of_the_files": "节点 {name} 有 {max} 个关键帧，文件有 {keys} 个；最后一个关键帧会保持",
  "eng.casanim.node_has_rotation_and_position_keys": "节点 {name} 有 {nrot} 个旋转关键帧和 {npos} 个位置关键帧，文件有 {keys} 个",
@@ -5362,7 +5362,7 @@
  "eng.climatenew.heat_is_a_whole_number_the": "heat 为整数，表示盔甲对疲劳的影响",
  "eng.climatenew.heat_is_outside_the_range_is": "heat {heat} 超出 {HEAT_MIN} 至 {HEAT_MAX}。范围来自文件自身的文件头注释；零表示盔甲完全不影响疲劳。",
  "eng.climatenew.is_not_a_colour_channel_each": "{v} 不是颜色通道值；三个通道均须为 0 至 255 的整数",
- "eng.climatenew.is_not_in_this_mods_data": "此模组的 data 文件夹中没有 {CLIMATES_REL}。游戏自身副本位于 .pack 内，无法向不存在的文件声明气候。",
+ "eng.climatenew.is_not_in_this_mods_data": "此模组和游戏都没有 {CLIMATES_REL}，因此无法在不存在的文件中声明气候。请在设置中检查游戏文件夹。",
  "eng.climatenew.is_outside_0_255_which_is": "{n} 超出 TGA 通道的 0 至 255 范围",
  "eng.climatenew.names_no_ground_types_at_all": "{AERIAL_REL} 完全未指定地面类型",
  "eng.climatenew.names_no_texture_for_so_will": "{donor} 未为 {ground_gaps} 指定贴图，因此 {code} 也不会指定，这些图块将回退到 {DEFAULT_CLIMATE} 块。该块也没有对应贴图时便无法绘制，这正是地形图层统计的缺口。",
@@ -5936,7 +5936,7 @@
  },
  "eng.mapterrain.no_entry": "没有条目",
  "eng.mapterrain.no_such_season_it_is_one": "没有季节 {season}，必须属于 {SEASONS}",
- "eng.mapterrain.this_mod_has_no_at_all": "此模组完全没有 {TEXTURE_DIR_REL}，因此无法读取 {AERIAL_REL} 指定的 {used} 张贴图，全部 {want:} 个陆地图块都绘制为缺口。将俯视贴图保存在包内的模组也会呈现同样情况；此处不读取 .pack。",
+ "eng.mapterrain.this_mod_has_no_at_all": "此模组和游戏都没有 {TEXTURE_DIR_REL}，因此无法读取 {AERIAL_REL} 指定的 {used} 张贴图，全部 {want:,} 个陆地图块都绘制为缺口。请在设置中检查游戏文件夹。",
  "eng.maptga.a_literal_packet_is_cut_off": "{name}：原始数据包在距末尾 {x:} 个像素处截断",
  "eng.maptga.a_run_packet_is_cut_off": "{name}：游程数据包在距末尾 {x:} 个像素处截断",
  "eng.maptga.bit_is_neither_24_nor_32": "{name}：{depth} 位既不是 24 位，也不是 32 位",
@@ -6151,7 +6151,7 @@
  "eng.namekeys.a_the_player_reads_cannot_be": "玩家看到的{what}不可为空；完全没有对应行时，游戏至少还会显示代码名称",
  "eng.namekeys.cannot_apply": "无法应用：{why}",
  "eng.namekeys.has_no_faction_block_adding_one": "{POOL_REL} 中没有 `faction: {faction}` 派系块。可在杂项文件的名称标签页或派系界面的克隆功能中添加，两者都会写入整个池，而非池中的单行",
- "eng.namekeys.has_no_so_there_is_no": "{getattr} 没有 {POOL_REL}，因此没有可添加名称的池。原版游戏将其保存在包内",
+ "eng.namekeys.has_no_so_there_is_no": "{getattr} 和游戏都没有 {POOL_REL}，因此没有可以添加名字的名单池。请在设置中检查游戏文件夹。",
  "eng.namekeys.is_already_in_s_list_and": "{part} 已在 {faction} 的 `{section}` 列表中，且已有文本键",
  "eng.namekeys.is_already_in_s_list_what": "{part} 已在 {faction} 的 `{section}` 列表中，缺少的是文本键",
  "eng.namekeys.no_region_called_in_descr_regions": "descr_regions.txt 中没有名为 {region} 的地区",
@@ -6973,7 +6973,7 @@
  "factions.and_more": "\n…另有 {changes} 项",
  "factions.another_faction": "＋ 再添加一个派系",
  "factions.art_and_banners": "图片与旗帜",
- "factions.art_and_banners_symbol_lines_name": "图片与旗帜 <span class=\"count\">标志行指定的是 .CAS 战略模型，而非贴图。加载标志通常位于游戏 .pack 归档中，因此此处“未找到”并不表示“缺失”</span>",
+ "factions.art_and_banners_symbol_lines_name": "图片与旗帜 <span class=\"count\">标志行指定的是 .CAS 战略模型，而非贴图。此模组没有的文件会取自游戏。</span>",
  "factions.art_file_s": " · {asset_files} 个图片文件",
  "factions.art_file_s_copied_and_renamed": "\n  {asset_files} 个图片文件，已复制并重命名",
  "factions.art_file_s_mb": " · {asset_files} 个图片文件，{asset_bytes} MB",
@@ -7062,7 +7062,7 @@
  "factions.no_faction_matches": "没有匹配的派系。",
  "factions.no_faction_roster": "没有派系列表。",
  "factions.no_religion": "无宗教",
- "factions.no_unpacked_pictures_for_normal_most": "没有 <code>{slot}</code> 的已解包图片。这是正常情况，大多数模组将派系图片存于游戏的 <code>.pack</code> 归档中。",
+ "factions.no_unpacked_pictures_for_normal_most": "此模组和游戏都没有 <code>{slot}</code> 的图像。",
  "factions.not_a_unit_in_this_mod": "✗ 不是此模组中的部队",
  "factions.not_in_file_yet": "{loc_file} 中尚无此项",
  "factions.not_in_the_sheet": "{cur}（不在图集中，无盾徽）",
@@ -7655,7 +7655,7 @@
  "guilds.show_this_guild_exactly_as_export": "在表单旁显示此行会在 export_descr_guilds.txt 中的原始内容。\n将鼠标悬停在字段上可突出显示对应行；\n编辑任一侧，另一侧会同步更新。",
  "guilds.the_export_descr_buildings_txt_line": "此行会提供的 <code>export_descr_buildings.txt</code> 建筑系列。{known}",
  "guilds.the_guild_two_lines_and_the": "行会 <span class=\"count\">两行内容，引擎都会读取</span>",
- "guilds.this_mod_keeps_its_edb_packed": "此模组的 EDB 位于打包数据中，无法提供列表，此处也不会根据列表检查。",
+ "guilds.this_mod_keeps_its_edb_packed": "此模组和游戏都没有建筑文件，因此没有可供显示的清单，也没有内容可与清单核对。",
  "guilds.three_numbers_counting_upward_one_per": "三个递增数值，每个行会层级对应一个。已安装模组的 21 个行会中有 20 个使用三个数值。",
  "guilds.tier_1_at_guild_points_tier": "第一层级需要 {levels} 点行会点数，第二层级需要 {levels2} 点，第三层级需要 {levels3} 点。",
  "guilds.trigger_count": {
@@ -8419,7 +8419,7 @@
  "minorfiles.already_there": "，{present} 项已存在",
  "minorfiles.also_rewritten": "\n\n同时改写：{files}",
  "minorfiles.and_more": "\n…另有 {changes} 项",
- "minorfiles.blank_here_means_the_file_is": "{x}。此处空白表示文件未在模组中解包，这是正常情况，文件可能位于 .pack 归档内。\n点击替换，右键查看文件位置。",
+ "minorfiles.blank_here_means_the_file_is": "{x}\n点击以替换；右键点击查看文件位置。",
  "minorfiles.card": "卡片",
  "minorfiles.category_chance_units": {
   "other": "{category} · 概率 {chance} · {count} 个部队"
@@ -14687,9 +14687,9 @@
  "eng.animpack.own_packs_done": "{mod}：已复制基础游戏的动画包（{mb:.0f} MB），因此可以编辑其动作并保存到这些动画包中",
  "eng.animpack.own_packs_no_base": "在模组文件夹 (mods) 旁边没有找到基础游戏 data/animations 中的动画包",
  "eng.ancillaries.pictures_unverified": {
-  "other": "`{image}` 不在这里的 ui/ancillaries 中。如果它是游戏自带的图片，则没有问题，但未找到游戏的 .pack 文件。请在设置中指定游戏文件夹（或将 `vanilla_ancillaries_dir` 设为已解包的副本目录），以便进行检查（另有 {count} 个随从）。"
+  "other": "随从图片 `{image}` 不在这里的 ui/ancillaries 中。如果它是游戏自带的图片，则没有问题，但未找到游戏。请在设置中指定游戏文件夹，以便进行检查（另有 {count} 个随从）。"
  },
- "eng.ancillaries.picture_unverified": "`{image}` 不在这里的 ui/ancillaries 中。如果它是游戏自带的图片，则没有问题，但未找到游戏的 .pack 文件。请在设置中指定游戏文件夹（或将 `vanilla_ancillaries_dir` 设为已解包的副本目录），以便进行检查。",
+ "eng.ancillaries.picture_unverified": "随从图片 `{image}` 不在这里的 ui/ancillaries 中。如果它是游戏自带的图片，则没有问题，但未找到游戏。请在设置中指定游戏文件夹，以便进行检查。",
  "eng.transfer.area_effect_not_in_source": "范围效果 '{name}' 被投射物引用，但 {mod} 的 descr_area_effects.xml 未声明此范围效果",
  "eng.transfer.area_effect_differs": "范围效果 '{name}' 已存在于目标中，且与来源中的不同；保留目标中的版本",
  "eng.transfer.area_effect_no_file": "无法添加范围效果 '{name}'：目标没有 descr_area_effects.xml，且无法读取原版游戏中的文件",
@@ -15579,5 +15579,8 @@
  "ownarmies.none_of_its_own": "没有这种类型的自有部队",
  "ownarmies.none": "所有初始兵团都是该派系自有的部队。",
  "ownarmies.use_its_own": "使用自有部队…",
- "ownarmies.intro": "不属于该派系的初始兵团：{campaign} 中共 {total} 个兵团，其中 {n} 个。它们使用其他派系的颜色。每个兵团都会替换为旁边指定的部队；经验和装备保持不变。"
+ "ownarmies.intro": "不属于该派系的初始兵团：{campaign} 中共 {total} 个兵团，其中 {n} 个。它们使用其他派系的颜色。每个兵团都会替换为旁边指定的部队；经验和装备保持不变。",
+ "renameui.asset_from_game": {
+  "other": "{dst}：{count} 张游戏自带的图片，以新名称复制"
+ }
 }

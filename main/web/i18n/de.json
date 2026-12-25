@@ -1894,7 +1894,7 @@
  "buildings.name_description_text_export_buildings_txt": "Name &amp; Beschreibung <span class=\"count\">text/export_buildings.txt</span> <span style=\"margin-left:auto;display:flex;align-items:center;flex:0 0 auto\"> {qm}",
  "buildings.name_help": "Der Name, der im Gebäudebrowser und im Baubereich angezeigt wird. Geschrieben als {{key}}.",
  "buildings.named_in_a_recruit_pool_but": "In einem Rekrutierungspool genannt, aber nicht in der EDU dieser Mod: {missing_units}",
- "buildings.neither_this_mod_nor_the_unpacked": "Weder diese Mod noch die entpackte Vanilla-Oberfläche hat Grafik für dieses Gebäude",
+ "buildings.neither_this_mod_nor_the_unpacked": "Weder diese Mod noch das Spiel hat eine Grafik für dieses Gebäude",
  "buildings.never": "nie",
  "buildings.new_building_tree": "＋ Neuer Gebäudebaum",
  "buildings.new_building_tree_in": "Neuer Gebäudebaum in {mod}",
@@ -3127,7 +3127,7 @@
   "other": " · {count} Einheiten"
  },
  "campmark.that_factions_people_could_not_be": "✗ die Personen dieser Fraktion konnten nicht gelesen werden",
- "campmark.this_mod_ships_its_own_picture": "Diese Mod liefert für {art} der\n        {n} Handelsressourcen hier ein eigenes Bild mit; die übrigen zeigen ein Symbol,\n        weil die Original-Grafik in einem .pack-Archiv liegt.",
+ "campmark.this_mod_ships_its_own_picture": "Für {art} der {n} Handelsressourcen hier gibt es ein Bild aus dieser Mod oder dem Spiel. Die übrigen werden als Symbol dargestellt.",
  "campmark.this_tile_is_sea": "diese Kachel ist Meer",
  "campmark.trade_resources": "Handelsressourcen",
  "campmark.turn": " · Runde {date}",
@@ -4858,7 +4858,7 @@
  "eng.casanim.from_the_packs_own_format_with": "aus dem eigenen Format des Packs, mit den Knochen von {x}",
  "eng.casanim.has_more_keys_than_the_files": "{name} hat mehr Schlüssel als die {keys} der Datei",
  "eng.casanim.is_an_animation_from_the_pack": "{name} ist eine Animation aus dem Pack, keine lose .cas-Datei, und zum Lesen muss ihr Skelett bekannt sein",
- "eng.casanim.is_an_animation_from_the_pack_2": "{name} ist eine Animation aus dem Pack, und diese Mod hat kein entpacktes Skelett {skeleton} (animations/skeleton/{skeleton2}), das ihr die Knochen gibt",
+ "eng.casanim.is_an_animation_from_the_pack_2": "{name} ist eine Animation aus dem Animationspaket. Das Skelett {skeleton}, das ihr die Knochen gibt, gibt es weder in dieser Mod noch in einem Animationspaket.",
  "eng.casanim.its_key_times_do_not_start": "seine Schlüsselzeiten beginnen nicht bei 0 und steigen nicht an",
  "eng.casanim.node_has_keys_of_the_files": "Knoten {name} hat {max} Schlüssel der {keys} der Datei; der letzte bleibt bestehen",
  "eng.casanim.node_has_rotation_and_position_keys": "Knoten {name} hat {nrot} Rotations- und {npos} Positionsschlüssel, und die Datei hat {keys}",
@@ -4928,7 +4928,7 @@
  "eng.climatenew.heat_is_a_whole_number_the": "heat ist eine ganze Zahl, der Effekt der Rüstungsermüdung",
  "eng.climatenew.heat_is_outside_the_range_is": "heat {heat} liegt außerhalb von {HEAT_MIN}-{HEAT_MAX}. Der Bereich steht im Header-Kommentar der Datei selbst: Null würde bedeuten, dass es überhaupt keine Rüstungseffekte zu ermüden gibt.",
  "eng.climatenew.is_not_a_colour_channel_each": "{v} ist kein Farbkanal - jeder der drei ist eine ganze Zahl von 0 bis 255",
- "eng.climatenew.is_not_in_this_mods_data": "{CLIMATES_REL} liegt nicht im Datenordner dieser Mod. Das Spiel hält seine eigene Kopie in einem .pack, und ein Klima lässt sich nicht in eine Datei deklarieren, die nicht da ist.",
+ "eng.climatenew.is_not_in_this_mods_data": "Weder diese Mod noch das Spiel hat {CLIMATES_REL}. Ein Klima kann nicht in einer Datei deklariert werden, die nicht vorhanden ist. Prüfe den Spielordner in den Einstellungen.",
  "eng.climatenew.is_outside_0_255_which_is": "{n} liegt außerhalb von 0-255, dem Wertebereich eines TGA-Kanals",
  "eng.climatenew.names_no_ground_types_at_all": "{AERIAL_REL} nennt überhaupt keine Bodentypen",
  "eng.climatenew.names_no_texture_for_so_will": "{donor} nennt keine Textur für {ground_gaps}, daher auch {code} nicht, und diese Kacheln fallen auf den Block {DEFAULT_CLIMATE} zurück. Hat auch der keine, wird dort nichts gezeichnet, und genau diese Lücke zählt die Geländeebene.",
@@ -5475,7 +5475,7 @@
  },
  "eng.mapterrain.no_entry": "kein Eintrag",
  "eng.mapterrain.no_such_season_it_is_one": "keine solche Jahreszeit {season} - sie ist eine von {SEASONS}",
- "eng.mapterrain.this_mod_has_no_at_all": "diese Mod hat überhaupt kein {TEXTURE_DIR_REL}, daher kann keine der {used} Texturen, die {AERIAL_REL} nennt, gelesen werden, und alle {want:} Landkacheln werden als Lücke gezeichnet. Eine Mod, die ihre Luftbildtexturen in den gepackten Daten hält, sieht genau so aus; nichts hier liest eine .pack.",
+ "eng.mapterrain.this_mod_has_no_at_all": "Weder diese Mod noch das Spiel hat {TEXTURE_DIR_REL}. Daher kann keine der {used} Texturen aus {AERIAL_REL} gelesen werden, und alle {want:,} Landkacheln werden als Lücke dargestellt. Prüfe den Spielordner in den Einstellungen.",
  "eng.maptga.a_literal_packet_is_cut_off": "{name}: ein Literal-Paket ist {x:} Pixel vor dem Ende abgeschnitten",
  "eng.maptga.a_run_packet_is_cut_off": "{name}: ein Lauflängen-Paket ist {x:} Pixel vor dem Ende abgeschnitten",
  "eng.maptga.bit_is_neither_24_nor_32": "{name}: {depth}-Bit ist weder 24 noch 32",
@@ -5634,7 +5634,7 @@
  "eng.namekeys.a_the_player_reads_cannot_be": "{what}, den der Spieler liest, darf nicht leer sein - ohne jede Zeile zeigt das Spiel den Codenamen, der immerhin ein Wort ist",
  "eng.namekeys.cannot_apply": "kann nicht angewendet werden: {why}",
  "eng.namekeys.has_no_faction_block_adding_one": "{POOL_REL} hat keinen Block `faction: {faction}`. Einen hinzuzufügen geht über den Reiter „Namen“ der Nebendateien oder über das Klonen im Fenster Fraktionen, die beide einen ganzen Pool schreiben statt einer Zeile davon",
- "eng.namekeys.has_no_so_there_is_no": "{getattr} hat kein {POOL_REL}, daher gibt es keinen Pool, dem ein Name hinzugefügt werden könnte. Das Originalspiel hält ihn in seinen gepackten Daten",
+ "eng.namekeys.has_no_so_there_is_no": "Weder {getattr} noch das Spiel hat {POOL_REL}. Es gibt also keinen Pool, dem ein Name hinzugefügt werden kann. Prüfe den Spielordner in den Einstellungen.",
  "eng.namekeys.is_already_in_s_list_and": "{part} steht bereits in der Liste `{section}` von {faction} und hat bereits einen Textschlüssel",
  "eng.namekeys.is_already_in_s_list_what": "{part} steht bereits in der Liste `{section}` von {faction}; es fehlt sein Textschlüssel",
  "eng.namekeys.no_region_called_in_descr_regions": "keine Region namens {region} in descr_regions.txt",
@@ -6427,7 +6427,7 @@
  "factions.and_more": "\n…und {changes} weitere",
  "factions.another_faction": "＋ Weitere Fraktion",
  "factions.art_and_banners": "Grafik und Banner",
- "factions.art_and_banners_symbol_lines_name": "Grafik und Banner <span class=\"count\">Symbolzeilen nennen .CAS-Strategiemodelle, keine Texturen. Ein Ladelogo liegt normalerweise in den .pack-Archiven des Spiels, daher heißt „nicht gefunden“ hier nicht „fehlt“</span>",
+ "factions.art_and_banners_symbol_lines_name": "Grafik und Banner <span class=\"count\">Symbolzeilen nennen .CAS-Strategiemodelle, keine Texturen. Eine Datei, die diese Mod nicht hat, wird aus dem Spiel genommen.</span>",
  "factions.art_file_s": " · {asset_files} Grafikdatei(en)",
  "factions.art_file_s_copied_and_renamed": "\n  {asset_files} Grafikdatei(en), kopiert und umbenannt",
  "factions.art_file_s_mb": " · {asset_files} Grafikdatei(en), {asset_bytes} MB",
@@ -6483,7 +6483,7 @@
  "factions.no_faction_matches": "Keine Fraktion passt.",
  "factions.no_faction_roster": "Keine Fraktionsliste.",
  "factions.no_religion": "keine Religion",
- "factions.no_unpacked_pictures_for_normal_most": "Keine entpackten Bilder für <code>{slot}</code>. Normal: Die meisten Mods halten Fraktionsgrafiken in den <code>.pack</code>-Archiven des Spiels.",
+ "factions.no_unpacked_pictures_for_normal_most": "Weder diese Mod noch das Spiel hat ein Bild für <code>{slot}</code>.",
  "factions.not_a_unit_in_this_mod": "✗ keine Einheit in dieser Mod",
  "factions.not_in_file_yet": "noch nicht in {loc_file}",
  "factions.not_in_the_sheet": "{cur} (nicht im Sprite-Sheet - kein Wappen)",
@@ -7036,7 +7036,7 @@
  "guilds.show_this_guild_exactly_as_export": "Diese Gilde genau so neben dem Formular zeigen, wie\nexport_descr_guilds.txt sie speichert. Fahren Sie über ein Feld, um seine\nZeile hervorzuheben; bearbeiten Sie eine Seite, und die andere folgt.",
  "guilds.the_export_descr_buildings_txt_line": "Die Zeile in <code>export_descr_buildings.txt</code>, die diese Gilde gewährt. {known}",
  "guilds.the_guild_two_lines_and_the": "Die Gilde <span class=\"count\">Zwei Zeilen, und die Engine liest beide</span>",
- "guilds.this_mod_keeps_its_edb_packed": "Diese Mod hält ihre EDB in den gepackten Daten, daher gibt es keine Liste zum Anbieten, und nichts hier wird gegen eine geprüft.",
+ "guilds.this_mod_keeps_its_edb_packed": "Weder diese Mod noch das Spiel hat eine Gebäudedatei. Daher gibt es keine Liste und hier wird nichts mit einer Liste abgeglichen.",
  "guilds.three_numbers_counting_upward_one_per": "Drei Zahlen, aufwärts zählend - eine je Gildenausbaustufe. 20 der 21 Gilden in den installierten Mods schreiben drei.",
  "guilds.tier_1_at_guild_points_tier": "Ausbaustufe 1 bei {levels} Gildenpunkten, Ausbaustufe 2 bei {levels2}, Ausbaustufe 3 bei {levels3}.",
  "guilds.trigger_count": {
@@ -7760,7 +7760,7 @@
  "minorfiles.already_there": ", {present} bereits vorhanden",
  "minorfiles.also_rewritten": "\n\nAußerdem neu geschrieben: {files}",
  "minorfiles.and_more": "\n…und {changes} weitere",
- "minorfiles.blank_here_means_the_file_is": "{x}. Leer bedeutet hier, dass die Datei in dieser Mod nicht entpackt ist, was normal ist: Sie kann in einem .pack-Archiv liegen.\nKlicken zum Ersetzen; Rechtsklick für den Dateispeicherort.",
+ "minorfiles.blank_here_means_the_file_is": "{x}\nKlicken, um sie zu ersetzen; Rechtsklick für den Dateispeicherort.",
  "minorfiles.card": "Karte",
  "minorfiles.category_chance_units": {
   "one": "{category} · Chance {chance} · {count} Einheit",
@@ -15353,10 +15353,10 @@
  "eng.animpack.own_packs_no_base": "die Animationspakete des Basisspiels im Ordner data/animations wurden neben dem Mods-Ordner nicht gefunden",
  "eng.animpack.own_packs_done": "{mod}: die Animationspakete des Basisspiels wurden kopiert ({mb:.0f} MB), sodass dessen Aktionen bearbeitet und in den Paketen gespeichert werden können",
  "eng.ancillaries.pictures_unverified": {
-  "one": "`{image}` ist hier nicht unter ui/ancillaries zu finden. Wenn es eines der Originalbilder des Spiels ist, ist das in Ordnung. Die .pack-Dateien des Spiels wurden jedoch nicht gefunden. Lege den Spielordner in den Einstellungen fest (oder `vanilla_ancillaries_dir` mit entpackten Kopien), damit dies geprüft werden kann (und {count} weiterer Eintrag aus dem Gefolge).",
-  "other": "`{image}` ist hier nicht unter ui/ancillaries zu finden. Wenn es eines der Originalbilder des Spiels ist, ist das in Ordnung. Die .pack-Dateien des Spiels wurden jedoch nicht gefunden. Lege den Spielordner in den Einstellungen fest (oder `vanilla_ancillaries_dir` mit entpackten Kopien), damit dies geprüft werden kann (und {count} weitere Einträge aus dem Gefolge)."
+  "one": "`{image}` ist hier nicht unter ui/ancillaries zu finden. Wenn es eines der Originalbilder des Spiels ist, ist das in Ordnung. Das Spiel wurde jedoch nicht gefunden. Lege den Spielordner in den Einstellungen fest, damit dies geprüft werden kann (und {count} weiteres Gefolge).",
+  "other": "`{image}` ist hier nicht unter ui/ancillaries zu finden. Wenn es eines der Originalbilder des Spiels ist, ist das in Ordnung. Das Spiel wurde jedoch nicht gefunden. Lege den Spielordner in den Einstellungen fest, damit dies geprüft werden kann (und {count} weitere Gefolge)."
  },
- "eng.ancillaries.picture_unverified": "`{image}` ist hier nicht unter ui/ancillaries zu finden. Wenn es eines der Originalbilder des Spiels ist, ist das in Ordnung. Die .pack-Dateien des Spiels wurden jedoch nicht gefunden. Lege den Spielordner in den Einstellungen fest (oder `vanilla_ancillaries_dir` mit entpackten Kopien), damit dies geprüft werden kann.",
+ "eng.ancillaries.picture_unverified": "Das Gefolge-Bild `{image}` ist hier nicht unter ui/ancillaries zu finden. Wenn es eines der Originalbilder des Spiels ist, ist das in Ordnung. Das Spiel wurde jedoch nicht gefunden. Lege seinen Ordner in den Einstellungen fest, damit dies geprüft werden kann.",
  "eng.transfer.area_effect_not_in_source": "Der Flächeneffekt '{name}' wird von einem Geschoss benannt, ist aber in descr_area_effects.xml von {mod} nicht deklariert",
  "eng.transfer.area_effect_differs": "Der Flächeneffekt '{name}' existiert bereits im Ziel und weicht von der Quelle ab; der Flächeneffekt im Ziel wird beibehalten",
  "eng.transfer.area_effect_no_file": "Der Flächeneffekt '{name}' konnte nicht hinzugefügt werden: Im Ziel gibt es keine descr_area_effects.xml und die Datei des Basisspiels konnte nicht gelesen werden",
@@ -16280,5 +16280,9 @@
  "ownarmies.done": {
   "one": "{count} Regiment geändert. Das Log kann es rückgängig machen.",
   "other": "{count} Regimenter geändert. Das Log kann es rückgängig machen."
+ },
+ "renameui.asset_from_game": {
+  "one": "{dst}: {count} Bild aus dem Spiel selbst, unter dem neuen Namen kopiert",
+  "other": "{dst}: {count} Bilder aus dem Spiel selbst, unter dem neuen Namen kopiert"
  }
 }

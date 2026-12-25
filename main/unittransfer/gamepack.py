@@ -420,15 +420,49 @@ def lookup(rel: str, mod=None, root=None, *, as_path: bool = True) -> Tuple[Opti
     return (extract(clean, root) if as_path else None), PACK
 
 
-def lookup_own(rel: str, mod) -> Optional[Path]:
-    """``data/<rel>`` as the game finds it for ``mod``, from the mod itself, its
-    own packs, or the game folder the mod sits in (``<game>/mods/<name>``).
-    Never the install the settings name: a mod outside any game folder is
-    evidence only of itself (2026-12-21, the sheet and text a mod leans on)."""
+def file_for(rel: str, mod) -> Path:
+    """Where ``data/<rel>`` is read for ``mod``, in the game's own order: the mod's
+    folder, its packs, the game's unpacked ``data/``, the game's packs (out of a pack it
+    is a copy in the cache). When nobody has it, the mod's own place, which is not there.
+
+    For READING. A save goes to ``mod.data / rel``, and that gives a mod that played the
+    game's file a copy of its own, whole. Nobody is asked to unpack anything."""
+    own = Path(mod.data) / rel
+    if own.is_file():
+        return own
+    try:
+        return lookup(rel, mod)[0] or own
+    except (OSError, ValueError):
+        return own
+
+
+def home_of(mod) -> Optional[Path]:
+    """The game folder ``mod`` sits in (``<game>/mods/<name>``), or None. Never the
+    install the settings name: a mod outside any game folder is evidence only of itself."""
     root = Path(getattr(mod, "root", "") or "")
     up = root.parent.parent if root.parent.name.lower() == "mods" else None
-    if up is not None and not ((up / "packs").is_dir() or (up / "data").is_dir()):
-        up = None
+    return up if up is not None and ((up / "packs").is_dir() or (up / "data").is_dir()) else None
+
+
+def names_under(root, folders, prefix: str = "data/") -> set:
+    """Every file under these folders of ``data/``, relative to it and lower case, that
+    the packs at ``root`` hold; for the game itself (``data/``) the unpacked ones too."""
+    heads = tuple(prefix + f.lower().strip("/") + "/" for f in folders)
+    out = {n[len(prefix):] for pack in packs(root) for n in pack.entries if n.startswith(heads)}
+    if prefix == "data/":
+        base = Path(root) / "data"
+        for folder in folders:
+            for here, _dirs, files in os.walk(base / folder):
+                at = Path(here).relative_to(base).as_posix().lower()
+                out.update(f"{at}/{n.lower()}" for n in files)
+    return out
+
+
+def lookup_own(rel: str, mod) -> Optional[Path]:
+    """``data/<rel>`` as the game finds it for ``mod``, from the mod itself, its
+    own packs, or the game folder it sits in (:func:`home_of`; 2026-12-21, the
+    sheet and text a mod leans on)."""
+    up = home_of(mod)
     try:
         own = Path(getattr(mod, "data", "") or "") / rel
         if own.is_file():

@@ -1998,7 +1998,7 @@
  "buildings.name_description_text_export_buildings_txt": "Ad ve açıklama <span class=\"count\">text/export_buildings.txt</span> <span style=\"margin-left:auto;display:flex;align-items:center;flex:0 0 auto\"> {qm}",
  "buildings.name_help": "Bina tarayıcısında ve inşaat panelinde gösterilen ad. { {key} } olarak yazılır.",
  "buildings.named_in_a_recruit_pool_but": "Bir devşirme havuzunda adı var ama bu modun EDU'sinde yok: {missing_units}",
- "buildings.neither_this_mod_nor_the_unpacked": "Ne bu mod'de ne de paketten çıkarılmış vanilla kullanıcı arayüzünde bu bina için görsel bulunmuyor",
+ "buildings.neither_this_mod_nor_the_unpacked": "Bu modda da oyunda da bu bina için görsel yok",
  "buildings.never": "asla",
  "buildings.new_building_tree": "＋ Yeni bina ağacı",
  "buildings.new_building_tree_in": "{mod}'deki yeni bina ağacı",
@@ -3231,7 +3231,7 @@
   "other": "· {count} birimleri"
  },
  "campmark.that_factions_people_could_not_be": "✗ o fraksiyonun kişileri okunamadı",
- "campmark.this_mod_ships_its_own_picture": "Bu mod, {art} için kendi resmini gönderir.\n         {n} burada kaynakların ticaretini yapar; geri kalanı bir glif çizer,\n        çünkü stok görsel bir .pack arşivinin içindedir.",
+ "campmark.this_mod_ships_its_own_picture": "Buradaki {n} ticaret kaynağından {art} tanesinin bu moddan veya oyundan bir resmi var; diğerleri glif olarak çizilir.",
  "campmark.this_tile_is_sea": "bu karo deniz",
  "campmark.trade_resources": "Ticaret kaynakları",
  "campmark.turn": "· tur {date}",
@@ -5166,7 +5166,7 @@
  "eng.casanim.from_the_packs_own_format_with": "{x}'nin kemikleri ile paketin kendi formatından",
  "eng.casanim.has_more_keys_than_the_files": "{name}, dosyanın {keys}'sinden daha fazla anahtara sahip",
  "eng.casanim.is_an_animation_from_the_pack": "{name}, paketteki bir animasyondur, gevşek bir .cas değildir ve okuyan kişinin iskeletini bilmesi gerekir",
- "eng.casanim.is_an_animation_from_the_pack_2": "{name} paketteki bir animasyondur ve bu modun kemiklerini verecek paketten çıkarılmış {skeleton} iskeleti (animasyonlar/iskelet/ {skeleton2}) yoktur.",
+ "eng.casanim.is_an_animation_from_the_pack_2": "{name} paketten gelen bir animasyon ve ona kemiklerini sağlayan {skeleton} iskeleti ne bu modda ne de bir animasyon paketinde bulunuyor",
  "eng.casanim.its_key_times_do_not_start": "önemli zamanları 0'dan başlayıp artmaz",
  "eng.casanim.node_has_keys_of_the_files": "{name} düğümü, dosyanın {keys} {max} anahtarlarına sahiptir; sonuncusu tutar",
  "eng.casanim.node_has_rotation_and_position_keys": "{name} düğümü {nrot} döndürme ve {npos} konum tuşlarına sahiptir ve dosyada {keys} bulunur",
@@ -5236,7 +5236,7 @@
  "eng.climatenew.heat_is_a_whole_number_the": "ısı bir tam sayıdır, zırh yorulma etkisi",
  "eng.climatenew.heat_is_outside_the_range_is": "ısı {heat}, {HEAT_MIN} - {HEAT_MAX} dışındadır. Aralık, dosyanın kendi başlık yorumudur: sıfır, yorgunluk için hiçbir zırh etkisinin olmadığı anlamına gelir.",
  "eng.climatenew.is_not_a_colour_channel_each": "{v} bir renk kanalı değildir; üçünün her biri 0'dan 255'e kadar bir tam sayıdır",
- "eng.climatenew.is_not_in_this_mods_data": "{CLIMATES_REL} bu modun veri klasöründe değil. Oyun kendi kopyasını bir .pack içinde tutar ve orada olmayan bir dosyaya iklim bildirilemez.",
+ "eng.climatenew.is_not_in_this_mods_data": "Ne bu modda ne de oyunda {CLIMATES_REL} var ve iklim mevcut olmayan bir dosyaya tanımlanamaz. Ayarlar'dan oyun klasörünü kontrol edin.",
  "eng.climatenew.is_outside_0_255_which_is": "{n}, bir TGA kanalının tuttuğu 0-255'in dışındadır",
  "eng.climatenew.names_no_ground_types_at_all": "{AERIAL_REL} hiçbir zemin tipini adlandırmıyor",
  "eng.climatenew.names_no_texture_for_so_will": "{donor}, {ground_gaps} için doku adını vermez, dolayısıyla {code} de olmayacaktır ve bu karo, {DEFAULT_CLIMATE} blok'ye düşecektir. Bunun da olmadığı yerde hiçbir şey tarafından çekilmezler, bu da arazi katman'nin saydığı boşluktur.",
@@ -5819,7 +5819,7 @@
  },
  "eng.mapterrain.no_entry": "hayır girdi",
  "eng.mapterrain.no_such_season_it_is_one": "öyle bir mevsim yok {season} - {SEASONS}'den biri",
- "eng.mapterrain.this_mod_has_no_at_all": "bu modda {TEXTURE_DIR_REL} hiç yok, dolayısıyla {used} doku {AERIAL_REL} adlarından hiçbiri okunamıyor ve tüm {want:} arazi karoları boşluk olarak çiziliyor. Hava dokusunu paketlenmiş verinin içinde tutan mod tam olarak şuna benziyor; burada hiçbir şey bir .pack okumaz.",
+ "eng.mapterrain.this_mod_has_no_at_all": "Ne bu modda ne de oyunda {TEXTURE_DIR_REL} var. Bu nedenle {AERIAL_REL} dosyasının belirttiği {used} dokudan hiçbiri okunamıyor ve tüm {want:,} arazi karosu boşluk olarak çiziliyor. Ayarlar'dan oyun klasörünü kontrol edin.",
  "eng.maptga.a_literal_packet_is_cut_off": "{name} : değişmez bir paket {x:} piksel(ler)ini uçtan keser",
  "eng.maptga.a_run_packet_is_cut_off": "{name} : bir çalıştırma paketi {x:} piksel(ler)ini uçtan keser",
  "eng.maptga.bit_is_neither_24_nor_32": "{name} : {depth} -bit ne 24 ne de 32'dir",
@@ -6035,7 +6035,7 @@
  "eng.namekeys.a_the_player_reads_cannot_be": "Oyuncunun okuduğu {what} boş olamaz - hiçbir satır olmadan oyun en az bir kelime olan kod adını gösterir",
  "eng.namekeys.cannot_apply": "uygulanamaz: {why}",
  "eng.namekeys.has_no_faction_block_adding_one": "{POOL_REL} içinde `faction: {faction}` fraksiyon bloğu yok. Eklemek için Küçük Dosyalar adlar sekmesini veya Fraksiyonlar ekranındaki klonlamayı kullanın; ikisi de tek satır yerine bütün havuzu yazar",
- "eng.namekeys.has_no_so_there_is_no": "{getattr}'de {POOL_REL} yoktur, dolayısıyla ad eklenecek havuz yoktur. Stok oyunu onu paketlenmiş verilerinin içinde tutar",
+ "eng.namekeys.has_no_so_there_is_no": "Ne {getattr} modunda ne de oyunda {POOL_REL} var; dolayısıyla ad eklenecek bir havuz yok. Ayarlar'dan oyun klasörünü kontrol edin.",
  "eng.namekeys.is_already_in_s_list_and": "{part} zaten {faction} için `{section}` listesinde ve metin anahtarı da var",
  "eng.namekeys.is_already_in_s_list_what": "{part} zaten {faction}'nin `{section}` listesinde; eksik olan şey metin anahtarı",
  "eng.namekeys.no_region_called_in_descr_regions": "descr_regions.txt dosyasında {region} adında bir bölge yok",
@@ -6874,7 +6874,7 @@
  "factions.and_more": "…ve {changes} daha fazlası",
  "factions.another_faction": "＋ Başka bir fraksiyon",
  "factions.art_and_banners": "Sanat ve sancak",
- "factions.art_and_banners_symbol_lines_name": "Sanat ve sancak <span class=\"count\">Sembol satırlarının adı .CAS strateji modeli, doku değil. Normalde oyunun .pack arşivinde bir yükleme logosu bulunur, dolayısıyla buradaki \"bulunamadı\" ifadesi \"eksik\" değildir</span>",
+ "factions.art_and_banners_symbol_lines_name": "Görseller ve sancaklar <span class=\"count\">Symbol satırları doku değil, .CAS strateji modellerini adlandırır. Bu modda olmayan dosya oyundan alınır.</span>",
  "factions.art_file_s": "· {asset_files} resim dosyası(ları)",
  "factions.art_file_s_copied_and_renamed": "{asset_files} sanat dosyası/dosyaları, kopyalandı ve yeniden adlandırıldı",
  "factions.art_file_s_mb": "· {asset_files} resim dosyası/dosyaları, {asset_bytes} MB",
@@ -6963,7 +6963,7 @@
  "factions.no_faction_matches": "fraksiyon eşleşmesi yok.",
  "factions.no_faction_roster": "Fraksiyon listesi yok.",
  "factions.no_religion": "din yok",
- "factions.no_unpacked_pictures_for_normal_most": "<code>{slot}</code> için paketlenmemiş resim yok. Normal: Çoğu mod, fraksiyon sanatını oyunun <code>.pack</code> arşivinde tutar.",
+ "factions.no_unpacked_pictures_for_normal_most": "Ne bu modda ne de oyunda <code>{slot}</code> için bir resim var.",
  "factions.not_a_unit_in_this_mod": "✗ bu modda bir birim değil",
  "factions.not_in_file_yet": "henüz {loc_file}'de değil",
  "factions.not_in_the_sheet": "{cur} (sayfada değil - koruma yok)",
@@ -7562,7 +7562,7 @@
  "guilds.show_this_guild_exactly_as_export": "Bu loncayı tam olarak şu şekilde göster\n export_descr_guilds.txt bunu formun yanında saklar. Aydınlatmak için bir kutunun üzerine gelin\nçizgi; her iki tarafı da düzenleyin ve diğeri takip eder.",
  "guilds.the_export_descr_buildings_txt_line": "Bu loncanın verdiği <code>export_descr_buildings.txt</code> satırı.  {known}",
  "guilds.the_guild_two_lines_and_the": "Lonca <span class=\"count\">İki satır var ve motor her ikisini de okuyor</span>",
- "guilds.this_mod_keeps_its_edb_packed": "Bu mod, EDB'sini paketlenmiş verilerde tutar, bu nedenle sunulacak bir liste yoktur ve burada hiçbir şey bir listeye göre kontrol edilmez.",
+ "guilds.this_mod_keeps_its_edb_packed": "Ne bu modda ne de oyunda bir bina dosyası var; bu nedenle sunulacak bir liste yok ve burada hiçbir şey bir listeyle karşılaştırılamıyor.",
  "guilds.three_numbers_counting_upward_one_per": "Yukarıya doğru sayılan üç sayı - lonca kademesi başına bir tane. Kurulu modlardaki 21 loncadan 20'si üç yazıyor.",
  "guilds.tier_1_at_guild_points_tier": "Kademe 1 {levels} lonca noktalarında, kademe 2 {levels2}'de, kademe 3 {levels3}'de.",
  "guilds.trigger_count": {
@@ -8359,7 +8359,7 @@
  "minorfiles.already_there": ", {present} zaten orada",
  "minorfiles.also_rewritten": "Ayrıca yeniden yazıldı: {files}",
  "minorfiles.and_more": "…ve {changes} daha fazlası",
- "minorfiles.blank_here_means_the_file_is": "{x}. Buradaki boş alan, dosyanın bu modda açılmadığı anlamına gelir; bu normaldir: dosya bir .pack arşivinin içinde olabilir.\nDeğiştirmek için tıklayın; dosya konumu için sağ tıklayın.",
+ "minorfiles.blank_here_means_the_file_is": "{x}\nDeğiştirmek için tıklayın; dosya konumu için sağ tıklayın.",
  "minorfiles.card": "Kart",
  "minorfiles.category_chance_units": {
   "one": "{category} · şans {chance} · {count} ünitesi",
@@ -14836,10 +14836,10 @@
  "eng.animpack.own_packs_done": "{mod}: temel oyunun animasyon paketleri kopyalandı ({mb:.0f} MB); böylece modun hareketleri düzenlenip bu paketlere kaydedilebilir",
  "eng.animpack.own_packs_no_base": "temel oyunun animasyon paketleri (data/animations), mods klasörünün yanında bulunamadı",
  "eng.ancillaries.pictures_unverified": {
-  "one": "`{image}` burada ui/ancillaries klasöründe yok. Oyunun kendi resimlerinden biriyse sorun değil, ancak oyunun .pack dosyaları bulunamadı. Bunun denetlenebilmesi için Ayarlar'dan oyun klasörünü belirtin (veya açılmış kopyaların bulunduğu `vanilla_ancillaries_dir` yolunu belirtin) (ve {count} başka ancillary).",
-  "other": "`{image}` burada ui/ancillaries klasöründe yok. Oyunun kendi resimlerinden biriyse sorun değil, ancak oyunun .pack dosyaları bulunamadı. Bunun denetlenebilmesi için Ayarlar'dan oyun klasörünü belirtin (veya açılmış kopyaların bulunduğu `vanilla_ancillaries_dir` yolunu belirtin) (ve {count} başka ancillary)."
+  "one": "`{image}` burada ui/ancillaries klasöründe yok. Oyunun kendi resimlerinden biriyse sorun değil, ancak oyun bulunamadı. Denetleyebilmek için Ayarlar'dan oyun klasörünü belirtin (ve {count} diğer ancillary).",
+  "other": "`{image}` burada ui/ancillaries klasöründe yok. Oyunun kendi resimlerinden biriyse sorun değil, ancak oyun bulunamadı. Denetleyebilmek için Ayarlar'dan oyun klasörünü belirtin (ve {count} diğer ancillary)."
  },
- "eng.ancillaries.picture_unverified": "`{image}` burada ui/ancillaries klasöründe yok. Oyunun kendi resimlerinden biriyse sorun değil, ancak oyunun .pack dosyaları bulunamadı. Bunun denetlenebilmesi için Ayarlar'dan oyun klasörünü belirtin (veya açılmış kopyaların bulunduğu `vanilla_ancillaries_dir` yolunu belirtin).",
+ "eng.ancillaries.picture_unverified": "`{image}` ancillary resmi burada ui/ancillaries klasöründe yok. Oyunun kendi resimlerinden biriyse sorun değil, ancak oyun bulunamadı. Bunun denetlenebilmesi için Ayarlar'dan oyunun klasörünü belirtin.",
  "eng.transfer.area_effect_not_in_source": "mermi tarafından adı belirtilen alan etkisi '{name}', {mod} modunun descr_area_effects.xml dosyasında tanımlı değil",
  "eng.transfer.area_effect_differs": "alan etkisi '{name}' hedefte zaten var ve kaynaktakinden farklı; hedefteki korunur",
  "eng.transfer.area_effect_no_file": "alan etkisi '{name}' eklenemedi: hedefte descr_area_effects.xml yok ve temel oyundaki dosya okunamadı",
@@ -15763,5 +15763,9 @@
  "ownarmies.done": {
   "one": "{count} alay değiştirildi. İşlemi Günlük'ten geri alabilirsiniz.",
   "other": "{count} alay değiştirildi. İşlemi Günlük'ten geri alabilirsiniz."
+ },
+ "renameui.asset_from_game": {
+  "one": "{dst}: oyunun kendi dosyalarından {count} resim, yeni adla kopyalanır",
+  "other": "{dst}: oyunun kendi dosyalarından {count} resim, yeni adla kopyalanır"
  }
 }

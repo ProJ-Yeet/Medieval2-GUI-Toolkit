@@ -22,7 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tests import _tmp  # noqa: E402
+from tests import _timing, _tmp  # noqa: E402
 from unittransfer import config                                    # noqa: E402
 from unittransfer import factionaudit as fa                        # noqa: E402
 from unittransfer import factionclone as fc                        # noqa: E402
@@ -373,7 +373,7 @@ for path in mods:
         au = fa.audit(real, camp)
         ms = (time.perf_counter() - started) * 1000
         check(f"{path.name}/{camp or 'default'}: {len(au['factions'])} factions "
-              f"audited in {ms:.0f} ms", au["factions"] and ms < 5000)
+              f"audited in {ms:.0f} ms", au["factions"] and ms < _timing.limit(5000))
         # every file that is on disk is actually checked
         present = {c.id for c in fa.CHECKS if c.rel and (real.data / c.rel).is_file()}
         unknown = {r["id"] for f in au["factions"] for r in f["rows"]

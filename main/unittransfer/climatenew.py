@@ -60,7 +60,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from . import mapterrain, mapvocab
+from . import gamepack, mapterrain, mapvocab
 from . import keyblock as kb
 from .campmap import MapError
 from .mapvocab import Rgb
@@ -201,14 +201,15 @@ def geography(mod) -> dict:
     path, db = data / GEOG_REL, data / GEOG_DB_REL
     out = {"file": GEOG_REL, "have": False, "compiled": db.is_file(),
            "names": [], "problem": ""}
+    if not path.is_file() and not db.is_file():
+        path = gamepack.file_for(GEOG_REL, mod)       # it plays the game's
     if not path.is_file():
         out["problem"] = (
-            f"{GEOG_REL} is not in this mod's data folder"
-            + (f", only the compiled {GEOG_DB_REL} beside it, which is not read "
-               f"here. Which climates the battle map knows by name cannot be "
-               f"checked against this mod." if db.is_file() else
-               f" and neither is {GEOG_DB_REL}. The game keeps its own copy "
-               f"inside a .pack."))
+            f"{GEOG_REL} is not in this mod's data folder, only the compiled "
+            f"{GEOG_DB_REL} beside it, which is not read here. Which climates the "
+            f"battle map knows by name cannot be checked against this mod."
+            if db.is_file() else
+            f"neither this mod nor the game has {GEOG_REL}. Check the game folder in Settings.")
         return out
     try:
         text = kb.read_text(path, ENCODING)
@@ -627,9 +628,10 @@ def _plan_files(p: ClimatePlan, voc: mapterrain.Vocabulary,
     pairs = {g: src[g] for g in p.grounds if g in src}
 
     # 1 - descr_climates.txt
-    cpath = data / CLIMATES_REL
+    # a mod that played the game's file gets its own copy of the whole of it
+    cpath = gamepack.file_for(CLIMATES_REL, p.mod)
     if not cpath.is_file():
-        p.errors.append(_i18n.msg("eng.climatenew.is_not_in_this_mods_data", "{CLIMATES_REL} is not in this mod's data folder. The game keeps its own copy inside a .pack, and a climate cannot be declared into a file that is not there.", CLIMATES_REL=CLIMATES_REL))
+        p.errors.append(_i18n.msg("eng.climatenew.is_not_in_this_mods_data", "neither this mod nor the game has {CLIMATES_REL}, and a climate cannot be declared into a file that is not there. Check the game folder in Settings.", CLIMATES_REL=CLIMATES_REL))
         return
     ctext = kb.read_text(cpath, ENCODING)
     # a take-over keeps its own strategy models and vegetation; an add inherits
@@ -655,7 +657,7 @@ def _plan_files(p: ClimatePlan, voc: mapterrain.Vocabulary,
         f"{', winter' if p.winter else ', no winter of its own'}")
 
     # 2 - descr_aerial_map_ground_types.txt
-    apath = data / AERIAL_REL
+    apath = gamepack.file_for(AERIAL_REL, p.mod)
     atext = kb.read_text(apath, ENCODING) if apath.is_file() else ""
     new_a, a_appended = write_aerial(atext, p.code,
                                      aerial_block(p.code, pairs, p.grounds))

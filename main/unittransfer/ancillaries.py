@@ -525,8 +525,8 @@ def _image_finding(anc, image: str, checkable: bool, others: int = 0) -> Dict:
 
 def _unverified_message(image: str, others: int) -> str:
     if not others:
-        return _i18n.msg("eng.ancillaries.picture_unverified", "`{image}` is not in ui/ancillaries here. It is fine if it is one of the game's own pictures, but the game's .pack files were not found - set the game folder in Settings (or `vanilla_ancillaries_dir` to unpacked copies) to have this checked", image=image)
-    return _i18n.msgN("eng.ancillaries.pictures_unverified", others, "`{image}` is not in ui/ancillaries here. It is fine if it is one of the game's own pictures, but the game's .pack files were not found - set the game folder in Settings (or `vanilla_ancillaries_dir` to unpacked copies) to have this checked (and {count} other ancillary)", "`{image}` is not in ui/ancillaries here. It is fine if it is one of the game's own pictures, but the game's .pack files were not found - set the game folder in Settings (or `vanilla_ancillaries_dir` to unpacked copies) to have this checked (and {count} other ancillaries)", image=image)
+        return _i18n.msg("eng.ancillaries.picture_unverified", "`{image}` is not in ui/ancillaries here. It is fine if it is one of the game's own pictures, but the game was not found - set its folder in Settings to have this checked", image=image)
+    return _i18n.msgN("eng.ancillaries.pictures_unverified", others, "`{image}` is not in ui/ancillaries here. It is fine if it is one of the game's own pictures, but the game was not found - set its folder in Settings to have this checked (and {count} other ancillary)", "`{image}` is not in ui/ancillaries here. It is fine if it is one of the game's own pictures, but the game was not found - set its folder in Settings to have this checked (and {count} other ancillaries)", image=image)
 
 
 # ---------------------------------------------------------------------------

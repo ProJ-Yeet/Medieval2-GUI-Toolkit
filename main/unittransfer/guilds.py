@@ -429,12 +429,13 @@ def check_file(gf: GuildFile, tf: Optional[triggers.TriggerFile] = None,
 def building_names(mod) -> set:
     """Every building line in the mod's EDB, for the `building` check.
 
-    A rule with no evidence reports nothing: when the mod keeps its EDB inside
-    the packed data there is no list to check against, and the caller is handed
-    ``None`` rather than an empty set that would report every guild as broken.
+    A mod without one plays the game's, which is read then. A rule with no
+    evidence reports nothing: with neither there is no list to check against, and
+    the caller is handed ``None`` rather than an empty set that would report every
+    guild as broken.
     """
-    from . import buildings as bld
-    path = Path(mod.data) / "export_descr_buildings.txt"
+    from . import buildings as bld, gamepack
+    path = gamepack.file_for("export_descr_buildings.txt", mod)
     if not path.exists():
         return None
     try:

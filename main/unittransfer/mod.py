@@ -187,19 +187,13 @@ class Mod:
         return packed if packed is not None else path
 
     def game_or(self, path: Path) -> Path:
-        """``path``, or where the game reads it for a mod that keeps its files
-        in packs: the base game read only, or a Kingdoms campaign, whose
-        missing files are the base game's. A plain mod gets ``path`` back."""
+        """``path``, or where the game reads it when this mod does not ship it: in
+        its own packs (a Kingdoms campaign, the base game), or in the game it
+        sits in, whose file it then plays. A save still goes to ``path``."""
         if path.exists():
             return path
         from . import gamepack
-        if not gamepack.own_prefix(self):
-            return path
-        try:
-            found, _where = gamepack.lookup(self._rel(path), self)
-        except (OSError, ValueError):
-            found = None
-        return found if found is not None else path
+        return gamepack.lookup_own(self._rel(path), self) or path
 
     def _icon_packs(self) -> list:
         """``(pack, prefix)`` for every pack a unit icon of this mod can come
@@ -228,16 +222,9 @@ class Mod:
         :class:`ModDataError` naming the file, with whatever the parser worked
         out about the damage kept on the end of the sentence.
         """
-        if not path.exists():
-            # a Kingdoms campaign keeps every file in its own packs/: read it
-            # out of them, as the game does, rather than refuse the campaign
-            from . import gamepack
-            try:
-                packed, _found = gamepack.own_packed(self._rel(path), self)
-            except (OSError, ValueError):
-                packed = None
-            if packed is not None:
-                path = packed
+        # a Kingdoms campaign keeps every file in its own packs/, and a small mod
+        # ships only what it changes: read it where the game does
+        path = self.game_or(path)
         if not path.exists():
             raise ModDataError(_i18n.msg("eng.mod.is_not_there", "{name}: {rel} is not there. {missing}", name=self.name, rel=self._rel(path), missing=missing))
         try:
@@ -256,11 +243,9 @@ class Mod:
 
     #: Said about a required file found neither loose nor in the mod's own
     #: packs. The four Kingdoms campaigns keep everything in ``packs/`` and are
-    #: read from there since 98f (``_read_required``), so this is now for a mod
-    #: whose packs are laid out some other way.
-    _PACKED = ("It is not in the mod's own packs/ either. A mod that keeps its files "
-               "in .pack archives laid out another way has to be unpacked before it "
-               "can be read.")
+    #: read from there since 98f (``_read_required``), so this is now for a folder
+    #: that is no whole mod.
+    _PACKED = "It is not in the mod's own packs/ or in a game around it either, so there is nothing to read."
 
     @cached_property
     def edu(self) -> edu.EduFile:

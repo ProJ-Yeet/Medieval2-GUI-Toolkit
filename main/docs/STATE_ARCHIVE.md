@@ -15,6 +15,34 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-25: the audit, the Discord suggestions, and files that fetch themselves
+
+The audit's report is `AUDIT_2026-12-25.md`: what was found, changed, measured and left.
+After it, two wishes of the user's and one from Discord (sugarymedusa84):
+
+**Starting armies of a faction's own units.** Add a Faction never writes armies; the
+reporter's `descr_strat.txt` listed Russia's units under Novgorod, 18 regiments of 18. The
+faction audit counts them (`Starting armies`, a note) and `ownarmies.py` names the
+faction's own unit for each: the one of the same name with the slot in brackets, else the
+nearest in class, category and cost. One save, one Undo. A unit's name in `descr_strat.txt`
+ends at a tab, so names with spaces and brackets hold. Not tried in the game.
+
+**Nobody is asked to unpack.** `gamepack.file_for` finds a file in the mod, its archives,
+the game's `data/` and the game's archives. `Mod.game_or` had kept ordinary mods out since
+98f, with no reason written down; opened to every mod inside a game folder, all suites hold.
+A save starts from the file that was read, so the mod gets a whole copy: adding a climate
+to a mod without the file had written one climate, which hid the game's twelve.
+
+**What that turned up.** Copying Russia in the reporter's mod gave 0 pictures, because
+only loose art was looked for; the game's archives have 106 (`factionclone.game_art`; of
+the unit cards only those of units the mod has). Renaming looked for the slot as a whole
+word, where `_` counts as a letter, so `faction_banner_sicily` and `symbol24_sicily_roll`
+stayed behind: 5 of 27 in Divide and Conquer. It uses the clone's rule now, and
+`descr_banners_new.xml`, which finds its pictures by path, follows.
+
+**A trap for tests.** `config.save_settings` in a worktree is kept: a demo copy named
+there as the game made three suites fail on a mod with half its files.
+
 ## 2026-12-25: the add-ons in M2EX, then four pieces from Mylae's editor
 
 **In M2EX** (small test mods, muted, stopped by the user part way): the governor

@@ -567,7 +567,7 @@ def clone_modeldb(text: str, src: str, new: str) -> Tuple[str, int]:
 
 
 def clone_banners(text: str, src: str, new: str, data: Optional[Path] = None,
-                  art: bool = False) -> Tuple[str, int]:
+                  art: bool = False, mod=None) -> Tuple[str, int]:
     """``descr_banners_new.xml`` (Phase 65): every ``<Texture>`` and
     ``<MeshAndTexture>`` row naming the donor copied under it for the clone.
 
@@ -575,10 +575,15 @@ def clone_banners(text: str, src: str, new: str, data: Optional[Path] = None,
     choice. The donor's own is always there; the renamed copy the art copier
     makes of ``faction_banner_<donor>`` is only there if the art is copied. So
     a path swaps the donor's slot for the clone's when that file already exists
-    or is about to - ``art`` and the donor's file on disk - and otherwise keeps
-    the donor's, which loads."""
-    from . import banners as bn
+    or is about to - ``art`` and the donor's file in the mod or its game
+    (:func:`game_art`) - and otherwise keeps the donor's, which loads."""
+    from . import banners as bn, gamepack
     tok = re.compile(_key_tok(src), re.I)
+
+    def copied(value: str) -> bool:
+        path = bn._path_file(data, value)
+        return path.is_file() or (mod is not None and gamepack.lookup_own(
+            path.relative_to(data).as_posix(), mod) is not None)
 
     def swap(value: str) -> Optional[str]:
         name = value.replace("\\", "/").rsplit("/", 1)[-1]
@@ -586,7 +591,7 @@ def clone_banners(text: str, src: str, new: str, data: Optional[Path] = None,
             return None
         head = value[:len(value) - len(name)]
         renamed = head + tok.sub(lambda m: new.upper() if m.group(0).isupper() else new, name)
-        if bn._path_file(data, renamed).is_file() or (art and bn._path_file(data, value).is_file()):
+        if bn._path_file(data, renamed).is_file() or (art and copied(value)):
             return renamed
         return None
     return bn.clone_rows(text, src, new, swap)
@@ -806,6 +811,9 @@ class AssetCopy:
     #: 96f: the data/ folder ``src`` is under when it is not this mod's own - a
     #: picture of the faction being brought from another mod
     root: str = ""
+    #: the donor's own picture where the mod ships none: which of gamepack's places had
+    #: it (``root`` is then where it was read out to). "" for every other item
+    where: str = ""
 
 
 @dataclass
@@ -975,6 +983,52 @@ def _asset_hits(mod, src: str, new: str, slots=(),
     return out
 
 
+#: the two folders of unit pictures, by unit name rather than by the faction's
+_CARDS = ("ui/units/", "ui/unit_info/")
+
+
+def game_art(mod, src: str, new: str, slots=(),
+             skips: Optional[List[Tuple[str, str]]] = None) -> List[AssetCopy]:
+    """The donor's art this mod does not ship: what its own packs hold (a Kingdoms
+    campaign keeps all of it there), then what its game has, unpacked or not.
+
+    It is what the game shows for the donor today, and nothing shows it for a new name,
+    so it is copied like the loose art: by the name rule of :func:`_asset_hits`, one item
+    a file, read out into the toolkit's cache. Of the game's unit cards only those of
+    units this mod has: Gondor in Sicily's slot needs no Norman Knights."""
+    from . import gamepack
+    data = Path(mod.data)
+    tok = re.compile(_key_tok(src), re.I)
+    rivals = [re.compile(_key_tok(s), re.I) for s in slots if len(s) > len(src) and tok.search(s)]
+    prefix, home = gamepack.own_prefix(mod), gamepack.home_of(mod)
+    places = ([(Path(mod.root), prefix)] if prefix.startswith("mods/") else []) + ([(home, "data/")] if home else [])
+    units: Optional[set] = None
+    out: List[AssetCopy] = []
+    seen = set()
+    for root, prefix in places:
+        for rel in sorted(gamepack.names_under(root, ART_ROOTS, prefix)):
+            top, *parts = rel.split("/")
+            if rel in seen or not any(tok.search(x) and not any(r.search(x) for r in rivals) for x in parts) \
+                    or (data / rel).exists():
+                continue
+            if prefix == "data/" and rel.startswith(_CARDS):
+                if units is None:
+                    units = {u.dictionary.lower() for u in mod.edu.units}
+                if re.sub(r"_info$", "", parts[-1].rsplit(".", 1)[0].lstrip("#")) not in units:
+                    continue
+            seen.add(rel)
+            dst = "/".join([top] + [tok.sub(new, x) for x in parts])
+            if (data / dst).exists():
+                if skips is not None:
+                    skips.append((rel, "exists"))
+                continue
+            path, where = (gamepack.lookup(rel, None, root) if prefix == "data/"
+                           else (gamepack.extract(rel, root, prefix), gamepack.MODPACK))
+            if path is not None:
+                out.append(AssetCopy(path.name, dst, False, 1, path.stat().st_size, str(path.parent), where))
+    return out
+
+
 def art_gaps(mod, src: str, assets: List[AssetCopy],
              skips: List[Tuple[str, str]]) -> List[Dict]:
     """Every place in :data:`ART_PLACES` the clone came away from empty-handed,
@@ -990,8 +1044,9 @@ def art_gaps(mod, src: str, assets: List[AssetCopy],
 
     The four reasons, and none of them is a bug:
 
-    * ``donor`` - the donor has nothing here either. Nobody can copy it and the
-      art has to be drawn. This is the reported case.
+    * ``donor`` - the donor has nothing here either, in the mod or in its game
+      (:func:`game_art`). Nobody can copy it and the art has to be drawn. This is
+      the reported case.
     * ``exists`` - the mod already ships a file of the new name here, so it was
       left alone. Never overwriting is the right call, and saying nothing about
       it was not.
@@ -1026,12 +1081,12 @@ def art_gaps(mod, src: str, assets: List[AssetCopy],
                 f"longer-named faction, so none of them is {src}'s to copy")
         elif not (data / place.rel).is_dir():
             reason, what = "absent", (
-                f"{name} has no {place.rel} at all, so neither `{src}` nor the "
-                "clone has one")
+                f"{name} has no {place.rel} and the game has nothing of `{src}`'s "
+                "there, so neither it nor the clone has one")
         else:
             reason, what = "donor", (
-                f"`{src}` has nothing here either, so there is nothing to copy "
-                "and this one has to be drawn")
+                f"`{src}` has nothing here either, in {name} or in the game, so there "
+                "is nothing to copy and this one has to be drawn")
         out.append({"rel": place.rel, "label": place.label, "kind": place.kind,
                     "reason": reason, "note": place.note, "what": what})
     return out
@@ -1081,6 +1136,10 @@ def _compiled_text(rel: str, mod) -> Optional[str]:
         return None
 
 
+#: why a file was not written, when neither the mod nor its game has it
+NO_FILE = "there is no such file in this mod or its game"
+
+
 def clone_file(data: Path, job: Job, src: str, new: str, label: str = "",
                overlay: Optional[Dict[str, str]] = None,
                text_opts: Optional[Dict] = None, mod=None) -> FileEdit:
@@ -1098,16 +1157,23 @@ def clone_file(data: Path, job: Job, src: str, new: str, label: str = "",
     """
     path = data / job.rel
     ahead = (overlay or {}).get(job.rel)
-    if ahead is None and not path.is_file():
+    if ahead is None and not path.is_file() and mod is not None:
         # 2026-12-21 (R-20261220-C2105E): a mod with no expanded.txt of its own
         # shows the compiled one it or its game ships; the clone starts from
-        # that, and apply writes the .txt and its .strings.bin into the mod
-        ahead = _compiled_text(job.rel, mod) if job.how == "expanded" and mod is not None else None
-        if ahead is None:
-            return FileEdit(job.rel, job.label, note=job.note,
-                            skipped="this mod has no such file")
+        # that, and apply writes the .txt and its .strings.bin into the mod.
+        # 2026-12-25: and so for every file. The mod plays the game's, which does
+        # not know the new faction; the clone writes it whole, with the new faction in it
+        from . import gamepack
+        ahead = _compiled_text(job.rel, mod) if job.how == "expanded" else None
+        path = gamepack.lookup_own(job.rel, mod) or path
+    if ahead is None and not path.is_file():
+        return FileEdit(job.rel, job.label, note=job.note, skipped=NO_FILE)
+    encoding = job.encoding
+    if encoding == "utf-16" and path.is_file():
+        from . import stringsbin
+        encoding = stringsbin.encoding_of(path)      # an M2EX mod may keep its texts in UTF-8
     try:
-        original = ahead if ahead is not None else kb.read_text(path, job.encoding)
+        original = ahead if ahead is not None else kb.read_text(path, encoding)
         # Every cloner below anchors on `$`, and in a CRLF file `$` sits
         # AFTER the carriage return - so `[ \t]*$` never reaches the end of
         # a line and the paragraph, braced and names cloners all match
@@ -1145,7 +1211,7 @@ def clone_file(data: Path, job: Job, src: str, new: str, label: str = "",
         elif job.how == "text_models":
             after, n = clone_text_models(before, src, new)
         elif job.how == "banners":
-            after, n = clone_banners(before, src, new, data, art)
+            after, n = clone_banners(before, src, new, data, art, mod)
         elif job.how == "wincond":
             after, n = clone_win_conditions(before, src, new)
         elif job.how == "campdesc":
@@ -1155,7 +1221,7 @@ def clone_file(data: Path, job: Job, src: str, new: str, label: str = "",
     except (fr.RecordError, ValueError, OSError, UnicodeError) as e:
         return FileEdit(job.rel, job.label, note=job.note,
                         skipped=f"could not be read: {e}")
-    edit = FileEdit(job.rel, job.label, encoding=job.encoding, note=job.note,
+    edit = FileEdit(job.rel, job.label, encoding=encoding, note=job.note,
                     count=n)
     if n and after != before:
         edit.text = kb.to_newline(after, newline) if flat else after
@@ -1246,7 +1312,7 @@ def plan(mod, body: dict, overlay: Optional[Dict[str, str]] = None) -> ClonePlan
         edit = clone_file(data, job, src, new, label, overlay, text_opts, mod=mod)
         p.edits.append(edit)
         if edit.skipped and job.required and not edit.count:
-            if not (data / job.rel).is_file() and job.rel not in (overlay or {}):
+            if edit.skipped == NO_FILE:
                 p.errors.append(_i18n.msg("eng.factionclone.has_no_2", "{getattr} has no {rel}", getattr=getattr(mod, 'name', '?'), rel=job.rel))
             elif edit.skipped.startswith("could not be read"):
                 p.errors.append(f"{job.rel}: {edit.skipped}")
@@ -1260,11 +1326,13 @@ def plan(mod, body: dict, overlay: Optional[Dict[str, str]] = None) -> ClonePlan
 
     if want_art:
         skips: List[Tuple[str, str]] = []
-        p.assets = _asset_hits(mod, src, new, slots, skips)
+        # the mod's own first: a folder is only copied whole where there is none yet
+        p.assets = _asset_hits(mod, src, new, slots, skips) + game_art(mod, src, new, slots, skips)
         if p.assets:
-            n = sum(a.files for a in p.assets)
+            n, out_of = sum(a.files for a in p.assets), sum(1 for a in p.assets if a.where)
             p.changes.append(f"{len(p.assets)} art item(s), {n} file(s), copied "
-                             f"from {src}'s and renamed")
+                             f"from {src}'s and renamed"
+                             + (f", {out_of} of them the game's own, which this mod does not ship" if out_of else ""))
         else:
             p.warnings.append(
                 _i18n.msg("eng.factionclone.no_art_was_found_carrying_in", "no art was found carrying `{src}` in its name - the clone will fall back to whatever the engine shows for a faction with no symbol, banner or unit cards of its own", src=src))

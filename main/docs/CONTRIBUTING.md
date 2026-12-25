@@ -42,6 +42,9 @@ Then `python -m unittransfer.routes.apidoc`.
 `web/i18n/en.json`. Then every language already started:
 `python dev/checks/i18n_todo.py <tag>` shows what it lacks.
 
+**Something that reads a mod's file.** `gamepack.file_for(rel, mod)`, never
+`mod.data / rel` alone: the file may be in an archive, or be the game's.
+
 **Something that writes to a mod.** Plan and apply, as ARCHITECTURE.md describes, with a
 test that undoes it and compares the bytes.
 

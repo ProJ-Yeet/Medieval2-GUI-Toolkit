@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tests import _realmod, _tmp
-from unittransfer import campmap, climatenew as cn, config, mapterrain, mapvocab
+from unittransfer import campmap, climatenew as cn, config, gamepack, mapterrain, mapvocab
 from unittransfer import keyblock as kb
 from unittransfer.mod import Mod
 
@@ -341,6 +341,7 @@ check("no lookup file: reported as not there rather than as empty",
       vl["lookup"]["note"])
 pl = cn.plan(nolk, None, {"code": "frozen_arctic", "colour": [9, 9, 9]})
 check("and nothing is written to it", cn.LOOKUP_REL not in pl.texts)
+gamepack.game_root_of = lambda mod=None: None      # and no game to take it from (test_packed_first has one)
 nog = little_mod(geog=False)
 vg = cn.view(nog)
 check("no geography text: 'cannot be checked' rather than 'no climate has one'",

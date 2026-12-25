@@ -196,9 +196,14 @@ def _store(p: BringPlan, rel: str, label: str, text: str, encoding: str) -> None
         e.encoding = encoding
 
 
+def _brought(a: fc.AssetCopy) -> bool:
+    """An art item of the faction being brought, not one the clone copied from its frame."""
+    return bool(a.root) and not a.where
+
+
 def _schedule(p: BringPlan, rel: str) -> bool:
     """Copy ``rel`` from the source mod when the clone does not already."""
-    if any(a.dst == rel and a.root for a in p.clone.assets):
+    if any(a.dst == rel and _brought(a) for a in p.clone.assets):
         return True
     try:
         path, _ = gamepack.lookup(rel, p.src_mod)
@@ -211,6 +216,7 @@ def _schedule(p: BringPlan, rel: str) -> bool:
         src, root = path.relative_to(Path(p.src_mod.data)).as_posix(), str(p.src_mod.data)
     except ValueError:
         src, root = path.name, str(path.parent)
+    p.clone.assets = [a for a in p.clone.assets if a.dst != rel]
     p.clone.assets.append(fc.AssetCopy(src, rel, False, 1, path.stat().st_size, root=root))
     return True
 
@@ -700,7 +706,9 @@ def _lay_figures(p: BringPlan) -> None:
         n=done, faction=p.faction))
 
 
-def _lay_art(p: BringPlan, src_rf) -> None:
+def _lay_art(p: BringPlan, src_rf, frame_cards: bool) -> None:
+    """The brought faction's pictures over its frame's. ``frame_cards``: the new faction
+    fields the frame's units, so it needs their cards as well."""
     slots = sorted({fac.slot_of(r.name) for r in src_rf.records})
     mine = Path(p.mod.data)
     pat = re.compile(re.escape(_STAND_IN + p.faction), re.I)
@@ -715,18 +723,21 @@ def _lay_art(p: BringPlan, src_rf) -> None:
             continue
         items.append(fc.AssetCopy(hit.src, dst, hit.is_dir, hit.files, hit.bytes,
                                   root=str(p.src_mod.data)))
-    # 2026-12-13: a Kingdoms campaign keeps its art in its own packs, not loose
-    have = {a.dst.lower() for a in items}
-    for hit in _packed_art(p.src_mod, p.faction, slots):
-        dst = pat.sub(named, hit.dst) if _STAND_IN in hit.dst else hit.dst
-        if dst.lower() in have or any(dst.lower().startswith(d + "/") for d in have) or (mine / dst).exists():
+    # 2026-12-13: a Kingdoms campaign keeps its art in its own packs, not loose, and
+    # 2026-12-25: any mod leaves to its game what it does not change. The game's own is
+    # not copied where this mod's game shows it anyway (the slot kept its name)
+    for hit in fc.game_art(p.src_mod, p.faction, _STAND_IN + p.faction, slots):
+        dst = pat.sub(named, hit.dst)
+        if (mine / dst).exists() or (hit.where in gamepack.BASE and gamepack.lookup_own(dst, p.mod)):
             continue
         items.append(fc.AssetCopy(hit.src, dst, False, 1, hit.bytes, root=hit.root))
+    if not frame_cards:
+        p.clone.assets = [a for a in p.clone.assets if not (a.where and a.dst.startswith(fc._CARDS))]
     if items:
         dsts = [a.dst for a in items]
         p.clone.assets = [
             a for a in p.clone.assets
-            if a.root or not any(a.dst == d or a.dst.startswith(d + "/") for d in dsts)]
+            if _brought(a) or not any(a.dst == d or a.dst.startswith(d + "/") for d in dsts)]
         p.clone.assets.extend(items)
         p.laid.append(_i18n.msg(
             "eng.factionbring.laid_art",
@@ -734,7 +745,7 @@ def _lay_art(p: BringPlan, src_rf) -> None:
             n=len(items), faction=p.faction, files=sum(a.files for a in items),
             frame=p.frame))
         _regap(p)
-    left = [a.dst for a in p.clone.assets if not a.root]
+    left = [a.dst for a in p.clone.assets if not _brought(a)]
     if left:
         p.notes.append(_i18n.msg(
             "eng.factionbring.frame_art_left",
@@ -755,43 +766,6 @@ def _regap(p: BringPlan) -> None:
     c.art = [g for g in c.art if not any(a.dst == g["rel"] or a.dst.startswith(g["rel"] + "/") for a in c.assets)]
     if c.art:
         c.warnings.append(_i18n.msg("eng.factionclone.of_the_places_a_factions_art", "{art_n} of the {ART_PLACES_n} places a faction's art lives got nothing, and `{new}` will show whatever the engine falls back to there until you draw one. Each is named with its reason, and none of them is something the copy could have done differently - a clone gets what the donor has.", art_n=len(c.art), ART_PLACES_n=len(fc.ART_PLACES), new=p.new))
-
-
-def _packed_art(src_mod, faction: str, slots) -> List[fc.AssetCopy]:
-    """The faction's art inside ``src_mod``'s own packs (a Kingdoms campaign:
-    ``mods/<name>/data/...`` in ``packs/data_0.pack``), under the same roots
-    and by the same name rule as :func:`factionclone._asset_hits`: a file whose
-    path names the faction, the longest slot owning a name. Each is read out
-    into the toolkit's cache (as :func:`gamepack.lookup` does); the mod is
-    never written. A file the mod also has loose is the loose one's."""
-    prefix = gamepack.own_prefix(src_mod)
-    if not prefix or not prefix.startswith("mods/"):
-        return []
-    tok = re.compile(fc._key_tok(faction), re.I)
-    rivals = [re.compile(fc._key_tok(s), re.I) for s in slots
-              if s != faction and len(s) > len(faction) and tok.search(s)]
-    roots = tuple(r.lower().rstrip("/") + "/" for r in fc.ART_ROOTS)
-    data = Path(src_mod.data)
-    out: List[fc.AssetCopy] = []
-    seen = set()
-    for pack in gamepack.packs(src_mod.root):
-        for name in pack.entries:
-            if not name.startswith(prefix):
-                continue
-            rel = name[len(prefix):]
-            if not rel.startswith(roots) or rel in seen or (data / rel).exists():
-                continue
-            parts = rel.split("/")
-            if not any(tok.search(x) and not any(r.search(x) for r in rivals) for x in parts[1:]):
-                continue
-            seen.add(rel)
-            path = gamepack.extract(rel, src_mod.root, prefix)
-            if path is None:
-                continue
-            dst = "/".join(tok.sub(lambda m: (_STAND_IN + faction).upper() if m.group(0).isupper()
-                                   else _STAND_IN + faction, x) if i else x for i, x in enumerate(parts))
-            out.append(fc.AssetCopy(path.name, dst, False, 1, path.stat().st_size, root=str(path.parent)))
-    return out
 
 
 _MODELDB = "unit_models/battle_models.modeldb"
@@ -831,7 +805,7 @@ def _lay_banners(p: BringPlan) -> None:
     text = _working(p, _BANNERS, fc.ENCODING)
     if text is None:
         return
-    laid = {a.dst.lower() for a in p.clone.assets if a.root}
+    laid = {a.dst.lower() for a in p.clone.assets if _brought(a)}
     tok = re.compile(fc._key_tok(p.frame), re.I)
     row = re.compile(r'<[^>]*\bFaction\s*=\s*"' + re.escape(p.new) + r'"[^>]*>', re.I)
     done = 0
@@ -1097,11 +1071,12 @@ def plan(mod, src_mod, body: dict) -> BringPlan:
     _lay_text(p, label)
     _lay_names(p)
     _lay_figures(p)
+    units, frame_units = bool(body.get("units", True)), bool(body.get("frame_units", False))
     if want_art:
-        _lay_art(p, src_rf)
+        _lay_art(p, src_rf, not units or frame_units or not own_units(src_mod, p.faction))
         _lay_banners(p)
         _lay_shields(p, srcrec)
-    _lay_units(p, bool(body.get("units", True)), bool(body.get("frame_units", False)))
+    _lay_units(p, units, frame_units)
     _lay_skins(p)
     p.notes.append(_i18n.msg(
         "eng.factionbring.not_brought",

@@ -71,10 +71,21 @@ Two rules hold everywhere:
 
 ## Where a mod's file comes from
 
-The engine reads a loose file under `mods/<mod>/data/` first, then the archives.
-`gamepack.lookup(rel, mod)` follows the same order: the mod's folder, its own packs (the
-Kingdoms campaigns), then the game's. Anything that asks "is this file there?" goes
-through it. A plain `is_file()` calls a packed file missing.
+The engine reads a loose file under `mods/<mod>/data/` first, then the mod's own archives
+(the Kingdoms campaigns), then the game's `data/`, where an unpacked game has its files,
+then the game's archives. `gamepack.lookup(rel, mod)` follows that order and says which
+it was; `gamepack.file_for(rel, mod)` is the path to read.
+
+- **To read**, ask `file_for`. A plain `is_file()` under the mod calls a packed file
+  missing, and a mod without the file plays the game's.
+- `Mod.game_or(path)` is the same gate for the files `Mod` parses itself.
+  `gamepack.lookup_own` leaves out the install named in Settings, for what must be true of
+  this mod alone: the faction audit, and a faction's copy or rename.
+- **To write**, start from what `file_for` read and write to `mod.data / rel`. That gives
+  the mod its own copy, whole. A file written from nothing hides the game's: a table of
+  climates with one climate in it is a map without the others.
+- **Never tell a person to unpack.** Say something only when nobody has the file, and
+  then that the game folder in Settings may be wrong.
 
 ## Errors
 

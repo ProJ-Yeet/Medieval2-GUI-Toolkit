@@ -179,7 +179,7 @@ def read_anim(path, skeleton: str = "", data_dir=None) -> Animation:
         root = Path(data_dir) if data_dir is not None else _data_of(p)
         bones = skeleton_bones(root, skeleton) if root is not None else None
         if bones is None:
-            raise AnimError(_i18n.msg("eng.casanim.is_an_animation_from_the_pack_2", "{name} is an animation from the pack, and this mod has no unpacked skeleton {skeleton} (animations/skeleton/{skeleton2}) to give it its bones", name=p.name, skeleton=repr(skeleton), skeleton2=skeleton))
+            raise AnimError(_i18n.msg("eng.casanim.is_an_animation_from_the_pack_2", "{name} is an animation from the pack, and its skeleton {skeleton} is neither in this mod nor in an animation pack to give it its bones", name=p.name, skeleton=repr(skeleton)))
         return read_packed_bytes(data, str(p), bones, skeleton)
     return read_anim_bytes(data, str(p))
 
@@ -273,7 +273,7 @@ def skeleton_bones(data_dir, name: str) -> Optional[List[Tuple[str, int, tuple]]
         hit = index.get(f"animations/{want}") or next(
             (f for k, f in index.items() if k.endswith("/" + want)), None)
         if hit is None:
-            return None
+            return _pack_bones(data_dir, name)
         try:
             st = hit.stat()
         except OSError:
@@ -285,6 +285,14 @@ def skeleton_bones(data_dir, name: str) -> Optional[List[Tuple[str, int, tuple]]
             _BONES_CACHE.clear()
         _BONES_CACHE[key] = packed_skeleton_bones(hit.read_bytes(), str(hit))
     return _BONES_CACHE[key]
+
+
+def _pack_bones(data_dir, name: str) -> Optional[List[Tuple[str, int, tuple]]]:
+    """The same bones out of the skeleton pack the mod plays, its own or the game's."""
+    from . import animpack
+    packs, _where = animpack.packs_for(data_dir)
+    found = packs.skels.find(name) if packs is not None else []
+    return packed_skeleton_bones(packs.skels.read_entry(found[0]), name) if found else None
 
 
 _BONES_CACHE: Dict[tuple, List[Tuple[str, int, tuple]]] = {}

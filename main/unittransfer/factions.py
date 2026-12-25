@@ -244,60 +244,24 @@ def block_fields(block: str) -> List[Tuple[str, str]]:
 
 
 def path_for(mod) -> Path:
-    return Path(mod.data) / REL
-
-
-def packs_beside(mod) -> List[Path]:
-    """The game's ``.pack`` archives this mod would be read alongside.
-
-    Measured, not assumed. A mod folder sits at ``<install>/mods/<name>`` and
-    the archives it falls back to sit at ``<install>/packs``; a mod may also
-    ship a ``packs`` folder of its own. Both are looked in, and an empty answer
-    is a real answer - Third Age Reforged has a ``packs`` folder with nothing
-    in it, so "it has a packs directory" would have been the wrong test.
-    """
-    root = Path(mod.root) if getattr(mod, "root", None) else Path(mod.data).parent
-    here = [root / "packs"]
-    # <install>/mods/<name> -> <install>/packs. Only one level up, and only
-    # when the folder really is called `mods`, so this cannot wander off into
-    # somebody's Downloads folder looking for archives.
-    if root.parent.name.lower() == "mods":
-        here.append(root.parent.parent / "packs")
-    out: List[Path] = []
-    for d in here:
-        try:
-            out.extend(sorted(q for q in d.glob("*.pack") if q.is_file()))
-        except OSError:
-            pass
-    return out
+    """The faction list the mod plays: its own, or the game's (:func:`gamepack.file_for`)."""
+    from . import gamepack
+    return gamepack.file_for(REL, mod)
 
 
 def no_file_note(mod) -> str:
     """Why there are no faction slots to work with - B4, and it is one sentence.
 
-    ``descr_sm_factions.txt`` is the slot list, and two things used to refuse
-    on the same empty answer while claiming different causes: ``overview``
-    said the mod "has no descr_sm_factions.txt", and ``renames._validate``
-    said *there is no faction slot called X in <mod>*, which is a claim about
-    the faction and is simply untrue. The stock game keeps that file inside its
-    ``.pack`` archives and any mod that has not unpacked it does too - verified
-    on this machine: vanilla has no loose copy, Divide and Conquer and Third
-    Age Reforged both do.
-
-    So the sentence names the file and, when there are archives to name, says
-    where it is instead. Both callers use this one, because two sentences about
-    one absence is how they came to disagree.
-    """
+    ``overview`` and ``renames._validate`` both use this one: two sentences about one
+    absence is how they came to disagree. The game's own list is read for a mod that has
+    none, so the Factions screen says it only when nobody has the file; a rename needs
+    the mod's own, which the first save of any faction makes."""
     name = getattr(mod, "name", "?")
-    packs = packs_beside(mod)
-    if not packs:
-        return (f"{name} has no {REL}, so there are no faction slots to read. "
-                f"It is the file every faction in the mod is defined in.")
-    where = packs[0].parent
-    return (f"{name} has no loose {REL} - it is still inside the "
-            f"{len(packs)} .pack archive{'' if len(packs) == 1 else 's'} in "
-            f"{where.name}/, which nothing here can read. Unpack it into "
-            f"data/ and every faction in the mod becomes editable.")
+    if path_for(mod).is_file():
+        return (f"{name} has no {REL} of its own and plays the game's factions. Save any "
+                f"faction in Factions once: the mod then has its own list to rename in.")
+    return (f"Neither {name} nor the game has {REL}, the file every faction is defined in. "
+            f"Check the game folder in Settings.")
 
 
 def faction_cultures(mod) -> Dict[str, str]:
@@ -389,12 +353,8 @@ PICTURE_DIRS: Tuple[Tuple[str, str], ...] = (
 
 
 def pictures(mod, slot: str) -> List[Dict]:
-    """Every faction picture of ``slot`` this mod actually has on disk.
-
-    An empty list is the normal answer for a mod that keeps its art in a
-    ``.pack`` archive, and is never reported as a fault - the same ruling the
-    settlement cards and religion pips got.
-    """
+    """Every faction picture of ``slot`` the mod plays, its own or the game's."""
+    from . import gamepack
     out: List[Dict] = []
     slot = (slot or "").strip().lower()
     if not slot:
@@ -402,9 +362,10 @@ def pictures(mod, slot: str) -> List[Dict]:
     for label_, tmpl in PICTURE_DIRS:
         rel = tmpl.format(f=slot)
         try:
-            if (Path(mod.data) / rel).is_file():
-                out.append({"label": label_, "rel": rel})
-        except OSError:
+            where = gamepack.exists(rel, mod)
+            if where:
+                out.append({"label": label_, "rel": rel, "where": where})
+        except (OSError, ValueError):
             pass
     return out
 
