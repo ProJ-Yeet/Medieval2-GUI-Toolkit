@@ -1002,6 +1002,20 @@ covered; ask the user before taking it on.
   their own animations (Rome 7). The cause was not looked into.
 - A region's record changed in a mod with no `map.rwm` of its own was not seen in the game.
 
+## Blank 3D views on two AMD cards - open since 2026-12-26
+
+Two people see no models. Both have AMD cards; the user's PC (NVIDIA and Intel) draws them. At
+least one uses Firefox, and a Firefox user of 2026-12-11, perhaps the same, had them in Brave.
+**The likely cause, not confirmed:** Firefox refuses their card or its driver, as it does for a
+list of them by maker. Our drawing code refused by the card is the other one.
+
+Since 1aa4bc80 the page and a report say which (`graphics.json`). It is not released yet, so
+until then ask them two things: do the models show in Edge, and what does Firefox's
+`about:support` say under *Graphics*?
+
+- Seen in Edge: Firefox it is, and the window of Phase 145, on Edge's engine, should draw them.
+- Blank in Edge too: the driver or our code, and it has to be found before that window.
+
 ## Phase 149 - the keyframe editor
 
 Asked for by the user on 2026-12-25: "a very easy to use animations editor that uses both our

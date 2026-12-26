@@ -37,6 +37,39 @@ answer in the page) and a normal card, in the viewer, the gallery, Armory Studio
 preview and the 3D map. **Not seen:** Firefox, which is not on this PC, and an AMD card. So why
 those two saw nothing is still not known; their next report will say it.
 
+**The full pass**, on the branch: 404 suites, 1,807 s with a game and another session running
+beside it, 29 skipped by name, 44 with skipped parts, 8 failed, none by this change:
+
+* `test_models_only`, `test_mount_base_import`, `test_replace_unit`, `test_stratchar`,
+  `test_romeback` and `test_card_coverage_ui` failed the same way on the commit before it.
+  `test_romeback` says M2EX was running and held the packs, `test_stratchar` names
+  `eop_swap_test` and `sigil_test`, two small test mods in Steam's `mods/`, and the card one
+  needs `main/.tmp/`. The other three were not traced; the test mods are the likely cause.
+* `test_startup` and `test_meshwrite` (over its 900 s) passed alone, the first three times of three.
+
+So before a release: the game closed, the test mods out of `mods/`, and the pass once more on
+`master`. It has not been clean since the groundwork, Rome and the animation work came together.
+
+## 2026-12-25 to 26: every window size, the plan for an exe, and its groundwork
+
+The user: "start making our tool a proper exe file rather than html", then "go with the free
+routes and write the plan", "making the ui more responsive like for the different resolutions",
+and of what was offered next, the groundwork and the animation editor's crash.
+
+* **The plan** (3aa4e1e0, c590ef0b): `EXE_PLAN.md`, with a trial window that ran v2.5.6.
+* **Window sizes** (ccb854c5, cca5e480): the page, then all that opens over it, from half a
+  screen and a small laptop to 4K. Found by opening every screen and dialog at five sizes.
+* **The crash** (a81eeaaf): Set, Trim and Speed on a loose animation sent back a pose without
+  the weapon skeletons' bones, and the 3D view stopped on it.
+* **Phase 144** (d264980a, c963dc9c, 1261eabf): what each piece does is in `EXE_PLAN.md`.
+
+**Checked.** A copy of v2.5.6 updated itself to a trial build through its own updater, and that
+ran in window mode on its trimmed Python; the zip was 33.2 MB against 37.9. Two browsers at once
+shared the kept data. Skins from the new DXT5 encoder were seen in M2EX, **sprites were not**.
+
+**Worth knowing.** A bare `addEventListener` at the top of a page script breaks four suites that
+run the page under node; it is `window.addEventListener` (it happened twice in two days).
+
 ## 2026-12-26: Rome 4 to Rome 8, and the Rome phases closed
 
 The user's order, "do these steps in order, then stop", then "do all in parallel if you

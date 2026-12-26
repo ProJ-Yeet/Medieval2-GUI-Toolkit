@@ -85,6 +85,14 @@ release as it is, on Divide and Conquer. Source and pictures: `Reference/ExePlan
 | Start | 15 to 33 s to the page, on a PC at full load with the game running. WebView2 was ready in 2 to 4 of them, so the wait is the toolkit's own start. Measure again on a quiet PC |
 | Fullscreen, an update with the window open, a second screen with other scaling | not seen yet, all part of 145 |
 
+**What it does to speed.** Nothing is expected to change: it is the engine of Edge and the same
+server. The window adds under 1 MB on disk and should take the memory of a browser window of its
+own, on top of a browser that is open anyway. That was not measured, nor the start on a quiet PC:
+both belong to 145. A faster start is work on the toolkit's own start, and helps the browser too.
+
+**Firefox's trouble with 3D** does not reach the window, which never uses Firefox. It stays for
+people who keep the browser, and where WebView2 is missing (*Blank 3D views*, `ROADMAP.md`).
+
 ## Phase 144 - Groundwork, inside normal releases
 
 **Built on 2026-12-26**, uncut on `master`. No exe yet. Every piece is worth having without
@@ -110,7 +118,7 @@ same file will name the next one, anything else is a fault with its `error` in t
 
 | Piece | What | Done when |
 |---|---|---|
-| 145a | The program, in `shell/`: one copy at a time, a free port, the server started hidden, a start page at once that shows what went wrong when it fails, sharp text on every screen, the server closed with the window | started twice there is one window; closed, no process is left; models draw on an NVIDIA and an AMD card, or the page says why not (`gl3d.js`) |
+| 145a | The program, in `shell/`: one copy at a time, a free port, the server started hidden, a start page at once that shows what went wrong when it fails, sharp text on every screen, the server closed with the window | started twice there is one window; closed, no process is left; models draw on an NVIDIA and an AMD card, or the page says why not (`gl3d.js`); the start and the memory are measured on a quiet PC |
 | 145b | What the browser did for us: links that open a unit in a new window (`window.open` in `editor.js`, `edrecruit.js`, `cardgen.js` and `healthx.js`, and a middle click), outside links in the user's own browser, downloads (several in a row without a question), fullscreen, folder dialogs in front of the window | each one tried by hand |
 | 145c | Hand-overs. The server replaces itself on Restart and on an update, and the update worker starts `python.exe`, not the exe (`update_worker.main`). The window waits for the new server. The programs the server opens (Explorer, Blender, an editor) must outlive the window, so no kill-on-close job object: the server itself stops when the window's process is gone (144e) | Restart, an update and a crash of the server, each with the window open |
 | 145d | It goes out in `vendor/shell/`. The launcher .bat (`PORTABLE_BAT` in `build_release.py`) starts it when *Open in its own window* is ticked: off in the first release, on for everybody after one without trouble. No WebView2: the browser, as today. The `:done` label stays, because an old .bat may still be running while it is replaced | an update from v2.4.12 and from the release before, with the .bat still open |

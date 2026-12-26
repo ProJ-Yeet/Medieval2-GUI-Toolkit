@@ -6,8 +6,8 @@ session's write-up goes to the top of `STATE_ARCHIVE.md`. `tests/test_docs.py` h
 this file under 100 lines.
 
 ## Next up
-Cut a release when the user says so: the list under *Uncut* is large, and reports #23,
-#24 and #25 and the Discord suggestions are answered with "in the next version".
+No release for now (the user, 2026-12-26). When there is one, #23, #24, #25, the Discord
+suggestions and two people with blank 3D views are waiting for it (*Blank 3D views*, `ROADMAP.md`).
 
 ## Uncut since v2.5.6
 Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest).
