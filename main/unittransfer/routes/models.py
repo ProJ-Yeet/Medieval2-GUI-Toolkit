@@ -459,8 +459,13 @@ class ModelsRoutes:
             if src is None or not src.is_file():
                 return {"error": _i18n.msg("eng.server.is_not_a_file_in", "{rel} is not a file in {name}", rel=repr(rel), name=mod.name)}
             try:
-                return animedit.view(animedit.apply_edits(
-                    casanim.read_anim(src, str(body.get("skeleton") or ""), mod.data), edits))
+                anim = animedit.apply_edits(
+                    casanim.read_anim(src, str(body.get("skeleton") or ""), mod.data), edits)
+                # with the weapon skeletons' bones it was opened with: the page's
+                # model is already tied to them
+                weapons = [w for w in (body.get("weapons") or []) if isinstance(w, str) and w]
+                added = animview.add_weapons(mod.data, anim, weapons, body.get("slot")) if weapons else []
+                return {**animedit.view(anim), "weapons": added}
             except (casanim.AnimError, animedit.EditError, ValueError, TypeError) as e:
                 return {"error": str(e)}
         plan = animedit.plan_save(mod, rel, edits, str(body.get("save_as") or ""),

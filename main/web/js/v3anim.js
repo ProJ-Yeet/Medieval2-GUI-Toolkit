@@ -1696,7 +1696,7 @@ async function v3AnimEditPreview(){
   let data;
   try{
     data = a.rel ? await api.post('/api/model/anim/preview', {mod: v3AnimMod(), rel: a.rel, edits: v3AnimEdits(),
-                                                              skeleton: a.skel || ''})
+                                                              skeleton: a.skel || '', slot: a.slot, weapons: v3AnimWeapons()})
       // 86: the bytes a save into the pack would write, read back
       : await api.post('/api/model/anim/pack_preview', Object.assign({mod: v3AnimMod(), skeleton: a.skel, slot: a.slot,
                                                         edits: v3AnimEdits(), weapons: v3AnimWeapons()}, v3AnimMs3dBody()));

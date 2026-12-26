@@ -18,6 +18,9 @@ play, so nothing copies DaC's 356 MB pack.
    the pack files back byte for byte.
 6. The API routes: pack_preview with an .ms3d (base64) plays its bones,
    pack_plan with ``hide`` writes nothing, pack_apply writes, Undo takes it out.
+7. The editor's preview of a loose file keeps the weapon skeleton's bones the
+   action is played with: without them the page drew the sword from a bone past
+   the end of the pose, and the 3D view stopped (Set, Trim or Speed, 2026-12-25).
 """
 import base64
 import hashlib
@@ -30,7 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tests import _realmod, _tmp  # noqa: E402
-from unittransfer import animconvert, animloose, animpack, animslot, casanim, config, skelslots, transfer  # noqa: E402
+from unittransfer import animconvert, animloose, animpack, animslot, animview, casanim, config, skelslots, transfer  # noqa: E402
 from unittransfer.mod import Mod  # noqa: E402
 
 MODS = _realmod.mods()
@@ -238,6 +241,25 @@ r = h._anim_pack("pack_apply", {"mod": "Dest", "skeleton": WEAPON, "slot": IDLE,
 check("pack_apply with an .ms3d writes saber_idle.cas", r.get("new_path", "").lower().endswith("/saber_idle.cas"))
 transfer.undo(r["id"])
 check("and Undo takes it out again", shas(dest) == before)
+
+# ---- 7) a loose file's preview, weapon skeleton on --------------------------------------
+print("\n7) the editor's preview of a loose file")
+loose, _sk = as_cas(dest, BODY, IDLE)
+rel = "animations/loose/mace_idle.cas"
+(Path(dest.data) / rel).parent.mkdir(parents=True)
+(Path(dest.data) / rel).write_bytes(casanim.write_anim(loose))
+opened = [t.name for t in animview.read(dest.data, BODY, rel=rel, weapons=[WEAPON], slot=IDLE).tracks]
+check("opened, it has bone_weapon01", "bone_weapon01" in opened)
+body_ = {"mod": "Dest", "rel": rel, "skeleton": BODY, "slot": IDLE, "weapons": [WEAPON], "edits": {"speed": 2}}
+r = h._anim_edit("preview", body_)
+check("previewed after an edit, the same bones in the same order",
+      [b["name"] for b in r.get("bones", [])] == opened)
+check("and the weapon skeleton's line stays", [w.get("skeleton") for w in r.get("weapons", [])] == [WEAPON])
+sword = next((b for b in r.get("bones", []) if b["name"] == "bone_weapon01"), {"rot": []})
+check("the sword has a key at every key of the edited action",
+      r.get("times") and len(sword["rot"]) in (len(r["times"]), 4 * len(r["times"])))
+r = h._anim_edit("preview", {**body_, "weapons": []})
+check("with the weapon skeletons off, the body's own bones", "bones" in r and len(r["bones"]) == len(loose.tracks))
 
 print(f"\n{sum(ok)}/{len(ok)} checks passed")
 sys.exit(0 if all(ok) else 1)
