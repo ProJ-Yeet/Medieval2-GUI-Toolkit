@@ -74,7 +74,6 @@ main/
                                   shipped: release/ (build the zip),
                                   checks/ (run_suites.py, i18n and prose
                                   checks), diagnose/, docs/, i18n/
-  vendor/nvtt/                    NVIDIA Texture Tools, for TGA to DXT5
   config/                         settings, backups, undo log (not in git)
   dist/                           build output (not in git)
 ```

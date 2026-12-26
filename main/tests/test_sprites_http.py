@@ -8,7 +8,7 @@ request shape and the engine is caught here:
   convert       /api/sprites/convert_plan -> convert_apply (with progress)
   wire          /api/sprites/wire -> /api/undo
 
-Skips cleanly when no donor mod or no nvcompress is available.
+Skips cleanly when no donor mod is available.
 """
 import json, shutil, struct, sys, threading, urllib.error, urllib.request
 from pathlib import Path
@@ -59,8 +59,8 @@ donor = None
 if MODS.is_dir():
     donor = next((m for m in (MODS / "third_age_3", MODS / "Divide_and_Conquer_EUR")
                   if (m / "data/unit_models/battle_models.modeldb").is_file()), None)
-if donor is None or not sprites.NVCOMPRESS.is_file():
-    print("no donor mod or no nvcompress - skipping")
+if donor is None:
+    print("no donor mod - skipping")
     sys.exit(0)
 
 # ---- throwaway config + mod ----
@@ -95,14 +95,13 @@ try:
     print("\n== overview ==")
     ov = get("/api/sprites?mod=TestMod")
     check("the shape the page renders",
-          {"models", "pending", "audit", "cfgs", "cfg_state", "have_nvcompress",
+          {"models", "pending", "audit", "cfgs", "cfg_state",
            "export_dir", "install_dir", "has_eop"} <= set(ov))
     check("models carry their faction list",
           ov["models"] and all({"name", "factions", "is_mount"} <= set(m)
                                for m in ov["models"]))
     check("the mod's launch CFG is offered",
           any(c.endswith("TestMod.cfg") for c in ov["cfgs"]))
-    check("nvcompress reported present", ov["have_nvcompress"] is True)
     check("nothing waiting yet", ov["pending"] == [])
     # a sentinel-less modeldb has a padded first entry with no name; offering it
     # would put M2TWEOP.generateSprite("") in front of the user

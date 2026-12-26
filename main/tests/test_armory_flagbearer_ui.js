@@ -10,7 +10,7 @@ const proj = {collections: [], assets: [{kind: 'entry', mod: 'dac', entry: 'gond
             {id: 2, name: 'body', src: [{asset: 'dac|gondor', group: 1}, {asset: 'dac|gondor', group: 2, nrm: {'7': [0, 1, 0]}}]},
             {id: 3, name: 'legs', src: [{asset: 'dac|gondor', group: 3}]}]};
 const posted = [], toasts = [];
-const c = {state: {src: 'fixture', settings: {}}, ARM: {mods: ['fixture'], sel: new Set([1]), active: 1}, ARM_BODY_SCALES: {},
+const c = {keptGet: () => null, keptSet(){}, state: {src: 'fixture', settings: {}}, ARM: {mods: ['fixture'], sel: new Set([1]), active: 1}, ARM_BODY_SCALES: {},
   iconUrl: () => '', armSave(){}, armProj: () => proj, armRepaint(){}, armObj: id => proj.objects.find(o => o.id === id),
   toast: t => toasts.push(t), errText: e => String(e), ttN: (id, n, args) => id + n + JSON.stringify(args || {}),
   armAnim: () => ({skel: 'MTW2_Spear_new'}), armAssetKey: a => `${a.mod}|${a.entry}`,

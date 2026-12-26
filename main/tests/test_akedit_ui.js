@@ -10,7 +10,7 @@ const js = f => fs.readFileSync(path.join(__dirname, '..', 'web', 'js', f), 'utf
 const store = new Map(), posts = [];
 const c = {console, performance: {now: () => 0}, document: {getElementById: () => null}, tt: x => x, ttA: x => x, ttN: x => x, esc: String, errText: String, enc: encodeURIComponent,
   activity(){}, toast(){}, confirm: () => true, state: {}, window: {}, structuredClone,
-  localStorage: {getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k)},
+  keptGet: k => store.has(k) ? store.get(k) : null, keptSet: (k, v) => v === null ? store.delete(k) : store.set(k, v),
   api: {get: async () => ({slots: []}), post: async (url, body) => { posts.push({url, body}); return url.endsWith('plan') ? {plan: {ok: true, new_path: 'x', notes: [], bytes: 1}} : {new_path: 'x', summary: 's'}; }}};
 vm.createContext(c);
 for(const f of ['cgrig.js', 'v3anim.js', 'akcore.js', 'akedit.js']) vm.runInContext(js(f), c);

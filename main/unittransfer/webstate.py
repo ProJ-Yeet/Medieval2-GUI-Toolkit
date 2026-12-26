@@ -8,7 +8,7 @@ import re
 import threading
 import time
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 
 from . import cleaner, config
 from .logutil import log
@@ -38,6 +38,19 @@ def web_stamp() -> str:
 #: mistaken for a page that has gone away.
 _LIVENESS: Dict[str, Optional[float]] = {"last_beat": None, "pending_close": None,
                                          "last_seen": None}
+
+
+#: What a replacement for this server is started with besides its port, so that it is
+#: the same kind of server: ``--no-browser``, or the toolkit's own window it belongs to.
+RELAUNCH: List[str] = []
+
+#: What the process ends with (app.py), 0 unless a restart in a window says otherwise.
+EXIT_CODE = 0
+
+
+def in_window() -> bool:
+    """Whether the toolkit's own window started this server (``app.py --window``)."""
+    return "--window" in RELAUNCH
 
 
 def page_ever_loaded() -> bool:
@@ -93,6 +106,7 @@ def _restart_into(httpd, console: bool) -> None:
     closes the socket, spawns the replacement and ends the process. The page
     waits for the new server on the same address and reloads itself.
     """
+    global EXIT_CODE
     from . import startup
     app = Path(__file__).resolve().parent.parent / "app.py"
     port = httpd.server_address[1]
@@ -100,14 +114,16 @@ def _restart_into(httpd, console: bool) -> None:
     # main() and takes the whole process with it - including this thread, before
     # it ever got to the spawn. The child is told to wait for the port instead.
     try:
-        startup.spawn_server(app, ["--port", str(port), "--wait-port"],
-                             console=console)
+        startup.spawn_server(app, ["--port", str(port), "--wait-port", *RELAUNCH],
+                             console=console and not in_window())
         log.info("RESTART replacement server starting%s - handing over port %d",
                  " with a console" if console else "", port)
     except Exception:
         log.error("restart: could not start the replacement - staying up",
                   exc_info=True)
         return
+    if in_window():
+        EXIT_CODE = startup.EXIT_RESTARTING  # main() may be out before this thread is
     try:
         httpd.shutdown()                     # stop serving (blocks until it has)
         httpd.server_close()                 # …and let go of the port
@@ -115,7 +131,7 @@ def _restart_into(httpd, console: bool) -> None:
         log.warning("restart: could not stop cleanly", exc_info=True)
     # This process must actually end: two servers on one port is the one outcome
     # worse than none.
-    os._exit(0)
+    os._exit(EXIT_CODE)
 
 
 def should_stop(now: float, liveness: Optional[dict] = None) -> str:
@@ -143,6 +159,23 @@ def _liveness_watchdog(httpd) -> None:
             log.info("browser %s - shutting down", why)
             threading.Thread(target=httpd.shutdown, daemon=True).start()
             return
+
+
+def _window_watchdog(httpd, pid: int) -> None:
+    """In a window there is no tab to say goodbye: the server goes when the window's
+    process does, also one that was killed and told nobody."""
+    from .update_worker import wait_for_pid
+    while True:
+        try:
+            wait_for_pid(pid, 3600)
+            break
+        except TimeoutError:
+            continue
+        except OSError as exc:
+            log.warning("cannot watch the window's process %d (%s): Quit stops the server", pid, exc)
+            return
+    log.info("the window is gone - shutting down")
+    httpd.shutdown()
 
 
 # ---------------------------------------------------------------------------

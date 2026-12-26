@@ -6314,8 +6314,6 @@
  "eng.sprites.no_valid_model_names_nothing_would": "no hay nombres de modelo válidos; no se generaría nada",
  "eng.sprites.not_a_dds_file_bad_magic": "no es un archivo DDS (número mágico incorrecto)",
  "eng.sprites.nothing_to_convert_in_has_the": "nada que convertir en {where}; ¿se ha ejecutado ya el generador?",
- "eng.sprites.nvcompress_exe_missing_from": "falta nvcompress.exe en {NVTT_DIR}",
- "eng.sprites.nvcompress_failed_on": "nvcompress ha fallado con {name}: {x}",
  "eng.sprites.truncated_texture_file": "archivo .texture truncado",
  "eng.sprites.unsupported_dds_format_need_dxt5_or": "formato DDS no admitido ({got}); se necesita DXT5 o DXT1",
  "eng.spritesheet.a_name_bytes_long_at": "un nombre de {n} bytes en el byte {at}",
@@ -9485,7 +9483,6 @@
  "sprites.not_in_unit_sprites": "no está en unit_sprites/",
  "sprites.nothing_left_to_generate_every_model": "No queda nada por generar. Las líneas de sprite de cada modelo se resuelven o están marcadas como hechas.",
  "sprites.nothing_waiting_in_run_step_1": "No hay nada en espera en {sprExportDirs}. Ejecuta antes el paso 1; después vuelve aquí y pulsa Volver a analizar.",
- "sprites.nvcompress_exe_is_missing_from_vendor": "Falta nvcompress.exe en vendor/nvtt, así que la conversión no puede ejecutarse.",
  "sprites.of_model_s": "{shown_n} de {models_n} modelo(s)",
  "sprites.of_run_it_again_for_the": "de {misnamed_total}. Vuelve a ejecutarlo para el resto.",
  "sprites.only_ones_the_edu_disagrees_with": "solo los que el EDU contradice",
@@ -17048,5 +17045,7 @@
  "ak.handles_bones_title": "Cada articulación del esqueleto: tira de ella para mover el hueso de arriba o gíralo con sus anillos",
  "ak.hint": "Tira de un control para cambiar la pose. Arrastra a su lado para girar la vista, usa la rueda para ampliar y arrastra con el botón derecho para mover.",
  "ak.hint_handle": "{name}: tira para mover y usa los anillos para girar. Mantén Mayús para hacer cambios precisos.",
- "ak.hint_ring": "Arrastra alrededor del anillo para girar. Mantén Mayús para hacer cambios precisos."
+ "ak.hint_ring": "Arrastra alrededor del anillo para girar. Mantén Mayús para hacer cambios precisos.",
+ "eng.transfer.undo_backup_gone": "No se deshizo y no se cambió nada: falta la copia de seguridad de {rel}. Debería estar en {backup}",
+ "eng.sprites.sheet_unreadable": "El archivo {name} no se pudo leer como imagen: {e}"
 }

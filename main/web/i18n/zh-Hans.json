@@ -6535,8 +6535,6 @@
  "eng.sprites.no_valid_model_names_nothing_would": "没有有效模型名称，不会生成任何内容",
  "eng.sprites.not_a_dds_file_bad_magic": "不是 DDS 文件（魔数错误）",
  "eng.sprites.nothing_to_convert_in_has_the": "{where} 中没有可转换的内容，是否已运行生成器？",
- "eng.sprites.nvcompress_exe_missing_from": "{NVTT_DIR} 中缺少 nvcompress.exe",
- "eng.sprites.nvcompress_failed_on": "nvcompress 处理 {name} 失败：{x}",
  "eng.sprites.truncated_texture_file": ".texture 贴图文件被截断",
  "eng.sprites.unsupported_dds_format_need_dxt5_or": "不支持 DDS 格式 {got}，需要 DXT5 或 DXT1",
  "eng.spritesheet.a_name_bytes_long_at": "第 {at} 字节处的名称长度为 {n} 字节",
@@ -9715,7 +9713,6 @@
  "sprites.not_in_unit_sprites": "不在 unit_sprites/ 中",
  "sprites.nothing_left_to_generate_every_model": "无需继续生成，每个模型的精灵图引用均有效或已标记完成。",
  "sprites.nothing_waiting_in_run_step_1": "{sprExportDirs} 中没有等待处理的内容。请先运行步骤 1，再返回点击重新扫描。",
- "sprites.nvcompress_exe_is_missing_from_vendor": "vendor/nvtt 中缺少 nvcompress.exe，无法转换。",
  "sprites.of_model_s": "{shown_n} / {models_n} 个模型",
  "sprites.of_run_it_again_for_the": " / {misnamed_total}，再次运行可处理其余内容。",
  "sprites.only_ones_the_edu_disagrees_with": "仅 EDU 不一致的项目",
@@ -15783,5 +15780,7 @@
  "ak.library_title": "部队卡制作工具中的姿势，以及你保存的姿势",
  "ak.hint": "拖动控制点调整姿势。在旁边拖动可转动画面，滚轮可缩放，右键拖动可平移。",
  "ak.hint_handle": "{name}：拖动可移动，使用旋转环可转动。按住 Shift 可微调。",
- "ak.hint_ring": "沿旋转环拖动可转动。按住 Shift 可微调。"
+ "ak.hint_ring": "沿旋转环拖动可转动。按住 Shift 可微调。",
+ "eng.transfer.undo_backup_gone": "未撤销，也未做任何更改：{rel} 的备份已不存在。它应位于 {backup}",
+ "eng.sprites.sheet_unreadable": "文件 {name} 无法作为图片读取：{e}"
 }

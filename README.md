@@ -645,9 +645,9 @@ main/
 │   ├── server.py               the HTTP server: headers, errors, dispatch
 │   └── routes/                 what each address does, one module per area
 ├── web/                        the browser UI: plain JavaScript, no build step
-├── vendor/                     other people's tools, driven headless: nvtt
-│                               (TGA -> DXT5), keyforce (light baking),
-│                               settlement_stretch (wider battle settlements)
+├── vendor/                     other people's tools, driven headless: keyforce
+│                               (light baking) and settlement_stretch (wider
+│                               battle settlements)
 ├── tests/                      one module per area, each runnable on its own
 ├── docs/                       start at README.md in it: ARCHITECTURE,
 │   │                           CONTRIBUTING, the module and API lists, ROADMAP,

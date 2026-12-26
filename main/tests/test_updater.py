@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -149,6 +150,40 @@ class UpdateTests(unittest.TestCase):
             spawn.assert_not_called()
         self.assertEqual(pending.read_text(),'keep pending');self.assertEqual(state.read_text(),'keep state')
         self.assertEqual(lock.read_text(),str(os.getpid()))
+
+    def test_an_antivirus_taking_the_window_does_not_stop_updates(self):
+        # 144d: shell/ is the one program of ours an antivirus may take away; up to
+        # 2.5.6 a copy with a shipped file missing never updated again
+        def with_shell(folder,version):
+            package(folder,version)
+            for n in ('vendor/shell/M2 GUI-Kit.exe','vendor/shell/WebView2Loader.dll','vendor/keyforce/k.exe'):
+                p=folder/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(n+version,encoding='utf-8')
+            m=json.loads((folder/worker.MANIFEST).read_text());m['files'].update({p.relative_to(folder).as_posix():worker.digest(p) for p in (folder/'vendor').rglob('*') if p.is_file()})
+            (folder/worker.MANIFEST).write_text(json.dumps(m),encoding='utf-8')
+        with_shell(self.root,'v1.0.0');with_shell(self.new,'v2.0.0')
+        exe=self.root/'vendor/shell/M2 GUI-Kit.exe';exe.unlink()
+        self.assertEqual(worker.verify(self.root,strict=True)['version'],'v1.0.0')
+        exe.write_text('not ours')
+        with self.assertRaisesRegex(ValueError,'M2 GUI-Kit.exe'):worker.verify(self.root)
+        shutil.rmtree(self.root/'vendor/shell')
+        updater.unpack(io.BytesIO(archive(self.new)),self.stage,'v2.0.0')
+        (self.stage/'vendor/shell/M2 GUI-Kit.exe').unlink()   # taken again on arrival
+        worker.install(self.root,self.stage,'v2.0.0',self.backup)
+        self.assertEqual((self.root/'vendor/shell/WebView2Loader.dll').read_text(),'vendor/shell/WebView2Loader.dllv2.0.0')
+        (self.root/'vendor/keyforce/k.exe').unlink()
+        with self.assertRaisesRegex(ValueError,'keyforce/k.exe'):worker.verify(self.root)
+
+    def test_the_next_server_belongs_to_the_same_window(self):
+        updater.unpack(io.BytesIO(self.body),self.stage,'v2.0.0')
+        (self.root/'config/updates/pending.json').write_text(json.dumps({'stage':str(self.stage),'version':'v2.0.0'}))
+        extra=['--window','7','C:/x/window.json']
+        with patch.object(updater,'__version__','v1.0.0'),patch.object(updater.subprocess,'Popen') as spawn:
+            self.assertTrue(updater.apply_on_launch(self.root,8757,True,extra))
+        job=spawn.call_args.args[0][2]
+        with patch.object(worker,'wait_for_pid'),patch.object(worker.subprocess,'run') as check,patch.object(worker.subprocess,'Popen') as again:
+            check.return_value.returncode=0
+            worker.main(job)
+        self.assertEqual(again.call_args.args[0][2:],['--serve','--port','8757','--no-browser',*extra])
 
     def test_worker_releases_lock_before_restarting_app(self):
         updater.unpack(io.BytesIO(self.body),self.stage,'v2.0.0')

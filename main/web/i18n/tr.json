@@ -6420,8 +6420,6 @@
  "eng.sprites.no_valid_model_names_nothing_would": "geçerli model adı yok - hiçbir şey üretilmeyecek",
  "eng.sprites.not_a_dds_file_bad_magic": "bir DDS dosyası değil (kötü büyü)",
  "eng.sprites.nothing_to_convert_in_has_the": "{where}'de dönüştürülecek bir şey yok - jeneratör henüz çalışmıyor mu?",
- "eng.sprites.nvcompress_exe_missing_from": "{NVTT_DIR}'de nvcompress.exe eksik",
- "eng.sprites.nvcompress_failed_on": "nvcompress {name}'de başarısız oldu: {x}",
  "eng.sprites.truncated_texture_file": "kesilmiş .doku dosyası",
  "eng.sprites.unsupported_dds_format_need_dxt5_or": "desteklenmeyen DDS formatı {got} - DXT5 veya DXT1 gerekir",
  "eng.spritesheet.a_name_bytes_long_at": "{n} bayt uzunluğunda ve {at} bayt uzunluğunda bir ad",
@@ -9730,7 +9728,6 @@
  "sprites.not_in_unit_sprites": "unit_sprites'de değil /",
  "sprites.nothing_left_to_generate_every_model": "Üretilecek hiçbir şey kalmadı. Her model \\u2019'un sprite satırı çözümlenir veya tamamlandı olarak işaretlenir.",
  "sprites.nothing_waiting_in_run_step_1": "{sprExportDirs}'de bekleyen hiçbir şey yok. Önce 1. adımı çalıştırın, ardından geri gelin ve Yeniden Tara'ya basın.",
- "sprites.nvcompress_exe_is_missing_from_vendor": "Satıcı/nvtt'de nvcompress.exe eksik olduğundan dönüştürme çalıştırılamıyor.",
  "sprites.of_model_s": "{models_n} model(ler)inin {shown_n}'si",
  "sprites.of_run_it_again_for_the": "{misnamed_total}'nin geri kalanı için tekrar çalıştırın.",
  "sprites.only_ones_the_edu_disagrees_with": "yalnızca EDU'nin katılmadığı şeyler",
@@ -15961,5 +15958,7 @@
  "ak.handles_bones_title": "İskeletteki her eklem: üstündeki kemiği savurmak için eklemden tutup çekin veya halkalarıyla döndürün",
  "ak.hint": "Poz vermek için tutacaktan tutup çekin. Görüşü döndürmek için yanında sürükleyin, yakınlaştırmak için tekerleği, görüşü taşımak için sağ tuşu kullanın.",
  "ak.hint_handle": "{name}: taşımak için tutup çekin, döndürmek için halkaları kullanın. Hassas hareket için Shift'e basılı tutun.",
- "ak.hint_ring": "Döndürmek için halka üzerinde sürükleyin. Hassas hareket için Shift'e basılı tutun."
+ "ak.hint_ring": "Döndürmek için halka üzerinde sürükleyin. Hassas hareket için Shift'e basılı tutun.",
+ "eng.transfer.undo_backup_gone": "Geri alınamadı, hiçbir şey değiştirilmedi: {rel} dosyasının yedeği bulunamıyor. Şurada olması gerekiyordu: {backup}",
+ "eng.sprites.sheet_unreadable": "{name} dosyası resim olarak okunamadı: {e}"
 }

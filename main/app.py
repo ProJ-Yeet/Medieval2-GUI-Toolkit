@@ -7,6 +7,9 @@ Usage:
   python app.py --check         # run the startup checks and exit (no server)
   python app.py --serve         # run the server in THIS process (no launcher wrapper)
   python app.py --no-browser    # start the server but open no tab (scripts, tests, agents)
+  python app.py --window N FILE # the server for the toolkit's own window: where it is, or
+                                # why it did not start, goes in FILE as JSON; it stops with
+                                # process N, and ends with the codes in unittransfer/startup.py
 
 In Settings, "Open browser automatically" controls the same behaviour for
 ordinary launcher runs.  When it is off, the launcher leaves its window open
@@ -37,8 +40,9 @@ import threading
 import time
 import webbrowser
 from pathlib import Path
+from typing import Optional, Tuple
 
-from unittransfer import __version__, config, startup
+from unittransfer import __version__, config, startup, webstate
 from unittransfer.logutil import setup as setup_logging
 from unittransfer.webstate import WEB_DIR
 
@@ -66,6 +70,7 @@ def _parse(argv):
     port, root, verbose, mode = 8756, None, False, "launch"
     wait_port = False
     no_browser = False
+    window = None                 # (the window's process id, the file it reads)
     passthrough = []
     it = iter(argv)
     for a in it:
@@ -83,6 +88,8 @@ def _parse(argv):
             mode = "check"
         elif a == "--serve":
             mode = "serve"          # internal: the detached child, or a manual run
+        elif a == "--window":
+            window, mode = (int(next(it)), Path(next(it))), "serve"
         elif a == "--no-browser":
             # Serve, but hijack nobody's browser. For anything driving the UI
             # itself - a test, a script, an agent with its own browser - where a
@@ -93,11 +100,30 @@ def _parse(argv):
         else:
             root = a
             passthrough.append(a)
-    return port, root, verbose, mode, passthrough, wait_port, no_browser
+    return port, root, verbose, mode, passthrough, wait_port, no_browser, window
+
+
+def _tell_window(window: Tuple[int, Path], **said) -> None:
+    """The file the toolkit's own window reads: where its server is, or the reason
+    there is none (``error``)."""
+    config._write_json(window[1], {"pid": os.getpid(), "version": __version__,
+                                "root": str(APP_PATH.parent), **said})
+
+
+def _give_up(window, msg: str) -> None:
+    """Say why there is no server, in the window when there is one."""
+    if window:
+        _tell_window(window, error=msg)
+    else:
+        _alert(msg)
 
 
 def main(argv):
-    port, root, verbose, mode, passthrough, wait_port, no_browser = _parse(argv)
+    port, root, verbose, mode, passthrough, wait_port, no_browser, window = _parse(argv)
+    if window:
+        webstate.RELAUNCH[:] = ["--window", str(window[0]), str(window[1])]
+    else:
+        webstate.RELAUNCH[:] = ["--no-browser"] if no_browser else []
 
     if root:
         config.save_settings(med2_root=str(Path(root)))
@@ -121,6 +147,8 @@ def main(argv):
     if wait_port and not startup.wait_for_port(port):
         log.error("Port %d never came free - the server being replaced is still "
                   "holding it. Nothing was started.", port)
+        if window:
+            _tell_window(window, error=f"Port {port} never came free.")
         return EXIT_PREFLIGHT
 
     # ---- the wanted port may not be available: move rather than refuse ----
@@ -133,9 +161,9 @@ def main(argv):
     if not startup.report(checks):
         if mode == "serve":
             # detached: no console of ours to read, so put it on screen
-            _alert("Medieval 2 GUI Toolkit could not start.\n\n"
-                   + "\n".join(f"• {c.name}: {c.detail}" for c in checks if c.blocking)
-                   + f"\n\nDetails: {startup.server_log_path()}")
+            _give_up(window, "Medieval 2 GUI Toolkit could not start.\n\n"
+                     + "\n".join(f"• {c.name}: {c.detail}" for c in checks if c.blocking)
+                     + f"\n\nDetails: {startup.server_log_path()}")
         # EXIT_PREFLIGHT, not 1: report() has just printed which check failed and
         # why, so the launcher must point at that instead of listing guesses. It
         # used to say "Pillow is missing -> pip install pillow" on every failure,
@@ -149,7 +177,7 @@ def main(argv):
     # The command-line switch is an immediate override; the remembered setting
     # makes the normal .bat launcher behave the same way on future runs.
     settings = config.load_settings()
-    no_browser = no_browser or settings.get("open_browser", True) is False
+    no_browser = no_browser or bool(window) or settings.get("open_browser", True) is False
     if no_browser and "--no-browser" not in passthrough:
         # The detached child parses its own arguments, so carry the remembered
         # preference over instead of reopening a tab there.
@@ -159,7 +187,13 @@ def main(argv):
     # server only to have it fail to bind - but only when it is THIS build.
     # Another install's server answers here just the same, and reopening it
     # silently swaps the build under the person who launched this one.
-    running = _running_instance(port) if mode != "serve" else None
+    running = _running_instance(port) if mode != "serve" or window else None
+    if window and running:
+        if _is_this_build(running):
+            _tell_window(window, port=port, pid=running.get("pid"))
+            return startup.EXIT_RUNNING
+        _tell_window(window, error=_other_build_message(running, port))
+        return EXIT_OTHER_BUILD
     if running and _is_this_build(running):
         log.info("The Medieval 2 GUI Toolkit is already running on port %d - %s", port,
                  "leaving it alone (--no-browser)." if no_browser
@@ -183,14 +217,14 @@ def main(argv):
     # Install only after the prior server is gone and all preflight checks pass.
     # The helper waits for this process to exit, so even bundled DLLs are free.
     from unittransfer import updater
-    if updater.apply_on_launch(APP_PATH.parent, port, no_browser):
+    if updater.apply_on_launch(APP_PATH.parent, port, no_browser, webstate.RELAUNCH if window else ()):
         log.info("Installing the downloaded update; the toolkit will reopen automatically.")
-        return 0
+        return startup.EXIT_UPDATING if window else 0
 
-    keep_console = bool(settings.get("show_console", False))
+    keep_console = bool(settings.get("show_console", False)) and not window
     if mode == "launch" and not keep_console:
         return _launch_detached(log, port, passthrough)
-    return _run_server(log, port, verbose, keep_console, no_browser)
+    return _run_server(log, port, verbose, keep_console, no_browser, window)
 
 
 def _with_port(passthrough, port: int):
@@ -267,7 +301,8 @@ def _launch_detached(log, port: int, passthrough) -> int:
 
 
 def _run_server(log, port: int, verbose: bool, keep_console: bool,
-                no_browser: bool = False) -> int:
+                no_browser: bool = False,
+                window: Optional[Tuple[int, Path]] = None) -> int:
     """Actually serve. Used by the detached child and by --serve / show-console."""
     # Imported here, not at the top: the launcher that starts the detached child
     # needs none of it, and it is some 400 files for Windows to open.
@@ -290,7 +325,10 @@ def _run_server(log, port: int, verbose: bool, keep_console: bool,
         console mirrors that progress; only when it finishes do we declare
         startup complete (which is what lets the launcher window close).
         """
-        open_browser()
+        if window:
+            _tell_window(window, port=port)
+        else:
+            open_browser()
 
         def work():
             try:
@@ -317,7 +355,8 @@ def _run_server(log, port: int, verbose: bool, keep_console: bool,
 
     try:
         try:
-            serve(CACHE_DIR, port=port, on_ready=on_ready, verbose=verbose)
+            serve(CACHE_DIR, port=port, on_ready=on_ready, verbose=verbose,
+                  window_pid=window[0] if window else None)
         finally:
             stopping.set()          # stop the prewarm logging past shutdown
     except OSError as e:
@@ -326,6 +365,9 @@ def _run_server(log, port: int, verbose: bool, keep_console: bool,
         log.error("Could not start on port %d: %s", port, e)
         running = _running_instance(port)
         if running and _is_this_build(running):
+            if window:
+                _tell_window(window, port=port, pid=running.get("pid"))
+                return startup.EXIT_RUNNING
             log.info("The Medieval 2 GUI Toolkit is already running on port %d - "
                      "opening that window instead.", port)
             open_browser()
@@ -338,19 +380,19 @@ def _run_server(log, port: int, verbose: bool, keep_console: bool,
             log.error("Port %d is held by a DIFFERENT build: %s from %s (pid %s).",
                       port, running.get("version"), running.get("root"),
                       running.get("pid"))
-            _alert(_other_build_message(running, port))
+            _give_up(window, _other_build_message(running, port))
             return EXIT_OTHER_BUILD
         hint = startup.bind_error_hint(port, e)
         log.error("Port %d: %s", port, hint)
-        _alert(f"Medieval 2 GUI Toolkit could not start on port {port}.\n\n{e}\n\n"
+        _give_up(window, f"Medieval 2 GUI Toolkit could not start on port {port}.\n\n{e}\n\n"
                f"{hint[0].upper()}{hint[1:]}.\n\nDetails: {startup.server_log_path()}")
         return 1
     except Exception:
         log.exception("Medieval 2 GUI Toolkit crashed:")
-        _alert(f"Medieval 2 GUI Toolkit crashed.\n\nSee {startup.server_log_path()} "
-               "for the traceback.")
+        _give_up(window, f"Medieval 2 GUI Toolkit crashed.\n\nSee {startup.server_log_path()} "
+                 "for the traceback.")
         return 1
-    return 0
+    return webstate.EXIT_CODE
 
 
 def _watch_for_page(log, port: int, stopping: threading.Event,

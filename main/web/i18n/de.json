@@ -6024,8 +6024,6 @@
  "eng.sprites.no_valid_model_names_nothing_would": "keine gültigen Modellnamen - nichts würde erzeugt",
  "eng.sprites.not_a_dds_file_bad_magic": "keine DDS-Datei (ungültige Magic)",
  "eng.sprites.nothing_to_convert_in_has_the": "nichts zu konvertieren in {where} - lief der Generator schon?",
- "eng.sprites.nvcompress_exe_missing_from": "nvcompress.exe fehlt in {NVTT_DIR}",
- "eng.sprites.nvcompress_failed_on": "nvcompress ist bei {name} fehlgeschlagen: {x}",
  "eng.sprites.truncated_texture_file": "abgeschnittene .texture-Datei",
  "eng.sprites.unsupported_dds_format_need_dxt5_or": "nicht unterstütztes DDS-Format {got} - DXT5 oder DXT1 nötig",
  "eng.spritesheet.a_name_bytes_long_at": "ein Name von {n} Byte Länge bei Byte {at}",
@@ -9080,7 +9078,6 @@
  "sprites.not_in_unit_sprites": "nicht in unit_sprites/",
  "sprites.nothing_left_to_generate_every_model": "Nichts mehr zu erzeugen. Die Sprite-Zeilen jedes Modells lassen sich auflösen oder sind als erledigt markiert.",
  "sprites.nothing_waiting_in_run_step_1": "Nichts wartet in {sprExportDirs}. Führen Sie zuerst Schritt 1 aus, kommen Sie dann zurück und klicken Sie auf Neu einlesen.",
- "sprites.nvcompress_exe_is_missing_from_vendor": "nvcompress.exe fehlt in vendor/nvtt, daher kann die Konvertierung nicht laufen.",
  "sprites.of_model_s": "{shown_n} von {models_n} Modell(en)",
  "sprites.of_run_it_again_for_the": "von {misnamed_total}. Führen Sie es erneut aus für den Rest.",
  "sprites.only_ones_the_edu_disagrees_with": "nur die, mit denen die EDU nicht übereinstimmt",
@@ -16487,5 +16484,7 @@
  "ak.handles_bones_title": "Jedes Gelenk des Skeletts: Zieh daran, um den Knochen darüber zu schwenken, oder dreh ihn mit den Ringen",
  "ak.hint": "Zieh an einem Griff, um die Pose zu ändern. Zieh daneben, um die Ansicht zu drehen, nutze das Mausrad zum Zoomen und zieh mit rechts zum Verschieben.",
  "ak.hint_handle": "{name}: Ziehen zum Verschieben, mit den Ringen drehen. Halte Umschalt für kleine Schritte.",
- "ak.hint_ring": "Zieh am Ring entlang, um zu drehen. Halte Umschalt für kleine Schritte."
+ "ak.hint_ring": "Zieh am Ring entlang, um zu drehen. Halte Umschalt für kleine Schritte.",
+ "eng.transfer.undo_backup_gone": "Nicht rückgängig gemacht, und nichts wurde geändert: Die Sicherungskopie von {rel} fehlt. Sie sollte sich unter {backup} befinden.",
+ "eng.sprites.sheet_unreadable": "Die Datei {name} konnte nicht als Bild gelesen werden: {e}"
 }

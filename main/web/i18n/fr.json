@@ -6810,8 +6810,6 @@
  "eng.sprites.no_valid_model_names_nothing_would": "aucun nom de modèle valide ; rien ne serait généré",
  "eng.sprites.not_a_dds_file_bad_magic": "ce n’est pas un fichier DDS (signature incorrecte)",
  "eng.sprites.nothing_to_convert_in_has_the": "rien à convertir dans {where} ; le générateur a-t-il déjà été exécuté ?",
- "eng.sprites.nvcompress_exe_missing_from": "nvcompress.exe est absent de {NVTT_DIR}",
- "eng.sprites.nvcompress_failed_on": "nvcompress a échoué sur {name} : {x}",
  "eng.sprites.truncated_texture_file": "fichier .texture tronqué",
  "eng.sprites.unsupported_dds_format_need_dxt5_or": "format DDS {got} non pris en charge ; DXT5 ou DXT1 requis",
  "eng.spritesheet.a_name_bytes_long_at": "un nom de {n} octets à l’octet {at}",
@@ -10239,7 +10237,6 @@
  "sprites.not_in_unit_sprites": "absent de unit_sprites/",
  "sprites.nothing_left_to_generate_every_model": "Rien à générer. Pour chaque modèle, les lignes de sprite pointent vers des fichiers ou le modèle est marqué comme terminé.",
  "sprites.nothing_waiting_in_run_step_1": "Rien en attente dans {sprExportDirs}. Effectuez d’abord l’étape 1, puis revenez cliquer sur Réanalyser.",
- "sprites.nvcompress_exe_is_missing_from_vendor": "nvcompress.exe est absent de vendor/nvtt ; la conversion ne peut pas s’exécuter.",
  "sprites.of_model_s": "{shown_n} sur {models_n} modèle(s)",
  "sprites.of_run_it_again_for_the": "sur {misnamed_total}. Relancez pour le reste.",
  "sprites.only_ones_the_edu_disagrees_with": "uniquement les entrées incompatibles avec l’EDU",
@@ -16661,5 +16658,7 @@
  "ak.hit_title": "La frame où le coup porte",
  "ak.length": "Dernière frame",
  "ak.frame": "Frame",
- "ak.clock": "Frame {f} sur {last}, {s} s"
+ "ak.clock": "Frame {f} sur {last}, {s} s",
+ "eng.transfer.undo_backup_gone": "Annulation impossible, rien n’a été modifié : la sauvegarde de {rel} est introuvable. Elle devrait se trouver ici : {backup}",
+ "eng.sprites.sheet_unreadable": "Le fichier {name} n’a pas pu être lu comme une image : {e}"
 }

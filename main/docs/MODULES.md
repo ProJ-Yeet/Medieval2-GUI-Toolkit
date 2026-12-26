@@ -12,6 +12,7 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 | `server.py` | The toolkit's local web server: one request in, one answer out |
 | `origin.py` | Is this request from the toolkit's own page? |
 | `webstate.py` | What the server's parts share: where the page is, whether anybody still has it open, how far the long jobs have got, and the compiled text cache after a save |
+| `kept.py` | What the page remembers between visits: card maker sessions, the folders exported to, which sections are folded, a keyframe draft |
 | `registry.py` | The mods the server knows, each read once and kept until its files change |
 | `payloads.py` | Plans, units and log entries in the shape the page draws them in |
 | `startup.py` | Startup preflight, icon prewarming, and the two-process launch |
@@ -143,6 +144,7 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 | `modelexport.py` | A battle model out of the game's formats: M16's converter half (Phase 57b) |
 | `modeltext.py` | M2EX's text battle models: `data/descr_model_battle.txt` (Phase 92a) |
 | `texconv.py` | pictures to the game's `.texture` and back, a folder at a time |
+| `dxt.py` | Pictures to DXT5, the compressed form the game's `.texture` files hold |
 | `normalregen.py` | a model entry's normal maps made again from its colour sheets |
 | `sprites.py` | Unit sprite generation: prep the game, convert what it spat out, wire it in |
 | `spritesheet.py` | The interface's sprite sheets: `ui/strategy.sd` and `ui/shared.sd` (Phase 91) |
@@ -392,6 +394,7 @@ Plain scripts sharing one global scope, loaded in the order `web/index.html` lis
 | `hovercard.js` | 96f: hover a unit or building's small picture for its card |
 | `i18n.js` | the interface language (Phase 88) |
 | `images.js` | replace any picture the toolkit shows, from wherever it shows it |
+| `kept.js` | what the page remembers between visits, kept by the server (kept.py) |
 | `look.js` | 96f: the toolkit's own look, set by the person using it |
 | `lookalike.js` | Phase 134: units that look the same |
 | `map3d.js` | the campaign map as a mesh, orbited |

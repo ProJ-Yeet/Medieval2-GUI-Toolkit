@@ -42,6 +42,8 @@ The running toolkit: settings, updates, progress, restart, reports, file dialogs
 | GET | `/api/ping` | Identifies an already-running instance to a second launch - and identifies WHICH build it is |
 | GET | `/api/updates` |  |
 | GET | `/api/settings` |  |
+| GET | `/api/kept` | What the page remembers between visits, all of it: ``{key: text}`` |
+| POST | `/api/kept` | Remember what is in ``set``: a text under its key, or null to forget it |
 | GET | `/api/progress` |  |
 | GET | `/api/gamelog`<br>`/api/modreport`<br>`/api/modreport/files`<br>`/api/rehearse/sets` | 96e2: the game's own log explained |
 | GET | `/api/report` |  |

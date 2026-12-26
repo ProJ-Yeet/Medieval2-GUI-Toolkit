@@ -11,7 +11,7 @@ let assertions = 0;
 function check(value, label){ assert(value, label); assertions++; }
 function context(){
   const calls = [], elements = {};
-  const ctx = vm.createContext({console, Uint8Array, Uint8ClampedArray, Map, Set,
+  const ctx = vm.createContext({keptGet:() => null, keptSet:() => {}, console, Uint8Array, Uint8ClampedArray, Map, Set,
     state:{src:'Test',mode:'scripts',mods:[]}, main:{innerHTML:'',querySelector:() => null,querySelectorAll:() => []}, esc, docPoints:() => '',
     q1:v => v.replace(/\\/g,'\\\\').replace(/'/g,"\\'"), enc:encodeURIComponent,
     errText:e => e.message || String(e), toast:text => calls.push(['toast',text]), confirm:() => false,

@@ -632,7 +632,7 @@ async function init(){
   try{
     startHeartbeat();
     paintBuildTag();                       // not awaited: a tag, not a dependency
-    const s=await api.get('/api/settings');state.settings=s;
+    const [s]=await Promise.all([api.get('/api/settings'),keptLoad()]);state.settings=s;
     uiScaleApply();
     lookApply();
     topFoldApply();

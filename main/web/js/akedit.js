@@ -131,16 +131,12 @@ function akUndo(redo){
 const akDraftKey = () => ['ak', AK.mod, AK.skel, AK.key].join('|');
 const akSrcTag = () => [AK.row.path || AK.rel, AK.srcs[0].length].join('|');
 function akDraftKeep(now){
-  try{
-    if(now === AK.first) localStorage.removeItem(akDraftKey());
-    else localStorage.setItem(akDraftKey(), JSON.stringify({of: akSrcTag(), name: AK.name, clip: now}));
-  }catch(e){}                                   // a full store: there is still Undo
+  keptSet(akDraftKey(), now === AK.first ? null : JSON.stringify({of: akSrcTag(), name: AK.name, clip: now}));
 }
-/* The keys left in the browser for this action, if it is still the same one. New
+/* The keys left unsaved for this action, if it is still the same one. New
    poses do not need it to be: they are whole. */
 function akDraftBack(){
-  let d = null;
-  try{ d = JSON.parse(localStorage.getItem(akDraftKey()) || 'null'); }catch(e){}
+  const d = JSON.parse(keptGet(akDraftKey()) || 'null');
   if(!d || !d.clip) return;
   const s = JSON.parse(d.clip), same = d.of === akSrcTag() && !s.src;
   if(!same){

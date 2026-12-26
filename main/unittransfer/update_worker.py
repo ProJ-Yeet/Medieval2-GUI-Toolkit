@@ -29,6 +29,12 @@ COMPONENTS = {'app.py', 'transfer_cli.py', 'lua_cli.py', 'Full Cleaner.bat',
               'Troubleshoot.bat', 'README.txt', 'LICENSE', 'NOTICE', 'unittransfer', 'web', 'vendor', 'lua', 'runtime'}
 
 
+#: The toolkit's own window. The one part of a release an antivirus may take away by
+#: mistake, and the toolkit runs in the browser without it, so a file missing here does
+#: not stop an update, whose copy puts it back. One that was changed still does.
+MAY_BE_MISSING = 'vendor/shell/'
+
+
 class UpdateInProgress(RuntimeError):
     pass
 
@@ -132,6 +138,8 @@ def verify(root, expected=None, strict=False, allow_cache=True):
         path = root / rel
         if any(p.is_symlink() for p in [path, *path.parents] if p != root.parent):
             raise ValueError(_i18n.msg('eng.updater.updates_cannot_follow_linked_paths', 'Updates cannot follow linked paths'))
+        if name.startswith(MAY_BE_MISSING) and not path.exists():
+            continue
         if not path.resolve().is_relative_to(root) or not path.is_file() or digest(path) != want:
             raise ValueError(_i18n.msg('eng.updater.modified_path', 'Release files are missing or locally modified: {path}', path=name))
     if strict:
@@ -231,6 +239,7 @@ def main(job_path):
     args = [str(exe), str(root / 'app.py'), '--serve', '--port', str(int(job['port']))]
     if job.get('no_browser'):
         args.append('--no-browser')
+    args += [str(a) for a in job.get('extra', [])]
     subprocess.Popen(args, cwd=root, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
 
 

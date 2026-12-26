@@ -1018,7 +1018,7 @@ def game_running() -> List[str]:
         return []
     try:
         out = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True,
-                             timeout=15).stdout
+                             timeout=15, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
     except (OSError, subprocess.SubprocessError):
         return []
     # R-20261209-CC97D8: tasklist prints in the console's code page; read as

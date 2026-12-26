@@ -46,6 +46,16 @@ READY_MARKER = "STARTUP-COMPLETE"
 #: user with no window and no tab - indistinguishable from "nothing happened".
 BROWSER_FAILED_MARKER = "BROWSER-NOT-OPENED"
 
+# ---- how a server started by the toolkit's own window ends (app.py --window) ----
+# On from the launcher's codes in app.py. Without the window these three end with 0,
+# as they always did: the launcher holds its window open on any other number.
+#: This build is on the port already; the window's file says where.
+EXIT_RUNNING = 6
+#: Its replacement is starting on the same port and writes the same file.
+EXIT_RESTARTING = 7
+#: An update is being installed, and the new version's server writes the file then.
+EXIT_UPDATING = 8
+
 
 # --------------------------------------------------------------------------
 class Check:
@@ -372,7 +382,7 @@ def wait_for_port(port: int, host: str = "127.0.0.1",
 
 def spawn_server(app_path: Path, args: List[str],
                  console: bool = False) -> subprocess.Popen:
-    """Start the server as a DETACHED child that outlives this console.
+    """Start the server as a child with no window that outlives this console.
 
     ``console=True`` gives the child a console window of its own, and runs it on
     the console interpreter so its output actually lands there. That is what
@@ -391,7 +401,9 @@ def spawn_server(app_path: Path, args: List[str],
             exe = _python_console() or sys.executable
             io = None                   # inherit the new console's own handles
         else:
-            flags = getattr(subprocess, "DETACHED_PROCESS", 0) | group
+            # not DETACHED_PROCESS: with no console at all, each console program
+            # the server starts would be given a new one, on screen
+            flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | group
     return subprocess.Popen(
         [exe, str(app_path), "--serve", *args],
         cwd=str(app_path.parent), creationflags=flags, close_fds=True,

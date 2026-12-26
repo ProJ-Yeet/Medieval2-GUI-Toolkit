@@ -23,10 +23,10 @@ eop (M2TWEOP console)
 Everything after generation is ours:
 
 * **Convert.** The published route is a GUI (``_1 Convert TGA to DDS.exe``) then
-  a Python **2** script. We drive the GUI's own engine, ``nvcompress.exe``,
-  headless from ``vendor/nvtt/`` and re-implement the ``.texture`` container in
-  Python 3 - see :func:`dds_to_texture`. That removes the Python 2.6 install the
-  tutorial demands and the manual folder-browsing step.
+  a Python **2** script. We compress the sheet ourselves (:mod:`unittransfer.dxt`)
+  and re-implement the ``.texture`` container in Python 3 - see
+  :func:`dds_to_texture`. That removes the Python 2.6 install the tutorial
+  demands and the manual folder-browsing step.
 * **Dedup.** The engine emits one sprite set per faction in the entry's
   ownership list. Identical sets are the norm, so we keep one and repoint the
   rest rather than shipping a dozen byte-identical sheets.
@@ -40,13 +40,13 @@ import hashlib
 import os
 import re
 import struct
-import subprocess
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
-from . import config, modeldb
+from PIL import Image
+
+from . import config, dxt, modeldb
 from .logutil import log
 from .mod import Mod
 from . import i18n as _i18n
@@ -64,12 +64,6 @@ SCRIPT_NAME = "sprite_script.txt"
 # Most misnamed rows the page will ever act on in one go; the rest come back on
 # the next pass, which is cheaper than shipping an unbounded list to a browser.
 AUDIT_CAP = 500
-
-# The bundled NVIDIA Texture Tools compressor. Vendored (996K) so the workspace
-# works out of the box; ``bin/settings.xml`` from the published setup is what
-# fixes the flags below - DXT5, clamped.
-NVTT_DIR = config.PROJECT_ROOT / "vendor" / "nvtt"
-NVCOMPRESS = NVTT_DIR / "nvcompress.exe"
 
 
 # ---------------------------------------------------------------------------
@@ -559,7 +553,7 @@ class ConvertRequest:
     mipmaps: bool = False           # Gigantus (post 3): almost certainly unwanted
     dedup: bool = True              # collapse byte-identical faction variants
     install: bool = True            # move results into the mod's data/unit_sprites
-    cleanup: bool = True            # delete the TGA/DDS intermediates afterwards
+    cleanup: bool = True            # delete the TGA sheets afterwards
 
 
 @dataclass
@@ -583,8 +577,6 @@ class ConvertPlan:
 
 def plan_convert(mod: Mod, req: ConvertRequest) -> ConvertPlan:
     plan = ConvertPlan(mod=mod, request=req)
-    if not NVCOMPRESS.is_file():
-        plan.warnings.append(_i18n.msg("eng.sprites.nvcompress_exe_missing_from", "nvcompress.exe missing from {NVTT_DIR}", NVTT_DIR=NVTT_DIR))
     found = scan_export(mod)
     want = {s.lower() for s in req.stems}
     for stem, s in sorted(found.items()):
@@ -603,33 +595,12 @@ def plan_convert(mod: Mod, req: ConvertRequest) -> ConvertPlan:
     return plan
 
 
-def _run_nvcompress(tga: Path, dds: Path, mipmaps: bool) -> None:
-    """TGA -> DXT5 DDS, headless.
-
-    The published route pops a GUI and makes you browse to the folder every time;
-    this is that GUI's own engine with the settings its ``settings.xml`` preset
-    (DXT5, clamp) passed on the command line.
-    """
-    cmd = [str(NVCOMPRESS), "-bc3", "-clamp", "-nocuda"]
-    if not mipmaps:
-        cmd.append("-nomips")
-    cmd += [str(tga), str(dds)]
-    kw = {}
-    if sys.platform == "win32":
-        # keep the tool's console window from flashing up per sheet
-        kw["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    res = subprocess.run(cmd, capture_output=True, text=True, cwd=str(NVTT_DIR), **kw)
-    if res.returncode != 0 or not dds.is_file():
-        tail = (res.stderr or res.stdout or "").strip().splitlines()
-        raise SpriteError(_i18n.msg("eng.sprites.nvcompress_failed_on", "nvcompress failed on {name}: {x}", name=tga.name, x=tail[-1] if tail else f'exit {res.returncode}'))
-
-
 def _digest(p: Path) -> str:
     return hashlib.sha1(p.read_bytes()).hexdigest()
 
 
 def apply_convert(plan: ConvertPlan, progress=None) -> dict:
-    """TGA -> DDS -> .texture, then dedup, install and clean up.
+    """TGA -> .texture, then dedup, install and clean up.
 
     Returns a record naming every file produced plus the faction records the
     dedup pass wants repointed, which is what the wire-up step consumes.
@@ -645,12 +616,15 @@ def apply_convert(plan: ConvertPlan, progress=None) -> dict:
 
     for s in plan.sets:
         for tga in s.sheets:
-            dds = tga.with_suffix(".dds")
             tex = tga.with_suffix(".texture")
-            _run_nvcompress(tga, dds, plan.request.mipmaps)
-            tex.write_bytes(dds_to_texture(dds.read_bytes()))
+            try:
+                with Image.open(tga) as im:
+                    dds = dxt.dds(im, plan.request.mipmaps)
+            except (OSError, ValueError) as e:
+                raise SpriteError(_i18n.msg("eng.sprites.sheet_unreadable", "{name} does not read as a picture: {e}", name=tga.name, e=e))
+            tex.write_bytes(dds_to_texture(dds))
             s.done.append(tex)
-            intermediates += [tga, dds]
+            intermediates.append(tga)
             rec["converted"].append(str(tex))
             done += 1
             if progress:
@@ -932,7 +906,6 @@ def overview(mod: Mod) -> dict:
         # launches it; the page names them all so "nothing found" is diagnosable
         "export_dirs": dirs,
         "install_dir": str(mod.data / INSTALL_REL),
-        "have_nvcompress": NVCOMPRESS.is_file(),
         # EOP generation needs no CFG edit and no restart per batch, so the UI
         # leads with it wherever the mod actually ships EOP
         "has_eop": bool(mod.eop_dirs),

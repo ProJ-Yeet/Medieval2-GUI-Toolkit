@@ -4688,6 +4688,23 @@ def _invalidate(mod: Mod):
 
 
 # --------------------------------------------------------------------------
+class UndoRefused(ValueError):
+    """The job cannot be taken back whole, so nothing of it was: the sentence says why."""
+
+
+def _check_backups(rec: Dict) -> None:
+    """Every backup ``rec``'s undo puts back is there, or :class:`UndoRefused`. Asked
+    before a file is touched: with the backup gone an undo used to restore nothing,
+    delete what the job had made, and mark it undone (up to 2.5.6)."""
+    man, root = rec.get("manifest") or {}, Path(rec.get("backup_root") or "")
+    kept = [(rel, root / "data" / rel) for rel in man.get("backed_up", [])]
+    kept += [(e.get("path", ""), Path(e.get("backup", ""))) for e in man.get("ext_backed_up") or []]
+    kept += [(path, Path(b)) for path, b in man.get("outside_backed_up", [])]
+    for rel, backup in kept:
+        if not backup.is_file():
+            raise UndoRefused(_i18n.msg("eng.transfer.undo_backup_gone", "Not undone, and nothing was changed: the backup of {rel} is gone. It should be at {backup}", rel=rel, backup=backup))
+
+
 def undo(transfer_id: str, text: bool = True) -> Dict:
     """Revert an applied transfer using its backup manifest. ``text``: bring the
     compiled text back in step as well."""
@@ -4697,6 +4714,7 @@ def undo(transfer_id: str, text: bool = True) -> Dict:
         raise KeyError(_i18n.msg("eng.transfer.no_transfer_with_id", "no transfer with id {transfer_id}", transfer_id=transfer_id))
     if not rec.get("applied") or rec.get("undone"):
         return rec
+    _check_backups(rec)
     _put_back(Path(rec["dest_root"]) / "data", Path(rec.get("backup_root", "")),
               rec.get("manifest", {}))
     if text:
@@ -4861,6 +4879,9 @@ def revert_to(transfer_id: str) -> Dict:
              if e.get("dest_root") == dest_root
              and e.get("applied") and not e.get("undone")]
 
+    # one that cannot go stops the others too: half the way back is no stage at all
+    for e in newer:
+        _check_backups(e)
     undone_ids: List[str] = []
     for e in reversed(newer):          # newest first
         undo(e["id"])

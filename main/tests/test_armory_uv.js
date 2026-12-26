@@ -67,7 +67,7 @@ console.log('Armory UV gestures, live slider, undo/redo and session persistence 
   await c.armExportStep('mod');
   assert.equal(restored.step,'mod','existing export unlocks step 4 independently of a fresh bake or current checks');
   assert.equal(installLoads,1);assert.equal(restored.stem,'older_name');
-  const storage=new Map();c.localStorage={getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)};
+  const storage=new Map();c.keptGet=key=>storage.get(key)||null;c.keptSet=(key,value)=>storage.set(key,value);
   const m=c.armExpMod();m.choice='add';m.unit='Guard';m.target='Example';m.folder='unit_models/recent';
   c.armExpRememberFolder();await c.armExpUnitFolders();
   const choices=c.armExpFolderChoices();

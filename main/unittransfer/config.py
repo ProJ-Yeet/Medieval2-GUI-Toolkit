@@ -1,7 +1,7 @@
 """Persistent settings + transfer log for the Unit Transfer tool.
 
-Everything is stored under the project's ``config/`` dir so nothing leaks into the
-game folders:
+Everything is stored in one data folder, the program's own ``config/`` unless
+``UT_DATA_DIR`` names another, so nothing leaks into the game folders:
   config/settings.json   -> {"med2_root": "...", "last_source": "...", "last_dest": "..."}
   config/transfers.json  -> list of transfer records (for the log + undo)
 
@@ -20,7 +20,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-CONFIG_DIR = PROJECT_ROOT / "config"
+#: What the toolkit keeps for the person. An installed copy names a folder of the
+#: user's in ``UT_DATA_DIR``, because its program folder is cleared and replaced. The
+#: updates it downloads stay in the program's own ``config/updates`` all the same: the
+#: updater swaps whole folders, which takes one drive (:mod:`unittransfer.updater`).
+CONFIG_DIR = Path(os.path.abspath(os.environ["UT_DATA_DIR"])) if os.environ.get("UT_DATA_DIR") else PROJECT_ROOT / "config"
 BACKUP_DIR = CONFIG_DIR / "backups"
 SETTINGS_PATH = CONFIG_DIR / "settings.json"
 LOG_PATH = CONFIG_DIR / "transfers.json"
@@ -306,8 +310,62 @@ def cache_dir(sub: str = "") -> Path:
 
 
 # ---- transfer log -------------------------------------------------------
+#: How the log writes a path into :data:`BACKUP_DIR`, whatever that folder is. The
+#: words are where it is in a portable copy, whose server runs in the program's
+#: folder, so a version up to 2.5.6 finds the backups by them too.
+_KEPT = "config/backups/"
+
+
+def _slashes(path) -> str:
+    return str(path).replace("\\", "/")
+
+
+def _with_backups(rec: Dict[str, Any], turn) -> Dict[str, Any]:
+    """``rec`` with ``turn`` done to each path it holds into the backups."""
+    out, man = dict(rec), rec.get("manifest") or {}
+    if rec.get("backup_root"):
+        out["backup_root"] = turn(rec["backup_root"])
+    if man.get("ext_backed_up") or man.get("outside_backed_up"):
+        out["manifest"] = man = dict(man)
+        if man.get("ext_backed_up"):
+            man["ext_backed_up"] = [{**e, "backup": turn(e.get("backup") or "")} for e in man["ext_backed_up"]]
+        if man.get("outside_backed_up"):
+            man["outside_backed_up"] = [[path, turn(kept)] for path, kept in man["outside_backed_up"]]
+    return out
+
+
+def _line(rec: Dict[str, Any]) -> str:
+    """``rec`` as the log holds it: its backups named from the data folder on, so
+    that a folder moved or copied elsewhere still undoes what is in it."""
+    base = _slashes(BACKUP_DIR) + "/"
+
+    def turn(path):
+        s = _slashes(path)
+        return _KEPT + s[len(base):] if os.path.normcase(s).startswith(os.path.normcase(base)) else path
+    return json.dumps(_with_backups(rec, turn), ensure_ascii=False)
+
+
 def load_log() -> List[Dict[str, Any]]:
-    return _read_json(LOG_PATH, [])
+    """Every record, each with full paths to its backups. One written up to 2.5.6
+    holds the path they had then: when this data folder has them they are here now."""
+    base, here = _slashes(BACKUP_DIR) + "/", None
+    out = []
+    for rec in _read_json(LOG_PATH, []):
+        rid = "/" + str(rec.get("id") or "") + "/"
+
+        def turn(path):
+            nonlocal here
+            s = _slashes(path)
+            if s.startswith(_KEPT):
+                return str(BACKUP_DIR / s[len(_KEPT):])
+            at = (s + "/").find(rid)
+            if at < 0 or s.startswith(base):
+                return path
+            if here is None:
+                here = {p.name for p in BACKUP_DIR.iterdir()} if BACKUP_DIR.is_dir() else set()
+            return str(BACKUP_DIR / s[at + 1:]) if rid.strip("/") in here else path
+        out.append(_with_backups(rec, turn))
+    return out
 
 
 #: The log's records as they are written, one a line, with the file they were read
@@ -319,7 +377,7 @@ _LOG_LINES: List[Any] = [None, []]
 def _log_lines() -> List[str]:
     at = (str(LOG_PATH), _stamp(LOG_PATH))
     if at[1] is None or _LOG_LINES[0] != at:
-        _LOG_LINES[:] = [at, [json.dumps(e, ensure_ascii=False) for e in load_log()]]
+        _LOG_LINES[:] = [at, [_line(e) for e in load_log()]]
     return _LOG_LINES[1]
 
 
@@ -331,11 +389,11 @@ def _write_log(lines: List[str]) -> None:
 def save_log(entries: List[Dict[str, Any]]) -> None:
     """The whole log. Hold :data:`STATE_LOCK` from the ``load_log`` before it."""
     with STATE_LOCK:
-        _write_log([json.dumps(e, ensure_ascii=False) for e in entries])
+        _write_log([_line(e) for e in entries])
 
 
 def append_log(record: Dict[str, Any]) -> None:
-    line = json.dumps(record, ensure_ascii=False)
+    line = _line(record)
     with STATE_LOCK:
         _write_log(_log_lines() + [line])
 
@@ -349,7 +407,7 @@ def update_log(transfer_id: str, **changes) -> None:
                 entry = json.loads(line)
                 if entry.get("id") == transfer_id:
                     entry.update(changes)
-                    lines[i] = json.dumps(entry, ensure_ascii=False)
+                    lines[i] = _line(entry)
                     return _write_log(lines)
 
 

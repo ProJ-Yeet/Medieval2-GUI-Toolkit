@@ -24,7 +24,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from unittransfer import armbake  # noqa: E402
+from unittransfer import armbake, dxt  # noqa: E402
 
 ok = []
 
@@ -181,11 +181,10 @@ check("render progress advances monotonically within its allotted range",
 
 from unittest.mock import patch
 levels = []
-original_save = Image.Image.save
-def capture_mip(im, *args, **kwargs):
+def capture_mip(im):
     levels.append(np.array(im))
-    return original_save(im, *args, **kwargs)
-with patch.object(Image.Image, "save", capture_mip):
+    return b""
+with patch.object(dxt, "encode", capture_mip):
     armbake.dds_with_mipmaps(Image.fromarray(transparent), normal=True)
 check("normal mipmaps preserve zero-alpha RGB at every level",
       len(levels) == 7 and all(np.abs(lv[..., :3].astype(int) - np.array(enc(0.6, 0)[:3])).max() <= 1 for lv in levels))

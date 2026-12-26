@@ -5,7 +5,7 @@ runs without any mod installed. The audit/scan cases use a throwaway copy of a
 real mod's modeldb when one is present and skip cleanly when it isn't.
 
 Covers:
-  * the .texture container: round-trip against real nvcompress output, the exact
+  * the .texture container: round-trip against a real sheet, the exact
     48-byte header the Python 2 original wrote, and refusal on non-DXT input
   * the naming contract, including the mount case (byzantium_mount_heavy_horse)
     where splitting on underscores alone is ambiguous
@@ -13,7 +13,7 @@ Covers:
     flip an existing line, and comment it back out on revert
   * sprite_script.txt lands in the Medieval II root, never in the mod
   * scan_export groups .spr + numbered sheets, and reports incomplete sets
-  * the full convert chain end to end through nvcompress
+  * the full convert chain end to end
   * dedup collapses byte-identical faction variants and repoints them
   * wire_model_edits emits the shape edit.bmdb_request_from_dict accepts
 """
@@ -26,7 +26,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tests import _realmod, _tmp
-from unittransfer import modeldb, sprites
+from PIL import Image
+from unittransfer import dxt, modeldb, sprites
 from unittransfer.mod import Mod
 
 MODS = _realmod.mods(required=False)
@@ -57,33 +58,29 @@ def fake_med2(mod_name="TestMod") -> Path:
 # ---------------------------------------------------------------------------
 print("\n.texture container")
 
-if sprites.NVCOMPRESS.is_file():
-    tmp = Path(_tmp.mkdtemp(prefix="ut_spr_codec_"))
-    tga, dds = tmp / "a.tga", tmp / "a.dds"
-    make_tga(tga)
-    sprites._run_nvcompress(tga, dds, mipmaps=False)
-    raw = dds.read_bytes()
-    tex = sprites.dds_to_texture(raw)
+tmp = Path(_tmp.mkdtemp(prefix="ut_spr_codec_"))
+tga = tmp / "a.tga"
+make_tga(tga)
+raw = dxt.dds(Image.open(tga), mipmaps=False)
+tex = sprites.dds_to_texture(raw)
 
-    check("header is exactly 48 bytes", len(tex) - len(raw) == 48)
-    check("round-trips back to the same DDS", sprites.texture_to_dds(tex) == raw)
-    check("payload is the DDS verbatim", tex[48:] == raw)
+check("header is exactly 48 bytes", len(tex) - len(raw) == 48)
+check("round-trips back to the same DDS", sprites.texture_to_dds(tex) == raw)
+check("payload is the DDS verbatim", tex[48:] == raw)
 
-    # the byte layout the Python 2 original produced, reproduced independently
-    want = bytearray()
-    for i in (0x01000000, 0x30000000, 0x00000000):
-        want += struct.pack(">i", i)
-    want += b"dds"
-    for i in (0x0044E212, 0x00986212, 0x03C0DA12):
-        want += struct.pack(">i", i)
-    want += struct.pack("<h", 16384)          # DXT5
-    want += bytes((0x02, 0, 0, 0, 0, 0, 0, 0x65, 0x56, 0x3A, 0x7C, 3, 0, 0, 0))
-    want += raw[12:16]
-    check("header matches alpaca's byte-for-byte", tex[:48] == bytes(want))
-    check("DXT5 recorded (nvcompress -bc3)", raw[84:88] == b"DXT5")
-    shutil.rmtree(tmp, ignore_errors=True)
-else:
-    print("  -- nvcompress missing, skipping codec round-trip")
+# the byte layout the Python 2 original produced, reproduced independently
+want = bytearray()
+for i in (0x01000000, 0x30000000, 0x00000000):
+    want += struct.pack(">i", i)
+want += b"dds"
+for i in (0x0044E212, 0x00986212, 0x03C0DA12):
+    want += struct.pack(">i", i)
+want += struct.pack("<h", 16384)          # DXT5
+want += bytes((0x02, 0, 0, 0, 0, 0, 0, 0x65, 0x56, 0x3A, 0x7C, 3, 0, 0, 0))
+want += raw[12:16]
+check("header matches alpaca's byte-for-byte", tex[:48] == bytes(want))
+check("DXT5 recorded", raw[84:88] == b"DXT5")
+shutil.rmtree(tmp, ignore_errors=True)
 
 try:
     sprites.dds_to_texture(b"NOPE" + bytes(200))
@@ -164,14 +161,14 @@ shutil.rmtree(tmp, ignore_errors=True)
 # ---------------------------------------------------------------------------
 print("\nconvert chain + dedup")
 
-if sprites.NVCOMPRESS.is_file() and MODS.is_dir():
+if MODS.is_dir():
     donor = next((m for m in (MODS / "third_age_3", MODS / "Divide_and_Conquer_EUR")
                   if (m / "data/unit_models/battle_models.modeldb").is_file()), None)
 else:
     donor = None
 
 if donor is None:
-    print("  -- no mod modeldb (or no nvcompress) available, skipping")
+    print("  -- no mod modeldb available, skipping")
 else:
     root = fake_med2()
     mod_root = root / "mods" / "TestMod"

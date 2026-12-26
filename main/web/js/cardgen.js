@@ -34,14 +34,15 @@ function cgHere(){ return state.mode === 'cards' && cardsSubNow() === 'generate'
    loading bar (core.js): the view says what it is reading itself, and the bar
    only blinked on for an instant when one took a little over 180 ms. */
 function cgQuiet(u){ return cgHere() && /^\/api\/(armory\/(asset|poses)|model\/(anims?|engine|mounts))\b/.test(u); }
-/* 2026-11-23: every section folds; which are shut is this browser's own. */
-const CG_SHUT = (() => { try{ return new Set(JSON.parse(localStorage.getItem('cardgen_shut') || localStorage.getItem(['cardgen', 'shut'].join('.')) || '[]')); }catch(e){ return new Set(); } })();
+/* 2026-11-23: every section folds; which are shut is remembered. */
+const cgShut = () => new Set(JSON.parse(keptGet('cardgen_shut') || '[]'));
 function cgSec(key, title, body){
-  return `<details class="cgsec"${CG_SHUT.has(key) ? '' : ' open'} ontoggle="cgSecToggle(${esc(JSON.stringify(key))},this.open)"><summary>${title}</summary><div class="cgsecbody">${body}</div></details>`;
+  return `<details class="cgsec"${cgShut().has(key) ? '' : ' open'} ontoggle="cgSecToggle(${esc(JSON.stringify(key))},this.open)"><summary>${title}</summary><div class="cgsecbody">${body}</div></details>`;
 }
 function cgSecToggle(key, open){
-  if(open) CG_SHUT.delete(key); else CG_SHUT.add(key);
-  try{ localStorage.setItem('cardgen_shut', JSON.stringify([...CG_SHUT])); }catch(e){}
+  const shut = cgShut();
+  if(open) shut.delete(key); else shut.add(key);
+  keptSet('cardgen_shut', JSON.stringify([...shut]));
 }
 /* One part of a model: a horse's Body is not the rider's, nor a copy's its source's. */
 const cgPartKey = o => (o.grp ? o.grp + '|' : '') + (((o.src || [])[0] || {}).asset || '') + '|' + String(o.name || '').toLowerCase();
@@ -387,33 +388,27 @@ function cgSource(src){
 /* model: one of the unit's armour_ug_models, its soldier model when none is given */
 /* --- 2026-11-24: a card's session, kept per unit -----------------------------
    Everything the card maker holds for a unit's card (its model, pose, camera,
-   lights, objects, copies, textures) is kept in this browser under the mod and
+   lights, objects, copies, textures) is kept (kept.js) under the mod and
    the unit, saved as the card is drawn. Picking a unit that has one asks:
    Continue the earlier card, or Start anew (which forgets it). */
 const CG_SESS_SKIP = new Set(['saved','give','err','poseNote','poseNote2']);
 const cgSessKey = (mod, type) => 'cardgen_sess|' + mod + '|' + type;
-function cgSessGet(mod, type){ try{ return JSON.parse(localStorage.getItem(cgSessKey(mod, type)) || 'null'); }catch(e){ return null; } }
+function cgSessGet(mod, type){ return JSON.parse(keptGet(cgSessKey(mod, type)) || 'null'); }
 function cgSessSave(){
   if(cgSrc() !== 'unit' || !CG_UNIT.unit || !CG_UNIT.objects.length) return;
   const c = cg(), keep = {};
   for(const [k, v] of Object.entries(c)) if(!CG_SESS_SKIP.has(k)) keep[k] = v;
-  const rec = JSON.stringify({entry: CG_UNIT.entry, when: Date.now(), c: keep});
-  try{ localStorage.setItem(cgSessKey(CG_UNIT.mod, CG_UNIT.unit), rec); }
-  catch(e){
-    // a picture for the ground can be too big for the browser's store: kept without it
-    try{ keep.ground = {...keep.ground, pic: ''}; localStorage.setItem(cgSessKey(CG_UNIT.mod, CG_UNIT.unit), JSON.stringify({entry: CG_UNIT.entry, when: Date.now(), c: keep})); }catch(e2){}
-  }
+  // without a big picture for the ground: every session is read when the page opens
+  if(((keep.ground || {}).pic || '').length > 2e6) keep.ground = {...keep.ground, pic: ''};
+  keptSet(cgSessKey(CG_UNIT.mod, CG_UNIT.unit), JSON.stringify({entry: CG_UNIT.entry, when: Date.now(), c: keep}));
 }
 /* 2026-11-25: a new card can start from another unit's settings (camera,
    lights, pose, finish, size), not its model's own parts, copies or texture. */
 const CG_COPY_SKIP = new Set([...CG_SESS_SKIP, 'unit', 'name', 'off', 'pick', 'oxf', 'gxf', 'dups', 'texFaction', 'crouch', 'mountAct', 'preset', 'animAct']);
 function cgSessOthers(mod){
-  const pre = cgSessKey(mod, ''), out = [];
-  for(let i = 0; i < localStorage.length; i++){
-    const k = localStorage.key(i);
-    if(k && k.startsWith(pre)){ const s = cgSessGet(mod, k.slice(pre.length)); if(s) out.push({type: k.slice(pre.length), when: s.when || 0}); }
-  }
-  return out.sort((x, y) => y.when - x.when);
+  const pre = cgSessKey(mod, '');
+  return keptKeys(pre).map(k => ({type: k.slice(pre.length), when: cgSessGet(mod, k.slice(pre.length)).when || 0}))
+    .sort((x, y) => y.when - x.when);
 }
 function cgSessCopyHtml(type){
   const rows = cgSessOthers(state.src).filter(r => r.type !== type);
@@ -421,7 +416,7 @@ function cgSessCopyHtml(type){
   return `<select class="mini" title="${ttA('cards.gen_sess_copy_title')}" onchange="CG_UNIT.copyFrom=this.value">
     <option value="">${tt('cards.gen_sess_copy_none')}</option>${rows.map(r => `<option value="${esc(r.type)}"${CG_UNIT.copyFrom === r.type ? ' selected' : ''}>${esc(tt('cards.gen_sess_copy_from', {unit: r.type}))}</option>`).join('')}</select>`;
 }
-function cgSessDrop(mod, type){ try{ localStorage.removeItem(cgSessKey(mod, type)); }catch(e){} }
+function cgSessDrop(mod, type){ keptSet(cgSessKey(mod, type), null); }
 /* how: 'continue' or 'new' from the picker's buttons; 'level' for another
    armour upgrade of the unit already shown. Left out (a double click), a unit
    with a session is shown in the picker to ask. */
@@ -860,16 +855,9 @@ function cgSourceHtml(){
    saved as the card is drawn too), and this mod's recent ones, newest first,
    each continued with a click or forgotten. */
 function cgSessList(){
-  const pre = cgSessKey(state.src, ''), out = [];
-  try{
-    for(let i = 0; i < localStorage.length; i++){
-      const k = localStorage.key(i);
-      if(!k || !k.startsWith(pre)) continue;
-      const v = JSON.parse(localStorage.getItem(k) || 'null');
-      if(v) out.push({type: k.slice(pre.length), entry: v.entry || '', when: v.when || 0});
-    }
-  }catch(e){}
-  return out.sort((a, b) => b.when - a.when);
+  const pre = cgSessKey(state.src, '');
+  return keptKeys(pre).map(k => { const type = k.slice(pre.length), v = cgSessGet(state.src, type); return {type, entry: v.entry || '', when: v.when || 0}; })
+    .sort((a, b) => b.when - a.when);
 }
 function cgSessHtml(){
   const list = cgSessList(), q = v => esc(JSON.stringify(v));
@@ -1242,7 +1230,7 @@ function cgObjListHtml(){
     const name = cgGroupName(gk, objs), g = cgGroupXf(gk), dup = gk.startsWith('dup:') ? +gk.slice(4) : 0, q = esc(JSON.stringify(gk));
     const shown = objs.filter(o => drawn.has(o.id)).length, parts = new Map();
     for(const o of objs){ const k = cgPartKey(o); if(!parts.has(k)) parts.set(k, []); parts.get(k).push(o); }
-    return `<details class="cggroup"${CG_SHUT.has('grp:' + gk) ? '' : ' open'} ontoggle="cgSecToggle(${esc(JSON.stringify('grp:' + gk))},this.open)">
+    return `<details class="cggroup"${cgShut().has('grp:' + gk) ? '' : ' open'} ontoggle="cgSecToggle(${esc(JSON.stringify('grp:' + gk))},this.open)">
       <summary><b>${esc(name)}</b> <span class="count">${shown} / ${objs.length}</span></summary>
       <div class="armexprow"><button class="mini${CG_WORK.grpSel === gk ? ' on' : ''}" title="${ttA('cards.gen_grp_pick_title')}" onclick="cgGroupPick(${q})">${tt('cards.gen_grp_pick')}</button>
         <button class="mini" title="${ttA('armory.hide_show')}" onclick="cgGroupHide(${q})">${objs.every(o => off.has(o.id)) ? '◌' : '●'}</button>
@@ -1597,7 +1585,7 @@ function cgViewBarHtml(hw,hh){
 }
 function cgViewBarPaint(){ const el = document.getElementById('cgViewBar'); if(el) el.innerHTML = cgViewBarHtml(...(CG_WORK.hdSize || [480,640])); }
 function cgKeysHtml(){
-  return `<details class="cgkeys"${CG_SHUT.has('keys') ? ' open' : ''} ontoggle="cgSecToggle('keys',!this.open)"><summary>${tt('cards.gen_keys')}</summary>
+  return `<details class="cgkeys"${cgShut().has('keys') ? ' open' : ''} ontoggle="cgSecToggle('keys',!this.open)"><summary>${tt('cards.gen_keys')}</summary>
     <div>${['cards.gen_keys_turn','cards.gen_keys_select','cards.gen_keys_all','cards.gen_keys_gsr','cards.gen_keys_axis','cards.gen_keys_keep'].map(k => `<div>${tt(k)}</div>`).join('')}</div></details>`;
 }
 function cgModeSet(mode){

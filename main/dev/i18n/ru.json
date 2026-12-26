@@ -8700,7 +8700,6 @@
  "sprites.not_in_unit_sprites": "не в unit_sprites/",
  "sprites.nothing_left_to_generate_every_model": "Создавать больше нечего. У каждой модели строки спрайтов указывают на существующие файлы, либо модель отмечена выполненной.",
  "sprites.nothing_waiting_in_run_step_1": "В {sprExportDirs} ничего не ожидает обработки. Сначала выполните шаг 1, затем вернитесь и нажмите «Сканировать повторно».",
- "sprites.nvcompress_exe_is_missing_from_vendor": "В vendor/nvtt нет nvcompress.exe, поэтому преобразование невозможно.",
  "sprites.of_model_s": "Моделей: {shown_n} из {models_n}",
  "sprites.of_run_it_again_for_the": "из {misnamed_total}. Запустите еще раз для остальных.",
  "sprites.only_ones_the_edu_disagrees_with": "только не соответствующие EDU",
@@ -10560,8 +10559,6 @@
  "eng.sprites.no_valid_model_names_nothing_would": "нет допустимых имен моделей; ничего не будет создано",
  "eng.sprites.not_a_dds_file_bad_magic": "не является файлом DDS (неверная сигнатура)",
  "eng.sprites.nothing_to_convert_in_has_the": "В {where} нечего преобразовывать; генератор уже запускался?",
- "eng.sprites.nvcompress_exe_missing_from": "В {NVTT_DIR} отсутствует nvcompress.exe",
- "eng.sprites.nvcompress_failed_on": "nvcompress завершился с ошибкой на {name}: {x}",
  "eng.sprites.truncated_texture_file": "обрезанный файл текстуры .texture",
  "eng.sprites.unsupported_dds_format_need_dxt5_or": "неподдерживаемый формат DDS {got}; требуется DXT5 или DXT1",
  "eng.spritesheet.a_name_bytes_long_at": "имя длиной {n} байт по смещению {at}",
@@ -17515,5 +17512,7 @@
  "ak.handles_bones_title": "Каждый сустав скелета: потяните за него, чтобы повернуть кость выше, или вращайте её кольцами",
  "ak.hint": "Потяните за манипулятор, чтобы задать позу. Перетащите рядом, чтобы повернуть вид, прокрутите колесо для масштабирования, перетащите правой кнопкой мыши, чтобы сдвинуть вид.",
  "ak.hint_handle": "{name}: потяните, чтобы переместить, вращайте кольцами. Удерживайте Shift для точной настройки.",
- "ak.hint_ring": "Перетащите по кольцу, чтобы повернуть. Удерживайте Shift для точной настройки."
+ "ak.hint_ring": "Перетащите по кольцу, чтобы повернуть. Удерживайте Shift для точной настройки.",
+ "eng.transfer.undo_backup_gone": "Не отменено, изменений не внесено: резервная копия файла {rel} отсутствует. Она должна находиться по пути {backup}",
+ "eng.sprites.sheet_unreadable": "Не удалось прочитать файл {name} как изображение: {e}"
 }

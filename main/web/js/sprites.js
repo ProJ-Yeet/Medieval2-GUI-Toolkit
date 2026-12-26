@@ -172,7 +172,6 @@ function renderSprites(){
 
     <div class="sprstep"><h3><span class="n">2</span> ${tt('sprites.convert_waiting',{pending_n:pending.length})}</h3>
       <div class="sprbody">
-        ${s.have_nvcompress?'':`<div class="sprnote w-warn">${tt('sprites.nvcompress_exe_is_missing_from_vendor')}</div>`}
         <div class="sprnote">${docPoints(tt('sprites.conversion_runs_here_start_to_finish'),[
           tt('sprites.tga_dxt5_dds_texture'),
           tt('sprites.installed_into',{install_dir:esc(s.install_dir)}),
@@ -186,7 +185,7 @@ function renderSprites(){
         ${s.pending.length>pending.length?`<div class="sprnote w-warn">
           ${tt('sprites.incomplete_set_s_ignored_because_they',{n:s.pending.length-pending.length})}</div>`:''}
         <div class="sprrow">
-          <button class="primary" ${pending.length&&s.have_nvcompress?'':'disabled'}
+          <button class="primary" ${pending.length?'':'disabled'}
             onclick="sprConvert()">${tt('sprites.convert_sprite_s',{pending_n:pending.length})}</button>
           <button onclick="loadSprites()">${tt('sprites.rescan')}</button>
           <label class="chk"><input type="checkbox" ${s.dedup?'checked':''}

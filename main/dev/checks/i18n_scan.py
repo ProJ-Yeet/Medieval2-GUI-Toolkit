@@ -309,7 +309,7 @@ _CODE_CALLS = re.compile(
     r"(getElementById|querySelector(All)?|closest|matches|classList\.\w+|addEventListener|"
     r"removeEventListener|setAttribute|getAttribute|removeAttribute|hasAttribute|createElement|"
     r"api\.get|api\.post|fetch|startsWith|endsWith|includes|indexOf|split|join|replace|"
-    r"localStorage\.\w+|dataset|getPropertyValue|setProperty|toggleAttribute|tt|ttA|ttN|console\.\w+|"
+    r"localStorage\.\w+|kept(?:Get|Set|Keys)|dataset|getPropertyValue|setProperty|toggleAttribute|tt|ttA|ttN|console\.\w+|"
     r"new RegExp|RegExp|Error|navUrl|navGo|postMessage|dispatchEvent|CustomEvent)\s*\(\s*$")
 
 

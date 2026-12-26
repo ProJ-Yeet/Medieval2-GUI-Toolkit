@@ -11,7 +11,8 @@ from .. import (
 from ..logutil import log
 from ..mod import ModDataError
 from ..payloads import log_page, LOG_PAGE
-from ..transfer import revert_to, undo
+from ..animpack import PackError
+from ..transfer import revert_to, undo, UndoRefused
 from ..webstate import _progress_cancelled, _progress_over, _progress_sink
 from .table import get, post
 
@@ -224,7 +225,10 @@ class ModsRoutes:
     @post("/api/undo")
     def _post_undo(self, u, body):
         log.info("UNDO   id=%s", body.get("id"))
-        rec = undo(body["id"])
+        try:
+            rec = undo(body["id"])
+        except (UndoRefused, PackError) as e:
+            return self._json({"error": str(e)})
         if rec.get("dest"):
             self.registry.invalidate(rec["dest"])   # dest files changed on disk
         log.info("UNDO   restored %r in %s", rec.get("resolved_type"), rec.get("dest"))
@@ -242,7 +246,10 @@ class ModsRoutes:
     @post("/api/revert")
     def _post_revert(self, u, body):
         log.info("REVERT to id=%s", body.get("id"))
-        res = revert_to(body["id"])
+        try:
+            res = revert_to(body["id"])
+        except (UndoRefused, PackError) as e:
+            return self._json({"error": str(e)})
         if res.get("dest"):
             self.registry.invalidate(res["dest"])
         log.info("REVERT %s: undid %d newer transfer(s)",

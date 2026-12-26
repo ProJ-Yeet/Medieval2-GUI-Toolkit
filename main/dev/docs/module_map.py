@@ -15,7 +15,7 @@ MAIN = Path(__file__).resolve().parents[2]
 PKG, JS, OUT = MAIN / "unittransfer", MAIN / "web" / "js", MAIN / "docs" / "MODULES.md"
 
 AREAS = {
-    "The server": "server origin webstate registry payloads startup updater update_worker report folder_dialog",
+    "The server": "server origin webstate kept registry payloads startup updater update_worker report folder_dialog",
     "Mods, saves and the log": "mod config logutil i18n modflags modfork modfiles modreport changesets cleaner "
         "fileswap projectzip gamepack packfiles vanilla engines eop rawtext modelspot codeview gamelog",
     "Checks": "health crashrules launchcheck rehearse diplocheck educeil standcalc",
@@ -27,7 +27,7 @@ AREAS = {
         "builder_projects unit_sheets sheet_interchange sheet_native sheet_ops sheet_recruit sheet_tags edb_balance",
     "Transfers between mods": "transfer pack portrecords romeport",
     "Battle models": "modeldb bmdb bmdbdedupe bmdborganise dupes mesh meshwrite meshfolder loosemesh modelexport "
-        "modeltext texconv normalregen sprites spritesheet skelslots bowbones testudo testudomotion",
+        "modeltext texconv dxt normalregen sprites spritesheet skelslots bowbones testudo testudomotion",
     "Animations": "animconvert animedit animimport animkit animloose animpack animslot animview packdupes packhouse",
     "Armory Studio": "armory armbake armengine armlib armlit armreskin armtargets armunit cycleslook keyforce "
         "flagbearer folderimport",

@@ -236,8 +236,10 @@ def manager():
         return _manager
 
 
-def apply_on_launch(root, port, no_browser=False):
-    """Hand a pending install to a helper; caller must exit before it can start."""
+def apply_on_launch(root, port, no_browser=False, extra=()):
+    """Hand a pending install to a helper; caller must exit before it can start.
+
+    ``extra`` is given to the server the helper starts afterwards."""
     root = Path(root).resolve()
     if update_locked(root):
         return True  # The caller exits while the existing worker finishes/restarts.
@@ -268,7 +270,8 @@ def apply_on_launch(root, port, no_browser=False):
         job = worker / 'job.json'
         config._write_json(job, {'root': str(root), 'stage': str(stage), 'version': pending['version'],
                                 'backup': str(root / 'config/updates' / ('rollback-' + uuid.uuid4().hex)),
-                                'pid': os.getpid(), 'port': int(port), 'no_browser': no_browser})
+                                'pid': os.getpid(), 'port': int(port), 'no_browser': no_browser,
+                                'extra': list(extra)})
         subprocess.Popen([str(runtime / 'python.exe'), str(worker / 'update_worker.py'), str(job)],
                          cwd=worker, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         return True

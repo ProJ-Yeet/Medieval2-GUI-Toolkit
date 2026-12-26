@@ -889,13 +889,13 @@ function armExpFreeName(n, taken){
   for(let i = 2;; i++) if(!taken.includes(`${n}_${i}`)) return `${n}_${i}`;
 }
 function armExpRecentFolders(){
-  try{ return JSON.parse(localStorage.getItem('armory.folders.' + armExpMod().target) || '[]'); }catch(err){ return []; }
+  return JSON.parse(keptGet('armory.folders.' + armExpMod().target) || '[]');
 }
 function armExpRememberFolder(){
   const m = armExpMod(), path = m.folder.trim().replace(/\\/g,'/');
   if(!path) return;
   const memento = [path,...armExpRecentFolders().filter(p => p !== path)].slice(0,12);
-  try{ localStorage.setItem('armory.folders.' + m.target, JSON.stringify(memento)); }catch(err){}
+  keptSet('armory.folders.' + m.target, JSON.stringify(memento));
   armSave();
   const select = document.getElementById('armExpFolderChoices');
   if(select) select.innerHTML = `<option value="">${tt('armory.folder_choices')}</option>` + armExpFolderChoices();

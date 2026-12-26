@@ -48,12 +48,9 @@ EMBED_URL = (f"https://www.python.org/ftp/python/{PY_VERSION}/"
 #: lua_cli.py ships inside unittransfer/ and the Lua guide and examples inside
 #: web/lua/: see UPDATABLE_TOP_LEVEL for why nothing new goes at the top.
 INCLUDE_FILES = ("app.py", "transfer_cli.py", "Full Cleaner.bat")
-#: vendor/ carries nvcompress.exe + its DLLs (NVIDIA Texture Tools 2.0), which
-#: Sprites mode shells out to for TGA -> DXT5. ~1MB, and without it the convert
-#: step can't run at all - so it ships rather than being a manual download.
-#: It used to be `tools/`, which also held seven scripts no release has any use
-#: for and which went out in every zip because they happened to sit next to the
-#: binary. The developer scripts are under dev/ now and nothing here reaches them.
+#: vendor/ carries other people's programs the tool runs: KeyForce's light baker and
+#: the settlement stretcher. The developer scripts are under dev/ and nothing here
+#: reaches them.
 INCLUDE_DIRS = ("unittransfer", "web", "vendor")
 #: Nothing optional ships beside the app any more. Until Phase 98f the vanilla
 #: building art went in as `vanilla_ui/` (35 MB, a rule of its own after four
@@ -156,6 +153,36 @@ def fetch_embed_zip() -> Path:
     return dest
 
 
+#: Program files in the three libraries that nothing here uses, under site-packages.
+#: None of them is signed, and Smart App Control and an antivirus look at each: what
+#: does not ship cannot be flagged. The two in bin/ also hold a path of this PC.
+UNUSED = ("bin/f2py.exe", "bin/numpy-config.exe",
+          "numpy/linalg/lapack_lite.*.pyd", "numpy/_core/_simd.*.pyd",
+          "numpy/_core/_multiarray_tests.*.pyd", "numpy/_core/_operand_flag_tests.*.pyd",
+          "numpy/_core/_rational_tests.*.pyd", "numpy/_core/_struct_ufunc_tests.*.pyd",
+          "numpy/_core/_umath_tests.*.pyd",
+          "PIL/_avif.*.pyd", "PIL/_imagingcms.*.pyd", "PIL/_imagingmorph.*.pyd", "PIL/_imagingtk.*.pyd",
+          # lupa ships seven Lua runtimes; Lua scripts (luarun.py) use 5.4 only
+          "lupa/lua5[1235].*.pyd", "lupa/luajit*.pyd")
+
+
+def drop_unused(site: Path) -> None:
+    """:data:`UNUSED` out of ``site``. A name that is not there any more stops the build:
+    a library was laid out anew, and what it brings has to be looked at again."""
+    gone = 0
+    for pattern in UNUSED:
+        found = list(site.glob(pattern))
+        if not found:
+            raise SystemExit(f"nothing matches {pattern} in the bundled libraries - see UNUSED in {Path(__file__).name}")
+        for f in found:
+            gone += f.stat().st_size
+            f.unlink()
+    if not any((site / "bin").iterdir()):
+        (site / "bin").rmdir()
+    left = [f for f in site.rglob("*") if f.suffix.lower() in (".pyd", ".dll", ".exe")]
+    log(f"runtime: {gone / 1e6:.1f} MB of unused program files left out, {len(left)} stay")
+
+
 def stage_runtime(stage: Path) -> None:
     """Unpack the embeddable Python and install Pillow into it."""
     runtime = stage / "runtime"
@@ -191,10 +218,7 @@ def stage_runtime(stage: Path) -> None:
         shutil.rmtree(junk, ignore_errors=True)
     for junk in site.rglob("__pycache__"):
         rmtree(junk)
-    # lupa ships seven Lua runtimes (3.5 MB); Lua scripts (luarun.py) use 5.4 only
-    for junk in (site / "lupa").glob("*.pyd"):
-        if not junk.name.startswith("lua54."):
-            junk.unlink()
+    drop_unused(site)
 
     ok = subprocess.run([str(runtime / "python.exe"), "-c",
                          "import PIL, numpy, lupa.lua54 as L;from PIL import Image;"

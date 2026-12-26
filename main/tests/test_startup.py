@@ -406,8 +406,8 @@ if sys.platform == "win32":
                 check("…with a console of its own, inheriting its handles",
                       bool(seen["flags"] & _sp.CREATE_NEW_CONSOLE) and seen["out"] is None)
             else:
-                check("a windowless restart is detached and silenced",
-                      bool(seen["flags"] & _sp.DETACHED_PROCESS)
+                check("a windowless restart has no window and is silenced",
+                      bool(seen["flags"] & _sp.CREATE_NO_WINDOW)
                       and seen["out"] == _sp.DEVNULL)
             check(f"either way it passes --wait-port (console={want_console})",
                   "--wait-port" in seen["cmd"])

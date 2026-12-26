@@ -98,6 +98,9 @@ def cmd_undo(a) -> int:
     except KeyError as e:
         print(str(e).strip("'\""), file=sys.stderr)
         return 3
+    except ValueError as e:  # refused, and nothing was changed
+        print(e, file=sys.stderr)
+        return 1
     print(f"undone: {rec.get('id')} ({(rec.get('summary') or '').splitlines()[0]})")
     return 0
 

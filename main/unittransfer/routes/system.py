@@ -5,9 +5,9 @@ import threading
 import time
 from pathlib import Path
 
-from .. import changesets, config, gamelog, i18n as _i18n, logutil, modreport, report
+from .. import changesets, config, gamelog, i18n as _i18n, kept, logutil, modreport, report
 from ..logutil import log
-from ..webstate import _progress_cancel, _progress_read, _restart_into, WEB_DIR
+from ..webstate import _progress_cancel, _progress_read, _restart_into, in_window, WEB_DIR
 from .table import get, post
 
 
@@ -39,7 +39,21 @@ class SystemRoutes:
         s = config.load_settings()
         # unsaved yet -> offer the registry-detected install as a prefill
         s["med2_root"] = s.get("med2_root") or config.detect_med2_root()
-        return self._json(s)
+        return self._json({**s, "window": in_window()})
+
+    @get("/api/kept")
+    def _get_kept(self, u, q):
+        """What the page remembers between visits, all of it: ``{key: text}``."""
+        return self._json({"kept": kept.read()})
+
+    @post("/api/kept")
+    def _post_kept(self, u, body):
+        """Remember what is in ``set``: a text under its key, or null to forget it."""
+        change = body.get("set")
+        if not isinstance(change, dict) or not all(v is None or isinstance(v, str) for v in change.values()):
+            return self._err(400, "set: an object of texts")
+        kept.write(change)
+        return self._json({"ok": True})
 
     @get("/api/progress")
     def _get_progress(self, u, q):
@@ -104,7 +118,7 @@ class SystemRoutes:
     @post("/api/settings")
     def _post_settings(self, u, body):
         s = config.save_settings(**body)
-        return self._json(s)
+        return self._json({**s, "window": in_window()})
 
     @post("/api/browse_folder")
     def _post_browse_folder(self, u, body):

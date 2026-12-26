@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const c = {state:{src:'fixture'}, ARM:{mods:['fixture']}, ARM_BODY_SCALES:{}, iconUrl:()=>'', armSave(){},
   armProj:()=>({collections:[]}), document:{getElementById:()=>null}, window:{addEventListener(){},removeEventListener(){}},
   esc:String, enc:encodeURIComponent, tt:(id,args)=>id+JSON.stringify(args||{}), ttA:String, ttN:(id,n,args)=>id+JSON.stringify(Object.assign({count:n},args||{})),
-  errText:String, toast(){}, localStorage:{getItem:()=>null, setItem(){}}, upkHtml:()=>'',
+  errText:String, toast(){}, keptGet:()=>null, keptSet(){}, upkHtml:()=>'',
   api:{get:async()=>({entries:['spearmen', 'spearmen_2'], templates:{},
     units:[{type:'Spears', soldier:'Spearmen'}, {type:'Militia', soldier:'spearmen'}, {type:'Town Guard', soldier:'spearmen'}, {type:'Archers', soldier:'archers'}]})}};
 vm.createContext(c);

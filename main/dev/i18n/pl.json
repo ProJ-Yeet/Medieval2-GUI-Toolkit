@@ -7225,8 +7225,6 @@
  "eng.sprites.no_valid_model_names_nothing_would": "bez ważnych nazw modeli - nic nie zostanie wygenerowane",
  "eng.sprites.not_a_dds_file_bad_magic": "To nie jest plik DDS (nieprawidłowa sygnatura)",
  "eng.sprites.nothing_to_convert_in_has_the": "Brak plików do konwersji w {where} — czy generator został już uruchomiony?",
- "eng.sprites.nvcompress_exe_missing_from": "nvcompress.exe brakuje z {NVTT_DIR}",
- "eng.sprites.nvcompress_failed_on": "nvcompress nie działał w {name}: {x}",
  "eng.sprites.truncated_texture_file": "niekompletny plik.texture",
  "eng.sprites.unsupported_dds_format_need_dxt5_or": "Nieobsługiwany format DDS {got} — wymagany DXT5 lub DXT1",
  "eng.spritesheet.a_name_bytes_long_at": "nazwa o długości {n} bajtów przy bajcie {at}",
@@ -10790,7 +10788,6 @@
  "sprites.not_in_unit_sprites": "brak w unit_sprites/",
  "sprites.nothing_left_to_generate_every_model": "Nie ma już nic do wygenerowania. Wiersze sprite’ów wszystkich modeli wskazują istniejące pliki lub modele oznaczono jako wykonane.",
  "sprites.nothing_waiting_in_run_step_1": "W {sprExportDirs} nic nie czeka. Najpierw wykonaj krok 1, potem wróć i kliknij Skanuj ponownie.",
- "sprites.nvcompress_exe_is_missing_from_vendor": "Brakuje nvcompress.exe w vendor/nvtt, więc konwersja nie może się rozpocząć.",
  "sprites.of_model_s": "{shown_n} z {models_n} modeli",
  "sprites.of_run_it_again_for_the": "z {misnamed_total}. Uruchom ponownie dla pozostałych.",
  "sprites.only_ones_the_edu_disagrees_with": "Tylko te, z którymi EDU nie zgadza się",
@@ -17353,5 +17350,7 @@
  "ak.handles_bones_title": "Każdy staw szkieletu: przeciągnij go, aby poruszyć kością powyżej, albo obróć ją za pomocą pierścieni",
  "ak.hint": "Przeciągnij uchwyt, aby ustawić pozę. Przeciągnij obok, aby obrócić widok, użyj kółka, aby powiększyć, a prawego przycisku myszy, aby przesunąć widok.",
  "ak.hint_handle": "{name}: przeciągnij, aby przesunąć, użyj pierścieni, aby obrócić. Przytrzymaj Shift, aby poruszać precyzyjniej.",
- "ak.hint_ring": "Przeciągnij po pierścieniu, aby obrócić. Przytrzymaj Shift, aby poruszać precyzyjniej."
+ "ak.hint_ring": "Przeciągnij po pierścieniu, aby obrócić. Przytrzymaj Shift, aby poruszać precyzyjniej.",
+ "eng.transfer.undo_backup_gone": "Nie cofnięto, niczego nie zmieniono: brakuje kopii zapasowej pliku {rel}. Powinna znajdować się w {backup}",
+ "eng.sprites.sheet_unreadable": "Nie można odczytać pliku {name} jako obrazu: {e}"
 }

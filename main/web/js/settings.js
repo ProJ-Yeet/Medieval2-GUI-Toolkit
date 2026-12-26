@@ -161,7 +161,7 @@ async function openSettings(){
         </div>
       </fieldset>
       <fieldset><legend>${tt('settings.launcher')}</legend>
-        <label class="chk"><input type="checkbox" id="browserChk" ${s.open_browser===false?'':'checked'} onchange="saveBrowserLaunch()">
+        ${s.window ? '' : `<label class="chk"><input type="checkbox" id="browserChk" ${s.open_browser===false?'':'checked'} onchange="saveBrowserLaunch()">
           ${tt('settings.open_the_browser_automatically_off_the')}</label>
         <label class="chk"><input type="checkbox" id="consoleChk" ${s.show_console?'checked':''} onchange="saveConsole()">
           ${tt('settings.keep_the_console_window_open_the')}</label>
@@ -170,7 +170,7 @@ async function openSettings(){
           [tt('settings.off_default_it_closes_once_that'),
            tt('settings.on_it_stays_showing_every_request'),
            tt('settings.on_any_failure_it_comes_back'),
-           tt('settings.everything_is_logged_to_config_server')])}</div>
+           tt('settings.everything_is_logged_to_config_server')])}</div>`}
         <div style="margin-top:8px"><button onclick="restartServer()">${tt('settings.restart_now_to_apply_it')}</button>
           <span class="count">${tt('settings.stops_the_tool_and_starts_it')}</span></div>
         <div style="margin-top:8px"><button class="danger" onclick="quitServer()">${tt('settings.quit_server')}</button>

@@ -292,9 +292,8 @@ async function reportReplyGo(){
   setTimeout(async () => {
     let info; try{ info = await api.get('/api/report', 1); }catch(e){ return; }
     if(!info.relay || !info.sent) return;
-    let last = 0; try{ last = +localStorage.getItem(KEY) || 0; }catch(e){}
-    if(Date.now() - last < EVERY) return;
-    try{ localStorage.setItem(KEY, String(Date.now())); }catch(e){}
+    if(Date.now() - (+keptGet(KEY) || 0) < EVERY) return;
+    keptSet(KEY, String(Date.now()));
     reportCheck(true);
   }, 4000);
 })();

@@ -29,11 +29,8 @@ from typing import Optional
 
 from PIL import Image, ImageDraw
 
+from . import config
 from .logutil import log
-
-#: Where a user-supplied placeholder is looked for (kept out of the mod folders,
-#: like everything else this tool writes).
-_CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
 
 #: cache keys of art already reported as undecodable this session
 _WARNED: set = set()
@@ -145,7 +142,7 @@ class IconCache:
         A ``config/placeholder_building.png`` next to the settings, if the user
         drops one there, is used instead at whatever size it already is.
         """
-        custom = _CONFIG_DIR / "placeholder_building.png"
+        custom = config.CONFIG_DIR / "placeholder_building.png"
         if custom.exists():
             return self.png_bytes(custom)
         cached = self.cache_dir / f"placeholder-{width}x{height}.png"

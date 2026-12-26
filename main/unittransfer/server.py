@@ -27,7 +27,7 @@ from .registry import REVALIDATE_SECONDS, Registry          # noqa: F401 - used 
 from .routes import ALL, ROUTES
 from .webstate import (_LIVENESS, WEB_DIR, _clear_cache,  # noqa: F401 - used by callers
                        _liveness_watchdog, _progress_cancelled, _strings_bin_wanted,
-                       note_request, page_ever_loaded, web_stamp)
+                       _window_watchdog, note_request, page_ever_loaded, web_stamp)
 
 
 class Handler(*ALL, BaseHTTPRequestHandler):
@@ -288,7 +288,7 @@ class _Server(ThreadingHTTPServer):
     allow_reuse_address = (os.name != "nt")
 
 
-def serve(cache_dir: Path, host="127.0.0.1", port=8756, on_ready=None, verbose=False):
+def serve(cache_dir: Path, host="127.0.0.1", port=8756, on_ready=None, verbose=False, window_pid=None):
     setup_logging(verbose)
     logutil.banner(port)
     Handler.registry = Registry(cache_dir)
@@ -301,7 +301,8 @@ def serve(cache_dir: Path, host="127.0.0.1", port=8756, on_ready=None, verbose=F
              else "none yet - pick your Medieval II folder on the Home page")
     log.info("  To stop it: Quit in the toolkit's menu, or Ctrl+C here.")
     log.info("MED2 root: %s", config.get_med2_root() or "(not set)", extra=logutil.FILE_ONLY)
-    threading.Thread(target=_liveness_watchdog, args=(httpd,), daemon=True).start()
+    threading.Thread(target=_liveness_watchdog if window_pid is None else _window_watchdog,
+                     args=(httpd,) if window_pid is None else (httpd, window_pid), daemon=True).start()
     from . import updater
     updater.manager().start()
     if on_ready:                               # e.g. open the browser now that we're up

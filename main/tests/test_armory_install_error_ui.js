@@ -13,7 +13,7 @@ const c = {state:{src:'fixture'}, ARM:{mods:['fixture']}, ARM_BODY_SCALES:{}, ic
   armProj:()=>({collections:[], base:'fixture|northern_heavy_horse'}),
   document:{getElementById:()=>null}, window:{addEventListener(){},removeEventListener(){}},
   esc:String, enc:encodeURIComponent, tt:(id,args)=>id+JSON.stringify(args||{}), ttA:String,
-  errText:e=>String(e && e.message || e), toast:t=>toasts.push(t), localStorage:{getItem:()=>null, setItem(){}},
+  errText:e=>String(e && e.message || e), toast:t=>toasts.push(t), keptGet:()=>null, keptSet(){},
   api:{post:async(u,b)=>{ posted.push(u); return answer; },
        get:async u=>u.startsWith('/api/armory/templates') ? {units:[], entries:['northern_heavy_horse'], templates:{}} : []}};
 vm.createContext(c);
