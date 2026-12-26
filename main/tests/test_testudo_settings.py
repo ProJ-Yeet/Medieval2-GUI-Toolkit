@@ -1,0 +1,207 @@
+"""The numbers every testudo of a mod shares, read and written on their own (unittransfer/testudo.py: rules_now, settings).
+
+    python -m tests.test_testudo_settings
+
+A made-up mod of three units, no game needed.
+
+1. What is offered: the usual numbers, then the ones the mod has; an M2EX
+   build is only offered what it reads.
+2. M2TWEOP: the script's settings file and the second entry's morale and bonus
+   against cavalry. The unit's own entry stays, names and line ends stay,
+   nothing piles up when it is written twice, 0 takes it out again.
+3. M2EX: battle_config.xml, everything else in it kept. Giving another unit a
+   testudo no longer drops the charge and melee numbers.
+4. What is refused, and Undo.
+"""
+import hashlib
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from tests import _tmp  # noqa: E402
+from unittransfer import config, testudo, transfer  # noqa: E402
+from unittransfer.mod import Mod  # noqa: E402
+
+cfg = Path(_tmp.mkdtemp(prefix="ut_cfg_"))
+config.CONFIG_DIR = cfg
+config.BACKUP_DIR = cfg / "backups"
+config.SETTINGS_PATH = cfg / "settings.json"
+config.LOG_PATH = cfg / "transfers.json"
+ok = []
+
+
+def check(label, cond):
+    ok.append(bool(cond))
+    print(f"  [{'OK ' if cond else 'FAIL'}] {label}")
+
+
+UNIT = """type             {type}
+dictionary       {dic}
+category         infantry
+class            heavy
+voice_type       Heavy
+soldier          shieldmen, 48, 0, 1, 0.21
+{effect}attributes       sea_faring, can_withdraw{more}
+formation        0.8, 0.62, 2, 2, 6, square, {form}
+stat_health      1, 0
+stat_pri         9, 3, no, 0, 0, melee, melee_blade, slashing, sword, 25, 1
+stat_pri_armour  7, 8, 6, metal
+stat_mental      9, disciplined, trained
+ownership        {own}
+
+"""
+
+
+def edu(effect=""):
+    return "".join([
+        UNIT.format(type="Shieldmen", dic="Shieldmen", effect=effect, more=", testudo", form="shield_wall", own="england"),
+        UNIT.format(type="Archers", dic="Archers", effect="", more="", form="horde", own="england"),
+        UNIT.format(type="Shieldmen Testudo", dic="Shieldmen", effect=effect, more=", no_custom", form="phalanx", own="slave")])
+
+
+def small(name, text, engine=b""):
+    game = Path(_tmp.mkdtemp(prefix="ut_tdset_"))
+    root = game / "mods" / name
+    (root / "data").mkdir(parents=True)
+    (root / "data" / "export_descr_unit.txt").write_bytes(text.replace("\n", "\r\n").encode("latin-1"))
+    if engine:
+        (game / "M2EX_own.exe").write_bytes(b"MZ combat-balancing/testudo/roof-only/top " + engine)
+    return game, root
+
+
+def shas(game):
+    return {str(f.relative_to(game)): hashlib.sha1(f.read_bytes()).hexdigest() for f in game.rglob("*") if f.is_file()}
+
+
+def unit(root, name):
+    return next(u for u in Mod(root).edu.units if u.type == name).raw
+
+
+def refused(run):
+    try:
+        run()
+    except (testudo.TestudoError, ValueError) as e:
+        return str(e)
+    return ""
+
+
+def write(root, **body):
+    mod = Mod(root)
+    p = testudo.settings(mod, testudo.options_of(body))
+    return p.run("testudo settings", body["how"], "the testudo's numbers")
+
+
+# ---- 1) what is offered ------------------------------------------------------------
+print("\n1) what is offered")
+game, root = small("Eop", edu())
+scripts = root / "eopData" / "eopScripts"
+scripts.mkdir(parents=True)
+(scripts / "luaPluginScript.lua").write_bytes(b"function draw(device)\r\nend\r\n\r\nrequire(\"testudo/testudo\")\r\n")
+(scripts / "testudo").mkdir()
+(scripts / "testudo" / "testudo.lua").write_bytes(b"-- an older one\r\n")
+(scripts / "testudo" / "testudo_settings.lua").write_text(
+    'return {\n    phalanx_missiles = 7,\n    names = {\n        ["Shieldmen"] = "Shell",\n    },\n}\n', encoding="utf-8")
+o = testudo.overview(Mod(root))
+eop = o["rules"]["eop_new"]
+check(f"the usual numbers {({k: v['value'] for k, v in eop.items()})}", {k: v["value"] for k, v in eop.items()} == {
+    "ai_uses_it": 1, "hold_light": 30, "hold_heavy": 60, "clone_morale": 0, "clone_cavalry": 0})
+check(f"which ways the mod uses {o['used']}, and no M2EX numbers without that engine", o["used"] == ["eop_new"] and o["rules"]["ex"] == {})
+g_all, r_all = small("Ex", edu().replace("Shieldmen Testudo", "Other"), b"combat-balancing/testudo/charge-deaths combat-balancing/testudo/melee-defence")
+g_old, r_old = small("Old", edu().replace("Shieldmen Testudo", "Other"), b"combat-balancing/testudo/charge-deaths")
+g_none, r_none = small("None", edu().replace("Shieldmen Testudo", "Other"), b"nothing more")
+check("M2EX is offered what it reads", [sorted(testudo.overview(Mod(r))["rules"]["ex"]) for r in (r_all, r_old, r_none)]
+      == [["charge_deaths", "melee_defence"], ["charge_deaths"], []])
+check("a unit with the attribute and no second entry is M2EX's", testudo.overview(Mod(r_all))["used"] == ["ex"])
+
+# ---- 2) M2TWEOP ---------------------------------------------------------------------
+print("\n2) M2TWEOP")
+before, his, archers = shas(game), unit(root, "Shieldmen"), unit(root, "Archers")
+rules = {"ai_uses_it": 0, "hold_light": 20, "hold_heavy": 45, "clone_morale": 5, "clone_cavalry": 6}
+rec = write(root, how="eop_new", missiles={"phalanx_missiles": 9}, rules=rules)
+lua = (scripts / "testudo" / "testudo_settings.lua").read_text(encoding="utf-8")
+check("the settings file has them, and the button's name still", all(x in lua for x in (
+    "ai_uses_it = false,", "hold_light = 20,", "hold_heavy = 45,", "phalanx_missiles = 9,", '["Shieldmen"] = "Shell"')))
+check("the script is brought up to date", (scripts / "testudo" / "testudo.lua").read_bytes() == (testudo.ART / "testudo.lua").read_bytes())
+clone = unit(root, "Shieldmen Testudo")
+check("the clone's morale and bonus against cavalry", "stat_mental      14," in clone and testudo._field(clone, "mount_effect") == "horse +6, camel +6, elephant +6")
+check("the unit itself and the others as they were", unit(root, "Shieldmen") == his and unit(root, "Archers") == archers)
+raw = (root / "data" / "export_descr_unit.txt").read_bytes()
+check("the unit file's line ends as they were", raw.count(b"\n") == raw.count(b"\r\n") > 0)
+now = {k: v["value"] for k, v in testudo.overview(Mod(root))["rules"]["eop_new"].items()}
+check(f"read again {now}", now == rules)
+write(root, how="eop_new", missiles={"phalanx_missiles": 9}, rules={**rules, "clone_morale": 6})
+check("written again: not on top of the last", "stat_mental      15," in unit(root, "Shieldmen Testudo") and "horse +6," in unit(root, "Shieldmen Testudo"))
+write(root, how="eop_new", missiles={"phalanx_missiles": 9}, rules={**rules, "clone_morale": 0, "clone_cavalry": 0})
+check("0 takes them out again", testudo._field(unit(root, "Shieldmen Testudo"), "stat_mental") == "9, disciplined, trained"
+      and "mount_effect" not in unit(root, "Shieldmen Testudo"))
+for r in reversed(config.load_log()):
+    transfer.undo(r["id"])
+check("Undo puts every file back", shas(game) == before)
+game2, root2 = small("Has", edu("mount_effect     horse +4, elephant -2\n"))
+(root2 / "eopData" / "eopScripts").mkdir(parents=True)
+(root2 / "eopData" / "eopScripts" / "luaPluginScript.lua").write_bytes(b"function draw(device)\nend\n")
+write(root2, how="eop_new", rules={"clone_cavalry": 3})
+check("a unit with an effect of its own: added to it", testudo._field(unit(root2, "Shieldmen Testudo"), "mount_effect") == "horse +7, elephant +1, camel +3")
+check("and read as what was added", testudo.overview(Mod(root2))["rules"]["eop_new"]["clone_cavalry"]["value"] == 3)
+write(root2, how="eop_new", rules={"clone_cavalry": 0})
+check("0: its own again", testudo._field(unit(root2, "Shieldmen Testudo"), "mount_effect") == "horse +4, elephant -2")
+
+# ---- 3) M2EX ------------------------------------------------------------------------
+print("\n3) M2EX")
+XML = """<config>
+    <combat-balancing>
+        <melee-hit-rate>1.35</melee-hit-rate>
+        <!-- the testudo's own defence against missiles, by hand -->
+        <testudo>
+            <side-shields>
+                <flank>12</flank>
+                <top>9</top>
+            </side-shields>
+            <roof-only>
+                <flank>4</flank>
+                <top>11</top>
+            </roof-only>
+            <!-- of a hundred men -->
+            <charge-deaths>35</charge-deaths>
+        </testudo>
+    </combat-balancing>
+    <tasks>kept</tasks>
+</config>
+"""
+for r in (r_all, r_old):
+    (r / "data" / "battle_config.xml").write_bytes(XML.replace("\n", "\r\n").encode())
+seen = {k: v["value"] for k, v in testudo.overview(Mod(r_all))["rules"]["ex"].items()}
+check(f"read from the file, or the usual {seen}", seen == {"charge_deaths": 35, "melee_defence": 4})
+before = shas(g_all)
+rec = write(r_all, how="ex", missiles={"roof_top": 13}, rules={"charge_deaths": 60, "melee_defence": 7})
+xml = (r_all / "data" / "battle_config.xml").read_bytes().decode()
+check("the numbers are in, the rest is kept", all(x in xml for x in (
+    "<charge-deaths>60</charge-deaths>", "<melee-defence>7</melee-defence>", "<top>13</top>", "<melee-hit-rate>1.35</melee-hit-rate>", "<tasks>kept</tasks>"))
+    and xml.count("<testudo>") == 1 and xml.count("\n") == xml.count("\r\n"))
+import xml.etree.ElementTree as ET  # noqa: E402
+check("it is still XML", ET.fromstring(xml).find("combat-balancing/testudo/melee-defence").text == "7")
+check("numbers not given stay the mod's", "<flank>12</flank>" in xml and "<top>9</top>" in xml)
+transfer.undo(rec["id"])
+check("Undo", shas(g_all) == before)
+opt = testudo.options_of({"how": "ex", "sides": True})
+given = dict(testudo._ex_files(Mod(r_all), {**opt["missiles"]}, {}, "Testudo", []))["battle_config.xml"].decode()
+check("another unit given a testudo leaves the charge number alone", "<charge-deaths>35</charge-deaths>" in given)
+write(r_old, how="ex", rules={"charge_deaths": 40, "melee_defence": 9})
+older = (r_old / "data" / "battle_config.xml").read_bytes().decode()
+check("an engine that does not read a number is not given it", "<charge-deaths>40<" in older and "melee-defence" not in older)
+
+# ---- 4) what is refused --------------------------------------------------------------
+print("\n4) what is refused")
+for body, why in (({"how": "ex", "rules": {"charge_deaths": 101}}, "over the most"), ({"how": "eop_new", "rules": {"hold_light": 2}}, "under the least"),
+                  ({"how": "eop_new", "rules": {"hold_heavy": "soon"}}, "no number")):
+    said = refused(lambda: testudo.options_of(body))
+    check(f"{why}: {said}", said)
+said = refused(lambda: testudo.settings(Mod(root), testudo.options_of({"how": "ex"})))
+check(f"a way the mod does not use: {said}", said)
+said = refused(lambda: write(root2, how="eop_new", rules={"clone_cavalry": 0}))
+check(f"nothing changed, nothing written: {said}", said)
+
+print(f"\n{sum(ok)}/{len(ok)} passed")
+sys.exit(0 if all(ok) else 1)

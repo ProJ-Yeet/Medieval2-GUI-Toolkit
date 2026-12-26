@@ -16651,5 +16651,20 @@
  "gl3d.no_why": "Der Browser hat keinen Grund angegeben.",
  "gl3d.cards": "Grafikkarte: {cards}",
  "gl3d.card": "{name}, Treiber {driver} ({date})",
- "gl3d.no_light": "Die Grafikkarte hat das Shader-Programm für diese Beleuchtung nicht angenommen, daher wird das Modell ohne sie dargestellt. Angegebener Grund: {why}"
+ "gl3d.no_light": "Die Grafikkarte hat das Shader-Programm für diese Beleuchtung nicht angenommen, daher wird das Modell ohne sie dargestellt. Angegebener Grund: {why}",
+ "eng.testudo.bad_rule": "{name}: eine ganze Zahl von {least} bis {most}",
+ "eng.testudo.not_used": "noch keine Einheit dieses Mods hat ihr Testudo auf diese Weise; die Einstellungen werden zusammen mit der ersten geschrieben",
+ "testudo.rule_ai": "Die KI nutzt es auch, wenn auf sie geschossen wird",
+ "testudo.rule_charge_deaths": "Von 100 Männern, die ein Ansturm töten würde: so viele tötet er noch",
+ "testudo.rule_clone_cavalry": "Zusätzlicher Bonus gegen Kavallerie im Testudo",
+ "testudo.rule_clone_morale": "Zusätzliche Moral im Testudo",
+ "testudo.rule_hold_heavy": "Dasselbe, wenn mindestens drei Einheiten schießen (Sekunden)",
+ "testudo.rule_hold_light": "So lange hält es die KI nach dem letzten Pfeil, wenn eine Einheit schießt (Sekunden)",
+ "testudo.rule_melee_defence": "Zusätzliche Verteidigung im Nahkampf, nicht auf der Einheitenkarte angezeigt",
+ "testudo.rules": "Weitere Einstellungen",
+ "testudo.rules_eop": "Für jedes Testudo im Mod. Moral und Bonus kommen auf den zweiten Eintrag der Einheit, sodass sie diese nur im Testudo hat. Rüstung, Verteidigungsfertigkeit und Schild lassen sich so nicht erhöhen: Jeder Mann übernimmt sie beim Laden der Schlacht.",
+ "testudo.rules_ex": "Für jedes Testudo im Mod und nur dort, wo Schilde sind: vorne und an den Seiten, wenn Seitenschilde aktiviert sind. 100 bedeutet keinen Schutz vor einem Ansturm, bei 0 tötet ein Ansturm niemanden.",
+ "testudo.save": "Einstellungen speichern",
+ "testudo.save_title": "Schreibt diese Werte für die Einheiten, die bereits ein Testudo haben. Es muss keine Einheit ausgewählt werden, und einmal Rückgängig im Protokoll nimmt es zurück.",
+ "testudo.saved": "Einstellungen gespeichert. Einmal Rückgängig im Protokoll nimmt sie zurück."
 }

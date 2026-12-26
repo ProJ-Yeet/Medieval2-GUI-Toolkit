@@ -15950,5 +15950,20 @@
  "gl3d.no_why": "浏览器未提供原因。",
  "gl3d.cards": "显卡：{cards}",
  "gl3d.card": "{name}，驱动程序版本 {driver}（{date}）",
- "gl3d.no_light": "显卡不接受此灯光的着色器程序，因此绘制模型时不包含此灯光。给出的原因：{why}"
+ "gl3d.no_light": "显卡不接受此灯光的着色器程序，因此绘制模型时不包含此灯光。给出的原因：{why}",
+ "eng.testudo.bad_rule": "{name}：{least} 到 {most} 之间的整数",
+ "eng.testudo.not_used": "此模组中还没有部队以这种方式使用 Testudo 阵型；设置会随第一个部队一并写入",
+ "testudo.rule_ai": "AI 在遭到射击时也会使用此阵型",
+ "testudo.rule_charge_deaths": "冲锋本会杀死的每 100 人中，实际仍会杀死多少人",
+ "testudo.rule_clone_cavalry": "处于阵型中时对骑兵的额外加成",
+ "testudo.rule_clone_morale": "处于阵型中时的额外士气",
+ "testudo.rule_hold_heavy": "同上，三个或更多部队射击时（秒）",
+ "testudo.rule_hold_light": "最后一支箭之后 AI 维持阵型的时间，一个部队射击时（秒）",
+ "testudo.rule_melee_defence": "近战中的额外防御，不显示在部队卡片上",
+ "testudo.rules": "更多设置",
+ "testudo.rules_eop": "适用于模组中的每个 Testudo 阵型。士气和加成会写入部队的第二条条目，因此只有处于阵型中时才生效。盔甲、防御技能和盾牌无法通过这种方式提高：战斗载入时，每名士兵都会复制这些数值。",
+ "testudo.rules_ex": "适用于模组中的每个 Testudo 阵型，且只在有盾牌的方向生效：正面，以及开启侧面盾牌时的两侧。100 表示对冲锋没有保护，0 表示冲锋不会杀死任何人。",
+ "testudo.save": "保存设置",
+ "testudo.save_title": "为已有 Testudo 阵型的部队写入这些数值。无需选择部队，可在日志中撤销一次来还原。",
+ "testudo.saved": "设置已保存。可在日志中撤销一次来还原。"
 }

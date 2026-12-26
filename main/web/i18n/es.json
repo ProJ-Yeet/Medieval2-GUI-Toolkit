@@ -17218,5 +17218,20 @@
  "gl3d.no_why": "El navegador no indicó ningún motivo.",
  "gl3d.cards": "Tarjeta gráfica: {cards}",
  "gl3d.card": "{name}, controlador {driver} ({date})",
- "gl3d.no_light": "La tarjeta gráfica no aceptó el programa de sombreado de esta luz, así que el modelo se dibuja sin ella. Motivo indicado: {why}"
+ "gl3d.no_light": "La tarjeta gráfica no aceptó el programa de sombreado de esta luz, así que el modelo se dibuja sin ella. Motivo indicado: {why}",
+ "eng.testudo.bad_rule": "{name}: un número entero de {least} a {most}",
+ "eng.testudo.not_used": "ninguna unidad de este mod tiene todavía su testudo de esa manera; los ajustes se escriben junto con la primera",
+ "testudo.rule_ai": "La IA también lo usa cuando recibe disparos",
+ "testudo.rule_charge_deaths": "De 100 hombres que mataría una carga, a cuántos mata todavía",
+ "testudo.rule_clone_cavalry": "Bonificación adicional contra la caballería en formación",
+ "testudo.rule_clone_morale": "Moral adicional en formación",
+ "testudo.rule_hold_heavy": "Lo mismo, con tres unidades o más disparando (segundos)",
+ "testudo.rule_hold_light": "La IA lo mantiene tras la última flecha, cuando dispara una unidad (segundos)",
+ "testudo.rule_melee_defence": "Defensa adicional en cuerpo a cuerpo, no aparece en la ficha de la unidad",
+ "testudo.rules": "Más ajustes",
+ "testudo.rules_eop": "Para cada testudo del mod. La moral y la bonificación se asignan a la segunda entrada de la unidad, así que solo las tiene mientras está en testudo. La armadura, la habilidad de defensa y el escudo no se pueden aumentar así: cada hombre los copia al cargarse la batalla.",
+ "testudo.rules_ex": "Para cada testudo del mod y solo donde haya escudos: delante y a los lados si están activados los escudos laterales. 100 significa que no hay protección contra una carga; con 0, una carga no mata a nadie.",
+ "testudo.save": "Guardar ajustes",
+ "testudo.save_title": "Escribe estos valores para las unidades que ya tienen testudo. No hace falta seleccionar ninguna unidad, y una sola acción de deshacer en el registro lo revierte.",
+ "testudo.saved": "Ajustes guardados. Una sola acción de deshacer en el registro los revierte."
 }

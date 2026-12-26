@@ -32,6 +32,9 @@ every module in [MODULES.md](MODULES.md).
   two kinds and closes at the start: every unit after it is missing. The same
   function holds the other rule the preview cannot show: no two men stand closer
   than twice the `soldier` line's fifth number and 0.2.
+- `testudo.RULES` - **an M2EX build is offered only the numbers its exe names**, and `_ex_config` keeps one the file
+  has already. The `<testudo>` part is written whole, so a number left out of it there is lost. The second entry's
+  morale and bonus against cavalry are the unit's own and so much more, worked out from the unit's own each time.
 - `unittransfer/spawns.py` - **before reading a campaign script for anything.**
   Reading one is allowed and writing one is not, which is 19b's refusal and the
   reason this module exists. Two traps are banked in it: a `character` line

@@ -417,6 +417,22 @@ class ModelsRoutes:
                 mesh.MeshError, casanim.AnimError, OSError, ValueError) as e:
             return self._err(400, str(e))
 
+    @post("/api/testudo/settings")
+    def _post_testudo_settings(self, u, body):
+        # the numbers every testudo of the mod shares, for the units that have one already
+        from .. import testudo
+        name = body.get("mod") or ""
+        if name not in self.registry.names():
+            return self._err(404, "unknown mod")
+        try:
+            mod = self.registry.get(name)
+            opt = testudo.options_of(body)
+            rec = testudo.settings(mod, opt).run("testudo settings", opt["how"], f"testudo settings in {mod.name}")
+        except (testudo.TestudoError, OSError, ValueError) as e:
+            return self._err(400, str(e))
+        self.registry.invalidate(name)
+        return self._json({"id": rec["id"], "summary": rec["summary"]})
+
     @post("/api/packs/duplicates/apply")
     def _post_packs_duplicates_apply(self, u, body):
         # 101h: the chosen copies and merged paths, one logged job

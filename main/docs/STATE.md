@@ -48,7 +48,7 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 - **Seen in M2EX, 2026-12-25**: governor and leader conditions on buildings, all five
   add-ons (faults in four fixed), Dismount (the men keep their lances in hand, open in
   `ROADMAP.md`), the testudo in place of Spear Wall, a widened town and castle, a joined action, Light Bake. **Seen in
-  M2TWEOP, 2026-12-25**: the generated testudo, two rows and three, men and dwarves.
+  M2TWEOP, 2026-12-25**: the generated testudo, two rows and three, men and dwarves; its settings since 2026-12-26 (archive).
 - **Reports #23 and #24**: a faction brought into a mod on M2EX's text models.
 - Three suggestions from skorpio10 (pivot axis, bones in the animation editor, texture
   names and folders); PR #2 and #3; undo brings the compiled text back.

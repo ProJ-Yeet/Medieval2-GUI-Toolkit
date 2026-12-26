@@ -182,6 +182,7 @@ Battle models: the modeldb, the 3D viewer, animations, textures, sprites.
 | POST | `/api/model/skeleton/kit_plan`<br>`/api/model/skeleton/kit_preview`<br>`/api/model/skeleton/kit_apply` | a new skeleton kitbashed from a base, other skeletons' slots and cleared slots |
 | POST | `/api/stretch/plan`<br>`/api/stretch/start`<br>`/api/stretch/status`<br>`/api/stretch/stop` | 141: battle settlements made wider, built first, then written as one job |
 | POST | `/api/testudo/plan`<br>`/api/testudo/apply`<br>`/api/testudo/preview` | a shield wall and a roof of shields for the units picked, one job |
+| POST | `/api/testudo/settings` | the numbers every testudo of the mod shares, for the units that have one already |
 | POST | `/api/packs/duplicates/apply` | 101h: the chosen copies and merged paths, one logged job |
 | POST | `/api/packs/compact`<br>`/api/packs/forget` | 85: the animation packs written again holding only what is played, as a logged job |
 | POST | `/api/sprites/...` |  |

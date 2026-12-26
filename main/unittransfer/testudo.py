@@ -23,7 +23,9 @@ How it is had (``MODES``), by what the game it runs on can do
 
 What it adds against arrows is the formation's in every engine: men copy
 their armour, skill and shield as a battle loads, so raising those on an entry
-later does nothing for men already on the field.
+later does nothing for men already on the field. Morale and the bonus against
+cavalry are read from the entry all through a battle, so the second entry of
+``eop_new`` can have its own (``RULES``).
 """
 from __future__ import annotations
 
@@ -48,6 +50,15 @@ ART = Path(__file__).parent / "data" / "testudo"
 MISSILES = {"eop_new": {"phalanx_missiles": 4}, "eop_wall": {"shield_wall_missiles": 8},
             "ex": {"sides_flank": 12, "sides_top": 9, "roof_flank": 4, "roof_top": 12}}
 MOST = 63
+#: what else every testudo of a mod shares: the usual number, the least and the
+#: most. The AI's use of it and how many seconds it holds on after the last
+#: arrow, light fire and heavy, are the script's settings; the clone's are
+#: added to the unit's own in its second entry; M2EX's are in battle_config.xml:
+#: how many of a hundred a charge still kills, and points of defence in melee,
+#: both only where the shields are
+RULES = {"eop_new": {"ai_uses_it": (1, 0, 1), "hold_light": (30, 5, 600), "hold_heavy": (60, 5, 600),
+                     "clone_morale": (0, 0, 20), "clone_cavalry": (0, 0, 20)},
+         "ex": {"charge_deaths": (50, 0, 100), "melee_defence": (4, 0, 63)}}
 #: an engine with a testudo of its own reads these from battle_config.xml
 EX_MARK = b"roof-only"
 
@@ -98,17 +109,23 @@ class TestudoError(ValueError):
 # --------------------------------------------------------------- what is there
 def ex_engine(mod) -> str:
     """The name of an M2EX beside this mod whose engine has a testudo, or ""."""
+    return _ex(mod)[0]
+
+
+def _ex(mod) -> Tuple[str, List[str]]:
+    """:func:`ex_engine`, and which of ``RULES`` it reads."""
     try:
         exes = [p for p in scriptcompat.game_root(mod).glob("*.exe") if "m2ex" in p.name.lower()]
     except OSError:
-        return ""
+        return "", []
     for p in sorted(exes, key=lambda q: "testudo" not in q.name.lower()):
         try:
-            if EX_MARK in p.read_bytes():
-                return p.name
+            blob = p.read_bytes()
         except OSError:
             continue
-    return ""
+        if EX_MARK in blob:
+            return p.name, [k for k in RULES["ex"] if k.replace("_", "-").encode() in blob]
+    return "", []
 
 
 def plugin(mod) -> Optional[Path]:
@@ -133,6 +150,76 @@ def numbers_now(mod) -> Dict[str, Dict[str, int]]:
         if m:
             out["ex"][a + "_flank"], out["ex"][a + "_top"] = (min(int(x), MOST) for x in m.groups())
     return out
+
+
+def _config_now(mod) -> str:
+    p = Path(mod.data) / "battle_config.xml"
+    return p.read_bytes().decode("latin-1") if p.is_file() else ""
+
+
+def _clones(mod) -> List[tuple]:
+    """Each unit with a second entry for its testudo, and that entry."""
+    by = {u.type: u for u in mod.edu.units}
+    return [(u, by[u.type + SUFFIX]) for u in mod.edu.units if u.type + SUFFIX in by and _has(u)]
+
+
+def used(mod) -> List[str]:
+    """The ways the units of this mod have their testudo by now."""
+    two = {u.type for u, _c in _clones(mod)}
+    found = set()
+    for u in mod.edu.units:
+        has = {a.lower() for a in u.attributes}
+        if "testudo_wall" in has:
+            found.add("eop_wall")
+        elif "testudo" in has:
+            found.add("eop_new" if u.type in two else "ex")
+    return [m for m in MODES if m in found]
+
+
+def _effects(raw: str) -> List[list]:
+    """mount_effect as [kind, number], in its order."""
+    return [[a.strip(), int(b.replace(" ", ""))] for a, b in re.findall(r"([^,+-]+?)\s*([+-]\s*\d+)", _field(raw, "mount_effect"))]
+
+
+def _morale(raw: str) -> int:
+    m = re.match(r"-?\d+", _field(raw, "stat_mental"))
+    return int(m.group()) if m else 0
+
+
+def rules_now(mod) -> Dict[str, Dict[str, dict]]:
+    """:data:`RULES` as this mod has them by now, those of M2EX only where its
+    engine reads them: {way: {name: {value, least, most}}}."""
+    out = {way: {k: {"value": v, "least": a, "most": b} for k, (v, a, b) in rows.items()} for way, rows in RULES.items()}
+
+    def put(way, k, v):
+        row = out[way][k]
+        row["value"] = max(row["least"], min(row["most"], int(v)))
+    if plugin(mod):
+        for p in (q for q in luascan.eop_scripts(mod) if q.name.lower() == "testudo_settings.lua"):
+            for k, v in _lua_rules(p.read_text(encoding="utf-8", errors="replace")).items():
+                put("eop_new", k, v)
+    pairs = _clones(mod)
+    if pairs:
+        own, clone = (x.raw for x in pairs[0])
+        put("eop_new", "clone_morale", _morale(clone) - _morale(own))
+        put("eop_new", "clone_cavalry", dict(_effects(clone)).get("horse", 0) - dict(_effects(own)).get("horse", 0))
+    reads = _ex(mod)[1]
+    out["ex"] = {k: v for k, v in out["ex"].items() if k in reads}
+    for k, v in _config_rules(_config_now(mod)).items():
+        if k in out["ex"]:
+            put("ex", k, v)
+    return out
+
+
+def _lua_rules(text: str) -> Dict[str, int]:
+    return {k: {"true": 1, "false": 0}.get(v) if k == "ai_uses_it" else int(v)
+            for k, v in re.findall(r"(?m)^\s*(ai_uses_it|hold_light|hold_heavy)\s*=\s*(true|false|\d+)", text)
+            if (k == "ai_uses_it") == (not v.isdigit())}
+
+
+def _config_rules(text: str) -> Dict[str, int]:
+    m = re.search(r"<testudo>.*?</testudo>", text, re.S)
+    return {k.replace("-", "_"): int(v) for k, v in re.findall(r"<(charge-deaths|melee-defence)>\s*(\d+)", m.group() if m else "")}
 
 
 def _brace_ready(unit) -> str:
@@ -172,7 +259,7 @@ def overview(mod) -> dict:
                       "factions": u.ownership, "why": why, "has": _has(u)})
     ex, script = ex_engine(mod), plugin(mod)
     return {"units": units, "ex_engine": ex, "eop": script is not None,
-            "missiles": numbers_now(mod), "count": len(mod.edu.units), "most_units": educeil.MAX_UNITS}
+            "missiles": numbers_now(mod), "rules": rules_now(mod), "used": used(mod), "count": len(mod.edu.units), "most_units": educeil.MAX_UNITS}
 
 
 # ------------------------------------------------------------------- one unit
@@ -445,13 +532,34 @@ def _entry_for(unit, mode: str, names: Dict[str, str], spacing: Tuple[float, flo
     return raw, notes, second
 
 
-def _settings_lua(old: str, names: Dict[str, str], numbers: Dict[str, int]) -> str:
+def _clone_stats(clone: str, own: str, morale: int, cavalry: int) -> str:
+    """The second entry with the unit's own morale and bonus against cavalry
+    and this much more. From the unit's own each time, so nothing piles up."""
+    mental = _field(own, "stat_mental")
+    if mental:
+        clone = edu_mod.set_field(clone, "stat_mental", re.sub(r"^-?\d+", str(min(MOST, _morale(own) + morale)), mental))
+    rows = _effects(own)
+    if cavalry:
+        rows = [[k, v + cavalry] for k, v in rows]
+        rows += [[k, cavalry] for k in ("horse", "camel", "elephant") if k not in [r[0] for r in rows]][:max(0, 3 - len(rows))]
+    if not rows:
+        return edu_mod.remove_field(clone, "mount_effect") if _field(clone, "mount_effect") else clone
+    words = ", ".join(f"{k} {v:+d}" for k, v in rows)
+    if _field(clone, "mount_effect"):
+        return edu_mod.set_field(clone, "mount_effect", words)
+    return edu_mod.set_field_before(clone, "mount_effect", words, ("attributes",))
+
+
+def _settings_lua(old: str, names: Dict[str, str], numbers: Dict[str, int], rules: Optional[Dict[str, int]] = None) -> str:
     """testudo_settings.lua with these units and numbers added to what it had."""
     have = {a.replace('\\"', '"'): b.replace('\\"', '"')
             for a, b in re.findall(r'\["((?:[^"\\]|\\.)*)"\]\s*=\s*"((?:[^"\\]|\\.)*)"', old)}
     have.update(names)
     n = {k: int(v) for k, v in re.findall(r"(?m)^\s*(\w+_missiles)\s*=\s*(\d+)", old)}
     n.update({k: v for k, v in numbers.items() if k.endswith("_missiles")})
+    r = {**_lua_rules(old), **{k: v for k, v in (rules or {}).items() if k in ("ai_uses_it", "hold_light", "hold_heavy")}}
+    ai = [f"    ai_uses_it = {'true' if r['ai_uses_it'] else 'false'},"] if "ai_uses_it" in r else []
+    hold = [f"    {k} = {r[k]}," for k in ("hold_light", "hold_heavy") if k in r]
 
     def q(t: str) -> str:
         return '"' + t.replace("\\", "\\\\").replace('"', '\\"') + '"'
@@ -460,11 +568,14 @@ def _settings_lua(old: str, names: Dict[str, str], numbers: Dict[str, int]) -> s
          "return {",
          "    -- added against missiles, for every unit in that formation, not the testudo's alone",
          *[f"    {k} = {v}," for k, v in sorted(n.items())],
+         *(["    -- the AI forms it when it is shot at", *ai] if ai else []),
+         *(["    -- seconds the AI holds it after the last arrow: one unit shooting, and three or more", *hold] if hold else []),
          "    -- what the button calls it, by unit",
          "    names = {", *[f"        [{q(a)}] = {q(b)}," for a, b in sorted(have.items())], "    },", "}", ""])
 
 
-def _script(mod, mode: str, names: Dict[str, str], numbers: Dict[str, int], notes: List[str]) -> List[Tuple[Path, bytes]]:
+def _script(mod, mode: str, names: Dict[str, str], numbers: Dict[str, int], notes: List[str],
+            rules: Optional[Dict[str, int]] = None) -> List[Tuple[Path, bytes]]:
     """The script, its settings and pictures, and the line that starts it."""
     main = plugin(mod)
     if main is None:
@@ -490,7 +601,7 @@ def _script(mod, mode: str, names: Dict[str, str], numbers: Dict[str, int], note
     if mode != "ex":
         at = here.with_name(here.stem + "_settings.lua")
         old = at.read_text(encoding="utf-8") if at.is_file() else ""
-        out.append((at, _settings_lua(old, names, numbers).encode("utf-8")))
+        out.append((at, _settings_lua(old, names, numbers, rules).encode("utf-8")))
     images = main.parent.parent / "images" if main.parent.name.lower() == "eopscripts" else None
     if images is None:
         images = Path(mod.root) / "eopData" / "images"
@@ -502,16 +613,18 @@ def _script(mod, mode: str, names: Dict[str, str], numbers: Dict[str, int], note
     return out
 
 
-def _ex_files(mod, numbers: Dict[str, int], name: str, notes: List[str]) -> List[Tuple[str, bytes]]:
-    """battle_config.xml with the testudo's numbers, battle.txt with its words."""
-    data, out = Path(mod.data), []
-    rel = "battle_config.xml"
+def _ex_config(mod, numbers: Dict[str, int], rules: Dict[str, int]) -> Tuple[str, bytes]:
+    """battle_config.xml with the testudo's numbers. Those of ``RULES`` not
+    given stay as the file has them; one the engine does not read is not added."""
+    data, rel = Path(mod.data), "battle_config.xml"
     p = data / rel
     blob = p.read_bytes() if p.is_file() else gamepack.read_bytes(rel, scriptcompat.game_root(mod))
     if blob is None or b"</combat-balancing>" not in blob:
         raise TestudoError(_i18n.msg("eng.testudo.no_battle_config", "no battle_config.xml with a combat-balancing part to put the numbers in"))
     text = blob.decode("latin-1")
     nl = "\r\n" if "\r\n" in text else "\n"
+    reads = _ex(mod)[1]
+    more = {**_config_rules(text), **{k: v for k, v in rules.items() if k in reads}}
     text = re.sub(r"[ \t]*<!-- the testudo's own defence.*?-->\s*?\n(?=\s*<testudo>)", "", text, flags=re.S)
     text = re.sub(r"[ \t]*<testudo>.*?</testudo>[ \t]*\r?\n", "", text, flags=re.S)
     rows = ["        <!-- the testudo's own defence against missiles; each point is worth one of armour.",
@@ -519,11 +632,23 @@ def _ex_files(mod, numbers: Dict[str, int], name: str, notes: List[str]) -> List
     for tag, a in (("side-shields", "sides"), ("roof-only", "roof")):
         rows += [f"            <{tag}>", f"                <flank>{numbers[a + '_flank']}</flank>",
                  f"                <top>{numbers[a + '_top']}</top>", f"            </{tag}>"]
+    if "charge_deaths" in more:
+        rows += ["            <!-- of a hundred men a charge would kill, how many it kills where the shields are: in front, and at the",
+                 "                 sides with side shields. 100: no protection -->",
+                 f"            <charge-deaths>{more['charge_deaths']}</charge-deaths>"]
+    if "melee_defence" in more:
+        rows += ["            <!-- points of defence in melee on the same sides, on no unit card. 0: none -->",
+                 f"            <melee-defence>{more['melee_defence']}</melee-defence>"]
     rows.append("        </testudo>")
     i = text.rindex("</combat-balancing>")
     i = text.rfind("\n", 0, i) + 1
-    out.append((rel, (text[:i] + nl.join(rows) + nl + text[i:]).encode("latin-1")))
-    p = data / "text" / "battle.txt"
+    return rel, (text[:i] + nl.join(rows) + nl + text[i:]).encode("latin-1")
+
+
+def _ex_files(mod, numbers: Dict[str, int], rules: Dict[str, int], name: str, notes: List[str]) -> List[Tuple[str, bytes]]:
+    """battle_config.xml with the testudo's numbers, battle.txt with its words."""
+    out = [_ex_config(mod, numbers, rules)]
+    p = Path(mod.data) / "text" / "battle.txt"
     if p.is_file():
         t = p.read_bytes().decode("utf-16")
         nl = "\r\n" if "\r\n" in t else "\n"
@@ -574,9 +699,20 @@ def options_of(body: dict) -> dict:
         if not 0 <= v <= MOST:
             raise TestudoError(_i18n.msg("eng.testudo.bad_number", "what it adds against arrows is a whole number from 0 to {most}", most=MOST))
         numbers[k] = v
+    rules, asked = {}, body.get("rules") if isinstance(body.get("rules"), dict) else {}
+    for k, (_usual, least, most) in RULES.get(mode, {}).items():
+        if asked.get(k) in (None, ""):
+            continue
+        try:
+            v = int(asked[k])
+        except (TypeError, ValueError):
+            v = least - 1
+        if not least <= v <= most:
+            raise TestudoError(_i18n.msg("eng.testudo.bad_rule", "{name}: a whole number from {least} to {most}", name=k.replace("_", " "), least=least, most=most))
+        rules[k] = v
     name = re.sub(r"[\r\n{}\[\]\"\\]+", " ", str(body.get("name") or "")).strip()[:40] or "Testudo"
     return {"how": mode, "tiers": tiers, "body": skeleton, "sides": bool(body.get("sides")) and mode == "ex",
-            "missiles": numbers, "name": name}
+            "missiles": numbers, "given": {k: v for k, v in numbers.items() if given.get(k) not in (None, "")}, "rules": rules, "name": name}
 
 
 def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
@@ -597,6 +733,7 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
     skels_taken = {e.name.lower() for e in packs.skels.entries} | set(casanim.skeleton_types(mod.data))
     p = animkit.KitPlan(mod=mod)
     new_entries, blocks, seconds, skeletons = [], {}, [], []
+    now = rules_now(mod)["eop_new"] if mode == "eop_new" else {}
     for u in picked:
         made = Made(mod, packs, u, opt["tiers"], opt["body"], opt["sides"])
         name = _free(f"MTW2_Testudo_{_slug(u.type)}", skels_taken)
@@ -626,6 +763,9 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
                 p.extra_files.append((to.replace("\\", "/"), blob))
             new_entries.append(modeldb.parse_entry_text(raw))
         block, notes, second = _entry_for(u, mode, renamed, made.spacing)
+        if second:
+            second = _clone_stats(second, block, opt["rules"].get("clone_morale", now["clone_morale"]["value"]),
+                                  opt["rules"].get("clone_cavalry", now["clone_cavalry"]["value"]))
         blocks[u.type] = block
         if second:
             seconds.append(second)
@@ -642,12 +782,7 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
     if seconds:
         nl = "\r\n" if "\r\n" in text else "\n"
         text = text.rstrip("\r\n") + nl + "".join(seconds)
-    # read, the file has bare line ends; written so, the game stops reading it
-    # at the first mount_effect of two kinds, and every unit after it is gone
-    text = text.replace("\r\n", "\n")
-    if b"\r\n" in Path(mod.edu_path).read_bytes():
-        text = text.replace("\n", "\r\n")
-    p.extra_files.insert(0, ("export_descr_unit.txt", text.encode(edu_mod.ENCODING)))
+    p.extra_files.insert(0, ("export_descr_unit.txt", _edu_bytes(mod, text)))
     was = list(db.entries)
     try:
         db.entries = was + new_entries
@@ -656,12 +791,49 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
         db.entries = was
     p.entry = new_entries[0].name
     if mode == "ex":
-        p.extra_files += _ex_files(mod, opt["missiles"], opt["name"], p.notes)
+        p.extra_files += _ex_files(mod, opt["missiles"], opt["rules"], opt["name"], p.notes)
     if mode != "vanilla":
-        p.outside += _script(mod, mode, {u.type: opt["name"] for u in picked}, opt["missiles"], p.notes)
+        p.outside += _script(mod, mode, {u.type: opt["name"] for u in picked}, opt["missiles"], p.notes, opt["rules"])
     how = {"vanilla": "in place of Spear Wall", "eop_new": "an ability of its own, M2TWEOP",
            "eop_wall": "in place of Shield Wall, M2TWEOP", "ex": "M2EX's own" + (", with side shields" if opt["sides"] else "")}[mode]
     p.headline = f"testudo in {mod.name} for {', '.join(units[:4])}{f' and {len(units) - 4} more' if len(units) > 4 else ''} ({how})"
+    return p
+
+
+def _edu_bytes(mod, text: str) -> bytes:
+    """Read, the unit file has bare line ends; written so, the game stops
+    reading it at the first mount_effect of two kinds, and every unit after it
+    is gone."""
+    text = text.replace("\r\n", "\n")
+    if b"\r\n" in Path(mod.edu_path).read_bytes():
+        text = text.replace("\n", "\r\n")
+    return text.encode(edu_mod.ENCODING)
+
+
+def settings(mod, opt: dict) -> scriptcompat.Plan:
+    """The numbers every testudo of the mod shares, written without giving one
+    to another unit. What is not given stays as the mod has it."""
+    mode, p = opt["how"], scriptcompat.Plan(mod)
+    if mode not in used(mod) or mode == "vanilla":
+        raise TestudoError(_i18n.msg("eng.testudo.not_used", "no unit of this mod has its testudo that way yet; the settings are written along with the first one"))
+    numbers = {**numbers_now(mod)[mode], **opt["given"]}
+
+    def put(path, blob):
+        if p.stored(path) != blob:
+            p.binary(path, blob)
+    if mode == "ex":
+        rel, blob = _ex_config(mod, numbers, opt["rules"])
+        put(Path(mod.data) / rel, blob)
+        return p
+    for path, blob in _script(mod, mode, {}, numbers, p.notes, opt["rules"]):
+        put(path, blob)
+    pairs = _clones(mod) if mode == "eop_new" else []
+    if pairs:
+        now = rules_now(mod)["eop_new"]
+        more = [opt["rules"].get(k, now[k]["value"]) for k in ("clone_morale", "clone_cavalry")]
+        new = {c.type: _clone_stats(c.raw, u.raw, *more) for u, c in pairs}
+        if any(new[c.type] != c.raw for _u, c in pairs):
+            put(Path(mod.edu_path), _edu_bytes(mod, mod.edu.preamble + "".join(new.get(u.type, u.raw) for u in mod.edu.units if not u.is_eop)))
     return p
 
 

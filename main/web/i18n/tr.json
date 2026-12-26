@@ -16125,5 +16125,20 @@
  "gl3d.no_why": "Tarayıcı herhangi bir neden belirtmedi.",
  "gl3d.cards": "Grafik kartı: {cards}",
  "gl3d.card": "{name}, sürücü {driver} ({date})",
- "gl3d.no_light": "Grafik kartı bu ışığın çizim kodunu kabul etmedi; bu yüzden model bu ışık olmadan çiziliyor. Belirtilen neden: {why}"
+ "gl3d.no_light": "Grafik kartı bu ışığın çizim kodunu kabul etmedi; bu yüzden model bu ışık olmadan çiziliyor. Belirtilen neden: {why}",
+ "eng.testudo.bad_rule": "{name}: {least} ile {most} arasında bir tam sayı",
+ "eng.testudo.not_used": "Bu moddaki hiçbir birim henüz bu şekilde testudo kullanmıyor; ayarlar ilk birimle birlikte yazılır",
+ "testudo.rule_ai": "Yapay zeka da ateş altında kalınca bunu kullanır",
+ "testudo.rule_charge_deaths": "Hücumun öldüreceği 100 kişiden yine de kaçını öldürdüğü",
+ "testudo.rule_clone_cavalry": "Testudo düzenindeyken süvariye karşı ek bonus",
+ "testudo.rule_clone_morale": "Testudo düzenindeyken ek moral",
+ "testudo.rule_hold_heavy": "Aynısı, üç veya daha fazla birim ateş ederken (saniye)",
+ "testudo.rule_hold_light": "Yapay zekanın son oktan sonra düzeni koruma süresi, bir birim ateş ederken (saniye)",
+ "testudo.rule_melee_defence": "Yakın dövüşte ek savunma; birim kartında görünmez",
+ "testudo.rules": "Diğer ayarlar",
+ "testudo.rules_eop": "Moddaki her testudo için geçerlidir. Moral ve bonus, birimin ikinci girdisine eklenir; bu nedenle yalnızca testudo düzenindeyken geçerli olur. Zırh, savunma becerisi ve kalkan bu yolla artırılamaz: savaş yüklenirken her asker bunları kopyalar.",
+ "testudo.rules_ex": "Moddaki her testudo için ve yalnızca kalkanların bulunduğu yerlerde geçerlidir: önde ve yan kalkanlar açıkken yanlarda. 100, hücuma karşı koruma olmadığını; 0, hücumun kimseyi öldürmediğini belirtir.",
+ "testudo.save": "Ayarları kaydet",
+ "testudo.save_title": "Bu sayıları, zaten testudosu olan birimler için yazar. Birim seçmek gerekmez ve Kayıttaki bir Geri Al işlemi bunu geri alır.",
+ "testudo.saved": "Ayarlar kaydedildi. Kayıttaki bir Geri Al işlemi bunları geri alır."
 }

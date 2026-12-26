@@ -16828,5 +16828,20 @@
  "gl3d.no_why": "Le navigateur n’a indiqué aucune raison.",
  "gl3d.cards": "Carte graphique : {cards}",
  "gl3d.card": "{name}, pilote {driver} ({date})",
- "gl3d.no_light": "La carte graphique n’a pas accepté le code d’affichage de cette lumière, donc le modèle est affiché sans elle. Raison indiquée : {why}"
+ "gl3d.no_light": "La carte graphique n’a pas accepté le code d’affichage de cette lumière, donc le modèle est affiché sans elle. Raison indiquée : {why}",
+ "eng.testudo.bad_rule": "{name} : un nombre entier de {least} à {most}",
+ "eng.testudo.not_used": "aucune unité de ce mod n'a encore sa testudo de cette façon ; les paramètres sont écrits avec la première",
+ "testudo.rule_ai": "L'IA l'utilise aussi lorsqu'elle est prise pour cible",
+ "testudo.rule_charge_deaths": "Sur 100 hommes qu'une charge tuerait, combien elle en tue encore",
+ "testudo.rule_clone_cavalry": "Bonus supplémentaire contre la cavalerie en formation",
+ "testudo.rule_clone_morale": "Moral supplémentaire en formation",
+ "testudo.rule_hold_heavy": "Idem, quand trois unités ou plus tirent (secondes)",
+ "testudo.rule_hold_light": "L'IA la maintient après la dernière flèche, quand une unité tire (secondes)",
+ "testudo.rule_melee_defence": "Défense supplémentaire en mêlée, non affichée sur la fiche de l'unité",
+ "testudo.rules": "D'autres paramètres",
+ "testudo.rules_eop": "Pour chaque testudo du mod. Le moral et le bonus sont ajoutés à la deuxième entrée de l'unité, qui ne les a donc qu'en formation. Il est impossible d'augmenter ainsi l'armure, la compétence de défense ou le bouclier : chaque soldat les copie au chargement de la bataille.",
+ "testudo.rules_ex": "Pour chaque testudo du mod, uniquement là où sont ses boucliers : devant, et sur les côtés avec les boucliers latéraux activés. 100 signifie aucune protection contre une charge, 0 une charge qui ne tue personne.",
+ "testudo.save": "Enregistrer les paramètres",
+ "testudo.save_title": "Enregistre ces valeurs pour les unités qui ont déjà une testudo. Aucune unité n'a besoin d'être sélectionnée, et une annulation dans le journal permet de revenir en arrière.",
+ "testudo.saved": "Paramètres enregistrés. Une annulation dans le journal permet de revenir en arrière."
 }

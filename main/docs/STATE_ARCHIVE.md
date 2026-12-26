@@ -15,6 +15,25 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-26: the testudo's settings in its window
+
+The numbers every testudo of a mod shares can be changed in the window, and **Save settings**
+writes them for the units that have one already, with no unit picked (`testudo.settings`, one
+job in the Log, one Undo). Before this a number could only be set along with another unit, and
+giving one rewrote the `<testudo>` part of `battle_config.xml` whole, so a charge number put in
+by hand was lost; it is kept now.
+
+- **M2TWEOP**: whether the AI uses it and how long it holds on after the last arrow, one unit
+  shooting or three, go in `testudo_settings.lua`; the script with that rule came in with them
+  (seen in battles, a siege and a campaign battle on DaC the same day). Morale and a bonus
+  against cavalry go on the second entry, so they come and go with the formation. Armour,
+  defence skill and shield cannot: every man copies those as the battle loads. A unit whose
+  shield wall is its testudo is left alone by the AI, which would not get it out again.
+- **M2EX**: how many of a hundred a charge still kills, and points of defence in melee, in
+  `battle_config.xml`. An engine is offered only what its exe names.
+- Suites: `test_testudo_settings` (no game needed) and `test_testudo_ai` (the script in a
+  make-believe battle). The extra morale and cavalry numbers are not seen in a battle yet.
+
 ## 2026-12-26: a blank 3D view says why
 
 The user: two people saw no models in the toolkit where the user's own PC drew them, in

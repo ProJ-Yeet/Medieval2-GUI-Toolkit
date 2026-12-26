@@ -17529,5 +17529,20 @@
  "gl3d.no_why": "Przeglądarka nie podała powodu.",
  "gl3d.cards": "Karta graficzna: {cards}",
  "gl3d.card": "{name}, sterownik {driver} ({date})",
- "gl3d.no_light": "Karta graficzna nie przyjęła kodu rysującego to światło, więc model jest rysowany bez niego. Podany powód: {why}"
+ "gl3d.no_light": "Karta graficzna nie przyjęła kodu rysującego to światło, więc model jest rysowany bez niego. Podany powód: {why}",
+ "eng.testudo.bad_rule": "{name}: liczba całkowita od {least} do {most}",
+ "eng.testudo.not_used": "żadna jednostka tego moda nie ma jeszcze testudo w ten sposób; ustawienia zostaną zapisane razem z pierwszą",
+ "testudo.rule_ai": "SI też jej używa, gdy jest ostrzeliwana",
+ "testudo.rule_charge_deaths": "Ilu ze 100 ludzi, których zabiłaby szarża, nadal zabija",
+ "testudo.rule_clone_cavalry": "Dodatkowa premia przeciw kawalerii w szyku",
+ "testudo.rule_clone_morale": "Dodatkowe morale w szyku",
+ "testudo.rule_hold_heavy": "Tak samo, gdy strzelają co najmniej trzy jednostki (sekundy)",
+ "testudo.rule_hold_light": "Jak długo SI utrzymuje szyk po ostatniej strzale, gdy strzela jedna jednostka (sekundy)",
+ "testudo.rule_melee_defence": "Dodatkowa obrona w walce wręcz, niewidoczna na karcie jednostki",
+ "testudo.rules": "Więcej ustawień",
+ "testudo.rules_eop": "Dla każdego testudo w modzie. Morale i premia trafiają do drugiego wpisu jednostki, więc jednostka ma je tylko w szyku. Nie da się w ten sposób zwiększyć pancerza, umiejętności obrony ani tarczy: każdy żołnierz kopiuje te wartości podczas wczytywania bitwy.",
+ "testudo.rules_ex": "Dla każdego testudo w modzie, tylko tam, gdzie są jego tarcze: z przodu, a przy włączonych tarczach bocznych także po bokach. 100 oznacza brak ochrony przed szarżą, 0 oznacza, że szarża nikogo nie zabija.",
+ "testudo.save": "Zapisz ustawienia",
+ "testudo.save_title": "Zapisuje te wartości dla jednostek, które już mają testudo. Nie trzeba wybierać żadnej jednostki, a jedno cofnięcie w dzienniku usunie zmianę.",
+ "testudo.saved": "Ustawienia zapisane. Jedno cofnięcie w dzienniku usunie zmianę."
 }

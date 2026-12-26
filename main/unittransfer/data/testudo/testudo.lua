@@ -31,6 +31,8 @@ local fought, settled = 0, false  -- ticks of the battle itself, the first few c
 local fresh = {}                  -- by unit ID: ticks since the button put a unit in testudo during the battle
 local tidied = 0                  -- times units were taken out of the phalanx a battle puts them in as it loads
 
+local minds, ticks = {}, 0        -- the AI's units, by unit ID: what think() remembers of each; and ticks of the battle itself
+
 local function load()
     if formed then return true end
     local num = M2TWEOPDU.getEduEntryNum()
@@ -110,6 +112,7 @@ local function start()
     active = true
     canForm(true)
     looks, tidied, fought, settled, fresh, inWall, leaving = 0, 0, 0, false, {}, {}, {}
+    minds, ticks = {}, 0
     -- what a formation adds against missiles is one number for every unit in that formation
     if next(single) and M2TWEOP.setShieldWallMissileDefense then M2TWEOP.setShieldWallMissileDefense(SET.shield_wall_missiles or 8) end
     if next(own) and SET.phalanx_missiles and M2TWEOP.setPhalanxMissileDefense then M2TWEOP.setPhalanxMissileDefense(SET.phalanx_missiles) end
@@ -228,6 +231,159 @@ local function look()
     end)
 end
 
+-- The AI never presses the button by itself, so this does it for its units, by one rule: under fire and with no enemy near, form up;
+-- with an enemy near, in a fight or no longer shot at, break up. A unit that runs at its enemy, as the AI's do, is slowed to a walk while
+-- it is formed and let run again after. It looks once a second. look() does the rest, as for a player.
+local SECOND, BRACING = 15, 22                 -- ticks; unitStatus
+local FORM_CLEAR, BREAK_NEAR = 45, 25          -- metres to the nearest enemy: on the move it forms only if he is farther than the first; it
+                                               -- breaks up once he is nearer than the second, and standing it forms as long as he is not
+local HOLD_LIGHT, HOLD_HEAVY = SET.hold_light or 30, SET.hold_heavy or 60   -- seconds it stays formed after the last shot: one unit shooting at it, or HEAVY and more
+local HEAVY, SHOT_FROM = 3, 200                -- units; metres
+local FIRING, RELOADING = 8, 9                 -- unitStatus
+local REST, FEWEST = 5, 20                     -- seconds before it forms again; men it needs
+
+-- the player's units by ID, and nil if it cannot be told who the player is: then nothing is done for anyone
+local function playersUnits()
+    local battle, his, known = M2TW.battle, {}, false
+    for i = 0, (battle.playerArmyNum or 0) - 1 do
+        local army = battle:getPlayerArmy(i)
+        for u = 0, army and army.numOfUnits - 1 or -1 do
+            local un = army:getUnit(u)
+            if un then his[un.ID], known = true, true end
+        end
+    end
+    return known and his or nil
+end
+
+local function isAi(army)
+    local faction = army.faction
+    if not faction then return false end
+    return faction.isPlayerControlled == 0 or faction.isPlayerControlled == false
+end
+
+local function shotAt(un)
+    local v = un:isUnderFire()
+    return v ~= nil and v ~= false and v ~= 0
+end
+
+local function gone(status)
+    return status == 13 or status == 18 or status == 19 or status == 21    -- routing, dead, leaving, left
+end
+
+-- How many enemy units are shooting at it. The game says "under fire" only of a unit whose blood was drawn, and under a good roof that is
+-- seldom, so the archers are looked at as well: one that shoots, from no farther than bows reach, is taken to shoot at the unit nearest to it.
+local function shooters(un, own_side)
+    local battle, n = M2TW.battle, 0
+    for s = 1, battle.sidesNum do
+        local side = s ~= own_side and battle.sides[s]
+        for a = 0, side and side.battleArmyNum - 1 or -1 do
+            local bArmy = side:getBattleArmy(a)
+            local army = bArmy and bArmy.army
+            for u = 0, army and army.numOfUnits - 1 or -1 do
+                local foe = army:getUnit(u)
+                local status = foe and foe:getActionStatusInt()
+                if status == FIRING or status == RELOADING then
+                    local best, least = nil, SHOT_FROM * SHOT_FROM
+                    local mine = battle.sides[own_side]
+                    for b = 0, mine.battleArmyNum - 1 do
+                        local theirs = mine:getBattleArmy(b)
+                        theirs = theirs and theirs.army
+                        for v = 0, theirs and theirs.numOfUnits - 1 or -1 do
+                            local other = theirs:getUnit(v)
+                            if other and not gone(other:getActionStatusInt()) then
+                                local x, y = foe.battlePosX - other.battlePosX, foe.battlePosY - other.battlePosY
+                                if x * x + y * y < least then best, least = other.ID, x * x + y * y end
+                            end
+                        end
+                    end
+                    if best == un.ID then n = n + 1 end
+                end
+            end
+        end
+    end
+    return n
+end
+
+local function enemyWithin(un, own_side, reach)
+    local battle = M2TW.battle
+    for s = 1, battle.sidesNum do
+        local side = s ~= own_side and battle.sides[s]
+        for a = 0, side and side.battleArmyNum - 1 or -1 do
+            local bArmy = side:getBattleArmy(a)
+            local army = bArmy and bArmy.army
+            for u = 0, army and army.numOfUnits - 1 or -1 do
+                local foe = army:getUnit(u)
+                local status = foe and foe:getActionStatusInt()
+                if foe and not gone(status) then
+                    local x, y = foe.battlePosX - un.battlePosX, foe.battlePosY - un.battlePosY
+                    if x * x + y * y < reach * reach then return true end
+                end
+            end
+        end
+    end
+    return false
+end
+
+local function decide(un, side, now)
+    local mind = minds[un.ID]
+    if not mind then mind = {shot = -1000, changed = -1000, lost = 0, hold = HOLD_LIGHT}; minds[un.ID] = mind end
+    local hit, archers = shotAt(un), mind.formed and shooters(un, side) or 0
+    if hit or archers > 0 then
+        mind.shot = now
+        mind.hold = HOLD_LIGHT + (HOLD_HEAVY - HOLD_LIGHT) * math.min(1, math.max(0, archers - 1) / (HEAVY - 1))
+    end
+    local on, f, status = own[un.eduEntry.eduType] ~= nil, un:getFormation(), un:getActionStatusInt()
+    if mind.formed and not on and now - mind.changed > 2 then    -- the game took it out again: three times and it is left alone
+        mind.formed, mind.changed, mind.lost = false, now, mind.lost + 1
+    end
+    local busy = (status > MOVING and status ~= BRACING) or un:isEngaged() or un:isOnWalls()
+    local running = status == MOVING and un:isMovingFastSet()
+    if on then
+        if f == PHALANX and (busy or now - mind.shot > mind.hold or enemyWithin(un, side, BREAK_NEAR)) then
+            mind.formed, mind.changed = false, now
+            un:useSpecialAbility(false)
+            if mind.ran then un:setMovingFastSet(true) end
+            mind.ran = false
+            say("AI", "broke up")
+        elseif running then
+            un:setMovingFastSet(false)
+            mind.ran = true
+        end
+    elseif f ~= SHIELD_WALL and not busy and mind.lost < 3 and now - mind.shot < 2 and now - mind.changed >= REST
+        and (un.siegeEngineNum or 0) == 0 and (un.soldierCountBattleMap or FEWEST) >= FEWEST and not enemyWithin(un, side, status == MOVING and FORM_CLEAR or BREAK_NEAR) then
+        mind.formed, mind.changed, mind.ran = true, now, running
+        if running then un:setMovingFastSet(false) end
+        un:useSpecialAbility(false)
+        say("AI", "formed")
+    end
+end
+
+local function think()
+    if not active or SET.ai_uses_it == false or M2TW.battle.battleState ~= CONFLICT then return end
+    ticks = ticks + 1
+    if ticks % SECOND ~= 0 then return end
+    local battle, his = M2TW.battle, playersUnits()
+    if not his then
+        if ticks == SECOND then say("AI", "not used: the player's army was not found") end
+        return
+    end
+    for s = 1, battle.sidesNum do
+        local side = battle.sides[s]
+        for a = 0, side.battleArmyNum - 1 do
+            local bArmy = side:getBattleArmy(a)
+            local army = bArmy and bArmy.army
+            if army and isAi(army) then
+                for u = 0, army.numOfUnits - 1 do
+                    local un = army:getUnit(u)
+                    local t = un and un.eduEntry and un.eduEntry.eduType
+                    -- not one whose shield wall is the testudo (WALL): it would not get out of it again
+                    if t and (formed[t] or own[t]) and not hasHero(un) and not his[un.ID] then decide(un, s, ticks / SECOND) end
+                end
+            end
+        end
+    end
+end
+
 local function drawn()
     if active then
         local state = M2TW.battle.battleState
@@ -304,6 +460,7 @@ end
 after("onBattleDeploymentPhaseCommenced", start)
 after("onBattleConflictPhaseCommenced", start)
 after("onBattleTick", look)
+after("onBattleTick", think)
 after("onBattleFinished", function() finish(true) end)
 after("draw", drawn)
 after("draw", button)
