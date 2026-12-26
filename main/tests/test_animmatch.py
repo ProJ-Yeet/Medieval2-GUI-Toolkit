@@ -7,7 +7,8 @@
    ones, side for side.
 2. An action carried across: every joint both have turns in the world as it did, so the
    hands and feet are where they were, whatever bones lie between; the same skeleton
-   gives the same action back; one at half the size stands on the ground.
+   gives the same action back; one at half the size stands on the ground. A bone the
+   action holds off its rest all along sits where the new body has it.
 3. The installed mods' kinds of body, each on each: no left limb on a right one, no
    leg on an arm.
 """
@@ -22,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tests import _realmod  # noqa: E402
-from unittransfer import animmatch as M, animpack, casanim  # noqa: E402
+from unittransfer import animmatch as M, animpack, animslot, casanim  # noqa: E402
 
 ok = []
 
@@ -132,6 +133,22 @@ half, _g = M.carry(action(man), man, small, len(man.bones), M.match(man, small))
 big_, small_ = joints(action(man), man, 8), joints(half, small, 8)
 check("at half the size it goes half as far and stands on the ground", all(math.dist([v / 2 for v in big_[k]], small_[k]) < 2e-3 for k in ("bone_Lfoot", "bone_pelvis", "bone_Rhand")))
 check("no jump between keys: each turn goes the short way", all(sum(t.rot[k * 4 + c] * t.rot[k * 4 + 4 + c] for c in range(4)) > 0 for t in out.tracks if t.rot_keys > 1 for k in range(t.rot_keys - 1)))
+
+# 2026-12-26, seen in the game: a troll's skeleton rests its head 40 cm forward, its push holds it straight up
+hunched = skeleton([(n, pn, (0, .43, .40) if n == "bone_head" else tuple(v * 1.8 for v in o)) for n, pn, o in MAN])
+held = action(hunched)
+head = next(i for i, b in enumerate(MAN) if b[0] == "bone_head")
+held.tracks[head + 1].pos = array("f", [0, .07, -.40] * 9)
+AT = lambda a: [[a.tracks[head + 1].pivot[c] + (a.tracks[head + 1].pos[f * 3 + c] if a.tracks[head + 1].pos_keys else 0) for c in range(3)] for f in range(9)]
+for how, got in (("paired", M.carry(held, hunched, man, len(man.bones), M.match(hunched, man))[0]), ("by name", animslot.onto(held, man, len(man.bones))[0])):
+    check(f"a bone held off its rest all along sits at the new body's own rest ({how})", all(math.dist(p, (0, .24, 0)) < 1e-6 for p in AT(got)))
+held.tracks[head + 1].pos = array("f", [v for f in range(9) for v in (0, .07 + .01 * f, -.40)])
+for how, got in (("paired", M.carry(held, hunched, man, len(man.bones), M.match(hunched, man))[0]), ("by name", animslot.onto(held, man, len(man.bones))[0])):
+    up = [p[1] for p in AT(got)]
+    check(f"what it moves on top of that goes over, by the length of the bone ({how})", abs(up[0] - .24) < 1e-6 and abs(up[8] - up[0] - .08 * .24 / math.hypot(.43, .40)) < 1e-6)
+alike = action(man)
+alike.tracks[head + 1].pos = array("f", [0, .03, -.02] * 9)
+check("on a bone that rests in the same place it is kept as it was", all(math.dist(p, (0, .27, -.02)) < 1e-6 for a in (M.carry(alike, man, man, len(man.bones), M.match(man, man))[0], animslot.onto(alike, man, len(man.bones))[0]) for p in AT(a)))
 
 print("\n3) the installed mods' bodies")
 place = _realmod.mods() / "Divide_and_Conquer_EUR" / "data"

@@ -133,6 +133,23 @@ def on_frames(anim: casanim.Animation) -> casanim.Animation:
     return out
 
 
+def own_place(pos, was, now) -> array:
+    """A bone's position keys (offsets from its rest ``was``) for a body that
+    rests it at ``now``. Half of EUR's skeletons have actions that hold a bone
+    off its rest from first to last: a troll's rests its head 40 cm forward
+    and its push holds it straight up. That is how the troll is built, not a
+    movement, and carried over it pulled the head off a man (2026-12-26, seen
+    in the game). So what the action never comes back from stays behind, and
+    the movement goes over by the length of the bone. A bone that rests in the
+    same place keeps its keys."""
+    if not pos or math.dist(was, now) < 1e-3:
+        return array("f", pos)
+    keys = [pos[i:i + 3] for i in range(0, len(pos), 3)]
+    held = min(keys, key=lambda p: math.hypot(*p))
+    k = math.hypot(*now) / math.hypot(*was) if math.hypot(*was) > 0.03 else 1.0
+    return array("f", [(p[c] - held[c]) * k for p in keys for c in range(3)])
+
+
 def onto(anim: casanim.Animation, sk: animpack.PackedSkeleton, nq: int) -> Tuple[casanim.Animation, List[str]]:
     """``anim`` on ``sk``'s first ``nq`` bones, each bone's keys taken from the
     track of the same name (any case), its pivot the skeleton's own (over its
@@ -154,7 +171,7 @@ def onto(anim: casanim.Animation, sk: animpack.PackedSkeleton, nq: int) -> Tuple
             missing.append(bone.name)
         else:
             t.rot = array("f", src.rot)
-            t.pos = array("f", src.pos)
+            t.pos = own_place(src.pos, src.pivot, t.pivot) if b else array("f", src.pos)
         out.tracks.append(t)
     if len(missing) == nq:
         raise SlotError(_i18n.msg("eng.animslot.none_of_this_skeletons_bones_is", "none of this skeleton's {nq} bones is in {x}: it was made for another kind of skeleton (a horse's on a camel, say), and every bone would hold still", nq=nq, x=Path(anim.source).name or 'the animation'))
@@ -267,9 +284,10 @@ def reshape_anim(anim: casanim.Animation, shape: Dict[str, Tuple[float, float, f
     parents = [t.parent - 1 for t in tracks]
     k0 = _depth([t.pivot for t in tracks], parents)
     src_root = tuple(tracks[0].pivot)
-    for t in tracks:
+    for i, t in enumerate(tracks):
         if t.name.lower() in shape:
-            t.pivot = tuple(shape[t.name.lower()])
+            was, t.pivot = t.pivot, tuple(shape[t.name.lower()])
+            t.pos = own_place(t.pos, was, t.pivot) if i else t.pos
     k1 = _depth([t.pivot for t in tracks], parents)
     _move_root(tracks[0], src_root, k1 / k0 if k0 >= 0.1 and k1 >= 0.1 else 1.0)
     fit_rest(a, rest)

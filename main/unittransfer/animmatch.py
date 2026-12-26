@@ -250,7 +250,7 @@ def carry(anim: casanim.Animation, src, dst, count: int, pairs: Dict[int, int]) 
             t.rot = array("f", q.ravel().tolist())
             made.append(world[k])
             if i == 0 or _key(tracks[k].name) == _key(bone.name):
-                t.pos = array("f", tracks[k].pos)
+                t.pos = animslot.own_place(tracks[k].pos, tracks[k].pivot, t.pivot) if i else array("f", tracks[k].pos)
         out.tracks.append(t)
     # where the source points each limb: from a pair to the pair of the bone below
     at, here = _Body(src, len(tracks)).at, _Body(dst, count).at

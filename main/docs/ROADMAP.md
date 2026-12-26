@@ -1090,7 +1090,19 @@ the slots in categories with what is missing ("there is probably a list of essen
   six skeletons, in the first battle every regiment of both sides on one of them, spearmen with a
   skeleton of other bone names and horses with a camel's among them. With `charge_attack` and
   `charge_jump_attack` emptied past the check the game closed as the men charged, twice out of
-  twice. Not seen in the game: the rest of the list, a ladder, a siege crew.
+  twice.
+* Seen in sieges on both: walls taken by ladder and tower and left again the same way, a gate broken
+  by a ram, engines pushed, loaded and fired, all with a troll's, a dwarf's, a goblin's and a
+  bowman's actions. With `climb_up` emptied both games closed as the first men took the ladder;
+  M2EX without `climb_down` as they were sent down again.
+* Two faults the sieges showed. A troll's push put on a man pulled his head off his neck: its
+  skeleton rests the head 40 cm forward, the action holds it straight up, and the difference was
+  carried over. A bone held off its rest from first to last now sits at the new body's own rest
+  (`animslot.own_place`); 217 of Divide and Conquer's 430 skeletons have such an action. And a crew
+  without `push` was said to crash the game: it does not, in either; the men stand and slide along,
+  so the list now says that, also of crews that load but cannot push (Divide and Conquer's Dourhand
+  catapults). A catapult without its crew's loading actions still shoots.
+* Not seen in the game: the rest of the list.
 
 Seen in a battle in M2EX, on a throwaway mod made from the plain game: Highland Nobles with a
 changed idle and a taunt made from one pose in the empty `taunt_3`, Mailed Knights with a raised

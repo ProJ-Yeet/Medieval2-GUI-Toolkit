@@ -16809,7 +16809,6 @@
  "eng.slotneeds.charge": "le jeu plante quand l'unité charge",
  "eng.slotneeds.climb": "le jeu plante quand l'unité utilise une échelle",
  "eng.slotneeds.core": "le jeu plante dès que l'unité apparaît",
- "eng.slotneeds.crew": "le jeu plante quand l'équipage déplace son engin",
  "eng.slotneeds.fight": "le jeu plante quand l'unité se déplace en position de combat",
  "eng.slotneeds.missile": "le jeu plante quand l'unité tire",
  "eng.slotneeds.need": "l'unité glisse ou reste immobile au lieu de faire cette action",

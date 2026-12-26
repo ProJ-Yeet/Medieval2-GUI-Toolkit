@@ -17509,7 +17509,6 @@
  "eng.slotneeds.charge": "gra ulega awarii, gdy jednostka szarżuje",
  "eng.slotneeds.climb": "gra ulega awarii, gdy jednostka korzysta z drabiny",
  "eng.slotneeds.core": "gra ulega awarii, gdy tylko jednostka się pojawi",
- "eng.slotneeds.crew": "gra ulega awarii, gdy załoga porusza machiną",
  "eng.slotneeds.fight": "gra ulega awarii, gdy jednostka porusza się w postawie bojowej",
  "eng.slotneeds.missile": "gra ulega awarii, gdy jednostka strzela",
  "eng.slotneeds.need": "jednostka ślizga się lub stoi w miejscu zamiast wykonać tę akcję",

@@ -43,6 +43,9 @@ check("a horse needs a start, not a blow", names(N.missing(MOVE | S("charge"))) 
 blow = "eager_attack_centre_mid_a_stab"
 check("a blow and what it plays when blocked need each other",
       names(N.missing(MOVE | S(blow + "_success"))) == {blow + "_fail"} and names(N.missing(MOVE | S(blow + "_fail"))) == {blow + "_success"})
+check("a crew that loads but has no push slides along beside its engine: nothing the game crashes on",
+      {"push", "crew_stand_to_push"} <= names(N.missing(MOVE | S("crew_left crew_right")))
+      and not names(N.missing(MOVE | S("push pull carry_walk crew_left")), N.CRASH))
 check("a weapon's skeleton only follows: the core is all it needs", not N.missing(S("default stand_a_idle ready charge_attack")))
 
 print("\n2) before and after")

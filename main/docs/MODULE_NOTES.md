@@ -171,6 +171,9 @@ every module in [MODULES.md](MODULES.md).
   until the gap is shown to be real: `tests/test_slotneeds.py` holds them against the packs.
 - `animmatch.carry` - **before changing a turn.** It works in the world, so that a bone only one
   skeleton has costs nothing; a pair is a bone's place on the body, never its index.
+- `animslot.own_place` - **before carrying a bone's position keys to another skeleton.** They are
+  offsets from the rest of the skeleton they came from, and many actions hold a bone off that rest
+  all along: that part belongs to the old body, only what moves goes over.
 - `animedit._baked` with `keep` - **before saving a weapon's action.** Its first bone is the hand
   it hangs on, with keys of its own: it is not named in the edit and must keep moving.
 - `animloose.to_packed` - **before moving a man's hips sideways or ahead.** For every

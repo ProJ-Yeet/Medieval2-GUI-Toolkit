@@ -62,9 +62,11 @@ GROUPS = (
           ("climb_up", "climb_down", "stand_a_to_climb_down"),
           ("stand_a_to_climb_up", "climb_up_to_stand_a", "climb_down_to_stand_a")),
     Group("swim", _w("swim", "idle_to_swim"), ("swim",), ("swim_idle", "idle_to_swim", "swim_to_idle")),
-    Group("crew", _w("push"), ("crew_stand_to_push",), ("crew_stand", "push_to_crew_stand")),
-    Group("crew", _w("pull"), ("crew_stand_to_pull",), ("crew_stand", "pull_to_crew_stand")),
-    Group("crew", _w("carry_walk"), ("carry_stand_to_carry_walk",), ("carry_stand", "carry_walk_to_carry_stand")),
+    # a ram rolled to the gate and a trebuchet across a field with none of these: no crash, the men stand and
+    # slide beside it (2026-12-26, M2TWEOP and M2EX). Ladders and towers are carried with the plain walk
+    Group("crew", _w("push", "crew_left", "crew_right", "crew_rear"), (), ("crew_stand", "crew_stand_to_push", "push", "push_to_crew_stand")),
+    Group("crew", _w("pull"), (), ("crew_stand", "crew_stand_to_pull", "pull_to_crew_stand")),
+    Group("crew", _w("carry_walk"), (), ("carry_stand", "carry_stand_to_carry_walk", "carry_walk_to_carry_stand")),
     Group("brace", _w("intermediate_brace_advance"), ("intermediate_brace_stand_to_advance",)),
     Group("brace", _w("intermediate_brace_combat_jog"), ("intermediate_brace_stand_to_combat_jog",)),
 )
@@ -104,7 +106,6 @@ def why(group: str) -> str:
         "missile": _i18n.msg("eng.slotneeds.missile", "the game crashes when the unit shoots"),
         "climb": _i18n.msg("eng.slotneeds.climb", "the game crashes when the unit uses a ladder"),
         "swim": _i18n.msg("eng.slotneeds.swim", "the game crashes when the unit swims"),
-        "crew": _i18n.msg("eng.slotneeds.crew", "the game crashes when the crew moves its engine"),
         "brace": _i18n.msg("eng.slotneeds.brace", "the game crashes when the braced unit moves"),
         "blow": _i18n.msg("eng.slotneeds.blow", "the game crashes when the unit strikes this blow"),
         "blocked": _i18n.msg("eng.slotneeds.blocked", "the game crashes when this blow is blocked"),

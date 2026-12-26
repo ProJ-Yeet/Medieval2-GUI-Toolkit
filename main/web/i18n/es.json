@@ -17198,7 +17198,6 @@
  "eng.slotneeds.charge": "el juego se cierra por un error cuando la unidad carga",
  "eng.slotneeds.climb": "el juego se cierra por un error cuando la unidad usa una escalera",
  "eng.slotneeds.core": "el juego se cierra por un error en cuanto aparece la unidad",
- "eng.slotneeds.crew": "el juego se cierra por un error cuando la tripulación mueve su máquina de asedio",
  "eng.slotneeds.fight": "el juego se cierra por un error cuando la unidad se mueve en posición de combate",
  "eng.slotneeds.missile": "el juego se cierra por un error cuando la unidad dispara",
  "eng.slotneeds.need": "la unidad se desliza o se queda quieta en vez de hacer esta acción",

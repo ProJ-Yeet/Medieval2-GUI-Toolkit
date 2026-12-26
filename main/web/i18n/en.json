@@ -6234,7 +6234,6 @@
 "eng.slotneeds.charge": "the game crashes when the unit charges",
 "eng.slotneeds.climb": "the game crashes when the unit uses a ladder",
 "eng.slotneeds.core": "the game crashes as soon as the unit appears",
-"eng.slotneeds.crew": "the game crashes when the crew moves its engine",
 "eng.slotneeds.fight": "the game crashes when the unit moves ready to fight",
 "eng.slotneeds.missile": "the game crashes when the unit shoots",
 "eng.slotneeds.need": "the unit slides or stands still where this belongs",
