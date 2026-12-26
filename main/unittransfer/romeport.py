@@ -14,7 +14,8 @@ What becomes what:
   shield they do not, seen in the first battle: :func:`_hold` turns those;
 * **his movements** are a soldier's of the destination: every set of skeletons its own units
   use is offered, the one for the same weapons first (:func:`_moves`). Rome's animations stay
-  behind, so nothing is written into an animation pack;
+  behind, so nothing is written into an animation pack. A man on foot may be given his own
+  instead (:func:`_own`, phase Rome 7);
 * **a texture** is the same picture in a ``.texture``, named as the attachment sheet too (690
   of the plain game's 690 soldiers name one), with a flat normal map of its size;
 * **the unit's lines** keep their numbers; the words are Medieval II's (:func:`_block`);
@@ -36,13 +37,13 @@ import struct
 import threading
 from array import array
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from . import animpack, animview, cas, config, edu, factions, localization, mesh, meshwrite, modeldb, modeltext, rome, skelslots, sprites
+from . import animcross, animpack, animview, cas, config, edu, factions, localization, mesh, meshwrite, modeldb, modeltext, rome, skelslots, sprites
 from . import i18n as _i18n
 from .armbake import NORMAL_FLAT, STANDARD_BONES
 from .mod import Mod, ModDataError
@@ -189,6 +190,40 @@ def _moves(sets: List[dict], entry, mounted: str, shield: bool, pick: str, engin
                     "pick": chosen["id"], "choices": [{"id": r["id"], "label": label(r), "units": r["units"]} for r in fit]}
 
 
+def _base(row: dict, mounted: str) -> str:
+    """The destination's own skeleton a set of moves stands on: its name says the weapon."""
+    return row.get("base") or _row(row, mounted).primary_skeleton
+
+
+def _own(source: Mod, dest: Mod, entry, sets: List[dict], shown: dict, pick: str) -> Optional[dict]:
+    """Phase Rome 7: offer his own Rome animations, on copies of the skeletons the port would
+    have chosen; the set of moves when they are what was picked, else None. The second
+    skeleton (the sword he draws) is his too where both sides have one that can be built."""
+    best = next(r for r in sets if r["id"] == shown["choices"][0]["id"])
+    a = _row(best, "none")
+    him = entry.animations[0] if entry.animations else None
+    # (the field, his skeleton, the one it is copied onto)
+    pairs = [(f, getattr(him, f), getattr(a, f)) for f in ("primary_skeleton", "secondary_skeleton")] if him else []
+    can = [bool(donor and base) and animcross.buildable(source.data, dest.data, donor, base) for _f, donor, base in pairs]
+    if best["man"] != 1.0 or not can or not can[0]:
+        return None
+    shown["choices"].append({"id": "own", "units": best["units"], "label": _i18n.msg(
+        "eng.romeport.own_moves", "his own Rome animations, on {base}", base=shown["choices"][0]["label"])})
+    if pick != "own":
+        return None
+    shown["pick"] = "own"
+    tag = animcross.tag_of(_folder(source))
+    made = {f: animcross.build(source.data, dest.data, donor, base, tag) for (f, donor, base), yes in zip(pairs, can) if yes}
+    moved = replace(a, **{f: m.name for f, m in made.items()})
+    return {**best, "id": "own", "own": list(made.values()), "base": a.primary_skeleton,
+            "animations": [moved if x is a else x for x in best["animations"]]}
+
+
+def _folder(source: Mod) -> str:
+    """The name of the Medieval II mod a Rome unit is made into."""
+    return "Rome_" + re.sub(r"\W+", "_", "Total_War" if source.root == source.rome_root else source.name)
+
+
 def _choice(what: str, counts: Counter, wanted: Sequence[str], pick: str) -> dict:
     """A row for a mount or a missile: the pick, else the first of ``wanted`` the mod has,
     else the one most of its units use."""
@@ -261,14 +296,17 @@ def _missile(dest: Mod, name: str, thrown: bool, pick: str) -> dict:
 # ---------------------------------------------------------------------------
 # the files
 
-def _table(m: mesh.MeshFile, bow: bool) -> None:
+def _table(m: mesh.MeshFile, bow: bool, own: bool = False) -> None:
     """The bone table every soldier of Medieval II's carries, in place of the skeleton's own
     list: the game reads a bone's number in it as its slot (:data:`armbake.STANDARD_BONES`).
 
     A weapon goes from the hand to ``bone_weapon01`` and a shield from the hand to the
     forearm, as in every soldier of the plain game's: his weapon skeleton turns the first in
     his grip, and his moves are made for a shield strapped on. A string-bow skeleton takes
-    this table too: slot 20 is the bone its bow rides (:mod:`unittransfer.bowbones`)."""
+    this table too: slot 20 is the bone its bow rides (:mod:`unittransfer.bowbones`).
+
+    With his ``own`` Rome animations both stay in the hand: Rome's motion holds them, and a
+    weapon skeleton turning ``bone_weapon01`` would turn a pilum's point behind him."""
     at = {}
     for i, (n, _slot) in enumerate(STANDARD_BONES):
         at.setdefault(n, i)
@@ -276,7 +314,7 @@ def _table(m: mesh.MeshFile, bow: bool) -> None:
     ids = bytearray(m.bone_ids)
     for i in range(0, len(ids), 4):
         ids[i + 1], ids[i + 2] = to[ids[i + 1]], to[ids[i + 2]]
-    for g in m.groups:
+    for g in () if own else m.groups:
         hand = "bone_lhand" if g.name == "shield0" or (bow and g.name == "primaryactive0") else "bone_rhand"
         if g.name in rome.PARTS.values():
             for v in set(g.indices):
@@ -416,9 +454,9 @@ def _write(path: Path, body: bytes) -> None:
 def _model(source: Mod, dest: Mod, entry, row: dict, mounted: str, owners: Sequence[str], data: Path) -> modeldb.ModelEntry:
     """One battle model's files written under ``data``, and its ``.modeldb`` entry."""
     packs, _whose = animpack.packs_for(dest.data)
-    sk = packs.skeleton(_row(row, mounted).primary_skeleton)
+    sk = packs.skeleton(_base(row, mounted))
     models, lods, sheets, hold = [], [], [], {}
-    bow = _weapon(_row(row, mounted).primary_skeleton) == "bow"
+    bow, own = _weapon(_base(row, mounted)) == "bow", "own" in row
     for rel, _distance in entry.lods:
         src = factions.read_path(source, rel)
         if src is None:
@@ -429,9 +467,10 @@ def _model(source: Mod, dest: Mod, entry, row: dict, mounted: str, owners: Seque
             raise ModDataError(str(e)) from e
     _shield_named(models)
     for i, (m, (_rel, distance)) in enumerate(zip(models, entry.lods)):
-        hold = {**_hold(source, entry, m, bow), **hold}         # a part goes by the nearest model that has it
-        _turned(m, hold)
-        _table(m, bow)
+        if not own:                     # Medieval II's motion holds some things otherwise
+            hold = {**_hold(source, entry, m, bow), **hold}     # a part goes by the nearest model that has it
+            _turned(m, hold)
+        _table(m, bow, own)
         m.lod_name, m.format = f"characterlod{i}", "mesh"
         to = f"unit_models/{entry.name}_lod{i}.mesh"
         _write(data / to, meshwrite.write_mesh(m))
@@ -570,7 +609,10 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
         mounted = kind or "none"
         if name in [o.lower() for o in unit.officers] and not any(_row(r, mounted) for r in sets):
             mounted = "none"
-        row, shown = _moves(sets, entry, mounted, shield, str((picks.get("moves") or {}).get(name) or ""), engine)
+        wanted = str((picks.get("moves") or {}).get(name) or "")
+        row, shown = _moves(sets, entry, mounted, shield, wanted, engine)
+        if mounted == "none" and not engine:
+            row = _own(source, dest, entry, sets, shown, wanted) or row
         chosen.append((entry, row, mounted))
         out.moves.append(shown)
     missiles: Dict[str, str] = {}
@@ -580,10 +622,14 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
             shot = _missile(dest, name, stat[5].strip().lower() == "thrown", str((picks.get("missiles") or {}).get(name) or ""))
             missiles[key] = shot["pick"]
             out.missiles.append(shot)
-    pike = _weapon(_row(chosen[0][1], chosen[0][2]).primary_skeleton) == "pike"
+    pike = _weapon(_base(chosen[0][1], chosen[0][2])) == "pike"
     owners = unit.ownership
     gunner = _gunner(dest, engine) if engine else None
     block = _block(unit, owners, mount, missiles, pike, out.left, crew, engine, gunner)
+    mades = [m for _e, r, _m in chosen for m in r.get("own", ())]
+    if mades:
+        his = next(r["own"] for _e, r, _m in chosen if "own" in r)        # the soldier's, not an officer's
+        out.left.append(_i18n.msg("eng.romeport.left_own", "his own animations fill {carried} of the {filled} actions of the Medieval II set they are copied onto; the rest, its paired strikes among them, stay the set's", carried=sum(m.carried for m in his), filled=sum(m.filled for m in his)))
     out.left.append(_i18n.msg("eng.romeport.left_sprites", "its far sprites: the simplest model is drawn at every distance instead"))
 
     # his horse and what he shoots are the destination's: its own blocks, which it finds it has
@@ -591,10 +637,10 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
               "descr_projectile.txt": [dest.projectile_def(m) for m in dict.fromkeys([*missiles.values(), *_shots(gunner)]) if m],
               "descr_engines.txt": dest.engine_defs(engine) if engine else []}
     borrowed = {rel: "\r\n\r\n".join(b.raw.strip("\r\n") for b in blocks if b is not None) + "\r\n" for rel, blocks in theirs.items()}
-    made_of = [VERSION, str(source.root), unit.raw, block, borrowed, [(e.name, r["id"], r["man"], m) for e, r, m in chosen],
+    made_of = [VERSION, str(source.root), unit.raw, block, borrowed, [(e.name, r["id"], r["man"], m) for e, r, m in chosen], [x.name for x in mades],
                [[_stamp(factions.read_path(source, rel)) for rel in e.mesh_files() + e.texture_files()] for e, _r, _m in chosen]]
     key = hashlib.sha1(json.dumps(made_of, default=str).encode("utf-8")).hexdigest()[:16]
-    name = "Rome_" + re.sub(r"\W+", "_", "Total_War" if source.root == source.rome_root else source.name)
+    name = _folder(source)
     with _LOCK:
         root = config.cache_dir("romeport") / key / name
         if not (root / "data").is_dir():
@@ -632,6 +678,9 @@ def _make(source: Mod, dest: Mod, unit, chosen: List[tuple], owners: Sequence[st
     entries = [_model(source, dest, e, row, mounted, owners, data) for e, row, mounted in chosen]
     db = modeldb.ModelDb(header_ints=[3, 0, 0, 0, 0, len(entries) + 1, 0, 0], blank_raw=modeltext.BLANK_RAW, entries=entries, trailing="\n")
     db.write(data / "unit_models" / "battle_models.modeldb")
+    mades = [m for _e, r, _m in chosen for m in r.get("own", ())]
+    if mades:                           # the transfer brings them as it brings any mod's
+        animcross.write(mades, data, dest.data)
     # what the faction map reads: Rome's factions, their cultures and their names
     for rel, path in (("descr_sm_factions.txt", source.data / "descr_sm_factions.txt"), ("text/expanded.txt", source.expanded_path)):
         path = source.game_or(path)

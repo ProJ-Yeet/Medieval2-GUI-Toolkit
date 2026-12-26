@@ -723,7 +723,10 @@ TAIL_CHECK = 64 * 1024
 #: Spare room a port asks for on top of what it writes.
 SPACE_MARGIN = 32 * 1024 * 1024
 #: The games that hold the packs open while they run.
-GAME_EXES = ("M2EX.exe", "kingdoms.exe", "medieval2.exe")
+GAME_EXES = ("M2EX.exe", "kingdoms.exe", "medieval2.exe", "RomeTW.exe", "RomeTW-BI.exe", "RomeTW-ALX.exe")
+#: A file beside packs that hold only what was made for one destination (phase Rome 7,
+#: :mod:`unittransfer.animcross`): a slot they have no animation for is the destination's own.
+PARTIAL = "partial.txt"
 
 
 def _sha(b: bytes) -> str:
@@ -926,6 +929,7 @@ def plan_port(source_dir, dest_dir, skeletons: Iterable[str], tag: str = "") -> 
         tag = "".join(ch for ch in Path(source_dir).parent.name.lower() if ch.isalnum())[:16] or "ported"
         plan.tag = tag
     plan.anim_dir, plan.stamp = dst.dir, _stamp(dst.dir)
+    partial = (src.dir / PARTIAL).is_file()
     a_content, s_content = content_index(dst, "anims"), content_index(dst, "skels")
     taken_paths = set(dst.anims._names())
     taken_skels = set(dst.skels._names())
@@ -953,6 +957,8 @@ def plan_port(source_dir, dest_dir, skeletons: Iterable[str], tag: str = "") -> 
                 k = _key(slot.path)
                 # the copy this skeleton plays: its path at its scale (Phase 86)
                 e = resolve_slot(src.anims, slot.path, sk.scale)
+                if e is None and partial:
+                    continue
                 if e is None:
                     plan.errors.append(_i18n.msg("eng.animpack.pack_idx_has_no", "{name}: pack.idx has no {path}", name=sent.name, path=repr(slot.path)))
                     continue

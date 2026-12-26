@@ -25,10 +25,10 @@ AREAS = {
         "lookalike mounts mountedit projectiles effects weaponsounds weaponrest weaponswap",
     "Unit designer and Unit Sheets": "builder_calculator builder_contract builder_designer builder_mercs "
         "builder_projects unit_sheets sheet_interchange sheet_native sheet_ops sheet_recruit sheet_tags edb_balance",
-    "Transfers between mods": "transfer pack portrecords romeport",
+    "Transfers between mods": "transfer pack portrecords romeback romeport",
     "Battle models": "modeldb bmdb bmdbdedupe bmdborganise dupes mesh meshwrite meshfolder loosemesh modelexport "
         "modeltext texconv dxt normalregen sprites spritesheet skelslots bowbones testudo testudomotion",
-    "Animations": "animconvert animedit animimport animkit animloose animpack animproj animslot animview packdupes packhouse",
+    "Animations": "animconvert animcross animedit animimport animkit animloose animpack animproj animslot animview packdupes packhouse",
     "Armory Studio": "armory armbake armengine armlib armlit armreskin armtargets armunit cycleslook keyforce "
         "flagbearer folderimport",
     "Pictures": "icons images cards cardart cardpreset artbrowse artrecolour bannermaker banners emblem menusheets",

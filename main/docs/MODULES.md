@@ -158,6 +158,7 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 | Module | |
 |---|---|
 | `animconvert.py` | MilkShape `.ms3d` animations to battle `.cas` and back, every bone kept |
+| `animcross.py` | One game's battle animations in the other's pack (phase Rome 7) |
 | `animedit.py` | Edit a battle animation and save it: M16's editor half (Phase 57a) |
 | `animimport.py` | Animations from other tools onto a battle skeleton (Phase 128d) |
 | `animkit.py` | Kitbash a skeleton: a new one made from a base, slots taken from others, slots cleared |
