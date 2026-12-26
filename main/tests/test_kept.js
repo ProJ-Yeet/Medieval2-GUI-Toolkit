@@ -15,7 +15,7 @@ function page(old = {}){
   const localStorage = new Proxy({getItem: k => local.has(k) ? local.get(k) : null, removeItem: k => local.delete(k)},
     {ownKeys: () => [...local.keys()], getOwnPropertyDescriptor: () => ({enumerable: true, configurable: true})});
   const c = {Map, Object, JSON, Promise, setTimeout: (f, ms) => setTimeout(f, ms / 20), clearTimeout, localStorage,
-    addEventListener: (ev, f) => { on[ev] = f; }, document: {addEventListener: (ev, f) => { on[ev] = f; }, visibilityState: 'visible'},
+    window: {addEventListener: (ev, f) => { on[ev] = f; }}, document: {addEventListener: (ev, f) => { on[ev] = f; }, visibilityState: 'visible'},
     api: {get: async () => { if(down) throw new Error('down'); return {kept: Object.fromEntries(server)}; }},
     fetch: async (url, o) => { if(down) throw new Error('down'); await wait(3); const b = JSON.parse(o.body); posts.push(b.set);
       for(const [k, v] of Object.entries(b.set)) if(v === null) server.delete(k); else server.set(k, v); return {ok: true}; }};

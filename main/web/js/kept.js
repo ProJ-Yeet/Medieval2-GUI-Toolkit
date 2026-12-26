@@ -36,7 +36,7 @@ async function keptSend(){
   if(!ok) for(const [k, v] of sent) if(!KEPT.out.has(k)) KEPT.out.set(k, v);
   return ok;
 }
-addEventListener('pagehide', () => { keptSend(); });
+window.addEventListener('pagehide', () => { keptSend(); });
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') keptSend(); });
 
 async function keptLoad(){
