@@ -708,8 +708,8 @@ const realMods=()=>state.mods.filter(m=>!m.pack);
 const modLabel=m=>m.base?tt('core.base_game_name',{name:m.name})
   :m.game==='rome'?`${m.name} (${m.game_title})`:m.pack?'📦 '+m.name:m.name;
 const romeMod=name=>((state.mods||[]).find(m=>m.name===(name||state.src))||{}).game==='rome';
-//: a Rome unit on its way into Medieval II, which is ported rather than copied
-const romePort=()=>romeMod()&&!romeMod(state.dst);
+//: a unit on its way into the other game, which is ported rather than copied
+const romePort=()=>romeMod()!==romeMod(state.dst);
 async function refreshMods(pSrc,pDst){
   state.mods=await api.get('/api/mods');
   const opt=m=>`<option value="${esc(m.name)}">${esc(modLabel(m))}</option>`;
@@ -753,7 +753,7 @@ const unitListMode=()=>state.mode==='transfer'||state.mode==='edit';
 //: the clean-ups work on a .modeldb and Medieval II's folders
 function romeButtons(){
   if(state.mode==='bmdb')for(const b of [cleanBtn,ownBtn,allFacBtn])b.style.display=romeMod()?'none':'inline-block';
-  if(state.mode==='edit')for(const b of [unusedUnitsBtn,unrecruitableUnitsBtn,tidyEduBtn,document.getElementById('unitSheetsBtn')])
+  if(state.mode==='edit')for(const b of [unusedUnitsBtn,tidyEduBtn,document.getElementById('unitSheetsBtn')])
     b.style.display=romeMod()?'none':'inline-block';
 }
 function modeFit(){

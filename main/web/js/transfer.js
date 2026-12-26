@@ -1407,7 +1407,7 @@ async function reenableLimit(mod){
 }
 
 /* ---------- asset (texture/mesh) conflict resolver ---------- */
-const modelsDir=()=>romeMod()?'models_unit':'unit_models';
+const modelsDir=()=>romeMod(state.dst)?'models_unit':'unit_models';
 const modFolderName=()=>modelsDir()+'/'+(state.src||'').replace(/[^A-Za-z0-9._-]+/g,'_').replace(/^_+|_+$/g,'');
 function assetConflictUI(type,r){
   const c=cfgFor(type);
@@ -1772,17 +1772,21 @@ function romeUI(r){
   const pick=(kind,key,row)=>`<select class="romePick" data-kind="${kind}" data-key="${esc(key)}">${row.choices.map(o=>
     `<option value="${esc(o.id)}"${o.id===row.pick?' selected':''}>${esc(o.label)} (${ttN('transfer.rome_units',o.units)})</option>`).join('')}</select>`;
   const line=(what,theirs,html)=>`<tr><td>${what}</td><td class="count">${esc(theirs)}</td><td>&rarr;</td><td>${html}</td></tr>`;
-  return `<fieldset class="assetconf" style="margin-top:10px"><h4>${tt('transfer.rome_legend')}</h4>
-    <div class="count">${tt('transfer.rome_lead',{dst:esc(state.dst)})}</div>
+  const back=x.to==='rome';
+  return `<fieldset class="assetconf" style="margin-top:10px"><h4>${tt(back?'transfer.rome_legend_back':'transfer.rome_legend')}</h4>
+    <div class="count">${tt(back?'transfer.rome_lead_back':'transfer.rome_lead',{dst:esc(state.dst)})}</div>
     <table class="trfactable">${x.moves.map(m=>line(tt('transfer.rome_moves',{model:esc(m.entry)}),m.rome,pick('moves',m.entry,m))).join('')}${
       x.mount?line(tt('transfer.rome_rides'),x.mount.rome,pick('mount','',x.mount)):''}${
+      x.engine?line(tt('transfer.rome_serves'),x.engine.rome,pick('engine','',x.engine)):''}${
+      x.looks?line(tt('transfer.rome_look'),'',`<select class="romePick" data-kind="look" data-key="">${Array.from({length:x.looks.of},(_,i)=>
+        `<option value="${i}"${i===x.looks.pick?' selected':''}>${tt('transfer.rome_look_n',{n:i+1,of:x.looks.of})}</option>`).join('')}</select>`):''}${
       x.missiles.map(m=>line(tt('transfer.rome_shoots'),m.rome,pick('missiles',m.rome,m))).join('')}</table>
     <div class="count">${tt('transfer.rome_left')}<ul>${x.left.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></fieldset>`;
 }
 function wireRome(type){const c=cfgFor(type);
   document.querySelectorAll('.romePick').forEach(s=>s.onchange=()=>{
     const r=c.rome=Object.assign({},c.rome);
-    if(s.dataset.kind==='mount')r.mount=s.value;
+    if(['mount','engine','look'].includes(s.dataset.kind))r[s.dataset.kind]=s.value;
     else r[s.dataset.kind]=Object.assign({},r[s.dataset.kind],{[s.dataset.key]:s.value});
     doPreview();loadFields(type);});
 }

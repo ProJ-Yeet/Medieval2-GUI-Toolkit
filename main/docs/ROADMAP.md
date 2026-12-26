@@ -173,6 +173,11 @@ finishes; the schedule holds only what is left.
 | Rome 1 | Rome: Total War's own files read: models, archives, model lists, animations and skeletons | uncut |
 | Rome 2 | Rome: Total War in the mod list: its units, cards and names, its models drawn and moving | uncut |
 | Rome 3 | A Rome unit into a Medieval II mod, through Unit Transfer | uncut |
+| Rome 4 | A mod of Rome's made, edited and undone; units transferred between Rome's mods | uncut |
+| Rome 5 | A Medieval II unit into a Rome mod | uncut |
+| Rome 6 | Mounts, elephants and siege engines both ways; chariots and animals inside Rome, refused by name across | uncut |
+| Rome 7 | A man's own animations into the other game's packs | uncut |
+| Rome 8 | The campaign screens on Rome | uncut |
 
 Nothing below Phase 16 gates anything still to be built - the dependency rules
 that mattered while V2 was being built are recorded in the archive. What *does*
@@ -966,65 +971,33 @@ rows, which became Phases 56-73 and 25-27. Their write-ups are in
 `ROADMAP_ARCHIVE.md`, with how the ratings were reconciled with the 2026-09-05
 triage board.
 
-## The Rome phases - scoped 2026-12-25
+## The Rome phases - all eight done 2026-12-26
 
 Asked for by the user on 2026-12-25: the toolkit works on Rome: Total War too, and a
-unit can be ported from either game to the other. They are numbered Rome 1 to Rome 8
-so they do not mix with the numbered phases above. Rome 1, Rome 2 and Rome 3 are done,
-their write-ups in `ROADMAP_ARCHIVE.md`.
+unit can be ported from either game to the other. Rome 1 to Rome 8 are done, their
+write-ups and the measurements they rest on in `ROADMAP_ARCHIVE.md`.
 
 **What Rome means here.** The original game with Barbarian Invasion, as Steam installs
 it ("Rome Total War Collection"). Rome Remastered is a different set of files and is not
 covered; ask the user before taking it on.
 
-**Measured on that install, 2026-12-25**
-
-| Rome's file | Against Medieval II's | What the toolkit does with it today |
-|---|---|---|
-| `export_descr_unit.txt`, 265 units and Barbarian Invasion's 210 | the same format; no `armour_ug_*`, `banner`, `era`, `accent` or card folder lines | reads it |
-| `descr_model_battle.txt`, 211 models | takes the place of `battle_models.modeldb`: `model_flexi` lines a distance, one `texture` a faction | `modeltext.py` reads it, with Barbarian Invasion's 235 |
-| `models_unit/*.cas`, 811 | takes the place of `.mesh`: one bone a vertex but at the shoulders, one texture a man | `cas.py` reads them all since 2026-12-25; before that 267 were read whole, 115 in part and 429 not at all |
-| `*.tga.dds` | takes the place of `.texture` | plain DDS |
-| `packs/*.pak`, 8 archives | not the `.pack` format: `PAK0`, UTF-16 names, end offsets, nothing compressed | `gamepack.RomePack` since 2026-12-25 |
-| `animations/pack.idx` and `skeletons.idx` | the same container, versions 4 and 3 where Medieval II has 9 and 14 | `animpack.py` reads and writes both |
-| a soldier's skeleton, 19 bones | 16 are Medieval II's by name and by place: the collarbone Medieval II puts in between adds up to Rome's one step to the shoulder. Rome adds three cloak bones, Medieval II two collarbones, a jaw and an eyebrow | `rome.battle_mesh` stands a soldier on either |
-
-The last row is what makes a port practical: a Rome soldier can stand on Medieval II's
-own skeleton and play its animations, and the other way round, with nothing written into
-an animation pack.
-
-**Rules for all of them**
+**Rules that stay**
 
 - One parser a format still holds: `cas.py`, `edu.py`, `modeltext.py` and `animpack.py`
   learn Rome's variant. No Rome copy of a module.
 - Which game a mod is for is read off its files (`Mod.game`), never asked.
-- Nothing changes for Medieval II: its suites stay green in every phase.
-- Rome's own `data/` is read only, as Medieval II's is.
+- Nothing changes for Medieval II: its suites stay green.
+- The game's own folders (`data/`, `bi/`, `alexander/`) are read only; a mod folder
+  beside them is written like any other.
 - What a port cannot carry over is said in the plan, before anything is written.
 
-**Rome 4 - edit Rome, and transfer inside it.** Unit Editor, Bulk stats and Unit Transfer
-between Rome mods, with Rome's own limits: the list Phase 39 set aside because it was
-Rome's.
-*Done when* an edited and a transferred unit have been seen in Rome, and Undo puts back
-every byte.
+**Open, none of it asked for**
 
-**Rome 5 - a Medieval II unit into Rome.** The harder direction, because Rome holds less:
-one body for every man (one variation is picked), one bone a vertex, one texture (figure
-and attachments put on one sheet), no armour levels, no normal map. Medieval II's lower
-LODs serve as Rome's models. Sprites are made for the far distance.
-*Done when* the same three kinds of unit have been seen in a Rome battle.
-
-**Rome 6 - mounts, elephants, chariots, animals and engines, both ways.** Look first in
-each game for what it still plays: Medieval II may have nothing for Rome's chariots, dogs
-and pigs, and the plan has to say so.
-
-**Rome 7 - animations across.** Only for a unit whose motion the other game has no match
-for, such as a pilum throw or a phalanx: its animations put into the other game's pack,
-through the port Phases 81 to 86 built.
-
-**Rome 8 - the campaign screens on Rome.** Buildings, traits, ancillaries, factions, the
-map. Measure each on Rome's files first; several formats look the same and none has been
-tried. Not needed for porting units.
+- Rome's map pictures are looked at, not painted: a change to them needs the game's own
+  `map.rwm` made anew, which was not tried.
+- `descr_beliefs.txt` of Barbarian Invasion, and hordes beyond the faction's own lines.
+- A unit's voice into Rome: its voices come from a compiled `sounds/events.dat`.
+- A camel rider and a phalanx across the games are planned right and not seen in a battle.
 
 ## Phase 149 - the keyframe editor
 

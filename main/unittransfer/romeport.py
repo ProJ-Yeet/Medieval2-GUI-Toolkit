@@ -96,6 +96,8 @@ class Port:
     missiles: List[dict] = field(default_factory=list)
     #: what does not come along, a sentence each
     left: List[str] = field(default_factory=list)
+    #: said on its own, not as something left behind
+    warn: List[str] = field(default_factory=list)
     #: into Rome, which draws one man: ``{pick, of}``, which of a model's, or None with one
     looks: Optional[dict] = None
 
@@ -176,7 +178,7 @@ def _moves(sets: List[dict], entry, mounted: str, shield: bool, pick: str, engin
                 # a rider's set can name his seat for the man off his horse as well
                 - 12 * (bool(_RIDER.search(b.primary_skeleton)) != (mounted != "none")), row["units"])
 
-    fit = sorted((r for r in sets if _row(r, mounted) is not None and engine.lower() in r["engines"]), key=score, reverse=True)
+    fit = sorted((r for r in sets if _row(r, mounted) is not None and engine.lower() in r.get("engines", ("",))), key=score, reverse=True)
     if not fit:
         raise ModDataError(_i18n.msg("eng.romeport.no_moves", "no unit of the mod you are transferring to has a soldier on: {mount}", mount=mounted))
     chosen = next((r for r in fit if r["id"] == pick), fit[0])
@@ -193,6 +195,13 @@ def _moves(sets: List[dict], entry, mounted: str, shield: bool, pick: str, engin
 def _base(row: dict, mounted: str) -> str:
     """The destination's own skeleton a set of moves stands on: its name says the weapon."""
     return row.get("base") or _row(row, mounted).primary_skeleton
+
+
+def no_packs(dest: Mod) -> List[str]:
+    """Why his own animations are not offered, when it is only that they have nowhere to go."""
+    own = animpack.for_data(dest.data)
+    return [] if own is not None and own.skels is not None else [_i18n.msg(
+        "eng.romeport.no_packs", "the choice of his own animations: {mod} plays the game's animation packs. Give it its own on the Animations tab, and it is offered here", mod=dest.name)]
 
 
 def _own(source: Mod, dest: Mod, entry, sets: List[dict], shown: dict, pick: str, folder: str) -> Optional[dict]:
@@ -588,9 +597,9 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
     ridden = source.mount_file.get(unit.mount) if unit.mount else None
     kind = (ridden.mount_class or "").lower() if ridden is not None else ""
     if kind in ("chariot", "scorpion_cart"):
-        raise ModDataError(_i18n.msg("eng.romeport.no_chariots", "{unit} fights from chariots. Medieval II ships no chariot, and no movements for its team or its crew, so it stays in Rome.", unit=unit.type))
+        raise ModDataError(_i18n.msg("eng.romeport.no_chariots", "{unit} fights from chariots. Medieval II has no chariot, and no movements for its team or its crew, so it stays in Rome.", unit=unit.type))
     if unit.animal:
-        raise ModDataError(_i18n.msg("eng.romeport.no_animals", "{unit} leads {animal}. Medieval II still names such animals in descr_animals.txt but ships no model and no movements for them, so it stays in Rome.", unit=unit.type, animal=unit.animal))
+        raise ModDataError(_i18n.msg("eng.romeport.no_animals", "{unit} leads {animal}. Medieval II still names such animals in descr_animals.txt but has no model and no movements for them, so it stays in Rome.", unit=unit.type, animal=unit.animal))
     if unit.category not in ("infantry", "cavalry", "siege") or (unit.mount and kind not in _MOUNTS) or (unit.category == "siege") != bool(unit.engine):
         raise ModDataError(_i18n.msg(
             "eng.romeport.not_yet", "{unit} cannot go into a Medieval II mod ({kind}): men on foot, on horses, camels and elephants and siege engines can.",
@@ -645,6 +654,8 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
     if mades:
         his = next(r["own"] for _e, r, _m in chosen if "own" in r)        # the soldier's, not an officer's
         out.left.append(_i18n.msg("eng.romeport.left_own", "his own animations fill {carried} of the {filled} actions of the Medieval II set they are copied onto; the rest, its paired strikes among them, stay the set's", carried=sum(m.carried for m in his), filled=sum(m.filled for m in his)))
+    if not unit.mount and not engine:
+        out.left += no_packs(dest)
     out.left.append(_i18n.msg("eng.romeport.left_sprites", "its far sprites: the simplest model is drawn at every distance instead"))
 
     # his horse and what he shoots are the destination's: its own blocks, which it finds it has

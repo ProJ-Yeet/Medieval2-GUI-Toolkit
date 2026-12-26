@@ -201,6 +201,9 @@ if (install / "bi" / "data").is_dir():
     def bring(unit, **opts):
         return transfer.plan_transfer(bi, unit, Mod(kit), transfer.TransferOptions(on_conflict="rename", **opts))
 
+    p = bring("celtic slingers", faction_map={f: "gauls" for f in bi.edu.by_type()["celtic slingers"].ownership}, set_recruitment=True)
+    check("a unit can be recruited where it was, on Rome's own lines", len(p.recruit_pools) == len(re.findall(
+        r'^\s*recruit "celtic slingers"  \d  requires factions \{ gauls, \}', p.recruit_text, re.M)) > 1 and "recruit_pool" not in p.recruit_text)
     p = bring("frankish paladins", faction_map=to)
     rec = transfer.apply_transfer(p)
     m = Mod(kit)

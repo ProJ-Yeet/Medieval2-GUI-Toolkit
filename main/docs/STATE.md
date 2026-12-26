@@ -34,11 +34,12 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
   connections. Losing `i18n.js` or `core.js` that way left a dead page; it loads again now.
 - **Starting armies, 2026-12-25** (`ownarmies.py`): the starting regiments of units a
   faction does not own, changed to its own together. Asked for on Discord.
-- **Rome 1 and 2, 2026-12-25**: with its folder given in Settings, Rome: Total War and its
-  mods are in the mod list, read only: units, cards, names, models drawn and moving. Some of
-  Medieval II's older models open or read whole now.
-- **Rome 3, 2026-12-25**: a Rome unit goes into a Medieval II mod through Unit Transfer, on
-  foot, on a horse or on a camel, moving as that mod's own soldiers do. Seen in M2EX.
+- **Rome: Total War, 2026-12-25 to 26** (Rome 1 to 8): with its folder in Settings, Rome,
+  Barbarian Invasion and their mods are in the mod list. A mod made from Home is edited like
+  any other (units, bulk stats, buildings, traits, ancillaries, factions, texts, regions); the
+  game's own folders stay read only. Units go between Rome's mods and both ways between the
+  games, riders, elephants and siege engines too, on the other game's moves or their own
+  animations. Seen in battles in both games and in a started campaign.
 - **Phases 132 to 143**: M2EX Total Mod's and Mylae's work, the unit library, weapon swap,
   map helpers, M2EX add-ons, wider battle settlements, a testudo for any shield unit.
 - **After 143, 2026-12-25**: missing trait and ancillary texts added from Health, M2EX's
@@ -67,7 +68,6 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 | Phase | Status | Note |
 |---|---|---|
 | 88, the languages | parked | by the user, 2026-12-09; new strings still go into every started language |
-| Rome 1 to Rome 8 | in-progress | Rome: Total War in the toolkit and units ported both ways; Rome 1, 2 and 3 are done, Rome 4 (edit Rome, and transfer inside it) is next |
 | 144 to 148, a Windows program | in-progress | 144 is built; 145, the window, needs a release with 144 in it out first |
 | 149, the keyframe editor | done | all eight pieces, seen in M2EX; what was not seen in the game is under it in `ROADMAP.md` |
 | 118, 119, 124, 128 | open ends | listed in `ROADMAP.md` under *What else is open* |

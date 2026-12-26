@@ -3605,8 +3605,9 @@ def _plan_recruitment(plan: TransferPlan, source: Mod, dest: Mod, block: str) ->
     owners = [o.strip() for o in edu_mod._parse_block(block).ownership
               if o.strip() and o.strip().lower() != "all"]
     new_type = plan.resolved_type or plan.unit_type
-    if not owners or not dest.edb_path.exists():
+    if not owners or not rome.or_game(dest, dest.edb_path).exists():
         return
+    once = rome.is_rome(dest)       # Rome's `recruit "Unit" <exp>`, which has no pool
     renamed = new_type != plan.unit_type and any(
         u.type == plan.unit_type for u in dest.edu.units)
     ops: Dict[Tuple[str, str], list] = {}
@@ -3619,9 +3620,9 @@ def _plan_recruitment(plan: TransferPlan, source: Mod, dest: Mod, block: str) ->
         seen.add(key)
         new = bld.RecruitPool(unit=new_type, initial=pool.initial, per_turn=pool.per_turn,
                               maximum=pool.maximum, experience=pool.experience,
-                              requires=req, quoted=True)
+                              requires=req, quoted=True, once=once)
         ops.setdefault((line, level), []).append(
-            {"line": None, "keyword": "recruit_pool", "args": new.to_args(),
+            {"line": None, "keyword": "recruit" if once else "recruit_pool", "args": new.to_args(),
              "requires": req, "delete": False})
         plan.recruit_pools.append((line, level, req))
 

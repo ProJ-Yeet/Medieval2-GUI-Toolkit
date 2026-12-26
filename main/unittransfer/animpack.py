@@ -652,11 +652,13 @@ def packs_for(data_dir) -> Tuple[Optional[Packs], str]:
 
 
 def _vanilla_animations(data_dir) -> Optional[Path]:
-    """The base game's ``data/animations`` for a mod at ``mods/<mod>/data``."""
+    """The base game's ``data/animations`` for a mod at ``mods/<mod>/data``, or beside Rome's ``data``."""
+    from . import rome
     data = Path(data_dir)
-    if data.parent.parent.name.lower() != "mods":
+    game = data.parent.parent.parent if data.parent.parent.name.lower() == "mods" else rome.game_root(data.parent)
+    if game is None:
         return None
-    van = data.parent.parent.parent / "data" / "animations"
+    van = game / "data" / "animations"
     return van if all((van / n).is_file() for n in FILES) else None
 
 

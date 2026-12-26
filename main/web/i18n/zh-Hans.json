@@ -1084,6 +1084,15 @@
   ],
   "ak.weapon_fixed": [
    "turn"
+  ],
+  "eng.romeport.no_engine": [
+   "siege"
+  ],
+  "eng.romeback.not_yet": [
+   "siege"
+  ],
+  "eng.romeport.not_yet": [
+   "siege"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "人物每种类型只能持有一个随从，因此此项决定新随从会替换哪个随从",
@@ -15645,7 +15654,7 @@
  "modelspot.saved_next": "已保存。读取仍会停止，现在停在此处：",
  "modelspot.reads_already": "现在可以读取此文件。请重新打开之前出错的内容。",
  "core.rome_no_screen": "Rome: Total War 没有可在“{screen}”中显示的内容，因此 {mod} 已在首页打开。",
- "eng.modfork.rome_read_only": "Rome: Total War 在此处为只读：可查看其部队，但不能修改（{path}）",
+ "eng.modfork.rome_read_only": "这里 Rome 自带的文件为只读：先从它创建一个模组（主页 >“基于此模组新建模组”），再修改该模组（{path}）",
  "eng.transfer.other_game": "{source} 和 {dest} 是两款不同游戏的模组，它们的文件不能相互配用",
  "home.rome_folder": "Rome: Total War 文件夹",
  "home.rome_optional": "可选。提供此文件夹后，也可以在此查看 Rome 的部队和模型。",
@@ -15656,12 +15665,12 @@
  "home.rome_not_there": "{path} 不是 Rome: Total War 文件夹：其中没有旁边带 data 文件夹的 RomeTW.exe。",
  "home.rome_not_found": "在 Medieval II 旁边未找到 Rome: Total War。请使用“浏览”选择其文件夹。",
  "home.rome_pick": "请选择您的 Rome: Total War 文件夹，其中包含 RomeTW.exe",
- "home.rome_note": "只读：不会向Rome写入任何内容。可查看其中的部队、卡片和模型，也可在“部队转移”中将部队转入Medieval II模组。",
- "settings.rome_hint": "包含 RomeTW.exe 的文件夹。Rome、Barbarian Invasion 及其旁边的模组将以只读方式加入模组列表。这是 2004 年的游戏，不是 Rome Remastered。留空即不将 Rome 加入列表。",
+ "home.rome_note": "只读：绝不会向 Rome 自带文件夹写入任何内容。你可以查看其部队、卡片和模型，在“部队转移”中将部队带到其他模组，或从它创建模组并进行修改。",
+ "settings.rome_hint": "包含 RomeTW.exe 的文件夹。此后 Rome、Barbarian Invasion 及其旁边的模组都会显示在模组列表中，游戏自带文件夹则为只读。这是 2004 年的游戏，不是 Rome Remastered。留空则不在列表中显示 Rome。",
  "eng.modfiles.battle_models_rome": "战斗模型",
  "eng.romeport.stays_behind": "来自Rome：以下内容不会随行：{things}",
- "eng.romeport.only_units": "Rome中的模型都随部队一起提供：请在部队列表中选择。其坐骑目前仍留在Rome。",
- "eng.romeport.not_yet": "{unit}目前无法转入Medieval II模组（{kind}）：目前只支持步兵、骑兵和骆驼兵。",
+ "eng.romeport.only_units": "两款游戏之间转移时，模型会跟随其部队：请在“部队”列表中选择部队。坐骑目前会留在原地。",
+ "eng.romeport.not_yet": "{unit}无法加入 Medieval II模组（{kind}）；步兵、骑马、骆驼、大象以及攻城器械可以转移。",
  "eng.romeport.no_moves": "目标模组中没有任何部队的士兵骑乘：{mount}",
  "eng.romeport.left_attributes": "Medieval II部队没有对应动作的属性：{names}",
  "eng.romeport.left_general": "作为将军卫队的身份，该身份属于模组自己的将军",
@@ -15677,7 +15686,6 @@
   "other": "{count} 个部队"
  },
  "transfer.rome_left": "以下内容不会随行：",
- "eng.romeport.bare_mount": "坐骑贴图：{mount}没有适用于{factions}的贴图，而游戏不会绘制没有贴图的马。请在“从Rome转入Medieval II”框中选择其他坐骑。",
  "eng.animedit.baked_frames": "动画必须有 2 到 {most} 帧，当前有 {n} 帧",
  "eng.animedit.baked_bone": "{bone} 不足 {n} 个完整帧",
  "ak.open": "🎬 关键帧编辑器",
@@ -15819,5 +15827,37 @@
  "ak.ghost": "显示相邻关键帧",
  "ak.ghost_title": "当前姿势后方会淡淡显示前后关键帧的姿势",
  "ak.marks": "命中与音效",
- "ak.mark_title": "{what}，第 {f} 帧。拖动可移动。"
+ "ak.mark_title": "{what}，第 {f} 帧。拖动可移动。",
+ "eng.animcross.no_packs": "{mod}没有自己的动画包",
+ "eng.animcross.no_skeleton": "骨架包中没有可以区分出其骨骼的{name}",
+ "eng.romeport.left_own": "他自己的动画覆盖了所复制到的 Medieval II 动作集中 {filled} 项动作里的 {carried} 项；其余动作，包括配对攻击，仍使用动作集的动画",
+ "eng.romeport.own_moves": "他自己的 Rome 动画，基于 {base}",
+ "eng.romeport.dressed_mount": "坐骑贴图：{mount}没有适用于{factions}的贴图，游戏不会为这些派系绘制它。它的第一种贴图也会分配给这些派系。",
+ "eng.romeport.no_mount": "{unit}骑乘的动物（{kind}）不是 {mod} 中任何部队的坐骑。",
+ "eng.romeport.no_packs": "选择他自己的动画：{mod}使用游戏的动画包。请在“动画”选项卡中为它添加自有动画包，然后就可在此处选择",
+ "eng.romeback.left_attributes": "Rome 的部队不支持的属性：{names}",
+ "eng.romeback.left_far": "它的法线贴图和远景精灵图：任何距离都改为绘制最简单的模型",
+ "eng.romeback.left_formation": "阵型，仅 Barbarian Invasion 支持：{names}",
+ "eng.romeback.left_gun": "火器，Rome 中没有这类武器：该部队会使用 Rome 部队的射击方式",
+ "eng.romeback.left_own": "他自己的动画覆盖了所复制到的 Rome 动作集中 {filled} 项动作里的 {carried} 项；其余动作仍使用动作集的动画",
+ "eng.romeback.no_guns": "{unit}的坐骑携带火器（{engine}），而 Rome 中没有能从坐骑上射击的火器，因此它会留在 Medieval II 中。",
+ "eng.romeback.no_pattern": "无法读取 {mod} 中的任何士兵来提取骨骼",
+ "eng.romeback.own_moves": "他自己的 Medieval II 动画，基于 {base}",
+ "eng.romeback.stays_behind": "转入 ROME：无法随行的内容：{things}",
+ "home.rome_fork_title": "在游戏自带的 data 文件夹旁新建文件夹。从 Rome 创建时，其中包含战役地图，其他内容则从游戏读取。从 Barbarian Invasion 或模组创建时，文本文件会被复制，其他文件会建立硬链接，即同一文件以另一个名称出现。",
+ "home.rome_fork_confirm": "创建 {target}？\n\n{nl} 个文件（{lsize}）建立链接，不占用额外空间。\n{nc} 个文件（{csize}）将被复制。\n\n将在文件夹中写入启动文件，用于启动带有此模组的游戏。",
+ "transfer.rome_legend_back": "从 Medieval II 转入 Rome",
+ "transfer.rome_lead_back": "Medieval II 士兵的站姿与 Rome 的士兵相同，因此他会像 {dst} 的士兵一样行动。系统会根据武器选择最相似的士兵；如有更合适的，可以改选。",
+ "transfer.rome_serves": "操作的攻城器械",
+ "transfer.rome_look": "选择士兵（Rome 只绘制一名）",
+ "transfer.rome_look_n": "第 {n} 名，共 {of} 名",
+ "eng.transfer.rome_chariot_body": "战车：车身（{files}）属于模组自有文件，Rome 引用它时不带文件夹。该文件会被复制，请在游戏中确认它能正常绘制。",
+ "eng.transfer.rome_chariot_team": "战车：牵引它的是“{horse}”，目标中没有使用这种坐骑的部队；请先带入一支骑乘它的部队",
+ "eng.romeport.no_animals": "{unit}带领{animal}。Medieval II 仍在 descr_animals.txt 中列出这类动物，但游戏未提供它们的模型和动画，因此它会留在 Rome 中。",
+ "eng.romeport.no_chariots": "{unit}乘战车作战。Medieval II 未提供战车，也没有牵引马队和乘员的动作，因此它会留在 Rome 中。",
+ "eng.romeport.no_engine": "{unit}配有攻城器械，但 {mod} 中没有可以提供这种器械的部队。",
+ "eng.romeback.heavy": "重型模型：{unit}中一名士兵的模型有 {triangles} 个三角形，Rome 自带的模型则有 400 到 900 个。战斗中这类士兵太多会变得很慢。",
+ "eng.romeback.left_armour": "更好盔甲对应的外观：Rome 的部队只有一种外观",
+ "eng.romeback.not_yet": "{unit}无法加入 Rome模组（{kind}）；步兵、骑马、骆驼、大象以及攻城器械可以转移。",
+ "home.rome_mod_note": "Rome 的模组。模组中没有的文件会从游戏中读取，在此处修改的文件会整个写入模组。"
 }

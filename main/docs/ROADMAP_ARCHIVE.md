@@ -15983,3 +15983,125 @@ How the battle was run: a mod forked from the plain game, a `.cbx` with the four
 (`FactionType` counts from 0 in the plain game's order), and a script on `battleTick` that
 moves the phases on, puts each unit before the camera and sends them in. A battle on a tile
 of the campaign map that is mostly water drowns both armies.
+
+## Rome 4 - Rome edited, and transfers inside it - DONE 2026-12-26
+
+A mod of Rome's is made from its Home card (*New mod from this one*), edited in Unit
+Editor and Bulk stats, and takes units from Rome, Barbarian Invasion or another mod of
+Rome's. `test_rome_edit.py`, 45 checks.
+
+**Measured on that install, 2026-12-25**
+
+| Rome's file | Against Medieval II's | What the toolkit does with it today |
+|---|---|---|
+| `export_descr_unit.txt`, 265 units and Barbarian Invasion's 210 | the same format; no `armour_ug_*`, `banner`, `era`, `accent` or card folder lines | reads it |
+| `descr_model_battle.txt`, 211 models | takes the place of `battle_models.modeldb`: `model_flexi` lines a distance, one `texture` a faction | `modeltext.py` reads it, with Barbarian Invasion's 235 |
+| `models_unit/*.cas`, 811 | takes the place of `.mesh`: one bone a vertex but at the shoulders, one texture a man | `cas.py` reads them all since 2026-12-25; before that 267 were read whole, 115 in part and 429 not at all |
+| `*.tga.dds` | takes the place of `.texture` | plain DDS |
+| `packs/*.pak`, 8 archives | not the `.pack` format: `PAK0`, UTF-16 names, end offsets, nothing compressed | `gamepack.RomePack` since 2026-12-25 |
+| `animations/pack.idx` and `skeletons.idx` | the same container, versions 4 and 3 where Medieval II has 9 and 14 | `animpack.py` reads and writes both |
+| a soldier's skeleton, 19 bones | 16 are Medieval II's by name and by place: the collarbone Medieval II puts in between adds up to Rome's one step to the shoulder. Rome adds three cloak bones, Medieval II two collarbones, a jaw and an eyebrow | `rome.battle_mesh` stands a soldier on either |
+
+The last row is what makes a port practical: a Rome soldier can stand on Medieval II's
+own skeleton and play its animations, and the other way round, with nothing written into
+an animation pack.
+
+**What the game itself taught**, on a copy of it:
+
+* A mod is a folder beside `data/`, started with `RomeTW.exe -mod:<folder>`. Its text files
+  and pictures stand in for the game's, and whatever it lacks is read from the game. Two
+  things are not: `world/maps/base` and `world/maps/campaign/<name>`, without which no
+  battle starts, so a new mod has them; and **files named inside a text file**. A model or
+  sheet a mod ships is named `<mod>/data/models_unit/...`, as Barbarian Invasion names its
+  own `bi/data/...`; `rome.repath` writes them so, and names the game's as the game's.
+* A new mod gets the game's four animation packs too (11 MB), so a man's own animations
+  have somewhere to go. A mod without them can be given them on the Animations tab.
+* A mod of Barbarian Invasion, or of another mod, starts as a copy of it: text files copied,
+  the rest hard links, and a linked file gets a copy of its own before it is written.
+* **The model list is written as Rome writes it** (`modeltext.rome_fit`, `rome_append`): a
+  line nothing changed stays as it was, both games' lists come back byte for byte, and a
+  sprite line is only touched when its faction was.
+* Rome's limits, words and enums are its own (`educeil.ROME`, `vocab.ROME_STATIC`,
+  `export_descr_unit_enums.txt`, which a new unit's name has to be in).
+* A unit is recruited on Rome's own line, `recruit "Unit" <experience>`, which has no pool.
+
+**Seen in Rome**: Hastati edited and given a blue sheet; Barbarian Invasion's Bucellarii,
+Celtic Slingers and Frankish Paladins in a mod of Rome's. Every edit, rename, copy, bulk
+change, deletion and transfer was undone to the byte.
+
+How a battle is run: `-battle:custom/<Name>` with `-ai`, which it needs, for without a player
+the game stops; an `export_descr_advice.txt` with no triggers in the mod; `-na` for no sound
+and `-ne` for a window. `-strat:imperial_campaign` starts a campaign. Rome and Medieval II do
+not run beside each other.
+
+## Rome 5 - a Medieval II unit into Rome - DONE 2026-12-26
+
+`romeback.py`, `test_romeback.py` (74 checks, Rome 6 and 7 with them). Built as Rome 3 is:
+the unit is made into a small Rome mod in the cache and the ordinary transfer takes it.
+
+* **One man of several.** A Medieval II model deals out heads, helmets and shields; Rome's
+  draws one man. The composer has *Which man*, 1 of as many as the model holds.
+* **One sheet.** The figure's and the attachments' are laid side by side, block by block, so
+  nothing is compressed again: 0.5 s for a unit where drawing them took 73.
+* **The skin at the shoulder** is shared by two bones, as in Rome's own men. Rome only draws
+  it on a level marked `model_flexi_m`; without the mark there were holes in the shoulders.
+* **A javelin is turned over and a shield taken off the forearm into the fist**, as a man of
+  the destination holds his.
+* **What stays behind is said**: armour levels, gunpowder (a hand gunner shoots what a man of
+  Rome's does), schiltrom and shield wall, the normal maps. A man of the plain
+  game has 1,300 to 2,300 triangles and Rome's 400 to 900: one over 5,000 is warned of.
+
+**Seen in Rome**: Town Militia, Longbowmen, Peasant Archers shooting, Dismounted Feudal
+Knights and Mailed Knights, standing, running in and fighting. 164 units of the plain game
+and of Divide and Conquer were ported and planned with nothing missing. A unit goes over
+without a place that trains it, since no building of the two games has the same levels: the
+plan says so.
+
+## Rome 6 - mounts, elephants, animals and engines - DONE 2026-12-26
+
+* **Elephants and siege engines go both ways**, on the destination's own animal and engine,
+  with as many riders as it seats and the crew at its places. The composer has *Rides* and
+  *Serves*. **Seen in both games**: Medieval II's elephants, catapult and ballista crews in
+  Rome; Carthage's elephants, the onager and the scorpion in M2EX.
+* **An animal with no skin for a faction is not drawn, and its riders sit in the air**: seen
+  in M2EX with the elephants given to England. The port now gives the mount's first skin to
+  a faction that has none, and says so (`romeport.dress`).
+* **Chariots, war dogs and pigs stay in Rome**, refused by name. Medieval II still lists dogs
+  and pigs in `descr_animals.txt` but ships no model and no movements; it has no chariot.
+  Guns on elephants stay in Medieval II the same way, and so do ships.
+* **Inside Rome all of them go**: Barbarian Invasion's onager, ballistae, war hounds and
+  chariots, seen in a mod of Rome's.
+
+## Rome 7 - animations across the two games - DONE 2026-12-26
+
+*His own animations* is a choice beside the destination's moves, for men on foot, both ways.
+`animcross.py`, `test_animcross.py`, 41 checks.
+
+* The destination's skeleton is copied under a new name and every action both games name
+  alike plays the source's animation; the rest stay the copy's, so the game finds all it
+  asks for. The composer says how many that is.
+* Every bone takes the place and turn its namesake has in the source, to a hundredth of a
+  millimetre. The collarbone Rome lacks comes out in the upper arm.
+* Written through the port of Phases 81 to 86, so Undo cuts the pack back to its length.
+* **Seen**: Hastati with their own pilum throw and sword in M2EX; Feudal Knights, Javelinmen
+  and Peasant Archers with theirs in Rome, running in with shields upright. In one picture
+  from M2EX some scuta lean over as the men stand.
+
+## Rome 8 - the campaign screens on Rome - DONE 2026-12-26
+
+Buildings, Traits, Ancillaries, Factions, Cultures, Rebel factions, Resources, Character
+names, Characters, Walls, Side files, Populace, Strings, Raw text and the Campaign Map open on
+Rome and write a mod of Rome's. `test_rome_campaign.py`, 54 checks.
+
+* A file the mod does not ship is read from the game and put into the mod whole when it is
+  first changed; Undo takes it away again.
+* The formats look alike and are not: recruit lines without a pool, Barbarian Invasion's
+  religions without braces, its own strat and mercenary lines, walls under the culture, and
+  texts that are plain `.txt` with no compiled copy.
+* A finding the game's own files also get is not said of a mod (`rome.only_new`).
+* What Rome has no feature for is hidden, painting the map among it.
+* **Seen in Rome**: a campaign started from a mod whose Julii had their colour and treasury
+  changed on these screens, 77777 denari on the first turn and the border in the new green.
+
+Not seen: a region's record changed in a mod with no `map.rwm` of its own, and
+`descr_beliefs.txt`, which only Raw text opens.

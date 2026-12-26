@@ -82,6 +82,7 @@ class TransfersRoutes:
             things = "; ".join(port.left)
             plan.warnings.insert(0, _i18n.msg("eng.romeback.stays_behind", "INTO ROME: what does not come along: {things}", things=things) if dest.game == "rome"
                                  else _i18n.msg("eng.romeport.stays_behind", "FROM ROME: what does not come along: {things}", things=things))
+            plan.warnings[1:1] = port.warn
             owners = sorted({f for f in plan.faction_map.values() if f}) or ["slave"]
             plan.give_skins = romeport.dress(dest, port.mount["pick"], owners) if port.mount else {}
             if plan.give_skins:

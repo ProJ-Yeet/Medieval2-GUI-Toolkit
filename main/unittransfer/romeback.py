@@ -37,13 +37,13 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from . import animcross, animpack, armbake, cas, config, edu, factions, localization, mesh, modeldb, modeltext, rome, romeport, sprites, vocab
+from . import animcross, animpack, armbake, cas, config, dxt, edu, factions, localization, mesh, modeldb, modeltext, rome, romeport, sprites, vocab
 from . import i18n as _i18n
 from .mod import Mod, ModDataError
 from .romeport import Port, _stamp, _weapon, _write
 
 #: Part of the cache's key: a change to what is written makes every unit anew.
-VERSION = 4
+VERSION = 5
 #: the widest sheet written: Medieval II's own two of 1024 side by side
 WIDEST = 2048
 #: Rome's pictures, in its own sizes
@@ -283,18 +283,11 @@ def _sheet(main: Path, other: Optional[Path]) -> bytes:
             side = max(1, n // 4)
             body.append(np.concatenate([left.reshape(side, side, 16), right.reshape(side, side, 16)], axis=1).tobytes() if n > 2 else left.tobytes())
         return _dds_head(tall * 2, tall, len(sizes)) + b"".join(body)
-    from io import BytesIO
     from PIL import Image
     pair = [np.asarray(armbake.default_image_of(str(p)).convert("RGBA")) if p else None for p in (main, other)]
     im = Image.fromarray(armbake._glue(*pair).astype(np.uint8), "RGBA")
     tall = min(WIDEST // 2, max(128, 2 ** round(np.log2(im.height))))
-    body, n = [], tall
-    while n:
-        got = BytesIO()
-        im.resize((2 * n, n), Image.LANCZOS).save(got, "DDS", pixel_format="DXT5")
-        body.append(got.getvalue()[128:])
-        n //= 2
-    return _dds_head(tall * 2, tall, len(body)) + b"".join(body)
+    return dxt.dds(im.resize((2 * tall, tall), Image.LANCZOS), True)
 
 
 def _dds_head(wide: int, tall: int, levels: int) -> bytes:
@@ -488,7 +481,9 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
     if his:
         out.left.append(_i18n.msg("eng.romeback.left_own", "his own animations fill {carried} of the {filled} actions of the Rome set they are copied onto; the rest stay the set's", carried=sum(m.carried for m in his), filled=sum(m.filled for m in his)))
     if len(unit.upgrade_models) > 1 and len(set(x.lower() for x in unit.upgrade_models)) > 1:
-        out.left.append(_i18n.msg("eng.romeback.left_armour", "its looks for better armour: Rome's units have one"))
+        out.left.append(_i18n.msg("eng.romeback.left_armour", "its looks for better armour: Rome's units have only one"))
+    if not unit.mount and not engine:
+        out.left += romeport.no_packs(dest)
     out.left.append(_i18n.msg("eng.romeback.left_far", "its normal maps and its far sprites: the simplest model is drawn at every distance instead"))
 
     theirs = {"descr_mount.txt": [dest.mount_def(mount)] if mount else [],
@@ -513,7 +508,7 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
         out.mod = _MADE[key]
     heavy = max(int(n) for n in (out.mod.data / "triangles.txt").read_text().split())
     if heavy > 5000:
-        out.left.append(_i18n.msg("eng.romeback.heavy", "nothing of his {triangles} triangles: Rome's own men have 400 to 900, so many of these on the field will be slow", triangles=heavy))
+        out.warn.append(_i18n.msg("eng.romeback.heavy", "HEAVY MODEL: a man of {unit} has {triangles} triangles, and Rome's own have 400 to 900. A battle with many of them will be slow.", unit=unit.type, triangles=heavy))
     return out
 
 

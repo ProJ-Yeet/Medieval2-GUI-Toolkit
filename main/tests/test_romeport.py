@@ -171,7 +171,22 @@ else:
     check("another pick is another mod, and the same one is made once",
           again.mod is romeport.port(source, "roman hastati", dest).mod and again.moves[0]["pick"] != "")
     check("a unit of a culture has the cards of its factions", len(list((again.mod.data / "ui" / "units").iterdir())) >= 4)
-    for name, word in (("carthaginian elephant forest", "elephant"), ("roman onager", "siege"), ("naval boats", "ship"), ("barb wardogs briton", "handler")):
+    print("elephants and siege engines")
+    beast = romeport.port(source, "carthaginian elephant forest", dest)
+    crew = beast.mod.edu.by_type()["carthaginian elephant forest"]
+    check(f"an elephant's crew rides a {beast.mount['pick']}, as many as it seats", dest.mount_def(beast.mount["pick"]).mount_class == "elephant"
+          and crew.mount == beast.mount["pick"] and int(dict(edu.block_fields(crew.raw))["soldier"].split(",")[2]) > 0)
+    undressed = romeport.dress(dest, beast.mount["pick"], ["england", "timurids"])
+    check("a faction the elephant has no skin for is found, for the game would not draw it", list(undressed.values()) == [["england"]])
+    plan = transfer.plan_transfer(beast.mod, crew.type, dest, options())
+    plan.give_skins = undressed
+    check("  and the transfer has nothing missing", not (plan.base_error or plan.missing_assets or plan.missing_models or plan.missing_skeletons))
+    for name, theirs in (("roman onager", "catapult"), ("roman scorpion", "ballista")):
+        p = romeport.port(source, name, dest)
+        u = p.mod.edu.by_type()[name]
+        check(f"{name} is served as a {p.engine['pick']}", theirs in p.engine["pick"].lower() and u.engine == p.engine["pick"]
+              and dest.engine_defs(u.engine) and not transfer.plan_transfer(p.mod, name, dest, options()).missing_assets)
+    for name, word in (("naval boats", "ship"), ("barb wardogs briton", "has no model"), ("barb chariot light briton", "no chariot")):
         try:
             romeport.port(source, name, dest); check(f"{name} is refused by name", False)
         except ModDataError as e:
