@@ -49,8 +49,16 @@ from the part's material where there are none.
   reflecting. All of him marked metal, painted cloth and all, came out dark bronze: the note says so.
 - Nobody had a PBR mod to try here. The names and channels are M2EX's; a real set is still to be tried.
 
-skorpio10's animation editor with keys, filling in and bones to pull is Phase 149, in already. The
-three open reports (#23, #24, #25) were answered before and wait for the release.
+skorpio10's animation editor with keys, filling in and bones to pull is Phase 149, in already. All
+three suggestions are answered on Discord and tagged as implemented; the three open reports (#23,
+#24, #25) were answered before and wait for the release.
+
+The full pass: 411 suites, ten red with the one of ours mended. Nine fail at the same checks on the
+commit before (`a9340688`, compared in a copy): `test_campfiles`, `test_namekeys`, `test_renames` and
+`test_luaapi` want a compiled `.strings.bin` the installed Divide and Conquer no longer has,
+`test_models_only`, `test_mount_base_import`, `test_replace_unit` and `test_stratchar` meet the small
+test mods in Steam's `mods/`, `test_akbake` refuses one bad name less than it should. The first four
+should make the file they read, `test_akbake` is not looked into. `test_meshwrite` ran past its 900 s.
 
 ## 2026-12-26: the testudo's settings in its window
 
