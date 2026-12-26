@@ -1307,7 +1307,7 @@ function armExpRoleRowsHtml(){
   const pick = (m.clone_from || '').toLowerCase();
   return `<button class="armexprowbtn${pick ? '' : ' on'}" onclick="armExpModSet('clone_from','')"><b>${tt('armory.exp_role_typical')}</b>
       <span class="count">${esc(t.example)} · ${esc(t.clone_from)}</span></button>`
-    + (t.members || []).filter(u => !q || u.type.toLowerCase().includes(q) || u.soldier.includes(q)).slice(0, 400).map(u =>
+    + (t.members || []).filter(u => !q || u.type.toLowerCase().includes(q) || u.soldier.includes(q)).map(u =>
       `<button class="armexprowbtn${pick === u.soldier ? ' on' : ''}" onclick="armExpModSet('clone_from', ${esc(JSON.stringify(u.soldier))})">
         <b>${esc(u.type)}</b> <span class="count">${esc(u.soldier)}</span></button>`).join('');
 }

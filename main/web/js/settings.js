@@ -80,9 +80,9 @@ function renderNewUnitList(){
     &&(!merc||u.mercenary));
   const cnt=document.getElementById('nuCount');
   if(cnt)cnt.textContent=`${units.length}/${all.length}`;
-  document.getElementById('nuList').innerHTML=units.slice(0,400).map(u=>`
+  document.getElementById('nuList').innerHTML=units.map(u=>`
     <div class="baserow" onclick="startNewUnit('${q1(esc(u.type))}')">
-      <img onerror="iconRetry(this)" src="${iconUrl(state.src,u.type)}">
+      <img loading="lazy" onerror="iconRetry(this)" src="${iconUrl(state.src,u.type)}">
       <div><div>${esc(u.name)}</div><div class="count">${esc(u.type)} · ${esc(u.kind||u.category||'?')}${
         u.class?' / '+esc(u.class):''}${u.mercenary?tt('settings.merc'):''}</div></div>
     </div>`).join('')||`<div class="count" style="padding:8px">${tt('settings.no_units_match')}</div>`;

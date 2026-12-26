@@ -43,7 +43,8 @@ function upkRows(id){
     && (!f.faction || (u.factions || []).includes(f.faction)) && (!f.category || u.category === f.category) && (!f.cls || u['class'] === f.cls));
   // a click takes the unit, or with onPeek only shows it; a double click takes it
   const k = esc(JSON.stringify(id)), t = u => esc(JSON.stringify(u.type)), take = o.onPeek ? 'false' : 'true';
-  el.innerHTML = rows.slice(0, 400).map(u => o.tiles
+  // every one of them: a list cut short without a word hid the units a mod adds last
+  el.innerHTML = rows.map(u => o.tiles
     ? `<div class="card${u.type === o.current ? ' sel' : ''}" onclick="upkClick(${k},${t(u)},${take})" ondblclick="upkClick(${k},${t(u)},true)" title="${esc(u.type)}">
         <img loading="lazy" onerror="iconRetry(this)" src="${iconUrl(o.mod || state.src, u.type, 'card')}" alt="">
         <button class="icozoom" title="${ttA('core.img_zoom')}" onclick="imgZoom(this.previousElementSibling.src,event)" ondblclick="event.stopPropagation()">⤢</button>

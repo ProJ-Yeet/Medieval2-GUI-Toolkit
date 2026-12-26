@@ -122,8 +122,7 @@ function mpUnitBody(){
   const s=state.mp,q=(s.uq||'').trim().toLowerCase();
   const units=((state.data&&state.data.units)||[])
     .filter(u=>u.type!==(state.ed&&state.ed.unit)
-      &&(!q||u.name.toLowerCase().includes(q)||u.type.toLowerCase().includes(q)))
-    .slice(0,300);
+      &&(!q||u.name.toLowerCase().includes(q)||u.type.toLowerCase().includes(q)));
   return `<div class="basebar"><input id="mpUQ" placeholder="${ttA('modelpicker.filter_units')}" value="${esc(s.uq||'')}"
       oninput="mpSet('uq',this.value)" style="flex:1"></div>
     <div class="baselist" style="max-height:300px">${units.map(u=>`
@@ -422,9 +421,9 @@ function ugUnitRows(){
     &&(!f.fac||(x.ownership||[]).includes(f.fac))&&(!f.cat||x.kind===f.cat)
     &&(!f.cls||x.class===f.cls)&&(!f.merc||x.mercenary));
   u._n=[units.length,all.length];
-  return units.slice(0,400).map(x=>`
+  return units.map(x=>`
     <div class="baserow${u.unit===x.type?' sel':''}" onclick="ugPickUnit('${q1(esc(x.type))}')">
-      <img onerror="iconRetry(this)" src="${iconUrl(mod,x.type)}">
+      <img loading="lazy" onerror="iconRetry(this)" src="${iconUrl(mod,x.type)}">
       <div><div class="bn">${esc(x.name||x.type)}</div>
         <div class="bs">${esc(x.type)} · ${esc(x.kind||'?')}${x.class?' / '+esc(x.class):''}${
           x.mercenary?tt('editor.merc'):''}</div></div>

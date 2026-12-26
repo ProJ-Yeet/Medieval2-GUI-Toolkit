@@ -2657,7 +2657,7 @@ function bldPickShown(){
   const p=state.bld.pick;
   return (state.data.units||[]).filter(u=>
     (!p.q||u.name.toLowerCase().includes(p.q)||u.type.toLowerCase().includes(p.q))
-    &&(!p.faction||u.ownership.includes(p.faction))).slice(0,300);
+    &&(!p.faction||u.ownership.includes(p.faction)));
 }
 function bldPickFilter(){
   const p=state.bld.pick;

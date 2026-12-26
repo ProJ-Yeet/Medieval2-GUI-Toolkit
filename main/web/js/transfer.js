@@ -840,7 +840,7 @@ function renderBaseList(){
   }
   const fac=facSel?facSel.value:''; c.base_fac=fac;
   const cands=sameCat.filter(x=>(!fac||x.ownership.includes(fac))
-    && (!qq||x.name.toLowerCase().includes(qq)||x.type.toLowerCase().includes(qq))).slice(0,120);
+    && (!qq||x.name.toLowerCase().includes(qq)||x.type.toLowerCase().includes(qq)));
   baseList.innerHTML=cands.map(x=>`<div class="baserow ${x.type===c.base_type?'sel':''}" onclick="pickBase('${q1(esc(x.type))}')">
     <img loading="lazy" onerror="iconRetry(this)" src="${iconUrl(state.dst,x.type)}"><div><div class="bn">${esc(x.name)}</div><div class="bs">${esc(x.type)}</div></div></div>`).join('')
     ||`<div class="count" style="padding:8px">${tt('transfer.no_units_in_destination_match_the',{x:esc(u.kind||u.category||''),donorRole:esc(donorRole(c))})}</div>`;

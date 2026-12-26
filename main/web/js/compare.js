@@ -263,7 +263,7 @@ function edCmpPicker(){
   const e=state.ed;
   const q=(e.cmpQ||'').trim().toLowerCase();
   const units=edCmpUnits().filter(u=>u.type!==e.unit
-    &&(!q||u.name.toLowerCase().includes(q)||u.type.toLowerCase().includes(q))).slice(0,300);
+    &&(!q||u.name.toLowerCase().includes(q)||u.type.toLowerCase().includes(q)));
   return `<div class="frm">
     <fieldset><legend>${tt('compare.compare_with_another_unit')}</legend>
       <div class="count">${tt('compare.pick_a_unit_from_its_stats',{mod:esc(e.mod),x:esc(e.loc.name||e.d.type)})}</div>
