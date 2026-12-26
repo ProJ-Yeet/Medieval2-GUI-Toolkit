@@ -1048,11 +1048,25 @@ def _pbr_of(objects: list) -> Optional[dict]:
 PROJECT = ARMORY_DIR / "project.json"
 
 
-def load_project() -> dict:
+#: A full path to one of the sheets made here (:data:`SHEETS_DIR`), as JSON writes it.
+_SHEET_PATH = re.compile(r'[A-Za-z]:\\\\(?:[^"\\|]+\\\\)*?armory\\\\sheets\\\\((?:[^"\\|]+\\\\)*[^"\\|]+)')
+
+
+def _read(path: Path) -> dict:
+    """A project or another file of Armory Studio's own. A project names the sheets
+    made for it by their full path; in a data folder that was moved or copied they are
+    the ones it has now."""
+    def here(m):
+        f = SHEETS_DIR / m.group(1).replace("\\\\", "/")
+        return json.dumps(str(f), ensure_ascii=False)[1:-1] if f.is_file() else m.group(0)
     try:
-        return json.loads(PROJECT.read_text(encoding="utf-8"))
+        return json.loads(_SHEET_PATH.sub(here, path.read_text(encoding="utf-8")))
     except (OSError, ValueError):
         return {}
+
+
+def load_project() -> dict:
+    return _read(PROJECT)
 
 
 PRESETS = ARMORY_DIR / "presets.json"
@@ -1174,13 +1188,6 @@ def backup(project: dict, now: Optional[float] = None, force: bool = False) -> O
     for old in sorted(folder.glob("*.json"))[:-BACKUPS_KEPT]:
         old.unlink(missing_ok=True)
     return path.name
-
-
-def _read(path: Path) -> dict:
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
 
 
 def sessions_view() -> dict:

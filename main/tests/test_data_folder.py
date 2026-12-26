@@ -10,7 +10,7 @@ Nothing installed is needed: the mod is a folder of made-up files.
    file outside data/, and for "back to here" when a job on the way cannot go.
 2. A ``config/`` folder copied or moved elsewhere undoes the jobs in it: those
    written by an older version, which hold the full path of their backups, and
-   new ones, which do not.
+   new ones, which do not. Armory Studio's saved work finds the sheets it made.
 3. ``UT_DATA_DIR`` moves everything the toolkit keeps for the person and not the
    updates it downloads, which have to be on the program's own drive.
 """
@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tests import _tmp  # noqa: E402
-from unittransfer import config, transfer  # noqa: E402
+from unittransfer import armory, config, transfer  # noqa: E402
 
 ok = []
 
@@ -163,6 +163,22 @@ for gone in (False, True):
     transfer.undo(new)
     transfer.undo(old)
     check(f"{word}: both jobs undo", files(mod) == first and ext.read_bytes() == b"units outside data" and undone(old) and undone(new))
+
+old_dir, new_dir = tmp / "armory_old" / "config" / "armory", tmp / "armory new" / "config" / "armory"
+for name in ("lit/guldur_lit_1.png", "shield_2.png"):
+    (new_dir / "sheets" / name).parent.mkdir(parents=True, exist_ok=True)
+    (new_dir / "sheets" / name).write_bytes(b"png")
+lit, gone, theirs = str(old_dir / "sheets" / "lit" / "guldur_lit_1.png"), str(old_dir / "sheets" / "gone.png"), "D:\\art\\sheets\\mine.png"
+project = {"session": {"id": "s1"}, "objects": [{"sheet": lit}, {"sheet": gone}, {"sheet": theirs}],
+           "extra": {"exp": {"block_scale": {f"mod:x|0|{lit}": 2}}}}
+armory.ARMORY_DIR, armory.SHEETS_DIR, armory.PROJECT = new_dir, new_dir / "sheets", new_dir / "project.json"
+armory._write(armory.PROJECT, project)
+armory._write(new_dir / "sessions" / "s1.json", project)
+here = str(new_dir / "sheets" / "lit" / "guldur_lit_1.png")
+for label, got in (("the open project", armory.load_project()), ("a saved session", armory._read(new_dir / "sessions" / "s1.json"))):
+    check(f"{label}: a sheet it made is found in the folder it is in now, also inside a key",
+          got["objects"][0]["sheet"] == here and list(got["extra"]["exp"]["block_scale"]) == [f"mod:x|0|{here}"])
+    check("one that is nowhere, and one of the person's own, stay as they are", [o["sheet"] for o in got["objects"][1:]] == [gone, theirs])
 
 print("\n3) UT_DATA_DIR")
 home = tmp / "Zürich home" / "M2 GUI-Kit"

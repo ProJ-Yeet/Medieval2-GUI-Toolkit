@@ -1,5 +1,5 @@
 # STATE - Medieval 2 GUI Toolkit
-_Updated: 2026-12-25 - v2.5.6 is the current release (2026-12-21); everything since is uncut on `master`._
+_Updated: 2026-12-26 - v2.5.6 is the current release (2026-12-21); everything since is uncut on `master`._
 
 Where the work stands now, and nothing else. It is rewritten, never appended to: a
 session's write-up goes to the top of `STATE_ARCHIVE.md`. `tests/test_docs.py` holds
@@ -52,6 +52,12 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 - Three suggestions from skorpio10 (pivot axis, bones in the animation editor, texture
   names and folders); PR #2 and #3; undo brings the compiled text back.
 
+- **Groundwork for a Windows program, 2026-12-26** (phase 144, `EXE_PLAN.md`): Undo refuses
+  when its backup is gone in place of undoing half, a copied or moved `config/` still undoes,
+  what the browser kept is kept by the server, sheets are made into DXT5 by our own encoder in
+  a fifth of the time and NVIDIA's files are gone, the release's Python is leaner.
+- **Set, Trim and Speed on a loose animation, 2026-12-26**: with its weapon skeletons on they
+  stopped the 3D view.
 - **The keyframe editor, 2026-12-26** (149a-d; asked for by the user): *Keyframe editor* in the
   Animations tab poses an action by hand, by the IK rig's handles or bone by bone, fills in the
   frames between the keys and saves it over the action, onto another or into an empty slot. Men,
@@ -62,6 +68,7 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 |---|---|---|
 | 88, the languages | parked | by the user, 2026-12-09; new strings still go into every started language |
 | Rome 1 to Rome 8 | in-progress | Rome: Total War in the toolkit and units ported both ways; Rome 1, 2 and 3 are done, Rome 4 (edit Rome, and transfer inside it) is next |
+| 144 to 148, a Windows program | in-progress | 144 is built; 145, the window, needs a release with 144 in it out first |
 | 149, the keyframe editor | in-progress | a-d built; the hit and sounds dragged, a rider on his mount, keys as a project, and a look in the game are left |
 | 118, 119, 124, 128 | open ends | listed in `ROADMAP.md` under *What else is open* |
 

@@ -10,7 +10,7 @@ A local web server (Python, the standard library plus Pillow, numpy and lupa for
 page (plain JavaScript, no framework, no build step). The page asks, the server reads
 the mod's own files, and every change is planned, shown, backed up, written and logged
 with an Undo. There is no database: the mod's files are the data, and what the toolkit
-remembers is in `config/`.
+remembers is in `config/`, or in the folder `UT_DATA_DIR` names.
 
 ```
 browser: web/index.html + web/js/*.js

@@ -8,7 +8,7 @@ which broke red paint on black cloth into ragged steps with dark specks in the g
 ends are solved for the steps the pixels took, three times over, keeping the best.
 
 Up to 2.5.6 NVIDIA's nvcompress did this: six unsigned files of 2008. On twelve sheets
-out of Divide and Conquer the colours come out within 7 % of its error, cut-out edges
+out of Divide and Conquer the colours come out within 8 % of its error, cut-out edges
 closer than it had them, in a fifth of the time (2026-12-26).
 """
 from __future__ import annotations

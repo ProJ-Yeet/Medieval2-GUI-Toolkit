@@ -1,6 +1,6 @@
 # A proper Windows program: the plan
 
-_Planned 2026-12-25; nothing here is built yet. The user: "in the future i want to start
+_Planned 2026-12-25. Phase 144 is built; the window, the installer and the rest are not. The user: "in the future i want to start
 making our tool a proper exe file rather than html", then "ok go with the free routes and
 write the plan". `ROADMAP.md` holds the phase numbers. This file holds the design, the
 steps, and what each claim rests on. Paths are relative to `main/`._
@@ -81,25 +81,30 @@ release as it is, on Divide and Conquer. Source and pictures: `Reference/ExePlan
 | Program files marked as downloaded from the internet | load all the same |
 | Clipboard, a file picker | work |
 | Closing the window | the server quits and nothing is left |
-| The window's process killed | **the server goes on running**, so it has to notice that by itself |
+| The window's process killed | **the server went on running**; since 144e it notices by itself |
 | Start | 15 to 33 s to the page, on a PC at full load with the game running. WebView2 was ready in 2 to 4 of them, so the wait is the toolkit's own start. Measure again on a quiet PC |
 | Fullscreen, an update with the window open, a second screen with other scaling | not seen yet, all part of 145 |
 
 ## Phase 144 - Groundwork, inside normal releases
 
-No exe yet. Every piece is worth having without one. **144c and 144d have to be out at
-least one release before the exe is.**
+**Built on 2026-12-26**, uncut on `master`. No exe yet. Every piece is worth having without
+one. **144c and 144d have to be out at least one release before the exe is.**
 
-| Piece | What | Done when |
-|---|---|---|
-| 144a | Undo refuses when its backup is gone. Today `transfer._put_back` passes over a missing backup without a word, still deletes the files the job made, and the record is marked undone. It bites anybody who moves a portable folder | a job whose backup folder was moved is refused in words and nothing is touched |
-| 144b | One owner for the data folder. `config.py` takes an override; `icons.py` stops building the path itself. Records hold full backup paths (`backup_root`), so new ones are stored relative and old ones are looked for under the data folder. `config/updates` stays beside the program: the updater swaps folders and needs the same drive | a `config/` copied elsewhere starts, and an old record in it undoes |
-| 144c | What the browser keeps moves to the server: card maker sessions (`cgSessSave` in `cardgen.js`), Armory export folders (`armexport.js`), the small view settings. A new window starts with an empty store, and so does a new port | set in one browser, there in another |
-| 144d | The updater forgives a missing `vendor/shell/`. Tested on v2.4.12 and v2.5.6: once an antivirus has removed a shipped file, that copy never updates again | with that folder gone updates go on; with any other file gone they are still refused |
-| 144e | A window mode for the server, behind a flag: a file with its port and process id, an exit code per reason (a restart, a waiting update and "already running" all end with 0 today), no tab-closed watchdog, no browser and console settings. Restart keeps `--no-browser`, which it drops today (`webstate._restart_into`), so a second tab opens | the startup suites, and one for the flag |
-| 144f | The NVIDIA converter goes (`vendor/nvtt`: five old unsigned files and NVIDIA's closed CUDA runtime, which `nvtt.dll` cannot do without). Pillow is no replacement: on a sprite sheet its alpha error is 20.05 against 0.49, and `test_armbake_dxt.py` would fail (12.09, limit 5). An encoder of our own in numpy, sketched while planning, gets 0.11 and 4.04. It needs 12 to 15 s for a 2048 sheet against 5 to 13, so it wants speeding up | the DXT tests, a bake timed before and after, sprites seen in the game |
-| 144g | A leaner build. Nothing uses 13 of the 36 unsigned files: `f2py.exe`, `numpy-config.exe`, numpy's `lapack_lite`, `_simd` and five test modules, Pillow's `_imagingtk`, `_imagingcms`, `_imagingmorph` and `_avif`. With 144f that leaves 18. The two exes also carry a path from the PC that built them | the full suite on the slim runtime |
-| 144h | Two console flags: `tasklist` runs without `CREATE_NO_WINDOW` (`animpack.game_running`), the server starts with `DETACHED_PROCESS` (`startup.spawn_server`) | no window flashes with the server hidden |
+| Piece | What it does now |
+|---|---|
+| 144a | Undo, and *back to here*, look for every backup first. One missing: refused in words, the file and its place named, nothing touched (`transfer._check_backups`). It used to pass over it, still delete the files the job made, and mark the job undone |
+| 144b | `UT_DATA_DIR` names the data folder (`config.CONFIG_DIR`). The Log holds backup paths from that folder on and gives full ones; an older record's full path is looked for in the folder as it is now. So does Armory Studio with the sheets it made, which its sessions name in full. `config/updates` stays beside the program: the updater swaps folders and needs the same drive |
+| 144c | What the browser kept is kept by the server (`kept.py`, `web/js/kept.js`): card maker sessions, export folders, folded sections, keyframe drafts, when reports were last looked for. A browser that still has some hands it over once |
+| 144d | A file missing in `vendor/shell/` no longer stops an update, whose copy puts it back. One that was changed there, or any other file missing, still does (`update_worker.MAY_BE_MISSING`) |
+| 144e | `app.py --window N FILE`: port, process and version in FILE, or the reason there is no server, and no message box. Exit codes 6, 7 and 8 for already running, restarting and updating (`startup.py`). No tab, no console settings, and closing a tab does not stop it: the end of process N does, so a killed window leaves nothing behind. Restart and an update start the next server for the same window. Without the flag nothing is different, except that Restart keeps `--no-browser` |
+| 144f | NVIDIA's converter is gone. `dxt.py` makes DXT5 in numpy: colours within 8 % of nvcompress's error on twelve of DaC's sheets, cut-out edges closer, in a fifth of the time (a 2048 sheet with its smaller copies takes about 4 s) |
+| 144g | 13 program files of numpy and Pillow that nothing uses stay out of the release, and the other Lua versions as before (`UNUSED` in `build_release.py`). A name that is not there any more stops the build. 19 stay, one of them signed by Microsoft |
+| 144h | `tasklist` runs with `CREATE_NO_WINDOW`, and so does the server in place of `DETACHED_PROCESS`. `tests/test_no_console_windows.py` reads every place that starts a program |
+
+What 145 can count on: start `runtime\pythonw.exe app.py --port P --window <own process id> <file>`,
+wait for the file to name a process that is not the last one's, and open its port. When the
+server ends: 0 is Quit, 6 is a server already there (the file says where), 7 and 8 mean the
+same file will name the next one, anything else is a fault with its `error` in the file.
 
 ## Phase 145 - The window
 
@@ -107,7 +112,7 @@ least one release before the exe is.**
 |---|---|---|
 | 145a | The program, in `shell/`: one copy at a time, a free port, the server started hidden, a start page at once that shows what went wrong when it fails, sharp text on every screen, the server closed with the window | started twice there is one window; closed, no process is left |
 | 145b | What the browser did for us: links that open a unit in a new window (`window.open` in `editor.js`, `edrecruit.js`, `cardgen.js` and `healthx.js`, and a middle click), outside links in the user's own browser, downloads (several in a row without a question), fullscreen, folder dialogs in front of the window | each one tried by hand |
-| 145c | Hand-overs. The server replaces itself on Restart and on an update, and the update worker starts `python.exe`, not the exe (`update_worker.main`). The window waits for the new server. The programs the server opens (Explorer, Blender, an editor) must outlive the window, so no kill-on-close job object: the server itself stops when the window's process is gone | Restart, an update and a crash of the server, each with the window open |
+| 145c | Hand-overs. The server replaces itself on Restart and on an update, and the update worker starts `python.exe`, not the exe (`update_worker.main`). The window waits for the new server. The programs the server opens (Explorer, Blender, an editor) must outlive the window, so no kill-on-close job object: the server itself stops when the window's process is gone (144e) | Restart, an update and a crash of the server, each with the window open |
 | 145d | It goes out in `vendor/shell/`. The launcher .bat (`PORTABLE_BAT` in `build_release.py`) starts it when *Open in its own window* is ticked: off in the first release, on for everybody after one without trouble. No WebView2: the browser, as today. The `:done` label stays, because an old .bat may still be running while it is replaced | an update from v2.4.12 and from the release before, with the .bat still open |
 | 145e | The build makes the exe with `dotnet build` only when its source has changed. WebView2's own folder is set outside the program: [its default is beside the exe](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/user-data-folder), and files the updater does not know block every update | two builds in a row hold the same exe, byte for byte |
 
