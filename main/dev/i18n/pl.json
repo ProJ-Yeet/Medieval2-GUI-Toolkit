@@ -1166,6 +1166,9 @@
   ],
   "ak.hint_ring": [
    "turn"
+  ],
+  "ak.weapon_fixed": [
+   "turn"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Postać może mieć po jednym akcesorium każdego typu. Nowe akcesorium zastąpi więc właśnie to.",
@@ -17352,5 +17355,39 @@
  "ak.hint_handle": "{name}: przeciągnij, aby przesunąć, użyj pierścieni, aby obrócić. Przytrzymaj Shift, aby poruszać precyzyjniej.",
  "ak.hint_ring": "Przeciągnij po pierścieniu, aby obrócić. Przytrzymaj Shift, aby poruszać precyzyjniej.",
  "eng.transfer.undo_backup_gone": "Nie cofnięto, niczego nie zmieniono: brakuje kopii zapasowej pliku {rel}. Powinna znajdować się w {backup}",
- "eng.sprites.sheet_unreadable": "Nie można odczytać pliku {name} jako obrazu: {e}"
+ "eng.sprites.sheet_unreadable": "Nie można odczytać pliku {name} jako obrazu: {e}",
+ "eng.animslot.no_such_cue": "przeniesiono dźwięk, którego ta animacja nie zawiera. Otwórz animację ponownie",
+ "eng.animproj.needs_name": "nadaj projektowi nazwę",
+ "eng.animproj.not_read": "{name} nie udało się odczytać",
+ "eng.animproj.nothing": "nie ma kluczy do zapisania",
+ "ak.part_weapon": "Broń",
+ "ak.side_title": "Wybierz, którego z nich ustawiasz. Każdy ma własną animację, klucze i historię cofania, a zmiany zapisują się osobno",
+ "ak.side_rider": "Jeździec",
+ "ak.side_mount": "Jego wierzchowiec",
+ "ak.mount_other": "Wierzchowiec nie ma tej animacji, więc odtwarza swoją animację {action}.",
+ "ak.projects": "Projekty",
+ "ak.projects_note": "Zapisz klucze w pliku, aby później do nich wrócić, użyć ich w innej animacji lub komuś je wysłać.",
+ "ak.project_name": "Nazwa projektu",
+ "ak.project_keep": "Zapisz",
+ "ak.project_kept": "{name} zapisano.",
+ "ak.project_over": "Projekt o nazwie {name} już istnieje. Zastąpić go?",
+ "ak.project_drop": "Usunąć projekt {name}? Tej operacji nie można cofnąć.",
+ "ak.project_drop_title": "Usuń ten projekt",
+ "ak.project_open_title": "Zastosuj te klucze do aktualnie otwartej animacji",
+ "ak.project_out": "Zapisz do pliku",
+ "ak.project_out_title": "Jeden plik z kluczami do użycia w czyimś zestawie narzędzi",
+ "ak.project_in": "Otwórz plik",
+ "ak.project_moved": "Te klucze utworzono dla szkieletu {skeleton}. Odtwórz animację: przy innym ciele może być konieczne przesunięcie dłoni lub stopy.",
+ "ak.project_unfit": "To nie jest projekt klatek kluczowych albo utworzono go dla innego typu ciała.",
+ "ak.join": "Dodaj animację po tej",
+ "ak.join_note": "Kontynuuje ruch od bieżącej pozycji postaci. Dotychczasowe klucze staną się częścią animacji.",
+ "ak.join_blend": "Nakładanie animacji, s",
+ "ak.join_add": "Dodaj",
+ "ak.grip": "Obie dłonie na broni",
+ "ak.grip_title": "Lewa dłoń zachowuje chwyt i podąża za prawą dłonią oraz bronią, zarówno na kluczach, jak i na klatkach pomiędzy nimi",
+ "ak.ghost": "Pokaż sąsiednie klucze",
+ "ak.ghost_title": "Pozy z poprzedniego i następnego klucza są wyświetlane za tą pozą jako półprzezroczyste",
+ "ak.marks": "Cios, dźwięki",
+ "ak.mark_title": "{what}, klatka {f}. Przeciągnij, aby przesunąć.",
+ "ak.weapon_fixed": "Broń tego modelu jest przymocowana do dłoni. Obróć dłoń, aby obrócić broń."
 }

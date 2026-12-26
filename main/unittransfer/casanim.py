@@ -617,6 +617,15 @@ def sample(anim: Animation, t: float) -> List[dict]:
     return out
 
 
+def sample_to_end(anim: Animation, t: float) -> List[dict]:
+    """:func:`sample`, but the moment it ends on is its last key and not its
+    first again: an action played once, beside another of the same length."""
+    end = anim.key_times[-1] if len(anim.key_times) > 1 else 0.0
+    if end > 0 and t > 0 and abs(t / end - round(t / end)) < 1e-5:
+        t = end - 1e-6
+    return sample(anim, t)
+
+
 def _bracket(times, t: float):
     if len(times) < 2:
         return 0, 0.0

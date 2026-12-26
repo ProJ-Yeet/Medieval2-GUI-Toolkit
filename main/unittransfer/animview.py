@@ -296,7 +296,7 @@ def add_weapons(data_dir, anim: casanim.Animation, weapons: Sequence[str],
             report.append({"skeleton": w, "error": _i18n.msg("eng.animview.hangs_off_which_the_body_has", "hangs off {root}, which the body has not got", root=root)})
             continue
         into = {1: have[root.lower()]}
-        samples = [casanim.sample(wa, t) for t in times]
+        samples = [casanim.sample_to_end(wa, t) for t in times]
         added = []
         for i in range(2, len(wa.tracks)):
             t = wa.tracks[i]

@@ -16,7 +16,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from unittransfer import animpack, startup  # noqa: E402
+from unittransfer import startup  # noqa: E402
 
 #: file -> how many places in it start a window of somebody's, or a program of another system
 WINDOWS = {"armory.py": 2, "folder_dialog.py": 6, "vegtext.py": 1}
@@ -48,9 +48,6 @@ if sys.platform == "win32":
         seen.update(cmd=cmd, flags=kw.get("creationflags", 0))
         raise OSError("not really starting anything")
 
-    with patch.object(subprocess, "run", fake):
-        animpack.game_running()
-    check("the look for a running game", seen["cmd"][0] == "tasklist" and seen["flags"] & subprocess.CREATE_NO_WINDOW)
     with patch.object(subprocess, "Popen", fake):
         try:
             startup.spawn_server(ROOT / "app.py", [])

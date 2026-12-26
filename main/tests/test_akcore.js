@@ -7,7 +7,9 @@
       way, each easing, a loop that closes.
    4. A clip: opened and left alone it is the action; one key over an action
       changes nothing at the ends; planted feet stay under moving hips; key
-      poses follow a motion; a length, a loop, a mirror. */
+      poses follow a motion; a length, a loop, a mirror.
+   5. Two hands on one weapon; the weapon's own bone; another action joined on;
+      a project put on the same skeleton, on another order of bones, refused. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const c = {console, performance, document: {}, tt: x => x};
@@ -17,7 +19,8 @@ for(const f of ['v3anim.js', 'akcore.js'])
 const K = vm.runInContext(`({parts:akPartsOf, chains:akChains, twins:akTwins, reach:akReach, value:akValue, open:akOpen, bake:akBake,
   key:akSetKey, drop:akDropKey, move:akMoveKey, at:akPoseAt, src:akSrc, length:akLength, loop:akLoop, blank:akBlank, poses:akKeyPoses, mirror:akMirror,
   frames:akFrames, keeping:akKeeping, fromWorld:akFromWorld, quat:akQuat, mul:akQMul, turn:akTurnQ, turnBone:akTurnBone, angle:akAngle, copy:akCopy,
-  closes:akCloses, PARTS:AK_PARTS, world:v3aPoseOf, mat:v3aMat, sample:v3aSampleAt, take:akTake})`, c);
+  closes:akCloses, PARTS:AK_PARTS, world:v3aPoseOf, mat:v3aMat, sample:v3aSampleAt, take:akTake,
+  grip:akGrip, rel:akRel, regrip:akRegrip, join:akJoin, framesOf:akFramesOf, squeeze:akSqueeze, project:akProjectOn, ALL:AK_ALL})`, c);
 let n = 0;
 const check = (label, ok) => { assert.ok(ok, label); n++; console.log('  [OK ] ' + label); };
 const dist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
@@ -185,5 +188,63 @@ console.log('\n4) a clip');
   check('a pose given in the world comes back as itself', err(clip, fw, p) < 1e-5);
   const copy = JSON.parse(JSON.stringify(clip.keys)); clip.keys = copy;
   check('keys written out and read back are the same', err(clip, K.at(clip, 10), p) < 1e-5);
+}
+
+console.log('\n5) both hands, the weapon, a join, a project');
+{
+  const W = (cl, f) => K.world(cl.bones, K.at(cl, f)), R = id.bone_Rhand, L = id.bone_Lhand;
+  const rel = (cl, f) => K.rel(cl, W(cl, f)), srcRel = (cl, f) => K.rel(cl, K.world(cl.bones, K.src(cl, f)));
+  const off = (a, b) => Math.max(dist(a.p, b.p), K.angle(a.q, b.q) / 5);
+  // hands near each other in front of him, moving
+  const two = () => { const d = action(21), cl = K.open(d, ['bone_weapon01']); cl.src = cl.src.map((p, f) => { K.reach(cl.bones, p, cl.chains.armR, [.05, 1.15 + .01*f, .35]); K.reach(cl.bones, p, cl.chains.armL, [-.05, 1.3 + .01*f, .35]); return p; }); return cl; };
+  const g = two(); K.grip(g, true);
+  check('both hands on, nothing keyed: the action', Array.from({length: 21}, (_, f) => err(g, K.at(g, f), K.src(g, f))).every(x => x < 1e-6));
+  const p = K.at(g, 10), was = K.rel(g, K.world(g.bones, p));
+  K.reach(g.bones, p, g.chains.armR, [.15, 1.4, .3]); K.regrip(g, p, was); K.key(g, 10, p, ['armR', 'armL']);
+  let worst = Math.max(...Array.from({length: 21}, (_, f) => off(rel(g, f), srcRel(g, f))));
+  check(`the right hand moved, the left keeps its hold on every frame (${(worst*1000).toFixed(2)} mm)`, worst < 1e-3 && dist(W(g, 10)[R].p, [.15, 1.4, .3]) < 1e-4);
+  K.key(g, 5, (q => { K.reach(g.bones, q, g.chains.armR, [.2, 1.0, .3]); return q; })(K.at(g, 5)), ['armR']);
+  worst = Math.max(...Array.from({length: 21}, (_, f) => off(rel(g, f), srcRel(g, f))));
+  check('a key of the right hand alone: the left goes with it, on its own keys too', worst < 1e-3 && dist(W(g, 5)[R].p, [.2, 1, .3]) < 1e-4);
+  const seen = Array.from({length: 21}, (_, f) => W(g, f)[L].p);
+  K.grip(g, false);
+  check('taken off again, the keys look as they did', g.keys.armL.every(k => !k.g && dist(W(g, k.f)[L].p, seen[k.f]) < 1e-4));
+  K.grip(g, true);
+  check('and on again', g.keys.armL.every(k => k.g && dist(W(g, k.f)[L].p, seen[k.f]) < 1e-4));
+  const fr = two(); fr.loop = false; K.poses(fr, .02, 40); K.grip(fr, true);
+  const h = K.at(fr, 12), hold = K.rel(fr, K.world(fr.bones, h)); K.reach(fr.bones, h, fr.chains.armR, [.1, 1.25, .4]); K.regrip(fr, h, hold); K.key(fr, 12, h, K.PARTS);
+  check('with only keys making the motion as well', Array.from({length: 21}, (_, f) => dist(rel(fr, f).p, srcRel(fr, f).p)).every(x => x < .03) && dist(W(fr, 12)[R].p, [.1, 1.25, .4]) < 1e-4);
+
+  const w = K.open(action(21), [], ['bone_weapon01']), wi = id.bone_weapon01;
+  check('a weapon has a part of its own', w.parts[wi] === 'weapon' && w.keys.weapon.length === 0);
+  const wp = K.at(w, 10); wp[wi].q = bend([1,0,0], 90); wp[wi].p = [0, 0, .25]; K.key(w, 10, wp, ['weapon']);
+  check('turned and slid at one key, as it was at both ends, the man untouched', K.angle(K.at(w, 10)[wi].q, bend([1,0,0], 90)) < 1e-6 && dist(K.at(w, 10)[wi].p, [0,0,.25]) < 1e-9 && K.angle(K.at(w, 0)[wi].q, [0,0,0,1]) < 1e-6 && dist(K.at(w, 20)[wi].p, [0,0,.05]) < 1e-9 && dist(W(w, 10)[R].p, K.world(w.bones, K.src(w, 10))[R].p) < 1e-9);
+  const gw = K.open(action(21), [], ['bone_weapon01']); K.grip(gw, true);
+  const gp = K.at(gw, 10), gh = K.rel(gw, K.world(gw.bones, gp)), lw = K.world(gw.bones, gp)[L].p; gp[wi].q = bend([0,1,0], 12); K.regrip(gw, gp, gh); K.key(gw, 10, gp, ['weapon', 'armL']);
+  check('the weapon turned in the right hand takes the left one with it', gw.lead === wi && dist(W(gw, 10)[L].p, lw) > .005 && Math.max(...Array.from({length: 21}, (_, f) => off(rel(gw, f), srcRel(gw, f)))) < 1e-3);
+  const wb = K.open(action(21), [], ['bone_weapon01']); K.blank(wb, K.src(wb, 3)); K.key(wb, 10, wp, ['weapon']);
+  check('laid over its own motion in a new animation too', K.angle(K.at(wb, 10)[wi].q, bend([1,0,0], 90)) < 1e-6 && K.angle(K.at(wb, 0)[wi].q, [0,0,0,1]) < 1e-6);
+
+  const a = open(21, .5), more = K.framesOf(action(31, .8)), first = K.src(a, 5), end = K.at(a, 16);
+  const start = K.join(a, more, 4);
+  check('joined on: as long as both but for the blend, odd', start === 16 && a.n === 47 && a.mode === 'over' && !a.keys.body.length);
+  check('the first plays as it did, the second as it does, from where he got to', err(a, K.at(a, 5), first) < 1e-6 && err(a, K.at(a, 30), more[14].map((b, i) => i === a.hub ? {q: b.q, p: [b.p[0], b.p[1], b.p[2] + end[a.hub].p[2] - more[0][a.hub].p[2]]} : b)) < 1e-6);
+  const step = Math.max(...Array.from({length: 46}, (_, f) => dist(W(a, f)[1].p, W(a, f + 1)[1].p)));
+  check(`no jump of the hips (${(step*100).toFixed(1)} cm a frame at most)`, step < .06);
+  const cut = open(21, .5); check('end to end when asked', K.join(cut, more, 0) === 20 && cut.n === 51);
+
+  const pr = open(41, 1.2); pr.hold = {legR: true, legL: true}; K.poses(pr, .02, 40);
+  const file = cl => JSON.parse(JSON.stringify({bones: cl.bones.map(b => b.name), src: K.squeeze(cl.src), clip: {n: cl.n, map: cl.map, mode: cl.mode, start: cl.start, keys: cl.keys, loop: cl.loop, travel: cl.travel, hold: cl.hold, grip: cl.grip, hit: 7}}));
+  const back = (to, f, same) => { const got = K.project(to, f, same); if(!got) return null; to.src = got.src; Object.assign(to, got.state); return to; };
+  const same = back(open(11), file(pr), true);
+  check('a project comes back as it was', same && same.hit === 7 && Array.from({length: 41}, (_, f) => err(pr, K.at(same, f), K.at(pr, f))).every(x => x < 1e-3));
+  const over = open(21); const op = K.at(over, 10); K.reach(over.bones, op, over.chains.armR, [.3, 1.6, .3]); K.key(over, 10, op, ['armR']);
+  const other = K.open((d => { const o = d.bones.pop(), at = 8; d.bones.splice(at, 0, {...o, name: 'bone_extra', parent: 7}); d.bones.forEach((b, i) => { if(i !== at && b.parent >= at) b.parent++; }); return d; })(action(21)), []);
+  const moved = back(other, file(over));
+  check('on a skeleton with its bones in another order, by name', moved && dist(K.world(moved.bones, K.at(moved, 10))[moved.bones.findIndex(b => b.name === 'bone_Rhand')].p, W(over, 10)[R].p) < 1e-3);
+  const horse = K.open({times: [0, .05, .1], bones: [['Scene Root',-1],['bone_H_Saddle',0],['bone_RightArm',1],['bone_RightForeArm',2],['bone_RightHand',3]].map(([name, parent]) => ({name, parent, pivot: [0,.1,0], rot: [], pos: []}))}, []);
+  check("not on a horse, nor a horse's on a man", K.project(horse, file(over)) === null && K.project(open(), file(horse)) === null);
+  const bad = (what) => { const f = file(over); what(f); return K.project(open(), f) === null; };
+  check('refused: nothing, no frames, a number that is none, a frame outside, a map past the end', K.project(open(), null) === null && K.project(open(), {}) === null && bad(f => { f.src = []; }) && bad(f => { f.src[3][5] = 'x'; }) && bad(f => { f.clip.keys.armR[0].f = 99; }) && bad(f => { f.clip.map[2] = 400; }) && bad(f => { f.clip.keys.armR[1].b[10].q = [1, null, 0, 0]; }) && bad(f => { f.clip.n = 1e9; }));
 }
 console.log(`\n${n} checks passed`);

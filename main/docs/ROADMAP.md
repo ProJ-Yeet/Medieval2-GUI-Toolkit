@@ -1050,6 +1050,15 @@ hips; the pose is a key at that frame, and the frames between keys are filled in
 * **IK between the keys too.** A foot (or hand) that is *kept in place* has its place in the
   world filled in between keys and its limb solved to it on every frame, so a planted foot
   does not slide while the hips move.
+* **Both hands on the weapon.** The left hand's place on the weapon is filled in between its
+  keys and its arm solved to it on every frame, so it goes wherever the right hand and the
+  weapon go.
+* **The weapon.** Where a model hangs its weapon on the weapon's own bone (all six vanilla
+  skeletons looked at, about one DaC model in twenty), that bone can be pulled and turned too.
+  It is saved to the weapon's skeleton, in the man's slot: its `default` is left alone. Else the
+  weapon is part of the hand, and the panel says so.
+* **A rider and his mount** are two clips on one screen, each with its own keys and Undo, saved
+  each to its own skeleton.
 * **One implementation.** The page fills the frames in and sends them whole (`edits.baked`);
   `animedit` puts them in, and `animslot` packs, retimes the hit and the sounds, backs up,
   logs and undoes as for every other edit.
@@ -1060,10 +1069,15 @@ hips; the pose is a key at that frame, and the frames between keys are filled in
 | 149b | `akedit.js`: the screen, handles, rings, timeline, keys, undo, a draft kept in the browser | built 2026-12-26 |
 | 149c | `edits.baked`; saved over the action, onto another one or into an empty slot | built 2026-12-26 |
 | 149d | The kit's poses, mirror, copy and paste | built 2026-12-26 |
-| 149e | The hit and the sounds dragged on the timeline; two hands on one weapon; the frames before and after shown faint | |
-| 149f | A rider on his mount while he is posed, the mount's own handles; weapon bones | |
-| 149g | Keys kept as a project on the disk, to reopen or share; an action joined on from another | |
-| 149h | Seen in the game: an action changed, and a new one in an empty slot | |
+| 149e | The hit and the sounds dragged on the timeline; two hands on one weapon; the keys before and after shown faint | built 2026-12-26 |
+| 149f | A rider on his mount while he is posed, the mount's own handles; weapon bones | built 2026-12-26 |
+| 149g | Keys kept as a project on the disk, to reopen or share; another action joined on after this one | built 2026-12-26 |
+| 149h | Seen in the game: an action changed, and a new one in an empty slot | seen 2026-12-26 in M2EX |
+
+Seen in a battle in M2EX, on a throwaway mod made from the plain game: Highland Nobles with a
+changed idle and a taunt made from one pose in the empty `taunt_3`, Mailed Knights with a raised
+shield, a lance tilted in the hand and horses bowing their heads. Not seen in the game: M2TWEOP
+or the plain game, a moved hit or sound, and two actions joined.
 
 ## Dismounted men keep the lance in hand - found 2026-12-25
 

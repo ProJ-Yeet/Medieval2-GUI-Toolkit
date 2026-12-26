@@ -760,6 +760,9 @@
   ],
   "ak.hint_ring": [
    "turn"
+  ],
+  "ak.weapon_fixed": [
+   "turn"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Bir karakter'de tür başına bir ancillary bulunur; dolayısıyla yenisi bunun yerini alır",
@@ -15960,5 +15963,39 @@
  "ak.hint_handle": "{name}: taşımak için tutup çekin, döndürmek için halkaları kullanın. Hassas hareket için Shift'e basılı tutun.",
  "ak.hint_ring": "Döndürmek için halka üzerinde sürükleyin. Hassas hareket için Shift'e basılı tutun.",
  "eng.transfer.undo_backup_gone": "Geri alınamadı, hiçbir şey değiştirilmedi: {rel} dosyasının yedeği bulunamıyor. Şurada olması gerekiyordu: {backup}",
- "eng.sprites.sheet_unreadable": "{name} dosyası resim olarak okunamadı: {e}"
+ "eng.sprites.sheet_unreadable": "{name} dosyası resim olarak okunamadı: {e}",
+ "eng.animslot.no_such_cue": "bu animasyonda olmayan bir ses taşındı: animasyonu yeniden açın",
+ "eng.animproj.needs_name": "projeye bir ad verin",
+ "eng.animproj.not_read": "{name} okunamadı",
+ "eng.animproj.nothing": "kaydedilecek anahtar kare yok",
+ "ak.part_weapon": "Silah",
+ "ak.weapon_fixed": "Bu modelin silahı ele sabitlenmiştir: silahı döndürmek için eli döndürün.",
+ "ak.side_title": "İkisinden hangisine poz verdiğinizi seçin. Her birinin kendi animasyonu, anahtar kareleri ve geri al işlemi vardır. Ayrı ayrı kaydedilir.",
+ "ak.side_rider": "Binici",
+ "ak.side_mount": "Bineği",
+ "ak.mount_other": "Bineğin bu animasyon için kendi animasyonu yok, bu yüzden kendi {action} animasyonu oynatılır.",
+ "ak.projects": "Projeler",
+ "ak.projects_note": "Anahtar karelerinizi daha sonra devam etmek, başka bir animasyonda kullanmak veya birine göndermek için dosya olarak saklayın.",
+ "ak.project_name": "Proje adı",
+ "ak.project_keep": "Kaydet",
+ "ak.project_kept": "{name} kaydedildi.",
+ "ak.project_over": "{name} adlı bir proje zaten var. Üzerine yazılsın mı?",
+ "ak.project_drop": "{name} projesi silinsin mi? Bu işlem geri alınamaz.",
+ "ak.project_drop_title": "Bu projeyi sil",
+ "ak.project_open_title": "Bu anahtar kareleri şu anda açık olan animasyona uygula",
+ "ak.project_out": "Dosyaya kaydet",
+ "ak.project_out_title": "Anahtar karelerinizi başka birinin araç setinde açabileceği tek bir dosya",
+ "ak.project_in": "Dosya aç",
+ "ak.project_moved": "Bu anahtar kareler {skeleton} iskeletinde oluşturuldu. Baştan sona oynatın: başka bir vücutta elin veya ayağın taşınması gerekebilir.",
+ "ak.project_unfit": "Bu bir anahtar kare projesi değil veya farklı türde bir vücut için oluşturulmuş.",
+ "ak.join": "Bundan sonra animasyon ekle",
+ "ak.join_note": "Askerin bulunduğu yerden devam eder. Şimdiye kadarki anahtar kareler hareketin parçası olur.",
+ "ak.join_blend": "Üst üste binme, sn",
+ "ak.join_add": "Ekle",
+ "ak.grip": "İki el de silahta",
+ "ak.grip_title": "Sol el silahı kavramayı sürdürür; anahtar karelerde ve aradaki karelerde sağ el ve silah nereye giderse oraya gider",
+ "ak.ghost": "Yanındaki anahtar kareleri göster",
+ "ak.ghost_title": "Önceki ve sonraki pozlar, bu pozun arkasında soluk görünür",
+ "ak.marks": "Darbe ve sesler",
+ "ak.mark_title": "{what}, {f}. kare. Taşımak için sürükleyin."
 }

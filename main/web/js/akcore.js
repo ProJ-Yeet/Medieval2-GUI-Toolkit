@@ -10,22 +10,28 @@
    A CLIP is
      n      how many frames, always odd (the engine drops the last of an even
             count), 20 a second
-     bones  [{name, parent, pivot}], parents first; locked marks a weapon's bone,
-            which goes with the hand and is not saved
+     bones  [{name, parent, pivot}], parents first; `weapon` marks a weapon's own
+            bone, which goes with the hand and is saved to the weapon's skeleton;
+            `locked` one that is only shown
      src    the action it was opened from, a pose a frame
      map    which frame of src each frame of the clip is, fractions allowed
      mode   'over': a key is a difference from src's own frame, laid over it;
             'free': a key is the pose, and src is only looked at for the weapons
      start  the pose of a part with no key in 'free'
-     keys   {part: [{f, e, b: {bone index: {q, p?}}}]}, by frame
+     keys   {part: [{f, e, b: {bone index: {q, p?}}, g?}]}, by frame. The part
+            'weapon' is always laid over the action's own, in 'free' too
      loop   the end runs into the start: the last frame is the first
      travel [x, z] a 'free' cycle moves ahead, added after everything else
      hold   {part: true}: the limb's end is kept in place between its keys
+     grip   both hands on the weapon: the left one's keys hold its place on it as
+            well (`g`, in the axes of `lead`: the weapon's bone where the right hand
+            has one, else that hand), and that is what is filled in
    A key's `e` is how the motion goes from it to the next.
    ========================================================================= */
 
 const AK_FPS = 20;
 const AK_PARTS = ['body', 'head', 'armR', 'armL', 'legR', 'legL'];
+const AK_ALL = [...AK_PARTS, 'weapon'];
 const AK_LIMBS = ['armR', 'armL', 'legR', 'legL'];
 const AK_EASES = ['smooth', 'linear', 'in', 'out', 'hold'];
 
@@ -86,9 +92,12 @@ function akPartNamed(name){
    the hand, a tail with the body). */
 function akPartsOf(bones){
   const out = [];
-  bones.forEach(b => out.push(akPartNamed(b.name) || (b.parent > 0 ? out[b.parent] : 'body')));
+  bones.forEach(b => out.push(b.weapon ? 'weapon' : akPartNamed(b.name) || (b.parent > 0 ? out[b.parent] : 'body')));
   return out;
 }
+
+/* A bone no pose of the body has: a weapon's. */
+const akFixed = b => !!(b.locked || b.weapon);
 
 /* Each limb's two bones and its end, [a, b, end]: the last bone of the limb and
    the two above it (upper arm, elbow, hand; on a horse the last three). An
@@ -98,7 +107,7 @@ function akChains(bones, parts){
   for(const part of AK_LIMBS){
     let end = -1, deep = -1;
     bones.forEach((b, i) => {
-      if(akPartNamed(b.name) !== part || b.locked) return;
+      if(akPartNamed(b.name) !== part || akFixed(b)) return;
       let d = 0; for(let k = i; k > 0; k = bones[k].parent) d++;
       if(d > deep){ deep = d; end = i; }
     });
@@ -228,17 +237,20 @@ function akValue(clip, keys, get, f, quat){
 
 const akOdd = n => Math.max(3, Math.round(n) + (Math.round(n) % 2 ? 0 : 1));
 
-/* The clip an action opens as: `data` is what the viewer plays, `locked` the
-   names of the weapons' bones in it. */
-function akOpen(data, locked){
-  const lock = new Set((locked || []).map(n => n.toLowerCase()));
-  const bones = data.bones.map(b => ({name: b.name, parent: b.parent, pivot: b.pivot.slice(), locked: lock.has((b.name || '').toLowerCase())}));
+/* What the viewer plays as a pose a frame. */
+function akFramesOf(data){
   const T = data.times || [], end = T.length ? T[T.length-1] : 0, m = Math.max(1, Math.round(end * AK_FPS) + 1);
-  const src = [];
-  for(let i = 0; i < m; i++) src.push(v3aSampleAt(data, i / AK_FPS));
+  return Array.from({length: m}, (_, i) => v3aSampleAt(data, i / AK_FPS));
+}
+/* The clip an action opens as: `data` is what the viewer plays, `locked` the
+   names of the bones in it that are only shown, `weapon` of the weapons' own. */
+function akOpen(data, locked, weapon){
+  const set = l => new Set((l || []).map(n => n.toLowerCase())), lock = set(locked), arm = set(weapon), low = b => (b.name || '').toLowerCase();
+  const bones = data.bones.map(b => ({name: b.name, parent: b.parent, pivot: b.pivot.slice(), locked: lock.has(low(b)), weapon: arm.has(low(b))}));
+  const src = akFramesOf(data), m = src.length;
   const clip = {n: akOdd(m), bones, src, map: [], mode: 'over', start: null, keys: {}, loop: false, travel: [0, 0], hold: {}};
   for(let i = 0; i < clip.n; i++) clip.map.push(Math.min(i, m - 1));
-  for(const p of AK_PARTS) clip.keys[p] = [];
+  for(const p of AK_ALL) clip.keys[p] = [];
   return akRig(clip);
 }
 /* What is worked out from the bones and never saved. */
@@ -250,6 +262,10 @@ function akRig(clip){
   // four legs: the front ones hang under the hips too, where a man's arms reach out
   const at = v3aBind({bones: clip.bones}), low = p => clip.chains[p] && at[clip.chains[p][2]][1] < at[clip.hub][1] - .3;
   clip.quad = !!(low('armR') && low('legR'));
+  // the weapon in the right hand; not one an action takes far off to hide it
+  clip.lead = clip.chains.armR ? clip.chains.armR[2] : 0;
+  const held = clip.bones.findIndex((b, i) => b.weapon && b.parent === clip.lead && clip.src.every(p => akLen(p[i].p) < .5));
+  if(held > 0) clip.lead = held;
   return clip;
 }
 
@@ -263,19 +279,19 @@ function akSrc(clip, f){
    the pose it was started from (the weapons are the action's either way). */
 function akUnder(clip, f){
   const s = akSrc(clip, f);
-  return clip.mode === 'over' || !clip.start ? s : s.map((b, i) => clip.bones[i].locked ? b : {q: clip.start[i].q.slice(), p: clip.start[i].p.slice()});
+  return clip.mode === 'over' || !clip.start ? s : s.map((b, i) => akFixed(clip.bones[i]) ? b : {q: clip.start[i].q.slice(), p: clip.start[i].p.slice()});
 }
 /* Every bone at a frame, the keys filled in between, before keeping in place. */
 function akPlain(clip, f, under){
-  const out = akCopy(under || akUnder(clip, f)), over = clip.mode === 'over';
+  const out = akCopy(under || akUnder(clip, f));
   if(clip.loop && f === clip.n - 1) f = 0;
   clip.bones.forEach((b, i) => {
     if(b.locked || i === 0) return;
-    const keys = clip.keys[clip.parts[i]];
+    const keys = clip.keys[clip.parts[i]], over = clip.mode === 'over' || b.weapon;
     if(!keys.length) return;
     const q = akValue(clip, keys.filter(k => k.b[i]), k => k.b[i].q, f, true);
     if(q) out[i].q = over ? v3aQNorm(akQMul(out[i].q, q)) : q;
-    if(i !== clip.hub) return;
+    if(i !== clip.hub && !b.weapon) return;
     const p = akValue(clip, keys.filter(k => k.b[i] && k.b[i].p), k => k.b[i].p, f);
     if(p) out[i].p = over ? akAdd(out[i].p, p) : p;
   });
@@ -287,7 +303,7 @@ function akPlain(clip, f, under){
 function akHolds(clip){
   const out = {};
   for(const part of AK_LIMBS){
-    if(!clip.hold[part] || !clip.chains[part]) continue;
+    if(!clip.hold[part] || !clip.chains[part] || part === 'armL' && akGrips(clip)) continue;
     const e = clip.chains[part][2];
     out[part] = clip.keys[part].map(k => {
       const W = v3aPoseOf(clip.bones, akPlain(clip, k.f))[e];
@@ -297,6 +313,36 @@ function akHolds(clip){
     });
   }
   return out;
+}
+
+/* Whether the left hand goes with the weapon in the right. */
+const akGrips = clip => !!(clip.grip && clip.chains.armR && clip.chains.armL);
+/* Where the left hand is and how it is turned in the weapon's own axes. */
+function akRel(clip, W){
+  const R = W[clip.lead], L = W[clip.chains.armL[2]], M = akT(R.m);
+  return {p: v3aApply(M, akSub(L.p, R.p)), q: akQuat(v3aMul(M, L.m))};
+}
+/* The left hand put there again, the weapon where it is now. */
+function akRegrip(clip, pose, rel){
+  const R = v3aPoseOf(clip.bones, pose)[clip.lead];
+  return akReach(clip.bones, pose, clip.chains.armL, akAdd(R.p, v3aApply(R.m, rel.p)), v3aMul(R.m, v3aMat(v3aQNorm(rel.q))));
+}
+/* A left arm key's hold on the weapon: in 'over' how far from the action's own. */
+function akGripOf(clip, f, pose){
+  const g = akRel(clip, v3aPoseOf(clip.bones, pose));
+  if(clip.mode !== 'over') return g;
+  const s = akRel(clip, v3aPoseOf(clip.bones, akSrc(clip, f)));
+  return {p: akSub(g.p, s.p), q: akQMul(g.q, akQInv(s.q))};
+}
+/* Two hands on one weapon, on or off, the keys there are staying as they look. */
+function akGrip(clip, on){
+  const at = clip.keys.armL.map(k => akPoseAt(clip, k.f));
+  clip.grip = !!on;
+  clip.keys.armL.forEach((k, j) => {
+    if(akGrips(clip)) k.g = akGripOf(clip, k.f, at[j]);
+    else{ delete k.g; akSetKey(clip, k.f, at[j], ['armL']); }
+  });
+  return clip;
 }
 
 /* The clip's pose at one frame. `holds`: akHolds, when many frames are asked for. */
@@ -314,6 +360,16 @@ function akPoseAt(clip, f, holds){
       q = q ? akQMul(q, akQuat(W0[e].m)) : akQuat(W0[e].m);
     }
     akReach(clip.bones, pose, ch, p, v3aMat(v3aQNorm(q)));
+  }
+  if(akGrips(clip) && ['body', 'armR', 'armL', 'weapon'].some(p => clip.keys[p].length)){
+    const K = clip.keys.armL.filter(k => k.g);
+    let p = akValue(clip, K, k => k.g.p, f), q = akValue(clip, K, k => k.g.q, f, true);
+    if(clip.mode === 'over' || !p){
+      const s = akRel(clip, W0 || v3aPoseOf(clip.bones, akUnder(clip, f)));
+      p = p ? akAdd(s.p, p) : s.p;
+      q = q ? akQMul(q, s.q) : s.q;
+    }
+    akRegrip(clip, pose, {p, q});
   }
   if(clip.mode === 'free' && clip.n > 1){
     const u = f / (clip.n - 1);
@@ -335,32 +391,33 @@ function akBake(clip){
 /* --- keys --------------------------------------------------------------------------- */
 
 const akKeyAt = (clip, part, f) => clip.keys[part].find(k => k.f === f);
-const akFrames = clip => [...new Set(AK_PARTS.flatMap(p => clip.keys[p].map(k => k.f)))].sort((a, b) => a - b);
+const akFrames = clip => [...new Set(AK_ALL.flatMap(p => clip.keys[p].map(k => k.f)))].sort((a, b) => a - b);
 
 /* Key `pose` at frame f for `parts`. In 'over' a part's first key gets a key of
    no change at each end, so the change comes in and goes out again. */
 function akSetKey(clip, f, pose, parts){
   if(clip.loop && f === clip.n - 1) f = 0;
-  const under = clip.mode === 'over' ? akSrc(clip, f) : null, u = clip.n > 1 ? f / (clip.n - 1) : 0;
+  const own = clip.mode === 'over' || parts.includes('weapon') ? akSrc(clip, f) : null, u = clip.n > 1 ? f / (clip.n - 1) : 0;
   for(const part of parts){
-    const b = {}, none = {};
+    const b = {}, none = {}, under = clip.mode === 'over' || part === 'weapon' ? own : null;
+    const g = part === 'armL' && akGrips(clip) ? akGripOf(clip, f, pose) : undefined;
     clip.bones.forEach((bone, i) => {
       if(i === 0 || bone.locked || clip.parts[i] !== part) return;
       b[i] = {q: under ? v3aQNorm(akQMul(akQInv(under[i].q), pose[i].q)) : pose[i].q.slice()};
       none[i] = {q: [0,0,0,1]};
-      if(i === clip.hub){
+      if(i === clip.hub || bone.weapon){
         b[i].p = under ? akSub(pose[i].p, under[i].p) : [pose[i].p[0] - clip.travel[0]*u, pose[i].p[1], pose[i].p[2] - clip.travel[1]*u];
         none[i].p = [0,0,0];
       }
     });
     if(!Object.keys(b).length) continue;
     const keys = clip.keys[part], old = akKeyAt(clip, part, f);
-    if(old) old.b = b;
+    if(old){ old.b = b; if(g) old.g = g; else delete old.g; }
     else{
       if(under && !keys.length)
-        for(const g of clip.loop ? [0] : [0, clip.n - 1]) if(g !== f) keys.push({f: g, e: 'smooth', b: JSON.parse(JSON.stringify(none))});
+        for(const at of clip.loop ? [0] : [0, clip.n - 1]) if(at !== f) keys.push({f: at, e: 'smooth', b: JSON.parse(JSON.stringify(none)), ...(g && {g: {p: [0,0,0], q: [0,0,0,1]}})});
       const before = keys.filter(k => k.f < f).sort((x, y) => y.f - x.f)[0];
-      keys.push({f, e: before && before.e !== 'hold' ? before.e : 'smooth', b});
+      keys.push({f, e: before && before.e !== 'hold' ? before.e : 'smooth', b, ...(g && {g})});
     }
     keys.sort((x, y) => x.f - y.f);
   }
@@ -389,10 +446,10 @@ function akLength(clip, n, stretch){
   if(n === was) return clip;
   const at = x => { const i = Math.floor(x), j = Math.min(i + 1, was - 1); return map[i] + (map[j] - map[i]) * (x - i); };
   clip.map = Array.from({length: n}, (_, i) => at(Math.min(was - 1, stretch ? i / k : i)));
-  for(const p of AK_PARTS){
+  for(const p of AK_ALL){
     const by = new Map();
     for(const key of clip.keys[p]){
-      const f = stretch || key.f === was - 1 && n > was && clip.mode === 'over' ? Math.round(key.f * k) : key.f;
+      const f = stretch || key.f === was - 1 && n > was && (clip.mode === 'over' || p === 'weapon') ? Math.round(key.f * k) : key.f;
       if(f < n && !by.has(f)) by.set(f, {...key, f});
     }
     clip.keys[p] = [...by.values()].sort((a, b) => a.f - b.f);
@@ -403,7 +460,7 @@ function akLength(clip, n, stretch){
 /* Loop on or off: a loop has one key where it closes, at the start. */
 function akLoop(clip, on){
   clip.loop = !!on;
-  if(on) for(const p of AK_PARTS){
+  if(on) for(const p of AK_ALL){
     const last = clip.keys[p].find(k => k.f === clip.n - 1);
     if(!last) continue;
     clip.keys[p] = clip.keys[p].filter(k => k !== last);
@@ -415,14 +472,14 @@ function akLoop(clip, on){
 /* A cycle: every bone ends turned as it started. */
 function akCloses(clip){
   const a = clip.src[0], z = clip.src[clip.src.length - 1];
-  return clip.src.length > 2 && a.every((b, i) => clip.bones[i].locked || akAngle(b.q, z[i].q) < 0.03);
+  return clip.src.length > 2 && a.every((b, i) => akFixed(clip.bones[i]) || akAngle(b.q, z[i].q) < 0.03);
 }
 
 /* --- started from nothing, or from a motion's key poses ------------------------------- */
 
 function akBlank(clip, pose, n){
   clip.mode = 'free'; clip.start = akCopy(pose); clip.travel = [0, 0];
-  for(const p of AK_PARTS) clip.keys[p] = [];
+  for(const p of AK_ALL) clip.keys[p] = [];
   if(n) akLength(clip, n, false);
   return akSetKey(clip, 0, pose, AK_PARTS);
 }
@@ -436,14 +493,14 @@ function akKeyPoses(clip, near, most){
   const W = F.map(p => v3aPoseOf(clip.bones, p)), last = clip.n - 1;
   clip.mode = 'free'; clip.start = akCopy(F[0]);
   clip.travel = clip.loop ? [F[last][hub].p[0] - F[0][hub].p[0], F[last][hub].p[2] - F[0][hub].p[2]] : [0, 0];
-  for(const p of AK_PARTS) clip.keys[p] = [];
+  for(const p of AK_ALL) clip.keys[p] = [];
   const put = f => akSetKey(clip, f, F[f], AK_PARTS);
   put(0);
   put(clip.loop ? Math.round(last / 2) : last);
   /* how far out frame f is */
   const out = (f, H) => {
     const P = v3aPoseOf(clip.bones, akPoseAt(clip, f, H));
-    return P.reduce((d, b, i) => i && !clip.bones[i].locked ? Math.max(d, akLen(akSub(b.p, W[f][i].p))) : d, 0);
+    return P.reduce((d, b, i) => i && !akFixed(clip.bones[i]) ? Math.max(d, akLen(akSub(b.p, W[f][i].p))) : d, 0);
   };
   for(;;){
     const have = new Set(akFrames(clip));
@@ -475,7 +532,7 @@ function akKeyPoses(clip, near, most){
 /* Left for right, across the middle. */
 function akMirror(clip, pose){
   return pose.map((b, i) => {
-    if(clip.bones[i].locked) return {q: b.q.slice(), p: b.p.slice()};
+    if(akFixed(clip.bones[i])) return {q: b.q.slice(), p: b.p.slice()};
     const o = pose[clip.twins[i]];
     return {q: [o.q[0], -o.q[1], -o.q[2], o.q[3]], p: i === clip.hub ? [-b.p[0], b.p[1], b.p[2]] : b.p.slice()};
   });
@@ -489,7 +546,7 @@ function akTake(clip, pose, from, parts){
 function akFromWorld(clip, W, pose){
   const out = pose.map((b, i) => {
     const par = clip.bones[i].parent;
-    if(clip.bones[i].locked || i === 0 || !W[i] || par < 0) return {q: b.q.slice(), p: b.p.slice()};
+    if(akFixed(clip.bones[i]) || i === 0 || !W[i] || par < 0) return {q: b.q.slice(), p: b.p.slice()};
     return {q: akQuat(v3aMul(akT(W[par].m), W[i].m)), p: b.p.slice()};
   });
   const feet = ['legR', 'legL'].map(p => clip.chains[p]).filter(Boolean).map(c => c[2]);
@@ -498,4 +555,71 @@ function akFromWorld(clip, W, pose){
     out[clip.hub].p[1] += low(pose) - low(out);
   }
   return out;
+}
+
+/* --- another action after this one, and keys taken elsewhere ------------------------------ */
+
+/* The clip as it is on the screen with `more` (a pose a frame, on the same bones)
+   after it, the last `blend` frames of the one running into the first of the
+   other. The man goes on from where he is; the keys become part of the motion.
+   Gives the frame the second one starts at. */
+function akJoin(clip, more, blend){
+  const H = akHolds(clip), hub = clip.hub, last = clip.n - 1, b = Math.max(0, Math.min(Math.round(blend), last, more.length - 1)), start = last - b;
+  const A = clip.map.map((_, f) => akPoseAt(clip, f, H)), n = akOdd(start + more.length);
+  const by = [A[start][hub].p[0] - more[0][hub].p[0], 0, A[start][hub].p[2] - more[0][hub].p[2]];
+  clip.src = Array.from({length: n}, (_, f) => {
+    if(f <= start || !b && f === last) return A[f];
+    const t = b ? Math.min(1, (f - start) / b) : 1, w = t * t * (3 - 2 * t), m = A[Math.min(f, last)], o = more[Math.min(f - start, more.length - 1)];
+    return m.map((x, i) => {
+      const to = i === hub ? akAdd(o[i].p, by) : o[i].p;
+      return {q: v3aSlerp(x.q, o[i].q, w), p: x.p.map((v, k) => v + (to[k] - v) * w)};
+    });
+  });
+  clip.n = n; clip.map = clip.src.map((_, i) => i); clip.mode = 'over'; clip.start = null; clip.travel = [0, 0]; clip.loop = false; clip.one = undefined;
+  for(const p of AK_ALL) clip.keys[p] = [];
+  return start;
+}
+
+/* A pose a frame as short lists of numbers, a bone's turn and place in one, and back. */
+const akSqueeze = src => src.map(p => p.flatMap(b => [...b.q, ...b.p].map(x => Math.round(x * 1e5) / 1e5)));
+const akUnsqueeze = rows => rows.map(r => Array.from({length: r.length / 7}, (_, i) => ({q: v3aQNorm(r.slice(i * 7, i * 7 + 4)), p: r.slice(i * 7 + 4, i * 7 + 7)})));
+
+/* A saved project ({bones, src, clip}) as a clip's state on this skeleton: its bones
+   found here by name, a bone it has not got left as this action has it. null
+   when it is no project, or was made on another kind of body. `same`: made on
+   this very action, so the bones' own places in it are these ones too. */
+function akProjectOn(clip, file, same){
+  const s = file && file.clip, names = file && file.bones, low = n => String(n || '').toLowerCase();
+  if(!s || !Array.isArray(names) || !Array.isArray(file.src) || !file.src.length || !(s.n > 2 && s.n < 1202 && s.n % 2) || !/^(over|free)$/.test(s.mode)) return null;
+  const num = (v, k) => Array.isArray(v) && v.length === k && v.every(Number.isFinite), at = names.map(n => clip.bones.findIndex(b => low(b.name) === low(n)));
+  if(!file.src.every(r => num(r, names.length * 7)) || !Array.isArray(s.map) || s.map.length !== s.n || !s.map.every(x => x >= 0 && x <= file.src.length - 1)) return null;
+  // the body it was made on: every limb, the hips and the head
+  if(clip.bones.some((b, i) => i && !akFixed(b) && !at.includes(i) && (i === clip.hub || Object.values(clip.chains).some(c => c.includes(i))))) return null;
+  if(names.some((n, i) => i && at[i] < 0 && /^(arm|leg)/.test(akPartNamed(n)))) return null;
+  const onto = (from, under) => { const out = akCopy(under); at.forEach((i, j) => { if(i > 0 && !clip.bones[i].locked) out[i] = {q: from[j].q, p: same || i === clip.hub ? from[j].p : out[i].p}; }); return out; };
+  const src = akUnsqueeze(file.src).map(p => onto(p, clip.src[0])), keys = {};
+  for(const p of AK_ALL){
+    keys[p] = [];
+    for(const k of (s.keys || {})[p] || []){
+      if(!(Number.isInteger(k.f) && k.f >= 0 && k.f < s.n) || !k.b) return null;
+      const b = {};
+      for(const j of Object.keys(k.b)){
+        const i = at[j], v = k.b[j];
+        if(!v || !num(v.q, 4) || v.p && !num(v.p, 3)) return null;
+        if(i > 0 && clip.parts[i] === p && !clip.bones[i].locked) b[i] = v.p ? {q: v.q, p: v.p} : {q: v.q};
+      }
+      if(k.g && !(num(k.g.p, 3) && num(k.g.q, 4))) return null;
+      if(Object.keys(b).length) keys[p].push({f: k.f, e: AK_EASES.includes(k.e) ? k.e : 'smooth', b, ...(k.g && {g: k.g})});
+    }
+    keys[p].sort((x, y) => x.f - y.f);
+  }
+  let start = null;
+  if(s.mode === 'free'){
+    if(!Array.isArray(s.start) || s.start.length !== names.length || !s.start.every(b => b && num(b.q, 4) && num(b.p, 3))) return null;
+    start = onto(s.start, clip.src[0]);
+  }
+  const hold = {};
+  for(const p of AK_LIMBS) hold[p] = !!(s.hold || {})[p];
+  return {src, state: {n: s.n, map: s.map, mode: s.mode, one: s.one ? true : undefined, start, keys, loop: !!s.loop, travel: num(s.travel, 2) ? s.travel : [0, 0], hold, grip: !!s.grip,
+    hit: Number.isInteger(s.hit) ? Math.max(0, Math.min(s.n - 1, s.hit)) : undefined}};
 }

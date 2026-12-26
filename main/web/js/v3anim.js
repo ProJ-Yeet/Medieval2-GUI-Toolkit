@@ -466,6 +466,7 @@ function v3AnimListHtml(){
 
 function v3AnimPanel(){
   v3AnimPanelBody();
+  if(v3 && v3.host === 'akV3') akMountSeen();          // 149f: the keyframe editor shows the mount's part itself
   const host = document.getElementById('v3anim');
   if(host && v3IsFolder() && v3.anim) host.insertAdjacentHTML('afterbegin', v3AnimFolderBar());
 }
@@ -1042,7 +1043,7 @@ function v3AnimStep(){
     shift = [-tr[0] * f, a.carried ? 0 : g.min[1], -tr[1] * f];
   }
   // on his mount: the mount is posed and skinned first, and carries the rider
-  const root = v3AnimMountStep(g.min[1]);
+  const root = a.root = v3AnimMountStep(g.min[1]);
   if(root){
     pose = v3aCarry(pose, root.at, root.off, root.lift);
     shift = [0, 0, 0];

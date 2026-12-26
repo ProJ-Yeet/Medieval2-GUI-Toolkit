@@ -52,16 +52,16 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 - Three suggestions from skorpio10 (pivot axis, bones in the animation editor, texture
   names and folders); PR #2 and #3; undo brings the compiled text back.
 
-- **Groundwork for a Windows program, 2026-12-26** (phase 144, `EXE_PLAN.md`): Undo refuses
-  when its backup is gone in place of undoing half, a copied or moved `config/` still undoes,
-  what the browser kept is kept by the server, sheets are made into DXT5 by our own encoder in
-  a fifth of the time and NVIDIA's files are gone, the release's Python is leaner.
-- **Set, Trim and Speed on a loose animation, 2026-12-26**: with its weapon skeletons on they
-  stopped the 3D view.
-- **The keyframe editor, 2026-12-26** (149a-d; asked for by the user): *Keyframe editor* in the
+- **Groundwork for a Windows program, 2026-12-26** (phase 144, `EXE_PLAN.md`): Undo refuses when
+  its backup is gone, a moved `config/` still undoes, card sessions are kept by the server, our
+  own DXT5 encoder in place of NVIDIA's files, a leaner Python in the release.
+- **Set, Trim and Speed on a loose animation, 2026-12-26** no longer stop the 3D view.
+- **The keyframe editor, 2026-12-26** (149; asked for by the user): *Keyframe editor* in the
   Animations tab poses an action by hand, by the IK rig's handles or bone by bone, fills in the
   frames between the keys and saves it over the action, onto another or into an empty slot. Men,
-  riders, archers and horses. Tried on DaC and saved into a copy; not yet seen in the game.
+  riders on their mounts, the mounts, weapons, archers; the hit and the sounds dragged; projects
+  kept as files; one action joined to another. Seen in a battle in M2EX. A save into the packs
+  no longer waits seconds to ask whether the game is running.
 
 ## Phase status
 | Phase | Status | Note |
@@ -69,7 +69,7 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 | 88, the languages | parked | by the user, 2026-12-09; new strings still go into every started language |
 | Rome 1 to Rome 8 | in-progress | Rome: Total War in the toolkit and units ported both ways; Rome 1, 2 and 3 are done, Rome 4 (edit Rome, and transfer inside it) is next |
 | 144 to 148, a Windows program | in-progress | 144 is built; 145, the window, needs a release with 144 in it out first |
-| 149, the keyframe editor | in-progress | a-d built; the hit and sounds dragged, a rider on his mount, keys as a project, and a look in the game are left |
+| 149, the keyframe editor | done | all eight pieces, seen in M2EX; what was not seen in the game is under it in `ROADMAP.md` |
 | 118, 119, 124, 128 | open ends | listed in `ROADMAP.md` under *What else is open* |
 
 ## In-progress detail

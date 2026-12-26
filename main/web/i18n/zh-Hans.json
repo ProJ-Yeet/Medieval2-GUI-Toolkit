@@ -1081,6 +1081,9 @@
   ],
   "ak.hint_ring": [
    "turn"
+  ],
+  "ak.weapon_fixed": [
+   "turn"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "人物每种类型只能持有一个随从，因此此项决定新随从会替换哪个随从",
@@ -15782,5 +15785,39 @@
  "ak.hint_handle": "{name}：拖动可移动，使用旋转环可转动。按住 Shift 可微调。",
  "ak.hint_ring": "沿旋转环拖动可转动。按住 Shift 可微调。",
  "eng.transfer.undo_backup_gone": "未撤销，也未做任何更改：{rel} 的备份已不存在。它应位于 {backup}",
- "eng.sprites.sheet_unreadable": "文件 {name} 无法作为图片读取：{e}"
+ "eng.sprites.sheet_unreadable": "文件 {name} 无法作为图片读取：{e}",
+ "eng.animslot.no_such_cue": "移动了此动作中不存在的声音提示：请重新打开此动作",
+ "eng.animproj.needs_name": "请为项目命名",
+ "eng.animproj.not_read": "无法读取 {name}",
+ "eng.animproj.nothing": "没有可保存的关键帧",
+ "ak.part_weapon": "武器",
+ "ak.weapon_fixed": "此模型的武器固定在手上：转动手即可转动武器。",
+ "ak.side_title": "选择要调整的对象。两者各自拥有动作、关键帧和撤消记录，并分别保存",
+ "ak.side_rider": "骑手",
+ "ak.side_mount": "坐骑",
+ "ak.mount_other": "此坐骑没有对应的动作，因此会播放它的 {action}。",
+ "ak.projects": "项目",
+ "ak.projects_note": "将关键帧保存为文件，以便稍后继续编辑、用于其他动作或发送给他人。",
+ "ak.project_name": "项目名称",
+ "ak.project_keep": "保存",
+ "ak.project_kept": "已保存 {name}。",
+ "ak.project_over": "已有名为 {name} 的项目。要替换吗？",
+ "ak.project_drop": "要删除项目 {name} 吗？此操作无法撤消。",
+ "ak.project_drop_title": "删除此项目",
+ "ak.project_open_title": "将这些关键帧应用到当前打开的动作",
+ "ak.project_out": "导出为文件",
+ "ak.project_out_title": "将关键帧保存为单个文件，供他人的工具包使用",
+ "ak.project_in": "打开文件",
+ "ak.project_moved": "这些关键帧基于 {skeleton} 创建。请播放检查：换一种身体可能需要调整手或脚的位置。",
+ "ak.project_unfit": "这不是关键帧项目，或它是为其他类型的身体创建的。",
+ "ak.join": "在此动作后添加动作",
+ "ak.join_note": "从角色当前的位置继续。此前的关键帧会成为动作的一部分。",
+ "ak.join_blend": "重叠时长，秒",
+ "ak.join_add": "添加",
+ "ak.grip": "双手持武器",
+ "ak.grip_title": "左手会一直握住武器柄，并跟随右手和武器移动，包括关键帧及其间的帧",
+ "ak.ghost": "显示相邻关键帧",
+ "ak.ghost_title": "当前姿势后方会淡淡显示前后关键帧的姿势",
+ "ak.marks": "命中与音效",
+ "ak.mark_title": "{what}，第 {f} 帧。拖动可移动。"
 }
