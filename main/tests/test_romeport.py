@@ -77,6 +77,14 @@ a, b = (Image.open(io.BytesIO(x)).convert("RGBA").tobytes() for x in (three, fiv
 check("a DXT3 picture is the same picture in DXT5", five[84:88] == b"DXT5" and max(abs(p - q) for p, q in zip(a, b)) <= 19
       and all(p == q for p, q in zip(a[::4] + a[1::4] + a[2::4], b[::4] + b[1::4] + b[2::4])))
 
+print("the small mods it is made from")
+import os, time                                                             # noqa: E402
+for name, days in (("old", 8), ("used", 8), ("new", 1)):
+    (tmp / "ports" / name / "data").mkdir(parents=True)
+    os.utime(tmp / "ports" / name, (time.time() - days * 86400,) * 2)
+romeport.drop_old(tmp / "ports", {"used": None})
+check("one over a week old is cleared, unless it is in use", sorted(p.name for p in (tmp / "ports").iterdir()) == ["new", "used"])
+
 print("the unit's lines")
 BLOCK = """type             test hastati
 dictionary       test_hastati      ; Hastati

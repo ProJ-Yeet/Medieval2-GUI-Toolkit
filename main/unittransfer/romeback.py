@@ -501,6 +501,7 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
             _make(source, dest, unit, chosen, look, {**borrowed, "export_descr_unit.txt": block}, root.with_name(folder + ".part") / "data")
             config.replace(root.with_name(folder + ".part"), root)
             _MADE.pop(key, None)
+            romeport.drop_old(root.parent.parent, _MADE)
         if key not in _MADE:
             if len(_MADE) > 32:
                 _MADE.clear()

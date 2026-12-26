@@ -35,6 +35,7 @@ import re
 import shutil
 import struct
 import threading
+import time
 from array import array
 from collections import Counter
 from dataclasses import dataclass, field, replace
@@ -584,6 +585,14 @@ _LOCK = threading.Lock()
 _MADE: Dict[str, Mod] = {}
 
 
+def drop_old(cache: Path, made: Dict[str, object]) -> None:
+    """Clear the small mods made over a week ago, some 10 MB each, but for the ones in use
+    (``made``). One that is asked for again is made again."""
+    for old in cache.iterdir():
+        if old.name not in made and old.stat().st_mtime < time.time() - 7 * 86400:
+            shutil.rmtree(old, ignore_errors=True)
+
+
 def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -> Port:
     """``unit_type`` of a Rome mod as a Medieval II mod to transfer into ``dest`` from.
 
@@ -674,6 +683,7 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
             _make(source, dest, unit, chosen, owners, {**borrowed, "export_descr_unit.txt": block}, root.with_name(name + ".part") / "data")
             config.replace(root.with_name(name + ".part"), root)
             _MADE.pop(key, None)
+            drop_old(root.parent.parent, _MADE)
         if key not in _MADE:
             if len(_MADE) > 32:
                 _MADE.clear()
