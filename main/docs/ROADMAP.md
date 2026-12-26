@@ -998,6 +998,9 @@ covered; ask the user before taking it on.
 - `descr_beliefs.txt` of Barbarian Invasion, and hordes beyond the faction's own lines.
 - A unit's voice into Rome: its voices come from a compiled `sounds/events.dat`.
 - A camel rider and a phalanx across the games are planned right and not seen in a battle.
+- In one picture from M2EX some of the Hastati's shields lean over while the men stand, on
+  their own animations (Rome 7). The cause was not looked into.
+- A region's record changed in a mod with no `map.rwm` of its own was not seen in the game.
 
 ## Phase 149 - the keyframe editor
 

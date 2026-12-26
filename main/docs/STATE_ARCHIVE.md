@@ -15,6 +15,34 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-26: Rome 4 to Rome 8, and the Rome phases closed
+
+The user's order, "do these steps in order, then stop", then "do all in parallel if you
+can": Rome 4 (67a2a197), Rome 5 and 6 (c56bdde6), Rome 7 (158aa4fb), Rome 8 (f39771ac),
+the port both ways in the composer with every language (53009290), the cache cleared after
+a week (e0856d85). Write-ups in `ROADMAP_ARCHIVE.md`, what stays open under *The Rome
+phases* in `ROADMAP.md`. Uncut.
+
+**Checked.** The full pass before the merge: 400 suites, 743 s, 31 skipped by name, 47 with
+skipped parts, 2 failed and neither of them Rome's:
+
+* `test_card_coverage_ui.js` reads `main/.tmp/cards_strings.json`, which is not in git, so
+  it fails in every fresh checkout and passes in the maintainer's own.
+* `test_kept` failed once under the load of the pass and passed 4 times of 4 alone.
+
+After the last change only the suites it touches were run again: `test_romeport` 62,
+`test_romeback` 74, `test_animcross` 41, `test_docs` 7, all passed.
+
+**Found by looking in the games, not by a suite**: riders in the air on an elephant with no
+skin for their faction (`romeport.dress`); a javelin and a shield held the other way; holes in
+the shoulders without `model_flexi_m`; and *his own animations* not on offer, with no
+word why, for a Rome mod with no packs (it says so now, and the Animations tab gives them).
+
+**How it was run**: on a copy of Rome (3.7 GB) and a throwaway mod in M2EX, one game at a
+time, both deleted afterwards. The Steam folders were only read. The switches that start a
+Rome battle or campaign are under Rome 4 in `ROADMAP_ARCHIVE.md`. The pictures for the next
+release post are with the others that wait for it.
+
 ## 2026-12-25: the Rome phases scoped, Rome 1 to Rome 3
 
 The user asked for the toolkit to work on Rome: Total War and for units to be ported

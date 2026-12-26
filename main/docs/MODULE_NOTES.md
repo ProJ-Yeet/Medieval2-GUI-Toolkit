@@ -137,6 +137,24 @@ every module in [MODULES.md](MODULES.md).
   packer leaves the named `.tga` at zero bytes and the real DDS beside it as
   `<name>.tga.dds`, so "the file exists" is not "the file has a picture in
   it". 1,171 of the 1,174 zero-byte files on the installed mods are that.
+- `rome.repath` - **before writing a file name into a Rome mod's text file.** Rome reads
+  what a mod lacks from the game, but not a file named inside a text file: a model or sheet
+  the mod ships is named `<mod>/data/models_unit/...`, one of the game's as the game names
+  it. `world/maps/base` and `world/maps/campaign/<name>` do not fall back either, and
+  without them no battle starts.
+- `romeport.VERSION` and `romeback.VERSION` - **after changing what a port writes.** The
+  small mod in the cache is named by a hash with that number in it; left as it was, a unit
+  ported before the change is served as it was made then.
+- `romeport._hold` and `romeback._grip` - **before trusting the viewer about a javelin or a
+  shield.** The two games hold them otherwise and only a battle showed it. A sword, a spear
+  and a bow are not turned.
+- `romeport.dress` - **before giving a unit an animal.** A mount with no skin for a faction
+  is not drawn and its riders sit in the air; nothing in the files calls that a fault.
+- `cas.py`'s chunk 3 in a Rome soldier - **before writing one.** The skin two bones share at
+  the shoulder is drawn only on a level the model list marks `model_flexi_m`. Without the
+  mark there are holes in the shoulders.
+- `rome.only_new` - **before showing a check on a Rome mod.** A finding the game's own files
+  get as well is not said of the mod.
 - `web/js/akcore.js` - **before changing how frames are filled in.** The page fills
   them in and sends every one (`edits.baked`), so there is no second copy of the
   arithmetic in Python to keep in step. On a key's own frame a kept foot is not

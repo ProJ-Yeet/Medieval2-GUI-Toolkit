@@ -51,6 +51,7 @@ Then, in this order:
 
 On first run, open Settings and point it at your Medieval II install folder (the
 one containing `mods`).
+For mods of [Rome: Total War](#rome-total-war) give it that folder too.
 
 Portable builds with an update manifest automatically check official GitHub releases
 and download verified newer versions while the toolkit is running. Updates install
@@ -512,6 +513,29 @@ path, and recruitment.
   byte-exact. That includes a whole file saved from Raw text.
 * Parsers round-trip real mod files byte for byte, which is verified by the test
   suite against whatever mods are installed.
+
+## Rome: Total War
+
+Give Settings the folder with `RomeTW.exe` in it, or press **Auto-detect** on Home, and
+Rome, Barbarian Invasion and the mods beside them join the mod list. This is the 2004
+game, not Rome Remastered. Without a folder nothing of Rome shows anywhere.
+
+* **Edit a mod of Rome's.** The game's own folders are never written to: **New mod from
+  this one** on Rome's Home card makes a folder beside them, with a start file. What the
+  mod does not have is read from the game, and a file you change is put into it whole.
+  Units, bulk stats, models, animations, buildings, traits, ancillaries, factions,
+  cultures, characters, texts and the campaign map's regions all open on it, with the same
+  backup and Undo.
+* **Move units between Rome's mods**, chariots, war dogs and siege engines included.
+* **Move units between the two games**, either way, in Unit Transfer: pick a mod of the one
+  as the source and a mod of the other as the destination. Men on foot, on horses, camels
+  and elephants and siege engines go across. The composer offers whose moves they get, what
+  they ride or serve and what they shoot, or a man on foot his own animations.
+
+The plan says what does not come along before anything is written. Chariots, war dogs and
+pigs stay in Rome; guns on elephants stay in Medieval II; ships stay where they are. A unit
+going into Rome brings no voice, no armour levels and one man of its several. Rome's
+campaign map can be looked at and its regions edited, but not painted.
 
 ## M2TWEOP
 

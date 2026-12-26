@@ -87,6 +87,26 @@ it was; `gamepack.file_for(rel, mod)` is the path to read.
 - **Never tell a person to unpack.** Say something only when nobody has the file, and
   then that the game folder in Settings may be wrong.
 
+## Two games
+
+Rome: Total War goes through the same modules as Medieval II. There is no second set.
+
+- `Mod.game` says which game a mod is for, read off its files (`rome.game_root`), never
+  asked. A module that has to differ asks `rome.is_rome(mod)` at that one place.
+- Each parser learned Rome's variant of its format (`cas.py`, `edu.py`, `modeltext.py`,
+  `animpack.py`, `gamepack.RomePack`). `rome.py` holds only what has no counterpart.
+- `rome.is_own` marks the game's own folders, which are never written to. A mod is a folder
+  beside them, and what it lacks is read from the game (`rome.or_game`).
+- The screens Rome has are `ROME_MODES` in `core.js`; the menu, the Home cards and the tab
+  strips follow that list.
+- **A port has no planner of its own.** `romeport.py` (into Medieval II) and `romeback.py`
+  (into Rome) write the unit as a small mod of the other game in the toolkit's cache, and
+  `transfer.plan_transfer` takes it from there as it takes any mod. Names that clash, the
+  faction map, backups and Undo are the transfer's. The folder is named by a hash of all it
+  is made from, so what was planned is what is applied; one a week old is cleared away.
+- `animcross.py` turns one game's animations into the other's, as a small pack that
+  `animpack.plan_port` brings in.
+
 ## Errors
 
 | Raised | Answer | Meant for |

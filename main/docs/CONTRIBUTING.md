@@ -65,6 +65,8 @@ is not there. Set `UT_NO_BROWSER=1` for anything that starts the app.
 
 A timing check that fails while the computer is busy is run again on its own before it is
 believed. Any other failure is compared with the same suite on the commit before yours.
+`test_card_coverage_ui.js` reads a file that is not in git (`main/.tmp/cards_strings.json`)
+and fails in a fresh checkout.
 
 ## Style
 
