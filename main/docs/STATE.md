@@ -62,8 +62,8 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
   frames between the keys and saves it over the action, onto another or into an empty slot; men,
   riders, mounts, weapons, hit and sounds, projects. *Swap* beside it: every slot by category,
   the ones the game crashes without marked and never emptied, another skeleton's animation played
-  side by side and put in, bones of other names paired by themselves. Seen in battles in M2EX. A
-  save into the packs no longer waits seconds to ask whether the game is running.
+  side by side and put in, bones of other names paired by themselves. Seen in battles in M2EX and
+  on M2TWEOP. A save into the packs no longer waits seconds to ask whether the game is running.
 
 ## Phase status
 | Phase | Status | Note |

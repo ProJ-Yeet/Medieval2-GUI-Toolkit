@@ -1068,13 +1068,17 @@ the slots in categories with what is missing ("there is probably a list of essen
   against the 530 skeletons of vanilla and Divide and Conquer: 13 have a gap. Two are worn by
   units, Divide and Conquer's `EUR_Dwarf_Mace` and `EUR_Dwarf_Flail`: no `climb_down`.
 * Seen in a battle in M2EX: Highland Nobles on 56 actions of a troll whose bones have other names,
-  Mailed Knights' horses on 38 of a camel's, standing, walking, running, charging, fighting. Not seen
-  in the game: that an empty slot of the list does crash it, a ladder, a siege crew, M2TWEOP.
+  Mailed Knights' horses on 38 of a camel's, standing, walking, running, charging, fighting.
+* Seen in two battles on M2TWEOP, on a throwaway copy of Divide and Conquer: 434 actions swapped on
+  six skeletons, in the first battle every regiment of both sides on one of them, spearmen with a
+  skeleton of other bone names and horses with a camel's among them. With `charge_attack` and
+  `charge_jump_attack` emptied past the check the game closed as the men charged, twice out of
+  twice. Not seen in the game: the rest of the list, a ladder, a siege crew.
 
 Seen in a battle in M2EX, on a throwaway mod made from the plain game: Highland Nobles with a
 changed idle and a taunt made from one pose in the empty `taunt_3`, Mailed Knights with a raised
-shield, a lance tilted in the hand and horses bowing their heads. Not seen in the game: M2TWEOP
-or the plain game, a moved hit or sound, and two actions joined.
+shield, a lance tilted in the hand and horses bowing their heads. Not seen in the game: a
+moved hit or sound, and two actions joined.
 
 ## Dismounted men keep the lance in hand - found 2026-12-25
 
