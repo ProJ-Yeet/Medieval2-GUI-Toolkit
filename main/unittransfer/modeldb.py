@@ -33,6 +33,17 @@ ENCODING = "latin-1"
 ARCHIVE_MAGIC = "serialization::archive"
 
 
+def pbr_beside(rel: str) -> List[str]:
+    """M2EX's PBR files of a texture by their names, whether or not they are
+    there: ``x_pbr.texture`` (metal, shade, glow, roughness) and ``x_pbrn.texture``
+    beside ``x.texture``. No model names them, so whatever copies, moves or clears
+    out an entry's textures asks here."""
+    stem, dot, ext = (rel or "").rpartition(".")
+    if not dot or ext.lower() not in ("texture", "dds", "tga") or stem.lower().endswith(("_pbr", "_pbrn")):
+        return []
+    return [f"{stem}_pbr.{ext}", f"{stem}_pbrn.{ext}"]
+
+
 @dataclass
 class Animation:
     mount_type: str            # horse | none | elephant | camel

@@ -394,6 +394,22 @@ class ModelsRoutes:
         except (settlestretch.StretchError, OSError) as e:
             return self._err(400, str(e))
 
+    @post("/api/battle_settlements/view", "/api/battle_settlements/plan", "/api/battle_settlements/apply")
+    def _post_battle_settlements_view(self, u, body):
+        # whose towns and castles each faction fights in, and giving it another's
+        from .. import settlefaction
+        name = body.get("mod") or ""
+        if name not in self.registry.names():
+            return self._err(404, "unknown mod")
+        mod = self.registry.get(name)
+        try:
+            if u.path.endswith("/view"):
+                return self._json(settlefaction.view(mod))
+            p = settlefaction.plan(mod, body.get("changes") or {})
+            return self._json(settlefaction.apply(p) if u.path.endswith("/apply") else p.payload())
+        except (settlefaction.LookError, OSError) as e:
+            return self._err(400, str(e))
+
     @post("/api/testudo/plan", "/api/testudo/apply", "/api/testudo/preview")
     def _post_testudo_plan(self, u, body):
         # a shield wall and a roof of shields for the units picked, one job

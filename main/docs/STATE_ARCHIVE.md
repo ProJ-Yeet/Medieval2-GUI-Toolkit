@@ -15,6 +15,43 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-26: Discord, every unit in the pickers, battle settlements and PBR maps
+
+KuroGuroChan: units with `no_custom` do not show when a new unit is made from one of the mod's
+in Armory Studio. Nothing filtered by the attribute. The shared picker drew 400 units and dropped
+the rest without a word, and what a mod adds last was what went: 140 of Divide and Conquer's 176.
+The other lists of units had the same cut, at 120 to 400 (New unit, a building's Add units, compare,
+a soldier or upgrades from another unit, a transfer's base unit); none of them stops now. 955 cards
+repaint in 75 ms (`test_unit_pickers_ui.js`).
+
+napoleon6978: a faction newly given the eastern European culture fights in northern European towns.
+So does every other: the game has no eastern European ones and gives that culture the northern set.
+What tells factions apart is a `.worldpkgdesc` per settlement, naming a faction and a model, and
+several may name one model, as Divide and Conquer's do. **Battle settlements** on the Factions screen
+writes those (`settlefaction.py`): any set the mod or the game has, for any faction.
+
+- A faction with none of its own takes the first of its culture's files, whoever it was made for. So
+  ours go in a folder that sorts last, and every other faction is compared before and after: one that
+  would change is given files that keep what it has.
+- Not forts: the game asks for those by a variant too, which its own do not name, so one faction's
+  would be handed to all. Nor the buildings inside the walls, which go by the culture.
+- Seen in M2EX: England besieged in its northern town, then with the Middle Eastern set in a Middle
+  Eastern one, its hall and church still northern. Not seen on M2TWEOP or the original game.
+
+skorpio10: PBR textures for M2EX. A tick in the bake step writes the `_pbr` file M2EX reads beside a
+sheet (`armpbr.py`): from the source's own mask, a glTF's material or the maps beside an image, and
+from the part's material where there are none.
+
+- No model file names a `_pbr`, so the cleanup listed those of every M2EX mod as files nothing uses.
+  They count with their texture now, and go with it into an install, a transfer, a unit pack and a
+  sorted folder (`modeldb.pbr_beside`).
+- Seen in M2EX: a knight baked and installed so, both files named in the game's log, his mail
+  reflecting. All of him marked metal, painted cloth and all, came out dark bronze: the note says so.
+- Nobody had a PBR mod to try here. The names and channels are M2EX's; a real set is still to be tried.
+
+skorpio10's animation editor with keys, filling in and bones to pull is Phase 149, in already. The
+three open reports (#23, #24, #25) were answered before and wait for the release.
+
 ## 2026-12-26: the testudo's settings in its window
 
 The numbers every testudo of a mod shares can be changed in the window, and **Save settings**

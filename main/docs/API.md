@@ -181,6 +181,7 @@ Battle models: the modeldb, the 3D viewer, animations, textures, sprites.
 | POST | `/api/model/anim/own_packs_plan`<br>`/api/model/anim/own_packs_apply` | 2026-12-14: a mod on the base game's packs given its own, so an action can be edited and saved into them |
 | POST | `/api/model/skeleton/kit_plan`<br>`/api/model/skeleton/kit_preview`<br>`/api/model/skeleton/kit_apply` | a new skeleton kitbashed from a base, other skeletons' slots and cleared slots |
 | POST | `/api/stretch/plan`<br>`/api/stretch/start`<br>`/api/stretch/status`<br>`/api/stretch/stop` | 141: battle settlements made wider, built first, then written as one job |
+| POST | `/api/battle_settlements/view`<br>`/api/battle_settlements/plan`<br>`/api/battle_settlements/apply` | whose towns and castles each faction fights in, and giving it another's |
 | POST | `/api/testudo/plan`<br>`/api/testudo/apply`<br>`/api/testudo/preview` | a shield wall and a roof of shields for the units picked, one job |
 | POST | `/api/testudo/settings` | the numbers every testudo of the mod shares, for the units that have one already |
 | POST | `/api/packs/duplicates/apply` | 101h: the chosen copies and merged paths, one logged job |

@@ -262,6 +262,8 @@ class MeshGroup:
     #: one and carries the material's path for a ``.cas``.
     texture: str = ""
     normal_texture: str = ""  # external material normal map; not a game mesh field
+    #: an external material's PBR maps and factors (armory.external_pbr); not in a game mesh
+    pbr: dict = field(default_factory=dict)
     #: the byte after the flag in the file, kept so a model writes back as it
     #: was read (Phase 95d); 0 in every model measured
     byte: int = 0

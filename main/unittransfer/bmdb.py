@@ -594,6 +594,12 @@ def _entry_files(e: "modeldb.ModelEntry") -> List[str]:
     return list(dict.fromkeys(e.mesh_files() + e.texture_files()))
 
 
+def _used_files(e: "modeldb.ModelEntry") -> List[str]:
+    """Those, and the PBR files M2EX reads beside its textures without a name."""
+    files = _entry_files(e)
+    return files + [p for f in files for p in modeldb.pbr_beside(f)]
+
+
 def _norm(rel: str) -> str:
     return (rel or "").replace("\\", "/").strip().lower()
 
@@ -802,7 +808,7 @@ def audit(mod: Mod, scan_orphans: bool = True, progress: Progress = None) -> dic
     say(42, "listing the files every entry names")
     referenced_files = set()
     for e in mod.modeldb.entries:
-        referenced_files.update(_norm(f) for f in _entry_files(e))
+        referenced_files.update(_norm(f) for f in _used_files(e))
 
     say(48, f"checking {len(entries)} entries for references")
     counts = name_counts(mod)
@@ -1499,11 +1505,11 @@ def plan_cleanup(mod: Mod, req: CleanupRequest) -> CleanupPlan:
     kept_files = set()
     for e in mod.modeldb.entries:
         if e.name not in drop:
-            kept_files.update(_norm(f) for f in _entry_files(e))
+            kept_files.update(_norm(f) for f in _used_files(e))
 
     seen: set = set()
     for name in doomed:
-        for rel in _entry_files(entries[name]):
+        for rel in _used_files(entries[name]):
             key = _norm(rel)
             if key in seen:
                 continue
@@ -2108,7 +2114,7 @@ def recheck(mod: Mod, progress: Progress = None) -> dict:
 
     live_files = set()
     for e in mod.modeldb.entries:
-        live_files.update(_norm(f) for f in _entry_files(e))
+        live_files.update(_norm(f) for f in _used_files(e))
     have_entries = {e.name for e in mod.modeldb.entries}
 
     rows: List[dict] = []

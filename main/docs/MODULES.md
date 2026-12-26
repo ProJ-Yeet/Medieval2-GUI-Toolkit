@@ -182,6 +182,7 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 | `armengine.py` | Armory siege engines: list them, and install a model as one |
 | `armlib.py` | Armory Studio's asset library (Phase 95l) |
 | `armlit.py` | Armory Studio's pre-rendered bake: a lit colour texture per source texture |
+| `armpbr.py` | The PBR mask M2EX reads beside a colour sheet, baked with it (Discord, 2026-12-25) |
 | `armreskin.py` | Armory Reskin mode: a faction's own colours for a model, the mesh untouched |
 | `armtargets.py` | Armory targets that are not an EDU unit: character models and mounts |
 | `armunit.py` | Armory Studio's import unit menu (Phase 95k) |
@@ -297,6 +298,7 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 | `stratedit.py` | `descr_strat.txt`, write: settlements and buildings |
 | `stratfamily.py` | A faction's family tree in a campaign's descr_strat.txt, and the pictures that go with it |
 | `ownarmies.py` | Starting armies made of units their faction does not own, and the swap for its own |
+| `settlefaction.py` | The settlements a faction fights in on the battle map (Discord, 2026-12-26) |
 | `stratobj.py` | `descr_strat.txt`, write: forts, watchtowers and trade resources |
 | `stratmap.py` | The campaign map's models and textures - the strat-map half of the cleanup |
 | `stratbuild.py` | A campaign map (strat) model from an Armory bake |
@@ -346,6 +348,7 @@ Plain scripts sharing one global scope, loaded in the order `web/index.html` lis
 | `armobj.js` | Armory Studio, the objects panel - Phase 95f (armory.js holds the rest) |
 | `armopt.js` | Armory Studio - Optimize (100n) |
 | `armory.js` | Armory Studio - the kitbash workbench, a tab of the Models Editor (Phase 95e on) |
+| `armpbr.js` | Armory Studio's PBR maps for M2EX, in the bake step |
 | `armreskin.js` | Armory Reskin mode (2026-12-05): a faction's own colours for a model the mod already has |
 | `armsess.js` | Armory Studio's saved sessions and backups (Phase 99o) |
 | `armswap.js` | Weapon swap (138): a weapon from one model into another's hands (weaponswap.py) |
@@ -388,6 +391,7 @@ Plain scripts sharing one global scope, loaded in the order `web/index.html` lis
 | `facaudit.js` | Is this faction complete? (Phase 21, D6) |
 | `factions.js` | Factions mode: descr_sm_factions.txt, the faction roster |
 | `factionsites.js` | Populace and off-map models: descr_lbc_db.txt and descr_offmap_models.txt |
+| `factowns.js` | the settlements a faction fights in on the battle map |
 | `family.js` | Editable campaign family tree and portraits |
 | `gallery.js` | Phase 95a: every battle model in the mod at once, as tiles |
 | `gl3d.js` | Why a 3D view stayed blank (2026-12-26: two people, both with AMD cards, saw no models where others did, and nothing on the page said why) |

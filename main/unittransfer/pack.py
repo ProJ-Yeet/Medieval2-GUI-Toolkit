@@ -94,6 +94,10 @@ def _entry_files(mod: Mod, names: Sequence[str]) -> List[Tuple[Path, str]]:
             if src.is_file():
                 seen.add(rel.lower())
                 out.append((src, rel))
+                for pbr in modeldb_mod.pbr_beside(rel):
+                    if pbr.lower() not in seen and (mod.data / pbr).is_file():
+                        seen.add(pbr.lower())
+                        out.append((mod.data / pbr, pbr))
     return out
 
 

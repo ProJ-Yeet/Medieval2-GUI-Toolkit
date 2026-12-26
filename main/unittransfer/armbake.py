@@ -1282,7 +1282,7 @@ def reuse_sheets(project: dict, mod_of, image_of: ImageOf = default_image_of,
             top = max(top, max(us))
     norm_main, norm_att = sheets.normal_paths(first)
     uses_att = top > 1.0 + eps and bool(att)
-    return {"main": main, "attach": att if uses_att else "",
+    return {"main": main, "attach": att if uses_att else "", "piece": first,
             "main_normal": norm_main, "attach_normal": norm_att if uses_att else ""}
 
 
@@ -1441,6 +1441,8 @@ def plan(project: dict, mod_of, settings: Optional[dict] = None, image_of: Image
         if moved and auto_note is None:
             auto_note = {"moved": moved}
     # the answer
+    from . import armpbr
+    pbr = armpbr.settings_of(project, settings)
     objects = []
     by_obj: Dict[int, List[Block]] = {}
     for b in blocks:
@@ -1458,6 +1460,8 @@ def plan(project: dict, mod_of, settings: Optional[dict] = None, image_of: Image
                         # every block with art has a normal map of its own to copy
                         "source_normal": any(b.src[1] is not None for b in mine)
                                          and all(_has_source_normal(sheets, b) for b in mine if b.src[1] is not None),
+                        # and whether M2EX's PBR mask has anything to go by but its material
+                        **({"source_pbr": all(armpbr.has_source(sheets, b) for b in mine)} if pbr else {}),
                         "islands": sum(1 for i in islands if i.obj is o)})
     sheets_out = {}
     for s in SHEETS:
@@ -1831,6 +1835,12 @@ def preview(project: dict, mod_of, settings: Optional[dict] = None, image_of: Im
     answer = plan(project, mod_of, settings, image_of, scope, _state=st)
     normals = (settings or {}).get("normals") or project.get("normals") or {}
     kept = None if (settings or {}).get("rebake") else reuse_sheets(project, mod_of, image_of, scope, settings)
+    from . import armpbr
+    pbr = armpbr.settings_of(project, settings)
+
+    def mask_url(masks, s) -> dict:
+        # red metal, green roughness, blue shade: the alpha would not show in a picture
+        return {"pbr": _data_url(masks[s][..., [0, 3, 1, 1]], side, False)} if s in masks else {}
     fs = faction_setting(settings)
     # each faction skin drawn too, for the bake step's Preview; the UV menu's
     # art (skins=False) draws only what it shows
@@ -1875,22 +1885,24 @@ def preview(project: dict, mod_of, settings: Optional[dict] = None, image_of: Im
                 return {s: a for s, (a, _n) in sheets.items()}
             k = reuse_sheets(with_skins(project, v["skins"]), mod_of, image_of, scope, settings)
             return {s: a for s, (a, _n) in _kept_sheets(k, {"mode": "skip"}, objs, image_of).items()} if k else {}
+        masks = armpbr.render_kept(kept, pbr, objs, armory.project_assets(project), mod_of, image_of) if pbr else {}
         return {"fits": True, "reuse": True, "normals": normals.get("mode") or "skip",
                 "faction_mode": fs["mode"], "faction_skins": skins_out(kept_art),
                 "sheets": {s: {"size": art.shape[1], "art": _data_url(art, side, True),
-                               "normal": _data_url(nm, side, False)}
+                               "normal": _data_url(nm, side, False), **mask_url(masks, s)}
                            for s, (art, nm) in sheets.items()}}
     sheets = render_sheets(st, normals, image_of)
+    masks = armpbr.render(st, pbr, image_of) if pbr else {}
 
     def baked_art(v):
         if v["default"]:
             return {s: a for s, (a, _n) in sheets.items()}
-        return {s: a for s, (a, _n) in _variant_sheets(st, v["skins"], mod_of, image_of, {"mode": "skip"}).items()}
+        return {s: a for s, (a, _n) in _variant_sheets(st, v["skins"], mod_of, image_of, {"mode": "skip"})[0].items()}
     return {"fits": answer["fits"], "normals": normals.get("mode") or "skip",
             "faction_mode": fs["mode"], "faction_skins": skins_out(baked_art),
             "sheets": {s: {"size": st["per"][s]["size"],
                            "art": _data_url(art, side, True),
-                           "normal": _data_url(nm, side, False)}
+                           "normal": _data_url(nm, side, False), **mask_url(masks, s)}
                        for s, (art, nm) in sheets.items()}}
 
 
@@ -1977,6 +1989,9 @@ def bake(project: dict, mod_of, settings: Optional[dict], out_dir: str, stem: st
     blocks, meshes, objs, per = st["blocks"], st["meshes"], st["objs"], st["per"]
     normals = (settings or {}).get("normals") or project.get("normals") or {}
     # the sheets, rendered exactly as the preview renders them
+    from . import armpbr
+    pbr = armpbr.settings_of(project, settings)
+    masks = armpbr.render(st, pbr, image_of) if pbr else {}
     written = []
     sheet_files = {}
     base_art = {}
@@ -1987,6 +2002,7 @@ def bake(project: dict, mod_of, settings: Optional[dict], out_dir: str, stem: st
         sheet_files[s_] = name
         base_art[s_] = canvas
         written += _write_sheet(out, name + "_normal", nmap, normal=True)
+        written += armpbr.write(out, name, masks.get(s_))
     # the UVs: each vertex goes where its island's block went
     new_uv: Dict[int, Dict[int, Tuple[float, float]]] = {}
     for b in blocks:
@@ -2009,7 +2025,7 @@ def bake(project: dict, mod_of, settings: Optional[dict], out_dir: str, stem: st
             if v["default"] or not v["factions"]:
                 continue
             report(85, "Baking the faction skins")
-            sheets = _variant_sheets(st, v["skins"], mod_of, image_of, normals)
+            sheets, vmasks = _variant_sheets(st, v["skins"], mod_of, image_of, normals, pbr)
             files = {}
             for s_, (canvas, nmap) in sheets.items():
                 if s_ in base_art and np.array_equal(canvas, base_art[s_]):
@@ -2018,6 +2034,7 @@ def bake(project: dict, mod_of, settings: Optional[dict], out_dir: str, stem: st
                 name = _variant_name(vfiles, v, s_)
                 written += _write_sheet(out, name, canvas)
                 written += _write_sheet(out, name + "_normal", nmap, normal=True)
+                written += armpbr.write(out, name, vmasks.get(s_))
                 files[s_] = name
             variants.append({"factions": v["factions"], "sheets": files})
     _write_variants(out, stem, variants)
@@ -2052,8 +2069,12 @@ def _bake_kept(project: dict, mod_of, settings: Optional[dict], out_dir: str, st
     report(10, "Keeping the textures as they are")
     written, sizes = [], {}
 
-    def write(kept_: dict, name_of, same_as: Optional[Dict[str, str]] = None) -> Dict[str, str]:
+    from . import armpbr
+    pbr = armpbr.settings_of(project, settings)
+
+    def write(kept_: dict, name_of, same_as: Optional[Dict[str, str]] = None, worn: Optional[dict] = None) -> Dict[str, str]:
         names = {}
+        masks = armpbr.render_kept(kept_, pbr, objs, armory.project_assets(worn or project), mod_of, image_of) if pbr else {}
         for s, (art, nmap) in _kept_sheets(kept_, normals, objs, image_of).items():
             src_key = "main" if s == "main" else "attach"
             if same_as and s in same_as and kept_[src_key] == kept[src_key]:
@@ -2074,6 +2095,7 @@ def _bake_kept(project: dict, mod_of, settings: Optional[dict], out_dir: str, st
                 written.extend([f"{name}_normal.texture", f"{name}_normal.png"])
             else:
                 written.extend(_write_sheet(out, name + "_normal", nmap, normal=True))
+            written.extend(armpbr.write(out, name, masks.get(s)))
             sizes.setdefault(s, int(art.shape[1]))
             names[s] = name
         return names
@@ -2088,10 +2110,11 @@ def _bake_kept(project: dict, mod_of, settings: Optional[dict], out_dir: str, st
         for v in vlist:
             if v["default"] or not v["factions"]:
                 continue
-            kept_v = reuse_sheets(with_skins(project, v["skins"]), mod_of, image_of, scope, settings)
+            worn = with_skins(project, v["skins"])
+            kept_v = reuse_sheets(worn, mod_of, image_of, scope, settings)
             if not kept_v:
                 continue
-            files = write(kept_v, lambda s, v=v: _variant_name(vfiles, v, s), shown)
+            files = write(kept_v, lambda s, v=v: _variant_name(vfiles, v, s), shown, worn)
             variants.append({"factions": v["factions"], "sheets": files})
     _write_variants(out, stem, variants)
     report(80, "Writing model")
@@ -2299,10 +2322,11 @@ def _variant_name(files: Dict[str, str], v: dict, sheet: str) -> str:
 
 
 def _variant_sheets(st: dict, skins: Dict[str, int], mod_of, image_of: ImageOf,
-                    normals: dict) -> Dict[str, Tuple[np.ndarray, np.ndarray]]:
-    """The packed sheets drawn again with these skins: each block of a
-    reskinned part takes its art from the other skin's image, scaled to the
-    first's size so its texels land where the layout put them."""
+                    normals: dict, pbr: Optional[dict] = None):
+    """The packed sheets drawn again with these skins, and their PBR masks
+    (``{}`` without ``pbr``): each block of a reskinned part takes its art
+    from the other skin's image, scaled to the first's size so its texels
+    land where the layout put them."""
     old = st["sheets"]
     assets = armory.project_assets(with_skins({"assets": list(old.assets.values())}, skins))
     sheets = _Sheets(assets, mod_of, image_of)
@@ -2318,8 +2342,10 @@ def _variant_sheets(st: dict, skins: Dict[str, int], mod_of, image_of: ImageOf,
             nimg = np.asarray(Image.fromarray(nimg).resize((img.shape[1], img.shape[0]), Image.BICUBIC))
         moved.append((b, b.src))
         b.src = ("skin|" + nsid, nimg, base, span, pc)
+    from . import armpbr
     try:
-        return render_sheets(dict(st, sheets=sheets, _done={}), normals, image_of)
+        other = dict(st, sheets=sheets, _done={})
+        return render_sheets(other, normals, image_of), armpbr.render(other, pbr, image_of) if pbr else {}
     finally:
         for b, src in moved:
             b.src = src

@@ -179,6 +179,9 @@ def plan(mod, groups: List[dict]) -> dict:
             continue
         seen_new[modeldb.path_key(new)] = key
         moves.append({"old": old, "new": new})
+        for pbr, pbr_new in zip(modeldb.pbr_beside(old), modeldb.pbr_beside(new)):
+            if (data / pbr).is_file() and not (data / pbr_new).exists():
+                moves.append({"old": pbr, "new": pbr_new})      # M2EX's PBR files, beside their texture
     return {"mod": mod.name, "moves": moves, "same": same, "kept": kept,
             "groups": [{"folder": g["folder"], "entries": [e.name for e in g["entries"]]} for g in resolved]}
 

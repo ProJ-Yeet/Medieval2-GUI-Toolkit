@@ -468,16 +468,30 @@ def _read_gltf(path: Path) -> Tuple[mesh.MeshFile, Dict[str, bytes]]:
             else:
                 names.append(uri)
 
-    def material_texture(mi, normal=False) -> str:
-        if mi is None:
-            return ""
-        mat = gltf.get("materials", [])[mi]
-        tex = ((mat.get("normalTexture") if normal else
-                mat.get("pbrMetallicRoughness", {}).get("baseColorTexture")) or {}).get("index")
+    def image_name(slot) -> str:
+        tex = (slot or {}).get("index")
         if tex is None:
             return ""
         src = gltf.get("textures", [])[tex].get("source")
         return names[src] if src is not None and src < len(names) else ""
+
+    def material_texture(mi, normal=False) -> str:
+        if mi is None:
+            return ""
+        mat = gltf.get("materials", [])[mi]
+        return image_name(mat.get("normalTexture") if normal else
+                          mat.get("pbrMetallicRoughness", {}).get("baseColorTexture"))
+
+    def material_pbr(mi) -> dict:
+        """What the material says of metal, roughness, shade and glow."""
+        if mi is None:
+            return {}
+        mat = gltf.get("materials", [])[mi]
+        mr = mat.get("pbrMetallicRoughness", {})
+        out = {"mr": image_name(mr.get("metallicRoughnessTexture")), "ao": image_name(mat.get("occlusionTexture")),
+               "emit": image_name(mat.get("emissiveTexture")),
+               "metal": mr.get("metallicFactor"), "rough": mr.get("roughnessFactor")}
+        return {k: v for k, v in out.items() if v not in (None, "")}
 
     # Blender's and IWTE's .glb keep the game's x and mirror z (a soldier's
     # right hand at +x, as in the game's skeletons); only modelexport's own
@@ -511,6 +525,7 @@ def _read_gltf(path: Path) -> Tuple[mesh.MeshFile, Dict[str, bytes]]:
             b.add(name, pos, nrm, uv, tris, texture=material_texture(prim.get("material")),
                   joints=joints, weights=weights, bone_names=bone_names, mirror=mirror)
             b.m.groups[-1].normal_texture = material_texture(prim.get("material"), normal=True)
+            b.m.groups[-1].pbr = material_pbr(prim.get("material"))
     return b.done(), images
 
 
@@ -775,7 +790,11 @@ def external_normal_texture(asset: dict, group: int) -> str:
     """Resolve the imported material's explicit normal map, including GLB images."""
     path = Path(asset.get("path") or "")
     _, model, _ = read_external(str(path))
-    named = model.groups[group].normal_texture
+    return _external_image(path, model.groups[group].normal_texture)
+
+
+def _external_image(path: Path, named: str) -> str:
+    """An image a model from disk names: unpacked from it, or beside it."""
     if not named:
         return ""
     packed = ARMORY_DIR / "external" / external_id(path)[4:] / Path(named).name
@@ -783,6 +802,17 @@ def external_normal_texture(asset: dict, group: int) -> str:
         return str(packed)
     found = _find_texture(path.parent, named, ())
     return str(found) if found else ""
+
+
+def external_pbr(asset: dict, group: int) -> Tuple[Dict[str, str], Dict[str, float]]:
+    """``({kind: image}, {"metal", "rough"})`` a glTF part's material names."""
+    path = Path(asset.get("path") or "")
+    try:
+        said = read_external(str(path))[1].groups[group].pbr
+    except (ArmoryError, IndexError, OSError):
+        return {}, {}
+    maps = {k: _external_image(path, said[k]) for k in ("mr", "ao", "emit") if said.get(k)}
+    return {k: v for k, v in maps.items() if v}, {k: said[k] for k in ("metal", "rough") if k in said}
 
 
 def _mesh_sheets(path: Path) -> Optional[Tuple[Optional[Path], Optional[Path]]]:

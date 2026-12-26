@@ -81,11 +81,12 @@ function renderFactions(){
     <div class="trlist">
       ${findingsHtml('factions', f.finding_list, 'facOpen')}
       <div class="trnote med2">${tt('factions.faction_files',{x:f.limit ? tt('factions.faction_slots_used',{count:f.count,limit:f.limit})
-        : tt('factions.faction_slots_this_mod_is_marked',{count:f.count,VANILLA_FACTION_LIMIT}),x2:f.can_clone ? `<button class="fcadd" onclick="facCloneOpen()"
+        : tt('factions.faction_slots_this_mod_is_marked',{count:f.count,VANILLA_FACTION_LIMIT}),x2:(f.can_clone ? `<button class="fcadd" onclick="facCloneOpen()"
           ${facFull() ? 'disabled' : ''} title="${facFull()
             ? tt('factions.every_faction_slot_the_engine_has')
             : tt('factions.add_a_faction_by_copying_one')}"
-          >${tt('factions.add_a_faction')}</button>` : '',x3:enc(state.src),x4:f.sel ? '&art=' + enc(fcSlotOf(f.sel)) : '',x5:f.sel ? tt('factions.with_the_art_of_the_faction') : ''})}</div>
+          >${tt('factions.add_a_faction')}</button>` : '') + (romeMod(f.mod) ? '' : ` <button class="fcadd" onclick="ftOpen()"
+          title="${ttA('factowns.open_title')}">${tt('factowns.open')}</button>`),x3:enc(state.src),x4:f.sel ? '&art=' + enc(fcSlotOf(f.sel)) : '',x5:f.sel ? tt('factions.with_the_art_of_the_faction') : ''})}</div>
       <div class="trrows">${rows.map(facRowHtml).join('')
         || `<div class="count" style="padding:8px">${tt('factions.no_faction_matches')}</div>`}</div>
     </div>

@@ -25,13 +25,13 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 - **A damaged modeldb, 2026-12-25** (report #25): a count of models too high is put right
   as the file is read; the errors are translated whole; *Show me the place* on the error
   opens the file at the spot to be mended by hand (`modelspot.py`).
-- **Window sizes, 2026-12-25**: every Minor Files tab in sight on a laptop, 150% by itself on
-  a 4K screen until a size is picked, more room for Armory Studio's 3D view in a short window.
-  Opened units, buildings and dialogs fit too: the Report box and Import's tabs are no longer
-  pressed flat, the city and castle comparison fits half a screen, and there Armory Studio and
-  the campaign map have the model or the map on top with their panels under it.
+- **Window sizes, 2026-12-25**: every screen and dialog fits from a small laptop or half a
+  screen to 4K, where the page is at 150% by itself until a size is picked.
 - **The page starts, 2026-12-25**: Windows now and then refuses one of the browser's
   connections. Losing `i18n.js` or `core.js` that way left a dead page; it loads again now.
+- **Discord, 2026-12-26**: every list of units shows them all (they stopped at 400, which hid
+  `no_custom` units); *Battle settlements* gives a faction another's towns and castles
+  (`settlefaction.py`); PBR maps for M2EX in Armory Studio's bake (`armpbr.py`). Both seen in M2EX.
 - **Starting armies, 2026-12-25** (`ownarmies.py`): the starting regiments of units a
   faction does not own, changed to its own together. Asked for on Discord.
 - **Rome: Total War, 2026-12-25 to 26** (Rome 1 to 8): with its folder in Settings, Rome,

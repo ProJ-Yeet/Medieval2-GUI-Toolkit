@@ -29,7 +29,7 @@ AREAS = {
     "Battle models": "modeldb bmdb bmdbdedupe bmdborganise dupes mesh meshwrite meshfolder loosemesh modelexport "
         "modeltext texconv dxt normalregen sprites spritesheet skelslots bowbones testudo testudomotion",
     "Animations": "animconvert animcross animedit animimport animkit animloose animmatch animpack animproj animslot animview packdupes packhouse slotneeds",
-    "Armory Studio": "armory armbake armengine armlib armlit armreskin armtargets armunit cycleslook keyforce "
+    "Armory Studio": "armory armbake armengine armlib armlit armpbr armreskin armtargets armunit cycleslook keyforce "
         "flagbearer folderimport",
     "Pictures": "icons images cards cardart cardpreset artbrowse artrecolour bannermaker banners emblem menusheets",
     "Factions": "factions factionaudit factionbring factionclone factionsites characters charmodels culturechange "
@@ -41,7 +41,7 @@ AREAS = {
         "mapquery mapreal mapresize mapsnap mapterrain mapvocab osmmap osmsites hydrorivers heightsex riverfix "
         "climatenew regiondel renames spawns",
     "Campaigns and descr_strat": "campnew campimport campstrat campdb campevents campfiles stratcamp stratchar "
-        "stratedit stratfamily ownarmies stratobj stratmap stratbuild stratscene hordestart manytowns",
+        "stratedit stratfamily ownarmies settlefaction stratobj stratmap stratbuild stratscene hordestart manytowns",
     "Scripts and Lua": "scripts scriptbuilder scriptfiles scriptaddons scriptcompat scriptdocs scriptwords "
         "campscript luaapi luarun luascan lua_cli",
 }

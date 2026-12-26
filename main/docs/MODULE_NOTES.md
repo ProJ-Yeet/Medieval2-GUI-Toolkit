@@ -182,3 +182,9 @@ every module in [MODULES.md](MODULES.md).
 - `animloose.to_packed` - **before moving a man's hips sideways or ahead.** For every
   action but `default` the engine turns the hips' x and z into the unit's own travel,
   so a lunge moves the man on the field, and the place of the first frame is lost.
+- `settlefaction._pick` - **before adding any `.worldpkgdesc`.** A faction with none of its own gets the first of its
+  culture's, whoever that was made for, the game's before the mod's and each by path: a file that sorts early hands its
+  town to every such faction. `plan` compares all of them before and after.
+- `modeldb.pbr_beside` - **before copying, moving or clearing out a texture.** M2EX's `_pbr` files are named by no model;
+  whatever handles a texture's file asks here for the two that go with it.
+- A list to pick a unit from is **never cut short**: `unitpick.js` draws all of them, with `loading="lazy"` pictures.

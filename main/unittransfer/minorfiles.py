@@ -638,8 +638,9 @@ CULTURES_REL = "descr_cultures.txt"
 #: file-level lines above the first culture
 CULTURE_PREAMBLE = ("symbol", "siege", "blockade")
 
-#: the head lines, between `culture <name>` and the settlement brace
-CULTURE_HEAD = ("portrait_mapping", "rebel_standard_index")
+#: the head lines, between `culture <name>` and the settlement brace; M2EX adds
+#: `package_mapping`, the culture whose battle settlements this one fights in
+CULTURE_HEAD = ("portrait_mapping", "package_mapping", "rebel_standard_index")
 
 #: single-valued tail keys, in the order all 39 real cultures write them
 CULTURE_TAIL = ("fort", "fort_cost", "fort_wall", "fishing_village",

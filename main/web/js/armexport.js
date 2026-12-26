@@ -740,6 +740,7 @@ function armExpBakeHtml(){
     <div class="count">${tt('armory.exp_normals_note')}</div>${armExpNormWarnHtml()}
     ${typeof armNormalsBodyHtml === 'function' ? armNormalsBodyHtml() : ''}
     ${armNormals().mode !== 'skip' && armNormals().mode !== 'source' ? `<label class="armcheck"><input type="checkbox"${armNormals().preview !== false ? ' checked' : ''} onchange="armNormPreview(this.checked)"> ${tt('armory.norm_preview')}</label>` : ''}
+    ${typeof armPbrHtml === 'function' ? armPbrHtml() : ''}
     <div id="armBakeProgress" role="status">${e.baking ? `${e.bakePct || 0}% <progress max="100" value="${e.bakePct || 0}"></progress>` : ''}</div>
     ${typeof armExpFacHtml === 'function' ? armExpFacHtml() : ''}
     ${armExpPreviewHtml()}${done}`;
@@ -791,14 +792,15 @@ function armExpPreviewHtml(){
   const tile = sh => {
     const S = pk.sheets[sh];
     if(!S) return '';
-    const src = view === 'normal' ? S.normal : S.art;
+    const src = view === 'normal' ? S.normal : view === 'pbr' && S.pbr ? S.pbr : S.art;
     return `<figure class="armpeek"><a href="${src}" target="_blank" rel="noopener" title="${ttA('armory.exp_preview_open')}">
         <img src="${src}" alt=""></a>
-      <figcaption>${esc(armExpLabel(sh))} · ${S.size}² · ${view === 'normal' ? tt('armory.exp_preview_normal') : tt('armory.exp_preview_art')}</figcaption></figure>`;
+      <figcaption>${esc(armExpLabel(sh))} · ${S.size}² · ${view === 'normal' ? tt('armory.exp_preview_normal') : view === 'pbr' ? tt('armory.exp_preview_pbr') : tt('armory.exp_preview_art')}</figcaption></figure>`;
   };
   return `<div class="armexprow">
       <button class="mini${view === 'art' ? ' on' : ''}" onclick="armExp().peekView='art';armExportPaint()">${tt('armory.exp_preview_art')}</button>
       <button class="mini${view === 'normal' ? ' on' : ''}" onclick="armExp().peekView='normal';armExportPaint()">${tt('armory.exp_preview_normal')}</button>
+      ${Object.values(pk.sheets).some(S => S.pbr) ? `<button class="mini${view === 'pbr' ? ' on' : ''}" title="${ttA('armory.exp_preview_pbr_title')}" onclick="armExp().peekView='pbr';armExportPaint()">${tt('armory.exp_preview_pbr')}</button>` : ''}
       <span class="count">${tt('armory.exp_preview_mode', {mode: esc(armNormModeLabel(pk.normals))})}</span></div>
     <div class="armpeeks">${tile('main')}${tile('attach')}</div>`;
 }

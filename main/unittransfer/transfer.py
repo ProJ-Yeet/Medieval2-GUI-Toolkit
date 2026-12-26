@@ -3140,6 +3140,11 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
             src_abs = source.data / rel
             if src_abs.exists():
                 plan.asset_files.append((src_abs, rel))
+                # nor does anything name the PBR files M2EX reads beside a texture
+                for pbr in modeldb.pbr_beside(rel):
+                    if modeldb.path_key(pbr) not in seen_assets and (source.data / pbr).is_file():
+                        seen_assets.add(modeldb.path_key(pbr))
+                        plan.asset_files.append((source.data / pbr, pbr))
                 # a .spr also needs its sheet textures, which nothing references
                 if rel.lower().endswith(".spr"):
                     sheets = _sprite_sheets(source, rel)

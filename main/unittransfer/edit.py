@@ -1167,6 +1167,10 @@ def _plan_file_copy(plan: EditPlan, mod: Mod, src: Path, dest_dir: str, name: st
         return rel                                   # already the file in place
     plan.copies.append((src, rel))
     plan.changes.append(f"copy {src.name} -> data/{rel}")
+    for pbr, pbr_rel in zip(modeldb.pbr_beside(src.name), modeldb.pbr_beside(rel)):
+        if src.with_name(pbr).is_file():         # M2EX's PBR files go where their texture goes
+            plan.copies.append((src.with_name(pbr), pbr_rel))
+            plan.changes.append(f"copy {pbr} -> data/{pbr_rel}")
     if target.exists():
         plan.warnings.append(_i18n.msg("eng.edit.data_already_exists_and_will_be", "data/{rel} already exists and will be overwritten (backed up first, so Undo restores it).", rel=rel))
     return rel
@@ -1416,6 +1420,11 @@ def _plan_folder_move(plan: EditPlan, mod: Mod, entry: "modeldb.ModelEntry",
         if (mod.data / new).exists() and (mod.data / new).resolve() != src.resolve():
             plan.warnings.append(_i18n.msg("eng.edit.data_already_exists_and_will_be_2", "data/{new} already exists and will be overwritten (backed up first, so Undo restores it).", new=new))
         plan.copies.append((src, new))
+        for pbr, pbr_new in zip(modeldb.pbr_beside(old), modeldb.pbr_beside(new)):
+            if (mod.data / pbr).is_file():
+                plan.copies.append((mod.data / pbr, pbr_new))
+                if me.move_shared or old not in shared:
+                    plan.deletes.append(pbr)
         if me.move_shared or old not in shared:
             plan.deletes.append(old)          # nothing references the old path any more
             plan.changes.append(f"move data/{old} -> data/{new}")
