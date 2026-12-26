@@ -392,7 +392,7 @@ def from_txt(text: str) -> List[Tuple[str, str]]:
     return out
 
 
-def upsert_txt(body: str, writes: Dict[str, str]) -> str:
+def upsert_txt(body: str, writes: Dict[str, str], removes=(), every: bool = False) -> str:
     """Set these tags in a ``.txt``, leaving every other line exactly alone.
 
     A tag already in the file has its line rewritten *and its continuation lines
@@ -404,6 +404,9 @@ def upsert_txt(body: str, writes: Dict[str, str]) -> str:
     Used by the editors that own a record whose text keys live in one of these
     files - the traits editor's ``export_VnVs.txt`` and the ancillaries editor's
     ``export_ancillaries.txt``.
+
+    ``removes`` drops those tags, lines below them and all; ``every`` writes each
+    line of a tag given twice (the game reads the last), for Rome's Strings screen.
     """
     nl = "\r\n" if "\r\n" in body else "\n"
     lines = [ln[:-1] if ln.endswith("\r") else ln for ln in body.split("\n")]
@@ -415,8 +418,13 @@ def upsert_txt(body: str, writes: Dict[str, str]) -> str:
         stripped = line.lstrip("﻿").strip()
         tag = (stripped[1:stripped.find("}")]
                if stripped.startswith("{") and "}" in stripped else "")
-        if tag and tag in left:
-            out.append(f"{{{tag}}}{escape(left.pop(tag))}")
+        if tag and (tag in left or tag in removes or (every and tag in writes)):
+            if tag not in removes:
+                # Rome's columns are lined up with tabs, which the game trims off
+                rest = line[line.find("}") + 1:]
+                gap = rest[:len(rest) - len(rest.lstrip("\t"))] if every else ""
+                out.append(f"{{{tag}}}{gap}{escape(writes[tag])}")
+            left.pop(tag, None)
             i += 1
             while i < n:                    # its continuation lines go with it
                 nxt = lines[i].lstrip("﻿").strip()
@@ -426,10 +434,10 @@ def upsert_txt(body: str, writes: Dict[str, str]) -> str:
             continue
         out.append(line)
         i += 1
-    while out and not out[-1].strip():
+    while out and not out[-1].strip() and (left or not every):
         out.pop()
     out.extend(f"{{{tag}}}{escape(value)}" for tag, value in left.items())
-    return nl.join(out) + nl
+    return nl.join(out) + ("" if every and not left else nl)
 
 
 def compile_txt(text: str, template: Optional[StringsBin] = None) -> StringsBin:

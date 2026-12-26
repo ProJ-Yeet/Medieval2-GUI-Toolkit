@@ -80,7 +80,7 @@ function renderFactions(){
   main.innerHTML = strip + `<div class="trwrap">
     <div class="trlist">
       ${findingsHtml('factions', f.finding_list, 'facOpen')}
-      <div class="trnote">${tt('factions.faction_files',{x:f.limit ? tt('factions.faction_slots_used',{count:f.count,limit:f.limit})
+      <div class="trnote med2">${tt('factions.faction_files',{x:f.limit ? tt('factions.faction_slots_used',{count:f.count,limit:f.limit})
         : tt('factions.faction_slots_this_mod_is_marked',{count:f.count,VANILLA_FACTION_LIMIT}),x2:f.can_clone ? `<button class="fcadd" onclick="facCloneOpen()"
           ${facFull() ? 'disabled' : ''} title="${facFull()
             ? tt('factions.every_faction_slot_the_engine_has')
@@ -112,7 +112,7 @@ function facRowHtml(r){
       ><i style="background:${esc(r.secondary||'#333')}"></i></span>
     <span class="antxt">
       <span class="nm">${esc(r.label)}</span>
-      <span class="sub">${esc(r.culture||tt('factions.no_culture'))} · ${esc(r.religion||tt('factions.no_religion'))}${
+      <span class="sub">${esc(r.culture||tt('factions.no_culture'))}${romeMod(state.fac.mod) ? '' : ' · ' + esc(r.religion||tt('factions.no_religion'))}${
         r.horde?tt('factions.horde_of',{horde:r.horde}):''}${
         r.special?` · ${esc(r.special)}`:''}${
         r.modifier?` · ${esc(r.modifier)}`:''}${
@@ -170,7 +170,7 @@ function facPaintForm(){
 function facDetailHtml(){
   const f = state.fac, d = f.d;
   if(!f.sel) return `<div class="empty">${ttN('factions.pick_a_faction_counted', f.count, {file:esc(f.file)})}
-    <div class="trnote" style="max-width:600px;margin:14px auto;text-align:left">${
+    <div class="trnote med2" style="max-width:600px;margin:14px auto;text-align:left">${
       esc(f.refused)}</div></div>`;
   if(!d) return `<div class="empty">${tt('factions.reading_the_faction')}</div>`;
   if(d.error) return `<div class="empty"><span class="w-bad">✗ ${esc(d.error)}</span></div>`;
@@ -179,7 +179,7 @@ function facDetailHtml(){
         <span class="count">${esc(d.faction.culture||'')}${
           d.modifier?' · '+esc(d.modifier):''}</span></div>
       <span class="sp"></span>
-      <button title="${ttA('factions.rename_this_slot_in_every_file')}"
+      <button class="med2" title="${ttA('factions.rename_this_slot_in_every_file')}"
         onclick="facRename()">${tt('factions.rename_slot')}</button>
       <button class="${d.cv?'on':''}" title="${ttA('factions.show_this_faction_exactly_as_descr')}"
         onclick="facCvToggle()">${tt('common.code_view')}</button>
@@ -231,7 +231,8 @@ const FAC_TABS = [['general',tt('common.general')], ['art',tt('factions.art_and_
 function facTab(id){ state.facTab = id; facPaintForm(); }
 function facFormHtml(d){
   const cur = state.facTab || 'general';
-  const strip = recTabsHtml(FAC_TABS, cur, 'facTab');
+  // Art and banners paints Medieval II's sheets
+  const strip = recTabsHtml(FAC_TABS.filter(t => t[0] !== 'art' || !romeMod(state.fac.mod)), cur, 'facTab');
   const body = cur === 'art' ? facArtSection(d) : cur === 'abilities' ? facAbilitySection(d)
     : cur === 'movies' ? facMovies(d) : cur === 'horde' ? facHorde(d) : facGeneralSection(d);
   return strip + (body || `<div class="empty" style="padding:18px">${tt('factions.nothing_on_this_tab_for_this')}</div>`);
@@ -258,7 +259,7 @@ function facGeneralSection(d){
         <div class="trhint count">${tt('factions.carried_on_the_faction_line_itself')}</div></div>` : ''}
       ${facPick(d, 'culture', tt('common.culture'), v.cultures)}
       <span></span><div id="facCultPrev">${facCultPrevHtml(d)}</div>
-      ${facPick(d, 'religion', tt('factions.religion'), v.religions)}
+      ${romeMod(state.fac.mod) ? '' : facPick(d, 'religion', tt('factions.religion'), v.religions)}
       ${facColour(d, 'primary_colour', tt('factions.primary_colour'))}
       ${facColour(d, 'secondary_colour', tt('factions.secondary_colour'))}
       ${facPick(d, 'special_faction_type', tt('factions.special_type'), v.special_types, true)}
@@ -272,7 +273,7 @@ function facGeneralSection(d){
 const FAC_TITLE_LABELS = {leader: tt('factions.leader_title'), heir: tt('factions.heir_title'),
   former: tt('factions.former_leader_title'), strength: tt('factions.strengths'), weakness: tt('factions.weaknesses')};
 function facTitlesSection(d){
-  if(!(d.titles || []).length) return '';
+  if(!(d.titles || []).length || romeMod(state.fac.mod)) return '';
   return `<section class="trsec">
     <div class="trsechead">${tt('factions.titles_head')}</div>
     <div class="trgrid">${d.titles.map(t => {

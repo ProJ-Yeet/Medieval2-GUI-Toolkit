@@ -27,7 +27,7 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 from typing import Dict
-from . import i18n as _i18n
+from . import rome, i18n as _i18n
 
 #: relative to the mod root - the only file this module ever removes
 STRINGS_BIN_REL = "data/text/export_units.txt.strings.bin"
@@ -62,6 +62,8 @@ def refresh_strings_bin(mod_root: str | Path,
                 "error": _i18n.msg("eng.cleaner.mod_folder_not_found", "mod folder not found: {root}", root=root)}
     target = strings_bin_path(root, rel)
     txt = stringsbin.txt_path_for(target)
+    if rome.game_root(root) is not None:         # Rome reads the .txt: it has no cache
+        return {"ran": False, "file": rel, "deleted": False, "rebuilt": False}
     if txt.exists():
         res = stringsbin.refresh_from_txt(txt)
         if res.get("rebuilt"):

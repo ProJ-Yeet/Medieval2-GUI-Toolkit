@@ -511,6 +511,9 @@ class TransferPlan:
     # Fatal planner findings that do not fit the more specific base/option fields.
     # Keep these separate so callers can render every blocking problem together.
     errors: List[str] = field(default_factory=list)
+    #: Rome 6: ``{a model of the destination's own: factions to give its first skin to}``, a
+    #: horse or an elephant a ported unit rides (romeport.dress)
+    give_skins: Dict[str, List[str]] = field(default_factory=dict)
     # Rome 3: what was chosen for a Rome unit and what stays behind (romeport.Port)
     rome: Optional[dict] = None
 
@@ -4368,6 +4371,9 @@ def _apply_writes(plan: TransferPlan, tid: str, backup_root: Path, manifest: Dic
                 "eng.transfer.skins_on_reused",
                 "{n} model(s) it already had were given skins for {factions}, so every owner of '{type}' sees it",
                 n=len(patched), factions=", ".join(plan.texture_factions), type=plan.replace_type))
+    for i, e in enumerate(dest.modeldb.entries) if plan.give_skins else ():
+        if e.name.lower() in plan.give_skins:
+            patched[i] = modeldb.add_texture_factions(patched.get(i, e.raw), plan.give_skins[e.name.lower()], pad=e.first_entry_pad)
     if patched and not plan.add_entries:
         db = dest.modeldb
         olds = {i: db.entries[i].raw for i in patched}
@@ -4378,7 +4384,8 @@ def _apply_writes(plan: TransferPlan, tid: str, backup_root: Path, manifest: Dic
         finally:
             for i, raw in olds.items():
                 db.entries[i].raw = raw      # keep the cached db pristine
-        write_text("unit_models/battle_models.modeldb", text, modeldb.ENCODING)
+        from . import modeltext
+        write_text(*modeltext.redirect(dest, "unit_models/battle_models.modeldb", text, modeldb.ENCODING))
     if plan.add_entries:
         db = dest.modeldb
         base = len(db.entries)
@@ -4415,7 +4422,8 @@ def _apply_writes(plan: TransferPlan, tid: str, backup_root: Path, manifest: Dic
             # .modeldb form above; each is read back and written as text.
             from . import modeltext
             rel = modeltext.TEXT_REL
-            ttext = kb.read_text(dest.game_or(dest.data / rel), modeltext.ENCODING)
+            ttext = modeltext.text_from_modeldb(dest, db.to_text()) if patched else \
+                kb.read_text(dest.game_or(dest.data / rel), modeltext.ENCODING)
             read = [modeldb.parse_entry_text(e.raw, pad=e.first_entry_pad) for e in appended]
             if dest.game == "rome":
                 block = edu_mod.parse_text(edu_text).by_type().get(plan.resolved_type) if edu_text else None

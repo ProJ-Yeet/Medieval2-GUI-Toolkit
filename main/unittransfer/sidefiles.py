@@ -59,7 +59,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import keyblock as kb
+from . import rome, keyblock as kb
 from .keyblock import finding, sig as _sig
 from . import i18n as _i18n
 
@@ -144,12 +144,16 @@ def _on_disk(data: Path, rel: str) -> bool:
     rel = rel.replace("\\", "/").strip()
     if rel.lower().startswith("data/"):
         rel = rel[5:]
-    p = data / rel
-    return (p.is_file() and p.stat().st_size > 0) or Path(str(p) + ".dds").is_file()
+    places = [data / rel]
+    game = rome.game_root(data.parent)        # a Rome mod plays what it does not ship
+    if game is not None:
+        places.append(game / "data" / rel)
+    return any((p.is_file() and p.stat().st_size > 0) or Path(str(p) + ".dds").is_file()
+               for p in places)
 
 
 def _read(mod, rel: str) -> str:
-    path = Path(mod.data) / rel
+    path = rome.or_game(mod, Path(mod.data) / rel)
     if not path.is_file():
         raise SideError(_i18n.msg("eng.sidefiles.this_mod_has_no", "this mod has no {rel}", rel=rel))
     return kb.read_text(path, ENCODING)
@@ -400,6 +404,9 @@ def parse_advice(text: str):
 def _advice_keys(data: Path) -> Optional[set]:
     from . import stringsbin
     txt = data / ADVICE_TEXT_REL
+    game = rome.game_root(data.parent)
+    if game is not None and not txt.is_file():
+        txt = game / "data" / ADVICE_TEXT_REL
     if txt.is_file():
         try:
             body = kb.read_text(txt, "utf-16")
@@ -520,6 +527,7 @@ def overview(mod) -> Dict:
         out["findings"] += check_advice(threads, tf, data)
     except SideError as e:
         out["advice_error"] = e.message
+    out["findings"] = rome.only_new(mod, out["findings"], "sidefiles", lambda g: overview(g)["findings"])
     return out
 
 
@@ -849,9 +857,13 @@ def apply(p: SidePlan) -> Dict:
         target = Path(mod.data) / rel
         bpath = backup_root / "data" / rel
         bpath.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(target, bpath)
-        manifest["backed_up"].append(rel)
-        file_op("BACKUP", target, f"-> {bpath}")
+        if target.exists():
+            shutil.copy2(target, bpath)
+            manifest["backed_up"].append(rel)
+            file_op("BACKUP", target, f"-> {bpath}")
+        else:                       # a Rome mod that played the game's own
+            manifest["created"].append(rel)
+            target.parent.mkdir(parents=True, exist_ok=True)
         kb.write_text(target, text, ENCODING)
         file_op("WRITE", target, f"{len(text)} bytes")
     rec = {

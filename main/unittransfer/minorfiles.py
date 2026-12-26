@@ -75,7 +75,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from . import flatrecord as fr
+from . import rome, flatrecord as fr
 from . import keyblock as kb
 from . import i18n as _i18n
 
@@ -745,6 +745,8 @@ def parse_cultures(text: str) -> CultureFile:
     lines, newline, trailing = split_lines(text)
     cf = CultureFile(lines=lines, newline=newline, trailing_newline=trailing)
     cur: Optional[Culture] = None
+    # Rome's: it has no merchants or priests, and its levels list their walls
+    rome_file = not any(kb.code_of(x).split()[:1] in (["merchant"], ["priest"]) for x in lines)
     i = 0
     while i < len(lines):
         code = kb.code_of(lines[i])
@@ -774,7 +776,8 @@ def parse_cultures(text: str) -> CultureFile:
                 i += 1
                 continue
             cur.brace_start, cur.brace_end = i, end
-            _parse_levels(cur, lines, i, end)
+            _parse_levels(cur, lines, i, end,
+                          CULTURE_LEVEL_KEYS + (("wall",) if rome_file else ()))
             cur.end = end + 1
             i = end + 1
             continue
@@ -801,7 +804,8 @@ def parse_cultures(text: str) -> CultureFile:
     return cf
 
 
-def _parse_levels(cul: Culture, lines: List[str], start: int, end: int) -> None:
+def _parse_levels(cul: Culture, lines: List[str], start: int, end: int,
+                  keys: Tuple[str, ...] = CULTURE_LEVEL_KEYS) -> None:
     """The settlement ladder inside a culture's brace."""
     i = start + 1
     while i < end:
@@ -823,7 +827,7 @@ def _parse_levels(cul: Culture, lines: List[str], start: int, end: int) -> None:
             if not body or body in "{}":
                 continue
             bkey, bvalue = _head(body)
-            if bkey not in CULTURE_LEVEL_KEYS:
+            if bkey not in keys:
                 cul.warnings.append(
                     _i18n.msg("eng.minorfiles.line_is_not_a_settlement_level_2", "line {x}: `{bkey}` is not a settlement-level line", x=j + 1, bkey=bkey))
             lvl.values[bkey] = bvalue
@@ -1032,7 +1036,7 @@ def culture_names(mod) -> List[str]:
     culture folders hold building icons - and a mod can perfectly well define a
     culture with no icon folder of its own.
     """
-    path = Path(mod.data) / CULTURES_REL
+    path = rome.or_game(mod, Path(mod.data) / CULTURES_REL)
     if not path.is_file():
         return []
     return [c.name for c in parse_cultures(kb.read_text(path, ENCODING)).cultures
@@ -1047,7 +1051,7 @@ def religion_names(mod) -> List[str]:
     list block at all falls back to its blocks, because that is a file we have no
     better reading of, not because the two are the same thing.
     """
-    path = Path(mod.data) / RELIGIONS_REL
+    path = rome.or_game(mod, Path(mod.data) / RELIGIONS_REL)
     if not path.is_file():
         return []
     rf = parse_religions(kb.read_text(path, ENCODING))
@@ -1058,7 +1062,7 @@ def religion_names(mod) -> List[str]:
 
 def resource_names(mod) -> List[str]:
     """Every trade resource this mod defines, in file order."""
-    path = Path(mod.data) / RESOURCES.rel
+    path = rome.or_game(mod, Path(mod.data) / RESOURCES.rel)
     if not path.is_file():
         return []
     return [r.name for r in parse_records(RESOURCES,
@@ -1564,7 +1568,7 @@ def _loc(mod, rel: str) -> Dict[str, str]:
     is the normal case.
     """
     from . import stringsbin
-    path = Path(getattr(mod, "data", "")) / rel
+    path = rome.or_game(mod, Path(getattr(mod, "data", "")) / rel)
     try:
         if path.exists():
             return dict(stringsbin.from_txt(kb.read_text(path, "utf-16")))
@@ -1623,7 +1627,7 @@ def tab(tab_id: str) -> MinorKind:
 
 
 def path_for(mod, tab_id: str) -> Path:
-    return Path(mod.data) / tab(tab_id).rel
+    return rome.or_game(mod, Path(mod.data) / tab(tab_id).rel)
 
 
 #: tab -> the actions it offers. Two of the five are edit-only, and both
@@ -1681,6 +1685,8 @@ def actions_for(mod, tab_id: str) -> Tuple[str, ...]:
     opened to ``add`` on a mod that runs on M2EX (89b)."""
     if tab_id == "resources" and is_m2ex(mod):
         return ("edit", "add")
+    if tab_id == "cultures" and rome.is_rome(mod):
+        return ("edit",)            # Rome's cultures are a closed list
     return ACTIONS.get(tab_id, ("edit",))
 
 
@@ -1785,6 +1791,12 @@ def check_any(mod, tab_id: str, parsed: LineFile) -> List[Dict]:
     religion is written down three times and the point of the check is that the
     three can disagree.
     """
+    found = _check_tab(mod, tab_id, parsed)
+    return rome.only_new(mod, found, "minor/" + tab_id,
+                         lambda game: _check_tab(game, tab_id, read_any(game, tab_id)[0]))
+
+
+def _check_tab(mod, tab_id: str, parsed: LineFile) -> List[Dict]:
     if tab_id in ("rebels", "resources"):
         return check_records(shape_of(tab_id), parsed, mod)
     if tab_id == "religions":
@@ -1885,7 +1897,9 @@ def overview(mod, tab_id: str) -> Dict:
     out["finding_list"] = [{"name": f.get("name", ""), "kind": f.get("kind", ""),
                             "message": f.get("message", "")} for f in found]
     out["loc"] = bool(names)
-    out["warnings"] = parsed.warnings[:20]
+    out["warnings"] = [w["message"] for w in rome.only_new(
+        mod, [{"message": w} for w in parsed.warnings], f"minor/{tab_id}/warnings",
+        lambda game: [{"message": w} for w in read_any(game, tab_id)[0].warnings])][:20]
     if tab_id == "religions":
         # the list the engine actually reads, beside the blocks that give pips
         out["listed"] = list(parsed.listed)
@@ -2712,7 +2726,7 @@ def _plan_loc(p: MinorPlan, mod, rec, wanted: Dict) -> None:
             p.warnings.append(_i18n.msg("eng.minorfiles.is_read_by_position_not_by", "{rel} is read by position, not by tag - change this name in the Strings module, which can do it safely", rel=rel))
         return
     have = loc_names(mod, p.tab)
-    txt = Path(mod.data) / rel
+    txt = rome.or_game(mod, Path(mod.data) / rel)
     if fresh and not txt.exists():
         # only the compiled cache, read by position: a key cannot be added to it
         p.warnings.append(_i18n.msg("eng.minorfiles.this_mod_has_no_as_text_so_2", "this mod has no {name} as text, so this {noun}'s name could not be written - it will have no name of its own in game", name=Path(rel).name, noun=tab(p.tab).noun))
@@ -2781,19 +2795,20 @@ def apply(p: MinorPlan) -> Dict:
         file_op("WRITE", target, f"{len(blob)} bytes, drawn")
     def write_txt(rel: str, writes: Dict[str, str]) -> Dict:
         """Set these keys in one ``data/text`` file and bring its cache in step."""
+        source = rome.or_game(mod, Path(mod.data) / rel)
         target = keep(rel)
         # the compiled cache is rewritten below, so it is backed up too - an
         # undo that put the .txt back and left the .bin would leave the game
         # still reading the new text
         keep(rel + ".strings.bin")
         kb.write_text(target,
-                      stringsbin.upsert_txt(kb.read_text(target, "utf-16"), writes),
+                      stringsbin.upsert_txt(kb.read_text(source, "utf-16"), writes),
                       "utf-16")
         file_op("WRITE", target, f"{len(writes)} text key(s)")
         return cleaner.refresh_strings_bin(mod.root, "data/" + rel + ".strings.bin")
 
     if p.loc_writes and p.loc_rel:
-        txt = Path(mod.data) / p.loc_rel
+        txt = rome.or_game(mod, Path(mod.data) / p.loc_rel)
         if txt.exists():
             res = write_txt(p.loc_rel, p.loc_writes)
             out["loc"] = {"file": p.loc_rel, "written": len(p.loc_writes),

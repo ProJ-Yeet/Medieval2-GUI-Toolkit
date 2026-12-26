@@ -70,7 +70,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import (config, edbvocab, edu as edu_mod, eop, localization,
+from . import (rome, config, edbvocab, edu as edu_mod, eop, localization,
                minorfiles, modeldb as modeldb_mod, stringsbin)
 from .logutil import counted, file_op, fingerprint, log
 from . import i18n as _i18n
@@ -336,7 +336,8 @@ class Capability:
     # ---- recruit_pool view ----
     @property
     def is_recruit(self) -> bool:
-        return self.keyword == "recruit_pool"
+        """Medieval II's ``recruit_pool``, or Rome's ``recruit``."""
+        return self.keyword in ("recruit_pool", "recruit")
 
     def pool(self) -> Optional["RecruitPool"]:
         return RecruitPool.parse(self) if self.is_recruit else None
@@ -365,6 +366,8 @@ class RecruitPool:
     experience: str = "0"
     requires: str = ""
     quoted: bool = True
+    #: Rome's ``recruit "Unit" <exp>``: no pool, so the three numbers are empty
+    once: bool = False
 
     @classmethod
     def parse(cls, cap: Capability) -> Optional["RecruitPool"]:
@@ -380,6 +383,9 @@ class RecruitPool:
                 return None
             unit, rest, quoted = parts[0], (parts[1] if len(parts) > 1 else ""), False
         nums = rest.split()
+        if cap.keyword == "recruit":
+            return cls(unit=unit, initial="", per_turn="", maximum="", experience=(nums or ["0"])[0],
+                       requires=cap.requires, quoted=quoted, once=True)
         while len(nums) < 4:
             nums.append("0")
         return cls(unit=unit, initial=nums[0], per_turn=nums[1], maximum=nums[2],
@@ -387,6 +393,8 @@ class RecruitPool:
 
     def to_args(self) -> str:
         name = f'"{self.unit}"' if (self.quoted or " " in self.unit) else self.unit
+        if self.once:
+            return f"{name}  {self.experience}"
         return f"{name}  {self.initial}  {self.per_turn}  {self.maximum}  {self.experience}"
 
 
@@ -1009,9 +1017,10 @@ def find_icon(mod, culture: str, level: str, kind: str = "small",
 def cultures_of(mod) -> List[str]:
     """Culture folders under ``data/ui`` that actually hold building icons."""
     ui = mod.data / "ui"
-    if ui.is_dir():
-        found = sorted(p.name for p in ui.iterdir()
-                       if p.is_dir() and (p / "buildings").is_dir())
+    uis = [ui, mod.rome_root / "data" / "ui"] if rome.is_rome(mod) else [ui]
+    if any(u.is_dir() for u in uis):
+        found = sorted({p.name for u in uis if u.is_dir() for p in u.iterdir()
+                        if p.is_dir() and (p / "buildings").is_dir()})
         if found:
             return found
     # a Kingdoms campaign or the base game: the folders are inside its packs
@@ -1832,7 +1841,7 @@ def plan_edit(mod, body: dict) -> BuildingPlan:
 
     plan = BuildingPlan(mod=mod, line=str(body.get("line") or ""))
     edb = mod.edb
-    if not mod.edb_path.exists():
+    if not rome.or_game(mod, mod.edb_path).exists():
         plan.errors.append(_i18n.msg("eng.buildings.has_no_data", "{name} has no data/{EDB_REL}", name=mod.name, EDB_REL=EDB_REL))
         return plan
 
@@ -2156,7 +2165,7 @@ def plan_delete_tree(mod, name: str) -> BuildingPlan:
     the block nothing reads them, and Undo has less to put back.
     """
     plan = BuildingPlan(mod=mod, line=name, log_action="building-delete")
-    if not mod.edb_path.exists():
+    if not rome.or_game(mod, mod.edb_path).exists():
         plan.errors.append(_i18n.msg("eng.buildings.has_no_data", "{name} has no data/{EDB_REL}", name=mod.name, EDB_REL=EDB_REL))
         return plan
     edb = mod.edb
@@ -2412,7 +2421,7 @@ def plan_new_tree(mod, spec: dict) -> BuildingPlan:
     spec = new_tree_spec(mod, spec)
     plan = BuildingPlan(mod=mod, line=spec["name"], created=True)
     edb = mod.edb
-    if not mod.edb_path.exists():
+    if not rome.or_game(mod, mod.edb_path).exists():
         plan.errors.append(_i18n.msg("eng.buildings.has_no_data", "{name} has no data/{EDB_REL}", name=mod.name, EDB_REL=EDB_REL))
         return plan
 
@@ -3353,6 +3362,8 @@ def _cap_payload(cap: Capability) -> dict:
         out["pool"] = {"unit": pool.unit, "initial": pool.initial,
                        "per_turn": pool.per_turn, "maximum": pool.maximum,
                        "experience": pool.experience}
+        if pool.once:
+            out["pool"]["once"] = True
     return out
 
 
@@ -4059,21 +4070,39 @@ def checks(mod, line: str = "") -> dict:
     """
     edb = mod.edb
     pairs = variant_pairs(edb)
+
+    def one(bl) -> dict:
+        res = line_checks(edb, bl, pairs)
+        if rome.is_rome(mod):
+            # Rome names a unit on a line for each faction that trains it, so
+            # only a line written twice over is a repeat
+            res["dupes"] = [d for d in res["dupes"] if d["same_requires"]]
+        return res
+
+    def tree(*only) -> dict:
+        out = tree_check(edb, *only, mod=mod)
+        found = rome.only_new(mod, out["findings"], "buildings/" + "".join(only),
+                              lambda game: tree_check(game.edb, *only, mod=game)["findings"])
+        if len(found) != len(out["findings"]):
+            out = dict(out, findings=found, counts={
+                k: sum(f["severity"] == k for f in found) for k in out["counts"]})
+        return out
+
     if line:
         bl = edb.get(line)
         if bl is None:
             raise KeyError(line)
         return {"mod": mod.name, "pairs": pairs,
-                "lines": [line_checks(edb, bl, pairs)],
-                "tree": tree_check(edb, line, mod=mod)}
+                "lines": [one(bl)],
+                "tree": tree(line)}
     rollup = []
     for bl in edb.buildings:
-        res = line_checks(edb, bl, pairs)
+        res = one(bl)
         if res["gaps"] or res["dupes"] or res["mirror"]:
             rollup.append({k: res[k] for k in
                            ("line", "settlement", "twin", "gaps", "dupes", "mirror")})
     return {"mod": mod.name, "pairs": pairs, "lines": rollup,
-            "tree": tree_check(edb, mod=mod)}
+            "tree": tree()}
 
 
 def unit_instances(mod, unit: str, culture: str = "") -> dict:
@@ -4316,7 +4345,7 @@ def overview(mod, culture: str = "") -> dict:
         })
     return {
         "mod": mod.name,
-        "has_file": mod.packed_or(mod.edb_path).exists(),
+        "has_file": rome.or_game(mod, mod.packed_or(mod.edb_path)).exists(),
         "has_loc": mod.building_loc_path.exists(),
         "lines": lines,
         "culture": culture,

@@ -30,6 +30,7 @@ writes can never drift apart. One engine, one parser per format.
 """
 from __future__ import annotations
 
+from . import rome
 import re
 from pathlib import Path
 from typing import Dict, List, Set
@@ -135,11 +136,11 @@ def regions(mod, hidden_names=()) -> List[dict]:
     the first comma - which is right until a region carries a single resource.
     """
     from . import campmap
-    text = _read(mod.data / REGIONS_REL)
+    text = _read(rome.or_game(mod, mod.data / REGIONS_REL))
     if not text:
         return []
     names = {}
-    loc = _read_utf16(mod.data / REGION_NAMES_REL)
+    loc = _read_utf16(rome.or_game(mod, mod.data / REGION_NAMES_REL))
     if loc:
         names = dict(re.findall(r"^\{([^}]+)\}(.*)$", loc, re.M))
     hidden_set = {h.lower() for h in hidden_names}
@@ -193,7 +194,7 @@ def placed_trade(mod) -> Dict[str, List[str]]:
 def _script_files(mod) -> List[Path]:
     out: List[Path] = []
     for rel in SCRIPT_DIRS:
-        base = mod.data / rel
+        base = rome.or_game(mod, mod.data / rel)
         if not base.is_dir():
             continue
         try:
@@ -229,7 +230,7 @@ def event_counters(mod) -> List[dict]:
         if title and not row["title"]:
             row["title"] = title
 
-    text = _read_utf16(mod.data / "text" / "historic_events.txt")
+    text = _read_utf16(rome.or_game(mod, mod.data / "text" / "historic_events.txt"))
     for key, value in re.findall(r"^\{([A-Za-z0-9_]+)_TITLE\}(.*)$", text, re.M):
         note(key, "text", value.strip())
 

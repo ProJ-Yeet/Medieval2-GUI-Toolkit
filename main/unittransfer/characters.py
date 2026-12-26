@@ -49,7 +49,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
-from . import keyblock as kb
+from . import rome, keyblock as kb
 from .keyblock import finding, sig as _sig
 from . import i18n as _i18n
 
@@ -287,7 +287,7 @@ def check(doc: Doc, refs: Optional[Refs] = None) -> List[Dict]:
 
 
 def _read(mod) -> str:
-    path = Path(mod.data) / REL
+    path = rome.or_game(mod, Path(mod.data) / REL)
     if not path.is_file():
         raise CharError(_i18n.msg("eng.characters.this_mod_has_no", "this mod has no {REL}", REL=REL))
     return kb.read_text(path, ENCODING)
@@ -307,7 +307,7 @@ def overview(mod) -> Dict:
     out["strat_models"] = sorted(refs.strat or [])
     out["battle_models"] = sorted(refs.battle or [])
     out["sig"] = _sig(text)
-    out["findings"] = check(doc, refs)
+    out["findings"] = rome.only_new(mod, check(doc, refs), "characters", lambda g: overview(g)["findings"])
     return out
 
 
@@ -522,8 +522,11 @@ def apply(p: CharPlan) -> Dict:
     target = Path(mod.data) / REL
     bpath = backup_root / "data" / REL
     bpath.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(target, bpath)
-    file_op("BACKUP", target, f"-> {bpath}")
+    backed = target.exists()      # not on a Rome mod that played the game's own
+    if backed:
+        shutil.copy2(target, bpath)
+        file_op("BACKUP", target, f"-> {bpath}")
+    target.parent.mkdir(parents=True, exist_ok=True)
     kb.write_text(target, p.text, ENCODING)
     file_op("WRITE", target, f"{len(p.text)} bytes")
     rec = {
@@ -534,7 +537,8 @@ def apply(p: CharPlan) -> Dict:
         "unit_type": REL, "resolved_type": REL,
         "options": {}, "applied": True, "undone": False, "note": "",
         "summary": "\n".join(p.changes), "warnings": list(p.warnings),
-        "manifest": {"backed_up": [REL], "created": []}, "backup_root": str(backup_root),
+        "manifest": {"backed_up": [REL] if backed else [], "created": [] if backed else [REL]},
+        "backup_root": str(backup_root),
     }
     config.append_log(rec)
     log.info("CHARS  %d change(s) in %s, id=%s", len(p.changes), mod.name, tid)

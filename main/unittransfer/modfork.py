@@ -11,7 +11,8 @@ guard refuses every write into the read-only base game "data" folders.
 ``data/`` of its own, started with ``-mod:<name>``. The game reads what it lacks from its own
 ``data/``, all but the maps: with no base map of its own no battle starts, and with no campaign
 folder no campaign does (both seen in the game, 2026-12-26). So one made from Rome itself
-starts with those and nothing else. One made
+starts with those, and with animation packs of its own (11 MB) for a unit to bring its
+movements into. One made
 from Barbarian Invasion or from another mod is linked and copied as above, since the game
 would not look there.
 """
@@ -115,6 +116,9 @@ def _files_of(top, install):
     for folder in ROME_SEED:
         for full, rel in _walk(top / folder):
             yield full, folder + rel
+    for name in ("pack.idx", "pack.dat", "skeletons.idx", "skeletons.dat"):
+        if (top / "data/animations" / name).is_file():
+            yield str(top / "data/animations" / name), "data/animations/" + name
 
 
 def plan(base_root, name, game=False):

@@ -73,7 +73,7 @@ from bisect import bisect_right
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
-from . import i18n as _i18n
+from . import rome, i18n as _i18n
 
 #: Plain 8-bit game data, as everywhere else
 ENCODING = "latin-1"
@@ -133,7 +133,7 @@ LEADERSHIP = ("past_leader", "never_a_leader", "current_leader", "current_heir",
 
 #: a depth-0 keyword that closes whatever faction block is open
 _FACTION_TERMINATORS = ("faction_standings", "faction_relationships",
-                        "action_relationships", "script")
+                        "action_relationships", "script", "core_attitudes")
 
 
 def _clean(line: str) -> str:
@@ -429,7 +429,10 @@ def _line_at_depth_zero(p: _Parser, i: int, s: str, word: str) -> None:
     if word == "region":
         _region(p, i, s)
         return
-    if word in ("farming_level", "famine_threat"):
+    if word == "core_attitudes":           # Rome's AI attitudes, kept as written
+        p.record(word, i)
+        return
+    if word in ("farming_level", "famine_threat", "road_level"):
         region = p.open_of("region")
         if region is None:
             p.record(word, i).problems.append(_i18n.msg("eng.campstrat.with_no_region_above_it", "{word} with no region above it", word=word))
@@ -552,7 +555,8 @@ def _inside_faction(p: _Parser, i: int, s: str, word: str) -> None:
         faction.field_lines[word] = i
         faction.end = i
         return
-    if word in ("ai_label", "denari", "denari_kings_purse") and faction is not None:
+    # `superfaction romans_senate` is Rome's
+    if word in ("ai_label", "denari", "denari_kings_purse", "superfaction") and faction is not None:
         value = s.split(None, 1)[1].strip() if len(s.split()) > 1 else ""
         faction.fields[word] = int(value) if re.fullmatch(r"-?\d+", value) else value
         faction.field_lines[word] = i
@@ -984,6 +988,8 @@ def campaigns(mod) -> List[str]:
     campaign one level down and this list hides it.
     """
     base = mod.data / CAMPAIGN_DIR_REL
+    if rome.is_rome(mod):
+        return [c for c in campaign_paths(mod) if "/" not in c]
     if not base.is_dir():
         return []
     return sorted(d.name for d in base.iterdir()
@@ -1007,11 +1013,28 @@ def campaign_paths(mod) -> List[str]:
     a campaign and every one of them resolves a name with a slash in it, so the
     only thing that made those two unreachable was the list nothing offered.
     """
-    base = Path(mod.data) / CAMPAIGN_DIR_REL
-    if not base.is_dir():
-        return []
-    return sorted(p.parent.relative_to(base).as_posix()
-                  for p in base.rglob(STRAT_NAME) if p.is_file())
+    bases = [Path(mod.data) / CAMPAIGN_DIR_REL]
+    if rome.is_rome(mod):
+        own = sorted({p.parent.relative_to(bases[0]).as_posix()
+                      for p in bases[0].rglob(STRAT_NAME) if p.is_file()})
+        # Barbarian Invasion has its own campaigns and does not play Rome's
+        if own:
+            return own
+        bases = [mod.rome_root / "data" / CAMPAIGN_DIR_REL]
+    return sorted({p.parent.relative_to(base).as_posix()
+                   for base in bases if base.is_dir()
+                   for p in base.rglob(STRAT_NAME) if p.is_file()})
+
+
+def campaign_for(mod, campaign: str = "") -> str:
+    """``campaign``, or the one meant by none. Barbarian Invasion has no
+    ``imperial_campaign``, so on a Rome mod without it the first it has."""
+    wanted = campaign or DEFAULT_CAMPAIGN
+    if wanted == DEFAULT_CAMPAIGN and rome.is_rome(mod):
+        have = campaign_paths(mod)
+        if have and wanted not in have:
+            return have[0]
+    return wanted
 
 
 def campaign_rel(campaign: str = DEFAULT_CAMPAIGN) -> str:
@@ -1043,7 +1066,9 @@ def campaign_leaf(campaign: str = DEFAULT_CAMPAIGN) -> str:
 
 
 def strat_path(mod, campaign: str = DEFAULT_CAMPAIGN) -> Path:
-    return Path(mod.data) / CAMPAIGN_DIR_REL / campaign_rel(campaign) / STRAT_NAME
+    """The campaign's ``descr_strat.txt``, to read or to say where it is. On a
+    Rome mod that does not ship it, the game's (:func:`rome.or_game`)."""
+    return rome.or_game(mod, Path(mod.data) / CAMPAIGN_DIR_REL / campaign_rel(campaign_for(mod, campaign)) / STRAT_NAME)
 
 
 def read_strat(mod, campaign: str = DEFAULT_CAMPAIGN) -> StratFile:

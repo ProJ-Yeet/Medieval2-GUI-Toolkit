@@ -41,7 +41,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
-from . import keyblock as kb
+from . import rome, keyblock as kb
 from .keyblock import finding, sig as _sig
 from . import i18n as _i18n
 
@@ -227,8 +227,8 @@ class Refs:
         from . import effects, projectiles
         data = Path(mod.data)
         sets = projectiles.effect_sets(data)
-        return cls(_names(data / "descr_projectile.txt", r"^[ \t]*projectile[ \t]+(\S+)"),
-                   _names(data / "descr_sounds_generic.txt", r"^[ \t]*event[ \t]+(\S+)"),
+        return cls(_names(rome.or_game(mod, data / "descr_projectile.txt"), r"^[ \t]*projectile[ \t]+(\S+)"),
+                   _names(rome.or_game(mod, data / "descr_sounds_generic.txt"), r"^[ \t]*event[ \t]+(\S+)"),
                    sets, effects.effect_files(data).unread, edb_pairs(data))
 
 
@@ -397,7 +397,7 @@ def check(doc: Doc, refs: Optional[Refs] = None) -> List[Dict]:
 
 
 def _read(mod) -> str:
-    path = Path(mod.data) / REL
+    path = rome.or_game(mod, Path(mod.data) / REL)
     if not path.is_file():
         raise WallError(_i18n.msg("eng.walls.this_mod_has_no", "this mod has no {REL}", REL=REL))
     return kb.read_text(path, ENCODING)
@@ -420,7 +420,7 @@ def overview(mod) -> Dict:
         w["edb"] = sorted({b for (wl, _tl), who in pairs.items() if wl == w["level"] for b in who})
         w["tower_levels"] = sorted({tl for (wl, tl) in pairs if wl == w["level"] and tl})
     out["sig"] = _sig(text)
-    out["findings"] = check(doc, refs)
+    out["findings"] = rome.only_new(mod, check(doc, refs), "walls", lambda g: overview(g)["findings"])
     return out
 
 
@@ -606,8 +606,11 @@ def apply(p: WallPlan) -> Dict:
     target = Path(mod.data) / REL
     bpath = backup_root / "data" / REL
     bpath.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(target, bpath)
-    file_op("BACKUP", target, f"-> {bpath}")
+    backed = target.exists()      # not on a Rome mod that played the game's own
+    if backed:
+        shutil.copy2(target, bpath)
+        file_op("BACKUP", target, f"-> {bpath}")
+    target.parent.mkdir(parents=True, exist_ok=True)
     kb.write_text(target, p.text, ENCODING)
     file_op("WRITE", target, f"{len(p.text)} bytes")
     rec = {
@@ -618,7 +621,8 @@ def apply(p: WallPlan) -> Dict:
         "unit_type": REL, "resolved_type": REL,
         "options": {}, "applied": True, "undone": False, "note": "",
         "summary": "\n".join(p.changes), "warnings": list(p.warnings),
-        "manifest": {"backed_up": [REL], "created": []}, "backup_root": str(backup_root),
+        "manifest": {"backed_up": [REL] if backed else [], "created": [] if backed else [REL]},
+        "backup_root": str(backup_root),
     }
     config.append_log(rec)
     log.info("WALLS %d change(s) in %s, id=%s", len(p.changes), mod.name, tid)

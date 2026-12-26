@@ -163,7 +163,7 @@ function rtMainHtml(){
       <div><b>data/${esc(d.rel)}</b>
         <div class="count">${tt('rawtext.lines',{encoding:esc(d.encoding || ''),x:d.newline ? ' · ' + d.newline : '',mixed:d.mixed ? tt('rawtext.mixed_each_untouched_line_keeps_its') : '',lines:d.lines || 0,rtSize:rtSize(d.size)})}</div></div>
       <span class="sp"></span>
-      ${d.screen && d.mode && d.mode !== 'rawtext' ? `<button
+      ${d.screen && d.mode && d.mode !== 'rawtext' && !modeOff(modeDef(d.mode)) ? `<button
         onclick="rtGoScreen('${esc(d.mode)}')"
         title="${ttA('rawtext.the_screen_that_edits_this_file')}">${tt('rawtext.open_in',{screen:esc(d.screen)})}</button>` : ''}
       <label class="count rtgo">${tt('rawtext.line')} <input id="rtLine" type="number" min="1"

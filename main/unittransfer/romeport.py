@@ -195,10 +195,11 @@ def _base(row: dict, mounted: str) -> str:
     return row.get("base") or _row(row, mounted).primary_skeleton
 
 
-def _own(source: Mod, dest: Mod, entry, sets: List[dict], shown: dict, pick: str) -> Optional[dict]:
-    """Phase Rome 7: offer his own Rome animations, on copies of the skeletons the port would
-    have chosen; the set of moves when they are what was picked, else None. The second
-    skeleton (the sword he draws) is his too where both sides have one that can be built."""
+def _own(source: Mod, dest: Mod, entry, sets: List[dict], shown: dict, pick: str, folder: str) -> Optional[dict]:
+    """Phase Rome 7: offer his own game's animations, on copies of the skeletons the port
+    would have chosen; the set of moves when they are what was picked, else None. The second
+    skeleton (the sword he draws) is his too where both sides have one that can be built.
+    ``folder`` names the small mod he is made into, whose mark the copies get."""
     best = next(r for r in sets if r["id"] == shown["choices"][0]["id"])
     a = _row(best, "none")
     him = entry.animations[0] if entry.animations else None
@@ -207,12 +208,14 @@ def _own(source: Mod, dest: Mod, entry, sets: List[dict], shown: dict, pick: str
     can = [bool(donor and base) and animcross.buildable(source.data, dest.data, donor, base) for _f, donor, base in pairs]
     if best["man"] != 1.0 or not can or not can[0]:
         return None
-    shown["choices"].append({"id": "own", "units": best["units"], "label": _i18n.msg(
-        "eng.romeport.own_moves", "his own Rome animations, on {base}", base=shown["choices"][0]["label"])})
+    on = shown["choices"][0]["label"]
+    shown["choices"].append({"id": "own", "units": best["units"], "label":
+                             _i18n.msg("eng.romeport.own_moves", "his own Rome animations, on {base}", base=on) if source.game == "rome"
+                             else _i18n.msg("eng.romeback.own_moves", "his own Medieval II animations, on {base}", base=on)})
     if pick != "own":
         return None
     shown["pick"] = "own"
-    tag = animcross.tag_of(_folder(source))
+    tag = animcross.tag_of(folder)
     made = {f: animcross.build(source.data, dest.data, donor, base, tag) for (f, donor, base), yes in zip(pairs, can) if yes}
     moved = replace(a, **{f: m.name for f, m in made.items()})
     return {**best, "id": "own", "own": list(made.values()), "base": a.primary_skeleton,
@@ -261,6 +264,18 @@ def _gunner(dest: Mod, engine: str) -> Dict[str, str]:
     the engine's, not the crew's."""
     u = next(u for u in dest.edu.units if u.engine == engine and u.category == "siege")
     return dict(edu.block_fields(u.raw))
+
+
+def dress(dest: Mod, mount: str, owners: Sequence[str]) -> Dict[str, List[str]]:
+    """The destination's mount models that have no skin for some of ``owners``, and for whom:
+    the game draws none of their animals, and its riders sit in the air (seen 2026-12-26)."""
+    out = {}
+    for name in dest.mount_models(mount):
+        e = dest.modeldb.get(name)
+        have = {t.faction.lower() for t in e.main_textures} if e is not None else {""}
+        if not have & {"", "default"}:
+            out[name] = [o for o in owners if o.lower() not in have]
+    return {k: v for k, v in out.items() if v}
 
 
 def _mounts(dest: Mod, unit, kind: str, pick: str) -> dict:
@@ -612,7 +627,7 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
         wanted = str((picks.get("moves") or {}).get(name) or "")
         row, shown = _moves(sets, entry, mounted, shield, wanted, engine)
         if mounted == "none" and not engine:
-            row = _own(source, dest, entry, sets, shown, wanted) or row
+            row = _own(source, dest, entry, sets, shown, wanted, _folder(source)) or row
         chosen.append((entry, row, mounted))
         out.moves.append(shown)
     missiles: Dict[str, str] = {}

@@ -46,7 +46,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import keyblock as kb
+from . import rome, keyblock as kb
 from .keyblock import finding, sig as _sig
 from .sidefiles import _splice, _tok_sub
 from . import i18n as _i18n
@@ -180,7 +180,7 @@ def _roster(mod) -> List[str]:
 
 
 def _read(mod, rel: str) -> str:
-    path = Path(mod.data) / rel
+    path = rome.or_game(mod, Path(mod.data) / rel)
     if not path.is_file():
         raise SiteError(_i18n.msg("eng.factionsites.this_mod_has_no", "this mod has no {rel}", rel=rel))
     return kb.read_text(path, ENCODING)
@@ -272,6 +272,7 @@ def overview(mod) -> Dict:
         out["findings"] += check_offmap(nodes, roster)
     except SiteError as e:
         out["offmap_error"] = e.message
+    out["findings"] = rome.only_new(mod, out["findings"], "factionsites", lambda g: overview(g)["findings"])
     return out
 
 
@@ -473,9 +474,13 @@ def apply(p: SitePlan) -> Dict:
         target = Path(mod.data) / rel
         bpath = backup_root / "data" / rel
         bpath.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(target, bpath)
-        manifest["backed_up"].append(rel)
-        file_op("BACKUP", target, f"-> {bpath}")
+        if target.exists():
+            shutil.copy2(target, bpath)
+            manifest["backed_up"].append(rel)
+            file_op("BACKUP", target, f"-> {bpath}")
+        else:                       # a Rome mod that played the game's own
+            manifest["created"].append(rel)
+            target.parent.mkdir(parents=True, exist_ok=True)
         kb.write_text(target, text, ENCODING)
         file_op("WRITE", target, f"{len(text)} bytes")
     rec = {

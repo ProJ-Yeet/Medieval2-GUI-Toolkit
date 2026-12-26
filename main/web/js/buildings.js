@@ -174,14 +174,14 @@ async function renderBuildings(){
   count.textContent=`${lines.length}/${ov.lines.length}`;
   const head=`<div class="faction-head">
       <h2>${tt('buildings.buildings',{src:esc(state.src)})}</h2>
-      ${tt('buildings.lines_and_levels',{lines:ttN('buildings.line_count',lines.length),levels:ttN('buildings.level_count',lines.reduce((n,l)=>n+l.level_count,0)),vanilla:ov.vanilla_ui?'':`<span class="n w-warn">${tt('buildings.no_unpacked_vanilla_ui_so_missing')}</span>`,religions:ov.religions_are_vanilla?`<span class="n w-warn"
+      ${tt('buildings.lines_and_levels',{lines:ttN('buildings.line_count',lines.length),levels:ttN('buildings.level_count',lines.reduce((n,l)=>n+l.level_count,0)),vanilla:ov.vanilla_ui?'':`<span class="n w-warn">${tt('buildings.no_unpacked_vanilla_ui_so_missing')}</span>`,religions:ov.religions_are_vanilla&&!romeMod()?`<span class="n w-warn"
         title="${ttA('buildings.this_mod_has_no_data_descr')}">${tt('buildings.using_vanillas_five_religions')}</span>`:''})}
           <button class="${bldBrowse()==='gallery'?'on':''}" onclick="bldSetBrowse('gallery')"
             title="${ttA('buildings.cards_with_each_lines_finished_art')}">${tt('buildings.gallery')}</button>
           <button class="${bldBrowse()==='tree'?'on':''}" onclick="bldSetBrowse('tree')"
             title="${ttA('buildings.one_row_per_line_its_levels')}">${tt('buildings.tree')}</button>
         </span>
-        ${(ov.actions||{}).create?`<button onclick="bimOpen()"
+        ${(ov.actions||{}).create&&!romeMod()?`<button onclick="bimOpen()"
           title="${ttA('buildings.bring_building_lines_in_from_another')}">${tt('buildings.from_another_mod')}</button>
         <button class="primary" onclick="bldNewTree()"
           title="${ttA('buildings.add_a_whole_new_building_line')}">${tt('buildings.new_building_tree')}</button>`:''}
@@ -253,7 +253,7 @@ function bldCardHtml(l){
   // that says what the line IS at a glance
   const top=l.top_level||l.levels[l.levels.length-1]||'';
   const a=bldCardArt(l);
-  const tags=[`<span class="badge">${esc(BLD_SETTLE_LABEL[l.settlement]||l.settlement)}</span>`,
+  const tags=[`<span class="badge med2">${esc(BLD_SETTLE_LABEL[l.settlement]||l.settlement)}</span>`,
     `<span class="badge">${ttN('buildings.level_count',l.level_count)}</span>`];
   if(l.recruit_count)tags.push(`<span class="badge cls">${ttN('buildings.count_of_units',l.recruit_count)}</span>`);
   if(l.religion)tags.push(`<span class="badge merc">${esc(l.religion)}</span>`);
@@ -681,7 +681,7 @@ function renderBuildingEditor(){
       <img style="width:74px;height:60px" onerror="iconRetry(this)"
         src="${bldIcon(d.levels[d.levels.length-1].name,'small')}">
       <div><div class="nm">${esc(d.label)}</div>
-        <div class="count"><code>${esc(d.name)}</code> ${ttN('buildings.settlement_levels',d.levels.length,{settlement:esc(BLD_SETTLE_LABEL[d.settlement]||d.settlement),convert_to:d.convert_to?` ${tt('buildings.converts_to_name',{name:esc(d.convert_to)})}`:'',religion:d.religion?` ${tt('buildings.religion_name',{name:esc(d.religion)})}`:''})}</div>
+        <div class="count"><code>${esc(d.name)}</code> ${ttN('buildings.settlement_levels',d.levels.length,{settlement:romeMod()?'':esc(BLD_SETTLE_LABEL[d.settlement]||d.settlement),convert_to:d.convert_to?` ${tt('buildings.converts_to_name',{name:esc(d.convert_to)})}`:'',religion:d.religion?` ${tt('buildings.religion_name',{name:esc(d.religion)})}`:''}).replace('·  ·','·')}</div>
         <div class="count">${tt('buildings.defined_in_data_export_descr_buildings',{plugins:d.plugins.length?tt('buildings.plugin_s',{plugins_n:d.plugins.length,x:esc(d.plugins.map(p=>p.name).join(', '))}):''})}</div></div>
       <span id="bldVarBtn">${bldVarBtnHtml()}</span>
     </div>
@@ -698,12 +698,12 @@ function renderBuildingEditor(){
     <div class="foot">
       <span class="count" id="bldDirtyNote"></span>
       ${tt('buildings.ctrl_z_undo_ctrl_y_redo',{bldCvToggleHtml:bldCvToggleHtml()})}
-      <label class="chk" style="margin-right:auto" title="${ttA('buildings.a_recruit_pool_can_name_a')}">
+      <label class="chk med2" style="margin-right:auto" title="${ttA('buildings.a_recruit_pool_can_name_a')}">
         <input type="checkbox" id="bldFixOwn" ${b.fixOwnership!==false?'checked':''}
           onchange="state.bld.fixOwnership=this.checked;bldDirtyNote()">
         <span>${tt('buildings.fix_unit_ownership_to_match')}</span></label>
       ${cleanerBoxHtml('building')}
-      ${((b.ov||{}).actions||{}).delete?`<button class="danger" onclick="bldDeleteOpen()"
+      ${((b.ov||{}).actions||{}).delete?`<button class="danger med2" onclick="bldDeleteOpen()"
         title="${ttA('buildings.delete_help')}">${tt('buildings.delete_building')}</button>`:''}
       <button onclick="bldClose()">${tt('common.close')}</button>
       <button onclick="bldPreview()">${tt('common.probe')}</button>
@@ -933,6 +933,7 @@ function bldLocSection(lv,orig){
    purpose, since which of a mod's conditions can truly coincide is not
    answerable from the EDB alone. */
 function bldRecruitPressure(lv){
+  if(romeMod())return {rows:[]};        // Medieval II's panel limit
   const ov=state.bld.ov,fc=ov.faction_cultures||{},limit=ov.recruit_limit||32;
   const every=Object.keys(fc);
   const cultures=new Set(Object.values(fc));
@@ -4014,7 +4015,7 @@ async function backToBuilding(){
 function bldPayload(){
   const b=state.bld;
   const origLevels=JSON.parse(b.orig).levels;
-  return {mod:b.mod,line:b.line,fix_ownership:b.fixOwnership!==false,
+  return {mod:b.mod,line:b.line,fix_ownership:!romeMod()&&b.fixOwnership!==false,
     // A line hand-edited as text replaces its whole block, and the boxes then
     // apply on top of it. Sent from the first hand edit onwards even if the text
     // has since been typed back to what the file says: the capability rows now
@@ -4049,10 +4050,12 @@ function bldPayload(){
     })).filter(x=>x.levels.length)};
 }
 function bldCapOp(c){
-  const args=c.pool
+  // Rome trains by `recruit "Unit" <experience>`: no pool to fill
+  const once=!!c.pool&&romeMod();
+  const args=once ? `"${c.pool.unit}"  ${c.pool.experience}` : c.pool
     ? `"${c.pool.unit}"  ${c.pool.initial}  ${c.pool.per_turn}  ${c.pool.maximum}  ${c.pool.experience}`
     : ((c.bonus?'bonus ':'')+(c.value||'')).trim();
-  const op={line:c.line,keyword:c.keyword,args,requires:c.requires,delete:!!c.del};
+  const op={line:c.line,keyword:once?'recruit':c.keyword,args,requires:c.requires,delete:!!c.del};
   // Structure only where the clause was actually built here. A row copied from
   // somewhere else is new but its clause is not: it carries the original text,
   // and re-emitting that from structure would quietly re-tidy - or, for a row

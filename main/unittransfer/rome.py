@@ -29,6 +29,7 @@ Medieval II's is.
 from __future__ import annotations
 
 import re
+import threading
 from array import array
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
@@ -53,6 +54,56 @@ def game_root(root) -> Optional[Path]:
     """The Rome install ``root`` is, or is a mod folder of; None for anything else."""
     root = Path(root)
     return next((p for p in (root, root.parent) if any((p / e).is_file() for e in EXES)), None)
+
+
+def or_game(mod, path) -> Path:
+    """``path``, or for a Rome mod that does not ship it the game's own, which is
+    what that mod plays (:meth:`~unittransfer.mod.Mod.game_or`). Medieval II's reads
+    are left as they are. A save still goes to ``path``, so the mod gets the whole file."""
+    path = Path(path)
+    return mod.game_or(path) if getattr(mod, "rome_root", None) is not None else path
+
+
+def is_rome(mod) -> bool:
+    return getattr(mod, "rome_root", None) is not None
+
+
+_YARDSTICK: Dict[tuple, set] = {}
+_measuring = threading.local()
+
+
+def only_new(mod, findings, key: str, of) -> list:
+    """``findings`` without the ones the game's own files get too.
+
+    The checks were written from Medieval II's rules (an ancillary's ``Type`` line, a
+    faction's religion, the attribute and resource names), and Rome's files, which the
+    game plays, break them by the hundred. So on a Rome mod the game and Barbarian
+    Invasion are the measure: ``of(their_mod)`` runs the same check on them, once, and
+    only what they do not say is said. A finding is matched by its kind and wording,
+    line numbers aside. A Medieval II mod's list is handed back as it is."""
+    findings = list(findings)
+    if not findings or not is_rome(mod) or getattr(_measuring, "on", False):
+        return findings
+    from .mod import Mod
+    known: set = set()
+    for root in (mod.rome_root, mod.rome_root / "bi"):
+        if not (root / "data").is_dir():
+            continue
+        if (str(root), key) not in _YARDSTICK:
+            _measuring.on = True
+            try:
+                _YARDSTICK[str(root), key] = {_said(f) for f in of(Mod(root))}
+            except (OSError, ValueError, KeyError):   # a file the game does not have
+                _YARDSTICK[str(root), key] = set()
+            finally:
+                _measuring.on = False
+        known |= _YARDSTICK[str(root), key]
+    return [f for f in findings if _said(f) not in known]
+
+
+def _said(finding) -> tuple:
+    return (finding.get("kind") or finding.get("code"),
+            re.sub(r"\d+", "", str(finding.get("message") or finding.get("text") or "")))
 
 
 def folders(install) -> Dict[str, Path]:

@@ -52,7 +52,7 @@ from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from PIL import Image
 
-from . import campmap, campstrat, factions as factionfile, minorfiles
+from . import rome, campmap, campstrat, factions as factionfile, minorfiles
 from .campmap import BASE_REL, ENCODING, CampaignMap, MapError, Rgb, key
 from .maptga import encode
 from .mapvocab import PORT_RGB, SETTLEMENT_RGB
@@ -597,8 +597,11 @@ class Facts:
     def _read_small_files(self) -> None:
         camp = self.mod.data / campstrat.CAMPAIGN_DIR_REL / self.campaign
 
+        def read(path):
+            return _text(rome.or_game(self.mod, path))
+
         self.music: Dict[str, List[str]] = {}
-        txt = _text(self.mod.data / MUSIC_REL)
+        txt = read(self.mod.data / MUSIC_REL)
         if txt:
             self.music = parse_music_types(txt)
         else:
@@ -607,7 +610,7 @@ class Facts:
                       f"type to filter on")
 
         self.pools: List[MercPool] = []
-        txt = _text(camp / MERCS_NAME)
+        txt = read(camp / MERCS_NAME)
         if txt:
             self.pools = parse_mercenaries(txt)
         else:
@@ -617,7 +620,7 @@ class Facts:
                       f"mercenary pool to filter on")
 
         self.wins: List[WinCondition] = []
-        txt = _text(camp / WIN_NAME)
+        txt = read(camp / WIN_NAME)
         if txt:
             self.wins = parse_win_conditions(txt)
         else:

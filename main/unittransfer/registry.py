@@ -315,8 +315,8 @@ class Registry:
         the filters after it are dictionary lookups, so a panel that changes a
         dropdown pays nothing.
         """
-        campaign = campaign or campstrat.DEFAULT_CAMPAIGN
         mod = self.describe(name)
+        campaign = campstrat.campaign_for(mod, campaign)
         cm = self.map_for(name, campaign)
         sig = self._campaign_signature(mod, campaign)
         with self._lock:
@@ -342,8 +342,8 @@ class Registry:
         """
         base = self.campaign_map(name)
         with self._lock:
-            return campmap.campaign_map(self.describe(name),
-                                        campaign or campstrat.DEFAULT_CAMPAIGN, base)
+            mod = self.describe(name)
+            return campmap.campaign_map(mod, campstrat.campaign_for(mod, campaign), base)
 
     def campaign_map(self, name: str) -> "campmap.CampaignMap":
         """This mod's campaign map, read once and kept.

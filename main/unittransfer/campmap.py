@@ -77,7 +77,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from PIL import Image, ImageChops
 
-from . import mapvocab
+from . import rome, mapvocab
 from .maptga import TgaError, TgaInfo, probe, read
 from .mapvocab import PORT_RGB, SETTLEMENT_RGB, Rgb, key
 from . import i18n as _i18n
@@ -245,7 +245,7 @@ def parse_terrain(text: str) -> Terrain:
 
 
 def read_terrain(mod) -> Terrain:
-    path = mod.data / TERRAIN_REL
+    path = rome.or_game(mod, mod.data / TERRAIN_REL)
     try:
         text = path.read_text(encoding=ENCODING)
     except OSError as exc:
@@ -264,6 +264,8 @@ def read_terrain(mod) -> Terrain:
 #: a bare ``R G B`` line, which is the anchor the rest of the record hangs off
 _RGB_LINE = re.compile(r"^(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})$")
 _NUM_LINE = re.compile(r"^-?\d+$")
+#: Barbarian Invasion's religions line, names and shares with no braces round them
+_BARE_RELIGIONS = re.compile(r"^((?:[A-Za-z_]\w*\s+\d+\s*)+)$")
 
 
 @dataclass
@@ -565,11 +567,12 @@ def _parse_record(lines: List[str], start: int, end: int) -> RegionRecord:
             setattr(rec, f"{slot}_line", ln)
 
     tail = body[at_rgb + 1:]
-    rel_at = next((n for n, (_, s) in enumerate(tail) if "religions" in s.lower()), None)
+    rel_at = next((n for n, (_, s) in enumerate(tail)
+                   if "religions" in s.lower() or _BARE_RELIGIONS.match(s)), None)
     if rel_at is not None:
         ln, s = tail[rel_at]
         rec.religions_line = ln
-        toks = re.search(r"religions\s*\{([^}]*)\}", s, re.I)
+        toks = re.search(r"religions\s*\{([^}]*)\}", s, re.I) or _BARE_RELIGIONS.match(s)
         if toks:
             parts = toks.group(1).split()
             for i in range(0, len(parts) - 1, 2):
@@ -579,7 +582,7 @@ def _parse_record(lines: List[str], start: int, end: int) -> RegionRecord:
                     rec.problems.append(_i18n.msg("eng.campmap.religion_has_no_number", "religion {parts} has no number", parts=repr(parts[i])))
         tail = tail[:rel_at]
     elif not rec.wasteland:
-        rec.problems.append(_i18n.msg("eng.campmap.no_religions_line", "no religions line"))
+        rec.problems.append(_no_religions())
 
     # the last two bare numbers before the religions line are triumph then farming;
     # anything left in front of them is the resource list, blank or not
@@ -614,14 +617,22 @@ def _parse_record(lines: List[str], start: int, end: int) -> RegionRecord:
 
 def read_regions(mod) -> RegionsFile:
     from .keyblock import read_text
-    path = mod.data / REGIONS_REL
+    path = rome.or_game(mod, mod.data / REGIONS_REL)
     try:
         text = read_text(path, ENCODING)
     except OSError as exc:
         raise MapError(_i18n.msg("eng.campmap.descr_regions_txt", "descr_regions.txt: {exc}", exc=exc)) from exc
     out = parse_regions(text)
     out.path = path
+    if rome.is_rome(mod) and not any(r.religions_line >= 0 for r in out.records):
+        # plain Rome has no religions, so a record ends at its farming level
+        for r in out.records:
+            r.problems = [x for x in r.problems if x != _no_religions()]
     return out
+
+
+def _no_religions() -> str:
+    return _i18n.msg("eng.campmap.no_religions_line", "no religions line")
 
 
 # ---------------------------------------------------------------------------
@@ -1169,7 +1180,7 @@ class CampaignMap:
         name = LAYER_BY_CODE[code]["file"]
         if self.home is not None and (self.home / name).is_file():
             return self.home / name
-        return self.base / name
+        return rome.or_game(self.mod, self.base / name)
 
     def layer(self, code: str) -> Image.Image:
         """One decoded layer, in image coordinates. Raises for a missing one."""
@@ -1429,6 +1440,8 @@ class CampaignMap:
         climates = mapvocab.climate_index(self.mod)
         for ly in LAYERS:
             code = ly["code"]
+            if rome.is_rome(self.mod) and not self.path(code).exists():
+                continue            # Rome has no fog layer to say anything about
             row = {"code": code, "label": ly["label"], "file": ly["file"],
                    "rgb": None, "name": "", "code_name": None, "problem": ""}
             out["layers"].append(row)
@@ -1485,8 +1498,8 @@ _OWN: Dict[Tuple[str, str], Tuple[tuple, "CampaignMap"]] = {}
 
 def campaign_home(mod, campaign: str) -> Path:
     """The campaign's own folder, through the one choke point for its name."""
-    from .campstrat import CAMPAIGN_DIR_REL, DEFAULT_CAMPAIGN, campaign_rel
-    return Path(mod.data) / CAMPAIGN_DIR_REL / campaign_rel(campaign or DEFAULT_CAMPAIGN)
+    from .campstrat import CAMPAIGN_DIR_REL, campaign_for, campaign_rel
+    return Path(mod.data) / CAMPAIGN_DIR_REL / campaign_rel(campaign_for(mod, campaign))
 
 
 def shipped(mod, campaign: str) -> List[str]:
@@ -1548,6 +1561,14 @@ def layer_map(mod, campaign: str, cm: "CampaignMap", code: str) -> "CampaignMap"
     return _home_map(mod, campaign, own) if name in own else cm
 
 
+def data_rel(mod, path: Path) -> str:
+    """``path`` as written under ``data/``: the mod's, or on Rome the game's own,
+    read for a mod that does not ship the file."""
+    if rome.is_rome(mod) and not path.is_relative_to(Path(mod.data)):
+        return path.relative_to(mod.rome_root / "data").as_posix()
+    return path.relative_to(Path(mod.data)).as_posix()
+
+
 def rel_of(cm: "CampaignMap", name: str) -> str:
     """The data-relative path of the file ``cm`` reads for ``name``.
 
@@ -1558,7 +1579,7 @@ def rel_of(cm: "CampaignMap", name: str) -> str:
         path = cm.home / name
     else:
         path = cm.base / name
-    return path.relative_to(Path(cm.mod.data)).as_posix()
+    return data_rel(cm.mod, path)
 
 
 def base_readers(mod) -> List[str]:
@@ -1581,8 +1602,8 @@ def home_view(mod, campaign: str, cm: "CampaignMap") -> dict:
     ``readers`` names the campaigns that do read the base, which are the ones a
     new province can be started on.
     """
-    from .campstrat import DEFAULT_CAMPAIGN
-    campaign = campaign or DEFAULT_CAMPAIGN
+    from .campstrat import campaign_for
+    campaign = campaign_for(mod, campaign)
     own = shipped(mod, campaign)
     judged = cm.home is not None
     try:
@@ -1755,7 +1776,7 @@ def layer_view(cm: "CampaignMap", code: str) -> dict:
            "native": None, "width": 0, "height": 0}
     path = cm.path(code)
     # which copy is drawn: a campaign's own, or world/maps/base (22b's follow-up)
-    out["rel"] = path.relative_to(Path(cm.mod.data)).as_posix()
+    out["rel"] = data_rel(cm.mod, path)
     if not path.exists():
         out["problem"] = "missing" if ly["required"] else "not in this mod"
         return out
@@ -2198,8 +2219,10 @@ def _set_line(lines: List[str], idx: int, value: str) -> None:
     lines[idx] = _indent_of(old) + value + ((" " + tail) if tail else "")
 
 
-def _religions_text(religions: Dict[str, int]) -> str:
+def _religions_text(religions: Dict[str, int], bare: bool = False) -> str:
     inner = " ".join(f"{n} {v}" for n, v in religions.items())
+    if bare:
+        return inner
     return "religions { " + inner + " }" if inner else "religions { }"
 
 
@@ -2336,7 +2359,8 @@ def render_block(base: str, edits: dict) -> str:
                 raise MapError(_i18n.msg("eng.campmap.religion_must_be_a_whole_percentage", "religion {name} must be a whole percentage, not {value}", name=name, value=repr(value))) from None
         if rec.religions_line < 0:
             raise MapError(_i18n.msg("eng.campmap.this_record_has_no_religions_line", "this record has no religions line to write to"))
-        _set_line(lines, rec.religions_line, _religions_text(rel))
+        _set_line(lines, rec.religions_line, _religions_text(
+            rel, bool(_BARE_RELIGIONS.match(_clean_line(lines[rec.religions_line])))))
 
     for at, line in sorted(insert, reverse=True):
         lines.insert(at, line)
@@ -2552,6 +2576,14 @@ def check_record(rec: RegionRecord, vocab: Optional[dict] = None,
     return out
 
 
+def _game_records(game) -> List[dict]:
+    """:func:`check_record` over every record of the game's own regions file, for
+    :func:`rome.only_new` (Rome farms to 14, and names rebels its list does not)."""
+    rf, vocab = read_regions(game), region_vocab(game)
+    shape = file_shape(rf)
+    return [f for r in rf.records for f in check_record(r, vocab, shape)]
+
+
 def region_vocab(mod) -> dict:
     """Every list the region panel offers a value from, in one call.
 
@@ -2592,12 +2624,21 @@ def region_vocab(mod) -> dict:
 def _read_mod_text(mod, rel: str) -> str:
     from .keyblock import read_text
     try:
-        return read_text(mod.data / rel, ENCODING)
+        return read_text(rome.or_game(mod, mod.data / rel), ENCODING)
     except OSError:
         return ""
 
 
 REGION_NAMES_REL = "text/imperial_campaign_regions_and_settlement_names.txt"
+
+
+def region_names_rel(mod) -> str:
+    """:data:`REGION_NAMES_REL`, or on Rome the file of the campaign's own name
+    (Barbarian Invasion's is ``barbarian_invasion_regions_and_settlement_names``)."""
+    if not rome.is_rome(mod):
+        return REGION_NAMES_REL
+    from .campstrat import campaign_for
+    return f"text/{campaign_for(mod).rsplit('/', 1)[-1]}_regions_and_settlement_names.txt"
 
 
 def shown_names(mod) -> Dict[str, str]:
@@ -2609,7 +2650,7 @@ def shown_names(mod) -> Dict[str, str]:
     region editor feel like a hex editor.
     """
     from . import edbvocab
-    text = edbvocab._read_utf16(mod.data / REGION_NAMES_REL)
+    text = edbvocab._read_utf16(rome.or_game(mod, mod.data / region_names_rel(mod)))
     if not text:
         return {}
     return {k.strip(): v.strip()
@@ -2651,7 +2692,8 @@ def region_detail(cm: "CampaignMap", name: str) -> dict:
                              "resources", "triumph", "farming", "religions")},
         "lines": [rec.span[0] + 1, rec.span[1] + 1],
         "text": record_text(cm.regions, rec),
-        "findings": check_record(rec, vocab, file_shape(cm.regions)),
+        "findings": rome.only_new(cm.mod, check_record(rec, vocab, file_shape(cm.regions)),
+                                  "regions", _game_records),
         "vocab": vocab,
         "file": REGIONS_REL,
         "pixels": None,
@@ -2740,8 +2782,7 @@ def regions_rel(p: RegionPlan) -> str:
     if p.path is None:
         return REGIONS_REL
     try:
-        return Path(p.path).resolve().relative_to(
-            Path(p.mod.data).resolve()).as_posix()
+        return data_rel(p.mod, Path(p.path))
     except (ValueError, AttributeError, OSError):
         return REGIONS_REL
 
@@ -2875,7 +2916,8 @@ def plan_region(mod, body: dict, cm: Optional["CampaignMap"] = None
         return p
 
     vocab = region_vocab(mod)
-    p.findings = check_record(after, vocab, file_shape(rf))
+    p.findings = rome.only_new(mod, check_record(after, vocab, file_shape(rf)),
+                               "regions", _game_records)
     p.errors += [f["message"] for f in p.findings if f["fatal"]]
     p.warnings += [f["message"] for f in p.findings if not f["fatal"]]
     p.block = block

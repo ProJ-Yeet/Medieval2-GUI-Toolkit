@@ -86,6 +86,7 @@ function strFileRow(f){
   const state_ = f.error ? `<span class="w-bad">${tt('strings.unreadable')}</span>`
     : f.stale ? tt('strings.is_newer_than_this_bin',{txt:esc(f.txt),txt2:esc(f.txt),x:qm(STR_STALE_HELP, tt('strings.what_is_newer_means'))})
     : f.txt ? `<span class="count">${esc(f.txt)}</span>`
+    : f.plain ? ''                       // Rome's: the text file is what the game reads
     : `<span class="count">${tt('strings.no_txt_beside_it')}</span>`;
   return `<button class="strfile${on?' on':''}" onclick="strOpen('${q1(esc(f.rel))}')">
     <div class="nm">${esc(f.label)}${f.tagged?'':` <span class="badge">${tt('strings.by_position')}</span>`}</div>

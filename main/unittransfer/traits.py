@@ -63,7 +63,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import keyblock as kb
+from . import rome, keyblock as kb
 from . import modflags
 from . import triggers
 from . import i18n as _i18n
@@ -503,7 +503,7 @@ def loc(mod) -> Dict[str, str]:
     compiled ``.strings.bin`` still gets real names, through Phase 6's codec.
     """
     from . import stringsbin
-    path = Path(getattr(mod, "data", "")) / VNV_REL
+    path = rome.or_game(mod, Path(getattr(mod, "data", "")) / VNV_REL)
     try:
         if path.exists():
             return dict(stringsbin.from_txt(kb.read_text(path, stringsbin.encoding_of(path))))
@@ -548,7 +548,7 @@ def missing_texts(mod, tf: TraitFile) -> Dict[str, Dict[str, str]]:
     got. The game does not mind a key's capitals. Nothing for a mod without the
     file: it uses the game's own."""
     from . import stringsbin
-    txt = Path(mod.data) / VNV_REL
+    txt = rome.or_game(mod, Path(mod.data) / VNV_REL)
     if not txt.exists() and not stringsbin.bin_path_for(txt).exists():
         return {}
     have = {t.lower() for t in loc(mod)}
@@ -588,9 +588,15 @@ def text_tags(trait: Trait) -> List[str]:
 # what the editor's list and its detail pane are made of
 
 
+def _game_findings(game) -> List[Dict]:
+    """The check on the game's own file, for :func:`rome.only_new`."""
+    path = rome.or_game(game, game.edct_path)
+    return check_file(parse_file(path), triggers.parse_file(path))
+
+
 def overview(mod) -> Dict:
     """Every trait in the mod, light enough to paint a list of 800 of them."""
-    path = Path(mod.edct_path)
+    path = rome.or_game(mod, mod.edct_path)
     out: Dict = {"mod": getattr(mod, "name", ""), "file": path.name,
                  "exists": path.exists(), "traits": [], "findings": 0}
     if not path.exists():
@@ -603,6 +609,7 @@ def overview(mod) -> Dict:
     counted: Dict[str, int] = {}
     gives: Dict[str, int] = {}
     found = modflags.uncapped(check_file(tf, tg), mod)
+    found = rome.only_new(mod, found, "traits", _game_findings)
     for finding in found:
         counted[finding["trait"]] = counted.get(finding["trait"], 0) + 1
     # The list's banner used to say "14 things to look at" and nothing else, so
@@ -648,7 +655,7 @@ def grep(mod, query: str) -> Dict:
     every visit to the screen for a box most visits leave empty.
     """
     q = (query or "").strip().lower()
-    path = Path(mod.edct_path)
+    path = rome.or_game(mod, mod.edct_path)
     if not q or not path.exists():
         return {"query": query or "", "names": []}
     tf = parse_file(path)
@@ -673,11 +680,11 @@ def detail(mod, name: str) -> Dict:
     read off the definition: the block above says what the trait *is*, and the
     triggers hundreds of lines below say how anyone ever gets it.
     """
-    tf = parse_file(mod.edct_path)
+    tf = parse_file(rome.or_game(mod, mod.edct_path))
     trait = tf.get(name)
     if trait is None:
         raise KeyError(_i18n.msg("eng.traits.no_trait_in", "no trait {name} in {getattr}", name=repr(name), getattr=getattr(mod, 'name', '?')))
-    tg = triggers.parse_file(mod.edct_path)
+    tg = triggers.parse_file(rome.or_game(mod, mod.edct_path))
     names = loc(mod)
     block = tf.block_text(trait)
     mine = [t for t in tg.triggers
@@ -690,7 +697,7 @@ def detail(mod, name: str) -> Dict:
         "loc": {tag: names.get(tag, "") for tag in text_tags(trait)},
         "missing_loc": [tag for tag in text_tags(trait) if tag not in names],
         "has_vnv": bool(names),
-        "findings": modflags.uncapped(check(trait, set(tf.by_name())), mod),
+        "findings": rome.only_new(mod, modflags.uncapped(check(trait, set(tf.by_name())), mod), "traits", _game_findings),
         "triggers": [dict(t.as_dict(), text=tg.block_text(t)) for t in mine],
         "lua": _lua_hits(mod, "trait", trait.name),
         "known": sorted(tf.by_name()),
@@ -928,7 +935,7 @@ def plan(mod, body: dict) -> TraitPlan:
     """
     p = TraitPlan(mod=mod, action=str(body.get("action") or "edit"),
                   name=str(body.get("trait") or "").strip())
-    path = Path(mod.edct_path)
+    path = rome.or_game(mod, mod.edct_path)
     if not path.exists():
         p.errors.append(_i18n.msg("eng.traits.has_no", "{getattr} has no {name}", getattr=getattr(mod, 'name', '?'), name=path.name))
         return p
@@ -957,7 +964,7 @@ def plan(mod, body: dict) -> TraitPlan:
     trait = tf.get(p.name)
     if trait is not None:
         p.block = tf.block_text(trait)
-        p.findings = modflags.uncapped(check(trait, set(tf.by_name())), mod)
+        p.findings = rome.only_new(mod, modflags.uncapped(check(trait, set(tf.by_name())), mod), "traits", _game_findings)
         if body.get("write_loc", True):
             _plan_loc(p, mod, trait, dict(body.get("loc") or {}))
     p.text = "" if text == original else text
@@ -1080,7 +1087,7 @@ def _plan_loc(p: TraitPlan, mod, trait: Trait, wanted: Dict) -> None:
     write the words would be the tool getting in the way.
     """
     have = loc(mod)
-    txt = Path(mod.data) / VNV_REL
+    txt = rome.or_game(mod, Path(mod.data) / VNV_REL)
     from . import stringsbin
     if not txt.exists() and not stringsbin.bin_path_for(txt).exists():
         p.warnings.append(_i18n.msg("eng.traits.this_mod_has_no_so_its", "this mod has no {name}, so its text key(s) could not be written - the trait will show its tags in game", name=txt.name))
@@ -1169,16 +1176,16 @@ def _write_loc(p: TraitPlan, keep, stringsbin, cleaner, file_op) -> Dict:
     released ones, so the keys go straight into it through Phase 6's codec rather
     than the save refusing to finish.
     """
-    txt = Path(p.mod.data) / VNV_REL
+    txt = rome.or_game(p.mod, Path(p.mod.data) / VNV_REL)
     if txt.exists():
         target = keep(VNV_REL)
         # the compiled cache is rewritten below, so it is backed up too - an undo
         # that restored the .txt and left the .bin would put the file back and
         # leave the game still reading the new text
         keep(VNV_REL + ".strings.bin")
-        encoding = stringsbin.encoding_of(target)
+        encoding = stringsbin.encoding_of(txt)
         kb.write_text(target,
-                      stringsbin.upsert_txt(kb.read_text(target, encoding),
+                      stringsbin.upsert_txt(kb.read_text(txt, encoding),
                                             p.loc_writes),
                       encoding)
         file_op("WRITE", target, f"{len(p.loc_writes)} text key(s)")

@@ -6,6 +6,14 @@
 <title>Medieval 2 GUI Toolkit</title>
 <link rel="icon" href="img/guitoolkit.ico" type="image/x-icon">
 <style>
+/* Rome (Phase Rome 8): what only Medieval II has, and a recruit line's three pool numbers */
+body.rome .med2,
+body.rome #bldSettleFilter,body.rome h3[data-i18n="app.settlement"],body.rome #bldReligionFilter,body.rome h3[data-i18n="app.religion"],
+body.rome #unitSheetsBtn,body.rome .fau,body.rome .vcbtn,body.rome .cleanerbox,body.rome #cmPaintBar,body.rome #cmWorkState .cmworksave,
+body.rome label:has([data-pool="initial"]),body.rome label:has([data-pool="per_turn"]),body.rome label:has([data-pool="maximum"]),
+body.rome label:has([data-bp="initial"]),body.rome label:has([data-bp="per_turn"]),body.rome label:has([data-bp="maximum"]),
+body.rome label:has([data-bpb]),body.rome [data-turns]{display:none!important}
+
   /* --uiz is the interface size from Settings (core.js uiScaleApply). The root is
      drawn with `zoom`, which shrinks viewport units along with everything else,
      so every vh and vw below is divided by it to keep meaning "of the window". */

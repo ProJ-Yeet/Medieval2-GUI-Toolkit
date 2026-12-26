@@ -757,6 +757,8 @@ function romeButtons(){
     b.style.display=romeMod()?'none':'inline-block';
 }
 function modeFit(){
+  // what Rome has no feature for is marked `med2`, and hidden by the style sheet
+  document.body.classList.toggle('rome',romeMod());
   navModesPaint(); romeButtons();
   const d=modeDef(state.mode);
   if(!modeOff(d))return;
@@ -1004,8 +1006,9 @@ const modeDef=id=>MODES.find(m=>m.id===id)||MODES[0];
 //: it is offered only to someone who ticks *Opt into beta features* at the top
 //: of Settings, off by default. `off:true` still means offered nowhere at all.
 const betaOn=()=>!!(state.settings||{}).beta_features;
-//: Rome: Total War has these screens; `mod` is the one looked at.
-const ROME_MODES=['home','edit','transfer','bmdb','casmodels','animtab'];
+//: The screens Rome: Total War has, `mod` being the one looked at. Rome's own game
+//: is read only; a mod folder beside its data/ is written like any other.
+const ROME_MODES=['home','edit','transfer','bmdb','casmodels','animtab','buildings','campmap','minor','rawtext','factions','cultures','traits','ancillaries','strings','characters','walls','sidefiles','factionsites'];
 const modeOff=(m,mod)=>!!m.off||(!!m.beta&&!betaOn())||(romeMod(mod)&&!ROME_MODES.includes(m.id));
 //: The modes anything OFFERS: the burger menu, the Home readiness cards and the
 //: resume button all read this, so a mode is hidden in one place rather than in
@@ -1064,7 +1067,9 @@ function recTabsHtml(list,cur,fn){
    the path squeezed in after the last one. */
 function minorTabsHtml(active,note){
   setTimeout(mfTabsReveal,0);
-  return `<div class="mftabs">${MINOR_TABS.map(t=>{
+  // Rome has no religions file of this shape, and only some of the other screens
+  const tabs=MINOR_TABS.filter(t=>!romeMod()||(t.mode?ROME_MODES.includes(t.mode):t.id!=='religions'));
+  return `<div class="mftabs">${tabs.map(t=>{
     const on=t.mode?state.mode===t.mode:(state.mode==='minor'&&active===t.id);
     const go=t.go?t.go:t.mode?`minorGo(null,'${t.mode}')`:`minorGo('${t.id}')`;
     return `<button class="mftab${on?' on':''}" onclick="${go}">${esc(t.label)}</button>`;

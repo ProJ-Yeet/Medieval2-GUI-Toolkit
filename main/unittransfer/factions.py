@@ -61,7 +61,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import flatrecord as fr
+from . import rome, flatrecord as fr
 from . import keyblock as kb
 from . import minorfiles
 from . import modflags
@@ -311,9 +311,15 @@ def faction_slots(mod) -> List[str]:
 # localisation and art
 
 
+def loc_rel(mod) -> str:
+    """The file a faction's name is in: ``expanded.txt``, or on a Rome with
+    Barbarian Invasion ``expanded_bi.txt`` (:attr:`~unittransfer.mod.Mod.expanded_path`)."""
+    return f"text/{mod.expanded_path.name}" if rome.is_rome(mod) else LOC_REL
+
+
 def loc(mod) -> Dict[str, str]:
-    """``{TAG: text}`` from ``text/expanded.txt``, or its compiled archive."""
-    return minorfiles._loc(mod, LOC_REL)
+    """``{TAG: text}`` from :func:`loc_rel`, or its compiled archive."""
+    return minorfiles._loc(mod, loc_rel(mod))
 
 
 def loc_tag(name: str) -> str:
@@ -586,6 +592,11 @@ REFUSED = ("A faction slot lives in thirteen files at once - descr_strat, "
            "once, copying the donor's answer into each.")
 
 
+def _game_findings(game) -> List[Dict]:
+    """The check on the game's own file, for :func:`rome.only_new`."""
+    return check_file(parse_file(path_for(game)), game)
+
+
 def overview(mod) -> Dict:
     """Every faction in the mod, light enough to paint the whole roster."""
     path = path_for(mod)
@@ -593,8 +604,9 @@ def overview(mod) -> Dict:
                  "exists": path.is_file(), "factions": [], "findings": 0,
                  "count": 0, "actions": list(ACTIONS), "refused": REFUSED,
                  # the roster can be added to (by cloning) but never subtracted
-                 # from - see REFUSED for which half is which and why
-                 "can_clone": True,
+                 # from - see REFUSED for which half is which and why. A Rome
+                 # faction's other files are not the ones a clone writes
+                 "can_clone": not rome.is_rome(mod),
                  # 0 means "no ceiling to count against": an M2EX mod has
                  # replaced the engine table this number came out of
                  "limit": 0 if getattr(mod, "m2ex", False) else FACTION_LIMIT,
@@ -607,6 +619,7 @@ def overview(mod) -> Dict:
     names = loc(mod)
     counted: Dict[str, int] = {}
     found = modflags.uncapped(check_file(rf, mod), mod)
+    found = rome.only_new(mod, found, "factions", _game_findings)
     for finding in found:
         counted[finding["name"]] = counted.get(finding["name"], 0) + 1
     out["finding_list"] = [{"name": f.get("name", ""), "kind": f.get("kind", ""),
@@ -625,7 +638,9 @@ def overview(mod) -> Dict:
     out["count"] = len(rf.records)
     out["findings"] = sum(counted.values())
     out["loc"] = bool(names)
-    out["warnings"] = rf.warnings[:20]
+    out["warnings"] = [w["message"] for w in rome.only_new(
+        mod, [{"message": w} for w in rf.warnings], "factions/warnings",
+        lambda game: [{"message": w} for w in parse_file(path_for(game)).warnings])][:20]
     out["cultures"] = minorfiles.culture_names(mod)
     out["religions"] = minorfiles.religion_names(mod)
     return out
@@ -670,9 +685,10 @@ def detail(mod, name: str) -> Dict:
                     for k in ("primary_colour", "secondary_colour")},
         "text": block, "fields": [list(f) for f in block_fields(block)],
         "spans": block_spans(block),
-        "findings": modflags.uncapped(
+        "findings": rome.only_new(mod, modflags.uncapped(
             [f for f in check_file(rf, mod) if f["name"] == rec.name], mod),
-        "loc_tag": tag, "loc_file": LOC_REL, "loc_writable": True,
+            "factions", _game_findings),
+        "loc_tag": tag, "loc_file": loc_rel(mod), "loc_writable": True,
         "loc": {tag: names.get(tag, ""),
                 **{t: names[t] for t in title_tags(rec.name).values() if t in names}},
         # 96f: the leader's, heir's and former leader's titles, the strengths
@@ -808,8 +824,9 @@ def plan(mod, body: dict) -> FactionPlan:
     now = after.get(p.name)
     if now is not None:
         p.block = after.block_text(now)
-        p.findings = modflags.uncapped(
-            [f for f in check_file(after, mod) if f["name"] == p.name], mod)
+        p.findings = rome.only_new(mod, modflags.uncapped(
+            [f for f in check_file(after, mod) if f["name"] == p.name], mod),
+            "factions", _game_findings)
         if body.get("write_loc", True):
             _plan_loc(p, mod, now, dict(body.get("loc") or {}))
     if not p.touched() and not p.errors:
@@ -833,18 +850,18 @@ def _plan_loc(p: FactionPlan, mod, rec, wanted: Dict) -> None:
     from . import stringsbin
     tag = loc_tag(rec.name)
     have = loc(mod)
-    txt = Path(mod.data) / LOC_REL
+    txt = rome.or_game(mod, Path(mod.data) / loc_rel(mod))
     if not txt.exists() and not stringsbin.bin_path_for(txt).exists():
-        p.warnings.append(_i18n.msg("eng.factions.this_mod_has_no_so_this", "this mod has no {name}, so this faction's name could not be written - it will show its slot in game", name=Path(LOC_REL).name))
+        p.warnings.append(_i18n.msg("eng.factions.this_mod_has_no_so_this", "this mod has no {name}, so this faction's name could not be written - it will show its slot in game", name=Path(loc_rel(mod)).name))
         return
     want = str(wanted.get(tag, "")).strip() if wanted else ""
     if tag not in have:
         p.loc_writes[tag] = want or slot_of(rec.name)
         p.loc_new.append(tag)
-        p.changes.append(f"+ a new text key in {Path(LOC_REL).name}")
+        p.changes.append(f"+ a new text key in {Path(loc_rel(mod)).name}")
     elif want and want != have[tag]:
         p.loc_writes[tag] = want
-        p.changes.append(f"~ the name in {Path(LOC_REL).name}")
+        p.changes.append(f"~ the name in {Path(loc_rel(mod)).name}")
     # 96f: a title only when it was sent and differs; an emptied one is kept,
     # since an empty title shows the bare key in game
     for key in title_tags(rec.name).values():
@@ -856,7 +873,7 @@ def _plan_loc(p: FactionPlan, mod, rec, wanted: Dict) -> None:
         p.loc_writes[key] = want
         if key not in have:
             p.loc_new.append(key)
-        p.changes.append(f"{'+' if key not in have else '~'} {key} in {Path(LOC_REL).name}")
+        p.changes.append(f"{'+' if key not in have else '~'} {key} in {Path(loc_rel(mod)).name}")
 
 
 def apply(p: FactionPlan) -> Dict:
@@ -895,21 +912,22 @@ def apply(p: FactionPlan) -> Dict:
         kb.write_text(target, p.text, ENCODING)
         file_op("WRITE", target, f"{len(p.text)} bytes")
     if p.loc_writes:
-        txt = Path(mod.data) / LOC_REL
+        name = loc_rel(mod)
+        txt = rome.or_game(mod, Path(mod.data) / name)
         if txt.exists():
-            target = keep(LOC_REL)
-            keep(LOC_REL + ".strings.bin")
+            target = keep(name)
+            keep(name + ".strings.bin")
             kb.write_text(target,
-                          stringsbin.upsert_txt(kb.read_text(target, "utf-16"),
+                          stringsbin.upsert_txt(kb.read_text(txt, "utf-16"),
                                                 p.loc_writes),
                           "utf-16")
             file_op("WRITE", target, f"{len(p.loc_writes)} text key(s)")
             res = cleaner.refresh_strings_bin(mod.root,
-                                              "data/" + LOC_REL + ".strings.bin")
-            out["loc"] = {"file": LOC_REL, "written": len(p.loc_writes),
+                                              "data/" + name + ".strings.bin")
+            out["loc"] = {"file": name, "written": len(p.loc_writes),
                           "new": len(p.loc_new), "strings_bin": res}
         else:
-            rel = LOC_REL + ".strings.bin"
+            rel = name + ".strings.bin"
             target = keep(rel)
             sb = stringsbin.read(target)
             for tag, value in p.loc_writes.items():

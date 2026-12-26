@@ -251,7 +251,7 @@ def parse_text(text: str) -> MercFile:
         code = kb.code_of(raw)
         if not code:
             continue
-        word, _, rest = code.partition(" ")
+        word, rest = (code.split(None, 1) + [""])[:2]    # Rome writes a tab after `regions`
         low = word.lower()
         if low == "pool":
             cur = MercPool(name=rest.strip(), line=i, end=i)

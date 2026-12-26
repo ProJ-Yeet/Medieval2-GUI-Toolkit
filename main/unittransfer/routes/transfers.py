@@ -82,9 +82,10 @@ class TransfersRoutes:
             things = "; ".join(port.left)
             plan.warnings.insert(0, _i18n.msg("eng.romeback.stays_behind", "INTO ROME: what does not come along: {things}", things=things) if dest.game == "rome"
                                  else _i18n.msg("eng.romeport.stays_behind", "FROM ROME: what does not come along: {things}", things=things))
-            bare = romeport.unskinned(dest, port.mount["pick"], {f for f in plan.faction_map.values() if f}) if port.mount else []
-            if bare:
-                plan.warnings.insert(1, _i18n.msg("eng.romeport.bare_mount", "MOUNT SKIN: {mount} has no skin for {factions}, and the game does not draw a horse without one. Pick another under From Rome into Medieval II.", mount=port.mount["pick"], factions=", ".join(bare)))
+            owners = sorted({f for f in plan.faction_map.values() if f}) or ["slave"]
+            plan.give_skins = romeport.dress(dest, port.mount["pick"], owners) if port.mount else {}
+            if plan.give_skins:
+                plan.warnings.insert(1, _i18n.msg("eng.romeport.dressed_mount", "MOUNT SKIN: {mount} has no skin for {factions}, and the game would not draw it for them. Its first skin is given to them as well.", mount=port.mount["pick"], factions=", ".join(sorted({f for v in plan.give_skins.values() for f in v}))))
         return plan
 
     def _plan(self, body):

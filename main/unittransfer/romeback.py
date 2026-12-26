@@ -15,7 +15,9 @@ Rome holds less, so this is where the choices are:
 * **one sheet a man.** The figure's and the attachments' are put side by side into one, as
   Medieval II itself reads them, twice as wide as high;
 * **his movements** are a soldier's of the destination, offered and scored as the port the
-  other way does (:func:`unittransfer.romeport._moves`);
+  other way does (:func:`unittransfer.romeport._moves`), or on foot his own, in a mod with
+  animation packs of its own (:mod:`unittransfer.animcross`). With those he holds his things
+  as he did at home;
 * **his weapons** hang from the hands as Rome's do. A sword, a spear and a bow lie in the
   T-pose where Rome's do; a javelin is turned over, and a shield is taken off the forearm and
   put into the fist as a man of the destination holds his (:func:`_grip`);
@@ -35,13 +37,13 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from . import animpack, armbake, cas, config, edu, factions, localization, mesh, modeldb, modeltext, rome, romeport, sprites, vocab
+from . import animcross, animpack, armbake, cas, config, edu, factions, localization, mesh, modeldb, modeltext, rome, romeport, sprites, vocab
 from . import i18n as _i18n
 from .mod import Mod, ModDataError
 from .romeport import Port, _stamp, _weapon, _write
 
 #: Part of the cache's key: a change to what is written makes every unit anew.
-VERSION = 3
+VERSION = 4
 #: the widest sheet written: Medieval II's own two of 1024 side by side
 WIDEST = 2048
 #: Rome's pictures, in its own sizes
@@ -147,9 +149,10 @@ def _rest(mod: Mod, skeleton: str) -> Dict[str, np.ndarray]:
     return {n.lower(): np.array(w) for (n, _p, _v), w in zip(table, rome._world(table))}
 
 
-def _scene(dest: Mod, skeleton: str, m: mesh.MeshFile, look: int, thrown: bool, rest: Dict[str, np.ndarray]) -> cas.CasScene:
+def _scene(dest: Mod, skeleton: str, m: mesh.MeshFile, look: int, thrown: bool, rest: Dict[str, np.ndarray], keeps: bool) -> cas.CasScene:
     """A Medieval II model as one Rome man on that skeleton's bones. ``rest`` is where the
-    bones of the skeleton it was made for are: a dwarf's are not where a man's are."""
+    bones of the skeleton it was made for are: a dwarf's are not where a man's are. A man who
+    ``keeps`` his own animations keeps his shield on his forearm."""
     base, _held = _pattern(dest, skeleton, "")
     if base is None:
         raise ModDataError(_i18n.msg("eng.romeback.no_pattern", "no soldier of {mod} could be read to take his bones from", mod=dest.name))
@@ -201,12 +204,12 @@ def _scene(dest: Mod, skeleton: str, m: mesh.MeshFile, look: int, thrown: bool, 
             continue
         verts = np.unique(tri)
         node = int(np.bincount(first[verts], minlength=len(nodes)).argmax())
-        if part == "shield":
+        if part == "shield" and not keeps:
             turn, middle, bone = _grip(dest, skeleton, pos[verts])
             node = out.nodes.index(bone) if bone in out.nodes else node
             pos[verts] = (pos[verts] - _box(pos[verts])) @ turn.T + middle - world[node] + made_for[node]
             normals[verts] = normals[verts] @ turn.T
-        elif part == "primary weapon" and thrown:
+        elif part == "primary weapon" and thrown and not keeps:
             hand = np.array([pos[verts][:, 0].mean(), pos[verts][:, 1].mean(), 0.0])
             pos[verts] = (pos[verts] - hand) * (1.0, -1.0, -1.0) + hand
             normals[verts] = normals[verts] * (1.0, -1.0, -1.0)
@@ -231,14 +234,14 @@ def _model(source: Mod, dest: Mod, entry, own: str, row: dict, mounted: str, loo
     """One battle model's files under ``data`` and its entry, and the triangles of the
     nearest level. ``entry`` is what he wears, ``own`` the skeleton he moved by at home and
     ``row`` what he moves by now."""
-    skeleton = romeport._row(row, mounted).primary_skeleton
+    skeleton = romeport._base(row, mounted)
     lods, sheets, most, rest = [], [], 0, _rest(source, own)
     for i, (rel, distance) in enumerate(entry.lods):
         src = factions.read_path(source, rel)
         if src is None:
             raise ModDataError(_i18n.msg("eng.mod.is_not_there", "{name}: {rel} is not there. {missing}", name=source.name, rel=rel, missing=""))
         try:
-            scene = _scene(dest, skeleton, mesh.read_mesh(src), look, thrown, rest)
+            scene = _scene(dest, skeleton, mesh.read_mesh(src), look, thrown, rest, "own" in row)
         except mesh.MeshError as e:
             raise ModDataError(str(e)) from e
         most = most or scene.triangles
@@ -453,6 +456,8 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
             continue
         mounted = kind or "none"
         row, shown = romeport._moves(sets, entry_of(moves), mounted, shield, str((picks.get("moves") or {}).get(moves.lower()) or ""), engine)
+        if mounted == "none" and not engine:
+            row = romeport._own(source, dest, entry_of(moves), sets, shown, str((picks.get("moves") or {}).get(moves.lower()) or ""), _folder(source)) or row
         first = entry_of(moves).animations[0].primary_skeleton if entry_of(moves).animations else ""
         chosen[name] = (entry_of(wears), row, mounted, first)
         out.moves.append(shown)
@@ -479,6 +484,9 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
         crew = romeport.crewed(dest, model, mount, [v.strip() for v in dict(edu.block_fields(unit.raw))["soldier"].split(",")])
     gunner = romeport._gunner(dest, engine) if engine else None
     block = _block(unit, model, officers, owners, mount, missiles, out.left, crew, engine, gunner)
+    his = next((r["own"] for _e, r, _m, _t in chosen.values() if "own" in r), [])
+    if his:
+        out.left.append(_i18n.msg("eng.romeback.left_own", "his own animations fill {carried} of the {filled} actions of the Rome set they are copied onto; the rest stay the set's", carried=sum(m.carried for m in his), filled=sum(m.filled for m in his)))
     if len(unit.upgrade_models) > 1 and len(set(x.lower() for x in unit.upgrade_models)) > 1:
         out.left.append(_i18n.msg("eng.romeback.left_armour", "its looks for better armour: Rome's units have one"))
     out.left.append(_i18n.msg("eng.romeback.left_far", "its normal maps and its far sprites: the simplest model is drawn at every distance instead"))
@@ -487,10 +495,10 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
               "descr_projectile_new.txt": [dest.projectile_def(m) for m in dict.fromkeys([*missiles.values(), *romeport._shots(gunner)]) if m],
               "descr_engines.txt": dest.engine_defs(engine) if engine else []}
     borrowed = {rel: "\r\n\r\n".join(b.raw.strip("\r\n") for b in blocks if b is not None) + "\r\n" for rel, blocks in theirs.items()}
-    made_of = [VERSION, str(source.root), str(dest.root), unit.raw, block, borrowed, look, [(n, e.name, r["id"], m, t) for n, (e, r, m, t) in chosen.items()],
+    made_of = [VERSION, str(source.root), str(dest.root), unit.raw, block, borrowed, look, [(n, e.name, r["id"], m, t, [x.name for x in r.get("own", ())]) for n, (e, r, m, t) in chosen.items()],
                [[_stamp(factions.read_path(source, rel)) for rel in e.mesh_files() + e.texture_files()] for e, *_x in chosen.values()]]
     key = hashlib.sha1(json.dumps(made_of, default=str).encode("utf-8")).hexdigest()[:16]
-    folder = "Medieval_" + re.sub(r"\W+", "_", source.name)
+    folder = _folder(source)
     with _LOCK:
         root = config.cache_dir("romeback") / key / folder
         if not (root / "data").is_dir():
@@ -507,6 +515,10 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
     if heavy > 5000:
         out.left.append(_i18n.msg("eng.romeback.heavy", "nothing of his {triangles} triangles: Rome's own men have 400 to 900, so many of these on the field will be slow", triangles=heavy))
     return out
+
+
+def _folder(source: Mod) -> str:
+    return "Medieval_" + re.sub(r"\W+", "_", source.name)
 
 
 def as_rome(mod: Mod, dest: Mod) -> Mod:
@@ -534,6 +546,9 @@ def _make(source: Mod, dest: Mod, unit, chosen: Dict[str, tuple], look: int, tex
         e, triangles = _model(source, dest, entry, own, row, mounted, look, _weapon(own) == "javelin", data, name, unit.ownership)
         entries.append(e)
         heavy.append(triangles)
+    mades = [m for _e, row, _m, _o in chosen.values() for m in row.get("own", ())]
+    if mades:
+        animcross.write(mades, data, dest.data)
     listed = "\r\n".join(modeltext.rome_fit("", modeltext.from_modeldb(e)) for e in entries)
     for e in entries:
         for rel, _d in e.lods:          # the shared skin is drawn on a level that says so, seen in the game

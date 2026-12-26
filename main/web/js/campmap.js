@@ -261,7 +261,11 @@ const CMAP_TABS = [
    moves in one place. `cmapTabPanels` is the flat list a group owns and it is
    what `renderCampmap` writes into the DOM - every panel of every group is
    still in the DOM and still keeps its own state, exactly as 28a had it. */
-const cmapSubs = t => t.subs || [];
+//: The sub-tabs a Rome campaign has: the map read and looked over, and the two
+//: records that save the way Medieval II's do
+const CMAP_ROME_SUBS = ['camps', 'find', 'views', 'findings', 'query', 'record', 'settle'];
+const cmapSubs = t => (t.subs || []).filter(s =>
+  !(state.cmap && romeMod(state.cmap.mod)) || CMAP_ROME_SUBS.includes(s.id));
 const cmapTabPanels = t => cmapSubs(t).reduce((a, s) => a.concat(s.panels), []);
 
 //: Which sub-tab is up in a group, defaulting to its first. A group whose saved
@@ -302,7 +306,7 @@ const CMAP_SIDE_DEF = 336;    // the flex-basis .cmside opened at before 28a
 function cmapTabsHtml(){
   const c = state.cmap;
   if(!c) return '';
-  return `<div class="cmtabs" id="cmTabs">${CMAP_TABS.map(t => {
+  return `<div class="cmtabs" id="cmTabs">${CMAP_TABS.filter(t => cmapSubs(t).length).map(t => {
     const n = cmapTabBadge(t);
     return `<button class="cmtab${c.tab === t.id ? ' on' : ''}${
       c.fresh[t.id] ? ' fresh' : ''}" title="${esc(t.title)}"
@@ -1231,10 +1235,10 @@ function renderCampmap(){
         <div>${tt('campmap.campaign_map',{mod:esc(c.mod)})}</div>
         <nav class="cmquick" aria-label="${ttA('campmap.campaign_map_actions')}">
           <button onclick="cmapSub('map','find');cfdFocus()" title="${ttA('campmap.find_a_province_or_settlement_f')}">${tt('campmap.regions')} <kbd>F</kbd></button>
-          <button onclick="cmapSub('paint','brush')">${tt('campmap.paint_terrain')}</button>
-          <button class="primary" onclick="cmapSub('paint','create')">${tt('campmap.create')}</button>
-          <button onclick="cmapSub('paint','marks')">${tt('campmap.map_icons')}</button>
-          <button onclick="cmapSub('check','rules')">${tt('campmap.validate_map')}</button>
+          <button class="med2" onclick="cmapSub('paint','brush')">${tt('campmap.paint_terrain')}</button>
+          <button class="primary med2" onclick="cmapSub('paint','create')">${tt('campmap.create')}</button>
+          <button class="med2" onclick="cmapSub('paint','marks')">${tt('campmap.map_icons')}</button>
+          <button class="med2" onclick="cmapSub('check','rules')">${tt('campmap.validate_map')}</button>
           <details class="cmhelp"><summary>${tt('campmap.help')}</summary><div>
             <b>${tt('campmap.move_around')}</b><p>${tt('campmap.drag_to_pan_scroll_to_zoom')}</p>
             <b>${tt('campmap.edit_the_map')}</b><p>${tt('campmap.click_a_province_to_inspect_it')}</p>
@@ -3505,7 +3509,7 @@ function cmapRegionHtml(){
       <button class="${d.cv ? 'on' : ''}" onclick="cmapCvToggle()"
         title="${ttA('campmap.show_this_region_exactly_as_descr')}"
         >${tt('common.code_view')}</button>
-      <button class="danger" onclick="rdlOpen()"
+      <button class="danger med2" onclick="rdlOpen()"
         title="${ttA('campmap.delete_this_province_and_give_its')}"
         >${tt('common.delete')}</button>
       <button class="primary" onclick="cmapSave()">${tt('common.save')}</button>
@@ -3572,7 +3576,7 @@ function cmapFormHtml(){
   //: `rename` is the subject the rename dialog opens on, for the two fields a
   //: rename can follow. The colour is not one of them: it is pixels, not a name.
   const lock = (label, value, why, extra, rename) => `<div class="cmfield">
-    <label>${tt('campmap.locked',{label:esc(label),why:esc(why),x:rename ? `<button class="cmrename" title="${esc(why)}"
+    <label>${tt('campmap.locked',{label:esc(label),why:esc(why),x:rename ? `<button class="cmrename med2" title="${esc(why)}"
         onclick="cmapRename('${esc(rename)}')">${tt('campmap.rename')}</button>` : ''})}</label>
     <input value="${esc(value)}" readonly>
     ${extra ? `<div class="count">${extra}</div>` : ''}</div>`;
@@ -3599,8 +3603,8 @@ function cmapFormHtml(){
       ${lock(tt('campmap.colour'), d.rgb.join(' '), CMAP_LOCKED.rgb,
              `<i class="cmsw" style="background:rgb(${d.rgb.join(',')})"></i>
               ${tt('campmap.region_id',{x:px && px.region_id >= 0 ? px.region_id : '-'})}
-              <button class="cmrename" title="${ttA('campmap.repaint_every_tile_of_this_province')}" onclick="rclOpen('${esc(d.name)}')">${tt('campmap.change_colour')}</button>
-              <button class="cmrename" title="${ttA('campmap.paint_tiles_title')}" onclick="cmapPaintProvince('${esc(d.name)}')">${tt('campmap.paint_tiles')}</button>`)}
+              <button class="cmrename med2" title="${ttA('campmap.repaint_every_tile_of_this_province')}" onclick="rclOpen('${esc(d.name)}')">${tt('campmap.change_colour')}</button>
+              <button class="cmrename med2" title="${ttA('campmap.paint_tiles_title')}" onclick="cmapPaintProvince('${esc(d.name)}')">${tt('campmap.paint_tiles')}</button>`)}
       ${pick(tt('campmap.legion'), 'legion', [d.name])}
       ${d.has.faction ? pick(tt('campmap.creator_faction'), 'faction', v.factions, v.faction_labels) : ''}
       ${d.has.rebels ? pick(tt('campmap.rebel_type'), 'rebels', v.rebels) : ''}
@@ -3608,14 +3612,13 @@ function cmapFormHtml(){
       ${d.has.triumph ? `<div class="cmfield"><label>${tt('campmap.triumph_value')}</label>
         <input type="number" value="${w.triumph}" min="0" max="20"
           oninput="cmapSet('triumph', this.value)">
-        <div class="count">${tt('campmap.geomods_manual_leave_it_at_5')}</div></div>` : ''}
+        <div class="count med2">${tt('campmap.geomods_manual_leave_it_at_5')}</div></div>` : ''}
       ${d.has.farming ? `<div class="cmfield"><label>${tt('campmap.base_farming_level')}</label>
-        <input type="number" value="${w.farming}" min="0" max="7"
+        <input type="number" value="${w.farming}" min="0" max="${romeMod(state.cmap.mod) ? 14 : 7}"
           oninput="cmapSet('farming', this.value)">
-        <div class="count">${tt('campmap.4_is_about_average_6_7')}</div></div>` : ''}
+        <div class="count med2">${tt('campmap.4_is_about_average_6_7')}</div></div>` : ''}
     </div>
-    ${cmapNamesHtml()}
-    ${cmapMercHtml()}
+    ${romeMod(state.cmap.mod) ? '' : cmapNamesHtml() + cmapMercHtml()}
     ${cmapMusicHtml()}
     ${d.has.religions ? `<div class="k">${tt('campmap.religions_total',{total:total === 100 ? 'count' : 'w-bad',total2:total,x:total === 100 ? '' : tt('campmap.the_game_crashes_on_load_unless',{total:total > 100 ? '+' : '',total2:total - 100})})}</div>
       <div class="cmrels">${cmapReligionRows()}</div>` : ''}

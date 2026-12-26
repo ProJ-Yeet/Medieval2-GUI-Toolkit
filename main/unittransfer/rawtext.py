@@ -51,7 +51,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
-from . import i18n as _i18n
+from . import rome, i18n as _i18n
 from . import textdiff
 
 #: What a file must end in to be offered. `.modeldb` is deliberately not here:
@@ -152,14 +152,19 @@ def files(mod) -> Dict:
     groups: List[Dict] = []
 
     def add(label: str, folder: Path, recurse: bool = False) -> None:
-        if not folder.is_dir():
-            return
-        rows = []
-        walk = folder.rglob("*") if recurse else folder.iterdir()
-        for p in sorted(walk, key=lambda x: x.as_posix().lower()):
-            if not p.is_file() or not p.name.lower().endswith(TEXT_SUFFIXES):
+        # a Rome mod's list has the game's own files too: it plays them
+        places = [data] + ([mod.rome_root / "data"] if rome.is_rome(mod) else [])
+        found = {}
+        for base in reversed(places):
+            here = base / folder.relative_to(data)
+            if not here.is_dir():
                 continue
-            rel = p.relative_to(data).as_posix()
+            for p in (here.rglob("*") if recurse else here.iterdir()):
+                if p.is_file() and p.name.lower().endswith(TEXT_SUFFIXES):
+                    rel = p.relative_to(base).as_posix()
+                    found[rel.lower()] = (rel, p)
+        rows = []
+        for _key, (rel, p) in sorted(found.items()):
             size = p.stat().st_size
             mode, screen = _screen_for(rel)
             rows.append({"rel": rel, "name": rel[len(folder.relative_to(data).as_posix()) + 1:]
@@ -367,7 +372,7 @@ def _path(mod, rel: str) -> Path:
     rel = str(rel or "").replace("\\", "/").strip()
     if not _allowed(rel):
         raise RawError(_i18n.msg("eng.rawtext.is_not_a_text_file_this", "{x} is not a text file this editor opens", x=rel or 'that'))
-    path = Path(mod.data) / rel
+    path = rome.or_game(mod, Path(mod.data) / rel)
     if not path.is_file():
         raise RawError(_i18n.msg("eng.rawtext.has_no_data", "{getattr} has no data/{rel}", getattr=getattr(mod, 'name', '?'), rel=rel))
     return path
@@ -511,6 +516,7 @@ def apply(p: RawPlan) -> Dict:
             file_op("BACKUP", target, f"-> {bpath}")
         else:
             manifest["created"].append(rel)
+        target.parent.mkdir(parents=True, exist_ok=True)
         return target
 
     target = keep(p.rel)

@@ -52,7 +52,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import gamepack
+from . import rome, gamepack
 from . import keyblock as kb
 from . import modflags
 from . import traits as traits_mod
@@ -385,7 +385,7 @@ def loc(mod) -> Dict[str, str]:
     when a mod ships only the compiled ``.strings.bin``.
     """
     from . import stringsbin
-    path = Path(getattr(mod, "data", "")) / LOC_REL
+    path = rome.or_game(mod, Path(getattr(mod, "data", "")) / LOC_REL)
     try:
         if path.exists():
             return dict(stringsbin.from_txt(kb.read_text(path, stringsbin.encoding_of(path))))
@@ -414,7 +414,7 @@ def missing_texts(mod, af: AncillaryFile) -> Dict[str, Dict[str, str]]:
     """``{ancillary: {key: words for it}}``, as :func:`traits.missing_texts`."""
     from . import stringsbin
     from .traits import words_for
-    txt = Path(mod.data) / LOC_REL
+    txt = rome.or_game(mod, Path(mod.data) / LOC_REL)
     if not txt.exists() and not stringsbin.bin_path_for(txt).exists():
         return {}
     have = {t.lower() for t in loc(mod)}
@@ -533,9 +533,15 @@ def _unverified_message(image: str, others: int) -> str:
 # what the editor's list and its detail pane are made of
 
 
+def _game_findings(game) -> List[Dict]:
+    """The check on the game's own file, for :func:`rome.only_new`."""
+    path = rome.or_game(game, game.eda_path)
+    return check_file(parse_file(path), triggers.parse_file(path), game)
+
+
 def overview(mod) -> Dict:
     """Every ancillary in the mod, light enough to paint a list of 700 of them."""
-    path = Path(mod.eda_path)
+    path = rome.or_game(mod, mod.eda_path)
     out: Dict = {"mod": getattr(mod, "name", ""), "file": path.name,
                  "exists": path.exists(), "ancillaries": [], "findings": 0}
     if not path.exists():
@@ -548,6 +554,7 @@ def overview(mod) -> Dict:
     counted: Dict[str, int] = {}
     grants: Dict[str, int] = {}
     found = modflags.uncapped(check_file(af, tg, mod), mod)
+    found = rome.only_new(mod, found, "ancillaries", _game_findings)
     for finding in found:
         counted[finding["ancillary"]] = counted.get(finding["ancillary"], 0) + 1
     # what the list's banner lists, so "N things to look at" says which N
@@ -582,11 +589,11 @@ def overview(mod) -> Dict:
 def detail(mod, name: str) -> Dict:
     """One ancillary, everything the editor's pane draws."""
     from . import luascan
-    af = parse_file(mod.eda_path)
+    af = parse_file(rome.or_game(mod, mod.eda_path))
     anc = af.get(name)
     if anc is None:
         raise KeyError(_i18n.msg("eng.ancillaries.no_ancillary_in", "no ancillary {name} in {getattr}", name=repr(name), getattr=getattr(mod, 'name', '?')))
-    tg = triggers.parse_file(mod.eda_path)
+    tg = triggers.parse_file(rome.or_game(mod, mod.eda_path))
     names = loc(mod)
     block = af.block_text(anc)
     mine = [t for t in tg.triggers
@@ -763,7 +770,7 @@ def plan(mod, body: dict) -> AncillaryPlan:
     """
     p = AncillaryPlan(mod=mod, action=str(body.get("action") or "edit"),
                       name=str(body.get("ancillary") or "").strip())
-    path = Path(mod.eda_path)
+    path = rome.or_game(mod, mod.eda_path)
     if not path.exists():
         p.errors.append(_i18n.msg("eng.ancillaries.has_no", "{getattr} has no {name}", getattr=getattr(mod, 'name', '?'), name=path.name))
         return p
@@ -792,7 +799,7 @@ def plan(mod, body: dict) -> AncillaryPlan:
     anc = af.get(p.name)
     if anc is not None:
         p.block = af.block_text(anc)
-        p.findings = modflags.uncapped(check(anc, set(af.by_name())), mod)
+        p.findings = rome.only_new(mod, modflags.uncapped(check(anc, set(af.by_name())), mod), "ancillaries", _game_findings)
         if body.get("write_loc", True):
             _plan_loc(p, mod, anc, dict(body.get("loc") or {}))
     p.text = "" if text == original else text
@@ -877,7 +884,7 @@ def _plan_loc(p: AncillaryPlan, mod, anc: Ancillary, wanted: Dict) -> None:
     """
     from . import stringsbin
     have = loc(mod)
-    txt = Path(mod.data) / LOC_REL
+    txt = rome.or_game(mod, Path(mod.data) / LOC_REL)
     if not txt.exists() and not stringsbin.bin_path_for(txt).exists():
         p.warnings.append(_i18n.msg("eng.ancillaries.this_mod_has_no_so_its", "this mod has no {name}, so its text key(s) could not be written - it will show its tags in game", name=txt.name))
         return
@@ -932,16 +939,16 @@ def apply(p: AncillaryPlan) -> Dict:
         kb.write_text(target, p.text, ENCODING)
         file_op("WRITE", target, f"{len(p.text)} bytes")
     if p.loc_writes:
-        txt = Path(mod.data) / LOC_REL
+        txt = rome.or_game(mod, Path(mod.data) / LOC_REL)
         if txt.exists():
             target = keep(LOC_REL)
             # the compiled cache is rewritten below, so it is backed up too - an
             # undo that restored the .txt and left the .bin would put the file
             # back and leave the game still reading the new text
             keep(LOC_REL + ".strings.bin")
-            encoding = stringsbin.encoding_of(target)
+            encoding = stringsbin.encoding_of(txt)
             kb.write_text(target,
-                          stringsbin.upsert_txt(kb.read_text(target, encoding),
+                          stringsbin.upsert_txt(kb.read_text(txt, encoding),
                                                 p.loc_writes),
                           encoding)
             file_op("WRITE", target, f"{len(p.loc_writes)} text key(s)")

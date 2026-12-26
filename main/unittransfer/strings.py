@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import config, stringsbin
+from . import rome, config, stringsbin
 from .logutil import file_op, log
 from . import i18n as _i18n
 
@@ -52,15 +52,48 @@ def text_dir(mod) -> Path:
 
 
 def archives(mod) -> List[Path]:
-    """Every ``*.strings.bin`` in the mod's ``data/text``, sorted by name."""
+    """Every ``*.strings.bin`` in the mod's ``data/text``, sorted by name.
+
+    Rome compiles none: its game reads the UTF-16 ``.txt`` files, so for a Rome
+    mod the list is those, the game's own for each the mod does not ship."""
     d = text_dir(mod)
+    if rome.is_rome(mod):
+        found = {}
+        for folder in (mod.rome_root / "data" / TEXT_REL, d):    # the mod's wins
+            for p in folder.glob("*.txt"):
+                found[p.name.lower()] = p
+        return [p for _, p in sorted(found.items()) if _tagged_txt(p)]
     if not d.is_dir():
         return []
     return sorted(d.glob("*.strings.bin"), key=lambda p: p.name.lower())
 
 
 def rel_of(mod, path: Path) -> str:
+    if path.parent != text_dir(mod):                  # Rome's own, read for the mod
+        return f"{TEXT_REL}/{path.name}"
     return path.relative_to(mod.data).as_posix()
+
+
+def _plain(path: Path) -> bool:
+    return path.name.lower().endswith(".txt")
+
+
+def _tagged_txt(path: Path) -> bool:
+    """A ``{tag}text`` file: UTF-16, with at least one tag line."""
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return False
+    return raw[:2] == b"\xff\xfe" and bool(stringsbin.from_txt(raw.decode("utf-16", "replace")))
+
+
+def _read(path: Path) -> "stringsbin.StringsBin":
+    """One file's entries: a compiled archive, or Rome's ``.txt`` as if it were
+    one, in the file's own order (a tag given twice: the last, as in the game)."""
+    if not _plain(path):
+        return stringsbin.read(path)
+    pairs = dict(stringsbin.from_txt(path.read_bytes().decode("utf-16", "replace")))
+    return stringsbin.StringsBin(tags=list(pairs), values=list(pairs.values()))
 
 
 def resolve(mod, rel: str) -> Path:
@@ -71,9 +104,10 @@ def resolve(mod, rel: str) -> Path:
     """
     name = (rel or "").replace("\\", "/").strip("/")
     name = name[len(TEXT_REL) + 1:] if name.startswith(TEXT_REL + "/") else name
-    if not name or "/" in name or not name.endswith(".strings.bin"):
+    wanted = ".txt" if rome.is_rome(mod) else ".strings.bin"
+    if not name or "/" in name or not name.endswith(wanted):
         raise StringsError(_i18n.msg("eng.strings.is_not_a_strings_bin_in", "{rel} is not a .strings.bin in data/text", rel=repr(rel)))
-    path = text_dir(mod) / name
+    path = rome.or_game(mod, text_dir(mod) / name)
     if not path.exists():
         raise StringsError(_i18n.msg("eng.strings.has_no_data", "{name} has no data/{TEXT_REL}/{name2}", name=mod.name, TEXT_REL=TEXT_REL, name2=name))
     return path
@@ -101,6 +135,12 @@ def overview(mod) -> Dict:
     """
     files = []
     for p in archives(mod):
+        if _plain(p):
+            files.append({"rel": rel_of(mod, p), "name": p.name, "label": p.stem,
+                          "size": p.stat().st_size, "entries": len(_read(p)),
+                          "tagged": True, "error": "", "txt": "", "stale": False,
+                          "plain": True})
+            continue
         row = {"rel": rel_of(mod, p), "name": p.name,
                "label": p.name[: -len(".strings.bin")],
                "size": p.stat().st_size, "entries": 0, "tagged": True, "error": ""}
@@ -146,7 +186,7 @@ def entries(mod, rel: str, query: str = "", limit: int = PAGE,
     them is the kind of thing that makes a local tool feel like a website.
     """
     path = resolve(mod, rel)
-    sb = stringsbin.read(path)
+    sb = _read(path)
     q = (query or "").strip().lower()
     rows = []
     for pos, (tag, value) in enumerate(sb.rows()):
@@ -160,9 +200,9 @@ def entries(mod, rel: str, query: str = "", limit: int = PAGE,
     return {"mod": mod.name, "rel": rel_of(mod, path), "name": path.name,
             "tagged": sb.tagged, "count": len(sb), "matched": total,
             "offset": offset, "rows": page,
-            "sorted": sb.sorted_ok(), "index": len(sb.index),
+            "sorted": _plain(path) or sb.sorted_ok(), "index": len(sb.index),
             "refused": {} if sb.tagged else {"add": NO_ADD, "remove": NO_REMOVE},
-            **_state(path)}
+            **({} if _plain(path) else _state(path))}
 
 
 def _split_ident(ident: str) -> Tuple[str, str]:
@@ -178,7 +218,7 @@ def locate(mod, ident: str) -> Tuple[str, str, int, str]:
     """``(rel, tag, position, value)`` for one row named ``<file>|<tag-or-#pos>``."""
     rel, row = _split_ident(ident)
     path = resolve(mod, rel)
-    sb = stringsbin.read(path)
+    sb = _read(path)
     if row.startswith("#"):
         try:
             pos = int(row[1:])
@@ -253,14 +293,15 @@ def plan(mod, body: dict) -> StringsPlan:
     p.path = path
     p.rel = rel_of(mod, path)
     try:
-        sb = stringsbin.read(path)
+        sb = _read(path)
     except (OSError, stringsbin.StringsBinError) as e:
         p.errors.append(_i18n.msg("eng.strings.could_not_read", "could not read {name}: {e}", name=path.name, e=e))
         return p
     p.before = len(sb)
     original = stringsbin.encode(sb)
+    was = sb.pairs()
 
-    if p.action == "rebuild":
+    if p.action == "rebuild" and not _plain(path):
         return _plan_rebuild(p, sb, original)
 
     def row_pos(ident) -> int:
@@ -319,6 +360,13 @@ def plan(mod, body: dict) -> StringsPlan:
             _i18n.msg("eng.strings.the_trailing_tag_index_names_is", "the trailing tag index ({index_n} names) is carried through unchanged - the game rebuilds it when it recompiles the .txt", index_n=len(sb.index)))
     new = stringsbin.encode(sb)
     p.data = b"" if new == original else new
+    if p.data and _plain(path):
+        # Rome reads the text file itself: only the lines of the tags changed
+        now = sb.pairs()
+        p.data = stringsbin.upsert_txt(
+            path.read_bytes().decode("utf-16"),
+            {t: v for t, v in now.items() if was.get(t) != v},
+            [t for t in was if t not in now], every=True).encode("utf-16")
     if not p.data and not p.errors:
         p.warnings.append(_i18n.msg("eng.strings.nothing_to_change", "nothing to change"))
     return p

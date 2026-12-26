@@ -540,7 +540,8 @@ class Mod:
     @cached_property
     def edb(self) -> "buildings_mod.EdbFile":
         """Parsed export_descr_buildings.txt (lines verbatim, edits are splices)."""
-        return buildings_mod.parse_file(self.packed_or(self.edb_path))
+        read = self.game_or if self.rome_root is not None else self.packed_or
+        return buildings_mod.parse_file(read(self.edb_path))
 
     @cached_property
     def recruiting_factions(self) -> Dict[str, set]:
@@ -590,6 +591,8 @@ class Mod:
         """Building names/descriptions - same format as export_units.txt, but
         keyed with ``_desc`` / ``_desc_short`` instead of ``_descr``."""
         p = self.building_loc_path
+        if self.rome_root is not None:
+            p = self.game_or(p)
         if p.exists():
             try:
                 return localization.parse_file(p, descr_suffix="_desc")
