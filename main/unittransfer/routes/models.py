@@ -633,6 +633,7 @@ class ModelsRoutes:
                 added = animview.add_weapons(mod.data, anim, weapons, changes[0].slot) if weapons else []
                 out = animedit.view(anim)
                 out["weapons"] = added
+                out["pairs"] = getattr(anim, "pairs", [])
                 return out
             plan = animkit.plan_kit(mod, base, str(body.get("name") or ""), changes, sources,
                                     keep_rebuildable=bool(body.get("keep_rebuildable", True)),

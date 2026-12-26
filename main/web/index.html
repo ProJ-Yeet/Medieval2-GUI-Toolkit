@@ -2339,6 +2339,23 @@ body.rome label:has([data-bpb]),body.rome [data-turns]{display:none!important}
   .akv3 .v3stage{flex:1 1 auto!important;min-width:0;min-height:0!important;height:100%!important;border:0;border-radius:0}
   #akOver{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .akhint{position:absolute;left:12px;bottom:8px;font-size:12px;color:var(--dim);pointer-events:none;text-shadow:0 1px 3px #000}
+  .akslots{flex:0 0 236px;display:flex;flex-direction:column;gap:7px;min-height:0;padding:10px;border-right:1px solid var(--edge);background:var(--panel)}
+  .akslots input[type=search],.akside input[type=search]{width:100%;font-size:12.5px;padding:5px 7px} .akslots>select{font-size:12px;padding:4px 6px} #akNeeds>div{font-size:11.5px;line-height:1.4}
+  .aklist{flex:1;min-height:0;overflow:auto} .aksource{border:1px solid var(--edge);border-radius:6px;padding:0 4px 4px}
+  .aklist{position:relative} 
+  .akduo{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px} .akduo.one{grid-template-columns:1fr} .akduo .akbar{flex-wrap:nowrap} .akduo .akbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .akduo .akbar b.new{color:var(--accent)} .akduo .akbar .count{white-space:nowrap} .akduo .akcue{pointer-events:none}
+  .akduo .aklane{margin:0 6px} .akduo .akheadbox{left:6px;right:6px} .akbind{display:flex;flex-direction:column;gap:6px;justify-content:center} .akbind button.on{background:var(--accent);color:#1a1a1a;border-color:var(--accent)} .akbind select{font-size:12px;padding:3px 5px}
+  .aklist h5{position:sticky;top:0;z-index:1;margin:0;padding:7px 4px 3px;font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em;background:var(--panel)}
+  .aklist h5{display:flex;align-items:baseline;gap:6px} .aklist h5 button{flex:1;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-transform:inherit;letter-spacing:inherit} .aklist h5 i{font-style:normal;letter-spacing:0} .aklist h5 i.bad{color:var(--bad,#d55)}
+  .akslot.none{opacity:.5} .akslot.lack.crash span,.akslot b.crash{color:var(--bad,#d55)} .akslot.lack.need span,.akslot b.need{color:var(--warn,#d9a441)} .akslot.on.lack span,.akslot.on.lack b{color:inherit} .akslot b.must{color:var(--dim)}
+  .akpairs{max-height:calc(34vh / var(--uiz));overflow:auto} .akpair{display:grid;grid-template-columns:1fr 1.15fr;gap:6px;align-items:center;font-size:11.5px;padding:1px 0} .akpair span{overflow-wrap:anywhere} .akpair select{font-size:11.5px;padding:2px 4px;min-width:0} .akpair.other span{color:var(--accent)} .akpair.rest span{color:var(--dim)} .akside summary i{font-style:normal;font-size:11px;color:var(--dim)}
+  .akslot{display:flex;gap:6px;align-items:baseline;width:100%;padding:3px 6px;border:0;border-radius:4px;background:none;font-size:12px;text-align:left}
+  .akslot:hover{background:var(--panel2)} .akslot.on{background:var(--accent);color:#1a1a1a} .akslot span{flex:1;min-width:0;overflow-wrap:anywhere} .akslot i{font-style:normal;font-size:10.5px;opacity:.65;white-space:nowrap} .akslot b{color:var(--accent2)} .akslot.on b{color:inherit}
+  #akKitBox{display:flex;flex-direction:column;gap:6px} #akKitBox:empty{display:none} #akKitBox h4{margin:0;font-size:12.5px} .akswaps{max-height:calc(22vh / var(--uiz));overflow:auto;display:flex;flex-direction:column;gap:4px}
+  .akswapped{display:flex;gap:4px} .akswapped button:first-child{flex:1;min-width:0;text-align:left;padding:4px 7px} .akswapped b,.akswapped span{display:block;font-size:11.5px;overflow-wrap:anywhere} .akswapped span{color:var(--dim)}
+  #akKitBox select,#akKitBox input[type=text]{width:100%;font-size:12px;padding:4px 6px}
+  .aktabs{padding-top:9px} .akversus{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px} .akversus span:nth-child(odd){color:var(--dim)} .akskel{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12.5px} .akhitat{font-size:12.5px} .akhitat input{width:70px;margin-left:6px}
+  .ak.swap .akside{display:flex;flex-direction:column} .ak.swap .akside>*{flex:none} .ak.swap .akfrom{flex:1 1 300px;min-height:clamp(270px,calc(38vh / var(--uiz)),420px)}
   .akside{flex:0 0 310px;overflow:auto;padding:4px 12px 14px;border-left:1px solid var(--edge);background:var(--panel)}
   .akside section{display:flex;flex-direction:column;gap:7px;padding:9px 0;border-bottom:1px solid var(--edge)}
   .akside section:last-child{border-bottom:0}
@@ -4695,6 +4712,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 <!-- 149: the keyframe editor, over both and the kit's rigs. -->
 <script src="js/akcore.js"></script>
 <script src="js/akedit.js"></script>
+<script src="js/akswap.js"></script>
 <!-- 133: after both, whose drawing and posing it uses. -->
 <script src="js/v3line.js"></script>
 <!-- M18: after viewer3d.js, which owns the matrix helpers it shares. -->

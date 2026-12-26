@@ -1401,6 +1401,12 @@
   ],
   "ak.weapon_fixed": [
    "turn"
+  ],
+  "ak.hint_look": [
+   "turn"
+  ],
+  "ak.bones_note": [
+   "turn"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personaje solo puede tener un séquito de cada tipo, así que este es el que sustituiría uno nuevo",
@@ -17115,5 +17121,100 @@
  "eng.transfer.rome_chariot_team": "CARRO: lo tira «{horse}», pero en el destino no hay una montura de ese tipo. Transfiere primero una unidad que la monte.",
  "eng.romeport.no_animals": "{unit} lleva {animal}. Medieval II aún menciona esos animales en descr_animals.txt, pero no incluye modelos ni movimientos para ellos. Por eso la unidad se queda en Rome.",
  "eng.romeport.no_chariots": "{unit} combate en carros. Medieval II no incluye carros ni movimientos para el tiro o la tripulación. Por eso la unidad se queda en Rome.",
- "home.rome_mod_note": "Un mod de Rome. Lo que no incluye se lee del juego, y los archivos que modifiques aquí se copian completos al mod."
+ "home.rome_mod_note": "Un mod de Rome. Lo que no incluye se lee del juego, y los archivos que modifiques aquí se copian completos al mod.",
+ "ak.beside_now": "Ahora · {action}",
+ "ak.clear": "Vaciar acciones",
+ "ak.clear_note": "La unidad deja de ejecutar una acción vacía. Por ejemplo, sin knockback no se la puede empujar hacia atrás.",
+ "ak.clear_this": "Vaciar {action}",
+ "ak.into_own": "el propio {skeleton}",
+ "ak.into_own_note": {
+  "one": "{count} modelo reproduce este esqueleto y recibe el cambio.",
+  "many": "{count} modelos reproducen este esqueleto y todos reciben el cambio.",
+  "other": "{count} modelos reproducen este esqueleto y todos reciben el cambio."
+ },
+ "ak.into_point": "{entry} reproduce el esqueleto nuevo",
+ "ak.open_swap": "⇄ Intercambiar animaciones",
+ "ak.slot_keys": "Tiene claves sin guardar",
+ "ak.slot_swapped": "Intercambiada, aún sin escribir",
+ "ak.slots_find": "Buscar una acción",
+ "ak.swap_drop": "Deshacer este intercambio",
+ "ak.swap_empty": "nada",
+ "ak.swap_into": "Escribir en",
+ "ak.swap_new": "Nuevo",
+ "ak.swap_no_packs": "Este mod no tiene paquetes de animación propios donde escribir. Cierra esto y pulsa \"Dar a este mod sus propios paquetes de animación\" en el panel Animación.",
+ "ak.swap_now": "Ahora",
+ "ak.swap_other_skel": "Elegir otro esqueleto",
+ "ak.swap_pick_skel": "Elige el esqueleto del que tomar una animación.",
+ "ak.swap_put": "Reemplazar {action}",
+ "ak.swap_rome": "Los esqueletos de Rome aún no se pueden cambiar aquí.",
+ "ak.swap_take": "Cámbiala primero con fotogramas clave",
+ "ak.swap_take_title": "Abre la animación nueva debajo de tus claves para que puedas cambiarla antes de guardarla en esta acción",
+ "ak.swap_with": "Intercambiar {action} con",
+ "ak.swap_write": {
+  "one": "Escribir {count} cambio",
+  "many": "Escribir {count} cambios",
+  "other": "Escribir {count} cambios"
+ },
+ "ak.swap_written": "Escrito en {name}. Puedes deshacerlo desde el registro.",
+ "ak.swaps": {
+  "one": "{count} intercambio por escribir",
+  "many": "{count} intercambios por escribir",
+  "other": "{count} intercambios por escribir"
+ },
+ "ak.tab_keys": "Fotogramas clave",
+ "ak.tab_swap": "Intercambiar",
+ "ak.tab_swap_title": "Pon una animación de otro esqueleto en una de las acciones de este y reproduce ambas una al lado de la otra",
+ "ak.taken": "Esta es la animación nueva. Cámbiala si quieres y luego guárdala.",
+ "eng.animkit.no_type_to_keep": "descr_skeleton.txt no tiene ningún tipo {name}, así que una reconstrucción de los paquetes no conservaría estos cambios",
+ "ak.swap_bones": "Huesos",
+ "ak.bones_paired": "{n} emparejados por su forma",
+ "ak.bones_rest": "{n} en reposo",
+ "ak.bone_rests": "ninguno, permanece en reposo",
+ "ak.show_has": "Acciones con animación",
+ "ak.show_all": "Todas las acciones, también las vacías",
+ "ak.show_missing": "Solo las acciones que faltan",
+ "ak.needs_ok": "Están todas las acciones que necesita el juego",
+ "ak.needs_none": "No falta ninguna acción que necesite el juego.",
+ "ak.needs_crash": {
+  "one": "{count} acción que falta puede hacer que el juego se cierre por un error",
+  "many": "{count} acciones que faltan pueden hacer que el juego se cierre por un error",
+  "other": "{count} acciones que faltan pueden hacer que el juego se cierre por un error"
+ },
+ "ak.needs_need": {
+  "one": "{count} acción que falta hace que la unidad se deslice o se quede quieta",
+  "many": "{count} acciones que faltan hacen que la unidad se deslice o se quede quieta",
+  "other": "{count} acciones que faltan hacen que la unidad se deslice o se quede quieta"
+ },
+ "ak.slot_must": "Esta acción debe mantenerse: sin ella, {why}.",
+ "ak.swap_all": {
+  "one": "⇄ Tomar la {count} acción de la lista",
+  "many": "⇄ Tomar las {count} acciones de la lista",
+  "other": "⇄ Tomar las {count} acciones de la lista"
+ },
+ "ak.swap_all_title": "Toma cada acción de esta lista y la pone en la acción del mismo nombre. Escribe en el cuadro de arriba para mostrar menos",
+ "eng.animkit.bones_paired": "{n} huesos con otro nombre se emparejaron: {pairs}",
+ "eng.animkit.slot_is_essential": "{action} quedaría vacía: {why}",
+ "eng.animkit.slot_was_missing": "{action} sigue vacía, como antes: {why}",
+ "eng.slotneeds.blocked": "el juego se cierra por un error cuando el enemigo bloquea este golpe",
+ "eng.slotneeds.blow": "el juego se cierra por un error cuando la unidad lanza este golpe",
+ "eng.slotneeds.brace": "el juego se cierra por un error cuando la unidad se mueve en formación defensiva",
+ "eng.slotneeds.charge": "el juego se cierra por un error cuando la unidad carga",
+ "eng.slotneeds.climb": "el juego se cierra por un error cuando la unidad usa una escalera",
+ "eng.slotneeds.core": "el juego se cierra por un error en cuanto aparece la unidad",
+ "eng.slotneeds.crew": "el juego se cierra por un error cuando la tripulación mueve su máquina de asedio",
+ "eng.slotneeds.fight": "el juego se cierra por un error cuando la unidad se mueve en posición de combate",
+ "eng.slotneeds.missile": "el juego se cierra por un error cuando la unidad dispara",
+ "eng.slotneeds.need": "la unidad se desliza o se queda quieta en vez de hacer esta acción",
+ "eng.slotneeds.run": "el juego se cierra por un error cuando la unidad corre",
+ "eng.slotneeds.stance": "el juego se cierra por un error cuando la unidad parte desde esta postura",
+ "eng.slotneeds.swim": "el juego se cierra por un error cuando la unidad nada",
+ "eng.slotneeds.walk": "el juego se cierra por un error cuando la unidad camina",
+ "eng.animkit.not_rebuildable": "los paquetes están escritos, pero no los archivos que necesita su reconstrucción: {why}",
+ "ak.hint_look": "Arrastra para girar la vista, usa la rueda para acercar o alejar y arrastra con el botón derecho para moverla.",
+ "ak.bones_note": "A la izquierda, un hueso de {mine}. A la derecha, el hueso de {other} que lo mueve. Los huesos con otros nombres se emparejan según su posición en el cuerpo. Elige otro si alguno está mal.",
+ "ak.link_both": "🔗 Juntas",
+ "ak.link_apart": "Por separado",
+ "ak.link_title": "Juntas, las dos se reproducen, se paran y se mueven a la vez. Pulsa para reproducir cada una por su cuenta, con su propia línea de tiempo",
+ "ak.step_back": "Un fotograma atrás",
+ "ak.step_on": "Un fotograma adelante"
 }

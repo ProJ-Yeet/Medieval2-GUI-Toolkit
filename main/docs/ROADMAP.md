@@ -1046,6 +1046,30 @@ hips; the pose is a key at that frame, and the frames between keys are filled in
 | 149f | A rider on his mount while he is posed, the mount's own handles; weapon bones | built 2026-12-26 |
 | 149g | Keys kept as a project on the disk, to reopen or share; another action joined on after this one | built 2026-12-26 |
 | 149h | Seen in the game: an action changed, and a new one in an empty slot | seen 2026-12-26 in M2EX |
+| 149i | The kitbasher in the same screen: the skeleton's slots on the left, another skeleton's on the right, both played side by side, the swaps kept as a list and written as one job | built 2026-12-26 |
+| 149j | The slots by category, what is missing among them, and what the game cannot do without (`slotneeds.py`): such a slot is not emptied | built 2026-12-26 |
+| 149k | Bones paired up by the body where the names differ, an extra or a missing one made up for (`animmatch.py`) | built 2026-12-26 |
+| 149l | A timeline under each of the two, played, stopped and moved together or apart; together the shorter waits for the longer | built 2026-12-26 |
+
+**Swapping (149i to k)**, asked for by the user on 2026-12-26: "see like the slots and swap it with
+an animation from another skeleton and it should be able to preview side by side and replace",
+the slots in categories with what is missing ("there is probably a list of essential animations
+... i dont want crashes"), and "auto conversion of bones" between naming schemes.
+
+* *Swap* beside *Keyframes*. A slot picked on the left, a skeleton of this mod, another or the base
+  game on the right: its action of the same name plays beside the man at once, or any other one
+  picked, or all of them taken together. A rider beside sits on a mount of his own; the mount's
+  slots are swapped the same way. *Change it with keyframes first* puts the new motion under the keys.
+* The swaps go into the skeleton itself, a new one the model then plays, or an earlier kit
+  (`animkit.plan_kit`). A skeleton that is no kit keeps its block in `descr_skeleton.txt` but for
+  the lines of the slots changed (`animloose.set_lines`).
+* The blow lands where the new animation lands it, unless another frame is typed.
+* What crashes the game was read off what it plays without asking whether it is there, and held
+  against the 530 skeletons of vanilla and Divide and Conquer: 13 have a gap. Two are worn by
+  units, Divide and Conquer's `EUR_Dwarf_Mace` and `EUR_Dwarf_Flail`: no `climb_down`.
+* Seen in a battle in M2EX: Highland Nobles on 56 actions of a troll whose bones have other names,
+  Mailed Knights' horses on 38 of a camel's, standing, walking, running, charging, fighting. Not seen
+  in the game: that an empty slot of the list does crash it, a ladder, a siege crew, M2TWEOP.
 
 Seen in a battle in M2EX, on a throwaway mod made from the plain game: Highland Nobles with a
 changed idle and a taunt made from one pose in the empty `taunt_3`, Mailed Knights with a raised

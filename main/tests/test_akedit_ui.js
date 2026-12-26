@@ -13,7 +13,7 @@ const c = {console, performance: {now: () => 0}, document: {getElementById: () =
   keptGet: k => store.has(k) ? store.get(k) : null, keptSet: (k, v) => v === null ? store.delete(k) : store.set(k, v),
   api: {get: async () => ({slots: []}), post: async (url, body) => { posts.push({url, body}); return url.endsWith('plan') ? {plan: {ok: true, new_path: 'x', notes: [], bytes: 1}} : {new_path: 'x', summary: 's'}; }}};
 vm.createContext(c);
-for(const f of ['cgrig.js', 'v3anim.js', 'akcore.js', 'akedit.js']) vm.runInContext(js(f), c);
+for(const f of ['cgrig.js', 'v3anim.js', 'akcore.js', 'akedit.js', 'akswap.js']) vm.runInContext(js(f), c);
 const run = s => vm.runInContext(s, c);
 let n = 0;
 const check = (label, ok) => { assert.ok(ok, label); n++; console.log('  [OK ] ' + label); };
@@ -42,7 +42,7 @@ const armed = () => {
 function open(){
   run(`v3 = {host: 'akV3', mod: 'M', anim: {data, skel: 'S', key: '3', list: {packs: 'own'}, carried: false, speed: 1}};
     v3.geo = geo;
-    AK = Object.assign({mod: 'M', entry: 'E', side: 'rider', sides: {}, more: {}, f: 0, mode: 'ik', hover: '', held: null, keep: true, msg: '', scope: 'whole'}, akFresh('S', {actions: rows}, rows[0], true), {name: 'mine'});
+    AK = Object.assign({mod: 'M', entry: 'E', side: 'rider', sides: {}, more: {}, tab: 'keys', kits: {}, kit: null, asked: 0, home: {}, f: 0, mode: 'ik', hover: '', held: null, keep: true, msg: '', scope: 'whole'}, akFresh('S', {actions: rows}, rows[0], true), {name: 'mine'});
     akBegin(data); akBaked();`);
 }
 const world = () => run('v3aPoseOf(AK.clip.bones, AK.pose)').map(b => b.p);
@@ -121,7 +121,7 @@ console.log('\n4) saving');
   check("the action's own hit and sound are where it has them", run('akHits()') && run('akHitAt()') === 8 && run('JSON.stringify(akCues())') === '[{"slot":3,"i":0,"at":4}]' && run('akEdits().baked.cues') === undefined);
   /* the timeline: a mark pressed, dragged to a frame and let go */
   const drag = (mark, to) => { const on = {}; c.window.addEventListener = (k, f) => { on[k] = f; }; c.window.removeEventListener = () => {};
-    const el = {dataset: {mark}, style: {}}, lane = {getBoundingClientRect: () => ({left: 0, width: 200})};
+    const el = {dataset: {mark}, style: {}}, lane = {dataset: {}, getBoundingClientRect: () => ({left: 0, width: 200})};
     c.ev = {button: 0, preventDefault(){}, clientX: 0, target: {closest: s => s === '.aklane' ? lane : s === '.akcue' ? el : null}}; run('akTimeDown(ev)'); on.pointermove({clientX: to * 10}); on.pointerup(); };
   drag('0', 12); drag('hit', 15);
   check('dragged, they are where they were let go, and are sent', run('akHitAt()') === 15 && run('JSON.stringify(akEdits().baked.cues)') === '[{"slot":3,"i":0,"at":12}]' && run('akEdits().baked.impact') === 15);

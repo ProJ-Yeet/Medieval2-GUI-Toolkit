@@ -59,17 +59,18 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 - **Set, Trim and Speed on a loose animation, 2026-12-26** no longer stop the 3D view.
 - **The keyframe editor, 2026-12-26** (149; asked for by the user): *Keyframe editor* in the
   Animations tab poses an action by hand, by the IK rig's handles or bone by bone, fills in the
-  frames between the keys and saves it over the action, onto another or into an empty slot. Men,
-  riders on their mounts, the mounts, weapons, archers; the hit and the sounds dragged; projects
-  kept as files; one action joined to another. Seen in a battle in M2EX. A save into the packs
-  no longer waits seconds to ask whether the game is running.
+  frames between the keys and saves it over the action, onto another or into an empty slot; men,
+  riders, mounts, weapons, hit and sounds, projects. *Swap* beside it: every slot by category,
+  the ones the game crashes without marked and never emptied, another skeleton's animation played
+  side by side and put in, bones of other names paired by themselves. Seen in battles in M2EX. A
+  save into the packs no longer waits seconds to ask whether the game is running.
 
 ## Phase status
 | Phase | Status | Note |
 |---|---|---|
 | 88, the languages | parked | by the user, 2026-12-09; new strings still go into every started language |
 | 144 to 148, a Windows program | in-progress | 144 is built; 145, the window, needs a release with 144 in it out first |
-| 149, the keyframe editor | done | all eight pieces, seen in M2EX; what was not seen in the game is under it in `ROADMAP.md` |
+| 149, the keyframe editor | done | all twelve pieces, seen in M2EX; what was not seen in the game is under it in `ROADMAP.md` |
 | 118, 119, 124, 128 | open ends | listed in `ROADMAP.md` under *What else is open* |
 
 ## In-progress detail

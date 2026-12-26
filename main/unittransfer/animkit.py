@@ -18,11 +18,13 @@ How a slot's animation is carried across
 When the source skeleton has this skeleton's bones (the same names, in the
 same order, for the bones the animation turns) and no bone map is given, the
 packed bytes are used as they are, as :func:`animslot.plan_bring` does.
-Otherwise the animation is read onto the source's bones, each track renamed by
-the change's ``bone_map`` (source bone -> this skeleton's bone, any case), and
-put on this skeleton by name: a bone no track reaches holds its bind pose, and
-the plan says which. That is "forced to match": a renamed bone, a second
-weapon bone, a creature whose bones are called something else.
+Otherwise the bones are paired up, by name and then by the body
+(:mod:`unittransfer.animmatch`), but for the pairs the change gives itself:
+``bone_map`` (source bone -> this skeleton's bone, any case) and ``still``, the
+bones that take no turn. A bone nothing reaches rests, and the plan says which.
+
+A slot the game cannot do without (:mod:`unittransfer.slotneeds`) is not
+emptied, and one put in that asks for another is not put in alone.
 
 The slot's settings (impact frame, turn limits, sound cues) are the base's for
 that slot when the base fills it, held inside the new frame count; else the
@@ -43,7 +45,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import animedit, animloose, animpack, animslot, casanim, skelslots
+from . import animedit, animloose, animmatch, animpack, animslot, casanim, skelslots, slotneeds
 from . import i18n as _i18n
 
 DEFAULT_SLOT = animslot.DEFAULT_SLOT
@@ -64,6 +66,8 @@ class Change:
     skeleton: str = ""
     source_slot: int = -1
     bone_map: Dict[str, str] = field(default_factory=dict)
+    #: 149i: this skeleton's bones that take no turn, whatever would match
+    still: List[str] = field(default_factory=list)
     #: 128g: the slot's impact frame and turn limits (degrees), when set
     impact_frame: Optional[int] = None
     turn: Optional[Tuple[float, float]] = None
@@ -92,6 +96,7 @@ class Change:
         return cls(slot=slot, clear=bool(d.get("clear")), source=str(d.get("source") or ""),
                    skeleton=str(d.get("skeleton") or ""), source_slot=ss,
                    bone_map={str(k): str(v) for k, v in bm.items() if k and v},
+                   still=[str(b) for b in d.get("still") or [] if b] if isinstance(d.get("still"), list) else [],
                    impact_frame=imp, turn=turn)
 
 
@@ -109,6 +114,11 @@ class KitRow:
     #: the source's slot, and whether it is another mod's
     src_slot: Optional[animpack.Slot] = None
     foreign: bool = False
+    #: the base left the slot empty
+    was_empty: bool = False
+    #: 149i: this skeleton's bones and the source's that turn them, "" for
+    #: one held at rest; empty when the two have the same bones
+    pairs: List[Tuple[str, str]] = field(default_factory=list)
     notes: List[str] = field(default_factory=list)
     errors: List[str] = field(default_factory=list)
 
@@ -130,6 +140,9 @@ class KitPlan:
     keep_rebuildable: bool = True
     #: 128g: ``name`` is a skeleton there already, changed in place
     extend: bool = False
+    #: 149i: ``name`` is no kit but the mod's own skeleton: its block in
+    #: descr_skeleton.txt keeps every line but those of the slots changed
+    in_place: bool = False
     #: 128g: a model entry pointed at the skeleton
     entry: str = ""
     entry_skeleton: str = ""
@@ -203,7 +216,7 @@ def carry(mod, packs: animpack.Packs, base: animpack.PackedSkeleton, slot: int,
         same = animslot._same_bones(ssk, base, nq)
         # 2026-12-12: same bone names, other lengths (a man's actions on a
         # troll's bones): carried bone by bone, not its bytes copied
-        if not change.bone_map and not change.scale and not change.shape and same and animslot._same_shape(ssk, base, nq):
+        if not change.bone_map and not change.still and not change.scale and not change.shape and same and animslot._same_shape(ssk, base, nq):
             row.data, row.scale = raw, e.scale
             row.loose_anim = animloose.to_cas(raw, base.bone_table(), e.scale, sslot.path, bone_scale=base.scale)
         else:
@@ -217,17 +230,28 @@ def carry(mod, packs: animpack.Packs, base: animpack.PackedSkeleton, slot: int,
                     raise KitError(_i18n.msg("eng.animkit.bone_map_names_bones_that_are_not",
                                              "the bone map names bones the skeletons do not have: {names}",
                                              names=", ".join(bad[:6])))
-                renamed = {k.lower(): v for k, v in change.bone_map.items()}
-                for t in anim.tracks[1:]:
-                    if t.name.lower() in renamed:
-                        t.name = renamed[t.name.lower()]
+                if change.scale or change.shape:
+                    renamed = {k.lower(): v for k, v in change.bone_map.items()}
+                    for t in anim.tracks[1:]:
+                        if t.name.lower() in renamed:
+                            t.name = renamed[t.name.lower()]
             if change.scale:
                 anim = animedit.apply_edits(anim, {"scale": list(change.scale)})
             if change.shape:
                 anim = animslot.reshape_anim(anim, change.shape)
-            moved, missing = animslot.onto(anim, base, animslot._rot_bones(packs, base, slot))
-            shift = animslot.root_shift(anim, base)
-            if same and not change.scale and not change.shape and not change.bone_map:
+            count, match = animslot._rot_bones(packs, base, slot), not change.scale and not change.shape and (
+                not same or bool(change.bone_map or change.still))
+            if match:
+                moved, missing = _matched(row, anim, ssk, base, count, change)
+            else:
+                moved, missing = animslot.onto(anim, base, count)
+            shift = "" if match else animslot.root_shift(anim, base)
+            if match:
+                turned = [(d, s) for d, s in row.pairs if s and animmatch._key(d) != animmatch._key(s)]
+                if turned:
+                    row.notes.append(_i18n.msg("eng.animkit.bones_paired", "{n} bone(s) go by another name there and were paired up: {pairs}",
+                                               n=len(turned), pairs=", ".join(f"{d} = {s}" for d, s in turned[:4]) + ("..." if len(turned) > 4 else "")))
+            elif same and not change.scale and not change.shape and not change.bone_map:
                 k = animslot.fit_root(moved, ssk, base, nq)
                 animslot.fit_rest(moved, animslot.rest_of(ssk))
                 row.notes.append(_i18n.msg("eng.animkit.fitted_to_bones", "carried onto this skeleton's own bone lengths; its root moves {k:.2f} times as far", k=k))
@@ -249,6 +273,25 @@ def carry(mod, packs: animpack.Packs, base: animpack.PackedSkeleton, slot: int,
             animloose.LooseError, ValueError, TypeError) as exc:
         row.errors.append(str(exc))
     return row
+
+
+def _matched(row: KitRow, anim: casanim.Animation, src: animpack.PackedSkeleton, base: animpack.PackedSkeleton,
+             count: int, change: Change) -> Tuple[casanim.Animation, List[str]]:
+    """``anim`` on ``base``'s bones, paired up by :mod:`unittransfer.animmatch`
+    but for the pairs the change gives."""
+    n = len(anim.tracks) - 1
+    pairs = animmatch.match(src, base, n, count)
+    here = {b.name.lower(): i for i, b in enumerate(base.bones[:count])}
+    there = {b.name.lower(): i for i, b in enumerate(src.bones[:n])}
+    given = {here[v.lower()]: there[k.lower()] for k, v in change.bone_map.items() if v.lower() in here and k.lower() in there}
+    pairs = {d: s for d, s in pairs.items() if s not in given.values()}
+    pairs.update(given)
+    for b in change.still:
+        pairs.pop(here.get(b.lower(), -1), None)
+    if len(pairs) < 2 and count > 1:
+        raise KitError(_i18n.msg("eng.animslot.none_of_this_skeletons_bones_is", "none of this skeleton's {nq} bones is in {x}: it was made for another kind of skeleton (a horse's on a camel, say), and every bone would hold still", nq=count, x=Path(anim.source).name or "the animation"))
+    row.pairs = [(b.name, src.bones[pairs[i]].name if i in pairs else "") for i, b in enumerate(base.bones[:count])]
+    return animmatch.carry(anim, src, base, count, pairs)
 
 
 def base_name_of(sk: animpack.PackedSkeleton) -> str:
@@ -307,6 +350,7 @@ def plan_kit(mod, base: str, name: str, changes: List[Change], sources: Optional
         p.base = base_name_of(sk)
         if extend:
             p.name = name = p.base
+            p.in_place = p.base not in kit_names(mod)
     except (animslot.SlotError, animpack.PackError) as e:
         p.errors.append(str(e))
         return p
@@ -411,6 +455,7 @@ def plan_kit(mod, base: str, name: str, changes: List[Change], sources: Optional
         if cur is not None:
             new = animslot._retime(cur, 0, 1.0, nf)
         else:
+            row.was_empty = True
             new = animslot._retime(row.src_slot, 0, 1.0, nf)
             if row.foreign and new.events:
                 row.notes.append(_i18n.msg("eng.animkit.cues_left_out", "{n} sound or effect cue(s) of the source slot are left out: their names are the other mod's", n=len(new.events)))
@@ -432,6 +477,8 @@ def plan_kit(mod, base: str, name: str, changes: List[Change], sources: Optional
     if sk.slots[DEFAULT_SLOT] is None:
         p.errors.append(_i18n.msg("eng.animkit.default_stays", "default cannot be cleared: the engine plays it whenever a slot is empty"))
         return p
+    if not sk.rome and not _safe(p, [i for i, _s in original.filled()], [i for i, _s in sk.filled()]):
+        return p
     p.skeleton_bytes = sk.to_bytes()
     if extend and p.skeleton_bytes == packs.skels.read_entry(packs.skels.first(name)) and not p.appends:
         p.errors.append(_i18n.msg("eng.animkit.extend_no_change", "{name} plays all of this already: nothing would change", name=name))
@@ -445,6 +492,21 @@ def plan_kit(mod, base: str, name: str, changes: List[Change], sources: Optional
     elif not extend:
         p.notes.append(_i18n.msg("eng.animkit.nothing_plays_it", "nothing plays {name} until a model entry names it", name=name))
     return p
+
+
+def _safe(p: KitPlan, before: List[int], after: List[int]) -> bool:
+    """149i: nothing the game cannot do without is taken out, or asked for by
+    what was put in (:mod:`unittransfer.slotneeds`). A gap that was there
+    before is said, and does not stop the rest."""
+    was, now = slotneeds.missing(before), slotneeds.missing(after, before)
+    for s, (level, group) in sorted(now.items()):
+        if level == slotneeds.CRASH and s not in was:
+            p.errors.append(_i18n.msg("eng.animkit.slot_is_essential", "{action} would be empty: {why}", action=_label(s), why=slotneeds.why(group)))
+        elif level == slotneeds.CRASH:
+            p.notes.append(_i18n.msg("eng.animkit.slot_was_missing", "{action} is empty, as it was before: {why}", action=_label(s), why=slotneeds.why(group)))
+        elif s not in was:
+            p.notes.append(_i18n.msg("eng.animkit.slot_is_essential", "{action} would be empty: {why}", action=_label(s), why=slotneeds.why("")))
+    return not p.errors
 
 
 def preview(mod, base: str, change: Change, sources: Optional[Dict[str, object]] = None) -> casanim.Animation:
@@ -462,10 +524,11 @@ def preview(mod, base: str, change: Change, sources: Optional[Dict[str, object]]
     row = carry(mod, packs, sk, change.slot, change, src)
     if row.errors:
         raise KitError("; ".join(row.errors))
-    if row.scale != (sk.scale or 1.0) and row.scale:
-        return casanim.read_packed_bytes(row.data, row.action, sk.bone_table(), base_name_of(sk),
-                                         rescale=(sk.scale or 1.0) / row.scale)
-    return casanim.read_packed_bytes(row.data, row.action, sk.bone_table(), base_name_of(sk))
+    more = {"rescale": (sk.scale or 1.0) / row.scale} if row.scale and row.scale != (sk.scale or 1.0) else {}
+    anim = casanim.read_packed_bytes(row.data, row.action, sk.bone_table(), base_name_of(sk), **more)
+    anim.notes = list(row.notes)             # what was carried and what holds still
+    anim.pairs = row.pairs                   # type: ignore[attr-defined]
+    return anim
 
 
 #: Actions a kit clears in one go. "relentless" is the TWCenter guide's ("How
@@ -484,7 +547,8 @@ PRESETS = (("relentless", _KNOCKBACK), ("relentless_no_defend", _KNOCKBACK + _DE
 def slot_menu() -> dict:
     """Every action slot, named, and the presets as slot lists, for the
     kitbash panel."""
-    return {"slots": [{"slot": i, "label": skelslots.label(i)} for i in range(animpack.SKELETON_SLOTS)],
+    return {"slots": [{"slot": i, "label": skelslots.label(i),
+                       "family": skelslots.family((skelslots.names(i) or ("",))[0])} for i in range(animpack.SKELETON_SLOTS)],
             "presets": [{"id": pid, "slots": [s for n in names for s in skelslots.slots_of(n)]}
                         for pid, names in PRESETS]}
 
@@ -508,6 +572,48 @@ def kit_names(mod) -> List[str]:
         if e is not None and e.name not in out:
             out.append(e.name)
     return out
+
+
+def _rebuildable_in_place(p: KitPlan, data: Path, sk: animpack.PackedSkeleton, keep, notes: List[str]) -> List[str]:
+    """The loose files of the slots changed and their lines in
+    descr_skeleton.txt, the rest of the skeleton's block as it was."""
+    from .logutil import file_op
+    rel_text = animloose.Rebuild().text_rel
+    files: List[str] = []
+    lines: Dict[int, Optional[Tuple[str, List[str]]]] = {}
+    fresh: Dict[int, bytes] = {}
+    for r in p.rows:
+        s = sk.slots[r.slot]
+        if s is None:
+            lines[r.slot] = None
+            continue
+        lines[r.slot] = (s.path, animloose.slot_flags(s, animpack.PackedAnimation(r.data).frames))
+        if s.events and r.was_empty:
+            fresh[r.slot] = animloose.evt_text(s.events).encode("latin-1")
+        rel = animloose.loose_rel(data.parent.name, s.path)
+        if r.reuse or r.loose_anim is None or (data / rel).exists():
+            continue
+        blob = casanim.write_anim(r.loose_anim)
+        keep(rel).write_bytes(blob)
+        file_op("WRITE", data / rel, f"{len(blob)} bytes (cas, kept rebuildable)")
+        files.append(rel)
+    if not (data / rel_text).is_file():
+        return files
+    for slot, body in fresh.items():
+        rel = f"animations/kit/{animslot._tag(p.name)}/events/{(skelslots.names(slot) or (str(slot),))[0]}.evt"
+        if body and not (data / rel).exists():
+            keep(rel).write_bytes(body)
+            files.append(rel)
+            lines[slot][1].append(f"-evt:{animloose.text_path(data.parent.name, rel)}")
+    old = (data / rel_text).read_bytes().decode("latin-1")
+    new = animloose.set_lines(old, p.name, lines)
+    if new is None:
+        notes.append(_i18n.msg("eng.animkit.no_type_to_keep", "descr_skeleton.txt has no type {name}, so a rebuild of the packs would not keep these changes", name=p.name))
+    elif new != old:
+        keep(rel_text).write_bytes(new.encode("latin-1"))
+        file_op("WRITE", data / rel_text, f"{p.name}: {len(lines)} slot(s)")
+        files.append(rel_text)
+    return files
 
 
 def apply_kit(p: KitPlan) -> dict:
@@ -565,6 +671,7 @@ def apply_kit(p: KitPlan) -> dict:
         # its name would never play), so its pair is backed up whole
         keep(f"{rel_dir}/skeletons.idx")
         keep(f"{rel_dir}/skeletons.dat")
+    sk_new = animpack.PackedSkeleton(p.skeleton_bytes, p.name)
     done = []
     try:
         for idx, stem, blobs in jobs:
@@ -585,7 +692,13 @@ def apply_kit(p: KitPlan) -> dict:
         raise
     files: List[str] = []
     notes = list(p.notes) + [n for r in p.rows for n in r.notes]
-    if p.keep_rebuildable:
+    if p.keep_rebuildable and p.in_place:
+        # the packs are written: whatever is wrong with the text, the job is logged and can be undone
+        try:
+            files += _rebuildable_in_place(p, data, sk_new, keep, notes)
+        except (ValueError, OSError) as e:
+            notes.append(_i18n.msg("eng.animkit.not_rebuildable", "the packs are written, but not the files a rebuild of them needs: {why}", why=str(e)))
+    elif p.keep_rebuildable:
         built = animloose.build(data, [(p.name, p.base)] + [(n, b) for n, b, _x in p.others], data, f"kit_{animslot._tag(p.name)}", again=p.extend)
         notes += built.notes + built.errors
         for f in built.files:

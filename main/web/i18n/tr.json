@@ -763,6 +763,12 @@
   ],
   "ak.weapon_fixed": [
    "turn"
+  ],
+  "ak.hint_look": [
+   "turn"
+  ],
+  "ak.bones_note": [
+   "turn"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Bir karakter'de tür başına bir ancillary bulunur; dolayısıyla yenisi bunun yerini alır",
@@ -16028,5 +16034,94 @@
  "transfer.rome_look_n": "asker {n} / {of}",
  "eng.transfer.rome_chariot_body": "SAVAŞ ARABASI: gövdesi ({files}) modun kendisine ait ve Rome onu klasörsüz adlandırıyor. Kopyalanır; çizildiğini oyunda kontrol edin.",
  "eng.transfer.rome_chariot_team": "SAVAŞ ARABASI: onu '{horse}' çekiyor, hedefte ise bu binek yok; önce ona binen bir birimi aktarın",
- "home.rome_fork_title": "Oyunun kendi veri klasörünün yanında yeni bir klasör. Rome'un kendisinden oluşturulan mod kampanya haritalarıyla başlar ve diğer her şeyi oyundan okur. Barbarian Invasion'dan ya da bir moddan oluşturulursa metin dosyaları kopyalanır, diğer her şey sabit bağlantıdır, yani aynı dosyanın ikinci bir adı."
+ "home.rome_fork_title": "Oyunun kendi veri klasörünün yanında yeni bir klasör. Rome'un kendisinden oluşturulan mod kampanya haritalarıyla başlar ve diğer her şeyi oyundan okur. Barbarian Invasion'dan ya da bir moddan oluşturulursa metin dosyaları kopyalanır, diğer her şey sabit bağlantıdır, yani aynı dosyanın ikinci bir adı.",
+ "ak.beside_now": "Şimdi · {action}",
+ "ak.clear": "Bazı eylemleri boşalt",
+ "ak.clear_note": "Birim boş bir eylemi artık yapmaz. Örneğin knockback yoksa birim geri itilemez.",
+ "ak.clear_this": "{action} eylemini boşalt",
+ "ak.into_own": "İskeletin kendisi: {skeleton}",
+ "ak.into_own_note": {
+  "one": "Bu iskeleti {count} model oynatır ve değişikliği alır.",
+  "other": "Bu iskeleti {count} model oynatır ve hepsi değişikliği alır."
+ },
+ "ak.into_point": "{entry} yeni iskeleti oynatır",
+ "ak.open_swap": "⇄ Animasyonları değiştir",
+ "ak.slot_keys": "Kaydedilmemiş anahtar kareler var",
+ "ak.slot_swapped": "Değiştirildi, henüz yazılmadı",
+ "ak.slots_find": "Bir eylem bul",
+ "ak.swap_drop": "Bu değişikliği geri al",
+ "ak.swap_empty": "hiçbir şey",
+ "ak.swap_into": "Yazılacağı yer",
+ "ak.swap_new": "Yeni",
+ "ak.swap_no_packs": "Bu modda yazılabilecek kendi animasyon paketleri yok. Bunu kapatın ve Animasyon panelinde \"Bu moda kendi animasyon paketlerini ekle\" düğmesine basın.",
+ "ak.swap_now": "Şimdi",
+ "ak.swap_other_skel": "Başka bir iskelet seç",
+ "ak.swap_pick_skel": "Animasyon alacağınız iskeleti seçin.",
+ "ak.swap_put": "{action} eylemini değiştir",
+ "ak.swap_rome": "Rome iskeletleri henüz burada değiştirilemiyor.",
+ "ak.swap_take": "Önce anahtar karelerle değiştir",
+ "ak.swap_take_title": "Yeni animasyonu anahtar karelerinizin altında açar; bu eyleme kaydetmeden önce değiştirebilirsiniz",
+ "ak.swap_with": "{action} eylemini şununla değiştir:",
+ "ak.swap_write": {
+  "one": "{count} değişikliği yaz",
+  "other": "{count} değişikliği yaz"
+ },
+ "ak.swap_written": "{name} içine yazıldı. Günlükten geri alabilirsiniz.",
+ "ak.swaps": {
+  "one": "Yazılacak {count} değişiklik",
+  "other": "Yazılacak {count} değişiklik"
+ },
+ "ak.tab_keys": "Anahtar kareler",
+ "ak.tab_swap": "Değiştir",
+ "ak.tab_swap_title": "Başka bir iskeletin animasyonunu bunun eylemlerinden birine koyun; ikisi yan yana oynatılır",
+ "ak.taken": "Bu yeni animasyon. İsterseniz değiştirin, ardından kaydedin.",
+ "eng.animkit.no_type_to_keep": "descr_skeleton.txt dosyasında {name} türü yok; bu nedenle paketler yeniden oluşturulursa bu değişiklikler korunmaz",
+ "ak.swap_bones": "Kemikler",
+ "ak.bones_paired": "Şekline göre eşleştirilen: {n}",
+ "ak.bones_rest": "Dinlenme pozunda: {n}",
+ "ak.bone_rests": "yok, dinlenme pozunda",
+ "ak.show_has": "Olan eylemler",
+ "ak.show_all": "Boş olanlar da",
+ "ak.show_missing": "Yalnızca eksikler",
+ "ak.needs_ok": "Oyunun ihtiyaç duyduğu tüm eylemler mevcut",
+ "ak.needs_none": "Oyunun ihtiyaç duyduğu hiçbir şey eksik değil.",
+ "ak.needs_crash": {
+  "one": "{count} eksik eylem oyunu çökertebilir",
+  "other": "{count} eksik eylem oyunu çökertebilir"
+ },
+ "ak.needs_need": {
+  "one": "{count} eksik eylem birimin kaymasına veya olduğu yerde kalmasına neden olur",
+  "other": "{count} eksik eylem birimin kaymasına veya olduğu yerde kalmasına neden olur"
+ },
+ "ak.slot_must": "Bu eylem kalmalı: yoksa {why}.",
+ "ak.swap_all": {
+  "one": "⇄ Listelenen {count} eylemi al",
+  "other": "⇄ Listelenen {count} eylemin tümünü al"
+ },
+ "ak.swap_all_title": "Bu listedeki tüm eylemleri aynı adlı yuvaya aktarır. Listeyi daraltmak için yukarıdaki kutuya yazın",
+ "eng.animkit.bones_paired": "Adları farklı olan {n} kemik, konumlarına göre eşleştirildi: {pairs}",
+ "eng.animkit.slot_is_essential": "{action} boş kalır: {why}",
+ "eng.animkit.slot_was_missing": "{action} daha önce olduğu gibi boş: {why}",
+ "eng.slotneeds.blocked": "bu darbeyi düşman engellediğinde oyun çöker",
+ "eng.slotneeds.blow": "birim bu darbeyi indirdiğinde oyun çöker",
+ "eng.slotneeds.brace": "savunma duruşundaki birim hareket ettiğinde oyun çöker",
+ "eng.slotneeds.charge": "birim hücuma kalktığında oyun çöker",
+ "eng.slotneeds.climb": "birim merdiven kullandığında oyun çöker",
+ "eng.slotneeds.core": "birim ortaya çıkar çıkmaz oyun çöker",
+ "eng.slotneeds.crew": "mürettebat kuşatma makinesini hareket ettirdiğinde oyun çöker",
+ "eng.slotneeds.fight": "birim savaş duruşunda hareket ettiğinde oyun çöker",
+ "eng.slotneeds.missile": "birim ateş ettiğinde oyun çöker",
+ "eng.slotneeds.need": "birim bu eylemi yapmak yerine kayar veya olduğu yerde kalır",
+ "eng.slotneeds.run": "birim koştuğunda oyun çöker",
+ "eng.slotneeds.stance": "birim bu duruştan yola çıktığında oyun çöker",
+ "eng.slotneeds.swim": "birim yüzdüğünde oyun çöker",
+ "eng.slotneeds.walk": "birim yürüdüğünde oyun çöker",
+ "eng.animkit.not_rebuildable": "paketler yazıldı, ancak yeniden oluşturulmaları için gereken dosyalar yazılmadı: {why}",
+ "ak.hint_look": "Görünümü döndürmek için sürükleyin, yakınlaştırmak için tekerleği kullanın, taşımak için sağ tuşla sürükleyin.",
+ "ak.bones_note": "Solda {mine} iskeletinin bir kemiği var. Sağda, onu hareket ettiren {other} iskeletinin kemiği var. Farklı adlı kemikler vücuttaki konumlarına göre eşleştirilir; bir eşleştirme yanlışsa başkasını seçin.",
+ "ak.link_both": "🔗 Birlikte",
+ "ak.link_apart": "Ayrı ayrı",
+ "ak.link_title": "Birlikteyken ikisi aynı anda oynar, durur ve ilerler. Her birini kendi zaman çizelgesiyle ayrı oynatmak için basın",
+ "ak.step_back": "Bir kare geri",
+ "ak.step_on": "Bir kare ileri"
 }

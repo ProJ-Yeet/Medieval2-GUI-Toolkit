@@ -1093,6 +1093,12 @@
   ],
   "eng.romeport.not_yet": [
    "siege"
+  ],
+  "ak.hint_look": [
+   "turn"
+  ],
+  "ak.bones_note": [
+   "turn"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "人物每种类型只能持有一个随从，因此此项决定新随从会替换哪个随从",
@@ -15859,5 +15865,88 @@
  "eng.romeback.heavy": "重型模型：{unit}中一名士兵的模型有 {triangles} 个三角形，Rome 自带的模型则有 400 到 900 个。战斗中这类士兵太多会变得很慢。",
  "eng.romeback.left_armour": "更好盔甲对应的外观：Rome 的部队只有一种外观",
  "eng.romeback.not_yet": "{unit}无法加入 Rome模组（{kind}）；步兵、骑马、骆驼、大象以及攻城器械可以转移。",
- "home.rome_mod_note": "Rome 的模组。模组中没有的文件会从游戏中读取，在此处修改的文件会整个写入模组。"
+ "home.rome_mod_note": "Rome 的模组。模组中没有的文件会从游戏中读取，在此处修改的文件会整个写入模组。",
+ "ak.beside_now": "当前 · {action}",
+ "ak.clear": "清空部分动作",
+ "ak.clear_note": "清空某个动作后，部队就不会再做这个动作。例如，清空击退动作后，部队就不会被击退。",
+ "ak.clear_this": "清空 {action}",
+ "ak.into_own": "{skeleton} 自身",
+ "ak.into_own_note": {
+  "other": "{count} 个模型使用此骨架，并会应用这项更改。"
+ },
+ "ak.into_point": "{entry} 使用新骨架",
+ "ak.open_swap": "⇄ 替换动画",
+ "ak.slot_keys": "有尚未保存的关键帧",
+ "ak.slot_swapped": "已替换，尚未写入",
+ "ak.slots_find": "查找动作",
+ "ak.swap_drop": "撤销此替换",
+ "ak.swap_empty": "无",
+ "ak.swap_into": "写入到",
+ "ak.swap_new": "新",
+ "ak.swap_no_packs": "此模组没有自己的动画包可供写入。请关闭此窗口，然后在“动画”面板中点击“为此模组添加自己的动画包”。",
+ "ak.swap_now": "当前",
+ "ak.swap_other_skel": "选择另一个骨架",
+ "ak.swap_pick_skel": "选择要从中获取动画的骨架。",
+ "ak.swap_put": "替换 {action}",
+ "ak.swap_rome": "暂时无法在这里更改罗马的骨架。",
+ "ak.swap_take": "先使用关键帧更改",
+ "ak.swap_take_title": "在关键帧下方打开新动画，可先调整，再保存到此动作",
+ "ak.swap_with": "将 {action} 替换为",
+ "ak.swap_write": {
+  "other": "写入 {count} 项更改"
+ },
+ "ak.swap_written": "已写入 {name}。可在日志中撤销。",
+ "ak.swaps": {
+  "other": "有 {count} 项替换待写入"
+ },
+ "ak.tab_keys": "关键帧",
+ "ak.tab_swap": "替换",
+ "ak.tab_swap_title": "将另一个骨架的动画放入此骨架的动作中，并排并播放两者",
+ "ak.taken": "这是新动画。可按需调整，然后保存。",
+ "eng.animkit.no_type_to_keep": "descr_skeleton.txt 中没有类型 {name}，重建动画包时就不会保留这些更改",
+ "ak.swap_bones": "骨骼",
+ "ak.bones_paired": "{n} 根骨骼按形状配对",
+ "ak.bones_rest": "{n} 根骨骼处于静止姿势",
+ "ak.bone_rests": "无，它保持静止姿势",
+ "ak.show_has": "已有的动作",
+ "ak.show_all": "也显示空动作",
+ "ak.show_missing": "只显示缺少的动作",
+ "ak.needs_ok": "游戏需要的动作都已包含",
+ "ak.needs_none": "没有缺少游戏需要的动作。",
+ "ak.needs_crash": {
+  "other": "缺少 {count} 个动作，可能导致游戏崩溃"
+ },
+ "ak.needs_need": {
+  "other": "缺少 {count} 个动作，会导致部队滑动或站着不动"
+ },
+ "ak.slot_must": "此动作必须保留：缺少它时{why}。",
+ "ak.swap_all": {
+  "other": "⇄ 采用列出的全部 {count} 个动作"
+ },
+ "ak.swap_all_title": "将此列表中的每个动作放入同名动作。在上方的框中输入文字可缩短列表",
+ "eng.animkit.bones_paired": "有 {n} 根骨骼名称不同，已按形状配对：{pairs}",
+ "eng.animkit.slot_is_essential": "{action} 将变为空：{why}",
+ "eng.animkit.slot_was_missing": "{action} 原本就是空的，仍将保持为空：{why}",
+ "eng.slotneeds.blocked": "此攻击被格挡时游戏会崩溃",
+ "eng.slotneeds.blow": "部队发动此攻击时游戏会崩溃",
+ "eng.slotneeds.brace": "部队保持防御姿势移动时游戏会崩溃",
+ "eng.slotneeds.charge": "部队冲锋时游戏会崩溃",
+ "eng.slotneeds.climb": "部队使用梯子时游戏会崩溃",
+ "eng.slotneeds.core": "部队一出现，游戏就会崩溃",
+ "eng.slotneeds.crew": "攻城器械的操作人员移动器械时游戏会崩溃",
+ "eng.slotneeds.fight": "部队以战斗姿势移动时游戏会崩溃",
+ "eng.slotneeds.missile": "部队射击时游戏会崩溃",
+ "eng.slotneeds.need": "部队会滑动或站着不动，而不是做此动作",
+ "eng.slotneeds.run": "部队奔跑时游戏会崩溃",
+ "eng.slotneeds.stance": "部队从此站姿出发时游戏会崩溃",
+ "eng.slotneeds.swim": "部队游泳时游戏会崩溃",
+ "eng.slotneeds.walk": "部队行走时游戏会崩溃",
+ "eng.animkit.not_rebuildable": "动画包已写入，但重建所需的文件未写入：{why}",
+ "ak.hint_look": "拖动可旋转视图，滚轮可缩放，按住右键拖动可移动。",
+ "ak.bones_note": "左侧是 {mine} 的骨骼。右侧是带动它的 {other} 的骨骼。名称不同的骨骼会按身体上的位置配对；如果配错了，请选择其他骨骼。",
+ "ak.link_both": "🔗 同步",
+ "ak.link_apart": "分开",
+ "ak.link_title": "同步时，两个动画一起播放、停止和移动。点击可让它们各自使用自己的时间轴单独播放",
+ "ak.step_back": "后退一帧",
+ "ak.step_on": "前进一帧"
 }

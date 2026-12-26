@@ -1,0 +1,73 @@
+"""The slots a skeleton cannot do without (unittransfer/slotneeds.py, Phase 149i).
+
+    python -m tests.test_slotneeds
+
+1. The rules on made-up skeletons: the core, a group asked for only by one that has
+   part of it, a blow and its blocked half, a mount's charge, a weapon's skeleton.
+2. Before and after: what a unit did is still asked of it.
+3. Held against the installed packs: a rule that a shipped skeleton breaks is a wrong
+   rule, but for the gaps known to be real.
+"""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from tests import _realmod  # noqa: E402
+from unittransfer import animpack, skelslots, slotneeds as N  # noqa: E402
+
+ok = []
+
+
+def check(label, cond):
+    ok.append(bool(cond))
+    print(f"  [{'OK ' if cond else 'FAIL'}] {label}")
+
+
+S = lambda text: {skelslots.slots_of(n)[0] for n in text.split()}
+names = lambda rows, level=None: {skelslots.label(s) for s, (lv, _g) in rows.items() if level in (None, lv)}
+MOVE = S("default stand_a_idle walk stand_a_to_walk walk_to_stand_a run stand_a_to_run run_to_stand_a walk_to_run run_to_walk die_forward_1 die_backward_1")
+
+print("\n1) the rules")
+check("every slot a rule names is a slot of the game", all(skelslots.slots_of(n) for g in N.GROUPS + (N._MOUNT,)
+      for n in (*[x for w in g.when for x in w], *g.crash, *g.need)))
+check("a skeleton that moves and stands lacks nothing", not N.missing(MOVE))
+check("no stand_a_idle, no default: the game crashes", names(N.missing(MOVE - S("stand_a_idle default")), N.CRASH) == {"stand_a_idle", "default"})
+check("no way to set off walking: it crashes; no walk_to_run: it slides",
+      names(N.missing(MOVE - S("stand_a_to_walk")), N.CRASH) == {"stand_a_to_walk"} and N.missing(MOVE - S("walk_to_run")).popitem()[1][0] == N.NEED)
+check("nobody has to shoot, but one who readies a bow has to let go of it",
+      names(N.missing(MOVE | S("ready stand_a_to_ready ready_to_stand_a attack_missile_ready"))) == {"attack_missile_hold", "attack_missile_release"})
+check("a man who charges needs the blow at its end", names(N.missing(MOVE | S("ready stand_a_to_ready ready_to_stand_a ready_to_charge charge charge_to_ready"))) == {"charge_attack"})
+check("a horse needs a start, not a blow", names(N.missing(MOVE | S("charge"))) == {"stand_a_to_charge"})
+blow = "eager_attack_centre_mid_a_stab"
+check("a blow and what it plays when blocked need each other",
+      names(N.missing(MOVE | S(blow + "_success"))) == {blow + "_fail"} and names(N.missing(MOVE | S(blow + "_fail"))) == {blow + "_success"})
+check("a weapon's skeleton only follows: the core is all it needs", not N.missing(S("default stand_a_idle ready charge_attack")))
+
+print("\n2) before and after")
+check("the whole charge taken out of a man who charged: still asked for",
+      "charge_attack" in names(N.missing(MOVE | S("ready stand_a_to_ready ready_to_stand_a"), S("ready charge_attack")), N.CRASH))
+v = N.view(MOVE - S("stand_a_to_run"))
+check("the page's list: what is lacking and why, and what must stay", [m["action"] for m in v["missing"]] == ["stand_a_to_run"]
+      and v["missing"][0]["level"] == "crash" and v["missing"][0]["family"] == "stand" and v["missing"][0]["why"] and str(S("walk").pop()) in v["required"])
+
+print("\n3) every skeleton of the installed packs")
+KNOWN = {"mtw2_footman_abstract", "mtw2_hobbit_footman_abstract", "mtw2_ent_mace", "mtw2_ent_fast_mace", "mtw2_ent_slow_mace",
+         "eur_dwarf_mace", "eur_dwarf_flail", "eur_dwarf_ballista", "mtw2_g_javelin",
+         "eb_short_javelin_prec", "eb_fast_short_javelin_prec", "eb_slow_short_javelin_prec"}
+places = [p for p in (_realmod.game(), _realmod.mods() / "Divide_and_Conquer_EUR") if (p / "data" / "animations" / "skeletons.dat").is_file()]
+if not places:
+    print("  SKIPPED: no installed packs")
+for place in places:
+    packs = animpack.for_data(place / "data")
+    odd, seen = {}, 0
+    for e in packs.skels.entries:
+        seen += 1
+        gone = names(N.missing(i for i, _s in packs.skeleton(e.name).filled()), N.CRASH)
+        if gone and e.name.lower() not in KNOWN:
+            odd[e.name] = sorted(gone)
+    check(f"{place.name}: {seen} skeletons, none breaks a rule but the known gaps {odd or ''}", not odd)
+
+print(f"\n{sum(ok)}/{len(ok)} checks passed")
+sys.exit(0 if all(ok) else 1)

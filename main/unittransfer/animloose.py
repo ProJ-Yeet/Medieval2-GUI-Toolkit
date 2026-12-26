@@ -610,6 +610,51 @@ def replace_block(text: str, name: str, block: str, why: str) -> str:
     return append_blocks(text, {name: block}, why)
 
 
+def set_lines(text: str, name: str, lines: Dict[int, Optional[Tuple[str, List[str]]]]) -> Optional[str]:
+    """``descr_skeleton.txt`` with only some of type ``name``'s ``anim`` lines
+    written again (149i): ``lines`` maps a slot to its ``(path, flags)``, or to
+    None for one that is cleared. A slot with no line gets one after the
+    type's last; a cue file a line names stays named. Every other line is left
+    as it was typed. None when the file has no such type."""
+    rx = re.compile(r"^[ \t]*type[ \t]+(\S+)", re.M | re.I)
+    starts = [(m.start(), m.group(1)) for m in rx.finditer(text)]
+    at = next((i for i, (_s, n) in enumerate(starts) if n.lower() == name.lower()), None)
+    if at is None:
+        return None
+    start, end = starts[at][0], starts[at + 1][0] if at + 1 < len(starts) else len(text)
+    rows = text[start:end].splitlines(keepends=True)
+    nl = "\r\n" if rows[0].endswith("\r\n") else "\n"
+    of = {n.lower(): slot for slot in lines for n in skelslots.names(slot)}
+    out: List[str] = []
+    done, last = set(), 0
+    for row in rows:
+        w = row.split(";", 1)[0].split()
+        slot = of.get(w[1].lower()) if len(w) > 2 and w[0].lower() == "anim" else None
+        if slot is None:
+            out.append(row)
+        elif lines[slot] is not None:
+            path, flags = lines[slot]
+            # not read_flags: a line typed by hand can hold flags no number comes out of
+            cue = re.search(r"-evt\b[:\s]*(\S+)", row.split(";", 1)[0], re.I)
+            evt = cue.group(1) if cue else ""
+            if evt and not any(f.startswith("-evt") for f in flags):
+                flags = flags + [f"-evt:{evt}"]
+            out.append("\t\t".join(["anim", f"{w[1]:<32}", path] + (["\t".join(flags)] if flags else [])) + nl)
+            done.add(slot)
+        if w and w[0].lower() == "anim":
+            last = len(out)
+    if out and last and not out[last - 1].endswith("\n"):
+        out[last - 1] += nl
+    for slot in sorted(lines):
+        names = skelslots.names(slot)
+        if slot in done or lines[slot] is None or not names:
+            continue
+        path, flags = lines[slot]
+        out.insert(last, "\t\t".join(["anim", f"{names[0]:<32}", path] + (["\t".join(flags)] if flags else [])) + nl)
+        last += 1
+    return text[:start] + "".join(out) + text[end:]
+
+
 def for_port(port: "animpack.PortPlan", source_data) -> Rebuild:
     """:func:`build` for a port not yet written: the ported skeletons as the
     plan made them, their animations out of the source's pack when the port

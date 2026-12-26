@@ -1169,6 +1169,12 @@
   ],
   "ak.weapon_fixed": [
    "turn"
+  ],
+  "ak.hint_look": [
+   "turn"
+  ],
+  "ak.bones_note": [
+   "turn"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Postać może mieć po jednym akcesorium każdego typu. Nowe akcesorium zastąpi więc właśnie to.",
@@ -17420,5 +17426,106 @@
  "eng.transfer.rome_chariot_team": "RYDWAN: ciągnie go '{horse}', a w modzie docelowym nie ma takiego wierzchowca. Najpierw przenieś jednostkę, która go dosiada.",
  "eng.romeport.no_animals": "{unit} prowadzi zwierzę: {animal}. Medieval II nadal wymienia takie zwierzęta w pliku descr_animals.txt, ale nie zawiera ich modeli ani animacji, więc jednostka pozostaje w Rome.",
  "eng.romeport.no_chariots": "{unit} walczy na rydwanie. Medieval II nie zawiera rydwanów ani animacji dla ich zaprzęgu i załogi, więc jednostka pozostaje w Rome.",
- "home.rome_mod_note": "Mod do Rome. Brakujące w nim pliki są odczytywane z gry, a zmieniony tutaj plik jest w całości kopiowany do moda."
+ "home.rome_mod_note": "Mod do Rome. Brakujące w nim pliki są odczytywane z gry, a zmieniony tutaj plik jest w całości kopiowany do moda.",
+ "ak.beside_now": "Teraz · {action}",
+ "ak.clear": "Wyczyść wybrane akcje",
+ "ak.clear_note": "Jednostka przestaje wykonywać pustą akcję. Na przykład bez knockback nie można jej odepchnąć.",
+ "ak.clear_this": "Wyczyść {action}",
+ "ak.into_own": "Sam {skeleton}",
+ "ak.into_own_note": {
+  "one": "{count} model odtwarza ten szkielet i otrzyma zmianę.",
+  "few": "{count} modele odtwarzają ten szkielet i otrzymają zmianę.",
+  "many": "{count} modeli odtwarza ten szkielet i otrzyma zmianę.",
+  "other": "{count} modelu odtwarza ten szkielet i otrzyma zmianę."
+ },
+ "ak.into_point": "{entry} odtwarza nowy szkielet",
+ "ak.open_swap": "⇄ Zamień animacje",
+ "ak.slot_keys": "Ma niezapisane klatki kluczowe",
+ "ak.slot_swapped": "Zamieniono, jeszcze nie zapisano",
+ "ak.slots_find": "Znajdź akcję",
+ "ak.swap_drop": "Cofnij tę zamianę",
+ "ak.swap_empty": "nic",
+ "ak.swap_into": "Zapisz w",
+ "ak.swap_new": "Nowy",
+ "ak.swap_no_packs": "Ten mod nie ma własnych pakietów animacji, w których można zapisać zmiany. Zamknij to okno i kliknij \"Nadaj temu modowi własne pakiety animacji\" w panelu Animacja.",
+ "ak.swap_now": "Teraz",
+ "ak.swap_other_skel": "Wybierz inny szkielet",
+ "ak.swap_pick_skel": "Wybierz szkielet, z którego chcesz pobrać animację.",
+ "ak.swap_put": "Zamień {action}",
+ "ak.swap_rome": "Nie można jeszcze tutaj zmieniać szkieletów z Rome.",
+ "ak.swap_take": "Najpierw zmień ją za pomocą klatek kluczowych",
+ "ak.swap_take_title": "Otwiera nową animację z Twoimi klatkami kluczowymi, aby można ją zmienić przed zapisaniem w tej akcji",
+ "ak.swap_with": "Zamień {action} na",
+ "ak.swap_write": {
+  "one": "Zapisz {count} zmianę",
+  "few": "Zapisz {count} zmiany",
+  "many": "Zapisz {count} zmian",
+  "other": "Zapisz {count} zmiany"
+ },
+ "ak.swap_written": "Zapisano w {name}. Zmianę można cofnąć w dzienniku.",
+ "ak.swaps": {
+  "one": "{count} zamiana do zapisania",
+  "few": "{count} zamiany do zapisania",
+  "many": "{count} zamian do zapisania",
+  "other": "{count} zamiany do zapisania"
+ },
+ "ak.tab_keys": "Klatki kluczowe",
+ "ak.tab_swap": "Zamień",
+ "ak.tab_swap_title": "Wstaw animację innego szkieletu do jednej z akcji tego szkieletu i odtwórz obie obok siebie",
+ "ak.taken": "To nowa animacja. Możesz ją zmienić, a potem zapisać.",
+ "eng.animkit.no_type_to_keep": "descr_skeleton.txt nie zawiera typu {name}, więc przebudowa pakietów nie zachowa tych zmian",
+ "ak.swap_bones": "Kości",
+ "ak.bones_paired": "{n} dopasowanych według kształtu",
+ "ak.bones_rest": "{n} w spoczynku",
+ "ak.bone_rests": "brak, pozostaje w spoczynku",
+ "ak.show_has": "Posiadane akcje",
+ "ak.show_all": "Pokaż też puste",
+ "ak.show_missing": "Pokaż tylko brakujące",
+ "ak.needs_ok": "Wszystkie akcje wymagane przez grę są dostępne",
+ "ak.needs_none": "Nie brakuje żadnej akcji wymaganej przez grę.",
+ "ak.needs_crash": {
+  "one": "Brak {count} akcji może spowodować awarię gry",
+  "few": "Brak {count} akcji może spowodować awarię gry",
+  "many": "Brak {count} akcji może spowodować awarię gry",
+  "other": "Brak {count} akcji może spowodować awarię gry"
+ },
+ "ak.needs_need": {
+  "one": "Brak {count} akcji sprawia, że jednostka ślizga się lub stoi w miejscu",
+  "few": "Brak {count} akcji sprawia, że jednostka ślizga się lub stoi w miejscu",
+  "many": "Brak {count} akcji sprawia, że jednostka ślizga się lub stoi w miejscu",
+  "other": "Brak {count} akcji sprawia, że jednostka ślizga się lub stoi w miejscu"
+ },
+ "ak.slot_must": "Tę akcję trzeba zachować: bez niej {why}.",
+ "ak.swap_all": {
+  "one": "⇄ Weź {count} akcję z listy",
+  "few": "⇄ Weź wszystkie {count} akcje z listy",
+  "many": "⇄ Weź wszystkie {count} akcji z listy",
+  "other": "⇄ Weź wszystkie {count} akcji z listy"
+ },
+ "ak.swap_all_title": "Wstawia każdą akcję z tej listy do akcji o tej samej nazwie. Wpisz tekst w polu powyżej, aby skrócić listę",
+ "eng.animkit.bones_paired": "kości o innych nazwach dopasowane do siebie ({n}): {pairs}",
+ "eng.animkit.slot_is_essential": "Akcja {action} byłaby pusta: {why}",
+ "eng.animkit.slot_was_missing": "Akcja {action} jest pusta, tak jak wcześniej: {why}",
+ "eng.slotneeds.blocked": "gra ulega awarii, gdy przeciwnik blokuje ten cios",
+ "eng.slotneeds.blow": "gra ulega awarii, gdy jednostka zadaje ten cios",
+ "eng.slotneeds.brace": "gra ulega awarii, gdy jednostka porusza się w formacji obronnej",
+ "eng.slotneeds.charge": "gra ulega awarii, gdy jednostka szarżuje",
+ "eng.slotneeds.climb": "gra ulega awarii, gdy jednostka korzysta z drabiny",
+ "eng.slotneeds.core": "gra ulega awarii, gdy tylko jednostka się pojawi",
+ "eng.slotneeds.crew": "gra ulega awarii, gdy załoga porusza machiną",
+ "eng.slotneeds.fight": "gra ulega awarii, gdy jednostka porusza się w postawie bojowej",
+ "eng.slotneeds.missile": "gra ulega awarii, gdy jednostka strzela",
+ "eng.slotneeds.need": "jednostka ślizga się lub stoi w miejscu zamiast wykonać tę akcję",
+ "eng.slotneeds.run": "gra ulega awarii, gdy jednostka biegnie",
+ "eng.slotneeds.stance": "gra ulega awarii, gdy jednostka rusza z tej postawy",
+ "eng.slotneeds.swim": "gra ulega awarii, gdy jednostka pływa",
+ "eng.slotneeds.walk": "gra ulega awarii, gdy jednostka idzie",
+ "eng.animkit.not_rebuildable": "pakiety zapisano, ale bez plików potrzebnych do ich przebudowy: {why}",
+ "ak.hint_look": "Przeciągnij, aby obrócić widok. Użyj kółka, aby powiększyć, a prawego przycisku myszy, aby przesunąć.",
+ "ak.bones_note": "Po lewej kość z {mine}. Po prawej kość z {other}, która nią porusza. Kości o innych nazwach dopasowano według położenia w ciele; wybierz inną, jeśli któraś jest błędna.",
+ "ak.link_both": "🔗 Razem",
+ "ak.link_apart": "Osobno",
+ "ak.link_title": "Razem obie animacje grają, zatrzymują się i przewijają jednocześnie. Kliknij, aby odtwarzać każdą osobno, na własnej osi czasu",
+ "ak.step_back": "Klatka wstecz",
+ "ak.step_on": "Klatka naprzód"
 }

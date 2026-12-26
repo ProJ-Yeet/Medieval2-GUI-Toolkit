@@ -45,7 +45,7 @@ import struct
 from pathlib import Path
 from typing import List, Optional, Sequence
 
-from . import animpack, casanim, skelslots
+from . import animpack, casanim, skelslots, slotneeds
 from . import i18n as _i18n
 
 #: An event's type, as descr_skeleton.txt's event files use them.
@@ -127,6 +127,7 @@ def skeleton_view(data_dir, name: str, packs: Optional[animpack.Packs],
             rows.append(row)
     return {"skeleton": name, "packed": True, "bones": len(sk.bones),
             "speeds": [round(v, 3) for v in sk.speeds], "actions": rows,
+            "needs": None if sk.rome else slotneeds.view(i for i, _s in sk.filled()),
             "playable": sum(1 for r in rows if r["playable"])}
 
 

@@ -975,6 +975,12 @@
   ],
   "ak.hint_ring": [
    "turn"
+  ],
+  "ak.hint_look": [
+   "turn"
+  ],
+  "ak.bones_note": [
+   "turn"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personnage détient un accessoire par type ; c’est donc celui que remplace un nouvel accessoire",
@@ -16725,5 +16731,100 @@
  "eng.transfer.rome_chariot_team": "CHAR : il est tiré par '{horse}', une monture absente du mod de destination. Transférez d'abord une unité qui la monte.",
  "eng.romeport.no_animals": "{unit} mène {animal}. Medieval II mentionne encore ces animaux dans descr_animals.txt, mais ne fournit ni modèle ni animation. L'unité reste donc dans Rome.",
  "eng.romeport.no_chariots": "{unit} combat sur des chars. Medieval II ne fournit ni char ni animation pour son attelage ou son équipage. L'unité reste donc dans Rome.",
- "home.rome_mod_note": "Un mod de Rome. Les fichiers qu'il ne fournit pas sont lus dans le jeu, et tout fichier modifié ici y est copié en entier."
+ "home.rome_mod_note": "Un mod de Rome. Les fichiers qu'il ne fournit pas sont lus dans le jeu, et tout fichier modifié ici y est copié en entier.",
+ "ak.beside_now": "Maintenant · {action}",
+ "ak.clear": "Vider certaines actions",
+ "ak.clear_note": "L'unité n'effectue plus une action vide. Par exemple, sans knockback, elle ne peut pas être repoussée.",
+ "ak.clear_this": "Vider {action}",
+ "ak.hint_look": "Faites glisser pour tourner la vue, utilisez la molette pour zoomer et le bouton droit pour déplacer.",
+ "ak.into_own": "{skeleton} lui-même",
+ "ak.into_own_note": {
+  "one": "{count} modèle joue ce squelette et reçoit la modification.",
+  "many": "{count} modèles jouent ce squelette et reçoivent la modification.",
+  "other": "{count} modèles jouent ce squelette et reçoivent la modification."
+ },
+ "ak.into_point": "{entry} joue le nouveau squelette",
+ "ak.open_swap": "⇄ Remplacer les animations",
+ "ak.slot_keys": "Contient des clés non enregistrées",
+ "ak.slot_swapped": "Remplacé, pas encore écrit",
+ "ak.slots_find": "Rechercher une action",
+ "ak.swap_drop": "Annuler ce remplacement",
+ "ak.swap_empty": "rien",
+ "ak.swap_into": "Écrire dans",
+ "ak.swap_new": "Nouveau",
+ "ak.swap_no_packs": "Ce mod n'a pas ses propres packs d'animations où écrire. Fermez cette fenêtre et cliquez sur \"Donner à ce mod ses propres packs d'animation\" dans le panneau Animation.",
+ "ak.swap_now": "Maintenant",
+ "ak.swap_other_skel": "Choisir un autre squelette",
+ "ak.swap_pick_skel": "Choisissez le squelette dont vous voulez prendre une animation.",
+ "ak.swap_put": "Remplacer {action}",
+ "ak.swap_rome": "Les squelettes de Rome ne peuvent pas encore être modifiés ici.",
+ "ak.swap_take": "Modifiez-la d'abord avec les images clés",
+ "ak.swap_take_title": "Ouvre la nouvelle animation avec vos images clés, pour la modifier avant de l'enregistrer dans cette action",
+ "ak.swap_with": "Remplacer {action} par",
+ "ak.swap_write": {
+  "one": "Écrire {count} modification",
+  "many": "Écrire {count} modifications",
+  "other": "Écrire {count} modifications"
+ },
+ "ak.swap_written": "Écrit dans {name}. Le journal permet d'annuler.",
+ "ak.swaps": {
+  "one": "{count} remplacement à écrire",
+  "many": "{count} remplacements à écrire",
+  "other": "{count} remplacements à écrire"
+ },
+ "ak.tab_keys": "Images clés",
+ "ak.tab_swap": "Remplacer",
+ "ak.tab_swap_title": "Placez une animation d'un autre squelette dans une de ses actions et faites jouer les deux côte à côte",
+ "ak.taken": "Voici la nouvelle animation. Modifiez-la si vous le souhaitez, puis enregistrez-la.",
+ "eng.animkit.no_type_to_keep": "descr_skeleton.txt ne contient pas le type {name} ; une reconstruction des packs ne conserverait donc pas ces modifications",
+ "ak.swap_bones": "Os",
+ "ak.bones_paired": "{n} associés par leur forme",
+ "ak.bones_rest": "{n} au repos",
+ "ak.bone_rests": "aucun, il reste au repos",
+ "ak.show_has": "Actions présentes",
+ "ak.show_all": "Les vides aussi",
+ "ak.show_missing": "Seulement celles qui manquent",
+ "ak.needs_ok": "Toutes les actions requises par le jeu sont présentes",
+ "ak.needs_none": "Aucune action requise par le jeu ne manque.",
+ "ak.needs_crash": {
+  "one": "{count} action manquante peut faire planter le jeu",
+  "many": "{count} actions manquantes peuvent faire planter le jeu",
+  "other": "{count} actions manquantes peuvent faire planter le jeu"
+ },
+ "ak.needs_need": {
+  "one": "{count} action manquante fait glisser l'unité ou la laisse immobile",
+  "many": "{count} actions manquantes font glisser l'unité ou la laissent immobile",
+  "other": "{count} actions manquantes font glisser l'unité ou la laissent immobile"
+ },
+ "ak.slot_must": "Cette action doit être conservée : sans elle, {why}.",
+ "ak.swap_all": {
+  "one": "⇄ Reprendre la {count} action listée",
+  "many": "⇄ Reprendre les {count} actions listées",
+  "other": "⇄ Reprendre les {count} actions listées"
+ },
+ "ak.swap_all_title": "Place chaque action de cette liste dans l'action de même nom. Saisissez du texte dans le champ ci-dessus pour en afficher moins",
+ "eng.animkit.bones_paired": "{n} os y portent un autre nom et ont été associés : {pairs}",
+ "eng.animkit.slot_is_essential": "{action} serait vide : {why}",
+ "eng.animkit.slot_was_missing": "{action} est vide, comme auparavant : {why}",
+ "eng.slotneeds.blocked": "le jeu plante quand l'ennemi bloque ce coup",
+ "eng.slotneeds.blow": "le jeu plante quand l'unité porte ce coup",
+ "eng.slotneeds.brace": "le jeu plante quand l'unité se déplace en formation défensive",
+ "eng.slotneeds.charge": "le jeu plante quand l'unité charge",
+ "eng.slotneeds.climb": "le jeu plante quand l'unité utilise une échelle",
+ "eng.slotneeds.core": "le jeu plante dès que l'unité apparaît",
+ "eng.slotneeds.crew": "le jeu plante quand l'équipage déplace son engin",
+ "eng.slotneeds.fight": "le jeu plante quand l'unité se déplace en position de combat",
+ "eng.slotneeds.missile": "le jeu plante quand l'unité tire",
+ "eng.slotneeds.need": "l'unité glisse ou reste immobile au lieu de faire cette action",
+ "eng.slotneeds.run": "le jeu plante quand l'unité court",
+ "eng.slotneeds.stance": "le jeu plante quand l'unité part de cette position",
+ "eng.slotneeds.swim": "le jeu plante quand l'unité nage",
+ "eng.slotneeds.walk": "le jeu plante quand l'unité marche",
+ "eng.animkit.not_rebuildable": "les packs sont écrits, mais pas les fichiers nécessaires à leur reconstruction : {why}",
+ "ak.bones_note": "À gauche, un os de {mine}. À droite, l'os de {other} qui le fait bouger. Les os portant d'autres noms sont associés selon leur emplacement dans le corps ; choisissez-en un autre si l'association est incorrecte.",
+ "ak.link_both": "🔗 Ensemble",
+ "ak.link_apart": "Séparément",
+ "ak.link_title": "Ensemble, les deux jouent, s'arrêtent et avancent comme une seule. Cliquez pour jouer chacune à part, avec sa propre chronologie",
+ "ak.step_back": "Une frame en arrière",
+ "ak.step_on": "Une frame en avant"
 }

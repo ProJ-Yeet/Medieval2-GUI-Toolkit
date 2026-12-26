@@ -466,7 +466,7 @@ function v3AnimListHtml(){
 
 function v3AnimPanel(){
   v3AnimPanelBody();
-  if(v3 && v3.host === 'akV3') akMountSeen();          // 149f: the keyframe editor shows the mount's part itself
+  if(v3 && v3.host === 'akV3'){ akMountSeen(); akSwapPaint(); }          // 149f, 149i: the keyframe editor shows the mount's part and the kit's itself
   const host = document.getElementById('v3anim');
   if(host && v3IsFolder() && v3.anim) host.insertAdjacentHTML('afterbegin', v3AnimFolderBar());
 }
@@ -1006,11 +1006,13 @@ function v3AnimStep(){
   const a = v3 && v3.anim;
   if(!a || !a.data || !v3.gl || !v3.geo || !v3.geo.skinned) return;
   const now = performance.now();
+  const went = (now - (a.last || now)) / 1000 * a.speed;
   if(a.playing){
-    a.t += (now - (a.last || now)) / 1000 * a.speed;
+    a.t += went;
     a.dirty = true;
   }
   a.last = now;
+  if(v3.host === 'akV3') akClocks(went);               // 149l: the two beside each other
   const g = v3.geo;
   // a repaint of the viewer builds a new canvas and new buffers holding the
   // bind pose, so a paused pose has to be written into them again
@@ -1054,6 +1056,7 @@ function v3AnimStep(){
   a.bonePts = pose.map(b => b.p.map((v, k) => v + shift[k]));
   a.boneRot = pose.map(b => b.m);
   if(v3.host === 'akV3') akFollow();
+  if(v3.host === 'akV3') akBesideStep(g, root);
   if(v3.line) v3LineStep(pose, shift, !!root);
   v3AnimTwinStep(g);
   const gl = v3.gl;
@@ -1133,6 +1136,7 @@ function v3AnimExtras(){
   if(c && m && m.on && m.data && c.xs) out.push(...c.xs);
   const t = a.twin;
   if(t && t.x && t.x.pos && t.data && !a.seqOn && !(m && m.on) && !v3.line) out.push(t.x);
+  if(v3.host === 'akV3') out.push(...akBesideXs());
   return out;
 }
 
@@ -1295,15 +1299,18 @@ async function v3AnimMountAction(){
     if(d.error){ m.data = null; m.note = d.error; return v3AnimPanel(); }
     got.push(d);
   }
-  m.row = picks[0].row; m.same = picks.every(p => p.same);
-  m.data = got[0]; m.seqData = a.seqOn ? got : null;
-  m.bind = v3aBind(got[0]);
-  m.travel = a.seqOn ? null : v3aTravel(got[0]);
-  const bm = v3aBoneMap(m.x.geo.bones, got[0]);
-  m.map = bm.map;
-  m.hub = got[0].bones.findIndex(b => b.parent === 0);
-  a.dirty = true;
+  v3AnimMountTake(m, picks[0].row, got[0], a.seqOn ? got : null);
+  m.same = picks.every(p => p.same);
   v3AnimPanel();
+}
+function v3AnimMountTake(m, row, data, seq){
+  m.row = row; m.same = true;
+  m.data = data; m.seqData = seq || null;
+  m.bind = v3aBind(data);
+  m.travel = seq ? null : v3aTravel(data);
+  m.map = v3aBoneMap(m.x.geo.bones, data).map;
+  m.hub = data.bones.findIndex(b => b.parent === 0);
+  v3.anim.dirty = true;
 }
 
 /* Pose and skin the mount at the rider's clock, and hand back its root bone's
@@ -1909,6 +1916,10 @@ async function v3AnimPortApply(){
    kit is one job and one Undo. */
 function v3AnimKitHtml(){
   const a = v3.anim, L = a.list, sk = v3AnimSk();
+  if(v3.host === 'akV3') return '';                    // akswap.js shows it
+  // 149i: the Animations tab has the whole screen for it
+  if(v3.host === AT_HOST && v3AnimPackable(v3AnimRow(a.key)))
+    return `<div class="v3btns"><button onclick="akOpenEditor('swap')" title="${ttA('ak.tab_swap_title')}">${tt('ak.open_swap')}</button></div>`;
   if(!L || !L.packs || L.packs === 'vanilla' || v3.cas || !sk || !sk.packed) return '';
   const k = a.kit;
   if(!k || k.base !== a.skel)
@@ -1987,9 +1998,11 @@ function v3AnimKitHtml(){
   </div>`;
 }
 
+/* The skeleton a kit is made from: the one shown, in the keyframe editor the one in hand. */
+const v3AnimKitSk = () => v3.host === 'akV3' ? AK.sk : v3AnimSk();
 async function v3AnimKitOpen(){
-  const a = v3.anim;
-  a.kit = {base: a.skel, name: a.skel + '_kit', changes: [], slotNames: null, plan: null, msg: '', bad: false, busy: false,
+  const a = v3.anim, skel = v3.host === 'akV3' ? AK.skel : a.skel;
+  a.kit = {base: skel, name: skel + '_kit', changes: [], slotNames: null, plan: null, msg: '', bad: false, busy: false,
            target: '', kitNames: [], point: '', baseBones: [],
            add: v3AnimKitAddNew()};
   const k = a.kit, mod = v3AnimMod();
@@ -2053,7 +2066,7 @@ async function v3AnimKitAdd(key, v){
       if(d.mod === v3AnimMod() && d.names && d.names.includes(k.base)) return v3AnimKitAdd('skel', k.base);
     }
   }else if(key === 'skel'){
-    d.skel = v; d.slots = null; d.src = ''; d.fromBones = []; d.pairs = {};
+    d.skel = v; d.slots = null; d.src = ''; d.fromBones = []; d.pairs = {}; d.still = [];
     if(v){
       v3AnimPanel();
       try{
@@ -2081,7 +2094,7 @@ function v3AnimKitChange(){
   const n = v => v === '' || v == null || isNaN(+v) ? null : +v;
   const lo = n(d.turnLo), hi = n(d.turnHi);
   return {slot: +d.slot, clear: false, label, source: d.mod === v3AnimMod() ? '' : d.mod, skeleton: d.skel,
-          source_slot: +d.src, source_label: src.action || String(d.src), bone_map: Object.assign({}, d.pairs),
+          source_slot: +d.src, source_label: src.action || String(d.src), bone_map: Object.assign({}, d.pairs), still: (d.still || []).slice(),
           impact_frame: n(d.impact), turn: lo != null || hi != null ? [lo != null ? lo : -180, hi != null ? hi : 180] : null};
 }
 
@@ -2097,10 +2110,12 @@ function v3AnimKitPush(){
    a "cleared" row (replacing a change to the same slot), so any can still be
    taken out before writing. */
 function v3AnimKitClearMany(slots){
-  const k = v3.anim.kit, sk = v3AnimSk();
+  const k = v3.anim.kit, sk = v3AnimKitSk();
   const filled = new Set(((sk && sk.actions) || []).filter(r => r.slot != null).map(r => r.slot));
   const label = s => ((k.slotNames || []).find(x => x.slot === s) || {}).label || String(s);
-  const add = slots.filter(s => filled.has(s) && label(s) !== 'default');
+  // what the game cannot do without stays (slotneeds.py)
+  const must = ((sk && sk.needs) || {}).required || {};
+  const add = slots.filter(s => filled.has(s) && label(s) !== 'default' && !must[s]);
   if(!add.length){ k.msg = tt('v3kit.clear_none',{skeleton:k.target || k.base}); k.bad = true; return v3AnimPanel(); }
   k.changes = k.changes.filter(c => !add.includes(c.slot))
     .concat(add.map(s => ({slot: s, clear: true, label: label(s), bone_map: {}})));
@@ -2121,7 +2136,7 @@ function v3AnimKitPreset(id){
 /* Every slot the base fills whose name holds the group text. Typing only
    updates the button under it, never the box being typed in. */
 function v3AnimKitGroupSlots(){
-  const k = v3.anim.kit, sk = v3AnimSk(), q = (k.group || '').trim().toLowerCase();
+  const k = v3.anim.kit, sk = v3AnimKitSk(), q = (k.group || '').trim().toLowerCase();
   if(!q) return [];
   const filled = new Set(((sk && sk.actions) || []).filter(r => r.slot != null).map(r => r.slot));
   return (k.slotNames || []).filter(s => filled.has(s.slot) && s.label !== 'default'
@@ -2170,9 +2185,9 @@ async function v3AnimKitPreview(i){
 function v3AnimKitBody(){
   const k = v3.anim.kit;
   return {mod: v3AnimMod(), base: k.target || k.base, name: k.target || k.name, keep_rebuildable: true,
-          extend: !!k.target, entry: k.point ? v3.entry : '', entry_skeleton: k.point || '',
+          extend: !!k.target, entry: k.point ? k.entry || v3.entry : '', entry_skeleton: k.point || '',
           changes: k.changes.map(c => ({slot: c.slot, clear: c.clear, source: c.source || '', skeleton: c.skeleton || '',
-                                        source_slot: c.source_slot, bone_map: c.bone_map,
+                                        source_slot: c.source_slot, bone_map: c.bone_map, still: c.still || [],
                                         impact_frame: c.impact_frame, turn: c.turn}))};
 }
 
@@ -2186,10 +2201,10 @@ async function v3AnimKitPlan(){
   v3AnimPanel();
 }
 
-async function v3AnimKitApply(){
+async function v3AnimKitApply(more){
   const k = v3.anim.kit;
-  if(!confirm(k.target ? tt('v3kit.confirm_add',{name:k.target,mod:v3AnimMod(),n:k.changes.length})
-                        : tt('v3kit.confirm',{name:k.name,base:k.base,mod:v3AnimMod(),n:k.changes.length}))) return;
+  if(!confirm((k.target ? tt('v3kit.confirm_add',{name:k.target,mod:v3AnimMod(),n:k.changes.length})
+                        : tt('v3kit.confirm',{name:k.name,base:k.base,mod:v3AnimMod(),n:k.changes.length})) + (more || ''))) return;
   k.busy = true; k.msg = tt('common.writing'); v3AnimPanel();
   let w;
   try{ w = await api.post('/api/model/skeleton/kit_apply', v3AnimKitBody()); }
@@ -2200,6 +2215,7 @@ async function v3AnimKitApply(){
   k.plan = null; k.msg = tt('v3kit.written',{name:w.name}); k.bad = false;
   if(!k.target && w.name && !k.kitNames.includes(w.name)) k.kitNames.push(w.name);
   v3AnimPanel();
+  return w;
 }
 
 

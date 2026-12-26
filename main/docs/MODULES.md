@@ -164,12 +164,14 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 | `animimport.py` | Animations from other tools onto a battle skeleton (Phase 128d) |
 | `animkit.py` | Kitbash a skeleton: a new one made from a base, slots taken from others, slots cleared |
 | `animloose.py` | Keep a ported mod rebuildable: loose `.cas` files and `descr_skeleton.txt` (Phase 84) |
+| `animmatch.py` | Which bone of one skeleton is which of another's, and an action carried across (Phase 149i) |
 | `animpack.py` | The battle animation packs, read without unpacking them (Phase 77) |
 | `animproj.py` | The keyframe editor's projects (Phase 149g): its keys kept as files |
 | `animslot.py` | Animations on their own: one slot of a mod's pack written, and a skeleton ported alone (Phase 86) |
 | `animview.py` | Every animation a model has, for the Models viewer, straight from the packs (Phase 80) |
 | `packdupes.py` | Duplicate animations in a mod's packs: compared, chosen, merged (101h) |
 | `packhouse.py` | Pack housekeeping: what a mod's animation packs hold that nothing plays, and a compacted pack (Phase 85) |
+| `slotneeds.py` | The action slots a skeleton cannot do without (Phase 149i) |
 
 ## Armory Studio
 
@@ -327,6 +329,7 @@ Plain scripts sharing one global scope, loaded in the order `web/index.html` lis
 |---|---|
 | `akcore.js` | The keyframe editor's arithmetic (Phase 149a): keys on a skeleton's bones, the frames between them filled in, and the limbs' IK |
 | `akedit.js` | The keyframe editor (Phase 149b): a battle animation posed by hand |
+| `akswap.js` | The kitbasher in the keyframe editor (Phase 149i): the skeleton's slots on the left, and another skeleton's animation put in one of them |
 | `ancillaries.js` | Ancillaries mode: export_descr_ancillaries.txt, both halves |
 | `animtab.js` | The Animations tab of the Models editor (2026-12-09, on the user's word: "turn our animation editor into a new submenu inside models editor") |
 | `applog.js` | What the page did, for a problem report (the tester's notes on Armory Studio: "a detailed log system, a button to send it directly to you, with a box to write notes in") |

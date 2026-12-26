@@ -311,7 +311,7 @@ def _arc(u, v):
     return tuple(x / n for x in q)
 
 
-def fit_rest(anim: casanim.Animation, rest: Dict[str, Tuple[float, float, float]]) -> int:
+def fit_rest(anim: casanim.Animation, rest: Dict[str, Tuple[float, float, float]], most: float = 45) -> int:
     """``anim``'s rotations (carried by :func:`onto` onto another skeleton of
     the same bone names) turned so each bone's limb points where ``src``'s
     does, not where the same turn sends this skeleton's: a troll's arms rest
@@ -320,7 +320,8 @@ def fit_rest(anim: casanim.Animation, rest: Dict[str, Tuple[float, float, float]
     its own rest direction to its child's in ``src``; its keys become
     ``A_parent^-1 * q * A`` and its position keys are turned by
     ``A_parent^-1``, so every bone's world turn is the source's times its own
-    ``A``. ``rest`` is the source's bone offsets by name (:func:`rest_of`).
+    ``A``. ``rest`` is the source's bone offsets by name (:func:`rest_of`);
+    a limb more than ``most`` degrees off is taken to be another kind of bone.
     Returns how many bones were turned."""
     tracks = anim.tracks
     kids: Dict[int, List[int]] = {}
@@ -340,7 +341,7 @@ def fit_rest(anim: casanim.Animation, rest: Dict[str, Tuple[float, float, float]
         if math.hypot(*d) < 0.03 or math.hypot(*m) < 0.03:
             continue
         q = _arc(d, m)
-        if q is not None and 2 * math.degrees(math.acos(min(1.0, abs(q[3])))) < 45:
+        if q is not None and 2 * math.degrees(math.acos(min(1.0, abs(q[3])))) < most:
             turn[i] = q
     if not turn:
         return 0

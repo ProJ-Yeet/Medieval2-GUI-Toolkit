@@ -1289,6 +1289,12 @@
   ],
   "ak.weapon_fixed": [
    "turn"
+  ],
+  "ak.hint_look": [
+   "turn"
+  ],
+  "ak.bones_note": [
+   "turn"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Ein Charakter hat pro Typ ein Gefolgsmitglied; das ist also das, was ein neues ersetzt",
@@ -16554,5 +16560,94 @@
  "eng.transfer.rome_chariot_team": "STREITWAGEN: Er wird von „{horse}“ gezogen, doch im Ziel gibt es kein Reittier dieser Art. Übernehmen Sie zuerst eine Einheit, die es reitet.",
  "eng.romeport.no_animals": "{unit} führt {animal}. Medieval II führt solche Tiere noch in descr_animals.txt auf, liefert aber weder Modell noch Bewegungen dafür. Daher bleibt die Einheit in Rome.",
  "eng.romeport.no_chariots": "{unit} kämpft von Streitwagen aus. Medieval II liefert weder Streitwagen noch Bewegungen für Gespann oder Besatzung. Daher bleibt die Einheit in Rome.",
- "home.rome_mod_note": "Ein Mod für Rome. Was er nicht mitliefert, wird aus dem Spiel gelesen. Eine hier geänderte Datei wird vollständig in den Mod übernommen."
+ "home.rome_mod_note": "Ein Mod für Rome. Was er nicht mitliefert, wird aus dem Spiel gelesen. Eine hier geänderte Datei wird vollständig in den Mod übernommen.",
+ "ak.beside_now": "Jetzt · {action}",
+ "ak.clear": "Aktionen leeren",
+ "ak.clear_note": "Die Einheit führt eine geleerte Aktion nicht mehr aus. Ohne knockback kann sie zum Beispiel nicht zurückgestoßen werden.",
+ "ak.clear_this": "{action} leeren",
+ "ak.into_own": "{skeleton} selbst",
+ "ak.into_own_note": {
+  "one": "{count} Modell spielt dieses Skelett ab und übernimmt die Änderung.",
+  "other": "{count} Modelle spielen dieses Skelett ab und übernehmen alle die Änderung."
+ },
+ "ak.into_point": "{entry} spielt das neue Skelett ab",
+ "ak.open_swap": "⇄ Animationen tauschen",
+ "ak.slot_keys": "Nicht gespeicherte Keys vorhanden",
+ "ak.slot_swapped": "Getauscht, noch nicht geschrieben",
+ "ak.slots_find": "Aktion suchen",
+ "ak.swap_drop": "Diesen Tausch zurücknehmen",
+ "ak.swap_empty": "nichts",
+ "ak.swap_into": "Schreiben nach",
+ "ak.swap_new": "Neu",
+ "ak.swap_no_packs": "Dieses Mod hat keine eigenen Animationspakete, in die geschrieben werden kann. Schließe dieses Fenster und klicke im Animationsbereich auf \"Diesem Mod eigene Animationspakete geben\".",
+ "ak.swap_now": "Jetzt",
+ "ak.swap_other_skel": "Anderes Skelett auswählen",
+ "ak.swap_pick_skel": "Wähle das Skelett aus, von dem eine Animation übernommen werden soll.",
+ "ak.swap_put": "{action} ersetzen",
+ "ak.swap_rome": "Skelette aus Rome können hier noch nicht geändert werden.",
+ "ak.swap_take": "Zuerst mit Keyframes ändern",
+ "ak.swap_take_title": "Öffnet die neue Animation unter deinen Keys, damit du sie ändern kannst, bevor du sie in diese Aktion speicherst",
+ "ak.swap_with": "{action} tauschen mit",
+ "ak.swap_write": {
+  "one": "{count} Änderung schreiben",
+  "other": "{count} Änderungen schreiben"
+ },
+ "ak.swap_written": "In {name} geschrieben. Im Protokoll kannst du es rückgängig machen.",
+ "ak.swaps": {
+  "one": "{count} Tausch zum Schreiben",
+  "other": "{count} Tausche zum Schreiben"
+ },
+ "ak.tab_keys": "Keyframes",
+ "ak.tab_swap": "Tauschen",
+ "ak.tab_swap_title": "Setze eine Animation eines anderen Skeletts in eine Aktion dieses Skeletts ein und lass beide nebeneinander abspielen",
+ "ak.taken": "Das ist die neue Animation. Ändere sie bei Bedarf und speichere sie dann.",
+ "eng.animkit.no_type_to_keep": "descr_skeleton.txt enthält keinen Typ {name}. Bei einem Neuaufbau der Pakete blieben diese Änderungen daher nicht erhalten",
+ "ak.swap_bones": "Knochen",
+ "ak.bones_paired": "{n} nach Form zugeordnet",
+ "ak.bones_rest": "{n} in Ruhepose",
+ "ak.bone_rests": "keiner, er bleibt in Ruhepose",
+ "ak.show_has": "Aktionen mit Animation",
+ "ak.show_all": "Auch leere Aktionen",
+ "ak.show_missing": "Nur fehlende Aktionen",
+ "ak.needs_ok": "Alle Aktionen, die das Spiel braucht, sind vorhanden",
+ "ak.needs_none": "Es fehlt keine Aktion, die das Spiel braucht.",
+ "ak.needs_crash": {
+  "one": "{count} fehlende Aktion kann zum Absturz des Spiels führen",
+  "other": "{count} fehlende Aktionen können zum Absturz des Spiels führen"
+ },
+ "ak.needs_need": {
+  "one": "{count} fehlende Aktion lässt die Einheit rutschen oder stillstehen",
+  "other": "{count} fehlende Aktionen lassen die Einheit rutschen oder stillstehen"
+ },
+ "ak.slot_must": "Diese Aktion muss bleiben: ohne sie {why}.",
+ "ak.swap_all": {
+  "one": "⇄ Die {count} aufgeführte Aktion übernehmen",
+  "other": "⇄ Alle {count} aufgeführten Aktionen übernehmen"
+ },
+ "ak.swap_all_title": "Übernimmt jede Aktion in dieser Liste in die gleichnamige Aktion. Gib oben Text ein, um die Liste zu verkürzen",
+ "eng.animkit.bones_paired": "{n} Knochen mit anderem Namen wurden zugeordnet: {pairs}",
+ "eng.animkit.slot_is_essential": "{action} wäre leer: {why}",
+ "eng.animkit.slot_was_missing": "{action} ist wie zuvor leer: {why}",
+ "eng.slotneeds.blocked": "das Spiel stürzt ab, wenn der Gegner diesen Schlag blockt",
+ "eng.slotneeds.blow": "das Spiel stürzt ab, wenn die Einheit diesen Schlag ausführt",
+ "eng.slotneeds.brace": "das Spiel stürzt ab, wenn sich die Einheit in Abwehrformation bewegt",
+ "eng.slotneeds.climb": "das Spiel stürzt ab, wenn die Einheit eine Leiter benutzt",
+ "eng.slotneeds.core": "das Spiel stürzt ab, sobald die Einheit erscheint",
+ "eng.slotneeds.crew": "das Spiel stürzt ab, wenn die Besatzung ihre Belagerungsmaschine bewegt",
+ "eng.slotneeds.fight": "das Spiel stürzt ab, wenn sich die Einheit in Kampfstellung bewegt",
+ "eng.slotneeds.missile": "das Spiel stürzt ab, wenn die Einheit schießt",
+ "eng.slotneeds.need": "die Einheit rutscht oder steht still, statt diese Aktion auszuführen",
+ "eng.slotneeds.run": "das Spiel stürzt ab, wenn die Einheit rennt",
+ "eng.slotneeds.stance": "das Spiel stürzt ab, wenn die Einheit aus dieser Haltung losgeht",
+ "eng.slotneeds.swim": "das Spiel stürzt ab, wenn die Einheit schwimmt",
+ "eng.slotneeds.walk": "das Spiel stürzt ab, wenn die Einheit geht",
+ "eng.animkit.not_rebuildable": "die Packs sind geschrieben, aber nicht die Dateien, die ein Neuaufbau braucht: {why}",
+ "ak.hint_look": "Ziehen zum Drehen, Mausrad zum Zoomen, mit rechter Maustaste ziehen zum Verschieben.",
+ "ak.bones_note": "Links ein Knochen von {mine}. Rechts der Knochen von {other}, der ihn bewegt. Knochen mit anderen Namen werden nach ihrer Lage am Körper zugeordnet. Wähle einen anderen, wenn einer falsch ist.",
+ "eng.slotneeds.charge": "das Spiel stürzt ab, wenn die Einheit zum Ansturm ansetzt",
+ "ak.link_both": "🔗 Zusammen",
+ "ak.link_apart": "Getrennt",
+ "ak.link_title": "Zusammen laufen, stoppen und springen beide als eins. Klicke, um jede einzeln mit eigener Zeitleiste abzuspielen",
+ "ak.step_back": "Ein Frame zurück",
+ "ak.step_on": "Ein Frame vor"
 }

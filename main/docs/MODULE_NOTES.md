@@ -147,6 +147,12 @@ every module in [MODULES.md](MODULES.md).
   action (its clip, keys, name, Undo) goes into `akFresh`, or it is lost or shared when the
   rider and his mount change places (`akSide`). A handle's place is in the pose's own axes;
   `akDrawn` takes it to where the viewer draws it, which for a rider is where his mount carries him.
+- `web/js/akswap.js` - **before touching the kit.** It is `v3.anim.kit`, the Animation panel's
+  own, with its functions; in the keyframe editor `v3AnimPanel` repaints through `akSwapPaint`.
+- `slotneeds.py` - **before adding a rule.** A rule a shipped skeleton breaks is a wrong rule
+  until the gap is shown to be real: `tests/test_slotneeds.py` holds them against the packs.
+- `animmatch.carry` - **before changing a turn.** It works in the world, so that a bone only one
+  skeleton has costs nothing; a pair is a bone's place on the body, never its index.
 - `animedit._baked` with `keep` - **before saving a weapon's action.** Its first bone is the hand
   it hangs on, with keys of its own: it is not named in the edit and must keep moving.
 - `animloose.to_packed` - **before moving a man's hips sideways or ahead.** For every

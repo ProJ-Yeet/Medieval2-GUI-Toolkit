@@ -41,7 +41,8 @@ function renderAnimTab(){
   main.innerHTML = bmdbTabsHtml('') + `<div class="bmsplit" id="atSplit">
     <div class="bmmain">
       <div class="dbhead"><h2>${tt('animtab.title')}</h2>${atModSelHtml()}
-        <button class="primary" onclick="akOpenEditor()" title="${ttA('ak.open_title')}">${tt('ak.open')}</button></div>
+        <button class="primary" onclick="akOpenEditor()" title="${ttA('ak.open_title')}">${tt('ak.open')}</button>
+        <button onclick="akOpenEditor('swap')" title="${ttA('ak.tab_swap_title')}">${tt('ak.open_swap')}</button></div>
       ${atModNote()}
       <div class="count">${tt('animtab.intro')}</div>
       <input type="search" class="atfind" value="${esc(a.find)}" placeholder="${ttA('animtab.find')}"

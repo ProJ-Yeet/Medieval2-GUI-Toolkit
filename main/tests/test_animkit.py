@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tests import _realmod, _tmp  # noqa: E402
-from unittransfer import animkit, animpack, casanim, config, skelslots, transfer  # noqa: E402
+from unittransfer import animkit, animpack, casanim, config, skelslots, slotneeds, transfer  # noqa: E402
 from unittransfer.mod import Mod  # noqa: E402
 
 MODS = _realmod.mods()
@@ -104,7 +104,7 @@ packs = animpack.for_data(dest.data)
 spear, mace, troll = (packs.skeleton(n) for n in ("MTW2_Spear", "MTW2_Mace", "lotr_troll"))
 oth = animpack.for_data(other.data).skeleton("MTW2_Swordsman")
 filled_spear = [i for i, _s in spear.filled() if i not in (WALK, IDLE, DEFAULT)]
-CLEAR = filled_spear[0]
+CLEAR = next(i for i in filled_spear if i not in slotneeds.needed(filled_spear + [WALK, IDLE, DEFAULT]))
 TROLL = next(i for i, _s in troll.filled() if i not in (WALK, IDLE, DEFAULT, CLEAR))
 MACE_X = next(i for i, _s in mace.filled() if i not in (WALK, IDLE, DEFAULT, CLEAR, TROLL))
 OTHER = next(i for i, _s in oth.filled()
@@ -143,8 +143,10 @@ check("bone_pelvis turns as the troll's bone_E_platform did",
 nomap = animkit.plan_kit(dest, "MTW2_Spear", "Kit_Spear2",
                          [C(TROLL, skeleton="lotr_troll")], sources)
 nr = nomap.rows[0] if nomap.rows else None
-check("without the map bone_pelvis is named as holding still",
-      nr and any("bone_pelvis" in n for n in nr.notes))
+check("without the map the two are paired by where they sit, and that is said (149i)",
+      nr and any("bone_pelvis = bone_E_platform" in n for n in nr.notes) and nr.data == t.data)
+held = animkit.plan_kit(dest, "MTW2_Spear", "Kit_Spear2", [C(TROLL, skeleton="lotr_troll", still=["bone_pelvis"])]).rows[0]
+check("told to hold still, bone_pelvis does", any("bone_pelvis" in n and "hold" in n for n in held.notes) and dict(held.pairs)["bone_pelvis"] == "")
 o = rows.get(OTHER)
 check("a slot from the other mod's MTW2_Swordsman is planned, named as from there",
       o and o.data and o.source.startswith("Other:"))
@@ -312,6 +314,41 @@ check("Undo of the kit: packs, descr_skeleton.txt and the modeldb back byte for 
 r = h._anim_kit("kit_plan", {"mod": "Dest", "name": "Kit_Api2", "base": "MTW2_Spear", "entry": entry,
                              "changes": [{"slot": IDLE, "impact_frame": 2, "turn": [-20, 20]}]})
 check("kit_plan takes entry, impact_frame and turn", r.get("plan", {}).get("ok") and r["plan"]["entry"] == entry)
+
+# ---- 6b) 149i: slots of a skeleton that is no kit, swapped in place -----------------------
+print("\n6b) 149i: a skeleton of the mod's own, changed in place")
+before = shas(dest)
+EMPTY = next(i for i, _s in mace.filled() if spear.slots[i] is None and skelslots.names(i))
+was = (Path(dest.data) / "descr_skeleton.txt").read_bytes().decode("latin-1")
+p = animkit.plan_kit(dest, "", "MTW2_Spear", [C(OTHER, source="Other", skeleton="MTW2_Swordsman"), C(CLEAR, clear=True),
+                                              C(EMPTY, skeleton="MTW2_Mace")], sources, extend=True)
+check("planned, and said to be no kit", p.ok and p.extend and p.in_place)
+res = animkit.apply_kit(p)
+now = animpack.for_data(dest.data).skeleton("MTW2_Spear")
+check("the slots play what was picked, one is empty, the rest are as they were",
+      now.slots[CLEAR] is None and now.slots[EMPTY].path == mace.slots[EMPTY].path
+      and animpack._key(now.slots[OTHER].path) == animpack._key(p.rows[0].new_path)
+      and all((a and a.to_bytes()) == (b and b.to_bytes()) for n, (a, b) in enumerate(zip(now.slots, spear.slots))
+              if n not in (OTHER, CLEAR, EMPTY)))
+text = (Path(dest.data) / "descr_skeleton.txt").read_bytes().decode("latin-1")
+gone, came = [set(x.splitlines()) - set(y.splitlines()) for x, y in ((was, text), (text, was))]
+named = {n.lower() for i in (OTHER, CLEAR, EMPTY) for n in skelslots.names(i)}
+check(f"descr_skeleton.txt: only those slots' lines differ ({len(gone)} out, {len(came)} in)",
+      came and all(x.split()[1].lower() in named for x in gone | came) and any(p.rows[0].new_path in x for x in came))
+check("one loose file, the swapped animation's", len([f for f in res["files"] if f.endswith(".cas")]) == 1)
+transfer.undo(res["id"])
+check("Undo: all of it back byte for byte", shas(dest) == before)
+one = "type A\r\n\tanim\t\twalk\t\tx.cas\t-if:3 --id:-0.2,0,1\t-evt:s.evt ; mine\r\nanim run y.cas\r\n\r\ntype B\r\nanim walk z.cas"
+check("set_lines: a line's sounds stay, a cleared one goes, a new one comes after the last, another type is not touched",
+      animloose.set_lines(one, "a", {slot("walk"): ("n.cas", ["-if:5"]), slot("run"): None, IDLE: ("i.cas", [])})
+      == f"type A\r\nanim\t\t{'walk':<32}\t\tn.cas\t\t-if:5\t-evt:s.evt\r\nanim\t\t{'stand_a_idle':<32}\t\ti.cas\r\n\r\ntype B\r\nanim walk z.cas")
+check("set_lines: no such type", animloose.set_lines(one, "C", {}) is None)
+pv = animkit.preview(dest, "MTW2_Spear", C(TROLL, skeleton="lotr_troll"))
+check("a preview says which bone turns which", any("bone_pelvis" in n for n in pv.notes) and dict(pv.pairs)["bone_pelvis"].lower() == "bone_e_platform")
+gone = next(i for i in filled_spear if slotneeds.needed(filled_spear + [WALK, IDLE, DEFAULT]).get(i, ("",))[0] == "crash")
+p = animkit.plan_kit(dest, "", "MTW2_Spear", [C(gone, clear=True)], extend=True)
+check(f"an action the game cannot do without, {skelslots.label(gone)}, is not emptied, and why is said",
+      not p.ok and "crashes" in "; ".join(p.payload()["errors"]) and skelslots.label(gone) in p.payload()["errors"][0])
 
 # ---- 7) the whole pack scaled -----------------------------------------------------------
 print("\n7) every action of a skeleton scaled into a new one")
