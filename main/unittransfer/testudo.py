@@ -58,7 +58,7 @@ MOST = 63
 #: both only where the shields are
 RULES = {"eop_new": {"ai_uses_it": (1, 0, 1), "hold_light": (30, 5, 600), "hold_heavy": (60, 5, 600),
                      "clone_morale": (0, 0, 20), "clone_cavalry": (0, 0, 20)},
-         "ex": {"charge_deaths": (50, 0, 100), "melee_defence": (4, 0, 63)}}
+         "ex": {"charge_deaths": (50, 0, 100), "melee_defence": (10, 0, 63)}}
 #: an engine with a testudo of its own reads these from battle_config.xml
 EX_MARK = b"roof-only"
 

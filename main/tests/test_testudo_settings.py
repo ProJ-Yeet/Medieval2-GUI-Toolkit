@@ -173,7 +173,7 @@ XML = """<config>
 for r in (r_all, r_old):
     (r / "data" / "battle_config.xml").write_bytes(XML.replace("\n", "\r\n").encode())
 seen = {k: v["value"] for k, v in testudo.overview(Mod(r_all))["rules"]["ex"].items()}
-check(f"read from the file, or the usual {seen}", seen == {"charge_deaths": 35, "melee_defence": 4})
+check(f"read from the file, or the usual {seen}", seen == {"charge_deaths": 35, "melee_defence": 10})
 before = shas(g_all)
 rec = write(r_all, how="ex", missiles={"roof_top": 13}, rules={"charge_deaths": 60, "melee_defence": 7})
 xml = (r_all / "data" / "battle_config.xml").read_bytes().decode()
