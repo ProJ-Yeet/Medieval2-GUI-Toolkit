@@ -394,7 +394,7 @@ async function renderComposer(){
           :!cc.base_type?tt('transfer.new_unit')
           :(isReplace(cc)?tt('transfer.replaces'):tt('transfer.base'))+esc(cc.base_type)}</div></div>`;}).join('')}</div>` : '';
   // a Rome unit rides and shoots what romeUI below picks out of this mod
-  const rome=romeMod(), noRome=rome?'display:none;':'';
+  const rome=romePort(), noRome=rome?'display:none;':'';
   const hasOff=u.officers.length>0, hasMount=!!u.mount&&!rome, hasCrew=!!(u.crew&&u.crew.length);
   const proj=rome?[]:u.projectiles||[]; const hasProj=proj.length>0;
   // siege engine: descr_engines.txt entry + its skeletons/meshes/baked textures
@@ -790,6 +790,7 @@ function soundFieldset(c,u){
       ${c.sound_donor?`<button onclick="cmpSndPick('sound_donor','')" title="${ttA('transfer.unlock_the_accent_and_class_filters')}">✕</button>`:''}
     </div>`:''}
     ${locked?`<div class="sndlocked count">${tt('transfer.s_sounds_are_copied_to_in',{name:esc(d.name),x:esc(c.new_type||u.type),accent:esc(d.accent),cls:esc(d.cls),why:esc(why)})}</div>`:''}`;
+  if(romeMod(state.dst)) return '';            // Rome plays its voices from a file its own tools build
   return `<fieldset><legend>${tt('transfer.voice_sound')}</legend>
     <div class="sndopt">
       ${isReplace(c)
@@ -799,7 +800,7 @@ function soundFieldset(c,u){
       ${radio('unit',tt('transfer.use_another_units_sound'),
               isReplace(c)?tt('transfer.copy_another_units_barks_over_it')
                           :tt('transfer.take_the_voice_from_a_different'))}
-      ${romeMod()?'':radio('own',tt('transfer.use_its_own_voice'),tt('transfer.its_name_call_and_barks'))}
+      ${romePort()?'':radio('own',tt('transfer.use_its_own_voice'),tt('transfer.its_name_call_and_barks'))}
       ${radio('none',tt('transfer.dont_import_sound'),isReplace(c)
               ?tt('transfer.same_as_keeping_it')
               :tt('transfer.use_the_classs_generic_barks'))}
@@ -859,7 +860,7 @@ async function loadFields(type){
   const impMount=c.import_mount_with_base!==false;
   const impOff=c.import_officers_with_base!==false;
   // a Rome unit's lines are the ones it arrives with, so they follow the picks made for it
-  const rome=romeMod()?`&rome=${enc(JSON.stringify(c.rome||{}))}`:'';
+  const rome=romePort()?`&rome=${enc(JSON.stringify(c.rome||{}))}`:'';
   const key=c.base_type
     ?[modeOf(c),c.base_type,...froms.map(k=>c[k]||'source'),impMount,impOff].join('|')+rome:rome;
   if(!c._fields || c._fieldsKey!==key){
@@ -1406,7 +1407,8 @@ async function reenableLimit(mod){
 }
 
 /* ---------- asset (texture/mesh) conflict resolver ---------- */
-const modFolderName=()=>'unit_models/'+(state.src||'').replace(/[^A-Za-z0-9._-]+/g,'_').replace(/^_+|_+$/g,'');
+const modelsDir=()=>romeMod()?'models_unit':'unit_models';
+const modFolderName=()=>modelsDir()+'/'+(state.src||'').replace(/[^A-Za-z0-9._-]+/g,'_').replace(/^_+|_+$/g,'');
 function assetConflictUI(type,r){
   const c=cfgFor(type);
   const list=r.asset_conflicts||[];
@@ -1439,7 +1441,7 @@ function assetConflictUI(type,r){
       </div>
       <div id="rerouteBox" style="${c.asset_conflict==='reroute'?'':'display:none'};margin-top:8px">
         <div class="brbar">
-          <input id="rrPath" value="${esc(c.asset_reroute_dir||'')}" placeholder="unit_models/MyFolder">
+          <input id="rrPath" value="${esc(c.asset_reroute_dir||'')}" placeholder="${modelsDir()}/MyFolder">
           <button onclick="brToggle()">${tt('common.browse')}</button>
         </div>
         <div id="brBox" style="${state.brOpen?'':'display:none'}">
@@ -1520,12 +1522,12 @@ function wireAssetConflict(type){const c=cfgFor(type);
   const rr=document.getElementById('rrPath');
   if(rr){rr.oninput=()=>{c.asset_reroute_dir=rr.value;};
          rr.onchange=()=>{c.asset_reroute_dir=rr.value;doPreview();};}
-  if(state.brOpen&&c.asset_conflict==='reroute')brLoad(state.brPath||'unit_models');}
+  if(state.brOpen&&c.asset_conflict==='reroute')brLoad(state.brPath||modelsDir());}
 
 /* ---------- destination folder browser (for Reroute) ---------- */
 function brToggle(){state.brOpen=!state.brOpen;
   const b=document.getElementById('brBox'); if(b)b.style.display=state.brOpen?'':'none';
-  if(state.brOpen)brLoad(state.brPath||'unit_models');}
+  if(state.brOpen)brLoad(state.brPath||modelsDir());}
 async function brLoad(path){
   let r; try{r=await api.get(`/api/dirs?mod=${encodeURIComponent(state.dst)}&path=${encodeURIComponent(path)}`);}
   catch(e){return;}
@@ -1539,11 +1541,11 @@ async function brLoad(path){
 }
 function brSetPath(p){const rr=document.getElementById('rrPath');
   cfgFor(state.editing).asset_reroute_dir=p; if(rr)rr.value=p;}
-function brEnter(name){brLoad((state.brPath||'unit_models')+'/'+name);}
-function brUp(){const p=(state.brPath||'unit_models').split('/'); if(p.length>1){p.pop();brLoad(p.join('/'));}}
+function brEnter(name){brLoad((state.brPath||modelsDir())+'/'+name);}
+function brUp(){const p=(state.brPath||modelsDir()).split('/'); if(p.length>1){p.pop();brLoad(p.join('/'));}}
 function brMakeSub(){const n=(document.getElementById('brNew')?.value||'').trim();
   if(!n){toast(tt('transfer.type_a_folder_name_first'));return;}
-  brSetPath((state.brPath||'unit_models')+'/'+n.replace(/[\\/]+/g,'_'));
+  brSetPath((state.brPath||modelsDir())+'/'+n.replace(/[\\/]+/g,'_'));
   doPreview();}
 
 async function doPreview(){

@@ -28,13 +28,15 @@ Medieval II's is.
 """
 from __future__ import annotations
 
+import re
 from array import array
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 from . import cas, mesh
 from . import i18n as _i18n
 
+ENUMS = "export_descr_unit_enums.txt"
 EXES = ("RomeTW.exe", "RomeTW-BI.exe", "RomeTW-ALX.exe")
 #: The mod folders that are Rome's own expansions, by the name of the folder.
 EXPANSIONS = {"bi": "Barbarian Invasion", "alexander": "Alexander"}
@@ -59,6 +61,23 @@ def folders(install) -> Dict[str, Path]:
     if game_root(install) != install or not (install / "data").is_dir():
         return {}
     return {p.name: p for p in [install] + sorted(install.iterdir()) if (p / "data").is_dir()}
+
+
+def is_own(root) -> bool:
+    """Whether a folder is the game's own, its expansions included, and so never written to;
+    a mod folder somebody made beside its ``data/`` is not."""
+    root = Path(root)
+    install = game_root(root)
+    return install is not None and (root == install or root.name.lower() in EXPANSIONS)
+
+
+def exe_of(root) -> str:
+    """The program a folder is started with: Barbarian Invasion's for it and for a mod made
+    from it, Rome's for the rest."""
+    from . import modfork
+    if Path(root).name.lower() == "bi":
+        return "RomeTW-BI.exe"
+    return str((modfork.info(root) or {}).get("exe") or EXES[0])
 
 
 def title(root) -> str:
@@ -211,6 +230,78 @@ def read_model(mod, entry, path) -> mesh.MeshFile:
             if named else battle_mesh(scene)
     except cas.CasError as e:
         raise mesh.MeshError(str(e)) from e
+
+
+#: a file as Rome's text files name it, from the game's folder: ``data/...``, ``bi/data/...``
+_NAMED = re.compile(r"(?<![\w/\\-])(?:[\w-]+[/\\])?data[/\\]([^\s,;]+)", re.I)
+
+
+def repath(text: str, mod, coming: Iterable[str] = ()) -> str:
+    """``text`` with every file it names said as the game finds it from ``mod``: under the
+    mod's own folder when the mod ships it (or it is ``coming`` with this write), under
+    ``data/`` when the game does, as it stands when neither has it.
+
+    The game does not look into the mod folder by itself for these, as it does for the text
+    files and the pictures: ``data/models_unit/x.cas`` is Rome's x whatever the mod holds, and
+    Barbarian Invasion's own files say ``bi/data/`` 2,281 times. Seen in the game 2026-12-26:
+    "Filename doesn't exist"."""
+    from . import gamepack
+    coming = {c.lower() for c in coming}
+
+    def named(m) -> str:
+        rel = m.group(1).replace("\\", "/")
+        both = (rel.lower(), rel.lower() + ".dds")
+        if mod.root != mod.rome_root and (coming.intersection(both) or any((mod.data / r).is_file() for r in both)):
+            return f"{mod.name}/data/{rel}"
+        return f"data/{rel}" if any(gamepack.exists(r, None, root=mod.rome_root) for r in both) else m.group(0)
+
+    return "\n".join(_NAMED.sub(named, code) + rest for ln in text.split("\n") for code, rest in [_code(ln)])
+
+
+def _code(line: str) -> Tuple[str, str]:
+    i = line.find(";")
+    return (line, "") if i < 0 else (line[:i], line[i:])
+
+
+def enums_with(mod, dictionary: str) -> str:
+    """``export_descr_unit_enums.txt`` with a unit's three text keys in it, "" when they are.
+    Every unit of Rome's is listed there beside ``text/export_units.txt``."""
+    from . import keyblock as kb
+    path = mod.game_or(mod.data / ENUMS)
+    text = kb.read_text(path, "latin-1") if path.is_file() else ""
+    if dictionary.lower() in (ln.strip().lower() for ln in text.splitlines()):
+        return ""
+    nl = kb.newline_of(text)
+    return text.rstrip("\r\n") + nl * 2 + nl.join((dictionary, f"{dictionary}_descr", f"{dictionary}_descr_short")) + nl
+
+
+def skins_for(mod, entry, owners: Sequence[str]):
+    """``entry`` with a sheet for every owner and none for a faction ``mod`` has not got,
+    which its text file cannot name. With none left the first is every faction's."""
+    from dataclasses import replace
+    known = {f.lower() for f in mod.faction_cultures} | {"", "merc"}
+    rows = [t for t in entry.main_textures if t.faction.lower() in known]
+    if not rows:
+        rows = [replace(t, faction="") for t in entry.main_textures[:1]]
+    have = {t.faction.lower() for t in rows}
+    if rows and "" not in have:
+        rows += [replace(rows[0], faction=o) for o in owners if o.lower() in known and o.lower() not in have]
+    return replace(entry, main_textures=rows)
+
+
+def with_sheet(mod, entry):
+    """``entry`` with the sheet its models name (:func:`own_sheet`) as its texture, for every
+    faction: itself when it says its textures already."""
+    from dataclasses import replace
+    from . import modeldb, modeltext
+    sheet = "" if entry.main_textures else own_sheet(mod, entry)
+    if not sheet:
+        return entry
+    sprite = next((modeltext._rome_path(v) for ln in entry.text.splitlines() if ln.lower().startswith("model_sprite")
+                   for v in [ln.split(";")[0].split(",")[-1].strip()]), "")
+    out = replace(entry, main_textures=[modeldb.Texture("", sheet, "", sprite)])
+    out.raw = modeltext.entry_raw(out)
+    return out
 
 
 def own_sheet(mod, entry) -> str:

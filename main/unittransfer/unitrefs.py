@@ -131,7 +131,31 @@ def scan_paths(mod) -> List[Path]:
     lua = getattr(mod, "lua_files", None)
     for p in (lua if isinstance(lua, list) else luascan.lua_files(mod)):
         add(p)
+    install = getattr(mod, "rome_root", None)
+    if install is not None and mod.root != install:
+        # what a mod of Rome's does not ship is played from the game's own data/, its
+        # sounds from the compiled sounds/events.dat rather than from their texts
+        have = {p.name.lower() for p in out if p.parent == data}
+        for p in sorted((install / "data").glob("*.txt")):
+            if p.name.lower() not in OWNED_ELSEWHERE | have and "descr_sounds" not in p.name.lower():
+                add(p)
     return out
+
+
+def _own(mod, path: Path) -> Path:
+    """Where a file :func:`scan_paths` read is written: a game file of Rome's as the mod's own."""
+    install = getattr(mod, "rome_root", None)
+    if install is not None and path.is_relative_to(install / "data") and not path.is_relative_to(mod.data):
+        return mod.data / path.relative_to(install / "data")
+    return path
+
+
+def _played(mod, path: Path) -> Path:
+    """:func:`_own` the other way: the file itself, or the game's it stands for."""
+    install = getattr(mod, "rome_root", None)
+    if install is None or path.exists() or not path.is_relative_to(mod.data):
+        return path
+    return install / "data" / path.relative_to(mod.data)
 
 
 def _pattern(name: str) -> re.Pattern:
@@ -242,6 +266,7 @@ def _scan(mod, old: str, new: str, all_types, paths, rewrite: bool) -> RenameRes
         text = _read(path)
         if not text or old.lower() not in text.lower():
             continue
+        path = _own(mod, path)
         rel = (path.relative_to(root).as_posix()
                if path.is_relative_to(root) else path.name)
         starts = _line_starts(text)
@@ -331,7 +356,7 @@ def remove_refs(mod, unit_type: str, all_types: Optional[Iterable[str]] = None,
         by_path.setdefault(r.path, []).append(r)
     res.kept.extend(found.case_refs)
     for path, refs in by_path.items():
-        text = _read(path)
+        text = _read(_played(mod, path))
         lines = text.split("\n")
         drop = set()
         for r in refs:
@@ -399,7 +424,7 @@ def remove_for_faction(mod, unit_type: str, faction: str,
     for path, refs in by_path.items():
         name = path.name.lower()
         rel_low = "/" + refs[0].rel.lower()
-        lines = _read(path).split("\n")
+        lines = _read(_played(mod, path)).split("\n")
         drop, changed = set(), False
         if name == "export_descr_buildings.txt":
             for r in refs:
@@ -448,13 +473,14 @@ def remove_for_faction(mod, unit_type: str, faction: str,
     return res
 
 
-def write_refs(texts: Dict[Path, str], backup_root: Path, manifest: dict) -> List[str]:
+def write_refs(texts: Dict[Path, str], backup_root: Path, manifest: dict, data: Optional[Path] = None) -> List[str]:
     """Write the rewritten files, backing each one up first.
 
     Uses the same ``ext_backed_up`` manifest shape :mod:`unittransfer.eop` uses
     for the M2TWEOP files, because these are in the same position: some of them
     (the ``.lua`` scripts) sit outside ``data/``, so the usual data-relative undo
     list cannot describe them. ``unittransfer.eop.restore_split`` puts them back.
+    ``data`` is the mod's, for a file it did not have and played from the game (Rome's).
     """
     from .logutil import file_op
 
@@ -464,6 +490,12 @@ def write_refs(texts: Dict[Path, str], backup_root: Path, manifest: dict) -> Lis
         n = len(backed)
         bpath = backup_root / "refs" / f"{n:03d}_{path.name}"
         bpath.parent.mkdir(parents=True, exist_ok=True)
+        if data is not None and path.is_relative_to(data) and not path.exists():
+            manifest.setdefault("created", []).append(path.relative_to(data).as_posix())
+            path.write_bytes(text.encode("latin-1"))
+            file_op("WRITE", path, "the game's own, with the unit's new name")
+            written.append(str(path))
+            continue
         try:
             bpath.write_bytes(path.read_bytes())
         except OSError:

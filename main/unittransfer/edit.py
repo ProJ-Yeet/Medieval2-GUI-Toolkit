@@ -47,7 +47,7 @@ from .mod import Mod
 # with the transfer engine so both put mercenary icons in the same place
 from .transfer import MERC_CARD_DIR, MERC_INFO_DIR
 from . import i18n as _i18n
-from . import modeltext
+from . import keyblock as kb, modeltext, rome
 
 # ---------------------------------------------------------------------------
 # request objects (built from the JSON body by ``from_dict``)
@@ -740,6 +740,14 @@ def _unit_icon_files(mod: Mod, dictionary: str) -> List[Tuple[Path, str, str]]:
             continue
         for p in sorted(base.glob(pattern)):
             out.append((p, p.relative_to(mod.data).as_posix(), kind))
+    if not out and mod.rome_root is not None and mod.root != mod.rome_root:
+        # a unit of Rome's own in a mod that ships no picture of it: the game's
+        from . import gamepack
+        for folder, leaf, kind in (("ui/units", f"#{dictionary}.tga", "card"), ("ui/unit_info", f"{dictionary}_info.tga", "info")):
+            for faction in [*mod.faction_cultures, "mercs", "merc"]:
+                p = gamepack.lookup_own(f"{folder}/{faction}/{leaf}", mod)
+                if p is not None:
+                    out.append((p, f"{folder}/{faction}/{leaf}", kind))
     return out
 
 
@@ -759,7 +767,7 @@ def icon_variants(mod: Mod, dictionary: str) -> Dict[str, List[dict]]:
             digest = hashlib.sha1(abs_p.read_bytes()).hexdigest()
         except OSError:
             continue
-        faction = abs_p.parent.name
+        faction = rel.split("/")[-2]
         key = (kind, digest)
         row = groups.get(key)
         if row is None:
@@ -975,8 +983,9 @@ def plan_edit(mod: Mod, req: EditRequest) -> EditPlan:
     # introduces - a unit already past one is somebody else's decision, and
     # saying so on every save of an unrelated field would bury the ones that
     # are new
-    before = {f["message"] for f in educeil.unit_findings(unit.raw, unit.type)}
-    for f in educeil.unit_findings(block, req.new_type or unit.type):
+    caps = educeil.limits(mod)
+    before = {f["message"] for f in educeil.unit_findings(unit.raw, unit.type, caps)}
+    for f in educeil.unit_findings(block, req.new_type or unit.type, caps):
         if f["message"] not in before:
             plan.warnings.append(_i18n.msg("eng.edit.engine_ceiling", "engine ceiling: {message} ({source})", message=f['message'], source=f['source']))
     # A renamed entry has to be chased through the WHOLE file: any other unit
@@ -1028,7 +1037,7 @@ def plan_edit(mod: Mod, req: EditRequest) -> EditPlan:
         for abs_p, rel, kind in icons:
             new_name = (f"#{plan.resolved_dict}.tga" if kind == "card"
                         else f"{plan.resolved_dict}_info.tga")
-            new_rel = abs_p.parent.relative_to(mod.data).as_posix() + "/" + new_name
+            new_rel = rel.rpartition("/")[0] + "/" + new_name
             plan.icon_copies.append((abs_p, new_rel))
             plan.changes.append(f"icon copied to {new_rel}")
             if req.remove_old_icons:
@@ -2032,7 +2041,7 @@ def _plan_delete(plan: EditPlan, unit) -> EditPlan:
             _i18n.msg("eng.edit.kept_model_s_still_used_elsewhere", "kept model(s) still used elsewhere: {shared}", shared=', '.join(sorted(set(shared))[:4])))
 
     if opts.remove_icons:
-        for _abs, rel, _kind in _unit_icon_files(mod, unit.dictionary):
+        for rel in [r for a, r, _kind in _unit_icon_files(mod, unit.dictionary) if a == mod.data / r]:
             if others_same_dict:
                 break
             plan.deletes.append(rel)
@@ -2104,7 +2113,7 @@ def _plan_delete_faction(plan: EditPlan, unit, faction: str) -> EditPlan:
                 more="…" if len(gone.kept) > 5 else ""))
 
     if opts.remove_icons:
-        for _abs, rel, _kind in _unit_icon_files(mod, unit.dictionary):
+        for rel in [r for a, r, _kind in _unit_icon_files(mod, unit.dictionary) if a == mod.data / r]:
             if rel.lower().split("/")[-2] == faction:
                 plan.deletes.append(rel)
                 plan.changes.append(f"deleted data/{rel}")
@@ -2225,7 +2234,7 @@ def apply_edit(plan: EditPlan) -> Dict:
 
     def write_text(rel: str, text: str, encoding: str) -> None:
         # 92a: a mod on M2EX's text models gets descr_model_battle.txt instead
-        rel, text, encoding = modeltext.redirect(mod, rel, text, encoding)
+        rel, text, encoding = modeltext.redirect(mod, rel, text, encoding, [r for _src, r in plan.copies])
         target = backup_and(rel)
         target.parent.mkdir(parents=True, exist_ok=True)
         # descr_mount.txt is held with its own line endings, the rest with \n
@@ -2246,10 +2255,15 @@ def apply_edit(plan: EditPlan) -> Dict:
         eop.write_split(mod, plan.eop_texts, plan.eop_removes, backup_root, manifest)
     if plan.loc_text:
         write_text("text/export_units.txt", plan.loc_text, plan.loc_encoding)
+        enums = rome.enums_with(mod, plan.resolved_dict) if mod.game == "rome" else ""
+        if enums:
+            target = backup_and(rome.ENUMS)
+            kb.write_text(target, enums, "latin-1")
+            file_op("WRITE", target, "its keys listed beside its text")
     if plan.ref_texts:
         # buildings / campaigns / voice bank / Lua - some live outside data/, so
         # they go in the manifest by absolute path (same shape as the EOP files)
-        unitrefs.write_refs(plan.ref_texts, backup_root, manifest)
+        unitrefs.write_refs(plan.ref_texts, backup_root, manifest, mod.data)
     if plan.modeldb_touched:
         write_text("unit_models/battle_models.modeldb", _modeldb_text(plan),
                    modeldb.ENCODING)
@@ -2380,14 +2394,14 @@ def unit_detail(mod: Mod, unit_type: str) -> dict:
         # every faction folder that holds it
         "icon_variants": icon_variants(mod, unit.dictionary),
         "icon_coverage": icon_coverage(mod, unit),
-        "known_fields": edu_mod.known_fields(bool(getattr(mod, "m2ex", False))),
+        "known_fields": edu_mod.known_fields(bool(getattr(mod, "m2ex", False)), mod.game == "rome"),
         "soldier_pools": {"skeleton": next((s["model"] for s in pools if s["level"] is None), ""),
                           "tiers": [{"level": level, "models": list(models)}
                                     for level, models in unit.soldier_tiers]} if pools else None,
         "unit_count": len(mod.edu.units),
         # 39: what this unit is past, and the file's own ceiling unless M2EX
         # lifts it. Shown, never enforced.
-        "ceilings": educeil.unit_findings(unit.raw, unit.type),
+        "ceilings": educeil.unit_findings(unit.raw, unit.type, educeil.limits(mod)),
         "roster_ceilings": modflags.uncapped(educeil.mod_findings(mod.edu.units), mod),
         # the faction checklists (EDU ownership/eras, and a model's skins) offer
         # every faction the mod knows about, not just the ones this unit has

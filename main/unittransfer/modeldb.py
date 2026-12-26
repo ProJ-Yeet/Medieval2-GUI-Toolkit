@@ -70,6 +70,9 @@ class ModelEntry:
     torch: List[float]                   # 6 floats
     raw: str = ""                        # verbatim source text for this entry
     first_entry_pad: bool = False        # see _read_entry's ``pad`` argument
+    #: Rome's own lines for it, which hold more than the ``.modeldb`` form can
+    #: (:func:`unittransfer.modeltext.rome_fit`)
+    text: str = ""
 
     def skeletons(self) -> List[str]:
         out: List[str] = []

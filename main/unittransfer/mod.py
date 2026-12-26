@@ -119,7 +119,8 @@ class Mod:
 
     @property
     def descr_projectile_path(self) -> Path:
-        return self.data / "descr_projectile.txt"
+        # Rome reads the second of the two it ships
+        return self.data / ("descr_projectile_new.txt" if self.game == "rome" else "descr_projectile.txt")
 
     @property
     def descr_engines_path(self) -> Path:
@@ -226,6 +227,8 @@ class Mod:
             game = gamepack.game_root_of(self)
             if game is not None:
                 out += [(p, "data/") for p in gamepack.packs(game)]
+        if not prefix and self.game == "rome":
+            out = [(p, "data/") for p in gamepack.packs(self.rome_root)]      # a card the mod leaves to the game
         self.__dict__["_icon_packs_seen"] = (time.monotonic(), out)
         return out
 
@@ -286,13 +289,17 @@ class Mod:
         parsed.units.extend(units)
         parsed.eop_preambles = preambles
         if self.game == "rome":
-            # Rome gives a unit to a culture ("roman") as often as to a faction, and each
-            # faction of it fields the unit with a card of its own
-            of = {f.lower(): (c or "").lower() for f, c in self.faction_cultures.items()}
+            # each faction of a culture that owns a unit fields it with a card of its own
             for u in parsed.units:
-                u.ownership = list(dict.fromkeys(
-                    f for o in u.ownership for f in ([o] if o in of or o not in of.values() else [k for k, c in of.items() if c == o])))
+                u.ownership = self.owners_of(u.ownership)
         return parsed
+
+    def owners_of(self, names) -> List[str]:
+        """An ``ownership`` line's factions: Rome gives a unit to a culture ("roman") as often
+        as to a faction."""
+        of = {f.lower(): (c or "").lower() for f, c in self.faction_cultures.items()}
+        return list(dict.fromkeys(
+            f for o in names for f in ([o] if o in of or o not in of.values() else [k for k, c in of.items() if c == o])))
 
     @cached_property
     def eop_dirs(self) -> List[Path]:
@@ -354,9 +361,15 @@ class Mod:
         raise - but names are a nicety and the unit list is not, and this is not
         the place to find that out.
         """
-        if self.export_units_path.exists():
+        # Rome has no compiled form: a mod of its that ships no names plays the game's
+        path = self.game_or(self.export_units_path) if self.game == "rome" else self.export_units_path
+        if path.exists():
             try:
-                return localization.parse_file(self.export_units_path)
+                read = localization.parse_file(path)
+                if self.game == "rome":             # a tab stands between its key and its name
+                    for e in read.entries.values():
+                        e.name = (e.name or "").strip("\t")
+                return read
             except (OSError, UnicodeError):
                 pass
         return self._packed_loc(self.export_units_path)
@@ -812,6 +825,11 @@ class Mod:
             hit = index.get(stem_lower + ext)
             if hit is not None:
                 return hit
+        if self.game == "rome" and self.root != self.rome_root:
+            theirs = self._dir_index(self.rome_root / "data" / base.relative_to(self.data) / fac)
+            for ext in exts:
+                if stem_lower + ext in theirs:
+                    return theirs[stem_lower + ext]
         if not packs:
             return None
         rel = f"{base.relative_to(self.data).as_posix()}/{fac}/{stem_lower}".lower()

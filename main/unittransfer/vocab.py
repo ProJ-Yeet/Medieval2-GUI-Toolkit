@@ -105,6 +105,31 @@ STATIC: Dict[str, List[str]] = {
     "ai_attr": AI_ATTR,
 }
 
+#: Rome: Total War's sets where they are others: the notes its own unit file opens with, and
+#: every word the 475 units of Rome and Barbarian Invasion use (phase Rome 4).
+ROME_STATIC: Dict[str, List[str]] = {
+    **STATIC,
+    "class": ["light", "heavy", "missile", "spearmen"],
+    "voice_type": ["Light_1", "Medium_1", "Heavy_1", "General_1", "Female_1"],
+    "formation_special": ["", "phalanx", "testudo", "wedge", "schiltrom", "shield_wall"],
+    "discipline": ["low", "normal", "disciplined", "impetuous", "berserker"],
+    "tech_type": ["simple", "other", "blade", "archery", "siege", "no"],
+    "damage_type": ["piercing", "blunt", "slashing", "fire", "no"],
+    "mount_class": ["horse", "camel", "elephant", "chariot", "scorpion_cart"],
+    "weapon_attr": ["ap", "bp", "spear", "light_spear", "long_pike", "short_pike", "spear_bonus_4", "spear_bonus_6",
+                    "spear_bonus_8", "prec", "thrown", "launching", "area", "fire"],
+    "unit_attr": ["sea_faring", "hide_forest", "hide_improved_forest", "hide_long_grass", "hide_anywhere", "can_sap",
+                  "can_swim", "can_horde", "hardy", "very_hardy", "frighten_foot", "frighten_mounted", "can_run_amok",
+                  "general_unit", "general_unit_upgrade", "cantabrian_circle", "no_custom", "command", "legionary_name",
+                  "mercenary_unit", "is_peasant", "power_charge", "warcry", "screeching_women", "druid"],
+    "ai_attr": [],
+}
+
+
+def fixed(mod) -> Dict[str, List[str]]:
+    """The engine's own sets for the game a mod is of."""
+    return ROME_STATIC if getattr(mod, "game", "") == "rome" else STATIC
+
 
 # ---------------------------------------------------------------------------
 # reading the mod's own files
@@ -282,29 +307,23 @@ def build(mod) -> Dict[str, object]:
     models = defined(lambda: sorted(e.name for e in mod.modeldb.entries))
     accents = defined(lambda: mod.sounds.accents())
     effects = defined(lambda: sorted(mod.effect_sets))
-    ships = _type_names(mod.data / "descr_ship.txt")
-    animals = _type_names(mod.data / "descr_animals.txt")
+    rome, own = getattr(mod, "game", "") == "rome", fixed(mod)
+    at = (lambda rel: mod.game_or(mod.data / rel)) if rome else (lambda rel: mod.data / rel)
+    ships = _type_names(at("descr_ship.txt"))
+    animals = _type_names(at("descr_animals.txt"))
     banners = banner_names(mod.data)
 
-    out: Dict[str, object] = dict(STATIC)
+    out: Dict[str, object] = dict(own)
     out.update({
         # engine sets first, then whatever else the mod turned out to use
-        "category": _merge(CATEGORY, got["category"]),
-        "class": _merge(CLASS, got["class"]),
-        "voice_type": _merge(VOICE_TYPE, got["voice_type"]),
-        "formation_special": _merge(FORMATION_SPECIAL, got["formation_special"]),
-        "weapon_type": _merge(WEAPON_TYPE, got["weapon_type"]),
-        "tech_type": _merge(TECH_TYPE, got["tech_type"]),
-        "damage_type": _merge(DAMAGE_TYPE, got["damage_type"]),
-        "weapon_sound": _merge(WEAPON_SOUND, got["weapon_sound"]),
-        "armour_sound": _merge(ARMOUR_SOUND, got["armour_sound"]),
-        "weapon_attr": _merge(WEAPON_ATTR, got["weapon_attr"]),
-        "unit_attr": _merge(UNIT_ATTR, AI_ATTR, got["attributes"]),
+        **{k: _merge(own[k], got[k]) for k in ("category", "class", "voice_type", "formation_special", "weapon_type",
+                                               "tech_type", "damage_type", "weapon_sound", "armour_sound", "weapon_attr")},
+        "unit_attr": _merge(own["unit_attr"], own["ai_attr"], got["attributes"]),
         # mod files lead here: these ARE the mod's definitions, and a name the
         # EDU uses but no file defines is a broken reference the editor warns on
         "projectile": _merge(projectiles, got["projectile"]),
         "mount": _merge(mounts, got["mount"]),
-        "mount_class": _merge(MOUNT_CLASS, mounts, got["mount"]),
+        "mount_class": _merge(own["mount_class"], mounts, got["mount"]),
         "engine": _merge(engines, got["engine"]),
         "mounted_engine": _merge(mounted, got["mounted_engine"]),
         "ship": _merge(ships, got["ship"]),

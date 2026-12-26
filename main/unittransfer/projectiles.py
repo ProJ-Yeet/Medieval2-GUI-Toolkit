@@ -174,13 +174,14 @@ def parse_file(path: str | Path) -> ProjectileFile:
 
 def rewrite_projectile_raw(raw: str, *, name_new: Optional[str] = None,
                            flaming_map: Optional[Dict[str, str]] = None,
-                           valid_effects=None, mod_folder: Optional[str] = None) -> str:
+                           valid_effects=None, mod_folder: Optional[str] = None, rome: bool = False) -> str:
     """Return a copy of a block with the projectile renamed, ``flaming`` retargeted,
     and every effect-set the destination lacks replaced by the placeholder.
 
     ``valid_effects`` is a set of effect-set names present in the DESTINATION (lower
     case). When given, any of the 7 effect lines whose value isn't in it is rewritten
     to ``invisible_placeholder_set``. When ``None``, effects are left untouched.
+    Rome has no such set, so there (``rome``) the line is commented out, as its own arrow's is.
     Indentation and trailing ``;`` comments are preserved.
     """
     flaming_map = {k.lower(): v for k, v in (flaming_map or {}).items()}
@@ -210,6 +211,9 @@ def rewrite_projectile_raw(raw: str, *, name_new: Optional[str] = None,
         elif key == "flaming" and val.lower() in flaming_map:
             new_val = flaming_map[val.lower()]
         elif key in EFFECT_KEYS and valid is not None and val.lower() not in valid:
+            if rome:
+                out.append(f"{indent};{stripped}{eol}")
+                continue
             new_val = PLACEHOLDER
         elif key == "model" and mod_folder and _MOD_DATA.match(val.replace("\\", "/")):
             # 2026-12-14: a model written under the source mod's own folder is

@@ -1052,9 +1052,19 @@ CANONICAL_ORDER = [
 ]
 
 
-def known_fields(m2ex: bool) -> List[str]:
+#: the lines of Rome: Total War's unit file, all of them measured in it, in its order
+ROME_FIELDS = [
+    "type", "dictionary", "category", "class", "voice_type", "soldier", "officer", "ship", "engine", "animal", "mount",
+    "mount_effect", "attributes", "formation", "stat_health", "stat_pri", "stat_pri_attr", "stat_sec", "stat_sec_attr",
+    "stat_pri_armour", "stat_sec_armour", "stat_heat", "stat_ground", "stat_mental", "stat_charge_dist",
+    "stat_fire_delay", "stat_food", "stat_cost", "ownership"]
+
+
+def known_fields(m2ex: bool, rome: bool = False) -> List[str]:
     """The lines an editor offers to add. A ``soldiers`` block is not one: it
     takes the soldier line's place (:func:`set_soldier_pools`)."""
+    if rome:
+        return list(ROME_FIELDS)
     return [k for k in CANONICAL_ORDER if k != "soldiers" and (m2ex or k not in M2EX_KEYS)]
 
 

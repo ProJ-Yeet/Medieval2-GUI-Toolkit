@@ -226,7 +226,9 @@ def base_data(data_dir) -> Optional[Path]:
     data = Path(data_dir)
     mods = data.parent.parent
     if mods.name.lower() != "mods":
-        return None
+        from . import rome
+        install = rome.game_root(data.parent)
+        return install / "data" if install is not None and install != data.parent else None
     base = mods.parent / "data"
     try:
         return base if base.is_dir() and base.resolve() != data.resolve() else None

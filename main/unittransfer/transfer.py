@@ -34,7 +34,7 @@ from . import (config, edu as edu_mod, effects as effects_mod,
 from . import animloose, animpack
 from . import keyblock as kb
 from .logutil import block, caught, counted, file_op, fingerprint, log
-from . import weaponsounds
+from . import rome, weaponsounds
 from .mod import Mod, ModDataError
 from . import i18n as _i18n
 
@@ -816,7 +816,7 @@ class TransferPlan:
         for name, action, detail in self.projectile_actions:
             verb = {"add": "ADDED to", "rename": "RENAMED in", "reuse": "reused in",
                     "missing": "MISSING from"}.get(action, action)
-            L.append(f"  projectile '{name}' -> {verb} descr_projectile.txt ({detail})")
+            L.append(f"  projectile '{name}' -> {verb} {self.dest.descr_projectile_path.name} ({detail})")
         for name, action, detail in self.area_effect_actions:
             verb = {"add": "ADDED to", "reuse": "reused in", "keep": "KEPT as it is in",
                     "missing": "MISSING from"}.get(action, action)
@@ -1552,7 +1552,7 @@ def _resolve_projectiles(plan: "TransferPlan", source: Mod, dest: Mod,
         plan.projectile_effects_blanked += blanked
         raw = projectiles_mod.rewrite_projectile_raw(
             sp.raw, name_new=name_new, flaming_map=flaming_map,
-            valid_effects=valid_effects, mod_folder=Path(dest.root).name)
+            valid_effects=valid_effects, mod_folder=Path(dest.root).name, rome=dest.game == "rome")
         plan.projectile_raws.append(raw)
         for rel in sp.models:
             if rel in seen_pmodels:
@@ -1569,6 +1569,8 @@ def _resolve_projectiles(plan: "TransferPlan", source: Mod, dest: Mod,
                     if t not in seen_pmodels:
                         seen_pmodels.add(t)
                         plan.asset_files.append((source.data / t, t))
+            elif source.game == "rome" and _from_base_game(plan, source, dest, rel):
+                pass
             else:
                 plan.missing_assets.append(rel)
 
@@ -2125,7 +2127,8 @@ def _resolve_sound(plan: "TransferPlan", dest: Mod) -> None:
         plan.sound_detail = (f"'{plan.replace_type}' keeps its own voice entry "
                              "(accent and voice_type come across with its stats)")
         return
-    if mode == "none":
+    if mode == "none" or dest.game == "rome":
+        # Rome plays its voices from sounds/events.dat, which its own tools build
         plan.sound_action = "none"
         return
     if not dest.eds_path.exists():
@@ -2328,6 +2331,11 @@ def compose_with_base(unit_raw: str, base_raw: str, groups: List[str],
 
 UNIT_MODELS = "unit_models"
 
+
+def _models_dir(mod: Mod) -> str:
+    """The folder a mod's battle models are under, which Rome names the other way round."""
+    return "models_unit" if mod.game == "rome" else UNIT_MODELS
+
 # Mercenary conventions, verified against DaC (129 merc units) and TATR (2):
 # every one of them uses card_pic_dir=mercs + info_pic_dir=merc, and the bmdb
 # faction token for a mercenary skin is `merc`.
@@ -2347,13 +2355,13 @@ def _folder_tag(mod_name: str) -> str:
 def _reloc_target(opts: "TransferOptions", source: Mod) -> str:
     """The folder assets get relocated into, or '' when not relocating."""
     if opts.asset_conflict == "mod_folder":
-        return f"{UNIT_MODELS}/{_folder_tag(source.name)}"
+        return f"{_models_dir(source)}/{_folder_tag(source.name)}"
     if opts.asset_conflict == "reroute":
-        return _normalize_reroute_dir(opts.asset_reroute_dir)
+        return _normalize_reroute_dir(opts.asset_reroute_dir, _models_dir(source))
     return ""
 
 
-def _canon_rel(rel: str, target: str, drops: Tuple[str, ...] = ()) -> str:
+def _canon_rel(rel: str, target: str, drops: Tuple[str, ...] = (), top: str = UNIT_MODELS) -> str:
     """Strip our relocation ``target`` prefix so a relocated path compares equal to
     its pre-relocation form. Paths not under ``target`` are returned unchanged.
 
@@ -2362,10 +2370,10 @@ def _canon_rel(rel: str, target: str, drops: Tuple[str, ...] = ()) -> str:
     if target:
         p = target + "/"
         if rel.startswith(p):
-            return UNIT_MODELS + "/" + rel[len(p):]
+            return top + "/" + rel[len(p):]
     d = _drop_for(rel, drops)
-    if d and d != UNIT_MODELS:
-        return UNIT_MODELS + "/" + rel[len(d) + 1:]
+    if d and d != top:
+        return top + "/" + rel[len(d) + 1:]
     return rel
 
 
@@ -2378,7 +2386,7 @@ def _drop_for(rel: str, drops) -> str:
     return ""
 
 
-def _reroute_drops(rels) -> Tuple[str, ...]:
+def _reroute_drops(rels, top: str = UNIT_MODELS) -> Tuple[str, ...]:
     """The source folders a reroute leaves out, one per top-level folder below
     ``unit_models/``.
 
@@ -2393,7 +2401,7 @@ def _reroute_drops(rels) -> Tuple[str, ...]:
     groups: Dict[str, List[str]] = {}
     files = []
     for rel in rels:
-        if not rel or not rel.lower().startswith(UNIT_MODELS + "/"):
+        if not rel or not rel.lower().startswith(top + "/"):
             continue
         parts = rel.replace("\\", "/").split("/")
         files.append(rel)
@@ -2411,7 +2419,7 @@ def _reroute_drops(rels) -> Tuple[str, ...]:
     landed = set()
     for rel in files:
         d = _drop_for(rel, drops)
-        key = (rel[len(d) + 1:] if d else rel[len(UNIT_MODELS) + 1:]).lower()
+        key = (rel[len(d) + 1:] if d else rel[len(top) + 1:]).lower()
         if key in landed:
             return ()
         landed.add(key)
@@ -2432,7 +2440,7 @@ def _canon_sprite(rel: str, tag: str) -> str:
     return (head + "/" if head else "") + m.group(1) + (m.group(2) or "") + name[-4:]
 
 
-def _normalize_reroute_dir(raw: Optional[str]) -> str:
+def _normalize_reroute_dir(raw: Optional[str], top: str = UNIT_MODELS) -> str:
     """Normalise a user-supplied reroute folder to a clean data-relative path.
 
     Accepts ``unit_models/Foo``, ``Foo``, backslashes, or a stray ``data/`` prefix,
@@ -2447,11 +2455,15 @@ def _normalize_reroute_dir(raw: Optional[str]) -> str:
     parts = [seg for seg in p.split("/") if seg and seg != "." and seg != ".."]
     if not parts:
         return ""
-    if parts[0].lower() != UNIT_MODELS:
-        parts.insert(0, UNIT_MODELS)
+    if parts[0].lower() != top:
+        parts.insert(0, top)
     if len(parts) == 1:                      # bare "unit_models" is not a target
         return ""
     return "/".join(parts)
+
+
+def _sheet_ext(mod: Mod) -> str:
+    return ".tga.dds" if mod.game == "rome" else ".texture"
 
 
 def _sprite_sheets(source: Mod, rel: str) -> List[Tuple[Path, str]]:
@@ -2466,13 +2478,13 @@ def _sprite_sheets(source: Mod, rel: str) -> List[Tuple[Path, str]]:
     folder = source.data / p.parent
     if not folder.is_dir():
         return []
-    prefix = (p.stem + "_").lower()
+    prefix, ext = (p.stem + "_").lower(), _sheet_ext(source)
     out: List[Tuple[Path, str]] = []
     for f in sorted(folder.iterdir()):
         n = f.name.lower()
-        if not (n.startswith(prefix) and n.endswith(".texture")):
+        if not (n.startswith(prefix) and n.endswith(ext)):
             continue
-        if not n[len(prefix):-len(".texture")].isdigit():
+        if not n[len(prefix):-len(ext)].isdigit():
             continue
         out.append((f, (p.parent / f.name).as_posix()))
     return out
@@ -2730,7 +2742,7 @@ def _packed_sprite_sheets(plan: "TransferPlan", source: Mod, dest: Mod, rel: str
     logged both sheets missing."""
     p = Path(rel.replace("\\", "/"))
     for i in range(100):
-        sheet = (p.parent / f"{p.stem}_{i:03d}.texture").as_posix()
+        sheet = (p.parent / f"{p.stem}_{i:03d}{_sheet_ext(source)}").as_posix()
         if not _from_base_game(plan, source, dest, sheet):
             break
     else:
@@ -3036,9 +3048,9 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
             e = source.modeldb.get(nm)
             if e is not None:
                 e.content_key_mapped(lambda p: seen_paths.append(p) or p)
-        reroute_drops = _reroute_drops(p for p in dict.fromkeys(seen_paths)
-                                       if p and not p.startswith(reloc_target + "/"))
-    canon = lambda p: _canon_sprite(_canon_rel(p, reloc_target, reroute_drops), sprite_tag)
+        reroute_drops = _reroute_drops((p for p in dict.fromkeys(seen_paths)
+                                        if p and not p.startswith(reloc_target + "/")), _models_dir(source))
+    canon = lambda p: _canon_sprite(_canon_rel(p, reloc_target, reroute_drops, _models_dir(source)), sprite_tag)
 
     def ckey(entry):
         return entry.content_key_mapped(canon)
@@ -3062,6 +3074,11 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
 
         key = ckey(entry)
         alt = dest_by_content.get(key)
+        if alt is None and source.game == "rome":
+            # its models name their own sheet beside them, and they are about to move
+            entry = rome.with_sheet(source, entry)
+            key = ckey(entry)
+            alt = dest_by_content.get(key)
         if name in mount_entries:
             dressed = _mount_owner_skins(plan, source, unit, entry)
             if alt is not None:
@@ -3161,9 +3178,11 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
             # reused: each run used to append another copy, and the game drew
             # such units' mounts invisible
             as_added = mounts._parse_block(mounts.rewrite_mount_raw(src_m.raw, model_map=plan.model_renames))
+            # two of Rome's mounts can be the same lines and another horse
+            other = source.game == "rome" and src_m.model.lower() in plan.model_renames
             twin = next((m for m in dest.mount_file.mounts
-                         if m.content_equals(src_m) or m.content_equals(as_added)), None)
-            if dst_m is not None and dst_m.content_equals(src_m):
+                         if (m.content_equals(src_m) and not other) or m.content_equals(as_added)), None)
+            if dst_m is not None and dst_m.content_equals(src_m) and not other:
                 plan.mount_action = "reuse"
                 plan.mount_name = dst_m.type
             elif twin is not None:
@@ -3230,21 +3249,22 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
             # folders the unit's files share, so they land IN the picked folder
             # rather than in <picked>/_Units/<source folder>/.
             drops: Tuple[str, ...] = ()
+            top = _models_dir(source)
             if opts.asset_conflict == "reroute":
-                drops = _reroute_drops(rel for _a, rel in plan.asset_files
-                                       if not rel.startswith(target + "/"))
+                drops = _reroute_drops((rel for _a, rel in plan.asset_files
+                                        if not rel.startswith(target + "/")), top)
             remapped: List[Tuple[Path, str]] = []
             skipped_outside = 0
             for src_abs, rel in plan.asset_files:
-                if (rel.lower().startswith(UNIT_MODELS + "/")
+                if (rel.lower().startswith(top + "/")
                         and not rel.startswith(target + "/")):
-                    cut = len(_drop_for(rel, drops) or UNIT_MODELS) + 1
+                    cut = len(_drop_for(rel, drops) or top) + 1
                     new_rel = f"{target}/{rel[cut:]}"
                     plan.path_map[rel] = new_rel
                     remapped.append((src_abs, new_rel))
                 else:
                     # outside unit_models/ (e.g. sprites) - cannot be relocated safely
-                    if not rel.lower().startswith(UNIT_MODELS + "/"):
+                    if not rel.lower().startswith(top + "/"):
                         skipped_outside += 1
                     remapped.append((src_abs, rel))
             plan.asset_files = remapped
@@ -3252,7 +3272,7 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
                 _i18n.msg("eng.transfer.assets_relocated_to_file_s_the", "assets relocated to '{target}/' ({path_map_n} file(s)); the added battle_models.modeldb entries point at the new paths.", target=target, path_map_n=len(plan.path_map)))
             if skipped_outside:
                 plan.warnings.append(
-                    _i18n.msg("eng.transfer.file_s_outside_were_left_where", "{skipped_outside} file(s) outside {UNIT_MODELS}/ were left where they are (only unit_models paths can be relocated).", skipped_outside=skipped_outside, UNIT_MODELS=UNIT_MODELS))
+                    _i18n.msg("eng.transfer.file_s_outside_were_left_where", "{skipped_outside} file(s) outside {UNIT_MODELS}/ were left where they are (only unit_models paths can be relocated).", skipped_outside=skipped_outside, UNIT_MODELS=top))
 
     # ---- sprites: a different one already at the same path gets a name of its own ----
     if opts.asset_conflict != "overwrite":
@@ -3280,6 +3300,8 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
     final_ownership = ([f for f in final_own if f != "slave"] or final_own
                        or [f for f in src_own if f != "slave"] or src_own
                        or [f for f in unit.ownership if f != "slave"] or list(unit.ownership))
+    if source.game == "rome" and plan.faction_map and not src_own and not final_own:
+        final_ownership = ["slave"]             # every owner left out: the rebels' (_map_block_factions)
     want_card = (not models) and (opts.import_card if plan.replace_type else True)
     want_info = (not models) and (opts.import_info_card if plan.replace_type else True)
     card = source.find_unit_card(unit) if want_card else None
@@ -3807,16 +3829,16 @@ def _hold_ceilings(plan: "TransferPlan", block: str) -> str:
     changed, since the engine takes those and caps them itself."""
     from . import educeil
     plan.soldiers_held = (0, 0)
-    m = _SOLDIER_LINE.search(block)
-    if m and int(m.group(2)) > educeil.MEN_MAX:
+    m, most = _SOLDIER_LINE.search(block), educeil.limits(plan.dest).men_max
+    if m and int(m.group(2)) > most:
         try:
             ok = _dest_men_max(plan.dest)
         except Exception:
             ok = 0
-        if ok <= educeil.MEN_MAX:
-            plan.soldiers_held = (int(m.group(2)), educeil.MEN_MAX)
-            block = block[:m.start(2)] + str(educeil.MEN_MAX) + block[m.end(2):]
-    plan.ceilings = [f["message"] for f in educeil.unit_findings(block)
+        if ok <= most:
+            plan.soldiers_held = (int(m.group(2)), most)
+            block = block[:m.start(2)] + str(most) + block[m.end(2):]
+    plan.ceilings = [f["message"] for f in educeil.unit_findings(block, limits=educeil.limits(plan.dest))
                      if f.get("field") != "soldier" or not plan.soldiers_held[0]]
     return block
 
@@ -4217,6 +4239,7 @@ def _apply_writes(plan: TransferPlan, tid: str, backup_root: Path, manifest: Dic
             plan.anim_loose = loose
 
     conflicts = {c.rel: c for c in plan.asset_conflicts}
+    coming = [rel for _src, rel in plan.asset_files]
     # Relocating modes write into a folder of our own, so replacing anything that
     # happens to sit there is the right call.
     asset_mode = ("overwrite"
@@ -4284,6 +4307,9 @@ def _apply_writes(plan: TransferPlan, tid: str, backup_root: Path, manifest: Dic
         if note:
             plan.warnings.append(note)
         write_text("text/export_units.txt", loc_text, loc_encoding)
+        enums = rome.enums_with(dest, plan.resolved_dict) if dest.game == "rome" else ""
+        if enums:
+            write_text(rome.ENUMS, enums, "latin-1", exact=True)
     elif not (plan.replace_type or plan.models_mode):
         plan.warnings.append(_i18n.msg("eng.transfer.source_localisation_missing_none_written", "source localisation missing; none written"))
 
@@ -4354,10 +4380,16 @@ def _apply_writes(plan: TransferPlan, tid: str, backup_root: Path, manifest: Dic
             # .modeldb form above; each is read back and written as text.
             from . import modeltext
             rel = modeltext.TEXT_REL
-            ttext = kb.read_text(dest.data / rel, modeltext.ENCODING)
-            write_text(rel, modeltext.append(
-                ttext, [modeldb.parse_entry_text(e.raw, pad=e.first_entry_pad) for e in appended]),
-                modeltext.ENCODING, exact=True)
+            ttext = kb.read_text(dest.game_or(dest.data / rel), modeltext.ENCODING)
+            read = [modeldb.parse_entry_text(e.raw, pad=e.first_entry_pad) for e in appended]
+            if dest.game == "rome":
+                block = edu_mod.parse_text(edu_text).by_type().get(plan.resolved_type) if edu_text else None
+                read = [rome.skins_for(dest, e, dest.owners_of(block.ownership) if block else ()) for e in read]
+                own = [getattr(source.modeldb.get(e.name), "text", "") for _n, e in plan.add_entries]
+                ttext = modeltext.rome_append(ttext, list(zip(own, read)), dest, coming)
+            else:
+                ttext = modeltext.append(ttext, read)
+            write_text(rel, ttext, modeltext.ENCODING, exact=True)
         else:
             db.entries.extend(appended)
             text = db.to_text()
@@ -4387,6 +4419,8 @@ def _apply_writes(plan: TransferPlan, tid: str, backup_root: Path, manifest: Dic
         # rather than dropped into the middle of it as it stands.
         nl = kb.newline_of(ptext)
         block = (nl + nl).join(r.strip("\r\n") for r in plan.projectile_raws)
+        if dest.game == "rome":
+            block = rome.repath(block, dest, coming)
         if ptext.strip():
             ptext = ptext.rstrip("\r\n") + nl + nl + block
         else:                       # destination had no descr_projectile.txt at all
@@ -4394,7 +4428,7 @@ def _apply_writes(plan: TransferPlan, tid: str, backup_root: Path, manifest: Dic
         ptext = kb.to_newline(ptext, nl)
         if not ptext.endswith(nl):
             ptext += nl
-        write_text("descr_projectile.txt", ptext, projectiles_mod.ENCODING, exact=True)
+        write_text(dest.descr_projectile_path.name, ptext, projectiles_mod.ENCODING, exact=True)
 
     # ---- 3c1) area effects the projectiles name (descr_area_effects.xml) ----
     # 2026-12-14: each block goes in before the list's closing tag, written

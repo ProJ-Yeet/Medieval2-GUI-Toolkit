@@ -52,20 +52,20 @@ def choices(mod=None) -> dict:
         seen = dict.fromkeys(base)
         seen.update(dict.fromkeys(sorted({v for v in used if v and v != "no"} - set(seen))))
         return list(seen)
-    used = [w for u in units for w in u.formations]
+    used, own = [w for u in units for w in u.formations], vocab.fixed(mod)
     return {
         "stats": STATS + list(LISTS) + list(WORDS), "ops": list(OPS), "list_ops": list(LIST_OPS),
         "lists": {
-            "attributes": known(vocab.UNIT_ATTR + vocab.AI_ATTR, (a for u in units for a in u.attributes)),
-            "pri_attributes": known(vocab.WEAPON_ATTR, (a for u in units for a in u.stat_pri_attr)),
-            "sec_attributes": known(vocab.WEAPON_ATTR, (a for u in units for a in u.stat_sec_attr)),
+            "attributes": known(own["unit_attr"] + own["ai_attr"], (a for u in units for a in u.attributes)),
+            "pri_attributes": known(own["weapon_attr"], (a for u in units for a in u.stat_pri_attr)),
+            "sec_attributes": known(own["weapon_attr"], (a for u in units for a in u.stat_sec_attr)),
         },
         "words": {
             "formation_shape": list(vocab.FORMATION_MAIN),
             "formation_special": [""] + known(
-                [v for v in vocab.FORMATION_SPECIAL if v],
+                [v for v in own["formation_special"] if v],
                 (w for w in used if w not in vocab.FORMATION_MAIN)),
-            "discipline": list(vocab.DISCIPLINE),
+            "discipline": list(own["discipline"]),
             "training": list(vocab.TRAINING),
         },
     }

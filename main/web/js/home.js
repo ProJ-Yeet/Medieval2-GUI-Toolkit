@@ -214,7 +214,8 @@ function homeCardHtml(m){
       </div>
       ${m.game==='rome'?`<span class="badge">${esc(m.game_title)}</span>`:m.base?`<span class="badge">${tt(m.pack?'home.base_game':'home.base_game_editable')}</span>`:m.library?`<span class="badge">${tt('unitlib.badge')}</span>`:m.pack?`<span class="badge">${tt('home.mounted_pack')}</span>`:''}
     </div>
-    ${m.game === 'rome' ? `<div class="count" style="margin:6px 0">${tt('home.rome_note')}</div>` : m.library ? ulCardHtml(m) : m.base ? `<div class="count" style="margin:6px 0">${tt(m.pack?'home.base_game_note':'home.base_game_editable_note')}</div>
+    ${m.game === 'rome' ? `<div class="count" style="margin:6px 0">${tt(m.pack ? 'home.rome_note' : 'home.rome_mod_note')}</div>
+      <div class="hcfork"><button onclick="homeFork('${q1(esc(m.name))}')" title="${ttA('home.rome_fork_title')}">${tt('home.fork')}</button></div>` : m.library ? ulCardHtml(m) : m.base ? `<div class="count" style="margin:6px 0">${tt(m.pack?'home.base_game_note':'home.base_game_editable_note')}</div>
       <div class="hcfork"><button onclick="homeFork('', true)" title="${ttA('home.fork_game_title')}">${tt('home.fork_game')}</button></div>`
       : `${homeM2exHtml(m)}${m.pack ? '' : `<div class="hcfork"><button onclick="homeFork('${q1(esc(m.name))}')"
       title="${ttA('home.fork_title')}">${tt('home.fork')}</button>
@@ -315,7 +316,7 @@ async function homeFork(base, game){
   if(r.error){ toast('✗ ' + r.error, 6000); return; }
   const p = r.plan || {};
   if((p.errors || []).length){ toast('✗ ' + p.errors.join('; '), 7000); return; }
-  if(!confirm(tt('home.fork_confirm',{target:p.target, nl:p.linked_files, lsize:MB(p.linked_bytes),
+  if(!confirm(tt(p.rome ? 'home.rome_fork_confirm' : 'home.fork_confirm',{target:p.target, nl:p.linked_files, lsize:MB(p.linked_bytes),
       nc:p.copied_files, csize:MB(p.copied_bytes)}))) return;
   toast(tt('home.fork_working'), 60000);
   const out = await api.post('/api/modfork', {mod:base, name, game:!!game});

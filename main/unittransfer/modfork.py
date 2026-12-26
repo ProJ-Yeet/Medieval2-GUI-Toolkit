@@ -6,6 +6,14 @@ Because a hard link is one file with two names, a write guard also lives
 here: once installed, any in-place write under a "mods" folder first gives
 that file its own copy, so saving in one mod never changes the other. The same
 guard refuses every write into the read-only base game "data" folders.
+
+**A Rome: Total War mod** (phase Rome 4) is a folder beside the game's ``data/`` with a
+``data/`` of its own, started with ``-mod:<name>``. The game reads what it lacks from its own
+``data/``, all but the maps: with no base map of its own no battle starts, and with no campaign
+folder no campaign does (both seen in the game, 2026-12-26). So one made from Rome itself
+starts with those and nothing else. One made
+from Barbarian Invasion or from another mod is linked and copied as above, since the game
+would not look there.
 """
 from __future__ import annotations
 
@@ -18,7 +26,7 @@ import shutil
 import threading
 from pathlib import Path
 
-from . import config
+from . import config, rome as _rome
 from . import i18n as _i18n
 
 MARKER = "toolkit_linked_mod.json"
@@ -33,8 +41,9 @@ PACKED_EXT = (".modeldb", ".db")
 
 # folder prefixes (absolute, forward slashes, lower case, trailing "/") no write may land in
 READ_ONLY: list = []
-#: the ones of them that are Rome: Total War's, the game's and its mods'
+#: the ones of them that are Rome: Total War's own, and the folder its mods are in
 ROME: list = []
+ROME_HOME: list = []
 # and those of them that are the unit library's (unitlib.py)
 LIBRARY: list = []
 
@@ -72,6 +81,10 @@ def _walk(top):
             yield os.path.join(dirpath, f), rel
 
 
+#: all a mod made from Rome itself starts with
+ROME_SEED = ("data/world/maps/base/", "data/world/maps/campaign/")
+
+
 def _top_start_file(rel):
     return "/" not in rel and os.path.splitext(rel.lower())[1] in (".bat", ".cmd", ".cfg")
 
@@ -94,14 +107,28 @@ def _packed_files(game_dir):
     return found
 
 
+def _files_of(top, install):
+    """What a new mod is given of ``top``: all of it, or :data:`ROME_SEED` of Rome itself."""
+    if top != install:
+        yield from _walk(top)
+        return
+    for folder in ROME_SEED:
+        for full, rel in _walk(top / folder):
+            yield full, folder + rel
+
+
 def plan(base_root, name, game=False):
     name = (name or "").strip()
     base = Path(base_root)
     errors = []
+    install = _rome.game_root(base)
     if not RE_NAME.fullmatch(name):
         errors.append(_i18n.msg("eng.modfork.bad_name",
                                 "a mod folder name may use letters, digits, _ and - only"))
-    if game:
+    if install is not None:
+        target = install / name
+        walk_root = base
+    elif game:
         target = base / "mods" / name
         walk_root = base / "data"
         if not walk_root.is_dir():
@@ -120,14 +147,14 @@ def plan(base_root, name, game=False):
 
     counts = {"linked": 0, "copied": 0, "lb": 0, "cb": 0}
     if walk_root.is_dir():
-        for full, rel in _walk(walk_root):
+        for full, rel in _files_of(walk_root, install):
             if not game and _top_start_file(rel):
                 continue
             try:
                 size = os.path.getsize(full)
             except OSError:
                 continue
-            if _is_copy(rel):
+            if _is_copy(rel) or base == install:
                 counts["copied"] += 1
                 counts["cb"] += size
             else:
@@ -141,6 +168,8 @@ def plan(base_root, name, game=False):
             packed = {}
     return {
         "base": GAME if game else base.name,
+        "rome": install is not None,
+        "bare": base == install,
         "name": name,
         "errors": errors,
         "game": bool(game),
@@ -179,7 +208,8 @@ def create(base_root, name, copy_all=False, progress=None, game=False):
     target = Path(pl["target"])
     src_root = base / "data" if game else base
     dest_root = target / "data" if game else target
-    game_dir = base if game else target.parent.parent
+    install = _rome.game_root(base)
+    game_dir = base if game else install or target.parent.parent
 
     st = {"linked": 0, "copied": 0, "renamed": 0, "bl": 0, "bc": 0,
           "links_ok": not copy_all, "unpacked": 0}
@@ -217,10 +247,10 @@ def create(base_root, name, copy_all=False, progress=None, game=False):
     try:
         target.mkdir(parents=True, exist_ok=False)
         prefix = (base.name + ".").lower()
-        for full, rel in _walk(src_root):
+        for full, rel in _files_of(src_root, install):
             if not game and _top_start_file(rel):
                 continue
-            copy_it = bool(copy_all) or _is_copy(rel)
+            copy_it = bool(copy_all) or _is_copy(rel) or pl["bare"]
             if place(full, rel, copy_it):
                 tick()
             leaf = rel.rsplit("/", 1)[-1]
@@ -249,11 +279,15 @@ def create(base_root, name, copy_all=False, progress=None, game=False):
         exe = next((e for e in M2_EXES if (game_dir / e).exists()), "medieval2.exe")
         how = ("--features.mod=mods/%s" % name if exe.lower() == "m2ex.exe"
                else "@mods\\%s\\%s.cfg" % (name, name))
-        bat = 'cd /d "%~dp0..\\.."\r\nstart "" ' + exe + " " + how + "\r\n"
-        (target / (name + ".cfg")).write_bytes(_start_cfg_text(base, name).encode("latin-1", "replace"))
+        up = "..\\.."
+        if install is not None:
+            exe, how, up = _rome.exe_of(base), "-mod:%s -show_err -nm" % name, ".."
+        else:
+            (target / (name + ".cfg")).write_bytes(_start_cfg_text(base, name).encode("latin-1", "replace"))
+        bat = 'cd /d "%~dp0' + up + '"\r\nstart "" ' + exe + " " + how + "\r\n"
         (target / ("Start_" + name + ".bat")).write_bytes(bat.encode("latin-1", "replace"))
         (target / MARKER).write_text(
-            json.dumps({"base": pl["base"], "linked": st["links_ok"]}, indent=2),
+            json.dumps({"base": pl["base"], "linked": st["links_ok"], **({"exe": exe} if install else {})}, indent=2),
             encoding="utf-8")
     except BaseException:
         shutil.rmtree(target, ignore_errors=True)
@@ -327,7 +361,7 @@ def install_write_guard():
                         if norm.startswith(pre) and pre in ROME:
                             raise ReadOnlyError(_i18n.msg(
                                 "eng.modfork.rome_read_only",
-                                "Rome: Total War is read only here: its units can be looked at, not changed ({path})",
+                                "Rome's own files are read only here: make a mod of them (Home > New mod from this one) and change that ({path})",
                                 path=p))
                         if norm.startswith(pre):
                             raise ReadOnlyError(_i18n.msg(
@@ -335,7 +369,7 @@ def install_write_guard():
                                 "the base game is read only here: make a mod from it "
                                 "(Home > New mod folder from the plain game) and change that ({path})",
                                 path=p))
-                    if "/mods/" in norm:
+                    if "/mods/" in norm or norm.startswith(tuple(ROME_HOME)):
                         try:
                             break_link(p)
                         except OSError:

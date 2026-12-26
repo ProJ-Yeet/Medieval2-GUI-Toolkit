@@ -40,7 +40,7 @@ class ModsRoutes:
                             "library": unitlib.info(p) if self.registry.is_library(n) else None,
                             "pack": self.registry.is_pack(n) or self.registry.is_library(n) or (self.registry.is_base(n)
                                                                  and self.registry.base_locked())
-                                    or rome.game_root(p) is not None,
+                                    or rome.is_own(p),
                             "game": "rome" if rome.game_root(p) is not None else "med2",
                             "game_title": rome.title(p),
                             "base": self.registry.is_base(n),
@@ -407,23 +407,25 @@ class ModsRoutes:
     def _dirs(self, q):
         """List sub-folders under a mod's data/ dir, for the reroute browser.
 
-        Always resolves inside data/ (never escapes it) and defaults to unit_models.
+        Always resolves inside data/ (never escapes it) and defaults to the folder of the
+        battle models.
         """
         name = (q.get("mod") or [None])[0]
-        rel = (q.get("path") or ["unit_models"])[0] or "unit_models"
         if not name or name not in self.registry.names():
             return {"error": _i18n.msg("eng.server.unknown_mod", "unknown mod")}
+        top = "models_unit" if self.registry.is_rome(name) else "unit_models"
+        rel = (q.get("path") or [top])[0] or top
         data = self.registry.get(name).data.resolve()
         rel = rel.replace("\\", "/").strip("/")
         target = (data / rel).resolve()
         try:                                   # refuse anything outside data/
             target.relative_to(data)
         except ValueError:
-            target, rel = data / "unit_models", "unit_models"
+            target, rel = data / top, top
         if not target.is_dir():
-            target, rel = data / "unit_models", "unit_models"
+            target, rel = data / top, top
         dirs = sorted((p.name for p in target.iterdir() if p.is_dir()),
                       key=str.lower) if target.is_dir() else []
         parent = "/".join(rel.split("/")[:-1]) if "/" in rel else ""
         return {"path": rel, "parent": parent, "dirs": dirs,
-                "can_up": rel.lower() != "unit_models" and bool(rel)}
+                "can_up": rel.lower() != top and bool(rel)}

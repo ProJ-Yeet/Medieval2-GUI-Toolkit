@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from . import campaint, campmap, campstrat, config, mapquery, modfork, rome, unitlib
+from . import campaint, campmap, campstrat, config, mapquery, modeltext, modfork, rome, unitlib
 from .icons import IconCache
 from .logutil import log
 from .mod import Mod
@@ -55,7 +55,7 @@ class Registry:
         without a restart - every request rebuilds the Mod when the files move.
         """
         sig = []
-        for p in (mod.edu_path, mod.export_units_path, mod.modeldb_path,
+        for p in (mod.edu_path, mod.export_units_path, mod.modeldb_path, modeltext.text_path(mod),
                   mod.descr_mount_path, mod.descr_projectile_path,
                   mod.descr_engines_path, mod.descr_mounted_engines_path,
                   mod.descr_engine_skeleton_path, mod.expanded_path,
@@ -108,15 +108,16 @@ class Registry:
         game = self.base_root()
         if game is not None and game.name not in out:
             out[game.name] = game
-        # Rome: Total War and its mods, read only (phase Rome 2)
+        # Rome: Total War and its mods; the game's own folders are read only
         install = config.get_rome_root()
         found = rome.folders(install) if install else {}
         for name, root in found.items():
             out.setdefault(name, root)
-        guard = [os.path.abspath(p / "data").replace("\\", "/").lower() + "/" for p in found.values()]
+        guard = [os.path.abspath(p / "data").replace("\\", "/").lower() + "/" for p in found.values() if rome.is_own(p)]
         if guard != modfork.ROME:
             modfork.READ_ONLY[:] = [x for x in modfork.READ_ONLY if x not in modfork.ROME] + guard
             modfork.ROME[:] = guard
+        modfork.ROME_HOME[:] = [os.path.abspath(install).replace("\\", "/").lower() + "/"] if found else []
         return out
 
     def is_rome(self, name: str) -> bool:

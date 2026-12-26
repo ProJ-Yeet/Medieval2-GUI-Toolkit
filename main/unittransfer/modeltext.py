@@ -43,6 +43,10 @@ faction. There is no normal map, attachment sheet or weapon skeleton, and
 ``indiv_range`` and ``model_tri`` stay in ``raw``. A path is from the game's folder
 (``data/models_unit/...``, ``bi/data/...``) and is given from the ``data/`` it names, as
 every other path in the toolkit is.
+
+Rome's file is written by :func:`rome_fit` (phase Rome 4): an entry keeps its own lines and
+only the values an edit changed are, since the ``.modeldb`` form every editor works on has no
+place for ``indiv_range``, ``model_tri``, a sprite's distance or which level is ``_m``.
 """
 from __future__ import annotations
 
@@ -61,7 +65,7 @@ MOUNT_KEYS = {"skeleton_horse": "horse", "skeleton_camel": "camel",
               "skeleton_scorpion_cart": "scorpion_cart"}
 #: What Rome's ``max`` is given as: further than any distance its files write.
 ROME_MAX = 1000.0
-_ROME_DATA = re.compile(r"^(?:bi/|alexander/)?data/", re.I)
+_ROME_DATA = re.compile(r"^(?:[\w-]+/)?data/", re.I)
 _CAPS = re.compile(r"^\s*model_battle_source\s+(\S+)", re.M | re.I)
 
 
@@ -88,6 +92,13 @@ def text_path(mod) -> Path:
 
 def _rome_path(v: str) -> str:
     return _ROME_DATA.sub("", v.replace("\\", "/"))
+
+
+def _spans(text: str):
+    """What stands before the first entry, and each entry's own stretch of the file, from its
+    ``type`` line to the next one's: its comments and the blank lines after it ride with it."""
+    starts = [m.start() for m in re.finditer(r"^[ \t]*type[ \t]", text, re.M | re.I)]
+    return (text[:starts[0]] if starts else text), [text[a:b] for a, b in zip(starts, starts[1:] + [len(text)])]
 
 
 def _on_disk(mod, rel: str) -> str:
@@ -273,7 +284,7 @@ def read_db(mod, mounts: Optional[Callable[[], Dict[str, str]]] = None) -> mdb.M
     text = path.read_text(encoding=ENCODING, errors="replace")
     firsts = (mounts or (lambda: first_mounts(mod)))()
     entries = []
-    for e in parse(text):
+    for e, span in zip(parse(text), _spans(text)[1]):
         # the text's `blank` is the archive's sentinel, not a model
         if e.name == "blank":
             continue
@@ -284,7 +295,7 @@ def read_db(mod, mounts: Optional[Callable[[], Dict[str, str]]] = None) -> mdb.M
             t.texture = _on_disk(mod, t.texture)
         conv = mdb.ModelEntry(e.name, e.scale, [(m, int(round(float(d) ** 2))) for m, d in e.lods],
                               e.main_textures, e.attach_textures, e.animations,
-                              e.torch_index, e.torch)
+                              e.torch_index, e.torch, text=span if rome else "")
         conv.raw = entry_raw(conv)
         entries.append(conv)
     # a real archive's header and its `blank` sentinel, so an editor that
@@ -302,7 +313,7 @@ BLANK_RAW = "5 blank " + " ".join(["0"] * 39) + "\n"
 MODELDB_REL = "unit_models/battle_models.modeldb"
 
 
-def redirect(mod, rel: str, text: str, encoding: str):
+def redirect(mod, rel: str, text: str, encoding: str, coming=()):
     """Where an editor's write of the ``.modeldb`` really belongs.
 
     Every editor that changes battle models builds a whole ``.modeldb`` and
@@ -312,27 +323,26 @@ def redirect(mod, rel: str, text: str, encoding: str):
     edit left as it was keeps its own lines byte for byte, comments, case and
     spacing included; a changed or new one is written as M2EX writes them;
     one the edit dropped is gone. On any other mod, or another file, the
-    arguments come back unchanged."""
+    arguments come back unchanged. ``coming`` are the files the same edit is
+    about to write, which Rome's list names by the mod's folder."""
     if rel.replace("\\", "/").lower() != MODELDB_REL or not getattr(mod, "text_models", False):
         return rel, text, encoding
     # in \n: every one of those editors writes in text mode, which on Windows
     # puts back the \r the file is written with (\r\n in would be \r\r\n out)
     from . import keyblock as kb
-    return TEXT_REL, kb.to_newline(text_from_modeldb(mod, text), "\n"), ENCODING
+    return TEXT_REL, kb.to_newline(text_from_modeldb(mod, text, coming), "\n"), ENCODING
 
 
-def text_from_modeldb(mod, db_text: str) -> str:
+def text_from_modeldb(mod, db_text: str, coming=()) -> str:
     """A whole ``.modeldb`` text as the mod's ``descr_model_battle.txt``,
     keeping every unchanged entry's own text (see :func:`redirect`)."""
     from . import keyblock as kb
     db = mdb.parse_text(db_text)
-    old_text = kb.read_text(text_path(mod), ENCODING)
+    rome, fresh = getattr(mod, "game", "") == "rome", {c.lower() for c in coming}
+    from . import rome as _rome
+    old_text = kb.read_text(mod.game_or(text_path(mod)) if rome else text_path(mod), ENCODING)
     nl = kb.newline_of(old_text)
-    # each entry's own stretch of the file, from its `type` line to the next
-    # one's: its comments and the blank lines after it ride with it
-    starts = [m.start() for m in re.finditer(r"^[ \t]*type[ \t]", old_text, re.M | re.I)]
-    head = old_text[:starts[0]] if starts else old_text
-    spans = [old_text[a:b] for a, b in zip(starts, starts[1:] + [len(old_text)])]
+    head, spans = _spans(old_text)
     # by name, in file order: a name the file lists twice is matched in turn
     old: Dict[str, List[tuple]] = {}
     for e, span in zip(parse(old_text), spans):
@@ -345,6 +355,17 @@ def text_from_modeldb(mod, db_text: str) -> str:
         t = from_modeldb(e)
         mine = old.get(e.name.lower()) or []
         o, span = mine.pop(0) if mine else (None, "")
+        if rome:
+            # a new entry takes what the text form cannot say from the one it was made of
+            like = span or next((s for x, s in zip(parse(old_text), spans) if x.lods == t.lods), "")
+            block = rome_fit(like, t)
+            if block != span or fresh.intersection(x.lower() for x in e.mesh_files() + e.texture_files()):
+                block = _rome.repath(block, mod, fresh)
+            if o is None:
+                out[-1] = out[-1].rstrip("\r\n") + nl + nl
+                block = block.rstrip("\r\n") + nl
+            out.append(block)
+            continue
         if o is not None and render(o) == render(t):
             out.append(span)
             continue
@@ -357,6 +378,122 @@ def text_from_modeldb(mod, db_text: str) -> str:
             out[-1] = out[-1].rstrip("\r\n") + nl + nl
         out.append(kb.to_newline(block, nl) + nl)
     return "".join(out)
+
+
+#: what stands in for the lines of a Rome entry that has none: every one of the 446 models of
+#: Rome and Barbarian Invasion says the first, and 377 of them the second.
+_ROME_NEW = "type\t\t\t\tx\nskeleton\t\t\tx\nindiv_range\t\t\t40\nmodel_tri\t\t\t400, 0.5f, 0.5f, 0.5f\n"
+_ROME_VALUE = re.compile(r"^(\s*\S+[ \t]+)([^;]*?)(\s*(?:;.*)?)$")
+_ROME_KIND = {"model_flexi": "lod", "model_flexi_m": "lod", "model_flexi_c": "lod", "skeleton": "skeleton",
+              **{k: "skeleton" for k in MOUNT_KEYS}}
+
+
+def rome_fit(span: str, e: mdb.ModelEntry) -> str:
+    """An entry's own lines (``span``; none for a new one) saying what ``e`` says, every value
+    ``e`` leaves alone, every other line and every comment as they were. ``e`` has the text's
+    distances."""
+    from . import keyblock as kb
+    nl = kb.newline_of(span) if span else "\r\n"
+    lines = kb.to_newline(span or _ROME_NEW, "\n").split("\n")
+    was = parse("\n".join(lines))[0]
+    rows: List[list] = []                       # [kind, its line], and the ones of a kind in order
+    of: Dict[str, List[list]] = {k: [] for k in ("type", "scale", "skeleton", "lod", "texture", "model_sprite", "model_tri")}
+    for line in lines:
+        key = (line.split(";", 1)[0].split(None, 1) or [""])[0].lower()
+        rows.append([_ROME_KIND.get(key, key), line])
+        if rows[-1][0] in of:
+            of[rows[-1][0]].append(rows[-1])
+    where = lambda row: next(i for i, r in enumerate(rows) if r is row)                            # noqa: E731
+
+    def put(row, value: str) -> None:
+        row[1] = _ROME_VALUE.sub(lambda m: m.group(1) + value + m.group(3), row[1])
+
+    def add(kind: str, line: str, after=(), before=()) -> None:
+        spot = next((where(of[k][-1]) + 1 for k in after if of[k]), None)
+        spot = next((where(of[k][0]) for k in before if of[k]), len(rows)) if spot is None else spot
+        rows.insert(spot, [kind, line])
+        of[kind].append(rows[spot])
+
+    def drop(row) -> None:
+        del rows[where(row)]
+        of[row[0]] = [r for r in of[row[0]] if r is not row]
+
+    def at(path: str) -> str:
+        return "data/" + (path[:-4] if path.lower().endswith(".tga.dds") else path)
+
+    same = lambda a, b: at(a or "").lower() == at(b or "").lower()                                 # noqa: E731
+    if e.name.lower() != was.name:
+        put(of["type"][0], e.name)
+    if abs(e.scale - was.scale) > 1e-6:
+        if of["scale"]:
+            put(of["scale"][0], _num(e.scale))
+        else:
+            add("scale", f"scale\t\t\t\t{_num(e.scale)}", ["skeleton"])
+    for i, a in enumerate(e.animations):
+        names = ", ".join(s for s in (a.primary_skeleton, a.secondary_skeleton) if s)
+        if i >= len(was.animations):
+            add("skeleton", f"skeleton_{a.mount_type or 'horse'}\t\t{names}", ["skeleton"])
+        elif (a.primary_skeleton, a.secondary_skeleton) != (was.animations[i].primary_skeleton, was.animations[i].secondary_skeleton):
+            put(of["skeleton"][i], names)
+
+    far = lambda i, d: "max" if i == len(e.lods) - 1 or d >= ROME_MAX - 1 else _num(round(d, 1))    # noqa: E731
+    old_lods = list(of["lod"])
+    for i, (m, d) in enumerate(e.lods):
+        if i >= len(old_lods):
+            add("lod", f"model_flexi\t\t\t{at(m)}, {far(i, d)}", ["lod"], ["model_sprite", "model_tri"])
+        elif not same(m, was.lods[i][0]) or abs(d - was.lods[i][1]) > 0.05 or (i == len(e.lods) - 1) != (i == len(was.lods) - 1):
+            put(old_lods[i], f"{at(m)}, {far(i, d)}")
+    for row in old_lods[len(e.lods):]:
+        drop(row)
+
+    now: Dict[str, mdb.Texture] = {}
+    twice: Dict[str, List[mdb.Texture]] = {}         # Rome's own royal cavalry lists two factions twice
+    for t in e.main_textures:
+        now.setdefault(t.faction.lower(), t)
+        twice.setdefault(t.faction.lower(), []).append(t)
+    for row, t in zip(list(of["texture"]), was.main_textures):
+        n = twice[t.faction].pop(0) if twice.get(t.faction) else None
+        if n is None:
+            drop(row)
+        elif not same(n.texture, t.texture):
+            put(row, (f"{n.faction}, " if n.faction else "") + at(n.texture))
+    had = {t.faction for t in was.main_textures}
+    every = now.get("")
+    for f, t in now.items():
+        # a sheet for every faction needs no line for one that wears the same
+        if f not in had and not (f and every and same(t.texture, every.texture)):
+            add("texture", f"texture\t\t\t\t{t.faction + ', ' if f else ''}{at(t.texture)}", ["texture"], ["lod", "model_sprite", "model_tri"])
+
+    # a sprite's line is touched only when the faction's own sprite is another than it was
+    lines_of, distance = {}, "60.0"
+    for row in of["model_sprite"]:
+        v = _vals(_ROME_VALUE.sub(lambda m: m.group(2), row[1]))
+        distance = v[-2] if len(v) > 1 else distance
+        lines_of[v[0].lower() if len(v) > 2 else ""] = (row, v)
+    before = {t.faction: t.sprite for t in reversed(was.main_textures)}
+    for f in before:
+        if f and f not in now and f in lines_of:
+            drop(lines_of.pop(f)[0])
+    shared = _rome_path(lines_of[""][1][-1]) if "" in lines_of else ""
+    for f, t in now.items():
+        if not t.sprite or same(t.sprite, before.get(f, shared)):
+            continue
+        if f in lines_of:
+            put(lines_of[f][0], ", ".join(lines_of[f][1][:-1] + [at(t.sprite)]))
+        else:
+            add("model_sprite", f"model_sprite\t\t{t.faction + ', ' if f else ''}{distance}, {at(t.sprite)}", ["model_sprite", "lod"], ["model_tri"])
+    return kb.to_newline("\n".join(r[1] for r in rows), nl)
+
+
+def rome_append(text: str, entries: List[tuple], mod, coming=()) -> str:
+    """``mod``'s file with entries added at the end: ``(the entry's own lines or "", the
+    entry)``, in ``.modeldb`` distances. The lines come from another mod and may end in the
+    banner of the entry that stood after them; ``coming`` are the files they bring."""
+    from . import keyblock as kb, rome
+    nl = kb.newline_of(text)
+    clean = lambda s: re.sub(r"(?:[ \t]*(?:;[^\n]*)?\n)+$", "\n", kb.to_newline(s, "\n"))          # noqa: E731
+    blocks = [kb.to_newline(rome.repath(rome_fit(clean(span), from_modeldb(e)), mod, coming), nl).rstrip("\r\n") for span, e in entries]
+    return text.rstrip("\r\n") + nl + nl + (nl + nl).join(blocks) + nl
 
 
 def append(text: str, entries: List[mdb.ModelEntry]) -> str:
