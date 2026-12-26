@@ -244,9 +244,11 @@ def _baked(a: casanim.Animation, baked: Dict) -> None:
 
     ``pos`` is the offset from the bone's pivot, as the file keys it, and may be
     left out: the bone then sits at its pivot. A bone not named keeps its first
-    key. ``map``, which frame of the action each one was made from, moves the
-    sounds and the hit (:func:`moments`); ``impact``, the frame a blow lands on
-    when it was set by hand, is :mod:`animslot`'s."""
+    key, or with ``keep`` its own motion, on the frames of ``map`` (a weapon's
+    action, whose first bone is the hand it hangs on). ``map``, which frame of the
+    action each one was made from, moves the sounds and the hit (:func:`moments`);
+    ``impact`` and ``cues``, the hit and the sounds when they were placed by hand,
+    are :mod:`animslot`'s."""
     bones = baked.get("bones") or {}
     try:
         n = int(baked.get("frames") or 0)
@@ -267,10 +269,24 @@ def _baked(a: casanim.Animation, baked: Dict) -> None:
         if any(sum(v * v for v in keys["rot"][i:i + 4]) < 1e-6 for i in range(0, n * 4, 4)):
             raise EditError(_i18n.msg("eng.animedit.baked_bone", "{bone} does not have {n} whole frames", bone=t.name, n=n))
         named[t.name] = keys
-    for t in a.tracks:
+    held = None
+    if baked.get("keep") and any(t.name not in named and max(t.rot_keys, t.pos_keys) > 1 for t in a.tracks):
+        came = [float(v) for v in baked.get("map") or []]
+        if len(came) != n or not all(0 <= v < 1e5 for v in came):
+            came = list(range(n))
+        held = [casanim.sample_to_end(a, f * 0.05) for f in came]
+    moved = []
+    for i, t in enumerate(a.tracks):
+        if t.name not in named:
+            moved.append((t.rot[:4], t.pos[:3]) if held is None else
+                         (array("f", [v for s in held for v in s[i]["rot"]]) if t.rot_keys else t.rot,
+                          array("f", [v - p for s in held for v, p in zip(s[i]["pos"], t.pivot)]) if t.pos_keys else t.pos))
+            continue
+        moved.append(None)
+    for t, still in zip(a.tracks, moved):
         keys = named.get(t.name)
         if keys is None:
-            t.rot, t.pos = t.rot[:4], t.pos[:3]
+            t.rot, t.pos = still
             continue
         t.rot = array("f")
         for i in range(0, n * 4, 4):

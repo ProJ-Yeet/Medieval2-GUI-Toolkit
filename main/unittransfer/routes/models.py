@@ -4,7 +4,7 @@ from __future__ import annotations
 import base64
 
 from .. import (
-    animedit, animkit, animpack, animslot, animview, bmdb, casanim, charmodels, config,
+    animedit, animkit, animpack, animproj, animslot, animview, bmdb, casanim, charmodels, config,
     dupes, edit, engines as engines_mod, factions, folderimport, i18n as _i18n, icons,
     loosemesh, mesh, meshfolder, modelexport, modeltext, packdupes, packhouse, rome, sprites)
 from ..logutil import log
@@ -158,6 +158,28 @@ class ModelsRoutes:
     def _get_model_slot_names(self, u, q):
         # every action slot a skeleton has, named, and the presets, for the kitbash panel
         return self._json(animkit.slot_menu())
+
+    @get("/api/anim/projects", "/api/anim/project")
+    def _get_anim_projects(self, u, q):
+        # 149g: the keyframe editor's keys, kept as files; every one, or one by name
+        if u.path == "/api/anim/projects":
+            return self._json({"projects": animproj.names()})
+        try:
+            return self._json({"project": animproj.load((q.get("name") or [""])[0])})
+        except animproj.ProjectError as e:
+            return self._json({"error": str(e)})
+
+    @post("/api/anim/project/save", "/api/anim/project/delete")
+    def _post_anim_project(self, u, body):
+        name = str(body.get("name") or "")
+        try:
+            if u.path.endswith("/save"):
+                name = animproj.save(name, body.get("project"))
+            else:
+                animproj.delete(name)
+        except (animproj.ProjectError, OSError) as e:
+            return self._json({"error": str(e)})
+        return self._json({"name": name, "projects": animproj.names()})
 
     @post("/api/bmdb/organise_suggest", "/api/bmdb/organise_plan", "/api/bmdb/organise_apply")
     def _post_bmdb_organise_suggest(self, u, body):

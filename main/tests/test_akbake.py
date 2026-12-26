@@ -8,7 +8,8 @@
    gives back untouched (akcore.js under node) packs to what the pack plays.
 3. Saved over its action, onto another one and into an empty slot; the hit and
    the sounds; what is packed read back is what was posed; Undo byte for byte.
-4. The page's calls.
+4. The sounds placed by hand; a weapon's own action, its hand left as it was.
+5. The page's calls, and the projects kept as files.
 """
 import hashlib
 import json
@@ -69,6 +70,16 @@ check("refused: too few frames, no such bone, a number that is none, a turn of n
       and refused({"baked": {"frames": 5000, "bones": {"bone_head": {"rot": [still] * 5000}}}}, a)
       and refused(bone(rot=[still] * 3, pos=[[0, 0, 0]]), a))
 
+wa = casanim.Animation(source="w", version=3.2, key_times=array("f", [0, .05, .1]), length=.1)
+wa.tracks = [casanim.Track("Scene Root", -1, (0.0, 0.0, 0.0)),
+             casanim.Track("bone_Rhand", 0, (0.0, 0.0, 0.0), rot=array("f", still * 3), pos=array("f", [0, 0, 0, 1, 0, 0, 2, 0, 0])),
+             casanim.Track("bone_weapon01", 1, (0.0, 0.0, 0.5), rot=array("f", still * 3))]
+arm = {"frames": 5, "keep": True, "map": [0, .5, 1, 2, 3], "bones": {"bone_weapon01": {"rot": [[0, s, 0, s]] * 5, "pos": [[0, 0, .1]] * 5}}}
+w = animedit.apply_edits(wa, {"baked": arm})
+check("a weapon's action: its hand moves on by its own keys, on the frames it is made from, round again past its end",
+      [round(v, 3) for v in w.tracks[1].pos[::3]] == [0, .5, 1, 2, 1] and w.tracks[2].rot_keys == 5 and abs(w.tracks[2].pos[2] - .1) < 1e-6)
+check("the moment an action ends on is its last key, not its first", casanim.sample_to_end(wa, .1)[1]["pos"][0] > 1.99 and casanim.sample_to_end(wa, 0)[1]["pos"][0] == 0 and abs(casanim.sample_to_end(wa, .05)[1]["pos"][0] - 1) < 1e-5)
+
 real = _realmod.mods(required=False)
 dac = real / "Divide_and_Conquer_EUR" if real else None
 if dac is None or not (dac / "data/animations/pack.dat").is_file():
@@ -98,8 +109,14 @@ for _i, slot in packs.skeleton(SKEL).filled():
     if hit is not None and id(hit) not in seen:
         seen.add(id(hit))
         anims.append(hit)
+ARM = "MTW2_Sword_Primary"
+for _i, slot in packs.skeleton(ARM).filled():
+    hit = animpack.resolve_slot(packs.anims, slot.path, 1.0)
+    if hit is not None and id(hit) not in seen:
+        seen.add(id(hit))
+        anims.append(hit)
 animpack._write_pack(packs.anims, anims, data / "animations/pack.dat", data / "animations/pack.idx")
-animpack._write_pack(packs.skels, [packs.skels.first(SKEL)], data / "animations/skeletons.dat", data / "animations/skeletons.idx")
+animpack._write_pack(packs.skels, [packs.skels.first(SKEL), packs.skels.first(ARM)], data / "animations/skeletons.dat", data / "animations/skeletons.idx")
 mod = Mod(root)
 FILES = [f for f in data.rglob("*") if f.is_file()]
 shas = lambda: {str(f): hashlib.sha1(f.read_bytes()).hexdigest() for f in FILES}
@@ -196,8 +213,40 @@ for d in reversed(done):
     transfer.undo(d["id"])
 check("undone, every file is as it was", shas() == before)
 
-# ---- 4) the page's calls -------------------------------------------------------------
-print("\n4) the page's calls")
+# ---- 4) the sounds, and a weapon --------------------------------------------------------
+print("\n4) the sounds placed by hand, and a weapon's own action")
+cued = lambda cues, **k: animslot.plan_edit(mod, SKEL, swing, {"baked": {**edits["baked"], "cues": cues}}, **k)
+c0 = was.events[0]
+p4 = cued([{"slot": swing, "i": 0, "at": 3}, {"slot": other, "i": 0, "at": 9999}])
+check("one of its own moved, one of another action's brought, held inside the frames",
+      p4.ok and [(e.name, e.start) for e in p4.new_slot.events] == [(c0.name, 3), (sk.slots[other].events[0].name, frames - 1)]
+      and p4.new_slot.events[0].end == (3 + c0.end - c0.start if c0.end > 0 else c0.end) and was.events[0].start == c0.start)
+check("none left when none is given; into an empty slot they go along, onto a full one they do not",
+      cued([]).new_slot.events == [] and [e.start for e in cued([{"slot": swing, "i": 0, "at": 3}], into=empty).new_slot.events] == [3]
+      and [e.name for e in cued([], into=other).new_slot.events] == [e.name for e in sk.slots[other].events])
+check("a sound that is not there is refused", cued([{"slot": swing, "i": 99, "at": 3}]).errors and cued([{"slot": swing}]).errors)
+arms = animpack.for_data(data).skeleton(ARM)
+hung = casanim.read_packed_bytes(*(lambda g: (g[0], "x"))(animpack.for_data(data).animation_for(arms.slots[-1].path, arms.scale)), arms.bone_table(), ARM)
+turned = {"baked": {"frames": frames, "keep": True, "map": [f / 2 for f in range(frames)], "bones": {"bone_weapon01": {"rot": [[math.sin(.3), 0, 0, math.cos(.3)]] * frames, "pos": [[0, 0, .2]] * frames}}}}
+free = animpack.SKELETON_SLOTS - 1
+p5 = animslot.plan_edit(mod, ARM, free, turned, name="arm", into=swing)
+check("the weapon's default made into an action of its own for the slot", p5.ok and p5.slot == swing and arms.slots[swing] is None)
+r5 = animslot.apply(p5)
+now = animpack.for_data(data).skeleton(ARM)
+got = animpack.for_data(data).animation_for(now.slots[swing].path, now.scale)
+back = casanim.read_packed_bytes(got[0], "x", now.bone_table(), ARM, rescale=got[1])
+check("read back the weapon is where it was put, its hand as in the default, and the default is as it was",
+      len(back.key_times) == frames and abs(back.tracks[2].rot[0] - math.sin(.3)) < 1e-5 and abs(back.tracks[2].pos[2] - .2) < 1e-5
+      and max(abs(x - y) for x, y in zip(back.tracks[1].rot[:4], hung.tracks[1].rot[:4])) < 1e-5 and now.slots[free].path == arms.slots[free].path)
+from unittransfer import animview  # noqa: E402
+shown = played(swing)
+rep = animview.add_weapons(data, shown, [ARM], swing)
+check("and it is what is shown with the man's action now", rep[0]["slot"] == swing and abs(next(t for t in shown.tracks if t.name.lower() == "bone_weapon01").rot[0] - math.sin(.3)) < 1e-5)
+transfer.undo(r5["id"])
+check("undone, every file is as it was", shas() == before)
+
+# ---- 5) the page's calls -------------------------------------------------------------
+print("\n5) the page's calls")
 from unittransfer import server  # noqa: E402
 
 
@@ -216,6 +265,29 @@ r = h._anim_pack("pack_plan", body)
 check("a plan names the slot it goes into", r["plan"]["ok"] and r["plan"]["slot"] == empty)
 v = h._anim_pack("pack_preview", {**body, "weapons": []})
 check("the preview is the frames given", v["keys"] == frames)
+
+from unittransfer import animproj  # noqa: E402
+sent = []
+h._json = sent.append
+
+
+class Url:
+    def __init__(self, path):
+        self.path = path
+
+
+call = lambda path, body: (h._post_anim_project(Url("/api/anim/project/" + path), body), sent.pop())[1]
+ask = lambda path, **q: (h._get_anim_projects(Url("/api/anim/" + path), {k: [v] for k, v in q.items()}), sent.pop())[1]
+keys = {"skeleton": SKEL, "action": "walk", "mod": "Small", "clip": {"n": 3}, "name": "Marsch \u00fcber"}
+check("a project is kept, listed and read back as it was", call("save", {"name": "my walk: 2/3", "project": keys})["name"] == "my walk_ 2_3"
+      and [(p["name"], p["skeleton"], p["action"]) for p in ask("projects")["projects"]] == [("my walk_ 2_3", SKEL, "walk")] and ask("project", name="my walk_ 2_3")["project"] == keys)
+call("save", {"name": "my walk_ 2_3", "project": {**keys, "clip": {"n": 5}}})
+check("kept again under its name it is one file", len(animproj.names()) == 1 and animproj.load("my walk_ 2_3")["clip"]["n"] == 5 and not list(animproj.folder().glob("*.part")))
+check("refused: no name, no keys, a name that climbs out of the folder, one there is not",
+      call("save", {"name": " . ", "project": keys})["error"] and call("save", {"name": "x", "project": {}})["error"] and call("save", {"name": "../../out", "project": keys})["name"] == "_.._out"
+      and not list(cfg.parent.glob("out*")) and ask("project", name="nothing")["error"])
+call("delete", {"name": "_.._out"})
+check("and deleted", [p["name"] for p in call("delete", {"name": "my walk_ 2_3"})["projects"]] == [])
 
 print(f"\n{sum(ok)}/{len(ok)} checks passed")
 sys.exit(0 if all(ok) else 1)

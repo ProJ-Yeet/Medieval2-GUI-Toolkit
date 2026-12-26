@@ -99,7 +99,7 @@ least one release before the exe is.**
 | 144e | A window mode for the server, behind a flag: a file with its port and process id, an exit code per reason (a restart, a waiting update and "already running" all end with 0 today), no tab-closed watchdog, no browser and console settings. Restart keeps `--no-browser`, which it drops today (`webstate._restart_into`), so a second tab opens | the startup suites, and one for the flag |
 | 144f | The NVIDIA converter goes (`vendor/nvtt`: five old unsigned files and NVIDIA's closed CUDA runtime, which `nvtt.dll` cannot do without). Pillow is no replacement: on a sprite sheet its alpha error is 20.05 against 0.49, and `test_armbake_dxt.py` would fail (12.09, limit 5). An encoder of our own in numpy, sketched while planning, gets 0.11 and 4.04. It needs 12 to 15 s for a 2048 sheet against 5 to 13, so it wants speeding up | the DXT tests, a bake timed before and after, sprites seen in the game |
 | 144g | A leaner build. Nothing uses 13 of the 36 unsigned files: `f2py.exe`, `numpy-config.exe`, numpy's `lapack_lite`, `_simd` and five test modules, Pillow's `_imagingtk`, `_imagingcms`, `_imagingmorph` and `_avif`. With 144f that leaves 18. The two exes also carry a path from the PC that built them | the full suite on the slim runtime |
-| 144h | Two console flags: `tasklist` runs without `CREATE_NO_WINDOW` (`animpack.game_running`), the server starts with `DETACHED_PROCESS` (`startup.spawn_server`) | no window flashes with the server hidden |
+| 144h | One console flag (`tasklist` is no longer started, 2026-12-26): the server starts with `DETACHED_PROCESS` (`startup.spawn_server`) | no window flashes with the server hidden |
 
 ## Phase 145 - The window
 

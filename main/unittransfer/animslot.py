@@ -450,6 +450,22 @@ def _with_cues(slot: animpack.Slot, times, edits: Dict, nf: int, after=None) -> 
     return s
 
 
+def _placed(sk: animpack.PackedSkeleton, cues, nf: int) -> List[animpack.Event]:
+    """The sounds and effects as the keyframe editor placed them: each ``{slot,
+    i, at}``, the skeleton's own cue ``i`` of ``slot`` starting at frame ``at``."""
+    import copy
+    out = []
+    for c in cues:
+        slot, i, at = int(c["slot"]), int(c["i"]), max(0, min(nf - 1, int(c["at"])))
+        there = sk.slots[slot].events if 0 <= slot < len(sk.slots) and sk.slots[slot] is not None else []
+        if not 0 <= i < len(there):
+            raise SlotError(_i18n.msg("eng.animslot.no_such_cue", "a sound this action does not have was moved: open the action again"))
+        ev = copy.deepcopy(there[i])
+        ev.start, ev.end = at, max(at, min(nf - 1, at + ev.end - ev.start)) if ev.end > 0 else ev.end
+        out.append(ev)
+    return out
+
+
 def _slot_of(packs: animpack.Packs, join: Dict, sk: animpack.PackedSkeleton, nq: int):
     """``(slot, animation)`` of the action a join names, on ``sk``'s bones."""
     entry, src = _skeleton(packs, str(join["skeleton"])) if join.get("skeleton") else (None, sk)
@@ -585,12 +601,19 @@ def plan_edit(mod, skeleton: str, slot: int, edits: Optional[Dict], name: str = 
         return p
     nf = animpack.PackedAnimation(p.data).frames
     p.new_slot = _with_cues(cur, base.key_times, edits or {}, nf, after) if not (rel or ms3d) else _retime(cur, 0, 1.0, nf)
+    baked = (edits or {}).get("baked") or {}
+    if baked.get("cues") is not None and (put == p.slot or sk.slots[put] is None):
+        try:
+            p.new_slot.events = _placed(sk, baked["cues"], nf)
+        except (SlotError, KeyError, TypeError, ValueError) as exc:
+            p.errors.append(str(exc))
+            return p
     if put != p.slot:
         there = sk.slots[put]
         if there is not None:
             p.new_slot = _retime(there, 0, 1.0, nf)
         p.slot, p.action, p.old_path = put, skelslots.label(put), there.path if there is not None else ""
-    impact = ((edits or {}).get("baked") or {}).get("impact")
+    impact = baked.get("impact")
     if impact is not None:
         p.new_slot.impact_frame = max(0, min(nf - 1, int(impact)))
     default = Path(ms3d_name.replace("\\", "/")).stem if ms3d and ms3d_name else Path(cur.path.replace("\\", "/")).stem + "_edited"

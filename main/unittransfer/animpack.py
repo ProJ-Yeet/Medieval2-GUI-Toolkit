@@ -102,7 +102,6 @@ import hashlib
 import os
 import shutil
 import struct
-import subprocess
 from array import array
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
@@ -1012,20 +1011,45 @@ def plan_port(source_dir, dest_dir, skeletons: Iterable[str], tag: str = "") -> 
 # ---------------------------------------------------------------------------
 # writing a port, and taking it back
 
+def _exe_names() -> List[str]:
+    """The names of the programs running now, asked of Windows itself: starting
+    ``tasklist`` for it took a few seconds, twice in every save (2026-12-26),
+    and its console text had once hidden the names (R-20261209-CC97D8)."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Entry(ctypes.Structure):
+        _fields_ = [("size", wintypes.DWORD), ("usage", wintypes.DWORD), ("pid", wintypes.DWORD),
+                    ("heap", ctypes.c_size_t), ("module", wintypes.DWORD), ("threads", wintypes.DWORD),
+                    ("parent", wintypes.DWORD), ("priority", wintypes.LONG), ("flags", wintypes.DWORD),
+                    ("name", wintypes.WCHAR * 260)]
+
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+    k.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
+    k.CloseHandle.argtypes = [wintypes.HANDLE]
+    for f in (k.Process32FirstW, k.Process32NextW):
+        f.argtypes, f.restype = [wintypes.HANDLE, ctypes.POINTER(Entry)], wintypes.BOOL
+    snap = k.CreateToolhelp32Snapshot(2, 0)          # TH32CS_SNAPPROCESS
+    if snap in (None, wintypes.HANDLE(-1).value):
+        return []
+    try:
+        e, out = Entry(), []
+        e.size = ctypes.sizeof(Entry)
+        more = k.Process32FirstW(snap, ctypes.byref(e))
+        while more:
+            out.append(e.name)
+            more = k.Process32NextW(snap, ctypes.byref(e))
+        return out
+    finally:
+        k.CloseHandle(snap)
+
+
 def game_running() -> List[str]:
     """The game executables running now (Windows; elsewhere, none known)."""
     if os.name != "nt":
         return []
-    try:
-        out = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True,
-                             timeout=15).stdout
-    except (OSError, subprocess.SubprocessError):
-        return []
-    # R-20261209-CC97D8: tasklist prints in the console's code page; read as
-    # text, a byte the locale's page lacks (Turkish Windows) left stdout None.
-    # The game's names are ASCII, so any byte-to-char decoding finds them.
-    out = (out or b"").decode("latin-1")
-    names = {line.split('","', 1)[0].strip('"').lower() for line in out.splitlines() if line.strip()}
+    names = {n.lower() for n in _exe_names()}
     return [x for x in GAME_EXES if x.lower() in names]
 
 

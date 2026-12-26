@@ -1398,6 +1398,9 @@
   ],
   "ak.hint_ring": [
    "turn"
+  ],
+  "ak.weapon_fixed": [
+   "turn"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personaje solo puede tener un séquito de cada tipo, así que este es el que sustituiría uno nuevo",
@@ -17048,5 +17051,39 @@
  "ak.handles_bones_title": "Cada articulación del esqueleto: tira de ella para mover el hueso de arriba o gíralo con sus anillos",
  "ak.hint": "Tira de un control para cambiar la pose. Arrastra a su lado para girar la vista, usa la rueda para ampliar y arrastra con el botón derecho para mover.",
  "ak.hint_handle": "{name}: tira para mover y usa los anillos para girar. Mantén Mayús para hacer cambios precisos.",
- "ak.hint_ring": "Arrastra alrededor del anillo para girar. Mantén Mayús para hacer cambios precisos."
+ "ak.hint_ring": "Arrastra alrededor del anillo para girar. Mantén Mayús para hacer cambios precisos.",
+ "eng.animslot.no_such_cue": "se movió un sonido que esta animación no tiene: vuelve a abrir la animación",
+ "eng.animproj.needs_name": "pon un nombre al proyecto",
+ "eng.animproj.not_read": "{name} no se pudo leer",
+ "eng.animproj.nothing": "no hay claves que guardar",
+ "ak.part_weapon": "Arma",
+ "ak.side_title": "A cuál de los dos das pose. Cada uno tiene su propia animación, claves y deshacer, y se guarda por separado",
+ "ak.side_rider": "El jinete",
+ "ak.side_mount": "Su montura",
+ "ak.mount_other": "La montura no tiene esta animación, así que reproduce su {action}.",
+ "ak.projects": "Proyectos",
+ "ak.projects_note": "Guarda tus claves en un archivo para continuar más tarde, usarlas en otra animación o enviárselas a alguien.",
+ "ak.project_name": "Nombre del proyecto",
+ "ak.project_keep": "Guardar",
+ "ak.project_kept": "{name} se ha guardado.",
+ "ak.project_over": "Ya hay un proyecto llamado {name}. ¿Reemplazarlo?",
+ "ak.project_drop": "¿Borrar el proyecto {name}? No se puede deshacer.",
+ "ak.project_drop_title": "Borrar este proyecto",
+ "ak.project_open_title": "Aplicar estas claves a la animación abierta",
+ "ak.project_out": "Guardar en un archivo",
+ "ak.project_out_title": "Un archivo con tus claves para el kit de herramientas de otra persona",
+ "ak.project_in": "Abrir un archivo",
+ "ak.project_moved": "Estas claves se crearon para {skeleton}. Reproduce la animación: puede que otro cuerpo necesite que muevas una mano o un pie.",
+ "ak.project_unfit": "No es un proyecto de fotogramas clave o se creó para otro tipo de cuerpo.",
+ "ak.join": "Añadir una animación después de esta",
+ "ak.join_note": "Continúa desde la posición actual del soldado. Tus claves actuales pasan a formar parte del movimiento.",
+ "ak.join_blend": "Solapamiento, s",
+ "ak.join_add": "Añadir",
+ "ak.grip": "Ambas manos en el arma",
+ "ak.grip_title": "La mano izquierda mantiene el agarre y sigue a la mano derecha y al arma en tus claves y en los fotogramas intermedios",
+ "ak.ghost": "Mostrar las claves cercanas",
+ "ak.ghost_title": "Las poses anterior y siguiente se muestran atenuadas detrás de esta",
+ "ak.marks": "Impacto, sonidos",
+ "ak.mark_title": "{what}, fotograma {f}. Arrastra para moverlo.",
+ "ak.weapon_fixed": "El arma de este modelo está fijada a la mano: gira la mano para girarla."
 }

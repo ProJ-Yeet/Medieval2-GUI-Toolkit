@@ -161,6 +161,7 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 | `animkit.py` | Kitbash a skeleton: a new one made from a base, slots taken from others, slots cleared |
 | `animloose.py` | Keep a ported mod rebuildable: loose `.cas` files and `descr_skeleton.txt` (Phase 84) |
 | `animpack.py` | The battle animation packs, read without unpacking them (Phase 77) |
+| `animproj.py` | The keyframe editor's projects (Phase 149g): its keys kept as files |
 | `animslot.py` | Animations on their own: one slot of a mod's pack written, and a skeleton ported alone (Phase 86) |
 | `animview.py` | Every animation a model has, for the Models viewer, straight from the packs (Phase 80) |
 | `packdupes.py` | Duplicate animations in a mod's packs: compared, chosen, merged (101h) |

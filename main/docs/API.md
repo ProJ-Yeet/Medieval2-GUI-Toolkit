@@ -155,6 +155,8 @@ Battle models: the modeldb, the 3D viewer, animations, textures, sprites.
 | GET | `/api/model/skeleton_bones` | 128g: a skeleton's bones, for the kitbash panel's bone map |
 | GET | `/api/model/kit_names` | 128g: the kits made in this mod, to add to |
 | GET | `/api/model/slot_names` | every action slot a skeleton has, named, and the presets, for the kitbash panel |
+| GET | `/api/anim/projects`<br>`/api/anim/project` | 149g: the keyframe editor's keys, kept as files |
+| POST | `/api/anim/project/save`<br>`/api/anim/project/delete` |  |
 | POST | `/api/bmdb/organise_suggest`<br>`/api/bmdb/organise_plan`<br>`/api/bmdb/organise_apply` | 130h part two: battle model files put into folders, by faction or by hand |
 | POST | `/api/bmdb/texture_dupes_plan`<br>`/api/bmdb/texture_dupes_apply` | 130h: the modeldb's byte-identical textures made one |
 | POST | `/api/normals/plan`<br>`/api/normals/apply` | 130g: an entry's normal maps made again from its colour sheets |

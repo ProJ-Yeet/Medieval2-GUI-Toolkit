@@ -143,6 +143,12 @@ every module in [MODULES.md](MODULES.md).
   solved for (`akPoseAt`): the key is the pose as it was left, and solving it again
   would undo a leg turned by hand. A clip opened and not touched has to pack back to
   what the pack plays; `tests/test_akbake.py` holds that.
+- `web/js/akedit.js` - **before keeping something on `AK`.** What belongs to one skeleton's
+  action (its clip, keys, name, Undo) goes into `akFresh`, or it is lost or shared when the
+  rider and his mount change places (`akSide`). A handle's place is in the pose's own axes;
+  `akDrawn` takes it to where the viewer draws it, which for a rider is where his mount carries him.
+- `animedit._baked` with `keep` - **before saving a weapon's action.** Its first bone is the hand
+  it hangs on, with keys of its own: it is not named in the edit and must keep moving.
 - `animloose.to_packed` - **before moving a man's hips sideways or ahead.** For every
   action but `default` the engine turns the hips' x and z into the unit's own travel,
   so a lunge moves the man on the field, and the place of the first frame is lost.

@@ -1286,6 +1286,9 @@
   ],
   "ak.hint_ring": [
    "turn"
+  ],
+  "ak.weapon_fixed": [
+   "turn"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Ein Charakter hat pro Typ ein Gefolgsmitglied; das ist also das, was ein neues ersetzt",
@@ -16487,5 +16490,39 @@
  "ak.handles_bones_title": "Jedes Gelenk des Skeletts: Zieh daran, um den Knochen darüber zu schwenken, oder dreh ihn mit den Ringen",
  "ak.hint": "Zieh an einem Griff, um die Pose zu ändern. Zieh daneben, um die Ansicht zu drehen, nutze das Mausrad zum Zoomen und zieh mit rechts zum Verschieben.",
  "ak.hint_handle": "{name}: Ziehen zum Verschieben, mit den Ringen drehen. Halte Umschalt für kleine Schritte.",
- "ak.hint_ring": "Zieh am Ring entlang, um zu drehen. Halte Umschalt für kleine Schritte."
+ "ak.hint_ring": "Zieh am Ring entlang, um zu drehen. Halte Umschalt für kleine Schritte.",
+ "eng.animslot.no_such_cue": "ein Sound, den diese Animation nicht hat, wurde verschoben: Öffne die Animation erneut",
+ "eng.animproj.needs_name": "gib dem Projekt einen Namen",
+ "eng.animproj.not_read": "{name} konnte nicht gelesen werden",
+ "eng.animproj.nothing": "es gibt keine Keys zu speichern",
+ "ak.part_weapon": "Waffe",
+ "ak.side_title": "Wen von beiden du posierst. Beide haben ihre eigene Animation, Keys und Rückgängig-Funktion und werden separat gespeichert",
+ "ak.side_rider": "Der Reiter",
+ "ak.side_mount": "Sein Reittier",
+ "ak.mount_other": "Das Reittier hat keine passende Animation, daher wird {action} abgespielt.",
+ "ak.projects": "Projekte",
+ "ak.projects_note": "Speichere deine Keys in einer Datei, um später weiterzumachen, sie für eine andere Animation zu nutzen oder jemandem zu schicken.",
+ "ak.project_name": "Projektname",
+ "ak.project_keep": "Speichern",
+ "ak.project_kept": "{name} wurde gespeichert.",
+ "ak.project_over": "Es gibt bereits ein Projekt namens {name}. Ersetzen?",
+ "ak.project_drop": "Projekt {name} löschen? Das kann nicht rückgängig gemacht werden.",
+ "ak.project_drop_title": "Dieses Projekt löschen",
+ "ak.project_open_title": "Diese Keys auf die gerade geöffnete Animation anwenden",
+ "ak.project_out": "In Datei speichern",
+ "ak.project_out_title": "Eine Datei mit deinen Keys für das Toolkit einer anderen Person",
+ "ak.project_in": "Datei öffnen",
+ "ak.project_moved": "Diese Keys wurden für {skeleton} erstellt. Spiel die Animation einmal durch: Bei einem anderen Körper muss vielleicht eine Hand oder ein Fuß verschoben werden.",
+ "ak.project_unfit": "Dies ist kein Keyframe-Projekt oder wurde für einen anderen Körpertyp erstellt.",
+ "ak.join": "Danach eine Animation hinzufügen",
+ "ak.join_note": "Sie setzt dort an, wo der Mann gerade steht. Deine bisherigen Keys werden Teil der Bewegung.",
+ "ak.join_blend": "Überlappung, s",
+ "ak.join_add": "Hinzufügen",
+ "ak.grip": "Beide Hände an der Waffe",
+ "ak.grip_title": "Die linke Hand behält ihren Griff und folgt auf deinen Keys und den Frames dazwischen der rechten Hand und der Waffe",
+ "ak.ghost": "Benachbarte Keys anzeigen",
+ "ak.ghost_title": "Die Posen davor und danach werden blass hinter dieser Pose angezeigt",
+ "ak.marks": "Treffer, Sounds",
+ "ak.mark_title": "{what}, Frame {f}. Zum Verschieben ziehen.",
+ "ak.weapon_fixed": "Die Waffe dieses Modells ist an der Hand befestigt: Dreh die Hand, um sie zu drehen."
 }
