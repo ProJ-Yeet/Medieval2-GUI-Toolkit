@@ -390,6 +390,7 @@ Plain scripts sharing one global scope, loaded in the order `web/index.html` lis
 | `factionsites.js` | Populace and off-map models: descr_lbc_db.txt and descr_offmap_models.txt |
 | `family.js` | Editable campaign family tree and portraits |
 | `gallery.js` | Phase 95a: every battle model in the mod at once, as tiles |
+| `gl3d.js` | Why a 3D view stayed blank (2026-12-26: two people, both with AMD cards, saw no models where others did, and nothing on the page said why) |
 | `guided.js` | the guided field editor: an EDU line's positional slots, named |
 | `guilds.js` | Guilds mode: export_descr_guilds.txt, both halves of it |
 | `health.js` | Health: every check the toolkit has, over one mod (Phase 54, M17) |

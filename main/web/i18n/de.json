@@ -10386,8 +10386,6 @@
  "viewer3d.the_same_sheet_again": "wieder dasselbe Sheet",
  "viewer3d.the_server_answered": "der Server antwortete {status}",
  "viewer3d.the_sheet": "das Sheet",
- "viewer3d.the_viewers_shaders_would_not_compile": "die Shader des Viewers ließen sich hier nicht kompilieren",
- "viewer3d.this_browser_has_no_webgl_so": "dieser Browser hat kein WebGL, daher kann das Modell nicht gezeichnet werden",
  "viewer3d.this_model": "Dieses Modell:",
  "viewer3d.this_model_carries_no_uv_set": "dieses Modell enthält keine UV-Map",
  "viewer3d.title_open_the_uv_layout_beside": "title=\"Die UV-Map neben dem Modell öffnen: das Textur-Sheet mit den Inseln dieses Modells darüber gezeichnet, so wie ein UV-Editor sie zeigt\"",
@@ -11909,7 +11907,7 @@
  "armory.opt_restore_title": "Die Teile dieses Objekts zurücksetzen, wie sie vor dem Optimieren waren, egal was seitdem geschah",
  "armory.opt_restored": "Das originale Mesh ist wieder da",
  "report.title": "Ein Problem melden",
- "report.intro": "Schreibe, was du getan hast und was schiefging, oder was das Toolkit können soll. Ein Bericht enthält deine Worte und Screenshots und, wenn die Logs angekreuzt sind, was diese Seite zuletzt getan hat, das Protokoll des Toolkits, die system.log des Spiels, die neuesten Übertragungen und ein Abbild jeder angezeigten Mod (Anzahlen und Namen, keine Mod-Dateien). Dein Windows-Name, der Computername, E-Mail-Adressen, Steam-IDs und IP-Adressen werden vorher entfernt; „Zeigen, was gesendet wird“ zeigt jede Zeile.",
+ "report.intro": "Schreibe, was du getan hast und was schiefging, oder was das Toolkit können soll. Ein Bericht enthält deine Worte und Screenshots und, wenn die Logs angekreuzt sind, was diese Seite zuletzt getan hat, das Protokoll des Toolkits, die system.log des Spiels, die neuesten Übertragungen, deinen Browser, deine Grafikkarte und ihren Treiber und ein Abbild jeder angezeigten Mod (Anzahlen und Namen, keine Mod-Dateien). Dein Windows-Name, der Computername, E-Mail-Adressen, Steam-IDs und IP-Adressen werden vorher entfernt; „Zeigen, was gesendet wird“ zeigt jede Zeile.",
  "report.notes_placeholder": "Was du getan hast, was du erwartet hast, was stattdessen geschah",
  "report.with_model": "Das Armory-Studio-Modell einschließen (Teile und Einstellungen, keine Grafik)",
  "report.log_rows": {
@@ -12406,7 +12404,7 @@
  "report.contact_placeholder": "Wie man dich erreicht, wenn du magst (Discord-Name, E-Mail); optional",
  "report.remember": "merken",
  "report.hide_placeholder": "Weitere Wörter zum Ausblenden, durch Kommas getrennt (dein Nick, der private Name einer Mod)",
- "report.with_logs": "Logs beilegen (das Protokoll des Toolkits, die system.log des Spiels, die neuesten Übertragungen und ein Abbild der angezeigten Mods)",
+ "report.with_logs": "Logs beilegen (das Protokoll des Toolkits, die system.log des Spiels, die neuesten Übertragungen, deinen Browser und deine Grafikkarte mit Treiber und ein Abbild der angezeigten Mods)",
  "report.add_screenshot": "Screenshot hinzufügen…",
  "report.paste_hint": "oder mit Strg+V einfügen",
  "report.remove_screenshot": "Diesen Screenshot entfernen",
@@ -15926,7 +15924,6 @@
  "testudo.making": "Bewegungen werden erstellt...",
  "testudo.seen_man": "{unit}: {x} m Abstand nebeneinander, {z} m von vorne nach hinten",
  "testudo.seen_dwarf": "{unit}, auf Zwergenknochen: {x} m Abstand nebeneinander, {z} m von vorne nach hinten",
- "testudo.no_webgl": "Dieser Browser kann die Vorschau nicht darstellen.",
  "testudo.check": "Prüfen",
  "testudo.write": "In den Mod schreiben",
  "testudo.writing": "Wird geschrieben...",
@@ -16649,5 +16646,11 @@
  "ak.link_apart": "Getrennt",
  "ak.link_title": "Zusammen laufen, stoppen und springen beide als eins. Klicke, um jede einzeln mit eigener Zeitleiste abzuspielen",
  "ak.step_back": "Ein Frame zurück",
- "ak.step_on": "Ein Frame vor"
+ "ak.step_on": "Ein Frame vor",
+ "gl3d.card_refused": "Diese Grafikkarte oder ihr Treiber hat das Shader-Programm des Toolkits nicht angenommen, daher bleibt die 3D-Ansicht leer. Versuche es mit einem neueren Treiber für die Grafikkarte oder öffne die Adresse dieser Seite in einem anderen Browser.",
+ "gl3d.why": "Angegebener Grund: {why}",
+ "gl3d.no_why": "Der Browser hat keinen Grund angegeben.",
+ "gl3d.cards": "Grafikkarte: {cards}",
+ "gl3d.card": "{name}, Treiber {driver} ({date})",
+ "gl3d.no_light": "Die Grafikkarte hat das Shader-Programm für diese Beleuchtung nicht angenommen, daher wird das Modell ohne sie dargestellt. Angegebener Grund: {why}"
 }

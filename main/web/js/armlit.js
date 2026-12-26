@@ -228,15 +228,10 @@ void main(){
 }`;
 function armLitShProg(gl){
   if(ARM.litShProg && ARM.litShGl === gl) return ARM.litShProg;
-  const sh = (type, src) => {
-    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-    return s;
-  };
   const p = gl.createProgram();
-  gl.attachShader(p, sh(gl.VERTEX_SHADER, ARM_LIT_SH_VERT));
-  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, ARM_LIT_SH_FRAG));
-  gl.linkProgram(p);
+  gl.attachShader(p, glShader(gl, gl.VERTEX_SHADER, ARM_LIT_SH_VERT));
+  gl.attachShader(p, glShader(gl, gl.FRAGMENT_SHADER, ARM_LIT_SH_FRAG));
+  glLink(gl, p);
   const loc = {aPos: gl.getAttribLocation(p, 'aPos')};
   for(const n of ['uModel', 'uShX', 'uShY', 'uLitDir', 'uShLo', 'uShScale', 'uShZmax', 'uShZspan'])
     loc[n] = gl.getUniformLocation(p, n);

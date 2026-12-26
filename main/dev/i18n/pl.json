@@ -4402,7 +4402,7 @@
  "common.clear": "Wyczyść",
  "common.close": "Zamknij",
  "report.title": "Zgłoś problem",
- "report.intro": "Opisz, co zrobiłeś i co poszło źle, lub co narzędzie powinno robić. Zgłoszenie zawiera twój tekst i zrzuty ekranu, a po zaznaczeniu dzienników także ostatnie działania tej strony, dziennik narzędzia, system.log gry, ostatnie przeniesienia oraz zestawienie każdego widocznego moda (liczby i nazwy, bez plików moda). Nazwa użytkownika Windows, nazwa komputera, adresy e-mail, identyfikatory Steam i adresy IP są najpierw usuwane; Pokaż wysyłane dane wyświetla każdy wiersz.",
+ "report.intro": "Opisz, co zrobiłeś i co poszło źle, lub co narzędzie powinno robić. Zgłoszenie zawiera twój tekst i zrzuty ekranu, a po zaznaczeniu dzienników także ostatnie działania tej strony, dziennik narzędzia, system.log gry, ostatnie przeniesienia, przeglądarkę, kartę graficzną i jej sterownik oraz zestawienie każdego widocznego moda (liczby i nazwy, bez plików moda). Nazwa użytkownika Windows, nazwa komputera, adresy e-mail, identyfikatory Steam i adresy IP są najpierw usuwane; Pokaż wysyłane dane wyświetla każdy wiersz.",
  "report.notes_placeholder": "Co zrobiłeś, czego oczekiwałeś, co się stało zamiast tego.",
  "report.with_model": "Dołącz model Armory Studio (jego części i ustawienia, bez grafiki)",
  "report.log_rows": {
@@ -12240,8 +12240,6 @@
  "viewer3d.the_same_sheet_again": "ponownie ten sam arkusz",
  "viewer3d.the_server_answered": "Serwer odpowiedział {status}",
  "viewer3d.the_sheet": "arkusz",
- "viewer3d.the_viewers_shaders_would_not_compile": "nie udało się skompilować shaderów podglądu",
- "viewer3d.this_browser_has_no_webgl_so": "ta przeglądarka nie obsługuje WebGL, więc nie można wyświetlić modelu",
  "viewer3d.this_model": "Ten model:",
  "viewer3d.this_model_carries_no_uv_set": "Model ten nie posiada zestawu UV",
  "viewer3d.title_open_the_uv_layout_beside": "title=\"Otwórz układ UV obok modelu: arkusz tekstury z wyspami UV tego modelu, tak jak w edytorze UV\"",
@@ -12869,7 +12867,7 @@
  "report.contact_placeholder": "Kontakt do ciebie (nazwa na Discordzie, e-mail); opcjonalnie",
  "report.remember": "zapamiętaj",
  "report.hide_placeholder": "Dodatkowe słowa do ukrycia, oddzielone przecinkami (pseudonim, prywatna nazwa moda)",
- "report.with_logs": "Dołącz dzienniki (narzędzia, system.log gry, ostatnie przeniesienia i zestawienie widocznych modów)",
+ "report.with_logs": "Dołącz dzienniki (narzędzia, system.log gry, ostatnie przeniesienia, dane przeglądarki, karty graficznej i jej sterownika oraz zestawienie widocznych modów)",
  "report.add_screenshot": "Dodaj zrzut ekranu…",
  "report.paste_hint": "lub wklej przez Ctrl+V",
  "report.remove_screenshot": "Usuń ten zrzut ekranu",
@@ -16765,7 +16763,6 @@
  "testudo.pick_to_see": "Wybierz jednostkę, aby zobaczyć ją w formacji.",
  "testudo.making": "Przygotowywanie ruchów...",
  "testudo.seen_man": "{unit}: {x} m odstępu w szeregu, {z} m między szeregami",
- "testudo.no_webgl": "Ta przeglądarka nie może wyświetlić podglądu.",
  "testudo.check": "Sprawdź",
  "testudo.write": "Zapisz w modzie",
  "testudo.writing": "Zapisywanie...",
@@ -17527,5 +17524,11 @@
  "ak.link_apart": "Osobno",
  "ak.link_title": "Razem obie animacje grają, zatrzymują się i przewijają jednocześnie. Kliknij, aby odtwarzać każdą osobno, na własnej osi czasu",
  "ak.step_back": "Klatka wstecz",
- "ak.step_on": "Klatka naprzód"
+ "ak.step_on": "Klatka naprzód",
+ "gl3d.card_refused": "Karta graficzna lub jej sterownik nie przyjęły kodu, którym narzędzie rysuje w 3D, więc widok 3D pozostaje pusty. Spróbuj nowszego sterownika karty albo otwórz adres tej strony w innej przeglądarce.",
+ "gl3d.why": "Podany powód: {why}",
+ "gl3d.no_why": "Przeglądarka nie podała powodu.",
+ "gl3d.cards": "Karta graficzna: {cards}",
+ "gl3d.card": "{name}, sterownik {driver} ({date})",
+ "gl3d.no_light": "Karta graficzna nie przyjęła kodu rysującego to światło, więc model jest rysowany bez niego. Podany powód: {why}"
 }

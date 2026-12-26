@@ -7,6 +7,8 @@ A local HTTP server stands in for the Cloudflare Worker. What has to hold:
 * nothing private leaves: the Windows user name (in paths too), the computer's
   name, e-mail addresses, Steam IDs, IP addresses and the reporter's own words
   are out of every text in the zip; the loopback address stays;
+* with the logs go the graphics cards Windows lists, their drivers, the browser
+  and what stopped a 3D view, version numbers whole (they look like addresses);
 * a long game log is cut to its start, the errors and warnings of the middle,
   and its end;
 * the zip carries the words, the screenshots, the page and server logs, the
@@ -20,6 +22,7 @@ import base64
 import io
 import json
 import os
+import re
 import socket
 import sys
 import threading
@@ -79,18 +82,25 @@ root = tmp / "mods" / "Kirsi"
     f"12:00 [system.io] [info] mount C:\\Users\\{user}\\game\n12:01 [data.invalid] [error] bad\n", encoding="utf-8")
 mod = Mod(root)
 png = "data:image/png;base64," + base64.b64encode(b"\x89PNG\r\n\x1a\nfake").decode()
-saved = config.load_settings
+saved, cards = config.load_settings, report.graphics_cards
+real = cards()
+check("the PC's graphics cards, each with its driver and the day it is from",
+      all(set(c) == {"name", "driver", "date"} and c["name"] for c in real)
+      and all(re.fullmatch(r"(\d{4}-\d\d-\d\d)?", c["date"]) for c in real))
+report.graphics_cards = lambda: [{"name": "AMD Radeon RX 580", "driver": "31.0.210.450", "date": "2023-05-04"}]
+drawn = {"browser": "Mozilla/5.0 NickName Edg/143.0.0.0", "drawn_by": "", "secret": "x",
+         "faults": [{"step": "context", "why": "driver 31.0.210.450 is blocked"}]}
 config.load_settings = lambda: {"report_relay": "", "report_webhook": "https://secret", "report_contact": "me",
                                 "med2_root": f"C:\\Users\\{user}\\M2"}
 try:
     name, data = report.build("It crashed for NickName", [{"kind": "error", "what": f"C:\\Users\\{user}"}], None,
                               "transfer", kind="bug", contact="Discord: nick", mods=[mod], pictures=[png],
-                              hide=["NickName"])
+                              hide=["NickName"], graphics=drawn)
     z = zipfile.ZipFile(io.BytesIO(data))
     names = set(z.namelist())
     check("words, about, screenshot, logs, transfers, settings, the mod and its game log",
           {"report.txt", "about.json", "screenshot_1.png", "page_log.json", "server_log_tail.txt",
-           "transfers.json", "settings.json", "mod_Kirsi.txt", "game_log_Kirsi.txt"} <= names)
+           "transfers.json", "settings.json", "graphics.json", "mod_Kirsi.txt", "game_log_Kirsi.txt"} <= names)
     every = "".join(z.read(n).decode("utf-8", "replace") for n in names if n.endswith((".txt", ".json")))
     check("no text in it names the user", user.lower() not in every.lower())
     check("  nor the reporter's hidden word", "NickName" not in every)
@@ -99,6 +109,14 @@ try:
           "report_webhook" not in sett and "report_contact" not in sett and "med2_root" in sett)
     check("the mod's picture names its files", "EDU" in z.read("mod_Kirsi.txt").decode())
     check("the game log rides along", "[error] bad" in z.read("game_log_Kirsi.txt").decode())
+    g = json.loads(z.read("graphics.json"))
+    check("the card, the browser and why 3D failed, no version cut as an IP address",
+          g["cards"][0]["driver"] == "31.0.210.450" and g["browser"].endswith("Edg/143.0.0.0")
+          and g["faults"][0]["why"] == "driver 31.0.210.450 is blocked")
+    check("  and nothing else the page sends there", set(g) == {"cards", "browser", "drawn_by", "faults"})
+    _n, old = report.build("From a page opened before the update", [], None)
+    check("a page that sends no word of it: the cards alone",
+          set(json.loads(zipfile.ZipFile(io.BytesIO(old)).read("graphics.json"))) == {"cards"})
     _n, idea = report.build("Add a map of rivers", [], None, "", kind="idea", logs=False)
     check("an idea without logs is the words alone",
           set(zipfile.ZipFile(io.BytesIO(idea)).namelist()) == {"report.txt", "about.json"})
@@ -106,7 +124,7 @@ try:
     check("Show what is sent lists each file with its text",
           any(f["name"] == "report.txt" and "Discord: nick" in f["text"] for f in shown))
 finally:
-    config.load_settings = saved
+    config.load_settings, report.graphics_cards = saved, cards
 
 print("\n4) through the relay")
 got = []

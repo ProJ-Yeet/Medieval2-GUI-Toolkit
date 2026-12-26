@@ -47,6 +47,7 @@ The running toolkit: settings, updates, progress, restart, reports, file dialogs
 | GET | `/api/progress` |  |
 | GET | `/api/gamelog`<br>`/api/modreport`<br>`/api/modreport/files`<br>`/api/rehearse/sets` | 96e2: the game's own log explained |
 | GET | `/api/report` |  |
+| GET | `/api/graphics` | the cards and their drivers, for a 3D view that stayed blank (gl3d.js) |
 | GET | `/api/report/answers` |  |
 | GET | `/api/diag` |  |
 | POST | `/api/activity` |  |

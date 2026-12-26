@@ -647,6 +647,9 @@ body.rome label:has([data-bpb]),body.rome [data-turns]{display:none!important}
   .v3stage canvas:active{cursor:grabbing}
   .v3hint{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--dim);
     pointer-events:none;text-shadow:0 1px 2px #000}
+  .glwhy{margin:6px 0;padding:8px 10px;background:var(--panel);border:1px solid var(--edge);border-radius:8px;
+    text-align:left;pointer-events:auto}
+  .glwhy>div{margin-bottom:4px;overflow-wrap:anywhere}
   .v3msg{position:absolute;left:10px;top:8px;right:10px;font-size:12px;
     pointer-events:none;text-shadow:0 1px 2px #000}
   /* 137: stats from tags */
@@ -4676,6 +4679,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 <script src="js/changes.js"></script>
 <script src="js/health.js"></script>
 <script src="js/healthx.js"></script>
+<script src="js/gl3d.js"></script>
 <script src="js/viewer3d.js"></script>
 <script src="js/gallery.js"></script>
 <script src="js/trgallery.js"></script>

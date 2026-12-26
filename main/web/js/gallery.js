@@ -132,7 +132,11 @@ function galUnitsHtml(units, showing, known){
    `fac` gives the faction whose skin they wear, asked again by galFacSet. */
 function galMount(host, onPick, mod, fac){
   galStart();
-  if(!gal) return;
+  if(!gal){
+    const tile = host.querySelector('.gtile[data-name]');
+    if(tile && !host.querySelector('.glwhy')) (tile.closest('.galgrid, .galunits') || tile).insertAdjacentHTML('beforebegin', glWhyHtml());
+    return;
+  }
   mod = mod || state.src;
   if(gal.watch) gal.watch.disconnect();
   gal.remount = () => { if(host.isConnected) galMount(host, onPick, mod, fac); };
@@ -159,7 +163,7 @@ function galStart(){
   if(gal && gal.gl) return;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 2;
-  const gl = canvas.getContext('webgl', {antialias: true, alpha: true, premultipliedAlpha: false});
+  const gl = glContext(canvas, {antialias: true, alpha: true, premultipliedAlpha: false});
   if(!gl){ gal = null; return; }
   const prog = v3Program(gl, V3_VERT, V3_FRAG);
   if(!prog){ gal = null; return; }

@@ -15,6 +15,28 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-26: a blank 3D view says why
+
+The user: two people saw no models in the toolkit where the user's own PC drew them, in
+Firefox, and both have AMD cards. "Add it", to: say why 3D failed, and on which card.
+
+**What was silent.** A browser that gives no 3D was told of only in Armory Studio and the card
+maker, with no reason. A card that will not *link* a program was told of nowhere: Armory Studio
+did not ask, and drew nothing. A shader that did not compile stopped the page once, and every
+draw after it was blank.
+
+**What there is now.** `gl3d.js` is the one place that asks for a context (`glContext`) and
+builds a program (`glShader`, `glLink`); `tests/test_gl3d.js` holds every other file to that. A
+refusal is shown where the model would be: the browser's or the card's own reason, the cards and
+drivers Windows lists (`report.graphics_cards`, read from the registry), and *Report it*. A
+report with its logs has a `graphics.json`: those cards, the browser, the card it says it draws
+with, and the reasons. A bake light the card refuses leaves the model on screen without it.
+
+**Checked** in Edge on Divide and Conquer: 3D switched off, a program refused (by a changed
+answer in the page) and a normal card, in the viewer, the gallery, Armory Studio, the testudo
+preview and the 3D map. **Not seen:** Firefox, which is not on this PC, and an AMD card. So why
+those two saw nothing is still not known; their next report will say it.
+
 ## 2026-12-26: Rome 4 to Rome 8, and the Rome phases closed
 
 The user's order, "do these steps in order, then stop", then "do all in parallel if you

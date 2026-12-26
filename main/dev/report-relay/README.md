@@ -28,6 +28,7 @@ is in the toolkit or in this repository. Until the relay's address is set, repor
 ## What a report holds
 
 `report.txt` (the words, the kind, the contact), `about.json` (version, Windows, where in the toolkit, mods), the screenshots,
+`graphics.json` (the graphics cards and their drivers, the browser, and why a 3D view stayed blank),
 `page_log.json` (every request, message and error the page met), `server_log_tail.txt`, `transfers.json` (the newest
 transfer records, with what each was asked and wrote), `settings.json` (addresses and the contact taken out), a
 picture of each mod in view (`mod_<name>.txt`: which core files it has and their sizes, how many units and models,

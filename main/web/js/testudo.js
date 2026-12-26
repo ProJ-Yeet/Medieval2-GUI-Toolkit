@@ -224,15 +224,10 @@ void main(){
 }`;
 function tdStage(){
   const cv = document.getElementById('tdCanvas');
-  const gl = cv.getContext('webgl', {antialias: true, preserveDrawingBuffer: true});
-  if(!gl){ tdMsg(tt('testudo.no_webgl'), true); return; }
-  const prog = gl.createProgram();
-  for(const [t, s] of [[gl.VERTEX_SHADER, TD_VERT], [gl.FRAGMENT_SHADER, tdFrag()]]){
-    const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o);
-    if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)){ tdMsg(gl.getShaderInfoLog(o), true); return; }
-    gl.attachShader(prog, o);
-  }
-  gl.linkProgram(prog); gl.useProgram(prog);
+  const gl = glContext(cv, {antialias: true, preserveDrawingBuffer: true});
+  const prog = gl && v3Program(gl, TD_VERT, tdFrag());
+  if(!prog){ document.getElementById('tdMsg').innerHTML = glWhyHtml(); return; }
+  gl.useProgram(prog);
   TD.gl = gl; TD.cv = cv; TD.a = {}; TD.u = {}; TD.mesh = null;
   for(const n of ['aPos', 'aNormal', 'aUv', 'aBone', 'aWeight']) TD.a[n] = gl.getAttribLocation(prog, n);
   for(const n of ['uProj', 'uView', 'uBones', 'uAt', 'uMain', 'uAttach', 'uCase', 'uGround', 'uKey', 'uEye']) TD.u[n] = gl.getUniformLocation(prog, n);

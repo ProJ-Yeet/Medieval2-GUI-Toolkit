@@ -11641,8 +11641,6 @@
  "viewer3d.the_same_sheet_again": "la même planche à nouveau",
  "viewer3d.the_server_answered": "le serveur a répondu {status}",
  "viewer3d.the_sheet": "la planche",
- "viewer3d.the_viewers_shaders_would_not_compile": "les shaders de la visionneuse n’ont pas pu être compilés ici",
- "viewer3d.this_browser_has_no_webgl_so": "ce navigateur ne dispose pas de WebGL ; le modèle ne peut donc pas être affiché",
  "viewer3d.this_model": "Ce modèle :",
  "viewer3d.this_model_carries_no_uv_set": "ce modèle ne contient aucun ensemble UV",
  "viewer3d.title_open_the_uv_layout_beside": "title=\"Ouvrir la disposition UV à côté du modèle : la planche de texture avec les îlots de ce modèle dessinés dessus, comme dans un éditeur UV\"",
@@ -11964,7 +11962,7 @@
  "armory.opt_restore_title": "Remettre les pièces de cet objet comme avant l’optimisation, quoi qu’il se soit passé depuis",
  "armory.opt_restored": "Le maillage d’origine est rétabli",
  "report.title": "Signaler un problème",
- "report.intro": "Décrivez ce que vous avez fait et le problème rencontré, ou ce que l’outil devrait faire. Le signalement contient votre texte et vos captures d’écran et, si les journaux sont cochés, l’activité récente de cette page, le journal de l’outil, le system.log du jeu, les derniers transferts et un aperçu de chaque mod affiché (nombres et noms, aucun fichier du mod). Votre nom Windows, le nom de l’ordinateur, les adresses e-mail, identifiants Steam et adresses IP sont retirés d’abord ; Voir ce qui sera envoyé affiche chaque ligne.",
+ "report.intro": "Décrivez ce que vous avez fait et le problème rencontré, ou ce que l’outil devrait faire. Le signalement contient votre texte et vos captures d’écran et, si les journaux sont cochés, l’activité récente de cette page, le journal de l’outil, le system.log du jeu, les derniers transferts, votre navigateur, votre carte graphique et son pilote, et un aperçu de chaque mod affiché (nombres et noms, aucun fichier du mod). Votre nom Windows, le nom de l’ordinateur, les adresses e-mail, identifiants Steam et adresses IP sont retirés d’abord ; Voir ce qui sera envoyé affiche chaque ligne.",
  "report.notes_placeholder": "Ce que vous avez fait, ce que vous attendiez, ce qui s’est passé à la place",
  "report.with_model": "Inclure le modèle d’Armory Studio (ses pièces et réglages, sans textures)",
  "report.log_rows": {
@@ -12235,7 +12233,7 @@
  "report.contact_placeholder": "Pour vous joindre, si vous le souhaitez (pseudo Discord, e-mail) ; facultatif",
  "report.remember": "mémoriser",
  "report.hide_placeholder": "Autres mots à masquer, séparés par des virgules (pseudo, nom privé d’un mod)",
- "report.with_logs": "Joindre les journaux (outil, system.log du jeu, derniers transferts et aperçu des mods affichés)",
+ "report.with_logs": "Joindre les journaux (outil, system.log du jeu, derniers transferts, votre navigateur, votre carte graphique et son pilote, et aperçu des mods affichés)",
  "report.add_screenshot": "Ajouter une capture d’écran…",
  "report.paste_hint": "ou en coller une avec Ctrl+V",
  "report.remove_screenshot": "Retirer cette capture d’écran",
@@ -16082,7 +16080,6 @@
  "testudo.pick_to_see": "Choisissez une unité pour la voir en formation.",
  "testudo.making": "Création des mouvements...",
  "testudo.seen_man": "{unit} : {x} m d'écart côte à côte, {z} m d'avant en arrière",
- "testudo.no_webgl": "Ce navigateur ne peut pas afficher l'aperçu.",
  "testudo.check": "Vérifier",
  "testudo.write": "Écrire dans le mod",
  "testudo.writing": "Écriture...",
@@ -16826,5 +16823,11 @@
  "ak.link_apart": "Séparément",
  "ak.link_title": "Ensemble, les deux jouent, s'arrêtent et avancent comme une seule. Cliquez pour jouer chacune à part, avec sa propre chronologie",
  "ak.step_back": "Une frame en arrière",
- "ak.step_on": "Une frame en avant"
+ "ak.step_on": "Une frame en avant",
+ "gl3d.card_refused": "Cette carte graphique, ou son pilote, n’a pas accepté le code d’affichage 3D de l’outil, donc la vue 3D reste vide. Essayez un pilote plus récent pour la carte ou ouvrez l’adresse de cette page dans un autre navigateur.",
+ "gl3d.why": "Raison indiquée : {why}",
+ "gl3d.no_why": "Le navigateur n’a indiqué aucune raison.",
+ "gl3d.cards": "Carte graphique : {cards}",
+ "gl3d.card": "{name}, pilote {driver} ({date})",
+ "gl3d.no_light": "La carte graphique n’a pas accepté le code d’affichage de cette lumière, donc le modèle est affiché sans elle. Raison indiquée : {why}"
 }

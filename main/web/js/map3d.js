@@ -489,7 +489,7 @@ async function cm3Mount(){
   try{
     cm3Begin(c, d, raw);
   }catch(e){
-    return cm3Fail(errText(e));
+    return cm3Fail(e.no3d ? glWhyHtml() : errText(e), e.no3d);
   }
   if(!d.fitted) cm3Fit();
   cm3Say('');
@@ -500,9 +500,9 @@ async function cm3Mount(){
 function cm3Begin(c, d, raw0){
   const cv = document.getElementById('cm3Canvas');
   if(!cv) throw new Error('the 3D canvas is not on the page');
-  const gl = cv.getContext('webgl', {antialias: true, alpha: false})
-          || cv.getContext('experimental-webgl');
-  if(!gl) throw new Error('this browser will not give the page a WebGL context');
+  const no3d = () => Object.assign(new Error('no 3D here'), {no3d: true});   // gl3d.js knows why
+  const gl = glContext(cv, {antialias: true, alpha: false});
+  if(!gl) throw no3d();
 
   let raw = raw0, thinned = 0;
   if(!gl.getExtension('OES_element_index_uint') && raw.w * raw.h > 65535){
@@ -511,7 +511,7 @@ function cm3Begin(c, d, raw0){
   }
   const mesh = cm3Build(raw, d.height);
   const prog = v3Program(gl, CM3_VERT, CM3_FRAG);
-  if(!prog) throw new Error('the terrain shader would not compile');
+  if(!prog) throw no3d();
 
   const buf = (data, target) => {
     const b = gl.createBuffer();
@@ -1530,10 +1530,10 @@ function cm3Say(msg){
   el.hidden = !msg;
 }
 
-function cm3Fail(why){
+function cm3Fail(why, html){
   const el = document.getElementById('cm3Msg');
   if(el){
-    el.innerHTML = tt('map3d.the_map_cannot_be_drawn_in',{why:esc(why)});
+    el.innerHTML = tt('map3d.the_map_cannot_be_drawn_in',{why:html ? why : esc(why)});
     el.hidden = false;
   }
 }

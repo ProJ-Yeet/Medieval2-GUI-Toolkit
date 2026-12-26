@@ -10842,8 +10842,6 @@
  "viewer3d.the_same_sheet_again": "la misma hoja otra vez",
  "viewer3d.the_server_answered": "el servidor respondió {status}",
  "viewer3d.the_sheet": "la hoja",
- "viewer3d.the_viewers_shaders_would_not_compile": "los sombreadores del visor no se pudieron compilar aquí",
- "viewer3d.this_browser_has_no_webgl_so": "este navegador no tiene WebGL, así que no se puede dibujar el modelo",
  "viewer3d.this_model": "Este modelo:",
  "viewer3d.this_model_carries_no_uv_set": "este modelo no lleva conjunto UV",
  "viewer3d.title_open_the_uv_layout_beside": "title=\"Abrir la disposición UV junto al modelo: la hoja de textura con las islas de este modelo dibujadas encima, como las muestra un editor UV\"",
@@ -12397,7 +12395,7 @@
  "armory.opt_restore_title": "Devuelve las piezas de este objeto a como estaban antes de Optimizar, sea lo que sea que se haya hecho después",
  "armory.opt_restored": "La malla original ha vuelto",
  "report.title": "Informar de un problema",
- "report.intro": "Cuenta qué hiciste y qué salió mal, o qué debería hacer el kit. Un informe lleva tus palabras y capturas y, con los registros marcados, lo que hizo esta página últimamente, el registro del kit, el system.log del juego, las últimas transferencias y una imagen de cada mod a la vista (recuentos y nombres, sin archivos del mod). Antes se eliminan tu nombre de Windows, el nombre del equipo, las direcciones de correo, los ID de Steam y las direcciones IP; Mostrar lo que se envía enseña cada línea.",
+ "report.intro": "Cuenta qué hiciste y qué salió mal, o qué debería hacer el kit. Un informe lleva tus palabras y capturas y, con los registros marcados, lo que hizo esta página últimamente, el registro del kit, el system.log del juego, las últimas transferencias, tu navegador, tu tarjeta gráfica y su controlador, y una imagen de cada mod a la vista (recuentos y nombres, sin archivos del mod). Antes se eliminan tu nombre de Windows, el nombre del equipo, las direcciones de correo, los ID de Steam y las direcciones IP; Mostrar lo que se envía enseña cada línea.",
  "report.notes_placeholder": "Qué hiciste, qué esperabas, qué pasó en su lugar",
  "report.with_model": "Incluir el modelo de Armory Studio (sus piezas y ajustes, sin arte)",
  "report.log_rows": {
@@ -12911,7 +12909,7 @@
  "report.contact_placeholder": "Cómo contactarte, si quieres (nombre de Discord, correo); opcional",
  "report.remember": "recordarlo",
  "report.hide_placeholder": "Palabras que también ocultar, separadas por comas (tu apodo, el nombre privado de un mod)",
- "report.with_logs": "Incluir los registros (los del kit, el system.log del juego, las últimas transferencias y una imagen de los mods a la vista)",
+ "report.with_logs": "Incluir los registros (los del kit, el system.log del juego, las últimas transferencias, tu navegador y tu tarjeta gráfica con su controlador, y una imagen de los mods a la vista)",
  "report.add_screenshot": "Añadir una captura…",
  "report.paste_hint": "o pega una con Ctrl+V",
  "report.remove_screenshot": "Quitar esta captura",
@@ -16470,7 +16468,6 @@
  "testudo.pick_to_see": "Elige una unidad para verla en formación.",
  "testudo.making": "Creando los movimientos...",
  "testudo.seen_man": "{unit}: {x} m entre soldados, de lado a lado; {z} m de frente a fondo",
- "testudo.no_webgl": "Este navegador no puede mostrar la vista previa.",
  "testudo.check": "Comprobar",
  "testudo.write": "Escribir en el mod",
  "testudo.writing": "Escribiendo...",
@@ -17216,5 +17213,11 @@
  "ak.link_apart": "Por separado",
  "ak.link_title": "Juntas, las dos se reproducen, se paran y se mueven a la vez. Pulsa para reproducir cada una por su cuenta, con su propia línea de tiempo",
  "ak.step_back": "Un fotograma atrás",
- "ak.step_on": "Un fotograma adelante"
+ "ak.step_on": "Un fotograma adelante",
+ "gl3d.card_refused": "Esta tarjeta gráfica o su controlador no aceptó el programa de sombreado del kit, así que la vista 3D queda en blanco. Prueba con un controlador más reciente para la tarjeta o abre la dirección de esta página en otro navegador.",
+ "gl3d.why": "Motivo indicado: {why}",
+ "gl3d.no_why": "El navegador no indicó ningún motivo.",
+ "gl3d.cards": "Tarjeta gráfica: {cards}",
+ "gl3d.card": "{name}, controlador {driver} ({date})",
+ "gl3d.no_light": "La tarjeta gráfica no aceptó el programa de sombreado de esta luz, así que el modelo se dibuja sin ella. Motivo indicado: {why}"
 }

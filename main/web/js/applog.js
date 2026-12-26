@@ -6,8 +6,8 @@
    Every request to the server (its address, how long it took, how it ended),
    every message shown, every error the page met and every screen opened, the
    last APP_LOG_MAX of them, kept in the page only. Report a problem puts it
-   in a zip with the notes, the Armory model and the server's log
-   (report.py), saved in config/reports/ and sent where an address is set.
+   in a zip with the notes, the Armory model, the server's log and the graphics
+   card (report.py), saved in config/reports/ and sent where an address is set.
    ========================================================================= */
 
 const APP_LOG_MAX = 1500;
@@ -202,7 +202,7 @@ function reportBody(extra){
   return Object.assign({notes: v('reportNotes'), log: APP_LOG, where: REPORT.where,
     kind: (document.querySelector('input[name=reportKind]:checked') || {}).value || 'bug',
     contact: v('reportContact'), hide: v('reportHide'), remember: c('reportRemember'),
-    logs: c('reportLogs'), pictures: REPORT.pics, mods: reportMods(),
+    logs: c('reportLogs'), graphics: glForReport(), pictures: REPORT.pics, mods: reportMods(),
     project: c('reportModel') ? state.armProj : null}, extra || {});
 }
 async function reportShowWhat(){
@@ -278,7 +278,7 @@ async function reportReplyGo(){
   const logs = !!(document.getElementById('reportReplyLogs') || {}).checked;
   let r;
   try{
-    r = await api.post('/api/report/reply', {id: REPORT.pick, message, logs, log: logs ? APP_LOG : [],
+    r = await api.post('/api/report/reply', {id: REPORT.pick, message, logs, log: logs ? APP_LOG : [], graphics: logs ? glForReport() : undefined,
                                              mods: reportMods(), where: REPORT.where});
   }catch(e){ toast(errText(e), 6000); return; }
   if(!r.ok){ toast(r.error || '?', 8000); return; }

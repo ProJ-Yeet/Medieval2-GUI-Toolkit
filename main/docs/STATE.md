@@ -52,11 +52,11 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 - **Reports #23 and #24**: a faction brought into a mod on M2EX's text models.
 - Three suggestions from skorpio10 (pivot axis, bones in the animation editor, texture
   names and folders); PR #2 and #3; undo brings the compiled text back.
-
 - **Groundwork for a Windows program, 2026-12-26** (phase 144, `EXE_PLAN.md`): Undo refuses when
   its backup is gone, a moved `config/` still undoes, card sessions are kept by the server, our
   own DXT5 encoder in place of NVIDIA's files, a leaner Python in the release.
-- **Set, Trim and Speed on a loose animation, 2026-12-26** no longer stop the 3D view.
+- **3D views, 2026-12-26**: Set, Trim and Speed on a loose animation no longer stop one, and a
+  blank one says why, with the card and its driver; a report carries both (`gl3d.js`).
 - **The keyframe editor, 2026-12-26** (149; asked for by the user): *Keyframe editor* in the
   Animations tab poses an action by hand, by the IK rig's handles or bone by bone, fills in the
   frames between the keys and saves it over the action, onto another or into an empty slot; men,

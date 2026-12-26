@@ -67,15 +67,10 @@ void main(){
 }`;
 
 function armProgram(gl, vs, fs, attrs, unis){
-  const sh = (type, src) => {
-    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-    return s;
-  };
   const p = gl.createProgram();
-  gl.attachShader(p, sh(gl.VERTEX_SHADER, vs));
-  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
-  gl.linkProgram(p);
+  gl.attachShader(p, glShader(gl, gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, glShader(gl, gl.FRAGMENT_SHADER, fs));
+  glLink(gl, p);
   const out = {p, a: {}, u: {}};
   attrs.forEach(n => { out.a[n] = gl.getAttribLocation(p, n); });
   unis.forEach(n => { out.u[n] = gl.getUniformLocation(p, n); });

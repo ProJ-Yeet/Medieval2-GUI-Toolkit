@@ -87,6 +87,11 @@ class SystemRoutes:
                            "folder": str(report.REPORTS), "contact": s.get("report_contact") or "",
                            "hide": s.get("report_hide") or "", "sent": len(report.sent_list())})
 
+    @get("/api/graphics")
+    def _get_graphics(self, u, q):
+        # the cards and their drivers, for a 3D view that stayed blank (gl3d.js)
+        return self._json({"cards": report.graphics_cards()})
+
     @get("/api/report/answers")
     def _get_report_answers(self, u, q):
         try:
@@ -195,7 +200,7 @@ class SystemRoutes:
         name, data = report.build(notes, body.get("log") or [], body.get("project"),
                                   str(body.get("where") or ""), kind=kind, contact=contact,
                                   mods=mods, pictures=body.get("pictures") or [], hide=hide,
-                                  logs=body.get("logs", True) is not False)
+                                  logs=body.get("logs", True) is not False, graphics=body.get("graphics"))
         if body.get("preview"):
             return self._json({"files": report.show(data), "bytes": len(data)})
         if body.get("remember") is not None:
@@ -228,7 +233,8 @@ class SystemRoutes:
                     pass
             _n, data = report.build(str(body.get("message") or ""), body.get("log") or [], None,
                                     str(body.get("where") or ""), kind="reply", mods=mods,
-                                    pictures=body.get("pictures") or [], logs=bool(body.get("logs")))
+                                    pictures=body.get("pictures") or [], logs=bool(body.get("logs")),
+                                    graphics=body.get("graphics"))
         try:
             report.reply(str(body.get("id") or ""), str(body.get("message") or ""), data)
         except report.ReportError as e:

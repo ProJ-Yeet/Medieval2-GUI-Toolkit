@@ -121,15 +121,16 @@ _STEAM = re.compile(r"\b7656119\d{10}\b")
 _IP = re.compile(r"\b(?!127\.0\.0\.1\b)(?:\d{1,3}\.){3}\d{1,3}\b")
 
 
-def scrub(text: str, extra: List[str] = ()) -> str:
+def scrub(text: str, extra: List[str] = (), ips: bool = True) -> str:
     """The text without the Windows user name (in paths too), the computer's
     name, e-mail addresses, Steam IDs, IP addresses and the reporter's own
-    words to hide. The loopback address stays: it is the toolkit's own."""
+    words to hide. The loopback address stays: it is the toolkit's own.
+    ``ips`` off is for text whose version numbers look like addresses."""
     for word, mark in _private_words(list(extra)):
         text = re.sub(re.escape(word), mark, text, flags=re.IGNORECASE)
     text = _EMAIL.sub("<email>", text)
     text = _STEAM.sub("<steamid>", text)
-    return _IP.sub("<ip>", text)
+    return _IP.sub("<ip>", text) if ips else text
 
 
 # ---------------------------------------------------------------------------
@@ -217,6 +218,44 @@ def _settings() -> dict:
     return s
 
 
+_CARDS = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
+
+
+def graphics_cards() -> List[Dict]:
+    """The graphics cards Windows has a driver for: ``{name, driver, date}`` each.
+
+    From the registry, so no program is started. A screen adapter that is only
+    software (a remote desktop's) is left out where there is a real card.
+    """
+    try:
+        import winreg
+        key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, _CARDS)
+    except (ImportError, OSError):
+        return []
+
+    def value(k, name):
+        try:
+            return str(winreg.QueryValueEx(k, name)[0])
+        except OSError:
+            return ""
+    found = []
+    with key:
+        for i in range(winreg.QueryInfoKey(key)[0]):
+            try:
+                with winreg.OpenKey(key, winreg.EnumKey(key, i)) as k:
+                    name, driver, date, device = (value(k, v) for v in
+                                                  ("DriverDesc", "DriverVersion", "DriverDate", "MatchingDeviceId"))
+            except OSError:              # a key only Windows may read
+                continue
+            if not name:
+                continue
+            d = re.fullmatch(r"(\d+)-(\d+)-(\d{4})", date)
+            found.append((device.lower().startswith("pci"),
+                          {"name": name, "driver": driver,
+                           "date": f"{d[3]}-{int(d[1]):02}-{int(d[2]):02}" if d else ""}))
+    return [c for pci, c in found if pci] or [c for _pci, c in found]
+
+
 def _picture(data_url: str) -> Optional[Tuple[str, bytes]]:
     m = re.match(r"data:image/(png|jpe?g|webp);base64,(.+)$", data_url or "", re.S)
     if not m:
@@ -229,12 +268,14 @@ def _picture(data_url: str) -> Optional[Tuple[str, bytes]]:
 
 def build(notes: str, page_log: list, project: Optional[dict], where: str = "",
           kind: str = "bug", contact: str = "", mods=(), pictures: List[str] = (),
-          hide: List[str] = (), logs: bool = True) -> Tuple[str, bytes]:
+          hide: List[str] = (), logs: bool = True, graphics: Optional[dict] = None) -> Tuple[str, bytes]:
     """The report as ``(file name, zip bytes)``, every text in it scrubbed.
 
     ``mods`` are the :class:`Mod` objects in view (the transfer's two, the
     editor's one): each gets a picture of itself and its newest game log.
-    ``logs`` off sends an idea with the words and pictures alone.
+    ``logs`` off sends an idea with the words and pictures alone. ``graphics``
+    is what the page knows of its 3D (gl3d.js): the browser, the card it says it
+    draws with, and why a view stayed blank.
     """
     stamp = time.strftime("%Y%m%d-%H%M%S")
     name = f"report-{stamp}.zip"
@@ -261,6 +302,9 @@ def build(notes: str, page_log: list, project: Optional[dict], where: str = "",
             z.writestr("transfers.json", clean(json.dumps(_history([m.name for m in mods]),
                                                           indent=1, ensure_ascii=False)))
             z.writestr("settings.json", clean(json.dumps(_settings(), indent=1, ensure_ascii=False)))
+            seen = {k: v for k, v in (graphics or {}).items() if k in ("browser", "drawn_by", "faults")}
+            z.writestr("graphics.json", scrub(json.dumps({"cards": graphics_cards(), **seen}, indent=1,
+                                                         ensure_ascii=False), hide, ips=False))
             for m in mods:
                 z.writestr(f"mod_{m.name}.txt", clean(_mod_picture(m)))
             for fname, text in _game_logs(mods).items():

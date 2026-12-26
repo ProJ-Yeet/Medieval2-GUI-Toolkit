@@ -3703,7 +3703,7 @@
  "common.clear": "Temizle",
  "common.close": "Kapat",
  "report.title": "Sorun bildir",
- "report.intro": "Ne yaptığınızı ve neyin yanlış gittiğini veya aracın ne yapmasını istediğinizi yazın. Bildirim, sözlerinizi ve ekran görüntülerinizi içerir. Günlükler işaretliyse bu sayfanın son işlemleri, araç günlüğü, oyunun system.log dosyası, son aktarımlar ve görünen her modun özeti de eklenir (sayılar ve adlar; mod dosyaları eklenmez). Windows adınız, bilgisayar adı, e-posta adresleri, Steam kimlikleri ve IP adresleri önce çıkarılır; Gönderilecekleri göster her satırı gösterir.",
+ "report.intro": "Ne yaptığınızı ve neyin yanlış gittiğini veya aracın ne yapmasını istediğinizi yazın. Bildirim, sözlerinizi ve ekran görüntülerinizi içerir. Günlükler işaretliyse bu sayfanın son işlemleri, araç günlüğü, oyunun system.log dosyası, son aktarımlar, tarayıcınız, grafik kartınız, sürücüsü ve görünen her modun özeti de eklenir (sayılar ve adlar; mod dosyaları eklenmez). Windows adınız, bilgisayar adı, e-posta adresleri, Steam kimlikleri ve IP adresleri önce çıkarılır; Gönderilecekleri göster her satırı gösterir.",
  "report.notes_placeholder": "Ne yaptın, ne bekledin, onun yerine ne oldu?",
  "report.with_model": "Armoury Studio modelini ekleyin (parçaları ve ayarları, görsel yok)",
  "report.log_rows": {
@@ -11090,8 +11090,6 @@
  "viewer3d.the_same_sheet_again": "yine aynı sayfa",
  "viewer3d.the_server_answered": "sunucu {status} yanıtını verdi",
  "viewer3d.the_sheet": "çarşaf",
- "viewer3d.the_viewers_shaders_would_not_compile": "izleyicinin gölgelendiricileri burada derlenmez",
- "viewer3d.this_browser_has_no_webgl_so": "bu tarayıcının WebGL'si yok, dolayısıyla model çizilemiyor",
  "viewer3d.this_model": "Bu model:",
  "viewer3d.this_model_carries_no_uv_set": "bu model UV seti taşımamaktadır",
  "viewer3d.title_open_the_uv_layout_beside": "title=\"Modelin yanındaki UV düzenini açın: bu modelin &#39; adalarının üzerine UV düzenleyicisinin gösterdiği şekilde çizildiği doku sayfası\"",
@@ -11615,7 +11613,7 @@
  "report.contact_placeholder": "Size nasıl ulaşılabilir (Discord adı, e-posta); isteğe bağlı",
  "report.remember": "hatırla",
  "report.hide_placeholder": "Ayrıca gizlenecek sözcükler, virgülle ayırın (takma adınız, modun özel adı)",
- "report.with_logs": "Günlükleri ekle (araç günlüğü, oyunun system.log dosyası, son aktarımlar ve görünen modların özeti)",
+ "report.with_logs": "Günlükleri ekle (araç günlüğü, oyunun system.log dosyası, son aktarımlar, tarayıcınız, grafik kartınız, sürücüsü ve görünen modların özeti)",
  "report.add_screenshot": "Ekran görüntüsü ekle…",
  "report.paste_hint": "veya Ctrl+V ile yapıştırın",
  "report.remove_screenshot": "Bu ekran görüntüsünü çıkar",
@@ -15395,7 +15393,6 @@
  "testudo.pick_to_see": "Dizilişini görmek için bir birim seç.",
  "testudo.making": "Hareketler hazırlanıyor...",
  "testudo.seen_man": "{unit}: yan yana {x} m aralık, ön ve arka arası {z} m",
- "testudo.no_webgl": "Bu tarayıcı önizlemeyi çizemiyor.",
  "testudo.check": "Kontrol et",
  "testudo.write": "Moda yaz",
  "testudo.writing": "Yazılıyor...",
@@ -16123,5 +16120,11 @@
  "ak.link_apart": "Ayrı ayrı",
  "ak.link_title": "Birlikteyken ikisi aynı anda oynar, durur ve ilerler. Her birini kendi zaman çizelgesiyle ayrı oynatmak için basın",
  "ak.step_back": "Bir kare geri",
- "ak.step_on": "Bir kare ileri"
+ "ak.step_on": "Bir kare ileri",
+ "gl3d.card_refused": "Bu grafik kartı veya sürücüsü, aracın 3D çizim kodunu kabul etmedi; bu yüzden 3D görünüm boş kalıyor. Kart için daha yeni bir sürücü deneyin veya bu sayfanın adresini başka bir tarayıcıda açın.",
+ "gl3d.why": "Belirtilen neden: {why}",
+ "gl3d.no_why": "Tarayıcı herhangi bir neden belirtmedi.",
+ "gl3d.cards": "Grafik kartı: {cards}",
+ "gl3d.card": "{name}, sürücü {driver} ({date})",
+ "gl3d.no_light": "Grafik kartı bu ışığın çizim kodunu kabul etmedi; bu yüzden model bu ışık olmadan çiziliyor. Belirtilen neden: {why}"
 }

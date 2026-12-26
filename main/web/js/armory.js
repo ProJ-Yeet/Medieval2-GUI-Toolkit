@@ -1023,16 +1023,18 @@ async function armLoadSkin(a, live){
 /* 2026-12-11, a Firefox user: the card maker drew no model and no
    thumbnails, and Brave did. His Firefox gave no WebGL (webgl.disabled, as
    privacy setups such as LibreWolf and arkenfox set it), and nothing said
-   so. Armory Studio and the card maker now say it, and how to turn it on. */
+   so. Armory Studio and the card maker now say it, and how to turn it on;
+   and since 2026-12-26 a card that refuses the program too (gl3d.js). */
 function armNoGlHtml(){
-  return armGl() ? '' : `<div class="w-bad" style="margin:6px 0">${tt('armory.no_webgl')}</div>`;
+  return armGl() ? '' : glWhyHtml(ARM.glNo);
 }
 
 function armGl(){
+  if(ARM.glNo) return null;      // the card refused the program: not built again on every frame
   if(ARM.gl && !ARM.gl.isContextLost()) return ARM.gl;
   const c = document.createElement('canvas');
   c.width = 640; c.height = 480;
-  const gl = c.getContext('webgl', {antialias: true, alpha: false, preserveDrawingBuffer: true});
+  const gl = glContext(c, {antialias: true, alpha: false, preserveDrawingBuffer: true});
   if(!gl) return null;
   gl.getExtension('OES_standard_derivatives');
   c.addEventListener('webglcontextlost', e => { e.preventDefault(); });
@@ -1042,33 +1044,37 @@ function armGl(){
     armFrame();
   });
   ARM.glCanvas = c; ARM.gl = gl;
-  const sh = (type, src) => {
-    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-    return s;
-  };
   // the plain program now, a bake light's the first time an object needs it
   // (armUseProg); the same attribute slots in each
   ARM.progs = {};
   ARM.mkProg = kind => {
     const p = gl.createProgram();
-    gl.attachShader(p, sh(gl.VERTEX_SHADER, ARM_VERT));
-    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, armFrag(kind)));
+    gl.attachShader(p, glShader(gl, gl.VERTEX_SHADER, ARM_VERT));
+    gl.attachShader(p, glShader(gl, gl.FRAGMENT_SHADER, armFrag(kind)));
     ['aPos', 'aNormal', 'aUv', 'aPart'].forEach((n, i) => gl.bindAttribLocation(p, i, n));
-    gl.linkProgram(p);
+    if(!glLink(gl, p)) throw new Error(tt('gl3d.no_why'));
     const loc = {};
     for(const n of ['aPos', 'aNormal', 'aUv', 'aPart']) loc[n] = gl.getAttribLocation(p, n);
     for(const n of ARM_UNIFORMS) loc[n] = gl.getUniformLocation(p, n);
     return ARM.progs[kind] = {p, loc, kind};
   };
-  armUseProg('plain');
+  try{ armUseProg('plain'); }catch(e){
+    if(!gl.isContextLost()){ ARM.glNo = GL3D.last; ARM.gl = null; }
+    return null;
+  }
   gl.enable(gl.DEPTH_TEST);
   return gl;
 }
 // the program armRender draws with: 'plain', or the bake light the objects on
-// show are under live (armLitMode 1: 'light', 3: 'pbr', both: 'both')
+// show are under live (armLitMode 1: 'light', 3: 'pbr', both: 'both'). A light's
+// program the card refuses leaves the plain one, so the model stays in sight.
 function armUseProg(kind){
-  const pr = ARM.progs[kind] || ARM.mkProg(kind);
+  let pr = ARM.progs[kind];
+  if(!pr) try{ pr = ARM.mkProg(kind); }catch(e){
+    if(kind === 'plain') throw e;
+    pr = ARM.progs[kind] = ARM.progs.plain;
+    toast(tt('gl3d.no_light', {why: (GL3D.last || {}).why || e.message}), 9000);
+  }
   ARM.prog = pr.p; ARM.loc = pr.loc; ARM.progKind = kind;
 }
 const ARM_UNIFORMS = ['uProj', 'uView', 'uModel', 'uTex', 'uHasTex', 'uUScale', 'uHi', 'uSel', 'uFlip', 'uXray', 'uCrop', 'uNTex', 'uHasN',

@@ -1080,6 +1080,11 @@ function v3Note(msg, bad){
   if(el) el.innerHTML = msg ? `<span class="${bad?'w-bad':'count'}">${esc(msg)}</span>` : '';
 }
 
+function v3NoGl(){
+  const el = document.getElementById('v3msg');
+  if(el) el.innerHTML = glWhyHtml();
+}
+
 /* The payload mesh.py builds: "M2GT", a JSON header, then the arrays raw. */
 function v3Parse(buf){
   const view = new DataView(buf);
@@ -1710,12 +1715,11 @@ function v3Visible(){
 /* --- WebGL ---------------------------------------------------------------- */
 
 function v3Start(canvas){
-  const gl = canvas.getContext('webgl', {antialias:true, alpha:false})
-          || canvas.getContext('experimental-webgl');
-  if(!gl) return v3Note(tt('viewer3d.this_browser_has_no_webgl_so'), true);
+  const gl = glContext(canvas, {antialias:true, alpha:false});
+  if(!gl) return v3NoGl();
   v3.gl = gl;
   const prog = v3Program(gl, V3_VERT, V3_FRAG);
-  if(!prog) return v3Note(tt('viewer3d.the_viewers_shaders_would_not_compile'), true);
+  if(!prog) return v3NoGl();
   v3.prog = prog;
   v3.loc = {
     aPos: gl.getAttribLocation(prog,'aPos'),
@@ -1769,20 +1773,14 @@ function v3Start(canvas){
 }
 
 function v3Program(gl, vs, fs){
-  const build = (type, src) => {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src); gl.compileShader(s);
-    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
-      console.error('viewer3d shader:', gl.getShaderInfoLog(s)); return null;
-    }
-    return s;
-  };
-  const v = build(gl.VERTEX_SHADER, vs), f = build(gl.FRAGMENT_SHADER, fs);
-  if(!v || !f) return null;
+  let v, f;
+  try{ v = glShader(gl, gl.VERTEX_SHADER, vs); f = glShader(gl, gl.FRAGMENT_SHADER, fs); }
+  catch(e){ return null; }         // glFault has the reason
   const p = gl.createProgram();
-  gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p);
+  gl.attachShader(p, v); gl.attachShader(p, f);
+  const ok = glLink(gl, p);
   gl.deleteShader(v); gl.deleteShader(f);
-  return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
+  return ok ? p : null;
 }
 
 function v3Buffers(gl){

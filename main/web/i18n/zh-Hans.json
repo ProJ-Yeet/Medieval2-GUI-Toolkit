@@ -3883,7 +3883,7 @@
  "common.clear": "清除",
  "common.close": "关闭",
  "report.title": "报告问题",
- "report.intro": "请说明你做了什么、哪里出了问题，或希望工具实现什么。报告包含你的文字和截图；若勾选日志，还会包含此页面的近期操作、工具日志、游戏的 system.log、最新转移记录和当前显示的各模组概况（数量和名称，不含模组文件）。发送前会移除 Windows 用户名、计算机名、电子邮件地址、Steam ID 和 IP 地址；“显示发送内容”可查看每一行。",
+ "report.intro": "请说明你做了什么、哪里出了问题，或希望工具实现什么。报告包含你的文字和截图；若勾选日志，还会包含此页面的近期操作、工具日志、游戏的 system.log、最新转移记录、浏览器、显卡及其驱动程序和当前显示的各模组概况（数量和名称，不含模组文件）。发送前会移除 Windows 用户名、计算机名、电子邮件地址、Steam ID 和 IP 地址；“显示发送内容”可查看每一行。",
  "report.notes_placeholder": "你做了什么、期望什么、实际发生了什么",
  "report.with_model": "包含 Armory Studio 模型（其部件和设置，不含贴图美术资源）",
  "report.log_rows": {
@@ -11039,8 +11039,6 @@
  "viewer3d.the_same_sheet_again": "再次使用同一贴图",
  "viewer3d.the_server_answered": "服务器返回了 {status}",
  "viewer3d.the_sheet": "贴图",
- "viewer3d.the_viewers_shaders_would_not_compile": "查看器的着色器无法在此编译",
- "viewer3d.this_browser_has_no_webgl_so": "此浏览器不支持 WebGL，因此无法绘制模型",
  "viewer3d.this_model": "此模型：",
  "viewer3d.this_model_carries_no_uv_set": "此模型没有 UV 集",
  "viewer3d.title_open_the_uv_layout_beside": "title=\"在模型旁打开 UV 布局：在贴图上叠加绘制此模型的 UV 岛，与 UV 编辑器的显示方式相同\"",
@@ -11577,7 +11575,7 @@
  "report.contact_placeholder": "联系方式（Discord 名称、电子邮件），可选",
  "report.remember": "记住",
  "report.hide_placeholder": "另外要隐藏的词，以逗号分隔（昵称、模组的私有名称）",
- "report.with_logs": "附加日志（工具日志、游戏的 system.log、最新转移记录及当前显示模组的概况）",
+ "report.with_logs": "附加日志（工具日志、游戏的 system.log、最新转移记录、浏览器、显卡及其驱动程序，以及当前显示模组的概况）",
  "report.add_screenshot": "添加截图…",
  "report.paste_hint": "或按 Ctrl+V 粘贴",
  "report.remove_screenshot": "移除此截图",
@@ -15240,7 +15238,6 @@
  "testudo.pick_to_see": "选择部队以查看其阵型。",
  "testudo.making": "正在生成动作...",
  "testudo.seen_man": "{unit}：并排间隔 {x} 米，前后间隔 {z} 米",
- "testudo.no_webgl": "此浏览器无法绘制预览。",
  "testudo.check": "检查",
  "testudo.write": "写入模组",
  "testudo.writing": "正在写入...",
@@ -15948,5 +15945,11 @@
  "ak.link_apart": "分开",
  "ak.link_title": "同步时，两个动画一起播放、停止和移动。点击可让它们各自使用自己的时间轴单独播放",
  "ak.step_back": "后退一帧",
- "ak.step_on": "前进一帧"
+ "ak.step_on": "前进一帧",
+ "gl3d.card_refused": "此显卡或其驱动程序不接受工具的着色器程序，因此 3D 视图仍为空白。请尝试更新显卡驱动程序，或在其他浏览器中打开此页面的地址。",
+ "gl3d.why": "给出的原因：{why}",
+ "gl3d.no_why": "浏览器未提供原因。",
+ "gl3d.cards": "显卡：{cards}",
+ "gl3d.card": "{name}，驱动程序版本 {driver}（{date}）",
+ "gl3d.no_light": "显卡不接受此灯光的着色器程序，因此绘制模型时不包含此灯光。给出的原因：{why}"
 }
