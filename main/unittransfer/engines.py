@@ -52,8 +52,9 @@ unique_engine_name = kb.unique_name
 
 #: Engine keys whose value names a file, relative to the mod's ``data/`` folder.
 #: ``engine_mesh`` is ``"<path>, <distance>"``; the rest are a bare path.
+#: ``engine_model`` and ``missile_model`` are Rome: Total War's, whose engines are ``.cas``.
 FILE_KEYS = ("reference_points", "pathfinding_data", "engine_bone_map",
-             "engine_collision", "engine_mesh")
+             "engine_collision", "engine_mesh", "engine_model", "missile_model")
 #: values that mean "no file here"
 NO_FILE = {"", "none", "no"}
 
@@ -68,14 +69,15 @@ def data_rel(path: str) -> str:
     p = str(path).replace("\\", "/").strip().strip('"').lstrip("/")
     if p.lower().startswith("data/"):
         p = p[5:]
-    return p
+    # a mod of Rome's names its own folder first: bi/data/models_engine/x.cas
+    return p.split("/data/", 1)[1] if p.lower().startswith("bi/data/") else p
 
 
 def _file_value(key: str, value: str) -> str:
     """The file path a ``key value`` line names, or '' if it names none."""
     if key not in FILE_KEYS:
         return ""
-    val = value.split(",", 1)[0].strip() if key == "engine_mesh" else value.strip()
+    val = value.split(",", 1)[0].strip() if key in ("engine_mesh", "engine_model", "missile_model") else value.strip()
     if val.lower() in NO_FILE:
         return ""
     return data_rel(val)

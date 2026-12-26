@@ -1985,6 +1985,9 @@ def _resolve_engines(plan: "TransferPlan", source: Mod, dest: Mod, unit,
                 for t in texs:
                     _engine_asset(plan, source, dest, t, seen_assets,
                                   f"texture baked into '{rel}'")
+            for rel in b.file_refs() if source.game == "rome" else ():
+                for t in _projectile_textures(source, rel):         # a .cas names its sheet the same way
+                    _engine_asset(plan, source, dest, t, seen_assets, f"texture of '{rel}'")
 
     if plan.engine_dest_overrides:
         plan.warnings.append(_i18n.msg(
@@ -2008,6 +2011,10 @@ def _resolve_engines(plan: "TransferPlan", source: Mod, dest: Mod, unit,
     for field_key, filename in (("ship", "descr_ship.txt"),
                                 ("animal", "descr_animals.txt")):
         val = getattr(unit, field_key, "")
+        if val and source.game == "rome":           # the words are the game's own; what they draw is in the file
+            ours, theirs = (kb.read_text(p, "latin-1") if p.is_file() else "" for m in (source, dest) for p in [m.game_or(m.data / filename)])
+            if ours == theirs:
+                continue
         if val and field_key not in plan.base_field_groups:
             plan.warnings.append(
                 _i18n.msg("eng.transfer.unit_has_which_names_an_entry", "unit has `{field_key} {val}`, which names an entry in {filename} - that file is NOT transferred; add the entry by hand if the destination lacks it.", field_key=field_key, val=val, filename=filename))
@@ -3203,7 +3210,9 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
                 plan.mount_name = effective_mount
                 plan.mount_raw = mounts.rewrite_mount_raw(
                     src_m.raw, model_map=plan.model_renames)
-            if plan.mount_raw and not opts.include_mount and not plan.mount_only:
+            if plan.mount_raw and source.game == "rome" and not src_m.model:
+                _chariot(plan, source, dest, src_m)
+            elif plan.mount_raw and not opts.include_mount and not plan.mount_only:
                 plan.warnings.append(
                     _i18n.msg("eng.transfer.mount_definition_is_being_added_but", "mount definition '{mount_name}' is being added but its model '{model}' was excluded - that model must already exist in the destination.", mount_name=plan.mount_name, model=src_m.model))
 
@@ -3458,6 +3467,26 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
             log.debug("plan: the unit block did not compose: %s", exc)
 
     return plan
+
+
+def _chariot(plan: TransferPlan, source: Mod, dest: Mod, mount) -> None:
+    """Rome's chariot has no model of its own but its body, ``lod <file>, <distance>`` out of
+    ``models_unit/``, and a team of another mount (``horse_type``), which is the destination's."""
+    of = lambda key: [ln.split(";")[0].split(None, 1)[1].strip() for ln in mount.raw.splitlines()              # noqa: E731
+                      if ln.split(None, 1)[:1] == [key] and len(ln.split(";")[0].split(None, 1)) > 1]
+    own = []
+    for name in of("lod"):
+        rel = f"models_unit/{name.split(',')[0].strip()}"
+        if (source.data / rel).is_file():
+            own.append(rel)
+            plan.asset_files += [(source.data / r, r) for r in [rel, *_projectile_textures(source, rel)] if (source.data / r).is_file()]
+        elif not _from_base_game(plan, source, dest, rel):
+            plan.missing_assets.append(rel)
+    team = [h for h in of("horse_type") if dest.mount_def(h) is None]
+    if team:
+        plan.warnings.append(_i18n.msg("eng.transfer.rome_chariot_team", "CHARIOT: it is drawn by '{horse}', which the destination has no mount of; bring a unit that rides it first", horse=", ".join(team)))
+    if own and source.root != source.rome_root:
+        plan.warnings.append(_i18n.msg("eng.transfer.rome_chariot_body", "CHARIOT: its body ({files}) is the mod's own, and Rome names it without a folder. It is copied; check in the game that it is drawn.", files=", ".join(own)))
 
 
 def _tag(mod: Mod) -> str:
@@ -4052,16 +4081,22 @@ def _map_skins(plan: "TransferPlan") -> None:
     they land as, and the ones left out dropped (:func:`_plan_faction_map`)."""
     if not plan.faction_map:
         return
-    out = []
+    out, left = [], set()
     for final_name, entry in plan.add_entries:
         raw = modeldb.map_texture_factions(entry.raw, plan.faction_map, pad=entry.first_entry_pad)
         if raw != entry.raw:
             new = modeldb.parse_entry_text(raw, pad=entry.first_entry_pad)
             new.raw = raw
             new.first_entry_pad = entry.first_entry_pad
+            left |= set(entry.texture_files()) - set(new.texture_files())
             entry = new
         out.append((final_name, entry))
     plan.add_entries = out
+    if plan.dest.game == "rome":        # a sheet nobody there wears stays behind
+        worn = {f for _n, e in out for f in e.texture_files()}
+        gone = {plan.path_map.get(f, f) for f in left - worn}
+        stems = tuple(f[:-len(".spr")] + "_" for f in gone if f.endswith(".spr"))
+        plan.asset_files = [(a, rel) for a, rel in plan.asset_files if rel not in gone and not (stems and rel.startswith(stems))]
     if plan.texture_donor:
         plan.texture_donor = plan.faction_map.get(plan.texture_donor, plan.texture_donor)
 
@@ -4504,6 +4539,8 @@ def _apply_writes(plan: TransferPlan, tid: str, backup_root: Path, manifest: Dic
         text = current()
         nl = kb.newline_of(text)          # same rule as the projectiles above
         block = (nl + nl).join(r.strip("\r\n") for r in raws)
+        if dest.game == "rome":
+            block = rome.repath(block, dest, coming)
         text = (text.rstrip("\r\n") + nl + nl + block) if text.strip() else block
         text = kb.to_newline(text, nl)
         if not text.endswith(nl):

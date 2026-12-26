@@ -20,8 +20,11 @@ What becomes what:
 * **the unit's lines** keep their numbers; the words are Medieval II's (:func:`_block`);
 * **a horse or a camel** is one of the destination's, and so is what he shoots.
 
-What has no counterpart is said in :attr:`Port.left` before anything is written. Elephants,
-chariots, animals, engines and ships are Rome 6, and are refused by name.
+* **an elephant or a siege engine** is one of the destination's too, with as many men to it as
+  it seats and the movements of a crew that serves it (phase Rome 6).
+
+What has no counterpart is said in :attr:`Port.left` before anything is written. Chariots, war
+dogs and pigs are refused by name: Medieval II ships no model and no movements for them.
 """
 from __future__ import annotations
 
@@ -58,10 +61,10 @@ _WEAPON = tuple((re.compile(rx), w) for rx, w in (
     (r"mace|axe", "mace"), (r"sword|non_shield", "sword")))
 #: What stands in for a weapon a mod has no set for, and how well (10 is the weapon itself).
 #: The words a plain soldier's skeleton is named with; another is somebody's (a goblin's).
-_PLAIN = re.compile(r"mtw2|fs|fast|slow|semi|primary|secondary|hr|horse|camel|cr|er|new|2h|non|shield|\d+|" + "|".join(
+_PLAIN = re.compile(r"mtw2|fs|fast|slow|semi|primary|secondary|hr|hc|horse|camel|cr|er|new|2handed|2h|non|shield|\d+|" + "|".join(
     ("crossbow", "bowman", "longbowman", "bow", "archer", "string", "javelinman", "javelin", "sling", "slinger", "lance", "pike",
      "halberd", "axe", "swordsman", "sword", "spearman", "spear", "knifeman", "knife", "dagger", "mace")) + r"|_")
-_RIDER = re.compile(r"_[hce]r_|horse|rider|elephant", re.I)
+_RIDER = re.compile(r"_[hce]r_|_hc_|horse|rider|elephant|chariot", re.I)
 _NEAR = {("spear", "lance"): 7, ("spear", "pike"): 3, ("knife", "sword"): 7, ("mace", "sword"): 7, ("sling", "javelin"): 6,
          ("two-handed sword", "two-handed axe"): 7, ("standard", "spear"): 7, ("standard", "sword"): 5,
          ("crossbow", "bow"): 4, ("two-handed sword", "sword"): 3, ("sword", "spear"): 3, ("mace", "spear"): 3, ("knife", "spear"): 2}
@@ -69,7 +72,13 @@ _NEAR = {("spear", "lance"): 7, ("spear", "pike"): 3, ("knife", "sword"): 7, ("m
 _MISSILE = {"arrow": ("arrow", "medium_arrow"), "crossbow": ("bolt", "crossbow_bolt"), "bullet": ("stone",),
             "stone": ("stone",)}
 _DROPPED = ("can_sap", "screeching_women", "warcry")
-_MOUNTS = ("horse", "camel")
+_MOUNTS = ("horse", "camel", "elephant")
+_BEAST = {"horse": r"horse|pony", "camel": r"camel", "elephant": r"eleph|oliph"}
+#: Which of the destination's engines one of the other game's is looked for as, by what its
+#: name says, before the one most of its units have (phase Rome 6).
+_ENGINE = ((r"scorpion|serpentine|ribault|culverin|basilisk", ("scorpion", "ballista")), (r"ballista", ("ballista",)),
+           (r"heavy|huge|great|grand|trebuchet|mortar", ("heavy_onager", "trebuchet", "onager", "catapult")),
+           (r"", ("onager", "catapult", "mangonel")))
 
 
 @dataclass
@@ -80,13 +89,18 @@ class Port:
     moves: List[dict] = field(default_factory=list)
     #: ``{rome, pick, choices}``, or None on foot
     mount: Optional[dict] = None
+    #: the same for a siege engine
+    engine: Optional[dict] = None
     #: one row a missile, the same shape
     missiles: List[dict] = field(default_factory=list)
     #: what does not come along, a sentence each
     left: List[str] = field(default_factory=list)
+    #: into Rome, which draws one man: ``{pick, of}``, which of a model's, or None with one
+    looks: Optional[dict] = None
 
     def payload(self) -> dict:
-        return {"moves": self.moves, "mount": self.mount, "missiles": self.missiles, "left": self.left}
+        return {"moves": self.moves, "mount": self.mount, "missiles": self.missiles, "left": self.left, "looks": self.looks, "engine": self.engine,
+                "to": self.mod.game}
 
 
 # ---------------------------------------------------------------------------
@@ -128,8 +142,9 @@ def _sets(dest: Mod) -> List[dict]:
         key = ";".join(f"{a.mount_type}:{a.primary_skeleton}/{a.secondary_skeleton}/{'+'.join(a.pri_weapons)}/{'+'.join(a.sec_weapons)}"
                        for a in e.animations).lower()
         row = out.setdefault(key, {"id": hashlib.sha1(key.encode("latin-1", "replace")).hexdigest()[:10],
-                                   "animations": e.animations, "units": 0, "rides": set()})
+                                   "animations": e.animations, "units": 0, "rides": set(), "engines": set()})
         row["units"] += 1
+        row["engines"].add(u.engine.lower())
         d = dest.mount_file.get(u.mount) if u.mount else None
         row["rides"].add((d.mount_class or "").lower() if d is not None else "none")
     for row in out.values():
@@ -146,8 +161,9 @@ def _row(row: dict, mounted: str):
     return of.get(mounted) or (of.get("horse") if mounted == "camel" and "camel" in row["rides"] else None)
 
 
-def _moves(sets: List[dict], entry, mounted: str, shield: bool, pick: str) -> Tuple[dict, dict]:
-    """The set a Rome model moves by, and the row that offers the others."""
+def _moves(sets: List[dict], entry, mounted: str, shield: bool, pick: str, engine: str = "") -> Tuple[dict, dict]:
+    """The set a Rome model moves by, and the row that offers the others: for a siege crew the
+    ones the crews of that ``engine`` have, whose hands know its cranks."""
     a = entry.animations[0] if entry.animations else modeldb.Animation(mounted, "", "", [], [])
     first, second = _weapon(a.primary_skeleton), _weapon(a.secondary_skeleton)
 
@@ -159,7 +175,7 @@ def _moves(sets: List[dict], entry, mounted: str, shield: bool, pick: str) -> Tu
                 # a rider's set can name his seat for the man off his horse as well
                 - 12 * (bool(_RIDER.search(b.primary_skeleton)) != (mounted != "none")), row["units"])
 
-    fit = sorted((r for r in sets if _row(r, mounted) is not None), key=score, reverse=True)
+    fit = sorted((r for r in sets if _row(r, mounted) is not None and engine.lower() in r["engines"]), key=score, reverse=True)
     if not fit:
         raise ModDataError(_i18n.msg("eng.romeport.no_moves", "no unit of the mod you are transferring to has a soldier on: {mount}", mount=mounted))
     chosen = next((r for r in fit if r["id"] == pick), fit[0])
@@ -190,11 +206,33 @@ def unskinned(dest: Mod, mount: str, owners) -> List[str]:
     return sorted(o for o in owners if any(o not in s and "default" not in s for s in skins))
 
 
+def crewed(dest: Mod, name: str, mount: str, soldier: Sequence[str]) -> str:
+    """A ``soldier`` line's value for men on elephants, who are as many to one as he has seats:
+    Rome's forest elephant carries one, Medieval II's three."""
+    seats = re.search(r"^\s*riders\s+(\d+)", dest.mount_def(mount).raw, re.M)
+    beasts = int(float(soldier[2])) if len(soldier) > 2 else 6
+    return ", ".join([name, str(max(1, beasts) * (int(seats.group(1)) if seats else 1)), str(max(1, beasts)), *soldier[3:4]])
+
+
+def _engines(dest: Mod, name: str, pick: str) -> dict:
+    """The destination's siege engines its units have, the nearest to this one first."""
+    counts = Counter(u.engine for u in dest.edu.units if u.engine and u.category == "siege")
+    wanted = next(names for rx, names in _ENGINE if re.search(rx, name, re.I))
+    return _choice(name, counts, [n for w in wanted for n in counts if n.lower() == w], pick)
+
+
+def _gunner(dest: Mod, engine: str) -> Dict[str, str]:
+    """The lines of a unit of the destination's that has the engine: what it shoots and how is
+    the engine's, not the crew's."""
+    u = next(u for u in dest.edu.units if u.engine == engine and u.category == "siege")
+    return dict(edu.block_fields(u.raw))
+
+
 def _mounts(dest: Mod, unit, kind: str, pick: str) -> dict:
-    """The destination's horses (or camels), the ones its cavalry of this class rides first."""
+    """The destination's horses (camels, elephants), the ones its cavalry of this class rides first."""
     same, alike = Counter(), Counter()
     for u in dest.edu.units:
-        d = dest.mount_file.get(u.mount) if u.mount else None
+        d = dest.mount_file.get(u.mount) if u.mount and not u.mounted_engine else None
         # a mod's wolves and boars are camels and horses to the game
         if d is not None and (d.mount_class or "").lower() == kind and (kind != "camel" or "camel" in d.type.lower()):
             same[d.type] += 1
@@ -202,7 +240,7 @@ def _mounts(dest: Mod, unit, kind: str, pick: str) -> dict:
     factions_of = set(dest.faction_cultures)
     worn = {n: len(factions_of) - len(unskinned(dest, n, factions_of)) for n in same}
     # one with a skin for most factions, since it is not known here whose the unit will be
-    real = sorted(same, key=lambda n: (bool(re.search("camel" if kind == "camel" else "horse|pony", n, re.I)),
+    real = sorted(same, key=lambda n: (bool(re.search(_BEAST[kind], n, re.I)),
                                        worn[n] * 2 > max(worn.values()), alike[n], same[n]), reverse=True)
     return _choice(unit.mount, same, real[:1], pick)
 
@@ -434,10 +472,12 @@ def _stat(value: str, missile: str) -> str:
     return ", ".join(v)
 
 
-def _block(unit, owners: Sequence[str], mount: str, missiles: Dict[str, str], pike: bool, left: List[str]) -> str:
+def _block(unit, owners: Sequence[str], mount: str, missiles: Dict[str, str], pike: bool, left: List[str],
+           soldier: str = "", engine: str = "", gunner: Optional[Dict[str, str]] = None) -> str:
     """The unit's ``export_descr_unit.txt`` block. What Medieval II has and Rome has not (a
-    banner, what a new regiment costs, eras) is what its own units of the kind say."""
-    get = dict(edu.block_fields(unit.raw))
+    banner, what a new regiment costs, eras) is what its own units of the kind say. A siege
+    unit's second weapon is its ``gunner``'s (:func:`_gunner`)."""
+    get = {**dict(edu.block_fields(unit.raw)), **({"soldier": soldier} if soldier else {})}
     words = lambda key: [w.strip() for w in get.get(key, "").split(",") if w.strip()]            # noqa: E731
     horse, archer = unit.category == "cavalry", unit.class_type == "missile"
     attributes = [w for w in words("attributes") if w.split()[0] not in _DROPPED + ("general_unit", "general_unit_upgrade")]
@@ -462,11 +502,12 @@ def _block(unit, owners: Sequence[str], mount: str, missiles: Dict[str, str], pi
         ("voice_type", {"heavy": "Heavy", "general": "General"}.get(get.get("voice_type", "").split("_")[0].lower(), "Light")),
         ("banner faction", "main_cavalry" if horse else "main_missile" if archer else "main_spear" if unit.class_type == "spearmen" else "main_infantry"),
         ("banner holy", "crusade_cavalry" if horse else "crusade"), ("soldier", get.get("soldier", "")),
-        *[("officer", o) for o in unit.officers], ("mount", mount), ("mount_effect", ", ".join(effects)),
-        ("attributes", ", ".join(dict.fromkeys(attributes + ["can_withdraw"]))), ("formation", ", ".join(formation)),
+        *[("officer", o) for o in unit.officers], ("engine", engine), ("mount", mount), ("mount_effect", ", ".join(effects)),
+        ("attributes", ", ".join(dict.fromkeys(attributes + ["can_withdraw"] + ["artillery"] * bool(engine)))), ("formation", ", ".join(formation)),
         ("stat_health", get.get("stat_health", "")),
         ("stat_pri", _stat(get.get("stat_pri", ""), missiles.get("stat_pri", ""))), ("stat_pri_attr", attr("stat_pri_attr")),
-        ("stat_sec", _stat(get.get("stat_sec", ""), missiles.get("stat_sec", ""))), ("stat_sec_attr", attr("stat_sec_attr")),
+        ("stat_sec", gunner["stat_sec"] if gunner else _stat(get.get("stat_sec", ""), missiles.get("stat_sec", ""))),
+        ("stat_sec_attr", gunner.get("stat_sec_attr", "no") if gunner else attr("stat_sec_attr")),
         *[(k, get.get(k, "")) for k in ("stat_pri_armour", "stat_sec_armour", "stat_heat", "stat_ground", "stat_mental",
                                         "stat_charge_dist", "stat_fire_delay", "stat_food")],
         # every further regiment past the fourth in training costs a quarter more
@@ -492,18 +533,31 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
         raise KeyError(_i18n.msg("eng.transfer.unit_not_found_in", "unit {unit_type} not found in {name}", unit_type=repr(unit_type), name=source.name))
     ridden = source.mount_file.get(unit.mount) if unit.mount else None
     kind = (ridden.mount_class or "").lower() if ridden is not None else ""
-    if unit.category not in ("infantry", "cavalry") or (unit.mount and kind not in _MOUNTS):
+    if kind in ("chariot", "scorpion_cart"):
+        raise ModDataError(_i18n.msg("eng.romeport.no_chariots", "{unit} fights from chariots. Medieval II ships no chariot, and no movements for its team or its crew, so it stays in Rome.", unit=unit.type))
+    if unit.animal:
+        raise ModDataError(_i18n.msg("eng.romeport.no_animals", "{unit} leads {animal}. Medieval II still names such animals in descr_animals.txt but ships no model and no movements for them, so it stays in Rome.", unit=unit.type, animal=unit.animal))
+    if unit.category not in ("infantry", "cavalry", "siege") or (unit.mount and kind not in _MOUNTS) or (unit.category == "siege") != bool(unit.engine):
         raise ModDataError(_i18n.msg(
-            "eng.romeport.not_yet", "{unit} cannot go into a Medieval II mod yet ({kind}): so far men on foot, on horses and on camels can.",
+            "eng.romeport.not_yet", "{unit} cannot go into a Medieval II mod ({kind}): men on foot, on horses, camels and elephants and siege engines can.",
             unit=unit.type, kind=kind or unit.category))
     out = Port(mod=None)
-    mount = ""
+    mount = engine = crew = ""
+    if unit.engine:
+        out.engine = _engines(dest, unit.engine, str(picks.get("engine") or ""))
+        engine = out.engine["pick"]
+        if not engine:
+            raise ModDataError(_i18n.msg("eng.romeport.no_engine", "{unit} has a siege engine, and no unit of {mod} has one to give it.", unit=unit.type, mod=dest.name))
     if unit.mount:
         out.mount = _mounts(dest, unit, kind, str(picks.get("mount") or ""))
         if not out.mount["choices"] and kind == "camel":            # a mod with no camels
             out.mount = _mounts(dest, unit, "horse", str(picks.get("mount") or ""))
             kind = "horse"
         mount = out.mount["pick"]
+        if not mount:
+            raise ModDataError(_i18n.msg("eng.romeport.no_mount", "{unit} rides an animal ({kind}) that no unit of {mod} rides.", unit=unit.type, kind=kind, mod=dest.name))
+        if kind == "elephant":
+            crew = crewed(dest, unit.soldier_model, mount, [v.strip() for v in dict(edu.block_fields(unit.raw))["soldier"].split(",")])
     sets, by = _sets(dest), source.modeldb.by_name()
     armour = [v.strip() for v in dict(edu.block_fields(unit.raw)).get("stat_pri_armour", "").split(",")]
     shield = len(armour) > 2 and armour[2] not in ("", "0")
@@ -516,24 +570,26 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
         mounted = kind or "none"
         if name in [o.lower() for o in unit.officers] and not any(_row(r, mounted) for r in sets):
             mounted = "none"
-        row, shown = _moves(sets, entry, mounted, shield, str((picks.get("moves") or {}).get(name) or ""))
+        row, shown = _moves(sets, entry, mounted, shield, str((picks.get("moves") or {}).get(name) or ""), engine)
         chosen.append((entry, row, mounted))
         out.moves.append(shown)
     missiles: Dict[str, str] = {}
     for key, stat in (("stat_pri", unit.stat_pri), ("stat_sec", unit.stat_sec)):
         name = stat[2].strip() if len(stat) > 5 else "no"
-        if name.lower() != "no":
+        if name.lower() != "no" and stat[5].strip().lower() != "siege_missile":
             shot = _missile(dest, name, stat[5].strip().lower() == "thrown", str((picks.get("missiles") or {}).get(name) or ""))
             missiles[key] = shot["pick"]
             out.missiles.append(shot)
     pike = _weapon(_row(chosen[0][1], chosen[0][2]).primary_skeleton) == "pike"
     owners = unit.ownership
-    block = _block(unit, owners, mount, missiles, pike, out.left)
+    gunner = _gunner(dest, engine) if engine else None
+    block = _block(unit, owners, mount, missiles, pike, out.left, crew, engine, gunner)
     out.left.append(_i18n.msg("eng.romeport.left_sprites", "its far sprites: the simplest model is drawn at every distance instead"))
 
     # his horse and what he shoots are the destination's: its own blocks, which it finds it has
     theirs = {"descr_mount.txt": [dest.mount_def(mount)] if mount else [],
-              "descr_projectile.txt": [dest.projectile_def(m) for m in dict.fromkeys(missiles.values()) if m]}
+              "descr_projectile.txt": [dest.projectile_def(m) for m in dict.fromkeys([*missiles.values(), *_shots(gunner)]) if m],
+              "descr_engines.txt": dest.engine_defs(engine) if engine else []}
     borrowed = {rel: "\r\n\r\n".join(b.raw.strip("\r\n") for b in blocks if b is not None) + "\r\n" for rel, blocks in theirs.items()}
     made_of = [VERSION, str(source.root), unit.raw, block, borrowed, [(e.name, r["id"], r["man"], m) for e, r, m in chosen],
                [[_stamp(factions.read_path(source, rel)) for rel in e.mesh_files() + e.texture_files()] for e, _r, _m in chosen]]
@@ -552,6 +608,12 @@ def port(source: Mod, unit_type: str, dest: Mod, picks: Optional[dict] = None) -
             _MADE[key] = Mod(root)
         out.mod = _MADE[key]
     return out
+
+
+def _shots(gunner: Optional[Dict[str, str]]) -> List[str]:
+    """What a siege unit's engine shoots."""
+    v = [x.strip() for x in (gunner or {}).get("stat_sec", "").split(",")]
+    return [v[2]] if len(v) > 2 and v[2].lower() != "no" else []
 
 
 def _stamp(path: Optional[Path]):

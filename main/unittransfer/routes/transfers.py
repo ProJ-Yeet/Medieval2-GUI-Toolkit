@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .. import i18n as _i18n, portrecords, romeport
+from .. import i18n as _i18n, portrecords, romeback, romeport
 from ..logutil import log
 from ..mod import ModDataError
 from ..payloads import _log_summary, _options_from, _plan_payload
@@ -54,11 +54,12 @@ class TransfersRoutes:
 
     # ---- what the routes above call ----
     def _from_rome(self, source, unit, dest, picks):
-        """The mod a unit is taken from: ``source`` itself, or a Rome unit made into a
-        Medieval II mod of its own (:mod:`unittransfer.romeport`) and that port."""
-        if source.game != "rome" or dest.game == "rome":
+        """The mod a unit is taken from: ``source`` itself, or the unit made into a small mod
+        of the other game (:mod:`unittransfer.romeport`, :mod:`unittransfer.romeback`) and
+        that port."""
+        if source.game == dest.game:
             return source, None
-        got = romeport.port(source, unit, dest, picks if isinstance(picks, dict) else {})
+        got = (romeport if source.game == "rome" else romeback).port(source, unit, dest, picks if isinstance(picks, dict) else {})
         return got.mod, got
 
     def _plan_of(self, body):
@@ -67,8 +68,8 @@ class TransfersRoutes:
         src = self.registry.get(body["source"])
         dest = self.registry.get(body["dest"])
         opts = _options_from(body.get("options", {}))
-        if src.game == "rome" and ("unit" not in body or opts.mode == "mount"):
-            raise ModDataError(_i18n.msg("eng.romeport.only_units", "Rome's models come with a unit: pick it in the Units list. Its mounts stay in Rome so far."))
+        if src.game != dest.game and ("unit" not in body or opts.mode == "mount"):
+            raise ModDataError(_i18n.msg("eng.romeport.only_units", "Between the two games a model comes with its unit: pick it in the Units list. Mounts stay where they are so far."))
         if "unit" not in body:
             return plan_picked(src, dest, entries=body.get("entries") or [],
                                mount=str(body.get("mount") or ""), options=opts)
@@ -78,7 +79,9 @@ class TransfersRoutes:
         plan = plan_transfer(src, body["unit"], dest, opts)
         plan.rome = port.payload() if port is not None else None
         if port is not None:
-            plan.warnings.insert(0, _i18n.msg("eng.romeport.stays_behind", "FROM ROME: what does not come along: {things}", things="; ".join(port.left)))
+            things = "; ".join(port.left)
+            plan.warnings.insert(0, _i18n.msg("eng.romeback.stays_behind", "INTO ROME: what does not come along: {things}", things=things) if dest.game == "rome"
+                                 else _i18n.msg("eng.romeport.stays_behind", "FROM ROME: what does not come along: {things}", things=things))
             bare = romeport.unskinned(dest, port.mount["pick"], {f for f in plan.faction_map.values() if f}) if port.mount else []
             if bare:
                 plan.warnings.insert(1, _i18n.msg("eng.romeport.bare_mount", "MOUNT SKIN: {mount} has no skin for {factions}, and the game does not draw a horse without one. Pick another under From Rome into Medieval II.", mount=port.mount["pick"], factions=", ".join(bare)))
