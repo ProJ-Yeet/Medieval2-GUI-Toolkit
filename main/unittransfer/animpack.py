@@ -62,8 +62,9 @@ One ``descr_skeleton.txt`` type, compiled: a header (scale, bone count, a
 float), the bones, then **exactly 687 animation slots** in the engine's fixed
 order (an empty slot is one ``00`` byte, the last is ``default`` and always
 filled), then the speeds and the combat tables. The bones and slots are parsed
-here; everything after the last slot is kept as bytes and written back
-untouched, since nothing in this toolkit builds a combat table. A slot's path
+here; everything after the last slot is kept as bytes. Whoever changes a slot
+has them made anew (:mod:`unittransfer.skeltables`): the game fights by the
+tables, not by the slots. A slot's path
 is exactly a ``pack.idx`` name, which is how a skeleton names its animations.
 
 **Held to**: every skeleton on vanilla, ROCSS and DaC (730) serializes back to

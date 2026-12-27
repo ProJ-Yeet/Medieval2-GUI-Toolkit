@@ -171,6 +171,7 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 | `animview.py` | Every animation a model has, for the Models viewer, straight from the packs (Phase 80) |
 | `packdupes.py` | Duplicate animations in a mod's packs: compared, chosen, merged (101h) |
 | `packhouse.py` | Pack housekeeping: what a mod's animation packs hold that nothing plays, and a compacted pack (Phase 85) |
+| `skeltables.py` | What a packed skeleton keeps behind its slots, made anew (Phase 149m) |
 | `slotneeds.py` | The action slots a skeleton cannot do without (Phase 149i) |
 
 ## Armory Studio

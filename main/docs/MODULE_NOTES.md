@@ -170,8 +170,12 @@ every module in [MODULES.md](MODULES.md).
   `akDrawn` takes it to where the viewer draws it, which for a rider is where his mount carries him.
 - `web/js/akswap.js` - **before touching the kit.** It is `v3.anim.kit`, the Animation panel's
   own, with its functions; in the keyframe editor `v3AnimPanel` repaints through `akSwapPaint`.
-- `slotneeds.py` - **before adding a rule.** A rule a shipped skeleton breaks is a wrong rule
-  until the gap is shown to be real: `tests/test_slotneeds.py` holds them against the packs.
+- `slotneeds.py` - **before adding or dropping a rule.** A rule a shipped skeleton breaks is a wrong
+  rule until the gap is shown to be real: `tests/test_slotneeds.py` holds them against the packs. One
+  battle got through is no proof that a slot may go: few men may have used it.
+- `skeltables.py` - **before writing a skeleton whose slots you changed.** Behind its slots it stores
+  its speeds, whether it shoots, and the tables of its attacks and defends, and the game fights by
+  those: call `rebuild`, or an emptied blow closes the original game and a new one is never struck.
 - `animmatch.carry` - **before changing a turn.** It works in the world, so that a bone only one
   skeleton has costs nothing; a pair is a bone's place on the body, never its index.
 - `animslot.own_place` - **before carrying a bone's position keys to another skeleton.** They are

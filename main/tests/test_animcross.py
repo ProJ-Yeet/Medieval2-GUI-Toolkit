@@ -115,7 +115,7 @@ def skeleton_bytes(bones, slots, romes, speeds=(1.5, 3.0, 4.0)):
         s.events = [animpack.Event(1, 2, 4, "SWING", 0, 0, 0)]
         s.evade_parry, s.probability = 1, 50
         out.append(s.to_bytes(romes))
-    return head + body + b"".join(out) + struct.pack("<3f", *speeds) + bytes(2)
+    return head + body + b"".join(out) + struct.pack("<3f", *speeds) + bytes(2 if romes else 4)
 
 
 def skeleton(bones, slots, romes, **kw):
@@ -231,8 +231,8 @@ check("walk and the throw are the Rome man's, the rest the base's",
 check("with his blow's frame, the base's cue stretched to the new length and its defence",
       new.slots[83].impact_frame == 5 and (new.slots[83].events[0].start, new.slots[83].events[0].end) == (4, 8)
       and (new.slots[83].evade_parry, new.slots[83].probability) == (1, 50))
-check("his walking speed, the base's run and charge where it has no run of his",
-      [round(v, 2) for v in new.speeds] == [1.8, 3.0, 4.0])
+check("his walking speed, and none for the run and charge the base has not got",
+      [round(v, 2) for v in new.speeds] == [1.8, 0.0, 0.0])
 animcross.write([made], tmp / "made" / "data", m2_data)
 plan = animpack.plan_port(tmp / "made" / "data", m2_data, [made.name], tag="test")
 check("the plan adds one skeleton and its two animations, the base's slots left alone",

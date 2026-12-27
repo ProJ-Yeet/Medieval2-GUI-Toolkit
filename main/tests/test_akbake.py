@@ -283,9 +283,10 @@ check("a project is kept, listed and read back as it was", call("save", {"name":
       and [(p["name"], p["skeleton"], p["action"]) for p in ask("projects")["projects"]] == [("my walk_ 2_3", SKEL, "walk")] and ask("project", name="my walk_ 2_3")["project"] == keys)
 call("save", {"name": "my walk_ 2_3", "project": {**keys, "clip": {"n": 5}}})
 check("kept again under its name it is one file", len(animproj.names()) == 1 and animproj.load("my walk_ 2_3")["clip"]["n"] == 5 and not list(animproj.folder().glob("*.part")))
+beside = set(cfg.parent.glob("out*"))                # the temp folder has files of others that start like it
 check("refused: no name, no keys, a name that climbs out of the folder, one there is not",
       call("save", {"name": " . ", "project": keys})["error"] and call("save", {"name": "x", "project": {}})["error"] and call("save", {"name": "../../out", "project": keys})["name"] == "_.._out"
-      and not list(cfg.parent.glob("out*")) and ask("project", name="nothing")["error"])
+      and set(cfg.parent.glob("out*")) == beside and ask("project", name="nothing")["error"])
 call("delete", {"name": "_.._out"})
 check("and deleted", [p["name"] for p in call("delete", {"name": "my walk_ 2_3"})["projects"]] == [])
 

@@ -503,12 +503,12 @@ function repairBar(){
   return bar;
 }
 const repairNotes=notes=>notes&&notes.length?'<ul>'+notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'';
-/* A mend the toolkit made without asking (modeldb.mend_count), told once: it
+/* A mend the toolkit made without asking (modeldb.mend_count, animkit.mend_kits), told once: it
    arrives with the heartbeat's reply, whichever screen the read was for. */
 function repairedItself(m){
   const bar=repairBar();
   _repairAsked=_brokenSaid='';
-  bar.innerHTML=`<span class="rbtext">${esc(tt('core.repaired_itself',{summary:m.summary}))}${repairNotes(m.notes)}</span>
+  bar.innerHTML=`<span class="rbtext">${esc(tt(m.kits?'core.mended_itself':'core.repaired_itself',{summary:m.summary}))}${repairNotes(m.notes)}</span>
     <button id="repairno">${esc(tt('core.repair_close'))}</button>`;
   bar.classList.add('on');
   document.getElementById('repairno').onclick=()=>bar.classList.remove('on');

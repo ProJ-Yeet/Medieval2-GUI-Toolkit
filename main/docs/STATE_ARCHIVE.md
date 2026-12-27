@@ -15,6 +15,19 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-27: what crashes the game, tried in battles
+
+Asked for by the user: the rest of the list of slots a skeleton cannot do without, one at a time and then
+one more each time. The write-up is in `ROADMAP.md` under *What crashes the game (149m and n)*, with the
+crash addresses that tell a missing animation from a user's report. New: `skeltables.py`, what a packed
+skeleton stores behind its slots made anew by the kitbasher, the single swap and the Rome conversion, and
+`animkit.mend_kits`, called when a mod's modeldb is read. Not touched: `testudo.py`, which changes no slot
+the tables speak of, and `weaponrest.py`, whose skeletons are a weapon's and only follow the man's.
+
+The full pass: 412 suites, six red. `test_campfiles`, `test_namekeys`, `test_renames` and `test_luaapi` are
+the ones of 2026-12-26 that want a compiled `.strings.bin`; `test_akbake` took a stray `out.py` in the temp
+folder for its own, and `test_animkit` asked for the old reason: both mended.
+
 ## 2026-12-26: Discord, every unit in the pickers, battle settlements and PBR maps
 
 KuroGuroChan: units with `no_custom` do not show when a new unit is made from one of the mod's

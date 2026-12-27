@@ -50,7 +50,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import animedit, animloose, animpack, casanim, modeldb, skelslots
+from . import animedit, animloose, animpack, casanim, modeldb, skelslots, skeltables
 from . import i18n as _i18n
 from . import modeltext
 from .animedit import _qmul
@@ -517,6 +517,7 @@ def _finish(p: SlotPlan, packs: animpack.Packs, sk_entry: animpack.PackEntry,
     s = p.new_slot
     s.path = p.new_path
     sk.slots[p.slot] = s
+    skeltables.rebuild(sk, packs, {p.new_path: p.data})
     p.skeleton_bytes = sk.to_bytes()
     p.stamp = animpack._stamp(packs.dir)
     if len(packs.skels.find(sk_entry.name)) > 1:

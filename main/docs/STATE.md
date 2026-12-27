@@ -1,5 +1,5 @@
 # STATE - Medieval 2 GUI Toolkit
-_Updated: 2026-12-26 - v2.5.6 is the current release (2026-12-21); everything since is uncut on `master`._
+_Updated: 2026-12-27 - v2.5.6 is the current release (2026-12-21); everything since is uncut on `master`._
 
 Where the work stands now, and nothing else. It is rewritten, never appended to: a
 session's write-up goes to the top of `STATE_ARCHIVE.md`. `tests/test_docs.py` holds
@@ -27,8 +27,7 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
   opens the file at the spot to be mended by hand (`modelspot.py`).
 - **Window sizes, 2026-12-25**: every screen and dialog fits from a small laptop or half a
   screen to 4K, where the page is at 150% by itself until a size is picked.
-- **The page starts, 2026-12-25**: Windows now and then refuses one of the browser's
-  connections. Losing `i18n.js` or `core.js` that way left a dead page; it loads again now.
+- **The page starts, 2026-12-25**: it loads again when Windows refuses one of its connections.
 - **Discord, 2026-12-26**: every list of units shows them all (they stopped at 400, which hid
   `no_custom` units); *Battle settlements* gives a faction another's towns and castles
   (`settlefaction.py`); PBR maps for M2EX in Armory Studio's bake (`armpbr.py`). Both seen in M2EX.
@@ -58,19 +57,20 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 - **3D views, 2026-12-26**: Set, Trim and Speed on a loose animation no longer stop one, and a
   blank one says why, with the card and its driver; a report carries both (`gl3d.js`).
 - **The keyframe editor, 2026-12-26** (149; asked for by the user): *Keyframe editor* in the
-  Animations tab poses an action by hand, by the IK rig's handles or bone by bone, fills in the
-  frames between the keys and saves it over the action, onto another or into an empty slot; men,
-  riders, mounts, weapons, hit and sounds, projects. *Swap* beside it: every slot by category,
-  the ones the game crashes without marked and never emptied, another skeleton's animation played
-  side by side and put in, bones of other names paired by themselves. Seen in battles in M2EX and
-  on M2TWEOP, sieges too. A save into the packs no longer waits to ask whether the game runs.
+  Animations tab poses an action by hand and fills in the frames between the keys; men, riders,
+  mounts, weapons, hit and sounds, projects. *Swap* beside it: every slot by category, another
+  skeleton's animation played side by side and put in, bones of other names paired by themselves.
+- **Skeleton kits, 2026-12-27** (149m, n): a kit fights by its own attacks and defends. Until now it
+  kept its base's tables, so *Relentless, no blocking* (since v2.5.0) closed the original game in the
+  first fight; the kits made so far are put right by themselves. The list of slots a skeleton cannot
+  do without was tried in about 80 battles on M2TWEOP and corrected.
 
 ## Phase status
 | Phase | Status | Note |
 |---|---|---|
 | 88, the languages | parked | by the user, 2026-12-09; new strings still go into every started language |
 | 144 to 148, a Windows program | in-progress | 144 is built; 145, the window, needs a release with 144 in it out first |
-| 149, the keyframe editor | done | all twelve pieces, seen in M2EX; what was not seen in the game is under it in `ROADMAP.md` |
+| 149, the keyframe editor | done | all fourteen pieces, seen in both games; what was not seen in the game is under it in `ROADMAP.md` |
 | 118, 119, 124, 128 | open ends | listed in `ROADMAP.md` under *What else is open* |
 
 ## In-progress detail

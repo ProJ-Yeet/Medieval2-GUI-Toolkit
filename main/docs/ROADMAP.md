@@ -1067,6 +1067,8 @@ hips; the pose is a key at that frame, and the frames between keys are filled in
 | 149j | The slots by category, what is missing among them, and what the game cannot do without (`slotneeds.py`): such a slot is not emptied | built 2026-12-26 |
 | 149k | Bones paired up by the body where the names differ, an extra or a missing one made up for (`animmatch.py`) | built 2026-12-26 |
 | 149l | A timeline under each of the two, played, stopped and moved together or apart; together the shorter waits for the longer | built 2026-12-26 |
+| 149m | What a skeleton stores about its slots, its speeds and the tables of its attacks and defends, made anew on every change (`skeltables.py`); kits from before are put right when the mod is read | built 2026-12-27 |
+| 149n | The list of what crashes the game tried in battles on M2TWEOP, a slot at a time and then together, and corrected | seen 2026-12-27 |
 
 **Swapping (149i to k)**, asked for by the user on 2026-12-26: "see like the slots and swap it with
 an animation from another skeleton and it should be able to preview side by side and replace",
@@ -1090,7 +1092,7 @@ the slots in categories with what is missing ("there is probably a list of essen
   six skeletons, in the first battle every regiment of both sides on one of them, spearmen with a
   skeleton of other bone names and horses with a camel's among them. With `charge_attack` and
   `charge_jump_attack` emptied past the check the game closed as the men charged, twice out of
-  twice.
+  twice (`charge_attack` alone is enough, 2026-12-27).
 * Seen in sieges on both: walls taken by ladder and tower and left again the same way, a gate broken
   by a ram, engines pushed, loaded and fired, all with a troll's, a dwarf's, a goblin's and a
   bowman's actions. With `climb_up` emptied both games closed as the first men took the ladder;
@@ -1102,7 +1104,52 @@ the slots in categories with what is missing ("there is probably a list of essen
   without `push` was said to crash the game: it does not, in either; the men stand and slide along,
   so the list now says that, also of crews that load but cannot push (Divide and Conquer's Dourhand
   catapults). A catapult without its crew's loading actions still shoots.
-* Not seen in the game: the rest of the list.
+
+**What crashes the game (149m and n)**, tried on 2026-12-27 because the user asked for the rest of
+the list, one slot at a time first and then "additively": about 80 battles on a throwaway copy of Divide
+and Conquer on M2TWEOP, most of them of ten regiments that stand, walk, run, shoot, charge, fight,
+back out and run away; about 35 in M2EX.
+
+* **The tables behind the slots.** Four of five skeletons stripped to the list closed the original
+  game, though every slot on it was filled. A skeleton stores a table of its attacks and one of its
+  defends behind its slots, made when the pack was built, and the game fights by those: a block
+  taken out was still reached for. A blow put into an empty slot was in no table, so never struck,
+  and a new walk kept the old one's speed. All of it is made anew now, held to the 644 skeletons of
+  vanilla, Divide and Conquer and Big Map, which come out byte for byte. With it the same four went
+  through the whole battle.
+* **Kits already made.** Every kit since v2.5.0 kept its base's tables. The preset *Relentless, no
+  blocking* takes twelve blocks out, so it closed the original game in the unit's first fight (M2EX
+  leaves the block out). The kits in the Log are put right when their mod is read: one job, told
+  once, undone like any other, and not made again after that.
+* **What must stay.** `stand_a_idle`, setting off from a stand, from the other ways of standing and
+  from the ready stance, the charge blow, the three actions of a bow, a braced pike setting off,
+  `climb_up`, `climb_down` and `stand_a_to_climb_down`: each closed the game when it was missing.
+* **The walk and the run** close nothing when they are missing, but the unit does not move: one metre
+  in 35 seconds, measured, where the others went 55. They stay as well, and the reason says so.
+* **What may go.** Coming to a stop, every attack, every defend, and either half of an attack, all of
+  them at once and 183 of a swordsman's 206 slots with them. Ten skeletons stripped like that, foot,
+  bows, pikes, horses and riders, went through a whole battle side by side, and four through a siege,
+  up the ladder and down again. A man with one attack fights with it, one
+  with none stands there.
+* **One battle proves little.** `stand_b_to_walk` and `stand_c_to_walk` got through the usual battle
+  and closed the game in one of six long stands. So `ready_to_retreat`, `ready_to_charge`, `stand_b_to_run`,
+  `stand_c_to_run`, a horse's `stand_a_to_charge` and the pike's `intermediate_brace_stand_to_combat_jog`
+  stay on the list though they got through: they are ways of setting off as well, and every one of
+  those that closed the game did it at the same address.
+* **Told from a crash report.** The `Address:` line in `reports/report-*.txt` of the game's folder
+  (Steam's `medieval2.exe`) says what was missing: `007F1D8D` a way of setting off, `007CC446` a
+  defend, `007E595C` a rider's defend, `007EAA31` an attack, `007D1ACC` the charge blow, `007CFF24`
+  readying a bow, `0077761C` holding it, `00777636` letting go, `007F3EFB` climbing down, `007DCF4F`
+  stepping onto the ladder from above, `0092D4F8` `stand_a_idle`.
+* **Elephants**, and all that is one to the game (mumakil, warg packs, balrogs). Raised by a modder:
+  they need attacks of their own. They have three. Mumakil against warg packs and foot went on to the
+  end without any of the three, and stripped. At a siege engine the game waits for the frame the head
+  or the foot comes down, there or not, so `attack_mid_high_1` and `attack_mid_low_1` stay on the
+  list; the crash itself was not seen, for in five sieges the beasts went for the crews and hardly
+  touched an engine. Medieval II's elephants do not attack gates, Rome's did.
+* M2EX closes only without `stand_a_idle`, `climb_up` and `climb_down`; the list is the original's.
+* A captain's signals and the cheering are asked for first. No unit of Divide and Conquer or of the
+  plain game has war dogs; their skeleton falls under the elephants' rule.
 
 Seen in a battle in M2EX, on a throwaway mod made from the plain game: Highland Nobles with a
 changed idle and a taunt made from one pose in the empty `taunt_3`, Mailed Knights with a raised

@@ -17503,8 +17503,8 @@
  "eng.animkit.bones_paired": "kości o innych nazwach dopasowane do siebie ({n}): {pairs}",
  "eng.animkit.slot_is_essential": "Akcja {action} byłaby pusta: {why}",
  "eng.animkit.slot_was_missing": "Akcja {action} jest pusta, tak jak wcześniej: {why}",
- "eng.slotneeds.blocked": "gra ulega awarii, gdy przeciwnik blokuje ten cios",
- "eng.slotneeds.blow": "gra ulega awarii, gdy jednostka zadaje ten cios",
+ "eng.slotneeds.blocked": "nie widać żadnego ruchu, gdy ten cios zostaje zablokowany",
+ "eng.slotneeds.blow": "jednostka nigdy nie zadaje tego ciosu",
  "eng.slotneeds.brace": "gra ulega awarii, gdy jednostka porusza się w formacji obronnej",
  "eng.slotneeds.charge": "gra ulega awarii, gdy jednostka szarżuje",
  "eng.slotneeds.climb": "gra ulega awarii, gdy jednostka korzysta z drabiny",
@@ -17593,5 +17593,15 @@
  "armory.pbr_metal": "Metal",
  "armory.pbr_rough": "Chropowatość",
  "armory.exp_preview_pbr": "Mapa PBR",
- "armory.exp_preview_pbr_title": "Czerwony oznacza metal, zielony chropowatość, a niebieski cieniowanie"
+ "armory.exp_preview_pbr_title": "Czerwony oznacza metal, zielony chropowatość, a niebieski cieniowanie",
+ "eng.slotneeds.beast": "gra może ulec awarii, gdy bestia atakuje machinę oblężniczą",
+ "eng.animkit.tables_mended": {
+  "one": "{mod}: naprawiono {count} szkielet utworzony we wcześniejszej wersji zestawu narzędzi",
+  "few": "{mod}: naprawiono {count} szkielety utworzone we wcześniejszej wersji zestawu narzędzi",
+  "many": "{mod}: naprawiono {count} szkieletów utworzonych we wcześniejszej wersji zestawu narzędzi",
+  "other": "{mod}: naprawiono {count} szkieletów utworzonych we wcześniejszej wersji zestawu narzędzi"
+ },
+ "eng.animkit.tables_mended_one": "{name}: jego żołnierze nie próbują już wykonywać usuniętych ataków i obron (oryginalna gra ulegała przez to awarii) i używają dodanych",
+ "core.mended_itself": "{summary}. Stało się to automatycznie: powstała kopia zapasowa starych plików, a zmianę można cofnąć w Dzienniku.",
+ "eng.slotneeds.stuck": "jednostka nie rusza się z miejsca"
 }

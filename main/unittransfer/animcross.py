@@ -34,7 +34,7 @@ from typing import Dict, List, Sequence, Tuple
 
 import numpy as np
 
-from . import animloose, animpack, casanim, config, skelslots
+from . import animloose, animpack, casanim, config, skelslots, skeltables
 from . import i18n as _i18n
 from .animedit import _qmul
 from .animslot import _qrot
@@ -189,6 +189,7 @@ def clone_with(base: animpack.PackedSkeleton, donor: animpack.PackedSkeleton,
             if name in skelslots.names(j, out.rome) and donor.speeds[k]:
                 speeds[k] = donor.speeds[k]
     out.tail = struct.pack("<3f", *speeds) + out.tail[12:]
+    skeltables.rebuild(out)
     return out
 
 

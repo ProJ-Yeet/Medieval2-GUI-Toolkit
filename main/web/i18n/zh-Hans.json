@@ -15924,8 +15924,8 @@
  "eng.animkit.bones_paired": "有 {n} 根骨骼名称不同，已按形状配对：{pairs}",
  "eng.animkit.slot_is_essential": "{action} 将变为空：{why}",
  "eng.animkit.slot_was_missing": "{action} 原本就是空的，仍将保持为空：{why}",
- "eng.slotneeds.blocked": "此攻击被格挡时游戏会崩溃",
- "eng.slotneeds.blow": "部队发动此攻击时游戏会崩溃",
+ "eng.slotneeds.blocked": "此攻击被格挡时看不到任何动作",
+ "eng.slotneeds.blow": "部队从不发动此攻击",
  "eng.slotneeds.brace": "部队保持防御姿势移动时游戏会崩溃",
  "eng.slotneeds.charge": "部队冲锋时游戏会崩溃",
  "eng.slotneeds.climb": "部队使用梯子时游戏会崩溃",
@@ -16008,5 +16008,12 @@
  "armory.pbr_metal": "金属",
  "armory.pbr_rough": "粗糙度",
  "armory.exp_preview_pbr": "PBR 贴图",
- "armory.exp_preview_pbr_title": "红色表示金属，绿色表示粗糙度，蓝色表示环境遮蔽"
+ "armory.exp_preview_pbr_title": "红色表示金属，绿色表示粗糙度，蓝色表示环境遮蔽",
+ "eng.slotneeds.beast": "野兽攻击围攻器械时游戏可能会崩溃",
+ "eng.animkit.tables_mended": {
+  "other": "{mod}：修复了 {count} 个由旧版工具包创建的骨架"
+ },
+ "eng.animkit.tables_mended_one": "{name}：其士兵不再尝试已移除的攻击和防御动作（原版游戏曾因此崩溃），并会使用新增的动作",
+ "core.mended_itself": "{summary}。此操作已自动完成：旧文件已备份，可在日志中撤消。",
+ "eng.slotneeds.stuck": "部队原地不动"
 }

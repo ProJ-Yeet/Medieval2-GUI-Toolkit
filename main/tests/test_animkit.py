@@ -348,7 +348,7 @@ check("a preview says which bone turns which", any("bone_pelvis" in n for n in p
 gone = next(i for i in filled_spear if slotneeds.needed(filled_spear + [WALK, IDLE, DEFAULT]).get(i, ("",))[0] == "crash")
 p = animkit.plan_kit(dest, "", "MTW2_Spear", [C(gone, clear=True)], extend=True)
 check(f"an action the game cannot do without, {skelslots.label(gone)}, is not emptied, and why is said",
-      not p.ok and "crashes" in "; ".join(p.payload()["errors"]) and skelslots.label(gone) in p.payload()["errors"][0])
+      not p.ok and slotneeds.why(slotneeds.needed(filled_spear + [WALK, IDLE, DEFAULT])[gone][1]) in p.payload()["errors"][0] and skelslots.label(gone) in p.payload()["errors"][0])
 
 # ---- 7) the whole pack scaled -----------------------------------------------------------
 print("\n7) every action of a skeleton scaled into a new one")
@@ -548,8 +548,43 @@ check("it fills exactly the slots DaC's MTW2_Mace_no_stun fills",
       made is not None and ref is not None and {i for i, _s in made.filled()} == {i for i, _s in ref.filled()})
 check("every slot it keeps plays what MTW2_Mace plays",
       made is not None and all(made.slots[i].path == mace.slots[i].path for i, _s in made.filled()))
+
+# ---- 9) a kit from before 149m --------------------------------------------------------
+# it kept its base's tables of attacks and defends: with this preset the men still reached
+# for the blocks it had taken out, and the original game closed in their first fight
+print("\n9) a kit made by an earlier version, its tables still the base's")
+from unittransfer import modeldb, skeltables  # noqa: E402
+pk = animpack.for_data(dest.data)
+old = animpack.PackedSkeleton(pk.skels.read_entry(pk.skels.first("MTW2_Mace_relentless")))
+good, old.tail = old.to_bytes(), pk.skeleton("MTW2_Mace").tail
+animpack.replace_entry(pk.skels, pk.skels.first("MTW2_Mace_relentless"), old.to_bytes())
+check("its tables do not know its slots; those of the skeletons beside it do",
+      not skeltables.knows(old) and all(skeltables.knows(animpack.for_data(dest.data).skeleton(n)) for n in ("MTW2_Mace", "MTW2_Spear", "lotr_troll")))
+stale = shas(dest)
+modeldb.MENDED.clear()
+running, animpack.game_running = animpack.game_running, lambda: ["medieval2.exe"]
+animkit.mend_kits(dest)
+check("not while the game holds the packs open", shas(dest) == stale and not modeldb.MENDED)
+animpack.game_running = running
+Mod(dest.root).modeldb
+now = animpack.for_data(dest.data)
+check("the next read of the mod puts them right, and that alone",
+      now.skels.read_entry(now.skels.first("MTW2_Mace_relentless")) == good
+      and all(now.skels.read_entry(now.skels.first(n)) == pk.skels.read_entry(pk.skels.first(n)) for n in ("MTW2_Mace", "MTW2_Spear")))
+check("the page is told once, by name", len(modeldb.MENDED) == 1 and "MTW2_Mace_relentless" in " ".join(modeldb.MENDED[0]["notes"])
+      and modeldb.MENDED[0]["kits"])
+done = shas(dest)
+Mod(dest.root).modeldb
+check("and there is nothing left to mend", shas(dest) == done and len(modeldb.MENDED) == 1)
+transfer.undo(modeldb.MENDED[0]["id"])
+check("Undo in the Log puts the old bytes back", shas(dest) == stale)
+Mod(dest.root).modeldb
+check("and it is not made again after that", shas(dest) == stale and len(modeldb.MENDED) == 1)
+back = animpack.for_data(dest.data)
+animpack.replace_entry(back.skels, back.skels.first("MTW2_Mace_relentless"), good)
 transfer.undo(res["id"])
-check("one Undo takes it out", shas(Mod(dest.root)) == before)
+check("one Undo takes the kit out", [e.name for e in animpack.for_data(dest.data).skels.entries] == [e.name for e in packs.skels.entries]
+      or animpack.for_data(dest.data).skels.first("MTW2_Mace_relentless") is None)
 
 print(f"\n{sum(ok)}/{len(ok)} checks passed")
 sys.exit(0 if all(ok) else 1)

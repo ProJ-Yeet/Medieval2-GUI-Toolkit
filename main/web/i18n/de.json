@@ -16625,8 +16625,8 @@
  "eng.animkit.bones_paired": "{n} Knochen mit anderem Namen wurden zugeordnet: {pairs}",
  "eng.animkit.slot_is_essential": "{action} wäre leer: {why}",
  "eng.animkit.slot_was_missing": "{action} ist wie zuvor leer: {why}",
- "eng.slotneeds.blocked": "das Spiel stürzt ab, wenn der Gegner diesen Schlag blockt",
- "eng.slotneeds.blow": "das Spiel stürzt ab, wenn die Einheit diesen Schlag ausführt",
+ "eng.slotneeds.blocked": "es ist keine Bewegung zu sehen, wenn dieser Schlag geblockt wird",
+ "eng.slotneeds.blow": "die Einheit führt diesen Schlag nie aus",
  "eng.slotneeds.brace": "das Spiel stürzt ab, wenn sich die Einheit in Abwehrformation bewegt",
  "eng.slotneeds.climb": "das Spiel stürzt ab, wenn die Einheit eine Leiter benutzt",
  "eng.slotneeds.core": "das Spiel stürzt ab, sobald die Einheit erscheint",
@@ -16711,5 +16711,13 @@
  "armory.pbr_rough": "Rauheit",
  "armory.exp_preview_pbr": "PBR-Map",
  "armory.exp_preview_pbr_title": "Rot steht für Metall, Grün für Rauheit, Blau für Umgebungsverdeckung",
- "armory.pbr_note": "Am besten für Modelle mit eigenen PBR-Maps. Bei bemalten Spieltexturen wird ein Metallteil dunkel, weil es die Farbe seiner Textur als Reflexion übernimmt: Verringere dort „Metall“. Die Datei kommt zusammen mit ihrer Textur in den Mod. M2EX findet sie anhand ihres Namens. Die Normalmaps bleiben wie oben ausgewählt."
+ "armory.pbr_note": "Am besten für Modelle mit eigenen PBR-Maps. Bei bemalten Spieltexturen wird ein Metallteil dunkel, weil es die Farbe seiner Textur als Reflexion übernimmt: Verringere dort „Metall“. Die Datei kommt zusammen mit ihrer Textur in den Mod. M2EX findet sie anhand ihres Namens. Die Normalmaps bleiben wie oben ausgewählt.",
+ "eng.slotneeds.beast": "das Spiel kann beim Angriff des Tiers auf eine Belagerungsmaschine abstürzen",
+ "eng.animkit.tables_mended": {
+  "one": "{mod}: {count} mit einer älteren Version des Toolkits erstelltes Skelett repariert",
+  "other": "{mod}: {count} mit einer älteren Version des Toolkits erstellte Skelette repariert"
+ },
+ "eng.animkit.tables_mended_one": "{name}: seine Männer versuchen nicht mehr, entfernte Angriffe und Abwehrbewegungen auszuführen (das Originalspiel stürzte dabei ab), und verwenden die hinzugefügten",
+ "core.mended_itself": "{summary}. Das geschah automatisch: Die alten Dateien wurden gesichert, und du kannst es im Verlauf rückgängig machen.",
+ "eng.slotneeds.stuck": "die Einheit bewegt sich nicht von der Stelle"
 }

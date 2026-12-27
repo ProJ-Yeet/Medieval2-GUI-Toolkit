@@ -28,7 +28,7 @@ AREAS = {
     "Transfers between mods": "transfer pack portrecords romeback romeport",
     "Battle models": "modeldb bmdb bmdbdedupe bmdborganise dupes mesh meshwrite meshfolder loosemesh modelexport "
         "modeltext texconv dxt normalregen sprites spritesheet skelslots bowbones testudo testudomotion",
-    "Animations": "animconvert animcross animedit animimport animkit animloose animmatch animpack animproj animslot animview packdupes packhouse slotneeds",
+    "Animations": "animconvert animcross animedit animimport animkit animloose animmatch animpack animproj animslot animview packdupes packhouse skeltables slotneeds",
     "Armory Studio": "armory armbake armengine armlib armlit armpbr armreskin armtargets armunit cycleslook keyforce "
         "flagbearer folderimport",
     "Pictures": "icons images cards cardart cardpreset artbrowse artrecolour bannermaker banners emblem menusheets",

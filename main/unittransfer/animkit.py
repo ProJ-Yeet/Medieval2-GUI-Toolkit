@@ -24,7 +24,9 @@ Otherwise the bones are paired up, by name and then by the body
 bones that take no turn. A bone nothing reaches rests, and the plan says which.
 
 A slot the game cannot do without (:mod:`unittransfer.slotneeds`) is not
-emptied, and one put in that asks for another is not put in alone.
+emptied, and one put in that asks for another is not put in alone. What the
+skeleton stores about its slots, its speeds and the tables it fights by, is made
+anew (:mod:`unittransfer.skeltables`).
 
 The slot's settings (impact frame, turn limits, sound cues) are the base's for
 that slot when the base fills it, held inside the new frame count; else the
@@ -40,12 +42,13 @@ from __future__ import annotations
 
 import re
 import shutil
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import animedit, animloose, animmatch, animpack, animslot, casanim, skelslots, slotneeds
+from . import animedit, animloose, animmatch, animpack, animslot, casanim, skelslots, skeltables, slotneeds
 from . import i18n as _i18n
 
 DEFAULT_SLOT = animslot.DEFAULT_SLOT
@@ -479,6 +482,7 @@ def plan_kit(mod, base: str, name: str, changes: List[Change], sources: Optional
         return p
     if not sk.rome and not _safe(p, [i for i, _s in original.filled()], [i for i, _s in sk.filled()]):
         return p
+    skeltables.rebuild(sk, packs, {r.new_path: r.data for r in p.rows if r.data})
     p.skeleton_bytes = sk.to_bytes()
     if extend and p.skeleton_bytes == packs.skels.read_entry(packs.skels.first(name)) and not p.appends:
         p.errors.append(_i18n.msg("eng.animkit.extend_no_change", "{name} plays all of this already: nothing would change", name=name))
@@ -505,7 +509,7 @@ def _safe(p: KitPlan, before: List[int], after: List[int]) -> bool:
         elif level == slotneeds.CRASH:
             p.notes.append(_i18n.msg("eng.animkit.slot_was_missing", "{action} is empty, as it was before: {why}", action=_label(s), why=slotneeds.why(group)))
         elif s not in was:
-            p.notes.append(_i18n.msg("eng.animkit.slot_is_essential", "{action} would be empty: {why}", action=_label(s), why=slotneeds.why("")))
+            p.notes.append(_i18n.msg("eng.animkit.slot_is_essential", "{action} would be empty: {why}", action=_label(s), why=slotneeds.why(group if group in ("blow", "blocked") else "")))
     return not p.errors
 
 
@@ -572,6 +576,68 @@ def kit_names(mod) -> List[str]:
         if e is not None and e.name not in out:
             out.append(e.name)
     return out
+
+
+_MEND_LOCK = threading.Lock()
+
+
+def mend_kits(mod) -> None:
+    """149m: the kits made before it kept their base's tables of attacks and defends
+    (:mod:`unittransfer.skeltables`), so the original game closes when a man reaches for one
+    that was taken out, and one that was put in is never used. Put right without asking when
+    the mod is read, as a wrong count of models is (:func:`modeldb.mend_count`): one job in
+    the Log, told once, and not made again after its Undo."""
+    from . import config, modeldb
+    from .logutil import file_op, log
+    root = str(mod.root)
+    if not any(r.get("action") == "skeleton kit" and r.get("dest_root") == root for r in config.load_log()):
+        return
+    with _MEND_LOCK:
+        names = kit_names(mod)
+        packs = animpack.for_data(mod.data)
+        stale = {}
+        for name in names:
+            sk = animpack.PackedSkeleton(packs.skels.read_entry(packs.skels.first(name)), name)
+            if not skeltables.knows(sk):
+                skeltables.rebuild(sk, packs)
+                stale[name] = sk.to_bytes()
+        if not stale or animpack.game_running() or any(
+                r.get("action") == "skeleton tables" and r.get("undone") and r.get("dest_root") == root
+                and set(stale) <= set(r.get("options", {}).get("names", [])) for r in config.load_log()):
+            return
+        data = Path(mod.data)
+        tid = config.new_transfer_id()
+        backup_root = config.backup_root_for(tid)
+        rels = [packs.dir.relative_to(data).as_posix() + "/" + n for n in ("skeletons.idx", "skeletons.dat")]
+        try:
+            for rel in rels:
+                b = backup_root / "data" / rel
+                b.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(data / rel, b)
+            for name, blob in stale.items():
+                skels = animpack.PackIndex.read(data / rels[0])
+                animpack.replace_entry(skels, skels.first(name), blob)
+        except (OSError, animpack.PackError) as e:
+            for rel in rels:
+                if (backup_root / "data" / rel).is_file():
+                    shutil.copy2(backup_root / "data" / rel, data / rel)
+            log.warning("KIT    %s: the tables of %s could not be put right: %s", mod.name, ", ".join(stale), e)
+            return
+        file_op("WRITE", data / rels[1], f"tables of {len(stale)} skeleton kit(s)")
+        summary = _i18n.msgN("eng.animkit.tables_mended", len(stale),
+                             "{mod}: {count} skeleton made with an earlier version of the toolkit put right",
+                             "{mod}: {count} skeletons made with an earlier version of the toolkit put right", mod=mod.name)
+        notes = [_i18n.msg("eng.animkit.tables_mended_one", "{name}: its men no longer try attacks and defends that were taken out (the original game crashed on that), and use the ones that were put in", name=n) for n in stale]
+        config.append_log({
+            "id": tid, "when": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "mode": "models", "action": "skeleton tables",
+            "source": mod.name, "source_root": root, "dest": mod.name, "dest_root": root,
+            "unit_type": "", "resolved_type": "", "options": {"names": list(stale)},
+            "applied": True, "undone": False, "note": "", "summary": summary,
+            "warnings": notes, "manifest": {"backed_up": rels, "created": []}, "backup_root": str(backup_root),
+        })
+        log.info("KIT    %s, id=%s", summary, tid)
+        modeldb.MENDED.append({"id": tid, "notes": notes, "summary": summary, "kits": True})
 
 
 def _rebuildable_in_place(p: KitPlan, data: Path, sk: animpack.PackedSkeleton, keep, notes: List[str]) -> List[str]:

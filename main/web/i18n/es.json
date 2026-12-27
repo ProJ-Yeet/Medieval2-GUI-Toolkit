@@ -17192,8 +17192,8 @@
  "eng.animkit.bones_paired": "{n} huesos con otro nombre se emparejaron: {pairs}",
  "eng.animkit.slot_is_essential": "{action} quedaría vacía: {why}",
  "eng.animkit.slot_was_missing": "{action} sigue vacía, como antes: {why}",
- "eng.slotneeds.blocked": "el juego se cierra por un error cuando el enemigo bloquea este golpe",
- "eng.slotneeds.blow": "el juego se cierra por un error cuando la unidad lanza este golpe",
+ "eng.slotneeds.blocked": "no se ve ningún movimiento cuando se bloquea este golpe",
+ "eng.slotneeds.blow": "la unidad nunca lanza este golpe",
  "eng.slotneeds.brace": "el juego se cierra por un error cuando la unidad se mueve en formación defensiva",
  "eng.slotneeds.charge": "el juego se cierra por un error cuando la unidad carga",
  "eng.slotneeds.climb": "el juego se cierra por un error cuando la unidad usa una escalera",
@@ -17280,5 +17280,14 @@
   "one": "Una pieza trae sus propios mapas y se usan.",
   "many": "{count} piezas traen sus propios mapas y se usan.",
   "other": "{count} piezas traen sus propios mapas y se usan."
- }
+ },
+ "eng.slotneeds.beast": "el juego puede cerrarse por un error durante el ataque de la bestia a una máquina de asedio",
+ "eng.animkit.tables_mended": {
+  "one": "{mod}: se reparó {count} esqueleto creado con una versión anterior de la herramienta",
+  "many": "{mod}: se repararon {count} esqueletos creados con una versión anterior de la herramienta",
+  "other": "{mod}: se repararon {count} esqueletos creados con una versión anterior de la herramienta"
+ },
+ "eng.animkit.tables_mended_one": "{name}: sus hombres ya no intentan ejecutar ataques ni defensas que se eliminaron (el juego original se cerraba por un error) y usan los que se añadieron",
+ "core.mended_itself": "{summary}. Se ha hecho automáticamente: los archivos anteriores se han guardado en una copia de seguridad y puedes deshacerlo desde el Historial.",
+ "eng.slotneeds.stuck": "la unidad no se mueve del sitio"
 }

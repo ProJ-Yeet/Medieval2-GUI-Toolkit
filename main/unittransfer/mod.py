@@ -426,11 +426,14 @@ class Mod:
                 "It holds the battle models every unit names, so a unit cannot be "
                 "opened without it. " + self._PACKED)
         try:
-            return read()
+            db = read()
         except ModDataError as err:
-            if modeldb.mend_count(self, err.__cause__):
-                return read()
-            raise
+            if not modeldb.mend_count(self, err.__cause__):
+                raise
+            db = read()
+        from . import animkit
+        animkit.mend_kits(self)
+        return db
 
     @cached_property
     def model_view(self) -> modeldb.ModelDb:

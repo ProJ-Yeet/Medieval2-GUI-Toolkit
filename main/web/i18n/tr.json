@@ -16099,8 +16099,8 @@
  "eng.animkit.bones_paired": "Adları farklı olan {n} kemik, konumlarına göre eşleştirildi: {pairs}",
  "eng.animkit.slot_is_essential": "{action} boş kalır: {why}",
  "eng.animkit.slot_was_missing": "{action} daha önce olduğu gibi boş: {why}",
- "eng.slotneeds.blocked": "bu darbeyi düşman engellediğinde oyun çöker",
- "eng.slotneeds.blow": "birim bu darbeyi indirdiğinde oyun çöker",
+ "eng.slotneeds.blocked": "bu darbe engellendiğinde hiçbir hareket görünmez",
+ "eng.slotneeds.blow": "birim bu darbeyi asla indirmez",
  "eng.slotneeds.brace": "savunma duruşundaki birim hareket ettiğinde oyun çöker",
  "eng.slotneeds.charge": "birim hücuma kalktığında oyun çöker",
  "eng.slotneeds.climb": "birim merdiven kullandığında oyun çöker",
@@ -16185,5 +16185,13 @@
  "armory.pbr_metal": "Metal",
  "armory.pbr_rough": "Pürüzlülük",
  "armory.exp_preview_pbr": "PBR haritası",
- "armory.exp_preview_pbr_title": "Kırmızı metal, yeşil pürüzlülük, mavi ortam perdelemesidir"
+ "armory.exp_preview_pbr_title": "Kırmızı metal, yeşil pürüzlülük, mavi ortam perdelemesidir",
+ "eng.slotneeds.beast": "canavarın bir kuşatma makinesine saldırısı sırasında oyun çökebilir",
+ "eng.animkit.tables_mended": {
+  "one": "{mod}: araç takımının eski bir sürümüyle oluşturulmuş {count} iskelet onarıldı",
+  "other": "{mod}: araç takımının eski bir sürümüyle oluşturulmuş {count} iskelet onarıldı"
+ },
+ "eng.animkit.tables_mended_one": "{name}: askerleri artık kaldırılmış saldırı ve savunma hareketlerini yapmaya çalışmıyor (özgün oyun bu yüzden çöküyordu) ve eklenenleri kullanıyor",
+ "core.mended_itself": "{summary}. Bu otomatik olarak yapıldı: eski dosyalar yedeklendi ve işlem Günlük üzerinden geri alınabilir.",
+ "eng.slotneeds.stuck": "birim yerinden hareket etmiyor"
 }
