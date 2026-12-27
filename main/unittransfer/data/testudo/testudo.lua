@@ -408,11 +408,27 @@ local function selected()
     return name
 end
 
+local function inTestudo(un)
+    return own[un.eduEntry.eduType] ~= nil or un:getFormation() == SHIELD_WALL
+end
+
+-- a press of the button by a selection the engine has none for: those that are not in testudo go in, and only if all are do they come out
+local function press(all)
+    local cards = M2TW.uiCardManager
+    for i = 0, cards.selectedUnitCardsCount - 1 do
+        local un = cards:getSelectedUnitCard(i)
+        if all or not inTestudo(un) then un:useSpecialAbility(false) end
+    end
+end
+
 -- the button's own picture, over the one the engine gives it: that of a shield wall when off and of a spear wall when on, which other units
--- have too. The window takes no clicks, so the button under it works as ever.
+-- have too. The window takes no clicks, so the button under it works as ever. But the engine switches it off if the selected units do not all
+-- have the same ability, and one on its second entry has another than one on its own: then the window is the button.
 local BUTTON, pictures = "toggle_special_ability", nil
 local function button()
-    if not active or not selected() then return end
+    if not active then return end
+    local name = selected()
+    if not name then return end
     if not (gameSTDUI and ImGui and M2TWEOP and M2TWEOP.loadTexture) then return end
     local at = gameSTDUI.getUiElement(BUTTON)
     if not at or at.xSize < 8 or at.ySize < 8 then return end
@@ -424,13 +440,14 @@ local function button()
         end
         say("button", "at " .. at.xPos .. "," .. at.yPos .. " size " .. at.xSize .. "x" .. at.ySize)
     end
-    local cards, on = M2TW.uiCardManager, true
+    local cards, on, second, first = M2TW.uiCardManager, true, false, false
     for i = 0, cards.selectedUnitCardsCount - 1 do
         local un = cards:getSelectedUnitCard(i)
         if hasHero(un) then return end
-        local t = un.eduEntry.eduType
-        on = on and (own[t] ~= nil or (oneEntry(un) ~= nil and un:getFormation() == SHIELD_WALL))
+        if own[un.eduEntry.eduType] then second = true else first = true end
+        on = on and inTestudo(un)
     end
+    local mixed = second and first
     local img = pictures[on and "on" or "off"]
     if not img then return end
     local screen = ImGui.GetIO().DisplaySize       -- the game counts in 1024 x 768, whatever the screen
@@ -439,8 +456,12 @@ local function button()
     ImGui.SetNextWindowSize(at.xSize * kx, at.ySize * ky)
     ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, 0, 0)
     ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0)
-    ImGui.Begin("testudo_button", true, bit.bor(ImGuiWindowFlags.NoDecoration, ImGuiWindowFlags.NoBackground, ImGuiWindowFlags.NoInputs))
+    ImGui.Begin("testudo_button", true, bit.bor(ImGuiWindowFlags.NoDecoration, ImGuiWindowFlags.NoBackground, mixed and ImGuiWindowFlags.NoNav or ImGuiWindowFlags.NoInputs))
     ImGui.Image(img, at.xSize * kx, at.ySize * ky)
+    if mixed then
+        if ImGui.IsItemHovered() then ImGui.SetTooltip((on and "Disable Special Ability: Leave the " or "Special Ability: ") .. name) end
+        if ImGui.IsItemClicked(0) then press(on) end
+    end
     ImGui.End()
     ImGui.PopStyleVar(2)
 end

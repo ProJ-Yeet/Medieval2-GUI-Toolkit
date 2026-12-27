@@ -9,6 +9,8 @@
 2. The settings: switched off, other seconds, another arrow number, none at all.
 3. A unit whose shield wall is its testudo is left to the player: the AI would
    not get it out again.
+4. The button with some of the selected units formed and some not: the engine
+   switches its own off then, and one press still forms the rest.
 """
 import sys
 from pathlib import Path
@@ -98,8 +100,31 @@ onBattleFinished(); assert(ai.eduEntry==cg and cg.canPhalanx==1)
 for _,x in ipairs(log) do assert(x:find("testudo form: try",1,true) or x:find("testudo AI: ",1,true),x) end
 '''
 
+# The button. The engine's own works only while all the selected units have one and the same ability, and then puts all in or all out;
+# a click goes to it and, if the script's window over it takes clicks, to that as well.
+BUTTON = r'''
+bit={bor=function(...) local n=0; for _,x in ipairs{...} do n=n+x end; return n end}; ImGuiWindowFlags={NoDecoration=1,NoBackground=2,NoInputs=4,NoNav=8}
+ImGuiStyleVar={WindowPadding=1,WindowBorderSize=2}; local none=function() end; shown,clicked=nil,false
+gameSTDUI={getUiElement=function(n) return n=="toggle_special_ability" and {xPos=500,yPos=600,xSize=40,ySize=40} or nil end}
+M2TWEOP.getModPath=function() return "mod" end; M2TWEOP.loadTexture=function(p) return 40,40,p:match("testudo_(%a+)%.png") end
+ImGui={GetIO=function() return {DisplaySize={x=1024,y=768}} end,SetNextWindowPos=none,SetNextWindowSize=none,PushStyleVar=none,PopStyleVar=none,End=none,SetTooltip=none,
+Begin=function(_,_,f) shut=f%8>=4 end,Image=function(i) shown=i end,IsItemHovered=function() return not shut end,IsItemClicked=function() return clicked and not shut end}
+function click() local k,same,all=nil,true,true; for _,u in ipairs(sel) do local x=kind(u); same=same and x~=nil and (k==nil or k==x); k=x; all=all and lit(u) end
+if same then for _,u in ipairs(sel) do if lit(u)==all then press(u) end end end; clicked=true; draw(); clicked=false; step(5) end
+function is(want,...) for i,u in ipairs{...} do assert(pose(u)==want,want.." wanted of unit "..i..", it is "..pose(u)); assert(want=="normal" and u.f==2 or lit(u),"unit "..i.." is in formation "..u.f) end; step(1) end
+'''
+MIXED = r'''
+begin(); local function round()
+sel={a,b}; click(); is("testudo",a,b); assert(shown=="on"); click(); is("normal",a,b); assert(shown=="off")
+sel={a}; click(); is("testudo",a); is("normal",b); sel={a,b}; step(1); assert(shown=="off"); click(); is("testudo",a,b); assert(shown=="on","all in: shown as on"); click(); is("normal",a,b)
+sel={b}; click(); sel={a,b}; click(); is("testudo",a,b); click(); is("normal",a,b) end
+round(); M2TW.battle.battleState=3; round(); M2TW.battle.battleState=5
+sel={a}; click(); sel={a,b,l}; shown=nil; local f=l.f; click(); is("testudo",a); is("normal",b); assert(shown==nil and l.f==f,"a unit that has none: the button is not ours")
+sel={a,b,h}; click(); is("normal",b); assert(h.presses<=1 and shown==nil,"nor with a hero's unit")
+'''
 
-def world(settings=SETTINGS, controlled=0, player=True):
+
+def world(settings=SETTINGS, controlled=0, player=True, before=""):
     r = lua51.LuaRuntime()
     r.execute(ENGINE)
     r.execute(BATTLE)
@@ -108,6 +133,7 @@ def world(settings=SETTINGS, controlled=0, player=True):
       M2TW.battle.sides={{pa,ea}}; M2TW.battle.playerArmyNum={int(player)}
       M2TW.battle.getPlayerArmy=function(_,i) assert(i==0); return pa:getBattleArmy(0).army end""")
     g = r.globals()
+    r.execute(before)          # the script reads the unit file once, as it loads
     g.chunk, g.sets = SCRIPT, settings
     r.execute('package.preload["testudo/testudo_settings"]=sets and function() return assert(loadstring(sets))() end or nil; '
               'assert(loadstring(chunk))("testudo/testudo"); step(1)')
@@ -133,10 +159,17 @@ check("no settings file: the usual ones", lambda: world(None).execute(
     'assert(pose(ai)=="testudo"); second(6); assert(pose(ai)=="normal")'))
 
 print("\n3) one entry, the shield wall")
-check("the AI's is left alone", lambda: world().execute(
-    'M2TWEOPDU.getEopEduEntryByID=function() return {canPhalanx=0} end; local e=E("Wall",0,true); e.index=9; '
-    'e.hasAttribute=function(_,x) return x=="testudo_wall" end; edu[#edu+1]=e; ex.eduEntry=e; '
-    'begin(); ex.f=2; ex.fire=true; local n=ex.presses; second(30); assert(ex.presses==n and ex.f==2,"formed "..ex.f)'))
+WALL = """local function wall(t,i) local e=E(t,0,true); e.index=i; e.hasAttribute=function(_,x) return x=="testudo_wall" end; return e end
+    w=wall("Wall",9); local copy=wall("Wall copy",50009); M2TWEOPDU.getEopEduEntryByID=function() return copy end; edu[#edu+1]=w"""
+check("the AI's is left alone", lambda: world(before=WALL).execute(
+    'ex.eduEntry=w; begin(); assert(ex.f==2,"in formation "..ex.f); ex.fire=true; local n=ex.presses; second(30); assert(ex.presses==n and ex.f==2,"formed "..ex.f)'))
+
+print("\n4) some formed, some not, and one press")
+check("the rest forms, before the battle and in it", lambda: world().execute(BUTTON + MIXED))
+check("with a unit whose shield wall is the testudo", lambda: world(before=WALL).execute(BUTTON + r"""
+    b.eduEntry=w; begin()
+    sel={a}; click(); sel={a,b}; click(); is("testudo",a,b); assert(shown=="on"); click(); is("normal",a,b)
+    sel={b}; click(); sel={a,b}; click(); is("testudo",a,b); click(); is("normal",a,b)"""))
 
 print(f"\n{sum(ok)}/{len(ok)} passed")
 sys.exit(0 if all(ok) else 1)
