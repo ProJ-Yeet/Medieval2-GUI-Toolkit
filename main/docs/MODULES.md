@@ -232,6 +232,7 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 | `edbimport.py` | A building tree brought in from another mod (Phase 76) |
 | `edbvocab.py` | What a `requires` clause in the EDB is allowed to name |
 | `walls.py` | `descr_walls.txt` - a settlement's walls, gates and towers in battle (Phase 68) |
+| `boilingoil.py` | Boiling oil over the gates, for a mod that has none (Discord, 2026-12-27) |
 | `settlemech.py` | `descr_settlement_mechanics.xml` - how a settlement grows, obeys and pays |
 | `settlemodel.py` | A settlement model brought in and put on a culture's level (Phase 74) |
 | `settlestretch.py` | battle settlements made wider, so large units fit their streets |

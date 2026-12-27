@@ -57,6 +57,7 @@ function renderWalls(){
     <div class="trmain">
       <div class="cdbhead"><div>${tt('walls.descr_walls_txt_walls_gates_and')}</div>
         <span style="flex:1"></span>
+        <button onclick="oilOpen()" ${n ? 'disabled' : ''} title="${n ? ttA('walls.oil_save_first') : ''}">${tt('walls.oil_button')}</button>
         <button onclick="wlxRevert()" ${n ? '' : 'disabled'}>${tt('common.revert')}</button>
         <button class="primary" onclick="wlxSave()" ${n ? '' : 'disabled'}>${ttN('walls.save_changes',n)}</button>
       </div>
@@ -150,4 +151,53 @@ async function wlxSave(){
   if(res.error){ toast('✗ ' + res.error, 8000); return; }
   toast(tt('common.saved_log_can_undo_it'));
   await loadWalls();
+}
+
+/* Boiling oil over the gates (boilingoil.py): what the mod lacks for it is
+   worked out by the server, listed here, and written as one job. */
+let OIL = null;      // {mod, auto, plan, busy}
+async function oilOpen(){
+  OIL = {mod: state.src, auto: true, plan: null, busy: false};
+  document.getElementById('modal').className = 'modal';
+  document.getElementById('overlay').classList.add('open');
+  await oilPlan();
+}
+async function oilPlan(auto){
+  const mine = OIL;
+  if(auto !== undefined) mine.auto = auto;
+  mine.plan = null;
+  oilRender();
+  let p;
+  try{ p = await api.post('/api/boiling_oil/plan', {mod: mine.mod, auto: mine.auto}); }
+  catch(e){ p = {error: errText(e)}; }
+  if(OIL !== mine) return;
+  mine.plan = p;
+  oilRender();
+}
+function oilRender(){
+  const p = OIL.plan, can = p && !p.error && p.files.length && !OIL.busy;
+  const what = !p ? `<div class="count">${tt('walls.oil_looking')}</div>`
+    : p.error ? `<div class="w-bad">${esc(p.error)}</div>`
+    : !p.files.length ? `<p>${tt('walls.oil_has', {mod: esc(OIL.mod)})}</p>`
+    : `<p><b>${tt('walls.oil_adds', {mod: esc(OIL.mod)})}</b></p><ul>${p.changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul>`;
+  document.getElementById('modal').innerHTML = `<h2>${tt('walls.oil_title')}</h2>
+    <div class="mbody"><p>${tt('walls.oil_intro')}</p>
+      <label><input type="checkbox" ${OIL.auto ? 'checked' : ''} ${p && !OIL.busy ? '' : 'disabled'} onchange="oilPlan(this.checked)"> ${tt('walls.oil_auto')}</label>
+      ${what}${p && p.warnings ? p.warnings.map(w => `<div class="w-warn">${esc(w)}</div>`).join('') : ''}
+      <p class="count">${tt('walls.oil_models')}</p></div>
+    <div class="foot"><span style="flex:1" class="count">${can ? esc(p.files.join(', ')) : ''}</span><button onclick="closeModal()">${tt('common.close')}</button>
+      <button class="primary" ${can ? '' : 'disabled'} onclick="oilWrite()">${tt('walls.oil_write')}</button></div>`;
+}
+async function oilWrite(){
+  const mine = OIL;
+  mine.busy = true;
+  oilRender();
+  let r;
+  try{ r = await api.post('/api/boiling_oil/apply', {mod: mine.mod, auto: mine.auto}); }
+  catch(e){ r = {error: errText(e)}; }
+  mine.busy = false;
+  if(r.error){ if(OIL === mine) oilRender(); toast('✗ ' + r.error, 8000); return; }
+  if(OIL === mine) closeModal();
+  toast(tt('common.saved_log_can_undo_it'));
+  if(state.src === mine.mod) await loadWalls();
 }

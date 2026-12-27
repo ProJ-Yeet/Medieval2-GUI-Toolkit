@@ -410,6 +410,23 @@ class ModelsRoutes:
         except (settlefaction.LookError, OSError) as e:
             return self._err(400, str(e))
 
+    @post("/api/boiling_oil/plan", "/api/boiling_oil/apply")
+    def _post_boiling_oil_plan(self, u, body):
+        # boiling oil over the gates, for a mod that has none
+        from .. import boilingoil
+        name = body.get("mod") or ""
+        if name not in self.registry.names():
+            return self._err(404, "unknown mod")
+        try:
+            p = boilingoil.plan(self.registry.get(name), bool(body.get("auto", True)))
+            if u.path.endswith("/plan"):
+                return self._json(p.payload())
+            out = boilingoil.apply(p)
+            self.registry.invalidate(name)
+            return self._json(out)
+        except (boilingoil.OilError, OSError) as e:
+            return self._err(400, str(e))
+
     @post("/api/testudo/plan", "/api/testudo/apply", "/api/testudo/preview")
     def _post_testudo_plan(self, u, body):
         # a shield wall and a roof of shields for the units picked, one job

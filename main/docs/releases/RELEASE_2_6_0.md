@@ -96,6 +96,9 @@ Settings. They are finished enough to use, and we want to hear how they do.*
 * **Battle settlements.** Give a faction another culture's towns and castles on
   the battle map. *Widen battle settlements* (beta) makes them up to 1.6 times
   wider for large units.
+* **Boiling oil** for mods that have none: the gates of stone towns and castles
+  pour it on whoever stands there, as in the Kingdoms campaigns. Open *Walls and
+  towers* and click *Boiling oil…*.
 * **Find and change many units at once.** Filters for attributes, weapon
   attributes and formations, and bulk changes to charge distance, attributes,
   formation, discipline and training.

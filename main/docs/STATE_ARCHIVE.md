@@ -15,6 +15,26 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-27: Discord, boiling oil at the gates
+
+"Add kingdoms features into mod: boiling oil and more". `boilingoil.py`, a button in *Walls and towers*.
+
+- **The base game has the spouts**: all 18 of its stone towns and castles (`OilSlot` in the `.world` files), Divide
+  and Conquer 28. What a mod lacks is settings: an `oil_level` in the `gatehouse` of `descr_walls.txt`, the projectile
+  `oil`, its area effects and two effect sets. Divide and Conquer has all of it but the `oil_level` lines.
+- A mod made from the base game has no `gatehouse` block either, and the game stops at a `localised_name` its text
+  lacks, which `gatehouse` is there: the new block takes its gate's name.
+- The look is the toolkit's own: drops drawn in `drops()`, the steam the game's `smoke4_chimney`. White smoke
+  (`smoke0`) glows in the original game at night; oil at colour 255 turns orange there.
+- **Who holds the gatehouse decides.** Kingdoms wants the whole unit inside the walls and its banner within 10 m of
+  the gatehouse's middle. A unit that walks up behind the gate stops 12 m away: both towers held, no oil. The button
+  makes it 20.
+- Seen pouring in M2EX on a mod of nothing but the button's files, and in the original game (M2TWEOP) on a copy of
+  Divide and Conquer whose own oil was taken out first. A castle was not tried, nor automatic battles.
+- For a test, let the unit walk there: placed across the wall line, even for a moment, it counts as outside.
+- A custom battle builds walls one level lower than the campaign: a city has wooden ones, a large city stone ones.
+- Not done, "and more": greek fire, stone forts and hero abilities come with models or campaigns of their own.
+
 ## 2026-12-27: the weapon swap in a battle
 
 Phase 138 was only ever written into a test mod. Two of Divide and Conquer's units on a throwaway copy in M2EX:

@@ -183,6 +183,7 @@ Battle models: the modeldb, the 3D viewer, animations, textures, sprites.
 | POST | `/api/model/skeleton/kit_plan`<br>`/api/model/skeleton/kit_preview`<br>`/api/model/skeleton/kit_apply` | a new skeleton kitbashed from a base, other skeletons' slots and cleared slots |
 | POST | `/api/stretch/plan`<br>`/api/stretch/start`<br>`/api/stretch/status`<br>`/api/stretch/stop` | 141: battle settlements made wider, built first, then written as one job |
 | POST | `/api/battle_settlements/view`<br>`/api/battle_settlements/plan`<br>`/api/battle_settlements/apply` | whose towns and castles each faction fights in, and giving it another's |
+| POST | `/api/boiling_oil/plan`<br>`/api/boiling_oil/apply` | boiling oil over the gates, for a mod that has none |
 | POST | `/api/testudo/plan`<br>`/api/testudo/apply`<br>`/api/testudo/preview` | a shield wall and a roof of shields for the units picked, one job |
 | POST | `/api/testudo/explained` | how it is done that way, with the lines and the script, to read or to do by hand |
 | POST | `/api/testudo/settings` | the numbers every testudo of the mod shares, for the units that have one already |
