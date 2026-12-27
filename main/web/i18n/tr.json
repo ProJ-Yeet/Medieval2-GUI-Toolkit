@@ -686,9 +686,6 @@
   "home.testudo_note": [
    "wall"
   ],
-  "testudo.intro": [
-   "wall"
-  ],
   "testudo.way_vanilla": [
    "wall"
   ],
@@ -703,9 +700,6 @@
   ],
   "testudo.sides_title": [
    "turn"
-  ],
-  "testudo.tiers_2": [
-   "wall"
   ],
   "testudo.arrows_fixed": [
    "wall"
@@ -769,6 +763,18 @@
   ],
   "ak.bones_note": [
    "turn"
+  ],
+  "testudo.runs_vanilla": [
+   "wall"
+  ],
+  "testudo.runs_eop_wall": [
+   "wall"
+  ],
+  "testudo.done_vanilla": [
+   "wall"
+  ],
+  "testudo.ranks_2_note": [
+   "wall"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Bir karakter'de tür başına bir ancillary bulunur; dolayısıyla yenisi bunun yerini alır",
@@ -15358,14 +15364,13 @@
  "eng.settlestretch.summary": "{mod} modunda {n} savaş yerleşim yeri genişletildi",
  "stretch.from_game": "Temel oyunun (mod içine kopyalanır)",
  "testudo.title": "{mod} içinde Testudo",
- "testudo.units": "Birimler",
- "testudo.none_picked": "Henüz birim seçilmedi.",
- "testudo.has": "zaten testudo düzeninde",
+ "testudo.none_picked": "Henüz seçim yok. Birimin yanındaki 2 sıra veya 3 sıra düğmesine bas.",
+ "testudo.has": "zaten var",
  "testudo.how": "Savaşta kullanımı",
  "testudo.way_eop_new": "Kendine ait bir yetenek",
- "testudo.way_eop_wall_note": "Aynı düğme, ikinci girdi yok. Daha yeni: savaşta yalnızca kısmen görülür.",
+ "testudo.way_eop_wall_note": "Aynı düğme, ikinci girdi yok. Daha yeni: savaşlarda yalnızca kısmen denendi ve yapay zekâ kullanmaz.",
  "testudo.way_ex": "M2EX'e özgü yetenek",
- "testudo.way_ex_note": "Kendine ait bir düğme, kendine ait ok savunması ve savaşta kalkanlarını kaldırmaya devam eden arka sıralar. Henüz savaşta görülmedi.",
+ "testudo.way_ex_note": "Kendine ait bir düğme ve ok savunması, ayrıca savaşta kalkanlarını kaldırmayı sürdüren arka saflar.",
  "testudo.needs_none": "Gereken bir şey yok: normal Medieval II, M2TWEOP ve M2EX hepsi bunu çalıştırır.",
  "testudo.needs_eop": "M2TWEOP gerekir. Bu modda scripti çalıştıracak luaPluginScript.lua yok.",
  "testudo.needs_eop_found": "M2TWEOP gerekir. Bu modda mevcut.",
@@ -15373,20 +15378,16 @@
  "testudo.needs_ex_found": "Testudo içeren bir M2EX derlemesi gerekir. Bulunan: {name}.",
  "testudo.sides": "Yan kalkanlar",
  "testudo.sides_note": "Yalnızca M2EX, açma ve kapama düğmesiyle",
- "testudo.tiers": "Biçim",
- "testudo.tiers_3": "Üç kademe: ön sıra diz çöker, ikinci sıranın kalkanları onların üstüne dikilir, ardından çatı gelir",
  "testudo.body": "İskelet",
  "testudo.body_auto": "Birimin kendi iskeleti",
  "testudo.body_man": "İnsan",
  "testudo.body_dwarf": "Cüce",
- "testudo.arrows": "Oklara karşı ek savunma",
  "testudo.arrows_ex": "Her puan bir zırh puanı eder. Bu değerleri yalnızca testudo düzenindeki birimler alır ve moddaki tüm bu birimler aynı değerleri paylaşır.",
- "testudo.num_sides_flank": "Yan kalkanlar açık: yanlardan",
- "testudo.num_sides_top": "Yan kalkanlar açık: diğer yönlerden",
- "testudo.num_roof_flank": "Yan kalkanlar kapalı: yanlardan",
- "testudo.num_roof_top": "Yan kalkanlar kapalı: diğer yönlerden",
+ "testudo.num_sides_flank": "Yanlardan gelen oklara karşı, yan kalkanlar açık",
+ "testudo.num_sides_top": "Diğer yönlerden gelen oklara karşı, yan kalkanlar açık",
+ "testudo.num_roof_flank": "Yanlardan gelen oklara karşı, yan kalkanlar kapalı",
+ "testudo.num_roof_top": "Diğer yönlerden gelen oklara karşı, yan kalkanlar kapalı",
  "testudo.name": "Düğmedeki ad",
- "testudo.preview": "Önizleme",
  "testudo.act_stand": "Ayakta",
  "testudo.act_march": "Yürüyüşte",
  "testudo.act_form": "Diziliş alıyor",
@@ -15394,18 +15395,13 @@
  "testudo.making": "Hareketler hazırlanıyor...",
  "testudo.seen_man": "{unit}: yan yana {x} m aralık, ön ve arka arası {z} m",
  "testudo.check": "Kontrol et",
- "testudo.write": "Moda yaz",
+ "testudo.write": "Yükle",
  "testudo.writing": "Yazılıyor...",
- "testudo.untried": "Bu şekilde yapılan hareketler henüz savaşta görülmedi. Önce bir birimi özel savaşta dene.",
  "testudo.plan_line": {
   "one": "{count} birim: {clips} yeni animasyon, {size}",
   "other": "{count} birim: {clips} yeni animasyon, {size}"
  },
  "testudo.plan_files": "Dosyalar: {files}...",
- "testudo.confirm": {
-  "one": "{mod} içindeki {count} birime testudo verilsin mi? Kayıttaki bir Geri Al işlemi bunu kaldırır.",
-  "other": "{mod} içindeki {count} birime testudo verilsin mi? Kayıttaki bir Geri Al işlemi bunu kaldırır."
- },
  "eng.testudo.not_infantry": "piyade değil",
  "eng.testudo.eop_unit": "kendine ait bir M2TWEOP birim dosyasında tutuluyor",
  "eng.testudo.mixed_unit": "birkaç modelden oluşan karma bir birim",
@@ -15437,19 +15433,17 @@
  "eng.testudomotion.small_shield": "kalkan, adamın başının üzerinde tutulamayacak kadar küçük",
  "testudo.default_name": "Testudo",
  "home.testudo": "Birimlere testudo ver...",
- "home.testudo_note": "Seçtiğin birimler için önde bir kalkan duvarı, arkada kalkanlardan bir çatı. Herhangi bir şey yazılmadan önce dizilişi gösterir. Geri alma işlemi kayıtta.",
- "testudo.intro": "Kalkan taşıyan birimleri seç. Ön sıra kalkan duvarı tutar, arka sıralar kalkan çatısı tutar. Hareketler her birimin kendi animasyonlarından yapılır ve kalkanına, miğerine ve boyuna göre ayarlanır.",
+ "home.testudo_note": "Seçtiğin birimler için önde kalkan duvarı, arkada kalkan çatısı. Herhangi bir şey yazılmadan önce önizlemesini görürsün, Geri al ile kaldırabilirsin.",
  "testudo.way_vanilla": "Mızrak Duvarı yerine",
  "testudo.way_vanilla_note": "Mızrak Duvarı düğmesi testudodur, nöbet modu da onun çatısıdır: onu açın. Kapalıyken yalnızca son sıra kalkanlarını kaldırır, geri kalanlar önlerinde tutar. Birimin normal duruşu yoktur.",
  "testudo.way_eop_new_note": "Testudo düğmesi bunu açıp kapatır; kapalıyken birim normaldir. Birim dosyasına ikinci bir girdi ekler.",
  "testudo.way_eop_wall": "Kalkan Duvarı yerine",
  "testudo.sides_title": "Sol ve sağ kenardaki askerler kalkanlarını dışa çevirir. Yanlardan daha iyi, yukarıdan biraz daha az korunurlar.",
- "testudo.tiers_2": "İki kademe: duvar, ardından çatı",
  "testudo.arrows_fixed": "4'e sabit, oyunun her Mızrak Duvarına verdiği değer. Her puan bir zırh puanı eder.",
  "testudo.arrows_spear": "Her puan bir zırh puanı eder. M2TWEOP tüm Mızrak Duvarları için tek değer kullanır; bu yüzden bu düzen içindeki diğer birimler de alır. Oyunun kendi değeri 4'tür.",
  "testudo.arrows_wall": "Her puan bir zırh puanı eder. M2TWEOP tüm Kalkan Duvarları için tek değer kullanır; bu yüzden bu düzen içindeki diğer birimler de alır. Oyunun kendi değeri 0'dır.",
- "testudo.num_phalanx_missiles": "Her Mızrak Duvarı",
- "testudo.num_shield_wall_missiles": "Her Kalkan Duvarı",
+ "testudo.num_phalanx_missiles": "Her Mızrak Duvarı için oklara karşı",
+ "testudo.num_shield_wall_missiles": "Her Kalkan Duvarı için oklara karşı",
  "testudo.drag": "Döndürmek için sürükle, yakınlaştırmak için kaydır",
  "testudo.seen_dwarf": "{unit}, cüce iskeletiyle: yan yana {x} m aralık, ön ve arka arası {z} m",
  "eng.testudo.no_battle_txt": "modda text/battle.txt yok; bu nedenle düğmede oyunun kendi metni kullanılır",
@@ -16135,8 +16129,7 @@
  "testudo.rule_hold_heavy": "Aynısı, üç veya daha fazla birim ateş ederken (saniye)",
  "testudo.rule_hold_light": "Yapay zekanın son oktan sonra düzeni koruma süresi, bir birim ateş ederken (saniye)",
  "testudo.rule_melee_defence": "Yakın dövüşte ek savunma; birim kartında görünmez",
- "testudo.rules": "Diğer ayarlar",
- "testudo.rules_eop": "Moddaki her testudo için geçerlidir. Moral ve bonus, birimin ikinci girdisine eklenir; bu nedenle yalnızca testudo düzenindeyken geçerli olur. Zırh, savunma becerisi ve kalkan bu yolla artırılamaz: savaş yüklenirken her asker bunları kopyalar.",
+ "testudo.rules_eop": "Moddaki her Testudo için geçerlidir. Moral, bonus ve korku etkisi birimin ikinci girdisine eklenir, böylece yalnızca dizilişteyken geçerli olur. Zırh, savunma becerisi ve kalkan bu yolla artırılamaz: savaş yüklenirken her asker bunları kopyalar.",
  "testudo.rules_ex": "Moddaki her testudo için ve yalnızca kalkanların bulunduğu yerlerde geçerlidir: önde ve yan kalkanlar açıkken yanlarda. 100, hücuma karşı koruma olmadığını; 0, hücumun kimseyi öldürmediğini belirtir.",
  "testudo.save": "Ayarları kaydet",
  "testudo.save_title": "Bu sayıları, zaten testudosu olan birimler için yazar. Birim seçmek gerekmez ve Kayıttaki bir Geri Al işlemi bunu geri alır.",
@@ -16212,11 +16205,39 @@
  "ak.hide_title": "Bu karede bir anahtar kare: silah bu andan itibaren gizlenir ya da yeniden gösterilir. Gizliyken zeminin 100 m altındadır.",
  "ak.hidden_from": "Bu andan itibaren gizli",
  "ak.shown_from": "Bu andan itibaren görünür",
+ "testudo.show_all": "Dizilişe giremeyen birimleri de göster",
+ "testudo.and_more": "{names} ve {count} tane daha",
+ "testudo.shield": "Kalkan {n}",
+ "testudo.chosen": "Seçilenler",
+ "testudo.take_off": "Listeden kaldır",
+ "testudo.no_packs": "Bu modun kendi animasyonları (data/animations) yok, diziliş hareketlerinin animasyonlara eklenmesi gerekir. Yalnızca kendi animasyonları olan bir mod bu düzene sahip olabilir.",
+ "testudo.runs_eop_new": "Bu modun kullandığı M2TWEOP için: her birime dizilişe girip çıkmasını sağlayan bir düğme eklenir. Yapay zekâ da kullanır.",
+ "testudo.runs_ex": "Bu modun kullandığı M2EX için: her birime dizilişe girmesini sağlayan bir düğme ve diziliş kurulduktan sonra yan kalkanlar için bir düğme eklenir. Yapay zekâ da kullanır.",
+ "testudo.advanced": "Gelişmiş: istatistikler, yapay zekâ, çalışma şekli",
+ "testudo.stats": "Dizilişteyken istatistikler",
+ "testudo.ai": "Yapay zekâ",
+ "testudo.rule_clone_fear_foot": "Dizilişteyken piyadeyi korkutur",
+ "testudo.rule_clone_fear_horse": "Dizilişteyken süvariyi korkutur",
+ "testudo.undo": "Geri al",
+ "testudo.undo_title": "{when} tarihli son işlemi geri alır",
+ "testudo.undoing": "Dosyalar geri yükleniyor…",
+ "testudo.undone": "Geri alındı: mod dosyaları önceki haline döndü.",
+ "testudo.undo_changed": "Son işlem burada geri alınamaz: işlemden sonra {files} değişti ve bu değişiklikler kaybolurdu. Kayıttan yine de geri alınabilir.",
+ "testudo.done": "Tamamlandı. Modu başlat, bu birimlerden birinin yer aldığı özel bir savaş aç ve diziliş düğmesine bas.",
+ "eng.testudo.model_gone": "{model} modeli modda bulunmuyor",
+ "testudo.runs_vanilla": "Modsuz Medieval II için: birimin Mızrak Duvarı bu dizilişe dönüşür. Kalkan çatısı için koruma modunu aç. M2TWEOP ile kendine ait bir düğmesi olurdu.",
+ "testudo.runs_eop_wall": "Bu modun kullandığı M2TWEOP için: birimin Kalkan Duvarı düğmesi bu dizilişe dönüşür.",
+ "testudo.done_vanilla": "Tamamlandı. Modu başlat, bu birimlerden birinin yer aldığı özel bir savaş aç, Mızrak Duvarı'na bas ve koruma modunu aç.",
  "ak.curves": "Eğriler",
  "ak.curves_title": "Seçili satırda her anahtar kareden sonrakine geçiş hızı. Grafik ne kadar dikse hareket o kadar hızlı, ne kadar düzse o kadar yavaştır. Grafik çizgiyi aşarsa hareket pozu geçer ve geri döner. Her nokta bir kareyi gösterir.",
  "ak.curve_out": "Bu anahtar kareden nasıl çıkar: tutamacı çekin",
  "ak.curve_in": "Sonraki anahtar kareye nasıl gelir: tutamacı çekin",
  "ak.curve_none": "Bu satırda henüz geçiş yapacak iki anahtar kare yok",
  "ak.curve_row": "Bu satırın eğrilerini göstermek için tıklayın",
- "ak.ease_own": "Kendi eğriniz"
+ "ak.ease_own": "Kendi eğriniz",
+ "testudo.ranks_2": "2 sıra",
+ "testudo.ranks_2_note": "Ön saftaki askerler kalkanlardan bir duvar oluşturur, arkadaki saflar çatı tutar",
+ "testudo.ranks_3": "3 sıra",
+ "testudo.ranks_3_note": "Ön saftaki askerler diz çöker, ikinci saftakiler kalkanlarını onların kalkanlarına dayar, arkadaki saflar çatı tutar",
+ "testudo.name_all": "Düğmedeki ad, modun tamamı için geçerli"
 }

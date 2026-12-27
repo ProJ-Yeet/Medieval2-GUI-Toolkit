@@ -990,9 +990,6 @@
   "home.testudo_note": [
    "wall"
   ],
-  "testudo.intro": [
-   "wall"
-  ],
   "testudo.way_vanilla": [
    "wall"
   ],
@@ -1025,13 +1022,6 @@
   ],
   "testudo.way_eop_new_note": [
    "turn"
-  ],
-  "testudo.tiers_2": [
-   "wall",
-   "tier"
-  ],
-  "testudo.tiers_3": [
-   "tier"
   ],
   "testudo.arrows_fixed": [
    "wall"
@@ -1099,6 +1089,18 @@
   ],
   "ak.bones_note": [
    "turn"
+  ],
+  "testudo.runs_vanilla": [
+   "wall"
+  ],
+  "testudo.runs_eop_wall": [
+   "wall"
+  ],
+  "testudo.done_vanilla": [
+   "wall"
+  ],
+  "testudo.ranks_2_note": [
+   "wall"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "人物每种类型只能持有一个随从，因此此项决定新随从会替换哪个随从",
@@ -15206,13 +15208,12 @@
  "stretch.full": "以下定居点已占满战斗地图，已保持原样：",
  "home.testudo": "让部队摆出 Testudo阵型...",
  "testudo.title": "{mod} 中的 Testudo",
- "testudo.units": "部队",
- "testudo.none_picked": "尚未选择部队。",
- "testudo.has": "已有 Testudo 阵型",
+ "testudo.none_picked": "尚未选择。点击部队旁的“2排”或“3排”。",
+ "testudo.has": "已拥有该阵型",
  "testudo.how": "战斗中的使用方式",
  "testudo.way_eop_new": "独立能力",
  "testudo.way_ex": "M2EX 自有能力",
- "testudo.way_ex_note": "拥有专属按钮和箭矢防御，且后排士兵在战斗中会一直举着盾牌。尚未在战斗中验证。",
+ "testudo.way_ex_note": "专属按钮、专属箭矢防御，以及战斗中始终举盾的后排。",
  "testudo.needs_none": "无需额外要求：原版 Medieval II、M2TWEOP 和 M2EX 均可运行。",
  "testudo.needs_eop": "需要 M2TWEOP。此模组没有 luaPluginScript.lua 来运行脚本。",
  "testudo.needs_eop_found": "需要 M2TWEOP。此模组已包含。",
@@ -15220,18 +15221,15 @@
  "testudo.needs_ex_found": "需要内置 Testudo 的 M2EX 构建版本。找到：{name}。",
  "testudo.sides": "侧面盾牌",
  "testudo.sides_note": "仅限 M2EX，带有开关按钮",
- "testudo.tiers": "结构",
  "testudo.body": "骨架",
  "testudo.body_auto": "部队自身的",
  "testudo.body_man": "人类",
  "testudo.body_dwarf": "矮人",
- "testudo.arrows": "额外箭矢防御",
- "testudo.num_sides_flank": "已开启侧面盾牌：从侧面",
- "testudo.num_sides_top": "已开启侧面盾牌：从其他方向",
- "testudo.num_roof_flank": "已关闭侧面盾牌：从侧面",
- "testudo.num_roof_top": "已关闭侧面盾牌：从其他方向",
+ "testudo.num_sides_flank": "开启侧面盾牌时，对侧面来箭的防御",
+ "testudo.num_sides_top": "开启侧面盾牌时，对其他方向来箭的防御",
+ "testudo.num_roof_flank": "关闭侧面盾牌时，对侧面来箭的防御",
+ "testudo.num_roof_top": "关闭侧面盾牌时，对其他方向来箭的防御",
  "testudo.name": "按钮上的名称",
- "testudo.preview": "预览",
  "testudo.act_stand": "站立",
  "testudo.act_march": "行进",
  "testudo.act_form": "列阵",
@@ -15239,16 +15237,12 @@
  "testudo.making": "正在生成动作...",
  "testudo.seen_man": "{unit}：并排间隔 {x} 米，前后间隔 {z} 米",
  "testudo.check": "检查",
- "testudo.write": "写入模组",
+ "testudo.write": "安装",
  "testudo.writing": "正在写入...",
- "testudo.untried": "这样生成的动作尚未在战斗中验证。请先在自定义战斗中试用一个部队。",
  "testudo.plan_line": {
   "other": "{count} 个部队：{clips} 个新动画，{size}"
  },
  "testudo.plan_files": "文件：{files}...",
- "testudo.confirm": {
-  "other": "要让 {mod} 中的 {count} 个部队获得 Testudo 阵型吗？可在日志中撤销一次来移除。"
- },
  "eng.testudo.not_infantry": "不是步兵",
  "eng.testudo.eop_unit": "单独收录在 M2TWEOP 部队文件中",
  "eng.testudo.mixed_unit": "混合部队，包含多种士兵模型",
@@ -15279,23 +15273,20 @@
  "eng.testudomotion.no_action": "其骨架没有 {actions} 动画，无法以此生成 Testudo",
  "eng.testudomotion.small_shield": "盾牌太小，无法举在士兵头顶",
  "testudo.default_name": "Testudo",
- "home.testudo_note": "前排举起盾牌墙，后排举起盾牌顶，用于你选择的部队。写入前会显示阵型。可在日志中撤销。",
- "testudo.intro": "选择配有盾牌的部队。前排举起盾牌墙，后排举起盾牌顶。动作由各部队自身的动画拼合而成，并根据其盾牌、头盔和身高调整。",
+ "home.testudo_note": "前排盾墙，后排盾顶，适用于你选择的部队。写入前可先预览，之后可撤消移除。",
  "testudo.way_vanilla": "替换长矛墙",
  "testudo.way_vanilla_note": "长矛墙按钮就是 Testudo，警戒模式是它的屋顶：请将其开启。关闭时，只有最后一排举起盾牌，其余士兵把盾牌持在身前。部队没有普通姿态。",
  "testudo.way_eop_wall": "替换盾墙",
  "testudo.sides_title": "位于左右两端的士兵将盾牌朝外举起。侧面防护更强，上方防护稍弱。",
- "testudo.num_phalanx_missiles": "所有长矛墙",
- "testudo.num_shield_wall_missiles": "所有盾墙",
+ "testudo.num_phalanx_missiles": "每个长矛墙的抗箭数值",
+ "testudo.num_shield_wall_missiles": "每个盾墙的抗箭数值",
  "testudo.drag": "拖动旋转，滚动缩放",
  "testudo.seen_dwarf": "{unit}，使用矮人骨架：并排间隔 {x} 米，前后间隔 {z} 米",
  "eng.testudo.no_battle_txt": "模组没有 text/battle.txt，因此按钮会显示引擎自带的文字",
  "eng.testudo.other_body": "{unit}：使用 {base} 的骨架，代替 {own} 的骨架",
- "testudo.way_eop_wall_note": "使用同一个按钮，不添加第二条条目。较新的方式：尚未在战斗中完整验证。",
+ "testudo.way_eop_wall_note": "使用同一个按钮，不新增第二个条目。较新的方式：只在战斗中部分测试过，AI 不会使用。",
  "testudo.arrows_ex": "每点数值相当于一点盔甲。只有进入 Testudo 阵型的部队才获得这些数值，且同一模组内的部队共用这些数值。",
  "testudo.way_eop_new_note": "用 Testudo 按钮切换开启和关闭，关闭时部队恢复普通状态。会在部队文件中添加第二条条目。",
- "testudo.tiers_2": "两层：盾牌墙，然后是盾牌顶",
- "testudo.tiers_3": "三层：前排跪下，第二排盾牌立在前排盾牌上，上方再盖上盾牌顶",
  "testudo.arrows_fixed": "固定为 4，与游戏赋予任何长矛墙的数值相同。每点数值相当于一点盔甲。",
  "testudo.arrows_spear": "每点数值相当于一点盔甲。M2TWEOP 为所有长矛墙共用一个数值，因此其他加入长矛墙的部队也会获得该数值。游戏默认值为 4。",
  "testudo.arrows_wall": "每点数值相当于一点盔甲。M2TWEOP 为所有盾墙共用一个数值，因此其他加入盾墙的部队也会获得该数值。游戏默认值为 0。",
@@ -15960,8 +15951,7 @@
  "testudo.rule_hold_heavy": "同上，三个或更多部队射击时（秒）",
  "testudo.rule_hold_light": "最后一支箭之后 AI 维持阵型的时间，一个部队射击时（秒）",
  "testudo.rule_melee_defence": "近战中的额外防御，不显示在部队卡片上",
- "testudo.rules": "更多设置",
- "testudo.rules_eop": "适用于模组中的每个 Testudo 阵型。士气和加成会写入部队的第二条条目，因此只有处于阵型中时才生效。盔甲、防御技能和盾牌无法通过这种方式提高：战斗载入时，每名士兵都会复制这些数值。",
+ "testudo.rules_eop": "适用于模组中的每个 Testudo 阵型。士气、加成和恐惧效果会写入部队的第二个条目，因此只在处于阵型时生效。盔甲、防御技能和盾牌无法通过这种方式提高：战斗载入时，每名士兵都会复制这些属性。",
  "testudo.rules_ex": "适用于模组中的每个 Testudo 阵型，且只在有盾牌的方向生效：正面，以及开启侧面盾牌时的两侧。100 表示对冲锋没有保护，0 表示冲锋不会杀死任何人。",
  "testudo.save": "保存设置",
  "testudo.save_title": "为已有 Testudo 阵型的部队写入这些数值。无需选择部队，可在日志中撤销一次来还原。",
@@ -16034,11 +16024,39 @@
  "ak.hide_title": "在此帧设置关键帧：从此处起隐藏武器，或重新显示。隐藏时，它位于地下 100 m。",
  "ak.hidden_from": "从此处起隐藏",
  "ak.shown_from": "从此处起显示",
+ "testudo.show_all": "也显示无法使用该阵型的部队",
+ "testudo.and_more": "{names}及另外 {count} 个",
+ "testudo.shield": "盾牌 {n}",
+ "testudo.chosen": "已选择",
+ "testudo.take_off": "从列表中移除",
+ "testudo.no_packs": "此模组没有自己的动画（data/animations），而阵型动作必须添加到这些动画中。只有自带动画的模组才能添加该阵型。",
+ "testudo.runs_eop_new": "适用于此模组使用的 M2TWEOP：每个部队都会获得一个进入或退出阵型的按钮。AI 也会使用。",
+ "testudo.runs_ex": "适用于此模组使用的 M2EX：每个部队都会获得一个进入阵型的按钮，成阵后还会有一个举起侧面盾牌的按钮。AI 也会使用。",
+ "testudo.advanced": "高级：属性、AI、运作方式",
+ "testudo.stats": "阵型中的属性",
+ "testudo.ai": "AI",
+ "testudo.rule_clone_fear_foot": "处于阵型时震慑步兵",
+ "testudo.rule_clone_fear_horse": "处于阵型时震慑骑兵",
+ "testudo.undo": "撤消",
+ "testudo.undo_title": "撤消上次操作（{when}）",
+ "testudo.undoing": "正在还原文件…",
+ "testudo.undone": "已撤消：模组文件已恢复到操作前的状态。",
+ "testudo.undo_changed": "无法在此处撤消上次操作：{files} 在操作后发生了更改，撤消会丢失这些更改。仍可在日志中撤消。",
+ "testudo.done": "完成。启动模组，使用其中一个部队开启自定义战斗，然后按下该部队的阵型按钮。",
+ "eng.testudo.model_gone": "其模型 {model} 不在此模组中",
+ "testudo.runs_vanilla": "适用于原版 Medieval II：部队的长矛墙会变为该阵型。开启守卫模式即可举起盾顶。使用 M2TWEOP 时会有专属按钮。",
+ "testudo.runs_eop_wall": "适用于此模组使用的 M2TWEOP：部队的盾墙按钮会变为该阵型。",
+ "testudo.done_vanilla": "完成。启动模组，使用其中一个部队开启自定义战斗，按下长矛墙并开启守卫模式。",
  "ak.curves": "曲线",
  "ak.curves_title": "显示所选行中每个关键帧到下一个关键帧的速度。曲线越陡越快，越平越慢；越过基准线时，动作会超出姿势再返回。每个点代表一帧。",
  "ak.curve_out": "离开此关键帧的方式：拉动曲线",
  "ak.curve_in": "到达下一个关键帧的方式：拉动曲线",
  "ak.curve_none": "此行目前还没有两个可供过渡的关键帧",
  "ak.curve_row": "点击显示此行的曲线",
- "ak.ease_own": "自定义曲线"
+ "ak.ease_own": "自定义曲线",
+ "testudo.ranks_2": "2排",
+ "testudo.ranks_2_note": "前排举盾组成盾墙，后排举盾形成顶棚",
+ "testudo.ranks_3": "3排",
+ "testudo.ranks_3_note": "前排跪下，第二排将盾牌架在前排盾牌上，后排举盾形成顶棚",
+ "testudo.name_all": "按钮名称，整个模组共用"
 }

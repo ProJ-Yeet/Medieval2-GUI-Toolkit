@@ -9,6 +9,11 @@
      onPeek(type)   a click, when a click only shows the unit
      current        the type marked as chosen
      tiles          cards with their picture (the unit editor's), else rows
+     end(u)         wide rows with the picture, the name and this markup at their end
+     name(u)        the name shown there, and searched as well
+     sub(u)         the line under it
+     hide(u)        left out until a tick, named hideLabel, asks for them too
+     oneKind        no category and class filters, as only one kind of unit is of use
      model(u)       the model line shown under a unit (its soldier by default)
      skip           types left out of the list
      mod            the mod the tiles' cards come from (the FROM mod by default)
@@ -29,9 +34,10 @@ function upkHtml(id, units, opts){
   setTimeout(() => upkRows(id), 0);
   return `<div class="upk"><div class="armexprow"><input placeholder="${ttA('armory.find')}" value="${esc(f.q)}" oninput="upkSet(${k},'q',this.value)">
       ${sel('faction', tt('armory.exp_all_factions'), uniq(L.flatMap(u => u.factions || [])).sort((x, y) => facName(x).localeCompare(facName(y))), facName)}
-      ${sel('category', tt('armory.exp_all_categories'), uniq(L.map(u => u.category)))}
-      ${sel('cls', tt('armory.exp_all_classes'), uniq(L.map(u => u['class'])))}</div>
-    <div class="${st.opts.tiles ? 'grid upktiles' : 'armexplist'}" id="upk_${esc(id)}"></div></div>`;
+      ${st.opts.oneKind ? '' : sel('category', tt('armory.exp_all_categories'), uniq(L.map(u => u.category)))
+        + sel('cls', tt('armory.exp_all_classes'), uniq(L.map(u => u['class'])))}
+      ${st.opts.hide ? `<label class="chk"><input type="checkbox" ${f.all ? 'checked' : ''} onchange="upkSet(${k},'all',this.checked)"> ${st.opts.hideLabel}</label>` : ''}</div>
+    <div class="${st.opts.tiles ? 'grid upktiles' : st.opts.end ? 'upkwide' : 'armexplist'}" id="upk_${esc(id)}"></div></div>`;
 }
 function upkSet(id, key, value){ upkQ(id).f[key] = value; upkRows(id); }
 function upkRows(id){
@@ -39,12 +45,19 @@ function upkRows(id){
   if(!el || !st) return;
   const f = st.f, o = st.opts, q = (f.q || '').trim().toLowerCase(), skip = new Set(o.skip || []);
   const model = u => (o.model ? o.model(u) : u.soldier) || '';
-  const rows = st.units.filter(u => !skip.has(u.type) && (!q || u.type.toLowerCase().includes(q) || model(u).toLowerCase().includes(q))
+  const name = u => (o.name ? o.name(u) : '') || u.type;
+  const rows = st.units.filter(u => !skip.has(u.type) && !(o.hide && !f.all && o.hide(u))
+    && (!q || u.type.toLowerCase().includes(q) || name(u).toLowerCase().includes(q) || model(u).toLowerCase().includes(q))
     && (!f.faction || (u.factions || []).includes(f.faction)) && (!f.category || u.category === f.category) && (!f.cls || u['class'] === f.cls));
   // a click takes the unit, or with onPeek only shows it; a double click takes it
   const k = esc(JSON.stringify(id)), t = u => esc(JSON.stringify(u.type)), take = o.onPeek ? 'false' : 'true';
   // every one of them: a list cut short without a word hid the units a mod adds last
-  el.innerHTML = rows.map(u => o.tiles
+  el.innerHTML = rows.map(u => o.end
+    ? `<div class="upkrow${u.type === o.current ? ' sel' : ''}${o.off && o.off(u) ? ' off' : ''}" data-u="${esc(u.type)}" onclick="upkClick(${k},${t(u)},${take})">
+        <img loading="lazy" onerror="iconRetry(this)" src="${iconUrl(o.mod || state.src, u.type, 'card')}" alt="">
+        <div><div class="nm">${esc(name(u))}</div><div class="sub">${o.sub ? o.sub(u) : esc(model(u))}</div></div>
+        <div class="upkend">${o.end(u)}</div></div>`
+    : o.tiles
     ? `<div class="card${u.type === o.current ? ' sel' : ''}" onclick="upkClick(${k},${t(u)},${take})" ondblclick="upkClick(${k},${t(u)},true)" title="${esc(u.type)}">
         <img loading="lazy" onerror="iconRetry(this)" src="${iconUrl(o.mod || state.src, u.type, 'card')}" alt="">
         <button class="icozoom" title="${ttA('core.img_zoom')}" onclick="imgZoom(this.previousElementSibling.src,event)" ondblclick="event.stopPropagation()">⤢</button>

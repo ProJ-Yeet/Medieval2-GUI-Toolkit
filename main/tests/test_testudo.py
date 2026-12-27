@@ -17,12 +17,14 @@ The mod is small: DaC's text files, the packs of three of its skeletons
    an ability with a second entry; Shield Wall's place; M2EX's own, with and
    without side shields. What each needs, refused when it is not there. The
    unit file keeps its line ends, without which the game stops reading it, and
-   a man is no wider than his ranks let him be.
+   a man is no wider than his ranks let him be. Two ranks for one unit and
+   three for another are one job, each with its own name.
 4. The script's settings keep what they had; a second job adds to them; the
    script itself, run on a stand-in for M2TWEOP, reads names and numbers.
 5. The preview: matrices that put the model where the motion has it.
 """
 import hashlib
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -300,6 +302,23 @@ for how, tiers, sides in (("vanilla", 2, False), ("eop_new", 2, False), ("eop_wa
     transfer.undo(done["id"])
     after = shas()
     check(f"{label}: Undo puts every file back {[k for k in set(after) ^ set(before)][:3]}", after == before)
+
+ranks, called = {man.type: 2, dwarf.type: 3}, {dwarf.type: 'Iron "Bulwark"'}
+for how in ("eop_new", "ex"):
+    p = testudo.plan(Mod(root), list(ranks), testudo.options_of({"how": how, "ranks": ranks, "names": called, "name": "Shell" if how == "ex" else ""}))
+    done = animkit.apply_kit(p)
+    m2 = Mod(root)
+    if how == "eop_new":
+        text = (scripts / "testudo" / "testudo_settings.lua").read_text(encoding="utf-8")
+        check("eop_new: each has its own name on the button", f'["{man.type}"] = "Testudo"' in text and re.search(rf'\["{dwarf.type}"\] = "Iron Bulwark"', text))
+    else:
+        check("ex: one name for all, and a later job keeps it when none is typed in", testudo.name_ex(m2) == "Shell"
+              and testudo.overview(m2)["name_ex"] == "Shell" and testudo.shape_of(testudo.options_of({"how": "ex"}), man.type) == (2, "Testudo"))
+    check(f"{how}: one job for both", testudo.last_job(m2)["id"] == done["id"])
+    transfer.undo(done["id"])
+    check(f"{how}: one Undo puts both back", shas() == before)
+shapes = [testudo.shape_of(testudo.options_of({"how": "eop_new", "ranks": ranks, "names": called, "tiers": 2}), k) for k in (man.type, dwarf.type, "Another")]
+check(f"ranks and names by unit {shapes}", shapes == [(2, "Testudo"), (3, "Iron Bulwark"), (2, "Testudo")])
 
 names = {m.lower(): m for m in [man.soldier_model] + man.armour_ug_models}
 for ranks, want in (((0.7, 0.62), 0.21), ((0.7, 0.45), 0.12), ((0.5, 0.62), 0.15)):

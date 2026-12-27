@@ -32,24 +32,28 @@ from __future__ import annotations
 import json
 import re
 import struct
+import time
 from array import array
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
-from . import (animkit, animloose, animpack, animslot, casanim, edu as edu_mod, educeil, gamepack,
+from . import (animkit, animloose, animpack, animslot, casanim, config, edu as edu_mod, educeil, gamepack,
                luascan, mesh, meshwrite, modeldb, scriptcompat, skelslots, testudomotion as motion)
 from . import i18n as _i18n
 
 MODES = ("vanilla", "eop_new", "eop_wall", "ex")
 BODIES = ("auto", "man", "dwarf")
 SUFFIX = " Testudo"
+USUAL_NAME = "Testudo"       # on the button, when none is typed in
 ART = Path(__file__).parent / "data" / "testudo"
 #: what a formation adds against missiles where it can be set, and the most it may
 MISSILES = {"eop_new": {"phalanx_missiles": 4}, "eop_wall": {"shield_wall_missiles": 8},
             "ex": {"sides_flank": 12, "sides_top": 9, "roof_flank": 4, "roof_top": 12}}
 MOST = 63
+#: what a mod's first testudo on M2TWEOP is offered against arrows; the game's own number, which every Spear Wall has, is 4
+FIRST_ARROWS = 8
 #: what else every testudo of a mod shares: the usual number, the least and the
 #: most. The AI's use of it and how many seconds it holds on after the last
 #: arrow, light fire and heavy, are the script's settings; the clone's are
@@ -57,8 +61,10 @@ MOST = 63
 #: how many of a hundred a charge still kills, and points of defence in melee,
 #: both only where the shields are
 RULES = {"eop_new": {"ai_uses_it": (1, 0, 1), "hold_light": (30, 5, 600), "hold_heavy": (60, 5, 600),
-                     "clone_morale": (0, 0, 20), "clone_cavalry": (0, 0, 20)},
+                     "clone_morale": (0, 0, 20), "clone_cavalry": (0, 0, 20), "clone_fear_foot": (0, 0, 1), "clone_fear_horse": (0, 0, 1)},
          "ex": {"charge_deaths": (50, 0, 100), "melee_defence": (10, 0, 63)}}
+#: whom the men frighten while formed, as the unit file says it
+FEARS = {"clone_fear_foot": "frighten_foot", "clone_fear_horse": "frighten_mounted"}
 #: an engine with a testudo of its own reads these from battle_config.xml
 EX_MARK = b"roof-only"
 
@@ -181,6 +187,10 @@ def _effects(raw: str) -> List[list]:
     return [[a.strip(), int(b.replace(" ", ""))] for a, b in re.findall(r"([^,+-]+?)\s*([+-]\s*\d+)", _field(raw, "mount_effect"))]
 
 
+def _attributes(raw: str) -> List[str]:
+    return [a.strip().lower() for a in _field(raw, "attributes").split(",") if a.strip()]
+
+
 def _morale(raw: str) -> int:
     m = re.match(r"-?\d+", _field(raw, "stat_mental"))
     return int(m.group()) if m else 0
@@ -203,6 +213,8 @@ def rules_now(mod) -> Dict[str, Dict[str, dict]]:
         own, clone = (x.raw for x in pairs[0])
         put("eop_new", "clone_morale", _morale(clone) - _morale(own))
         put("eop_new", "clone_cavalry", dict(_effects(clone)).get("horse", 0) - dict(_effects(own)).get("horse", 0))
+        for k, word in FEARS.items():
+            put("eop_new", k, word in _attributes(clone) and word not in _attributes(own))
     reads = _ex(mod)[1]
     out["ex"] = {k: v for k, v in out["ex"].items() if k in reads}
     for k, v in _config_rules(_config_now(mod)).items():
@@ -222,6 +234,14 @@ def _config_rules(text: str) -> Dict[str, int]:
     return {k.replace("-", "_"): int(v) for k, v in re.findall(r"<(charge-deaths|melee-defence)>\s*(\d+)", m.group() if m else "")}
 
 
+def _shield(unit) -> int:
+    m = re.search(r"(?m)^\s*stat_pri_armour\s+([^;\r\n]*)", unit.raw)
+    try:
+        return int(m.group(1).split(",")[2]) if m else 0
+    except (IndexError, ValueError):
+        return 0
+
+
 def _brace_ready(unit) -> str:
     """Why this unit cannot have a testudo, as far as the unit file says; ""
     when it may."""
@@ -233,12 +253,7 @@ def _brace_ready(unit) -> str:
         return _i18n.msg("eng.testudo.mixed_unit", "a mixed unit, with several models")
     if edu_mod._slot6(unit.stat_pri) != "melee":
         return _i18n.msg("eng.testudo.not_melee", "its first weapon is not for close combat")
-    m = re.search(r"(?m)^\s*stat_pri_armour\s+([^;\r\n]*)", unit.raw)
-    try:
-        shield = int(m.group(1).split(",")[2]) if m else 0
-    except (IndexError, ValueError):
-        shield = 0
-    return "" if shield > 0 else _i18n.msg("eng.testudo.no_shield", "carries no shield")
+    return "" if _shield(unit) > 0 else _i18n.msg("eng.testudo.no_shield", "carries no shield")
 
 
 def _has(unit) -> bool:
@@ -251,15 +266,52 @@ def overview(mod) -> dict:
     what this mod's game can do."""
     units = []
     taken = {u.type for u in mod.edu.units}
+    try:
+        models = mod.modeldb.by_name()
+    except (OSError, ValueError):
+        models = None
+    try:
+        words = mod.loc
+    except (OSError, ValueError):
+        words = {}
     for u in mod.edu.units:
         if u.type.endswith(SUFFIX) and u.type[:-len(SUFFIX)] in taken:
             continue
         why = _brace_ready(u)
+        gone = next((m for m in [u.soldier_model] + list(u.armour_ug_models) if m and m.lower() not in models), "") if models and not why else ""
+        if gone:
+            why = _i18n.msg("eng.testudo.model_gone", "its model {model} is not in the mod", model=gone)
+        said = words.get(u.dictionary)
         units.append({"type": u.type, "category": u.category, "class": u.class_type, "soldier": u.soldier_model,
-                      "factions": u.ownership, "why": why, "has": _has(u)})
-    ex, script = ex_engine(mod), plugin(mod)
-    return {"units": units, "ex_engine": ex, "eop": script is not None,
-            "missiles": numbers_now(mod), "rules": rules_now(mod), "used": used(mod), "count": len(mod.edu.units), "most_units": educeil.MAX_UNITS}
+                      "factions": u.ownership, "why": why, "has": _has(u), "shield": _shield(u), "name": getattr(said, "name", "") or u.type})
+    ex, script, numbers, ways = ex_engine(mod), plugin(mod), numbers_now(mod), used(mod)
+    if "eop_new" not in ways and numbers["eop_new"] == MISSILES["eop_new"]:
+        numbers["eop_new"] = {"phalanx_missiles": FIRST_ARROWS}
+    packs = animpack.for_data(mod.data)
+    try:
+        facs = dict(mod.faction_names)
+    except (OSError, ValueError):
+        facs = {}
+    return {"units": units, "ex_engine": ex, "eop": script is not None, "packs": bool(packs and packs.anims and packs.skels), "last": last_job(mod), "faction_names": facs, "name_ex": name_ex(mod),
+            "missiles": numbers, "rules": rules_now(mod), "used": ways, "count": len(mod.edu.units), "most_units": educeil.MAX_UNITS}
+
+
+def last_job(mod) -> Optional[dict]:
+    """The newest job in the log that gave units of this mod a testudo or set
+    its numbers, for the window's own Undo: {id, when, summary, changed}.
+    ``changed`` names those of its files that are newer than the job: an Undo
+    would lose what was done to them since."""
+    root = Path(mod.root).resolve()
+    for rec in reversed(config.load_log()):
+        if not rec.get("applied") or rec.get("undone") or not str(rec.get("summary", "")).startswith("testudo ") \
+                or Path(rec.get("dest_root", "")).resolve() != root:
+            continue
+        done, man = time.mktime(time.strptime(rec["when"], "%Y-%m-%d %H:%M:%S")), rec.get("manifest", {})
+        files = [root / "data" / rel for rel in man.get("backed_up", []) + man.get("created", [])]
+        files += [Path(p) for p, _b in man.get("outside_backed_up", [])] + [Path(p) for p in man.get("outside_created", [])]
+        return {"id": rec["id"], "when": rec["when"], "summary": rec["summary"],
+                "changed": list(dict.fromkeys(p.name for p in files if p.is_file() and p.stat().st_mtime > done + 5))}
+    return None
 
 
 # ------------------------------------------------------------------- one unit
@@ -532,9 +584,14 @@ def _entry_for(unit, mode: str, names: Dict[str, str], spacing: Tuple[float, flo
     return raw, notes, second
 
 
-def _clone_stats(clone: str, own: str, morale: int, cavalry: int) -> str:
-    """The second entry with the unit's own morale and bonus against cavalry
-    and this much more. From the unit's own each time, so nothing piles up."""
+def _clone_stats(clone: str, own: str, more: Dict[str, int]) -> str:
+    """The second entry with the unit's own morale, bonus against cavalry and
+    fears, and this much more. From the unit's own each time, so nothing piles up."""
+    morale, cavalry = more["clone_morale"], more["clone_cavalry"]
+    has, his = [a.strip() for a in _field(clone, "attributes").split(",") if a.strip()], _attributes(own)
+    want = [a for a in has if a.lower() not in FEARS.values() or a.lower() in his] + [w for k, w in FEARS.items() if more[k] and w not in his]
+    if want != has:
+        clone = edu_mod.set_field(clone, "attributes", ", ".join(want))
     mental = _field(own, "stat_mental")
     if mental:
         clone = edu_mod.set_field(clone, "stat_mental", re.sub(r"^-?\d+", str(min(MOST, _morale(own) + morale)), mental))
@@ -548,6 +605,11 @@ def _clone_stats(clone: str, own: str, morale: int, cavalry: int) -> str:
     if _field(clone, "mount_effect"):
         return edu_mod.set_field(clone, "mount_effect", words)
     return edu_mod.set_field_before(clone, "mount_effect", words, ("attributes",))
+
+
+def _clone_more(opt: dict, now: Dict[str, dict]) -> Dict[str, int]:
+    """What the second entries are to have more than the unit: as asked, else as the mod has it."""
+    return {k: opt["rules"].get(k, row["value"]) for k, row in now.items() if k.startswith("clone_")}
 
 
 def _settings_lua(old: str, names: Dict[str, str], numbers: Dict[str, int], rules: Optional[Dict[str, int]] = None) -> str:
@@ -710,9 +772,25 @@ def options_of(body: dict) -> dict:
         if not least <= v <= most:
             raise TestudoError(_i18n.msg("eng.testudo.bad_rule", "{name}: a whole number from {least} to {most}", name=k.replace("_", " "), least=least, most=most))
         rules[k] = v
-    name = re.sub(r"[\r\n{}\[\]\"\\]+", " ", str(body.get("name") or "")).strip()[:40] or "Testudo"
+    ranks, names = (body.get(k) if isinstance(body.get(k), dict) else {} for k in ("ranks", "names"))
+
+    def plain(name) -> str:
+        return " ".join(re.sub(r"[{}\[\]\"\\]", " ", str(name or "")).split())[:40]
     return {"how": mode, "tiers": tiers, "body": skeleton, "sides": bool(body.get("sides")) and mode == "ex",
-            "missiles": numbers, "given": {k: v for k, v in numbers.items() if given.get(k) not in (None, "")}, "rules": rules, "name": name}
+            "missiles": numbers, "given": {k: v for k, v in numbers.items() if given.get(k) not in (None, "")}, "rules": rules, "name": plain(body.get("name")),
+            "ranks": {str(u): 3 if str(n) == "3" else 2 for u, n in ranks.items()}, "names": {str(u): plain(n) for u, n in names.items()}}
+
+
+def shape_of(opt: dict, unit: str) -> Tuple[int, str]:
+    """How many tiers of shields this unit's has, and its name on the button."""
+    return opt["ranks"].get(unit, opt["tiers"]), opt["names"].get(unit) or opt["name"] or USUAL_NAME
+
+
+def name_ex(mod) -> str:
+    """What the button says on M2EX, which has one name for every testudo of the mod."""
+    p = Path(mod.data) / "text" / "battle.txt"
+    m = re.search(r"(?m)^\{BMT_TURTLE\}Special Ability: ([^\r\n]+)", p.read_bytes().decode("utf-16", "replace")) if p.is_file() else None
+    return m.group(1).strip() if m else USUAL_NAME
 
 
 def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
@@ -735,7 +813,7 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
     new_entries, blocks, seconds, skeletons = [], {}, [], []
     now = rules_now(mod)["eop_new"] if mode == "eop_new" else {}
     for u in picked:
-        made = Made(mod, packs, u, opt["tiers"], opt["body"], opt["sides"])
+        made = Made(mod, packs, u, shape_of(opt, u.type)[0], opt["body"], opt["sides"])
         name = _free(f"MTW2_Testudo_{_slug(u.type)}", skels_taken)
         skels_taken.add(name.lower())
         places = (["left", "right"] if opt["sides"] else []) + ["rear", "second"] if mode == "ex" else []
@@ -764,8 +842,7 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
             new_entries.append(modeldb.parse_entry_text(raw))
         block, notes, second = _entry_for(u, mode, renamed, made.spacing)
         if second:
-            second = _clone_stats(second, block, opt["rules"].get("clone_morale", now["clone_morale"]["value"]),
-                                  opt["rules"].get("clone_cavalry", now["clone_cavalry"]["value"]))
+            second = _clone_stats(second, block, _clone_more(opt, now))
         blocks[u.type] = block
         if second:
             seconds.append(second)
@@ -791,9 +868,9 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
         db.entries = was
     p.entry = new_entries[0].name
     if mode == "ex":
-        p.extra_files += _ex_files(mod, opt["missiles"], opt["rules"], opt["name"], p.notes)
+        p.extra_files += _ex_files(mod, opt["missiles"], opt["rules"], opt["name"] or name_ex(mod), p.notes)
     if mode != "vanilla":
-        p.outside += _script(mod, mode, {u.type: opt["name"] for u in picked}, opt["missiles"], p.notes, opt["rules"])
+        p.outside += _script(mod, mode, {u.type: shape_of(opt, u.type)[1] for u in picked}, opt["missiles"], p.notes, opt["rules"])
     how = {"vanilla": "in place of Spear Wall", "eop_new": "an ability of its own, M2TWEOP",
            "eop_wall": "in place of Shield Wall, M2TWEOP", "ex": "M2EX's own" + (", with side shields" if opt["sides"] else "")}[mode]
     p.headline = f"testudo in {mod.name} for {', '.join(units[:4])}{f' and {len(units) - 4} more' if len(units) > 4 else ''} ({how})"
@@ -829,9 +906,8 @@ def settings(mod, opt: dict) -> scriptcompat.Plan:
         put(path, blob)
     pairs = _clones(mod) if mode == "eop_new" else []
     if pairs:
-        now = rules_now(mod)["eop_new"]
-        more = [opt["rules"].get(k, now[k]["value"]) for k in ("clone_morale", "clone_cavalry")]
-        new = {c.type: _clone_stats(c.raw, u.raw, *more) for u, c in pairs}
+        more = _clone_more(opt, rules_now(mod)["eop_new"])
+        new = {c.type: _clone_stats(c.raw, u.raw, more) for u, c in pairs}
         if any(new[c.type] != c.raw for _u, c in pairs):
             put(Path(mod.edu_path), _edu_bytes(mod, mod.edu.preamble + "".join(new.get(u.type, u.raw) for u in mod.edu.units if not u.is_eop)))
     return p
@@ -863,7 +939,7 @@ def preview(mod, unit: str, opt: dict) -> Tuple[dict, bytes, mesh.MeshFile]:
     bone, row by row, from the model's rest pose) one after the other, and the
     model."""
     u = _unit(mod, unit)
-    made = Made(mod, animslot._own(mod.data), u, opt["tiers"], opt["body"], opt["sides"])
+    made = Made(mod, animslot._own(mod.data), u, shape_of(opt, unit)[0], opt["body"], opt["sides"])
     b = made.maker.body
     use = {"stand": {"front": "front_stand", "second": "cover_stand", "third": "roof_stand_b", "rest": "roof_stand_c"},
            "march": {"front": "front_advance", "second": "front_advance", "third": "roof_advance", "rest": "roof_advance"},

@@ -94,6 +94,29 @@ commit before (`a9340688`, compared in a copy): `test_campfiles`, `test_namekeys
 test mods in Steam's `mods/`, `test_akbake` refuses one bad name less than it should. The first four
 should make the file they read, `test_akbake` is not looked into. `test_meshwrite` ran past its 900 s.
 
+## 2026-12-27: the testudo window made simple
+
+The user: "i want the process to be as simple as possible so any one can add it into any mod".
+The window opens on the units, each with its card and two buttons, **2 ranks** and **3 ranks**;
+beside them the unit in formation, what is chosen, **Install** and **Undo**. How it is had
+(Spear Wall, M2TWEOP, M2EX) is taken from what the mod runs on; that choice, the numbers, the
+AI's use of it and the skeleton are folded under **Advanced**.
+
+- Units of two ranks and of three go in one job (`ranks` and `names` by unit in
+  `testudo.options_of`, `shape_of`), so one Undo takes all of it back.
+- The name on the button is typed beside each chosen unit, "Testudo" when left empty. M2EX has
+  one name for the whole mod; left empty it stays as it is (`name_ex`).
+- **Undo** is the newest testudo job of the mod in the log (`last_job`). It is off, and says
+  why, when a file of it is newer than the job: that change would be lost.
+- New among the numbers, M2TWEOP: whom the men frighten while formed, on the second entry like
+  morale (not seen in a battle yet). A mod's first testudo starts at 8 against arrows, not the
+  game's 4.
+- The script on M2TWEOP: with some of the selected units formed and some not, one press forms
+  the rest (seen in a battle). M2EX, an engine outside this repo: the side shields start off, and
+  their button is there only while the unit is formed.
+- `unitpick.js` has wide rows for it: the card, the name, and the caller's own markup at the end.
+- A mod with no animation packs of its own is told so: there is nothing to add the moves to.
+
 ## 2026-12-26: the testudo's settings in its window
 
 The numbers every testudo of a mod shares can be changed in the window, and **Save settings**

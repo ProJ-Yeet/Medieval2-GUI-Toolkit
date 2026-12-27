@@ -1125,12 +1125,6 @@
   "eng.testudo.other_body": [
    "bone"
   ],
-  "testudo.tiers_2": [
-   "tier"
-  ],
-  "testudo.tiers_3": [
-   "tier"
-  ],
   "eng.campstrat.fort_line_words_not_read": [
    "culture"
   ],
@@ -1175,6 +1169,27 @@
   ],
   "ak.bones_note": [
    "turn"
+  ],
+  "home.testudo_note": [
+   "wall"
+  ],
+  "testudo.runs_vanilla": [
+   "wall"
+  ],
+  "testudo.runs_eop_wall": [
+   "wall"
+  ],
+  "testudo.num_phalanx_missiles": [
+   "wall"
+  ],
+  "testudo.num_shield_wall_missiles": [
+   "wall"
+  ],
+  "testudo.done_vanilla": [
+   "wall"
+  ],
+  "testudo.ranks_2_note": [
+   "wall"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Postać może mieć po jednym akcesorium każdego typu. Nowe akcesorium zastąpi więc właśnie to.",
@@ -16718,20 +16733,18 @@
  "eng.settlestretch.none_built": "nie udało się poszerzyć żadnej z tych osad",
  "eng.settlestretch.summary": "Poszerzono {n} osad bitewnych w modzie {mod}",
  "home.testudo": "Nadaj jednostkom formację Testudo...",
- "home.testudo_note": "Mur z tarcz z przodu i dach z tarcz z tyłu dla wybranych jednostek. Formację zobaczysz przed zapisaniem zmian. Cofnięcie znajdziesz w dzienniku.",
+ "home.testudo_note": "Przednia osłona z tarcz i dach z tarcz nad tylnymi szeregami dla wybranych jednostek. Formację zobaczysz przed zapisaniem zmian, a potem możesz cofnąć tę zmianę.",
  "testudo.title": "Testudo w modzie {mod}",
- "testudo.intro": "Wybierz jednostki z tarczami. Pierwszy szereg tworzy mur z tarcz, a szeregi za nim dach. Ruchy pochodzą z animacji danej jednostki i są dopasowane do jej tarczy, hełmu i wzrostu.",
- "testudo.units": "Jednostki",
- "testudo.none_picked": "Nie wybrano jeszcze żadnej jednostki.",
+ "testudo.none_picked": "Niczego jeszcze nie wybrano. Kliknij „2 szeregi” lub „3 szeregi” obok jednostki.",
  "testudo.has": "ma już formację Testudo",
  "testudo.how": "Działanie w bitwie",
  "testudo.way_vanilla": "Zamiast Mur Włóczni",
  "testudo.way_vanilla_note": "Przycisk Mur Włóczni to testudo, a tryb straży stanowi dach tej formacji: włącz go. Gdy jest wyłączony, tylko ostatni rząd podnosi tarcze, a pozostali trzymają je przed sobą. Jednostka nie ma zwykłej postawy.",
  "testudo.way_eop_new": "Osobna umiejętność",
  "testudo.way_eop_wall": "Zamiast Mur Tarcz",
- "testudo.way_eop_wall_note": "Ten sam przycisk, bez drugiego wpisu. Nowsze rozwiązanie: widać je tylko częściowo w bitwie.",
+ "testudo.way_eop_wall_note": "Ten sam przycisk, bez drugiego wpisu. Nowszy sposób: tylko częściowo sprawdzony w bitwach, a SI go nie używa.",
  "testudo.way_ex": "Własna umiejętność M2EX",
- "testudo.way_ex_note": "Osobny przycisk, własna obrona przed strzałami i tylne szeregi, które trzymają tarcze w górze podczas walki. Nie sprawdzono jeszcze w bitwie.",
+ "testudo.way_ex_note": "Osobny przycisk, własna obrona przed strzałami i tylne szeregi, które trzymają tarcze w górze podczas walki.",
  "testudo.needs_none": "Nie wymaga niczego: działa w zwykłym Medieval II, M2TWEOP i M2EX.",
  "testudo.needs_eop": "Wymaga M2TWEOP. Ten mod nie ma pliku luaPluginScript.lua, z którego można uruchomić skrypt.",
  "testudo.needs_eop_found": "Wymaga M2TWEOP. Ten mod go ma.",
@@ -16739,24 +16752,21 @@
  "testudo.needs_ex_found": "Wymaga wersji M2EX z formacją Testudo. Znaleziono: {name}.",
  "testudo.sides": "Tarcze boczne",
  "testudo.sides_note": "Tylko M2EX, z przyciskiem włączania i wyłączania",
- "testudo.tiers": "Kształt",
  "testudo.body": "Szkielet",
  "testudo.body_auto": "Własny jednostki",
  "testudo.body_man": "Człowiek",
  "testudo.body_dwarf": "Krasnolud",
- "testudo.arrows": "Dodatkowa obrona przed strzałami",
  "testudo.arrows_fixed": "Stała wartość 4, taka jaką gra przyznaje każdemu Mur Włóczni. Każdy punkt odpowiada jednemu punktowi pancerza.",
  "testudo.arrows_spear": "Każdy punkt odpowiada jednemu punktowi pancerza. M2TWEOP ustawia jedną wartość dla wszystkich Mur Włóczni, więc dostają ją też inne jednostki w tej formacji. Wartość gry to 4.",
  "testudo.arrows_wall": "Każdy punkt odpowiada jednemu punktowi pancerza. M2TWEOP ustawia jedną wartość dla wszystkich Mur Tarcz, więc dostają ją też inne jednostki w tej formacji. Wartość gry to 0.",
  "testudo.arrows_ex": "Każdy punkt odpowiada jednemu punktowi pancerza. Wartość dostają tylko jednostki w formacji Testudo i jest wspólna dla wszystkich takich jednostek w modzie.",
- "testudo.num_phalanx_missiles": "Każdy Mur Włóczni",
- "testudo.num_shield_wall_missiles": "Każdy Mur Tarcz",
- "testudo.num_sides_flank": "Tarcze boczne włączone: ostrzał z boków",
- "testudo.num_sides_top": "Tarcze boczne włączone: ostrzał z innych kierunków",
- "testudo.num_roof_flank": "Tarcze boczne wyłączone: ostrzał z boków",
- "testudo.num_roof_top": "Tarcze boczne wyłączone: ostrzał z innych kierunków",
+ "testudo.num_phalanx_missiles": "Obrona przed strzałami dla każdego muru włóczni",
+ "testudo.num_shield_wall_missiles": "Obrona przed strzałami dla każdego muru tarcz",
+ "testudo.num_sides_flank": "Przed strzałami z boków, z włączonymi tarczami bocznymi",
+ "testudo.num_sides_top": "Przed strzałami z innych kierunków, z włączonymi tarczami bocznymi",
+ "testudo.num_roof_flank": "Przed strzałami z boków, bez tarcz bocznych",
+ "testudo.num_roof_top": "Przed strzałami z innych kierunków, bez tarcz bocznych",
  "testudo.name": "Nazwa na przycisku",
- "testudo.preview": "Podgląd",
  "testudo.act_stand": "Stanie",
  "testudo.act_march": "Marsz",
  "testudo.act_form": "Ustawianie formacji",
@@ -16764,9 +16774,8 @@
  "testudo.making": "Przygotowywanie ruchów...",
  "testudo.seen_man": "{unit}: {x} m odstępu w szeregu, {z} m między szeregami",
  "testudo.check": "Sprawdź",
- "testudo.write": "Zapisz w modzie",
+ "testudo.write": "Zainstaluj",
  "testudo.writing": "Zapisywanie...",
- "testudo.untried": "Ruchów przygotowanych w ten sposób nie sprawdzono jeszcze w bitwie. Najpierw przetestuj jedną jednostkę w bitwie niestandardowej.",
  "testudo.plan_line": {
   "one": "{count} jednostka: {clips} nowych animacji, {size}",
   "few": "{count} jednostki: {clips} nowych animacji, {size}",
@@ -16774,12 +16783,6 @@
   "other": "{count} jednostki: {clips} nowych animacji, {size}"
  },
  "testudo.plan_files": "Pliki: {files}...",
- "testudo.confirm": {
-  "one": "Nadać formację Testudo {count} jednostce w modzie {mod}? Jedno cofnięcie w dzienniku usunie zmianę.",
-  "few": "Nadać formację Testudo {count} jednostkom w modzie {mod}? Jedno cofnięcie w dzienniku usunie zmianę.",
-  "many": "Nadać formację Testudo {count} jednostkom w modzie {mod}? Jedno cofnięcie w dzienniku usunie zmianę.",
-  "other": "Nadać formację Testudo {count} jednostce w modzie {mod}? Jedno cofnięcie w dzienniku usunie zmianę."
- },
  "eng.testudo.not_infantry": "to nie piechota",
  "eng.testudo.eop_unit": "przechowywana we własnym pliku jednostki M2TWEOP",
  "eng.testudo.mixed_unit": "jednostka mieszana z kilkoma modelami",
@@ -16816,8 +16819,6 @@
  "testudo.seen_dwarf": "{unit}, na szkielecie krasnoluda: {x} m odstępu w szeregu, {z} m między szeregami",
  "eng.testudo.no_battle_txt": "mod nie ma pliku text/battle.txt, więc przycisk wyświetli tekst własny silnika",
  "eng.testudo.other_body": "{unit}: na szkielecie {base} zamiast własnego szkieletu {own}",
- "testudo.tiers_2": "Dwa poziomy: mur, a nad nim dach",
- "testudo.tiers_3": "Trzy poziomy: przedni szereg klęka, tarcze drugiego szeregu opierają się na jego tarczach, a nad nimi jest dach",
  "eng.testudomotion.no_head": "model nie ma wierzchołków na kości głowy",
  "buildings.governor_trait": "Cecha gubernatora (M2EX)",
  "buildings.governor_attribute": "Atrybut gubernatora (M2EX)",
@@ -17539,8 +17540,7 @@
  "testudo.rule_hold_heavy": "Tak samo, gdy strzelają co najmniej trzy jednostki (sekundy)",
  "testudo.rule_hold_light": "Jak długo SI utrzymuje szyk po ostatniej strzale, gdy strzela jedna jednostka (sekundy)",
  "testudo.rule_melee_defence": "Dodatkowa obrona w walce wręcz, niewidoczna na karcie jednostki",
- "testudo.rules": "Więcej ustawień",
- "testudo.rules_eop": "Dla każdego testudo w modzie. Morale i premia trafiają do drugiego wpisu jednostki, więc jednostka ma je tylko w szyku. Nie da się w ten sposób zwiększyć pancerza, umiejętności obrony ani tarczy: każdy żołnierz kopiuje te wartości podczas wczytywania bitwy.",
+ "testudo.rules_eop": "Dla każdej formacji Testudo w modzie. Morale, premia i efekt strachu trafiają do drugiego wpisu jednostki, więc obowiązują tylko w szyku. Tą metodą nie można zwiększyć pancerza, umiejętności obrony ani wartości tarczy: każdy żołnierz kopiuje te wartości podczas wczytywania bitwy.",
  "testudo.rules_ex": "Dla każdego testudo w modzie, tylko tam, gdzie są jego tarcze: z przodu, a przy włączonych tarczach bocznych także po bokach. 100 oznacza brak ochrony przed szarżą, 0 oznacza, że szarża nikogo nie zabija.",
  "testudo.save": "Zapisz ustawienia",
  "testudo.save_title": "Zapisuje te wartości dla jednostek, które już mają testudo. Nie trzeba wybierać żadnej jednostki, a jedno cofnięcie w dzienniku usunie zmianę.",
@@ -17622,11 +17622,39 @@
  "ak.hide_title": "Klucz w tej klatce: broń zostaje od tej chwili ukryta lub ponownie pokazana. Ukryta znajduje się 100 m pod podłożem.",
  "ak.hidden_from": "Ukryta od tego miejsca",
  "ak.shown_from": "Pokazana od tego miejsca",
+ "testudo.show_all": "Pokaż też jednostki, które nie mogą używać tej formacji",
+ "testudo.and_more": "{names} i {count} kolejnych",
+ "testudo.shield": "tarcza {n}",
+ "testudo.chosen": "Wybrane",
+ "testudo.take_off": "Usuń z listy",
+ "testudo.no_packs": "Ten mod nie ma własnych animacji (data/animations), a ruchy formacji trzeba dodać do animacji. Formację można dodać tylko do moda z własnymi animacjami.",
+ "testudo.runs_vanilla": "W podstawowym Medieval II mur włóczni jednostki zmienia się w tę formację. Włącz tryb straży, aby utworzyć dach z tarcz. Z M2TWEOP formacja miałaby własny przycisk.",
+ "testudo.runs_eop_new": "W przypadku M2TWEOP, na którym działa ten mod, każda jednostka otrzymuje przycisk do włączania i wyłączania formacji. Korzysta z niej także SI.",
+ "testudo.runs_eop_wall": "W przypadku M2TWEOP, na którym działa ten mod, przycisk mur tarcz jednostki włącza formację.",
+ "testudo.runs_ex": "W przypadku M2EX, na którym działa ten mod, każda jednostka otrzymuje przycisk do włączenia formacji oraz przycisk tarcz bocznych dostępny po jej utworzeniu. Korzysta z niej także SI.",
+ "testudo.advanced": "Zaawansowane: statystyki, SI, działanie",
+ "testudo.stats": "Statystyki w szyku",
+ "testudo.ai": "Sztuczna inteligencja",
+ "testudo.rule_clone_fear_foot": "W szyku straszy piechotę",
+ "testudo.rule_clone_fear_horse": "W szyku straszy kawalerię",
+ "testudo.undo": "Cofnij",
+ "testudo.undo_title": "Cofa ostatnią zmianę z {when}",
+ "testudo.undoing": "Przywracanie plików…",
+ "testudo.undone": "Cofnięto. Pliki moda wróciły do poprzedniego stanu.",
+ "testudo.undo_changed": "Nie można tu cofnąć ostatniej zmiany: pliki {files} zmieniły się później i te zmiany zostałyby utracone. Nadal można ją cofnąć w Dzienniku.",
+ "testudo.done": "Gotowe. Uruchom mod, rozpocznij bitwę niestandardową z jedną z tych jednostek i kliknij przycisk formacji.",
+ "testudo.done_vanilla": "Gotowe. Uruchom mod, rozpocznij bitwę niestandardową z jedną z tych jednostek, kliknij Mur włóczni i włącz tryb straży.",
+ "eng.testudo.model_gone": "jego model {model} nie występuje w modzie",
  "ak.curves": "Krzywe",
  "ak.curves_title": "Szybkość ruchu między każdym kluczem a następnym w wybranym wierszu. Strome nachylenie oznacza szybki ruch, płaskie powolny. Gdy krzywa przekracza linię, ruch wykracza poza pozę, a potem wraca. Każdy punkt odpowiada jednej klatce.",
  "ak.curve_out": "Wyjście z tego klucza: przeciągnij",
  "ak.curve_in": "Wejście do następnego klucza: przeciągnij",
  "ak.curve_none": "Ten wiersz nie ma jeszcze dwóch kluczy, między którymi można ustawić przejście",
  "ak.curve_row": "Kliknij, aby pokazać krzywe tego wiersza",
- "ak.ease_own": "Własna krzywa"
+ "ak.ease_own": "Własna krzywa",
+ "testudo.ranks_2": "2 szeregi",
+ "testudo.ranks_2_note": "Przedni szereg tworzy mur z tarcz, a szeregi za nim trzymają nad głowami dach",
+ "testudo.ranks_3": "3 szeregi",
+ "testudo.ranks_3_note": "Przedni szereg klęka, tarcze drugiego opierają się na ich tarczach, a dalsze szeregi trzymają nad głowami dach",
+ "testudo.name_all": "Nazwa na przycisku, wspólna dla całego moda"
 }
