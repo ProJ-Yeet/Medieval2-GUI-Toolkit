@@ -390,10 +390,20 @@ if lua51:
     lua.execute('loadstring(script)("testudo/testudo"); onBattleDeploymentPhaseCommenced()')
     g = lua.globals()
     check(f"the numbers are set as a battle starts (wall {g.wall}, spear wall {g.phalanx})", g.wall == 9 and g.phalanx == 5)
-    lua.execute('sel={{eduEntry=edu[3]}}; a=onCreateTooltip("Special Ability: Shield wall"); sel={{eduEntry=edu[1]}}; b=onCreateTooltip("Special Ability: Shield wall"); '
-                'sel={{eduEntry=edu[1]},{eduEntry=edu[3]}}; c=onCreateTooltip("Special Ability: Shield wall")')
+    lua.execute('U=function(e,f) return {eduEntry=e,getFormation=function() return f end} end')
+    lua.execute('sel={{eduEntry=edu[3]}}; z=onCreateTooltip("Special Ability: Shield wall")')
+    check(f"a unit that cannot be asked how it stands does not stop the tooltip ({g.z})", g.z == "Special Ability: Shell")
+    lua.execute('sel={U(edu[3],2)}; a=onCreateTooltip("Special Ability: Shield wall"); sel={U(edu[1],2)}; b=onCreateTooltip("Special Ability: Shield wall"); '
+                'sel={U(edu[1],2),U(edu[3],2)}; c=onCreateTooltip("Special Ability: Shield wall")')
     check(f"the button says each unit's name ({g.a}; {g.b}; both {g.c})", (g.a, g.b, g.c) == (
         "Special Ability: Shell", "Special Ability: Testudo", "Special Ability: Testudo"))
+    # one left standing in its Shield Wall (7) on its second entry, whose ability is a Spear Wall it is not in
+    lua.execute('sel={U(edu[2],7)}; d=onCreateTooltip("Special Ability: Spearwall formation"); sel={U(edu[2],7),U(edu[1],2)}; e=onCreateTooltip("Special Ability: Spearwall formation")')
+    check(f"formed as a Shield Wall its button says it leaves ({g.d}), but not while another selected is not formed ({g.e})", (g.d, g.e) == (
+        "Disable Special Ability: Leave the Testudo", "Special Ability: Testudo"))
+    lua.execute('edu[2]=(function(e) e.hasAttribute=function(_,x) return x=="testudo_shield" end return e end)(edu[2]); table.remove(edu,3); wall=nil; '
+                'M2TWEOPDU.getEduEntryNum=function() return 2 end; onBattleFinished=nil; onCreateTooltip=nil; loadstring(script)("testudo/testudo"); onBattleDeploymentPhaseCommenced()')
+    check(f"a mod whose only Shield Wall is a testudo of its own has the number set too ({g.wall})", g.wall == 9)
 
 # ---- 5) the preview ----------------------------------------------------------------
 print("\n5) the preview")

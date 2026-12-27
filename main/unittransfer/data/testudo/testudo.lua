@@ -528,7 +528,8 @@ function onCreateTooltip(text)
             if i then
                 local ok, ours = pcall(selected)
                 -- one left in its shield wall has a phalanx it is not in, so the game calls its button off
-                if ok and ours and string.sub(to, 1, 7) == "Special" and allFormed() then to = LEAVE end
+                local told, all = pcall(allFormed)
+                if told and all and string.sub(to, 1, 7) == "Special" then to = LEAVE end
                 if ok and ours then return string.sub(text, 1, i - 1) .. string.gsub(to, "Testudo", ours) .. string.sub(text, j + 1) end
             end
         end
