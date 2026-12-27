@@ -47,18 +47,25 @@ Give almost any infantry unit with a shield a wall of shields in front and a
 roof behind. Pick units by their cards, choose 2 or 3 ranks, look at them in
 formation, and press Install. One Undo takes it back.
 
-![The testudo window: pick units, choose the ranks, look, install](https://raw.githubusercontent.com/ProJ-Yeet/Medieval2-GUI-Toolkit/v2.6.0/main/web/whatsnew/img/2.6.0/testudo-window.jpg)
+![How to give a unit the testudo on M2TWEOP, step by step](https://raw.githubusercontent.com/ProJ-Yeet/Medieval2-GUI-Toolkit/v2.6.0/main/web/whatsnew/img/2.6.0/testudo-guide.jpg)
 
 ![The Citadel Guard forms up, turns its side shields out and marches](https://raw.githubusercontent.com/ProJ-Yeet/Medieval2-GUI-Toolkit/v2.6.0/main/web/whatsnew/img/2.6.0/testudo.webp)
 
-* **On M2TWEOP** it is an ability of its own that the AI uses too, or it takes
-  the place of Shield Wall or Spear Wall.
-* **On M2EX** the attributes `testudo2`, `testudo3` and `testudoside` in the
-  unit file are all it takes. This needs an M2EX version that knows them, which
-  is not out yet.
+* **On M2TWEOP** it is an ability of its own that the AI uses too. You choose
+  whether the unit counts as a Spear Wall or a Shield Wall while formed. Or let
+  it take the place of one of the two.
+* **On M2EX, please wait a little.** There the testudo becomes a part of the
+  engine itself. The change is with Panno, who makes M2EX, as a pull request;
+  the first M2EX version that has it is the one to use. After that the
+  attributes `testudo2`, `testudo3` and `testudoside` in the unit file are all
+  it takes, side shields included.
 * **In plain Medieval II** it takes the place of Spear Wall.
 
 ![Three ranks on the march in M2EX](https://raw.githubusercontent.com/ProJ-Yeet/Medieval2-GUI-Toolkit/v2.6.0/main/web/whatsnew/img/2.6.0/testudo-battle.jpg)
+
+**Found a bug with the testudo? Please post it**, in the bugs forum on
+[Discord](https://discord.gg/htkpNjk5yq) or with the Report button in the
+toolkit. Say which mod and unit it was, and what the unit did.
 
 ## Keyframe editor and Swap animations - beta
 

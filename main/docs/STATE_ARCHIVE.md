@@ -15,6 +15,79 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-27: v2.6.0 cut
+
+On the user's word ("for now lets publish"), with M2EX's modders told to wait for the engine's own testudo, a
+picture guide for M2TWEOP and a call for testudo bugs. What it holds, as `STATE.md` had it:
+
+- **The audit of 2026-12-25**: the server answers only its own page (`origin.py`),
+  `server.py` split into `routes/`, a lighter launcher, the documents reorganised, tests
+  that skip by name what is not installed.
+- **Discord, 2026-12-25**: a Packed files screen and *Unpack into this mod*; unit filters
+  by attribute, weapon attribute and formation; charge distance, attributes and words in
+  Bulk stats.
+- **Files fetch themselves, 2026-12-25**: what a mod does not ship is read from its own
+  archives, the game's unpacked `data/` or the game's archives, in that order, and no text
+  asks anybody to unpack. Copying, bringing and renaming a faction take its pictures and
+  lists from there too; a rename now moves all its pictures and follows the banner list.
+- **A damaged modeldb, 2026-12-25** (report #25): a count of models too high is put right
+  as the file is read; the errors are translated whole; *Show me the place* on the error
+  opens the file at the spot to be mended by hand (`modelspot.py`).
+- **Window sizes, 2026-12-25**: every screen and dialog fits from a small laptop or half a
+  screen to 4K (there at 150% by itself). It loads again when Windows refuses one of its connections.
+- **Discord, 2026-12-26**: every list of units shows them all (they stopped at 400, which hid
+  `no_custom` units); *Battle settlements* gives a faction another's towns and castles
+  (`settlefaction.py`); PBR maps for M2EX in Armory Studio's bake (`armpbr.py`). Both seen in M2EX.
+- **Starting armies, 2026-12-25** (`ownarmies.py`): the starting regiments of units a
+  faction does not own, changed to its own together. Asked for on Discord.
+- **Rome: Total War, 2026-12-25 to 26** (Rome 1 to 8): with its folder in Settings, Rome,
+  Barbarian Invasion and their mods are in the mod list. A mod made from Home is edited like
+  any other (units, bulk stats, buildings, traits, ancillaries, factions, texts, regions); the
+  game's own folders stay read only. Units go between Rome's mods and both ways between the
+  games, riders, elephants and siege engines too, on the other game's moves or their own
+  animations. Seen in battles in both games and in a started campaign.
+- **Phases 132 to 143**: M2EX Total Mod's and Mylae's work, the unit library, weapon swap,
+  map helpers, M2EX add-ons, wider battle settlements, a testudo for any shield unit.
+- **After 143, 2026-12-25**: missing trait and ancillary texts added from Health, M2EX's
+  `.sd.xml` sheets, part speed and joined actions in the animation editor, undeclared
+  province colours given back to their provinces.
+- **Seen in M2EX, 2026-12-25**: governor and leader conditions on buildings, all five
+  add-ons (faults in four fixed), Dismount (the men keep their lances in hand, open in
+  `ROADMAP.md`), the testudo in place of Spear Wall, a widened town and castle, a joined action, Light Bake. **Seen in
+  M2TWEOP, 2026-12-25**: the generated testudo, two rows and three, men and dwarves; its settings since 2026-12-26, its simple window and the three ways mixed in one army since 2026-12-27 (archive).
+- **Reports #23 and #24**: a faction brought into a mod on M2EX's text models.
+- Three suggestions from skorpio10 (pivot axis, bones in the animation editor, texture
+  names and folders); PR #2 and #3; undo brings the compiled text back.
+- **Groundwork for a Windows program, 2026-12-26** (phase 144, `EXE_PLAN.md`): Undo refuses when
+  its backup is gone, a moved `config/` still undoes, card sessions are kept by the server, our
+  own DXT5 encoder in place of NVIDIA's files, a leaner Python in the release.
+- **3D views, 2026-12-26**: Set, Trim and Speed on a loose animation no longer stop one, and a
+  blank one says why, with the card and its driver; a report carries both (`gl3d.js`).
+- **The keyframe editor, 2026-12-26** (149), a beta feature by the user's word "for now": in the
+  Animations tab, an action posed by hand and the frames between the keys filled in; men, riders,
+  mounts, weapons, sounds, projects; since 2026-12-27 speed curves, and a bone linked to another and a
+  weapon hidden for a while, by keys. *Swap* beside it: another skeleton's animation put in.
+- **Skeleton kits, 2026-12-27** (149m, n), for everyone: a kit fights by its own attacks and defends.
+  It kept its base's, so *Relentless, no blocking* (since v2.5.0) closed the original game in the
+  first fight; kits made so far are put right by themselves. What a skeleton needs was tried in battles.
+- **What a mod runs on, 2026-12-27**: M2TWEOP, M2EX or both, found by itself, two ticks on its card (`modflags.found`).
+- **Discord, 2026-12-27**, buildings: the picture in `construction`, a line's name, a tier added or removed, the lines shown for construction bonuses.
+
+## 2026-12-27: the testudo of its own as a Shield Wall
+
+"can you add ability to choose shield wall when it is its own ability". `eop_shield`, beside `eop_new`.
+
+- In a Shield Wall the game gives the second rank the overhead brace, which in a Spear Wall is the third's: his
+  cover goes there (`SHIELD_SLOTS`), for the older `eop_wall` too.
+- **The march**: the game takes the step by what the unit's entry could do, a Shield Wall before a Spear Wall. A man
+  whose entry can do a Shield Wall marches with his shield before him and the roof opens. So the second entry has
+  only the Spear Wall, and the script leaves the unit standing in its Shield Wall: roof closed, still a Shield Wall
+  for the arrows. `eop_wall` has one entry and keeps the open roof; its tooltip says so.
+- Its way out: the button of such an entry puts it in a Spear Wall, and the script takes it from there to a square.
+- Seen on M2TWEOP on a copy of Divide and Conquer: in and out six times, out on the march and in a fight; the AI in
+  under arrows, out 30 s after the last and with an enemy near; a battle with both kinds. Losses to one unit of
+  archers in 30 s: 8 men with the Shield Walls' number at 8, 34 and 23 at 0, 1 at 63, whatever the Spear Walls' was.
+
 ## 2026-12-27: Discord, boiling oil at the gates
 
 "Add kingdoms features into mod: boiling oil and more". `boilingoil.py`, a button in *Walls and towers*.
