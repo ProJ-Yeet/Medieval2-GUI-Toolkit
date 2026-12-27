@@ -308,10 +308,9 @@ class Mod:
 
     @cached_property
     def m2ex(self) -> bool:
-        """Has this mod been marked as running on M2EX?
+        """Does this mod run on M2EX?
 
-        A per-mod setting somebody ticked, not something read off the files -
-        nothing in ``data/`` records it. What it turns off is the engine's
+        Found by the files around it, or ticked by hand. What it turns off is the engine's
         hardcoded ceilings, which M2EX replaces: see
         :mod:`unittransfer.modflags`. Separate from :attr:`eop_dirs`, which is
         about M2TWEOP and about where unit files live.

@@ -963,7 +963,7 @@ function facFindApply(id,q){
 // Animations tab's keyframe editor (the user, 2026-12-27) still check betaOn().
 const MODES=[
   {id:'home',     icon:'⌂', name:tt('core.home'),          hint:tt('core.your_mods_and_what_each_one')},
-  {id:'edit',     icon:'✎', name:tt('core.unit_editor'),   hint:tt('core.change_clone_or_delete_one_mods')},
+  {id:'edit',     icon:'✏️', name:tt('core.unit_editor'),   hint:tt('core.change_clone_or_delete_one_mods')},
   {id:'transfer', icon:'⚔', name:tt('core.unit_transfer'), hint:tt('core.copy_a_unit_from_one_mod')},
   {id:'buildings',icon:'🏰', name:tt('common.buildings'),     hint:tt('core.browse_and_edit_export_descr_buildings')},
   {id:'campmap',  icon:'🌍', name:tt('core.campaign_map'), hint:tt('core.the_ten_map_layers_the_regions')},

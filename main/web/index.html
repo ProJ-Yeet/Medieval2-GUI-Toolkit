@@ -561,9 +561,8 @@ body.rome label:has([data-bpb]),body.rome [data-turns]{display:none!important}
   /* 93b: the menu's items are links now; they keep the button's look */
   a.navitem{text-decoration:none;cursor:pointer;box-sizing:border-box}
   a.btn.primary{background:var(--accent);color:#1a1a1a;border-color:var(--accent);font-weight:600}
-  a.btn.hcmod{font-size:12px;padding:5px 9px}
   .navitem.on{background:var(--panel2);border-color:var(--accent);color:var(--accent)}
-  .navitem .ic{width:22px;text-align:center;flex:0 0 22px}
+  .navitem .ic{width:22px;text-align:center;flex:0 0 22px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-variant-emoji:emoji}
   .navitem .nm{font-weight:600;font-size:13px}
   .navitem .hint{display:block;color:var(--dim);font-size:11px;font-weight:400;margin-top:1px}
   .navfoot{border-top:1px solid var(--edge);padding:8px}
@@ -3404,18 +3403,22 @@ body.rome label:has([data-bpb]),body.rome [data-turns]{display:none!important}
     .chgwrap .brow>select{width:100%;flex:none}
     .chgwrap .brow>button{align-self:flex-start}
   }
-  /* The M2EX mark: its own line under the card's head, quiet until it is on -
-     it is a fact about the mod, not an action, and most mods are not M2EX. */
-  .hcm2ex{display:flex;gap:6px;align-items:baseline;margin-top:8px;font-size:12px;
-    padding:4px 7px;border:1px solid var(--edge);border-radius:6px}
-  .hcm2ex:has(input:checked){border-color:var(--accent)}
-  .hcm2ex .count{font-size:11px}
-  .hcmods{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}
-  .hcmod{display:inline-flex;gap:6px;align-items:center;padding:5px 9px;font-size:12px}
-  .hcmod .ic{font-size:14px}
+  /* What the mod runs on: one quiet line under the card's head. It is a fact
+     about the mod, not an action. */
+  .hcruns{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:8px}
+  .hcm2ex{display:inline-flex;gap:5px;align-items:center;font-size:12px}
+  .hcm2ex:not(:has(input:checked)) b{font-weight:400;color:var(--dim)}
+  .ovr:has(.hcm2ex){align-items:center;gap:14px} .ovr:has(.hcm2ex) code{flex:1;overflow-wrap:anywhere}
+  .hctools{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin:4px 0 10px 14px}
+  .hctools button{font-size:12px;padding:5px 9px;text-align:left} .hctools .count{align-self:center}
+  /* three to a row and of one width; a language with longer names gets two where they need it */
+  .hcmods{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 10px}
+  .hcmods .hcmod{position:relative;display:flex;flex:1 1 calc((100% - 10px)/3);gap:5px;align-items:center;box-sizing:border-box;padding:6px 3px 6px 6px;line-height:16px;font-size:12px;white-space:nowrap}
+  /* the same box for every symbol, and all of them in colour: some are thin outlines without the emoji font */
+  .hcmod .ic{font:13px/16px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-variant-emoji:emoji;flex:none;width:17px;height:16px;display:flex;justify-content:center;overflow:hidden}
   .hcmod.off{opacity:.5}
-  .hcmod .dot{font-size:9px} .hcmod .dot.bad{color:var(--bad)} .hcmod .dot.warn{color:var(--warn)}
-  .hctoggle{border:0;background:none;color:var(--dim);font-size:12px;padding:4px 0}
+  .hcmod .dot{position:absolute;top:1px;right:4px;font-size:8px} .hcmod .dot.bad{color:var(--bad)} .hcmod .dot.warn{color:var(--warn)}
+  .hctoggle{border:0;background:none;color:var(--dim);font-size:12px;padding:4px 0;text-align:left}
   .hctoggle:hover{color:var(--ink)}
   .hctab{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
   .hctab td{padding:3px 6px;border-top:1px solid var(--edge);vertical-align:top}

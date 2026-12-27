@@ -1,18 +1,18 @@
-"""Per-mod flags. Today there is one: whether the mod runs on **M2EX**.
+"""Per-mod flags: whether the mod runs on **M2TWEOP**, on **M2EX**, or on both.
 
-M2EX is a *separate* thing from M2TWEOP, and the toolkit already had a per-mod
-setting for that one (:mod:`unittransfer.eop`, which is about where a mod's extra
-unit files live). This is not that. M2EX replaces the engine's own hardcoded
+The M2TWEOP one says which way a thing is done where the two differ (the testudo).
+It is not :mod:`unittransfer.eop`, which is about where a mod's extra unit files
+live. The M2EX one does more. M2EX replaces the engine's own hardcoded
 tables, so the ceilings the vanilla executable has simply are not there: the
 31-faction cap, the 500-unit cap, the caps on a trait's levels and an ancillary's
 effects, the 32 recruitment slots a building may offer. A mod built for it sits
 over several of them by design.
 
-Which is why this is a flag and not a guess. The toolkit cannot detect M2EX from
-a mod's files - nothing in ``data/`` says so - and reporting the caps anyway
-turned every check on such a mod into a page of findings that were all
-deliberate. So the person who knows says so once, on the Home screen or in
-Settings, and from then on:
+Reporting the caps anyway turned every check on such a mod into a page of
+findings that were all deliberate. Both flags are **found** by what lies in the
+mod's folder and the game's (:func:`found`), and a tick set by hand on the Home
+screen or in Settings stands against that: a mod can run on M2EX and show no sign
+of it. From then on:
 
   * the cap findings are dropped rather than shown (:func:`uncapped`), and
   * the 500-unit transfer warning is suppressed, the same way ticking it off on
@@ -29,16 +29,19 @@ number" one - every other check on the same record (a missing text key, a
 line in the wrong order, a name nothing defines) still runs, because none of
 those are things M2EX makes legal.
 
-Stored the way the EOP folders are: a table in ``config/settings.json`` keyed by
-the mod's resolved root path, so it survives the mod being renamed in the picker
-and cannot be confused with another mod of the same name somewhere else.
+What is set by hand is stored the way the EOP folders are: a table in
+``config/settings.json`` keyed by the mod's resolved root path, so it survives the
+mod being renamed in the picker and cannot be confused with another mod of the same
+name somewhere else. What is only found is not stored.
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Dict, Iterable, List
 
 from . import config
+from .eop import EOP_DIR_NAMES
 
 #: The finding kinds that are engine ceilings, and nothing else. Each one is a
 #: count against a number baked into the vanilla executable - the number M2EX
@@ -55,8 +58,15 @@ CAP_FINDINGS = frozenset({
     "too-many-units",           # export_descr_unit.txt: 500 units (39)
 })
 
-#: settings.json key for the table below
-_SETTING = "m2ex"
+#: the flags, each the settings.json key of its table: root -> set on or off by hand
+FLAGS = ("eop", "m2ex")
+
+#: M2TWEOP's own files, which it puts in the mod folder
+_EOP_FILES = ("m2tweop_gui.exe", "m2tweoplibrary.dll")
+#: files in ``data/`` that only M2EX reads; the original game has none so named
+_EX_FILE = re.compile(r"descr_(\w+_)?ex\.(txt|xml)$", re.I)
+_EX_START = re.compile(r"m2ex\w*\.exe\b", re.I)
+_ORIGINALS = ("medieval2.exe", "kingdoms.exe")
 
 
 def _root_of(mod) -> "Path | str":
@@ -93,29 +103,96 @@ def _key(root) -> str:
         return str(p).replace("\\", "/").casefold()
 
 
+def _names(folder: Path) -> Dict[str, str]:
+    """What a folder holds, by lower-cased name; nothing when it is not there."""
+    try:
+        return {p.name.lower(): p.name for p in folder.iterdir()}
+    except OSError:
+        return {}
+
+
+def _starts_m2ex(folder: Path, names: Dict[str, str], mod: str = "") -> str:
+    """The first ``.bat`` here that starts M2EX (with ``mods/<mod>``), or ""."""
+    for low, name in sorted(names.items()):
+        if low.endswith(".bat"):
+            try:
+                text = (folder / name).read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            if _EX_START.search(text) and (not mod or re.search(rf"mods[\\/]{re.escape(mod)}(?![\w-])", text, re.I)):
+                return name
+    return ""
+
+
+#: root -> (when its three folders last changed, what was found)
+_FOUND: Dict[str, tuple] = {}
+
+
+def found(mod) -> Dict[str, str]:
+    """What the mod runs on by what lies in its folder and the game's: the file
+    that says so for each of :data:`FLAGS`, or "". Looked at again only when one
+    of the folders has changed, as every check on a mod asks this."""
+    root = Path(_root_of(mod))
+    data, game = root / "data", root.parent.parent
+    stamp = []
+    for folder in (root, data, game):
+        try:
+            stamp.append(folder.stat().st_mtime_ns)
+        except OSError:
+            stamp.append(0)
+    was = _FOUND.get(str(root))
+    if was and was[0] == stamp:
+        return was[1]
+    out = {f: "" for f in FLAGS}
+    if stamp[0]:
+        mine, beside = _names(root), _names(game)
+        out["eop"] = next((mine[n] for n in _EOP_FILES + EOP_DIR_NAMES if n in mine), "")
+        out["m2ex"] = next((n for low, n in sorted(_names(data).items()) if _EX_FILE.match(low)), "") \
+            or _starts_m2ex(root, mine) or _starts_m2ex(game, beside, root.name)
+        if not out["m2ex"] and not any(n in beside for n in _ORIGINALS):
+            out["m2ex"] = next((n for low, n in sorted(beside.items()) if _EX_START.fullmatch(low)), "")
+    _FOUND[str(root)] = (stamp, out)
+    return out
+
+
+def _is(mod, flag: str) -> bool:
+    hand = (config.load_settings().get(flag) or {}).get(_key(_root_of(mod)))
+    return bool(found(mod)[flag]) if hand is None else bool(hand)
+
+
+def _set(mod, flag: str, on: bool) -> bool:
+    table, key = dict(config.load_settings().get(flag) or {}), _key(_root_of(mod))
+    if bool(on) == bool(found(mod)[flag]):
+        table.pop(key, None)
+    else:
+        table[key] = bool(on)
+    config.save_settings(**{flag: table})
+    return bool(on)
+
+
+def is_eop(mod) -> bool:
+    """Does this mod run on M2TWEOP? What was set by hand, else what is found."""
+    return _is(mod, "eop")
+
+
 def is_m2ex(mod) -> bool:
-    """Has this mod been marked as running on M2EX?"""
-    root = _root_of(mod)
-    table = config.load_settings().get(_SETTING) or {}
-    return bool(table.get(_key(root)))
+    """Does this mod run on M2EX? What was set by hand, else what is found."""
+    return _is(mod, "m2ex")
+
+
+def set_eop(mod, on: bool) -> bool:
+    return _set(mod, "eop", on)
 
 
 def set_m2ex(mod, on: bool) -> bool:
     """Mark (or unmark) this mod. Returns what it is now."""
-    root = _root_of(mod)
-    settings = config.load_settings()
-    table = dict(settings.get(_SETTING) or {})
-    if on:
-        table[_key(root)] = True
-    else:
-        table.pop(_key(root), None)
-    config.save_settings(**{_SETTING: table})
-    return bool(on)
+    return _set(mod, "m2ex", on)
 
 
-def marked_roots() -> List[str]:
-    """Every mod root currently marked, for the Settings panel's list."""
-    return sorted((config.load_settings().get(_SETTING) or {}).keys())
+def copy_marks(mod, new) -> None:
+    """A mod made from ``mod`` runs on what that one runs on."""
+    for flag in FLAGS:
+        _set(new, flag, _is(mod, flag))
 
 
 def uncapped(findings: Iterable[Dict], mod) -> List[Dict]:

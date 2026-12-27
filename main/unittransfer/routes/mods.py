@@ -45,6 +45,9 @@ class ModsRoutes:
                             "game_title": rome.title(p),
                             "base": self.registry.is_base(n),
                             "m2ex": modflags.is_m2ex(p),
+                            "eop": modflags.is_eop(p),
+                            # the file each is found by, "" where nothing says so
+                            "runs_by": modflags.found(p),
                             # 92a: reads descr_model_battle.txt, not the .modeldb
                             "text_models": modeltext.reads_text(p),
                             # and descr_vegetation.txt (vegtext.py)
@@ -321,7 +324,7 @@ class ModsRoutes:
             return {"error": str(e)}
 
     def _m2ex(self, body):
-        """Read or set the M2EX mark on one mod.
+        """Read or set what one mod runs on: ``flag`` is ``m2ex`` or ``eop``.
 
         A POST with no ``on`` key only reads. Setting it drops the mod's caches:
         the mark decides which findings its editors report, and those are built
@@ -332,11 +335,12 @@ class ModsRoutes:
             return {"error": _i18n.msg("eng.server.unknown_mod_2", "unknown mod {name}", name=repr(name))}
         mod = self.registry.describe(name)
         if "on" in body:
-            modflags.set_m2ex(mod, bool(body.get("on")))
+            flag = "eop" if body.get("flag") == "eop" else "m2ex"
+            (modflags.set_eop if flag == "eop" else modflags.set_m2ex)(mod, bool(body.get("on")))
             self.registry.invalidate(name)
-            log.info("FLAG   %s: m2ex=%s", name, bool(body.get("on")))
+            log.info("FLAG   %s: %s=%s", name, flag, bool(body.get("on")))
         return {"mod": mod.name, "root": str(mod.root),
-                "m2ex": modflags.is_m2ex(mod)}
+                "m2ex": modflags.is_m2ex(mod), "eop": modflags.is_eop(mod)}
 
     def _modfork(self, body, dry: bool):
         if body.get("game"):
@@ -365,8 +369,7 @@ class ModsRoutes:
             return {"error": getattr(e, "message", None) or str(e)}
         log.info("FORK   %s -> %s: %d linked, %d copied", name, out["name"],
                  out["linked"], out["copied"])
-        if modflags.is_m2ex(mod):
-            modflags.set_m2ex(self.registry.describe(out["name"]), True)
+        modflags.copy_marks(mod, self.registry.describe(out["name"]))
         return out
 
     def _eop_dirs(self, body):

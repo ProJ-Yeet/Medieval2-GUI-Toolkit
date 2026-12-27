@@ -93,6 +93,58 @@ modflags.set_m2ex(one, False)
 check("unmarking it sticks too", not one.m2ex)
 
 
+print("\nfound by itself: what the mod's folder and the game's say")
+
+
+def mod_in(game, name, files=(), game_files=("medieval2.exe",)):
+    """A mod folder with these files, in a game folder with those."""
+    root = cfg / game / "mods" / name
+    (root / "data").mkdir(parents=True, exist_ok=True)
+    for base, rels in ((root, files), (cfg / game, game_files)):
+        for rel in rels:
+            rel, _, text = rel.partition("|")
+            (base / rel).parent.mkdir(parents=True, exist_ok=True)
+            (base / rel).write_text(text, encoding="utf-8")
+    return FakeMod(root, name)
+
+
+def runs(mod):
+    return modflags.is_eop(mod), modflags.is_m2ex(mod)
+
+
+for label, mod, want in (
+        ("a mod with nothing to tell by has neither", mod_in("g1", "Plain"), (False, False)),
+        ("M2TWEOP's launcher in the mod folder", mod_in("g1", "Launcher", ["M2TWEOP_GUI.exe"]), (True, False)),
+        ("or its library", mod_in("g1", "Library", ["M2TWEOPLibrary.dll"]), (True, False)),
+        ("or eopData", mod_in("g1", "Scripts", ["eopData/eopScripts/luaPluginScript.lua"]), (True, False)),
+        ("a file only M2EX reads", mod_in("g1", "Caps", ["data/descr_caps_ex.txt"]), (False, True)),
+        ("both", mod_in("g1", "Both", ["M2TWEOP_GUI.exe", "data/descr_ex.txt"]), (True, True)),
+        ("a .bat of the mod that starts M2EX", mod_in("g1", "Bat", ["Start.bat|cd ..\\..\nstart M2EX.exe @mods/Bat/Bat.cfg"]), (False, True)),
+        ("a .bat that starts the original does not", mod_in("g1", "Old", ["Start.bat|start medieval2.exe @%0\\..\\Old.cfg"]), (False, False)),
+        ("a .bat of the game folder that starts M2EX with it",
+         mod_in("g2", "Named", game_files=("medieval2.exe", 'My mod.bat|start "" "%~dp0M2EX_own.exe" --features.mod=mods/Named')), (False, True)),
+        ("and not with a mod whose name only begins like it", mod_in("g2", "Name", game_files=()), (False, False)),
+        ("a game folder that holds M2EX and no original", mod_in("g3", "Any", game_files=("M2EX.exe",)), (False, True)),
+        ("one that holds both says nothing of the mod", mod_in("g4", "Any", game_files=("M2EX.exe", "kingdoms.exe")), (False, False)),
+        ("a mod folder that is not there", FakeMod(cfg / "g1" / "mods" / "Gone", "Gone"), (False, False))):
+    check(f"{label}: {runs(mod)}", runs(mod) == want)
+caps, both, plain = (FakeMod(cfg / "g1" / "mods" / n, n) for n in ("Caps", "Both", "Plain"))
+check(f"it says by what: {modflags.found(both)}", modflags.found(both) == {"eop": "M2TWEOP_GUI.exe", "m2ex": "descr_ex.txt"})
+modflags.set_m2ex(caps, False)
+modflags.set_eop(plain, True)
+check("a tick set by hand stands against what is found", runs(caps) == (False, False) and runs(plain) == (True, False))
+modflags.set_m2ex(caps, True)
+modflags.set_eop(plain, False)
+rows = config.load_settings()
+check("set back to what is found, nothing is kept of it", not any(k.endswith(("caps", "plain")) for t in ("m2ex", "eop") for k in rows.get(t) or {}))
+(plain.root / "M2TWEOP_GUI.exe").write_bytes(b"")
+check("and a mod that gets M2TWEOP later is seen", modflags.is_eop(plain))
+modflags.set_eop(both, False)
+new = mod_in("g1", "Fork", ["M2TWEOP_GUI.exe", "data/descr_ex.txt"])
+modflags.copy_marks(both, new)
+check("a new mod made from it gets the ticks set by hand", runs(new) == (False, True))
+
+
 print("\nover the faction cap")
 # 33 faction records: two past the vanilla 31
 over = "".join(f"faction f{i}\n    culture northern_european\n    religion catholic\n\n"

@@ -217,39 +217,49 @@ function homeCardHtml(m){
     ${m.game === 'rome' ? `<div class="count" style="margin:6px 0">${tt(m.pack ? 'home.rome_note' : 'home.rome_mod_note')}</div>
       <div class="hcfork"><button onclick="homeFork('${q1(esc(m.name))}')" title="${ttA('home.rome_fork_title')}">${tt('home.fork')}</button></div>` : m.library ? ulCardHtml(m) : m.base ? `<div class="count" style="margin:6px 0">${tt(m.pack?'home.base_game_note':'home.base_game_editable_note')}</div>
       <div class="hcfork"><button onclick="homeFork('', true)" title="${ttA('home.fork_game_title')}">${tt('home.fork_game')}</button></div>`
-      : `${homeM2exHtml(m)}${m.pack ? '' : `<div class="hcfork"><button onclick="homeFork('${q1(esc(m.name))}')"
-      title="${ttA('home.fork_title')}">${tt('home.fork')}</button>
-      <button onclick="ulOpen('${q1(esc(m.name))}')" title="${ttA('unitlib.open_title')}">${tt('unitlib.open')}</button>
-      ${betaOn() ? `<button onclick="ssOpen('${q1(esc(m.name))}')" title="${ttA('home.stretch_note')}">${tt('home.stretch')}</button>
-      <button onclick="tdOpen('${q1(esc(m.name))}')" title="${ttA('home.testudo_note')}">${tt('home.testudo')}</button>` : ''}</div>`}`}
+      : `<div class="hcruns"><span class="count">${tt('home.runs_on')}</span> ${runsOnHtml(m,'eop')}${runsOnHtml(m,'m2ex')}</div>`}
     <div class="hcmods">${homeModulesHtml(m, r)}</div>
-    <div class="hcfiles">${m.game === 'rome' ? '' : homeLaunchHtml(m, r) + homePacksHtml(m)}${homeFilesHtml(m, r)}</div>
+    <div class="hcfiles">${m.game === 'rome' ? '' : (m.base || m.library ? '' : homeToolsHtml(m)) + homeLaunchHtml(m, r) + homePacksHtml(m)}${homeFilesHtml(m, r)}</div>
   </section>`;
 }
 // ids have to survive a mod folder called anything at all
 const homeKey = name => (''+name).replace(/[^A-Za-z0-9_-]/g,'_');
 
-/* ---- M2EX ----
-   Marked here, on the mod's own card, because it is a fact ABOUT THE MOD rather
-   than a preference: the person who installed it knows, nothing in data/ says
-   so, and there is no cheaper place to be asked than the page that already
-   lists the mods.
+/* ---- M2TWEOP and M2EX ----
+   Shown here, on the mod's own card, because it is a fact ABOUT THE MOD rather
+   than a preference. Both ticks are set by what lies in the mod's folder and the
+   game's (modflags.found, m.runs_by); one changed by hand stands. A mod can have
+   either, both or none.
 
-   It is not the M2TWEOP setting further down in ⚙ Settings and must not be
+   The M2EX one is not the M2TWEOP setting further down in ⚙ Settings and must not be
    confused with it. That one says where a mod keeps extra unit FILES. This one
    says the engine's hardcoded tables have been replaced, so the ceilings the
    toolkit checks against - 31 factions, 500 units, a trait's 9 levels, an
    ancillary's 8 effects, a building's 32 recruitment slots - are not this mod's
    ceilings and reporting them is noise. Every other check still runs. */
-function homeM2exHtml(m){
-  return `<label class="chk hcm2ex" title="${ttA('home.tick_this_only_for_a_mod',{VANILLA_UNIT_LIMIT})}">
-    <input type="checkbox" ${m.m2ex?'checked':''}
-      onchange="homeSetM2ex('${q1(esc(m.name))}',this.checked)">
-    ${tt('home.runs_on_m2ex_no_engine_limits')}</label>${m.text_models
-    ? `<div class="count" title="${ttA('home.text_models_title')}">${tt('home.text_models')}</div>`
-    : m.m2ex ? `<div><button class="mini" onclick="homeTextModels('${q1(esc(m.name))}')" title="${ttA('home.to_text_models_title')}">${tt('home.to_text_models')}</button></div>` : ''}${m.veg_text
-    ? `<div class="count">${tt('home.veg_text')}</div>`
-    : m.m2ex ? `<div><button class="mini" id="vegBtn_${esc(m.name)}" onclick="homeVegText('${q1(esc(m.name))}')" title="${ttA('home.to_veg_text_title')}">${tt('home.to_veg_text')}</button></div>` : ''}`;
+function runsOnHtml(m, flag){
+  const title = flag === 'eop' ? ttA('home.runs_on_m2tweop_title') : ttA('home.tick_this_only_for_a_mod',{VANILLA_UNIT_LIMIT});
+  const by = m[flag] && (m.runs_by||{})[flag];
+  return `<label class="chk hcm2ex" title="${[title, by && ttA('home.runs_on_found_by', {file: by})].filter(Boolean).join('\n\n')}">
+    <input type="checkbox" ${m[flag]?'checked':''}
+      onchange="setRunsOn('${q1(esc(m.name))}','${flag}',this.checked)">
+    <b>${flag === 'eop' ? 'M2TWEOP' : 'M2EX'}</b></label>`;
+}
+/* What is done to a mod now and then, not every day: folded, so the card opens
+   on the screens people come for. */
+function homeToolsHtml(m){
+  const key = '_tools_' + m.name, open = !!HOME_REPORTS[key], name = q1(esc(m.name)), own = !m.pack;
+  const all = [
+    own && `<button onclick="homeFork('${name}')" title="${ttA('home.fork_title')}">${tt('home.fork')}</button>`,
+    own && `<button onclick="ulOpen('${name}')" title="${ttA('unitlib.open_title')}">${tt('unitlib.open')}</button>`,
+    own && betaOn() && `<button onclick="ssOpen('${name}')" title="${ttA('home.stretch_note')}">${tt('home.stretch')}</button>`,
+    own && betaOn() && `<button onclick="tdOpen('${name}')" title="${ttA('home.testudo_note')}">${tt('home.testudo')}</button>`,
+    m.m2ex && !m.text_models && `<button onclick="homeTextModels('${name}')" title="${ttA('home.to_text_models_title')}">${tt('home.to_text_models')}</button>`,
+    m.m2ex && !m.veg_text && `<button id="vegBtn_${esc(m.name)}" onclick="homeVegText('${name}')" title="${ttA('home.to_veg_text_title')}">${tt('home.to_veg_text')}</button>`,
+    m.text_models && `<div class="count" title="${ttA('home.text_models_title')}">${tt('home.text_models')}</div>`,
+    m.veg_text && `<div class="count">${tt('home.veg_text')}</div>`].filter(Boolean);
+  return all.length ? `<div><button class="hctoggle" onclick="homeToggle('${q1(esc(key))}')">${tt('home.tools', {open: open ? '▾' : '▸'})}</button>
+    ${open ? `<div class="hctools">${all.join('')}</div>` : ''}</div>` : '';
 }
 /* Vegetation only the game can decode: M2EX is started on the mod with
    --util.vegetation_decompile (vegtext.py), the player reaches the main
@@ -289,20 +299,20 @@ async function homeTextModels(name){
   toast(ttN('home.to_text_models_done', r.models), 7000);
   if(typeof renderHome === 'function' && state.mode === 'home') renderHome();
 }
-async function homeSetM2ex(name, on){
-  const r = await api.post('/api/m2ex', {mod:name, on:!!on});
+async function setRunsOn(name, flag, on){
+  const r = await api.post('/api/m2ex', {mod:name, flag, on:!!on});
   if(r.error){ toast('✗ ' + r.error, 5000); return; }
   const m = (state.mods||[]).find(x => x.name === name);
-  if(m) m.m2ex = !!r.m2ex;
+  if(m){ m.m2ex = !!r.m2ex; m.eop = !!r.eop; }
   // the mark decides what every editor reports about this mod, so what is
   // already loaded from it is out of date
   if(state.src === name || state.dst === name){
     state.data = state.destData = null;
     state.tr = state.an = state.fac = state.mf = state.bld = null;
   }
-  toast(on ? tt('home.is_marked_as_m2ex_its_engine',{name})
-           : tt('home.is_no_longer_marked_as_m2ex',{name}), 4500);
-  renderHome();
+  toast(flag === 'eop' ? (on ? tt('home.is_marked_as_m2tweop',{name}) : tt('home.is_no_longer_marked_as_m2tweop',{name}))
+    : on ? tt('home.is_marked_as_m2ex_its_engine',{name}) : tt('home.is_no_longer_marked_as_m2ex',{name}), 4500);
+  if(state.mode === 'home') renderHome();
 }
 
 /* 96e7: a new mod folder from this one, its unchanged files hard links. The

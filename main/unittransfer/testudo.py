@@ -40,7 +40,7 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 
 from . import (animkit, animloose, animpack, animslot, casanim, config, edu as edu_mod, educeil, gamepack,
-               luascan, mesh, meshwrite, modeldb, scriptcompat, skelslots, testudomotion as motion)
+               luascan, mesh, meshwrite, modeldb, modflags, scriptcompat, skelslots, testudomotion as motion)
 from . import i18n as _i18n
 
 MODES = ("vanilla", "eop_new", "eop_wall", "ex")
@@ -315,7 +315,7 @@ def overview(mod) -> dict:
         facs = dict(mod.faction_names)
     except (OSError, ValueError):
         facs = {}
-    return {"units": units, "game": "ex" if _ex_exes(mod) else "eop" if script else "plain", "ex_engine": ex, "ex_words": by_word, "eop": script is not None, "packs": bool(packs and packs.anims and packs.skels), "last": last_job(mod), "faction_names": facs, "name_ex": name_ex(mod),
+    return {"units": units, "game": "ex" if modflags.is_m2ex(mod) else "eop" if modflags.is_eop(mod) else "plain", "ex_engine": ex, "ex_words": by_word, "eop": script is not None, "packs": bool(packs and packs.anims and packs.skels), "last": last_job(mod), "faction_names": facs, "name_ex": name_ex(mod),
             "missiles": numbers, "rules": rules_now(mod), "used": ways, "count": len(mod.edu.units), "most_units": educeil.MAX_UNITS}
 
 

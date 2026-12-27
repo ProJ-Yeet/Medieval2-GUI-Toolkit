@@ -193,7 +193,9 @@ def _mod_picture(mod) -> str:
             rows.append(f"{label:<13}unreadable: {e}")
     try:
         from . import modflags
-        rows.append(f"M2EX         {'yes' if modflags.is_m2ex(mod) else 'no'}")
+        for label, is_on, flag in (("M2TWEOP", modflags.is_eop, "eop"), ("M2EX", modflags.is_m2ex, "m2ex")):
+            on, by = is_on(mod), modflags.found(mod)[flag]
+            rows.append(f"{label:<13}{'yes' if on else 'no'}{f' (found by {by})' if on and by else ' (set by hand)' if on != bool(by) else ''}")
     except Exception:                                        # noqa: BLE001
         pass
     return "\n".join(rows)

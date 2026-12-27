@@ -15,6 +15,23 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-27: what a mod runs on is found, and has two ticks
+
+The user: "have the tool autodetect if a mod is using eop or m2ex and switch on the toggle also there should be
+two checkmarks as a mod can have eop, ex or eop+ex".
+
+- `modflags.found` goes by what lies there. **M2TWEOP**: `M2TWEOP_GUI.exe`, `M2TWEOPLibrary.dll` or an `eopData`
+  folder in the mod. **M2EX**: a `data/descr_*_ex.txt` or `.xml` (the original's six archives hold none), a `.bat`
+  of the mod or the game folder that starts M2EX with it, or a game folder with an M2EX and no original.
+- A tick set by hand stands against that and is the only thing stored; set back to what is found, nothing is.
+- With both, M2EX counts: its engine has no limits, so the limit findings stay off.
+- The testudo window, a report and a mod made from another go by the same two.
+- The card on Home is tidier with it (the user: "a bit congested and a bit of an eyesore"): both ticks on one line,
+  the screens in three even columns with symbols of one size, and the jobs of now and then (a new mod from it, keep its
+  units, widen settlements, testudo, the two M2EX conversions) folded under *Tools* (`homeToolsHtml`).
+- On the installed mods: Divide and Conquer in Steam is M2TWEOP, its copy beside M2EX both, Big_Map and the four
+  Kingdoms campaigns there M2EX. Suite: `test_modflags`.
+
 ## 2026-12-27: Discord, three for the building editor
 
 All three from hyruleanknight, in the building editor, English and the seven started languages.

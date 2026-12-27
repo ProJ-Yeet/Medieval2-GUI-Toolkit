@@ -6,8 +6,8 @@ session's write-up goes to the top of `STATE_ARCHIVE.md`. `tests/test_docs.py` h
 this file under 100 lines.
 
 ## Next up
-No release for now (the user, 2026-12-26). When there is one, #23, #24, #25, the Discord
-suggestions and two people with blank 3D views are waiting for it (*Blank 3D views*, `ROADMAP.md`).
+The release, a v2.6 (the user, 2026-12-27), with an experimental exe of the toolkit. Waiting for it: #23, #24, #25, the
+Discord suggestions and two people with blank 3D views (*Blank 3D views*, `ROADMAP.md`).
 
 ## Uncut since v2.5.6
 Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest).
@@ -26,8 +26,7 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
   as the file is read; the errors are translated whole; *Show me the place* on the error
   opens the file at the spot to be mended by hand (`modelspot.py`).
 - **Window sizes, 2026-12-25**: every screen and dialog fits from a small laptop or half a
-  screen to 4K, where the page is at 150% by itself until a size is picked.
-- **The page starts, 2026-12-25**: it loads again when Windows refuses one of its connections.
+  screen to 4K (there at 150% by itself). It loads again when Windows refuses one of its connections.
 - **Discord, 2026-12-26**: every list of units shows them all (they stopped at 400, which hid
   `no_custom` units); *Battle settlements* gives a faction another's towns and castles
   (`settlefaction.py`); PBR maps for M2EX in Armory Studio's bake (`armpbr.py`). Both seen in M2EX.
@@ -63,6 +62,7 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 - **Skeleton kits, 2026-12-27** (149m, n), for everyone: a kit fights by its own attacks and defends.
   It kept its base's, so *Relentless, no blocking* (since v2.5.0) closed the original game in the
   first fight; kits made so far are put right by themselves. What a skeleton needs was tried in battles.
+- **What a mod runs on, 2026-12-27**: M2TWEOP, M2EX or both, found by itself, two ticks on its card (`modflags.found`).
 - **Discord, 2026-12-27**, buildings: the picture in `construction`, a line's name, a tier added or removed, the lines shown for construction bonuses.
 
 ## Phase status

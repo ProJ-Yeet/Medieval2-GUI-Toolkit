@@ -29,7 +29,7 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 | `config.py` | Persistent settings + transfer log for the Unit Transfer tool |
 | `logutil.py` | Logging for the Unit Transfer server |
 | `i18n.py` | The interface language (Phase 88) |
-| `modflags.py` | Per-mod flags |
+| `modflags.py` | Per-mod flags: whether the mod runs on **M2TWEOP**, on **M2EX**, or on both |
 | `modfork.py` | Make a new mod folder from an installed mod, or from the plain game |
 | `modfiles.py` | What one mod actually has on disk, per module - the Home page's readiness matrix |
 | `modreport.py` | Everything in a mod, by category, in one report to read or share (96e2) |

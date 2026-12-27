@@ -225,9 +225,9 @@ async function openSettings(){
         <div class="count" style="margin-bottom:8px">${tt('settings.m2ex_replaces_the_engines_hardcoded_tables',{VANILLA_FACTION_LIMIT,VANILLA_UNIT_LIMIT})}</div>
         <div class="count" style="margin-bottom:8px">${tt('settings.two_of_the_engines_ceilings_are')}</div>
         <div class="count" style="margin-bottom:8px">${tt('settings.this_is_not_the_m2tweop_setting')}</div>
-        <div class="ovrlist">${(state.mods||[]).map(m=>`<div class="ovr">
-          <label class="chk"><input type="checkbox" ${m.m2ex?'checked':''}
-            onchange="setM2exFromSettings('${q1(esc(m.name))}',this.checked)"> <code>${esc(m.name)}</code></label>
+        <div class="count" style="margin-bottom:8px">${tt('settings.runs_on_found')}</div>
+        <div class="ovrlist">${(state.mods||[]).filter(m=>m.game!=='rome').map(m=>`<div class="ovr">
+          <code>${esc(m.name)}</code> ${runsOnHtml(m,'eop')}${runsOnHtml(m,'m2ex')}
         </div>`).join('')||`<div class="count">${tt('settings.no_mods_found')}</div>`}</div>
       </fieldset>
       <fieldset><legend>${tt('settings.unit_limit_warning_500_vanilla_cap')}</legend>
@@ -312,18 +312,6 @@ async function baseEditSet(on){
   if(state.mode==='home'&&typeof renderHome==='function') renderHome();
   toast(on?tt('settings.base_edit_on'):tt('settings.base_edit_off'));
 }
-async function setM2exFromSettings(name, on){
-  const r = await api.post('/api/m2ex', {mod:name, on:!!on});
-  if(r.error){ toast('✗ ' + r.error, 5000); return; }
-  const m = (state.mods||[]).find(x => x.name === name);
-  if(m) m.m2ex = !!r.m2ex;
-  if(state.src === name || state.dst === name){
-    state.data = state.destData = null;
-    state.tr = state.an = state.fac = state.mf = state.bld = null;
-  }
-  toast(on ? tt('settings.is_marked_as_m2ex',{name}) : tt('settings.is_no_longer_marked_as_m2ex',{name}));
-}
-
 /* ---------- M2TWEOP unit folders (per mod) ---------- */
 const eopSelMod=()=>{const s=document.getElementById('eopModSel');return s?s.value:'';};
 async function eopApi(body){
