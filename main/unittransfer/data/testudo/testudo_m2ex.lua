@@ -41,7 +41,7 @@ local function buttons()
         sides = sides and un:hasBattleProperty(unitBattleProperties.fireAtWill)
     end
     over("toggle_special_ability", formed and "testudo_on" or "testudo_off")
-    over("toggle_fire_at_will", sides and "sides_on" or "sides_off")
+    if formed then over("toggle_fire_at_will", sides and "sides_on" or "sides_off") end      -- there is none out of it
 end
 
 local old, told = draw, false
