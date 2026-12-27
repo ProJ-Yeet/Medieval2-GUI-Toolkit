@@ -640,7 +640,7 @@ check("a level with no factions clause is a warning", "tree.no_factions" in code
 t = buildings.tree_check(edb_of(block("forge", ["a", "b"])))
 check("a clean file reports nothing", not t["findings"])
 check("  and still lists its rules, so a silent validator is not a missing one",
-      len(t["rules"]) == len(buildings.EDB_RULES) == 13)
+      len(t["rules"]) == len(buildings.EDB_RULES) == 14)
 check("  and the four refusals travel with it", len(t["refused"]) == 4)
 check("every rule has a source", all(r["source"] for r in t["rules"]))
 check("every severity is one mapcheck knows",

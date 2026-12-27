@@ -680,42 +680,6 @@
   "eng.maphelpers.at_a_port": [
    "port_verb"
   ],
-  "eng.campstrat.fort_line_does_not_read_as": [
-   "culture"
-  ],
-  "eng.campstrat.fort_line_words_not_read": [
-   "culture"
-  ],
-  "eng.stratobj.fort_faction_ends_the_line": [
-   "faction"
-  ],
-  "eng.mountedit.driver_reads_as": [
-   "model"
-  ],
-  "ak.start_poses_title": [
-   "turn"
-  ],
-  "ak.handles_bones_title": [
-   "turn"
-  ],
-  "ak.hint": [
-   "turn"
-  ],
-  "ak.hint_handle": [
-   "turn"
-  ],
-  "ak.hint_ring": [
-   "turn"
-  ],
-  "ak.weapon_fixed": [
-   "turn"
-  ],
-  "ak.hint_look": [
-   "turn"
-  ],
-  "ak.bones_note": [
-   "turn"
-  ],
   "home.testudo": [
    "unit"
   ],
@@ -763,6 +727,42 @@
   ],
   "eng.testudo.other_body": [
    "bone"
+  ],
+  "eng.campstrat.fort_line_does_not_read_as": [
+   "culture"
+  ],
+  "eng.campstrat.fort_line_words_not_read": [
+   "culture"
+  ],
+  "eng.stratobj.fort_faction_ends_the_line": [
+   "faction"
+  ],
+  "eng.mountedit.driver_reads_as": [
+   "model"
+  ],
+  "ak.start_poses_title": [
+   "turn"
+  ],
+  "ak.handles_bones_title": [
+   "turn"
+  ],
+  "ak.hint": [
+   "turn"
+  ],
+  "ak.hint_handle": [
+   "turn"
+  ],
+  "ak.hint_ring": [
+   "turn"
+  ],
+  "ak.weapon_fixed": [
+   "turn"
+  ],
+  "ak.hint_look": [
+   "turn"
+  ],
+  "ak.bones_note": [
+   "turn"
   ],
   "testudo.runs_vanilla": [
    "wall"
@@ -16324,5 +16324,37 @@
  "testudo.step_script": "Script'in kendisi.",
  "testudo.copy": "Kopyala",
  "testudo.copied": "Kopyalandı.",
- "eng.testudo.no_words": "bu oyun klasöründeki M2EX testudo2, testudo3 ve testudoside özelliklerini okuyamıyor"
+ "eng.testudo.no_words": "bu oyun klasöründeki M2EX testudo2, testudo3 ve testudoside özelliklerini okuyamıyor",
+ "buildings.title_help": "Tüm bina hattının oyunda görünen adı. text/export_buildings.txt dosyasında {key} olarak yazılır.",
+ "buildings.no_title": "Bu bina hattının adı yok. Bir ad girin; {key} olarak kaydedilir.",
+ "buildings.tier_add": "＋ Kademe ekle…",
+ "buildings.tier_add_help": "Bu hatta, mevcut kademelerden birini kopyalayarak ya da boş olarak yeni bir seviye ekleyin",
+ "buildings.tier_remove": "Bu kademeyi kaldır…",
+ "buildings.tier_remove_help": "Seçili seviyeyi bu hattan kaldırın. Kampanya başlangıcı, bir script ya da başka bir bina hâlâ bu kademeyi adlandırıyorsa kaldırılamaz.",
+ "buildings.tier_title": "{line} hattında yeni kademe",
+ "buildings.tier_copy": "Şuradan kopyala",
+ "buildings.tier_empty": "hiçbir şey, boş kademe",
+ "buildings.tier_after": "Şundan sonra gelir",
+ "buildings.tier_first": "hiçbir şey, ilk kademe",
+ "buildings.tier_link": "Yükseltme zincirine ekle",
+ "buildings.tier_empty_note": "Boş kademe henüz asker yetiştirmez ve bonus vermez. Kimlerin inşa edebileceği yanındaki kademeden alınır; bunun için sade kartlar çizilir.",
+ "buildings.tier_go": "Kademe ekle",
+ "buildings.tier_added": "Eklendi: {name}",
+ "buildings.cap_no_effect": "etkisiz",
+ "buildings.cap_no_effect_help": "Oyun bunu okur ama bir şey yapmaz.",
+ "buildings.cap_display_only": "yalnızca görüntüleme",
+ "buildings.cap_display_only_help": "Tek başına etkisi yoktur. Oyun bunun için yalnızca bir metin satırı gösterir: bu modda “{label}”, her puan için %{per}.",
+ "buildings.cap_not_shown": "oyunda gösterilmez",
+ "buildings.cap_not_shown_help": "Çalışır, ancak orijinal oyun bunun için bir metin satırı göstermez. Modlar bunu {keyword} ile farklı ifade ederek gösterir.",
+ "buildings.shown_keep": "İnşaat bonuslarını oyunda göster",
+ "buildings.shown_keep_help": "Orijinal oyun inşaat bonusu için bir metin satırı göstermez. Modlar, kendi başına etkisi olmayan iki özellikle gösterir: maliyet için taxable_income_bonus, süre için population_loyalty_bonus; puan başına %5. Bu açıkken bonuslarla birlikte bu satırlar da eklenir, değiştirilir ve kaldırılır. Bonuslar farklıysa en büyüğü gösterilir.",
+ "buildings.shown_here_reads": "Önce bunları text/strat.txt içinde yeniden yazın; yoksa oyun başka bir metin gösterir. Bu modda şöyle görünür:",
+ "buildings.shown_out_of_step": "Oyundaki metin henüz uyuşmuyor:",
+ "buildings.shown_says": "şimdi “{now}” yazıyor, şöyle olmalı: “{want}”",
+ "buildings.shown_missing": "“{want}” yazan bir satır yok",
+ "buildings.shown_fill": "Bunları düzelt",
+ "eng.buildings.tier_moves_saves": "Kayıtlı bir kampanya binayı hattaki yerine göre hatırlar. Bu değişiklikten önceki kayıtlarda sonrasındaki kademeler bir basamak kayar. Yeni bir kampanya başlatın.",
+ "eng.buildings.tier_is_the_last": "{name}, {line} hattındaki tek seviyedir. Bunun yerine binayı silin.",
+ "eng.buildings.has_no_title": "{name} kendi adına sahip değil: text/export_buildings.txt içinde {key} eksik ya da boş. Binayı açıp en üste bir ad yazın.",
+ "buildings.tier_copy_note": "Kopya aynı maliyete, gereksinimlere, devşirme birimlerine, bonuslara, açıklamalara ve görsellere sahiptir. Eklendikten sonra bunları burada değiştirin."
 }

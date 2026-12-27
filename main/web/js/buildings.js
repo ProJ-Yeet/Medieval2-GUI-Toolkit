@@ -472,7 +472,7 @@ function bldLevelLabel(i){
    text hands back a detail payload of exactly this shape, and the boxes have to
    come from that rather than from the file. */
 function bldWorkFrom(d){
-  const work={levels:d.levels.map(lv=>({
+  const work={title:d.title||'',levels:d.levels.map(lv=>({
       name:lv.name, settlement:lv.settlement, requires:lv.requires,
       conds:JSON.parse(JSON.stringify(lv.conditions||[])), condEdited:false,
       scalars:Object.assign({},lv.scalars), upgrades:lv.upgrades.slice(),
@@ -680,7 +680,11 @@ function renderBuildingEditor(){
     <div class="ehead">
       <img style="width:74px;height:60px" onerror="iconRetry(this)"
         src="${bldIcon(d.levels[d.levels.length-1].name,'small')}">
-      <div><div class="nm">${esc(d.label)}</div>
+      <div><div class="nm"><input id="bldTitle" value="${esc(b.work.title)}" placeholder="${esc(d.name)}"
+          title="${ttA('buildings.title_help',{key:`{${d.name}_name}`})}" oninput="bldTitleSet(this.value)"
+          style="font:inherit;width:min(340px,100%);padding:3px 7px"></div>
+        <div class="w-warn" id="bldNoTitle" style="font-size:12px" ${b.work.title.trim()?'hidden':''}
+          >${tt('buildings.no_title',{key:esc(`{${d.name}_name}`)})}</div>
         <div class="count"><code>${esc(d.name)}</code> ${ttN('buildings.settlement_levels',d.levels.length,{settlement:romeMod()?'':esc(BLD_SETTLE_LABEL[d.settlement]||d.settlement),convert_to:d.convert_to?` ${tt('buildings.converts_to_name',{name:esc(d.convert_to)})}`:'',religion:d.religion?` ${tt('buildings.religion_name',{name:esc(d.religion)})}`:''}).replace('·  ·','·')}</div>
         <div class="count">${tt('buildings.defined_in_data_export_descr_buildings',{plugins:d.plugins.length?tt('buildings.plugin_s',{plugins_n:d.plugins.length,x:esc(d.plugins.map(p=>p.name).join(', '))}):''})}</div></div>
       <span id="bldVarBtn">${bldVarBtnHtml()}</span>
@@ -690,7 +694,11 @@ function renderBuildingEditor(){
         <img loading="lazy" onerror="iconRetry(this)" src="${bldIcon(l.name,'small')}" alt="">
         <div class="t" title="${esc(bldLevelLabel(i))} (${esc(l.name)})">${esc(bldLevelLabel(i))}</div>
         <div class="n">${tt('buildings.units',{n:l.capabilities.filter(c=>c.pool).length})}</div>
-      </div>`).join('')}</div>
+      </div>`).join('')}
+      <div style="display:flex;flex-direction:column;gap:6px;justify-content:center;flex:0 0 auto">
+        <button onclick="bldTierOpen()" title="${ttA('buildings.tier_add_help')}">${tt('buildings.tier_add')}</button>
+        <button class="danger" onclick="bldTierDropOpen()" ${d.levels.length<2?'disabled':''}
+          title="${ttA('buildings.tier_remove_help')}">${tt('buildings.tier_remove')}</button></div></div>
     <div class="cvsplit${b.cv?'':' off'}" style="padding:0 14px">
       <div id="bldGui"><div class="mbody" id="bldBody" style="padding:0"></div></div>
       ${b.cv?`<div id="bldCodeCol" style="padding-top:12px">${cvHtml(b.cv)}</div>`:''}
@@ -727,6 +735,13 @@ function bldVarBtnHtml(){
     title="${ttA('buildings.put_this_building_beside_its_half',{settlement:esc(b.d.settlement==='city'?'castle':'city')})}">
     ${tt('buildings.compare_city_castle',{gaps:gaps?` <span class="badge warn">${gaps}</span>`:''})}</button>`;
 }
+// The whole line's name: one key in the text file, and the box is in the header,
+// which typing never repaints.
+function bldTitleSet(v){
+  state.bld.work.title=v;
+  document.getElementById('bldNoTitle').hidden=!!v.trim();
+  bldDirtyNote();
+}
 function bldPickLevel(i){
   const b=state.bld; b.lvl=i; b.plan=null;
   // the ticks belong to the level they were made on - every row here is a
@@ -754,6 +769,9 @@ function bldRenderBody(lv,orig){
      the form is rebuilt from when the panel closes. So there is nothing to do
      here, and doing nothing is correct rather than merely safe. */
   if(!body)return;
+  // a dialog that covered the form hands its markup back, and markup forgets what was typed
+  const title=document.getElementById('bldTitle');
+  if(title&&title.value!==b.work.title)title.value=b.work.title;
   const scroll=body.scrollTop;
   // The pool and capability lists are scrollers of their OWN inside the body, so
   // putting the body back where it was is not enough: ticking a unit two hundred
@@ -834,6 +852,7 @@ function bldRenderBody(lv,orig){
         <button onclick="bldAddCap()">${tt('buildings.add_capability')}</button></h4>
       <div class="caplist" id="bldCaps">${plain.length?plain.map(bldCapRow).join('')
         :`<div class="caprow"><span class="count">${tt('common.none_3')}</span></div>`}</div>
+      <div id="bldShown">${bldShownHtml(lv)}</div>
       ${lv.fcaps.length?`<div class="bnote">${tt('buildings.rows_marked_faction_live_in_this')} `
         +`${tt('buildings.faction_capability_block_so_they_apply')}</div>`:''}</div>
 
@@ -1635,7 +1654,7 @@ function bldCapOptions(current){
     return `<optgroup label="${esc(g)}">${rows.map(x=>
       `<option value="${esc(x.keyword)}" ${x.keyword===current?'selected':''}
         title="${esc(x.help||'')}">${esc(x.keyword)}${
-        x.range?` (${esc(x.range)})`:''}</option>`).join('')}</optgroup>`;
+        x.range?` (${esc(x.range)})`:''}${(m=>m?` · ${esc(m.text)}`:'')(x.keyword!==current&&bldCapMark(x.keyword))}</option>`).join('')}</optgroup>`;
   }).join('');
   // a keyword this mod uses that our list has never heard of stays selectable
   return out+(known.includes(current)?''
@@ -1658,10 +1677,104 @@ function bldCapRow(c){
       ${bldGateChip(c.conds)}
       <button class="reqbtn" onclick="bldEditClause('cap',${i})">✎</button>
     </div>
+    ${(m=>m?`<span class="badge" title="${esc(m.help)}">${esc(m.text)}</span>`:'')(bldCapMark(c.keyword))}
     ${c.faction?`<span class="badge">${tt('common.faction_2')}</span>`:''}
     <button class="x" title="${ttA('buildings.add_a_capability_directly_under_this')}" onclick="bldInsertBelow(${i})">＋</button>
     <button class="x ${c.del?'':'danger'}" onclick="bldToggleDel(${i})">${c.del?'↺':'🗑'}</button>
     </div>`;
+}
+
+/* ---- what the game prints for construction bonuses ----
+   The original game applies construction_cost_bonus_* and construction_time_bonus_*
+   and prints no line for either. It prints taxable_income_bonus and
+   population_loyalty_bonus, which do nothing in it, so mods reword those two in
+   text/strat.txt and give them the bonus's figure (`buildings.SHOWN_CAPS`). M2EX
+   prints the bonuses by themselves (`own`), so nothing is kept in step there.
+
+   A group is the bonuses of one kind under one condition; its printed line says
+   the largest of them. Only a group an edit changed is touched. */
+const bldShownPairs=()=>((state.bld.ov||{}).shown_caps||[]).filter(p=>!p.own);
+const bldShownOn=()=>state.bld.capSync!=null?state.bld.capSync:bldShownPairs().some(p=>p.used);
+const bldCapMeta=kw=>((state.bld.ov||{}).capabilities||[]).find(x=>x.keyword===kw)||{};
+function bldCapMark(kw){
+  if(bldCapMeta(kw).no_effect)return {text:tt('buildings.cap_no_effect'),help:tt('buildings.cap_no_effect_help')};
+  for(const p of (state.bld.ov||{}).shown_caps||[]){
+    if(kw===p.keyword)return p.own&&p.per===1?null:{text:tt('buildings.cap_display_only'),
+      help:tt('buildings.cap_display_only_help',{label:p.label||kw,per:p.per})};
+    if(!p.own&&kw.startsWith(p.prefix))return {text:tt('buildings.cap_not_shown'),
+      help:tt('buildings.cap_not_shown_help',{keyword:p.keyword})};
+  }
+  return null;
+}
+function bldCapGroups(lv){
+  const out={};
+  bldShownPairs().forEach(p=>[lv.caps,lv.fcaps].forEach((arr,w)=>arr.forEach(c=>{
+    const v=+c.value;
+    if(c.del||c.pool||!(v>0)||!c.keyword.startsWith(p.prefix)||bldCapMeta(c.keyword).no_effect)return;
+    const key=bldClauseText(c.conds),id=[w,p.keyword,key].join('|');
+    const g=out[id]||(out[id]={p,arr,key,max:0});
+    g.max=Math.max(g.max,v); g.last=c;
+  })));
+  return out;
+}
+const bldShownWant=g=>String(Math.max(1,Math.round(g.max/g.p.per)));
+function bldShownRow(g){
+  const rows=g.arr.filter(c=>c.keyword===g.p.keyword&&bldClauseText(c.conds)===g.key);
+  return rows.find(c=>!c.del)||rows[0];
+}
+// `typing` is a keystroke in a value box: it may change the figure on a row that
+// is there, never add or drop a row under the caret.
+function bldShownSet(g,typing){
+  const row=bldShownRow(g),want=bldShownWant(g);
+  if(!row){
+    if(!typing)g.arr.splice(g.arr.indexOf(g.last)+1,0,{line:null,keyword:g.p.keyword,args:'',
+      requires:g.last.requires,conds:JSON.parse(JSON.stringify(g.last.conds||[])),condEdited:g.last.condEdited,
+      bonus:true,value:want,pool:null,comment:'',faction:g.last.faction,del:false});
+    return;
+  }
+  if(!typing)row.del=false;
+  if(row.value===want)return;
+  row.value=want; row.bonus=true;
+  if(!typing)return;
+  const el=document.querySelector(`#bldBody [data-cap="${bldCapList().indexOf(row)}"] [data-val]`);
+  if(el){ el.value=want; el.dispatchEvent(new Event('input')); }
+}
+// Make a change to the capability rows, and give the lines the game prints the new figures.
+function bldCapEdit(change,typing){
+  const lv=state.bld.work.levels[state.bld.lvl];
+  if(!bldShownOn())change();
+  else{
+    const was=bldCapGroups(lv); change(); const now=bldCapGroups(lv);
+    for(const id of Object.keys(now))if((was[id]||{}).max!==now[id].max)bldShownSet(now[id],typing);
+    if(!typing)for(const id of Object.keys(was))if(!now[id]){
+      const row=bldShownRow(was[id]); if(!row)continue;
+      if(row.line==null)was[id].arr.splice(was[id].arr.indexOf(row),1); else row.del=true;
+    }
+  }
+  const box=typing&&document.getElementById('bldShown');
+  if(box)box.innerHTML=bldShownHtml(lv);
+}
+const bldShownStale=lv=>Object.values(bldCapGroups(lv)).filter(g=>{
+  const row=bldShownRow(g); return !row||row.del||row.value!==bldShownWant(g);});
+function bldShownHtml(lv){
+  const groups=Object.values(bldCapGroups(lv));
+  if(!groups.length)return '';
+  const on=bldShownOn(),stale=bldShownStale(lv);
+  const pairs=[...new Set(groups.map(g=>g.p))];
+  const says=(p,v)=>`${p.label||p.keyword} ${v*p.per}%`;
+  return `<div class="bnote"><label class="chk"><input type="checkbox" ${on?'checked':''}
+      onchange="bldShownToggle(this.checked)"> ${tt('buildings.shown_keep')}</label>
+    ${qm(tt('buildings.shown_keep_help'),tt('buildings.shown_keep'))}
+    ${on?'':docPoints(tt('buildings.shown_here_reads'),pairs.map(p=>`<code>${esc(p.tag)}</code>: ${esc(p.label||'-')}`))}
+    ${on&&stale.length?docPoints(tt('buildings.shown_out_of_step'),stale.map(g=>{
+        const row=bldShownRow(g),want=esc(says(g.p,+bldShownWant(g)));
+        return row&&!row.del?tt('buildings.shown_says',{now:esc(says(g.p,+row.value||0)),want}):tt('buildings.shown_missing',{want});}))
+      +`<button onclick="bldShownFill()">${tt('buildings.shown_fill')}</button>`:''}</div>`;
+}
+function bldShownToggle(on){ state.bld.capSync=on; bldTouched(); }
+function bldShownFill(){
+  bldShownStale(state.bld.work.levels[state.bld.lvl]).forEach(g=>bldShownSet(g));
+  bldTouched();
 }
 
 /* ---- order (Phase 51) ----
@@ -1754,13 +1867,15 @@ function bldWireOrder(){
   });
 }
 function bldToggleDel(i){
-  const c=bldCapList()[i]; c.del=!c.del;
-  // a row that was only ever added by this dialog just goes away
-  if(c.del&&c.line==null){
-    const lv=state.bld.work.levels[state.bld.lvl];
-    const from=c.faction?lv.fcaps:lv.caps;
-    from.splice(from.indexOf(c),1);
-  }
+  bldCapEdit(()=>{
+    const c=bldCapList()[i]; c.del=!c.del;
+    // a row that was only ever added by this dialog just goes away
+    if(c.del&&c.line==null){
+      const lv=state.bld.work.levels[state.bld.lvl];
+      const from=c.faction?lv.fcaps:lv.caps;
+      from.splice(from.indexOf(c),1);
+    }
+  });
   bldTouched();
 }
 function bldTouched(){
@@ -1836,7 +1951,7 @@ function bldWire(){
         mark(el,diff()); rowMark(); bldDirtyNote();};});
     const kw=row.querySelector('[data-kw]');
     if(kw){ mark(kw,!was||kw.value!==was.keyword);
-      kw.onchange=()=>{c.keyword=kw.value;bldTouched();}; }
+      kw.onchange=()=>{bldCapEdit(()=>{c.keyword=kw.value;});bldTouched();}; }
     const bo=row.querySelector('[data-bonus]');
     if(bo){ mark(bo,!was||bo.checked!==!!was.bonus);
       bo.onchange=()=>{c.bonus=bo.checked;mark(bo,!was||bo.checked!==!!was.bonus);
@@ -1844,7 +1959,7 @@ function bldWire(){
     const val=row.querySelector('[data-val]');
     if(val){ const diff=()=>!was||val.value.trim()!==String(was.value==null?'':was.value);
       mark(val,diff());
-      val.oninput=()=>{c.value=val.value.trim();mark(val,diff());rowMark();bldDirtyNote();}; }
+      val.oninput=()=>{bldCapEdit(()=>{c.value=val.value.trim();},true);mark(val,diff());rowMark();bldDirtyNote();}; }
     rowMark();
   });
   wireNumBoxes(body);
@@ -2036,8 +2151,8 @@ function bldClauseApply(){
     // two spaces before `requires`, the way the real entries are written
     lv.upgrades[i]=bldUpgName(lv.upgrades[i])+(clause?'  requires '+clause:'');
   }else{
-    c.host.conds=c.conds; c.host.condEdited=true;
-    c.host.requires=bldClauseText(c.conds);
+    const set=()=>{c.host.conds=c.conds; c.host.condEdited=true; c.host.requires=bldClauseText(c.conds);};
+    if(c.kind==='cap')bldCapEdit(set); else set();
   }
   // …and the same on the way out - rebuilt from state, and not a building edit:
   // these pools are saved by the unit editor, through its own payload.
@@ -4014,8 +4129,9 @@ async function backToBuilding(){
 /* ---- preview / save ---- */
 function bldPayload(){
   const b=state.bld;
-  const origLevels=JSON.parse(b.orig).levels;
-  return {mod:b.mod,line:b.line,fix_ownership:!romeMod()&&b.fixOwnership!==false,
+  const orig=JSON.parse(b.orig),origLevels=orig.levels;
+  return {mod:b.mod,line:b.line,
+    ...(b.work.title!==orig.title?{line_label:b.work.title}:{}),fix_ownership:!romeMod()&&b.fixOwnership!==false,
     // A line hand-edited as text replaces its whole block, and the boxes then
     // apply on top of it. Sent from the first hand edit onwards even if the text
     // has since been typed back to what the file says: the capability rows now
@@ -4076,6 +4192,7 @@ async function bldPreview(){
     box.innerHTML=bldPlanHtml(b.plan,false);
   }catch(e){ box.innerHTML=`<div class="mbody w-bad">${esc(errText(e))}</div>`; }
 }
+// `fold` '' is a plan that is all its dialog has to show, so it is never folded
 function bldPlanHtml(p,stale,fold='bld.probe'){
   if(p.error)return `<div class="sum"><div class="srow bad"><span class="sicon">✕</span>
     <span class="stext">${esc(p.error)}</span></div></div>`;
@@ -4095,7 +4212,7 @@ function bldPlanHtml(p,stale,fold='bld.probe'){
   // folded like the lists above it, with what it found counted on the heading
   const tally=[[(p.changes||[]).length,'buildings.change_count'],[(p.warnings||[]).length,'buildings.warning_count'],
     [(p.errors||[]).length,'buildings.error_count']].filter(([n])=>n).map(([n,id])=>ttN(id,n));
-  return `<div class="bsec ${foldCls(fold)}" data-fold="${fold}" style="margin-top:14px"><h4>${tt('buildings.probe',{tally:tally.length?` <span class="count">${tally.join(' · ')}</span>`:'',stale:stale?` <span class="w-warn">${tt('buildings.out_of_date_edited_since')}</span>`:''})}</h4>
+  return `<div class="bsec ${fold&&foldCls(fold)}" ${fold&&'data-fold='+fold} style="margin-top:14px"><h4>${tt('buildings.probe',{tally:tally.length?` <span class="count">${tally.join(' · ')}</span>`:'',stale:stale?` <span class="w-warn">${tt('buildings.out_of_date_edited_since')}</span>`:''})}</h4>
     <div class="sum">${rows.join('')}
       ${files.length?`<div class="srow shead" style="margin-top:6px"><span class="sicon">→</span>
         <span class="stext">${tt('buildings.writes',{x:files.map(f=>`<code>${esc(f)}</code>`)
@@ -4473,6 +4590,125 @@ async function bldArtApply(){
   bldArtCancel();
   imgBust();
   toast(r.summary||tt('buildings.art_done'));
+}
+
+/* ---- one tier more, or one less ----
+   Its own plan and its own save, like a new tree: the server puts the level into
+   the `levels` line, the chain and the numbers the castle twin counts tiers by,
+   copies the texts and the pictures, and takes a level out only when nothing
+   else names it. The form shows what is on disk, so unsaved edits go first. */
+function bldStashEditor(){
+  const b=state.bld;
+  if(!b.stash){ b.stashScroll=stashPlace(); b.stash=document.getElementById('modal').innerHTML; }
+}
+function bldTierOpen(){
+  const b=state.bld;
+  if(bldDirty()&&!confirm(tt('buildings.close_without_saving_your_building_changes')))return;
+  const at=b.d.levels[b.lvl].name;
+  // alternatives (no level upgrades into another) are not strung into a chain
+  b.tier={copy:at,after:at,name:'',label:'',link:b.d.levels.length<2||b.d.levels.some(l=>l.upgrades.length),plan:null};
+  bldStashEditor(); bldTierName(); bldTierPaint();
+}
+// the source's name with the next free number, until one is typed
+function bldTierName(){
+  const b=state.bld,t=b.tier;
+  if(t.typed)return;
+  const taken=new Set((b.ov.lines||[]).flatMap(l=>[l.name,...l.levels]));
+  const base=(t.copy||t.after||b.line).replace(/_\d+$/,'');
+  let n=2; while(taken.has(`${base}_${n}`))n++;
+  t.name=`${base}_${n}`;
+}
+function bldTierSet(key,v){
+  const t=state.bld.tier; t[key]=v; t.plan=null;
+  if(key==='copy'&&v)t.after=v;
+  bldTierName(); bldTierPaint();
+}
+// typing repaints nothing but the placeholder that follows the name
+function bldTierType(key,v){
+  const t=state.bld.tier; t[key]=v; t.plan=null;
+  if(key==='name'){ t.typed=true; document.getElementById('tierLabel').placeholder=bldNtDefaultLabel(v); }
+  document.getElementById('tierPlan').innerHTML='';
+}
+function bldTierPaint(){
+  const b=state.bld,t=b.tier;
+  const opts=(cur,blank)=>`<option value="">${blank}</option>`+b.d.levels.map((l,i)=>
+    `<option value="${esc(l.name)}" ${l.name===cur?'selected':''}>${esc(bldLevelLabel(i))} (${esc(l.name)})</option>`).join('');
+  document.getElementById('modal').innerHTML=`<h2>${tt('buildings.tier_title',{line:esc(b.d.label)})}</h2>
+    <div class="mbody">
+      <div class="brow">
+        <label style="flex:1 1 220px">${tt('buildings.tier_copy')}
+          <select onchange="bldTierSet('copy',this.value)">${opts(t.copy,tt('buildings.tier_empty'))}</select></label>
+        <label style="flex:1 1 220px">${tt('buildings.tier_after')}
+          <select onchange="bldTierSet('after',this.value)">${opts(t.after,tt('buildings.tier_first'))}</select></label>
+      </div>
+      <div class="brow">
+        <label style="flex:1 1 220px">${tt('buildings.code_name')}
+          <input value="${esc(t.name)}" oninput="bldTierType('name',this.value)"></label>
+        <label style="flex:1 1 220px">${tt('buildings.shown_as')}
+          <input id="tierLabel" value="${esc(t.label)}" placeholder="${esc(bldNtDefaultLabel(t.name))}"
+            oninput="bldTierType('label',this.value)"></label>
+      </div>
+      <label class="chk"><input type="checkbox" ${t.link?'checked':''} onchange="bldTierSet('link',this.checked)">
+        ${tt('buildings.tier_link')}</label>
+      <div class="bnote">${tt(t.copy?'buildings.tier_copy_note':'buildings.tier_empty_note')}</div>
+      <div id="tierPlan">${t.plan?bldPlanHtml(t.plan,false,''):''}</div>
+    </div>
+    <div class="foot">
+      <button onclick="state.bld.tier=null;bldPickCancel()">${tt('buildings.back')}</button>
+      <button onclick="bldTierRun('plan')">${tt('common.probe')}</button>
+      <button class="primary" onclick="bldTierRun('apply')">${tt('buildings.tier_go')}</button>
+    </div>`;
+}
+async function bldTierRun(what){
+  const b=state.bld,t=b.tier; if(!t||t.busy)return;
+  t.busy=true;
+  const body={mod:b.mod,line:b.line,add_level:{name:t.name.trim(),label:t.label.trim(),copy:t.copy,after:t.after,link:t.link}};
+  if(what==='apply')body.clear_strings_bin=clearBinOn();
+  try{
+    const r=await api.post('/api/buildings/'+what,body);
+    if(what==='plan'||r.error){
+      t.plan=r.plan||r;
+      document.getElementById('tierPlan').innerHTML=bldPlanHtml(t.plan,false,'');
+      if(r.error)toast(r.error,6000);
+      return;
+    }
+    await bldTierDone(tt('buildings.tier_added',{name:t.name.trim()}),
+      t.after?b.d.levels.findIndex(l=>l.name===t.after)+1:0);
+  }catch(e){ toast(errText(e),6000); }
+  finally{ t.busy=false; }
+}
+async function bldTierDropOpen(){
+  const b=state.bld,name=b.d.levels[b.lvl].name;
+  if(bldDirty()&&!confirm(tt('buildings.close_without_saving_your_building_changes')))return;
+  toast(tt('common.working_out_what_would_change'));
+  let p;
+  try{ p=await api.post('/api/buildings/plan',{mod:b.mod,line:b.line,remove_level:name}); }
+  catch(e){ return toast(errText(e),6000); }
+  bldStashEditor();
+  const bad=(p.errors||[]).length;
+  document.getElementById('modal').innerHTML=`<h2>${tt('buildings.delete_title',{line:esc(name)})}</h2>
+    <div class="mbody">${bldPlanHtml(p,false,'')}</div>
+    <div class="foot">
+      <button onclick="bldPickCancel()">${tt('buildings.back')}</button>
+      ${bad?'':`<button class="danger" onclick="bldTierDropGo('${q1(esc(name))}')">${tt('buildings.delete_go')}</button>`}
+    </div>`;
+}
+async function bldTierDropGo(name){
+  const b=state.bld;
+  try{
+    const r=await api.post('/api/buildings/apply',{mod:b.mod,line:b.line,remove_level:name});
+    if(r.error)return toast(r.error,6000);
+    await bldTierDone(tt('buildings.delete_done',{line:name}),Math.max(0,b.lvl-1));
+  }catch(e){ toast(errText(e),6000); }
+}
+async function bldTierDone(said,at){
+  const b=state.bld;
+  toast(said); activity(said,b.line);
+  b.tier=null; b.stash=null; b.stashScroll=null;
+  await loadBuildings(true);
+  _bldFiltersFor='';
+  render();
+  await openBuilding(b.line,true,at);
 }
 
 /* ---- deleting a whole building line ----

@@ -1215,6 +1215,42 @@
   "eng.maphelpers.at_a_port": [
    "port_verb"
   ],
+  "testudo.way_vanilla": [
+   "wall"
+  ],
+  "testudo.way_vanilla_note": [
+   "wall"
+  ],
+  "testudo.way_eop_new_note": [
+   "turn"
+  ],
+  "testudo.way_eop_wall": [
+   "wall"
+  ],
+  "testudo.sides_title": [
+   "turn"
+  ],
+  "testudo.arrows_fixed": [
+   "wall"
+  ],
+  "testudo.arrows_spear": [
+   "wall"
+  ],
+  "testudo.arrows_wall": [
+   "wall"
+  ],
+  "testudo.num_phalanx_missiles": [
+   "wall"
+  ],
+  "testudo.num_shield_wall_missiles": [
+   "wall"
+  ],
+  "testudo.drag": [
+   "turn"
+  ],
+  "eng.testudo.no_battle_txt": [
+   "battle"
+  ],
   "eng.campstrat.fort_line_words_not_read": [
    "culture"
   ],
@@ -1259,42 +1295,6 @@
   ],
   "ak.bones_note": [
    "turn"
-  ],
-  "testudo.way_vanilla": [
-   "wall"
-  ],
-  "testudo.way_vanilla_note": [
-   "wall"
-  ],
-  "testudo.way_eop_new_note": [
-   "turn"
-  ],
-  "testudo.way_eop_wall": [
-   "wall"
-  ],
-  "testudo.sides_title": [
-   "turn"
-  ],
-  "testudo.arrows_fixed": [
-   "wall"
-  ],
-  "testudo.arrows_spear": [
-   "wall"
-  ],
-  "testudo.arrows_wall": [
-   "wall"
-  ],
-  "testudo.num_phalanx_missiles": [
-   "wall"
-  ],
-  "testudo.num_shield_wall_missiles": [
-   "wall"
-  ],
-  "testudo.drag": [
-   "turn"
-  ],
-  "eng.testudo.no_battle_txt": [
-   "battle"
   ],
   "home.testudo_note": [
    "wall"
@@ -16859,5 +16859,37 @@
  "testudo.step_script": "Das Skript selbst.",
  "testudo.copy": "Kopieren",
  "testudo.copied": "Kopiert.",
- "eng.testudo.no_words": "das M2EX in diesem Spielordner kann testudo2, testudo3 und testudoside nicht lesen"
+ "eng.testudo.no_words": "das M2EX in diesem Spielordner kann testudo2, testudo3 und testudoside nicht lesen",
+ "buildings.title_help": "Der Name der gesamten Gebäudelinie, wie ihn das Spiel anzeigt. In text/export_buildings.txt als {key} eingetragen.",
+ "buildings.no_title": "Diese Gebäudelinie hat keinen Namen. Geben Sie einen ein. Er wird als {key} gespeichert.",
+ "buildings.tier_add": "＋ Ausbaustufe hinzufügen…",
+ "buildings.tier_add_help": "Eine weitere Ausbaustufe in diese Gebäudelinie einfügen, kopiert aus einer ihrer Ausbaustufen oder leer",
+ "buildings.tier_remove": "Diese Ausbaustufe entfernen…",
+ "buildings.tier_remove_help": "Die ausgewählte Stufe aus dieser Gebäudelinie entfernen. Nicht möglich, solange der Kampagnenstart, ein Skript oder ein anderes Gebäude sie noch aufführt.",
+ "buildings.tier_title": "Neue Ausbaustufe in {line}",
+ "buildings.tier_copy": "Kopieren von",
+ "buildings.tier_empty": "nichts, eine leere Ausbaustufe",
+ "buildings.tier_after": "Folgt auf",
+ "buildings.tier_first": "nichts, sie ist die erste",
+ "buildings.tier_link": "Als Teil der Aufrüstungskette festlegen",
+ "buildings.tier_copy_note": "Die Kopie hat dieselben Kosten, Voraussetzungen, rekrutierten Einheiten, Boni, Beschreibungen und Bilder. Ändern Sie sie hier, sobald sie hinzugefügt wurde.",
+ "buildings.tier_empty_note": "Eine leere Ausbaustufe rekrutiert und gewährt noch nichts. Wer sie bauen darf, wird von der benachbarten Ausbaustufe übernommen. Für sie werden einfache Karten gezeichnet.",
+ "buildings.tier_go": "Ausbaustufe hinzufügen",
+ "buildings.cap_no_effect": "ohne Wirkung",
+ "buildings.cap_no_effect_help": "Das Spiel liest diesen Eintrag und tut nichts damit.",
+ "buildings.cap_display_only": "nur Anzeige",
+ "buildings.cap_display_only_help": "Hat keine eigene Wirkung. Das Spiel gibt dafür nur eine Textzeile aus, in diesem Mod „{label}“, {per}% pro Punkt.",
+ "buildings.cap_not_shown": "im Spiel nicht angezeigt",
+ "buildings.cap_not_shown_help": "Das funktioniert, aber das Originalspiel gibt dafür keine Textzeile aus. Mods zeigen es mit {keyword} an, dessen Text sie umformulieren.",
+ "buildings.shown_keep": "Bauboni im Spiel anzeigen",
+ "buildings.shown_keep_help": "Das Originalspiel gibt für einen Baubonus keine Textzeile aus. Mods zeigen ihn mit zwei Fähigkeiten an, die selbst nichts bewirken: taxable_income_bonus für die Kosten und population_loyalty_bonus für die Dauer, 5% pro Punkt. Ist diese Option aktiviert, werden diese Zeilen zusammen mit den Boni hinzugefügt, geändert und entfernt. Bei unterschiedlichen Boni wird der größte angezeigt.",
+ "buildings.shown_here_reads": "Formulieren Sie diese zuerst in text/strat.txt um, sonst zeigt das Spiel einen anderen Text an. In diesem Mod lauten sie:",
+ "buildings.shown_out_of_step": "Im Spiel noch nicht korrekt:",
+ "buildings.shown_says": "Dort steht „{now}“, sollte aber „{want}“ heißen",
+ "buildings.shown_missing": "Keine Textzeile lautet „{want}“",
+ "buildings.shown_fill": "Diese Einträge korrigieren",
+ "eng.buildings.tier_moves_saves": "Ein gespeicherter Kampagnenstand merkt sich ein Gebäude anhand seiner Position in der Gebäudelinie. In früheren Spielständen sind die nachfolgenden Ausbaustufen deshalb um eine Position verschoben. Starten Sie eine neue Kampagne.",
+ "eng.buildings.tier_is_the_last": "{name} ist die einzige Stufe von {line}. Löschen Sie stattdessen das Gebäude.",
+ "eng.buildings.has_no_title": "{name} hat keinen eigenen Namen: {key} fehlt in text/export_buildings.txt oder ist leer. Öffnen Sie das Gebäude und geben Sie oben einen Namen ein.",
+ "buildings.tier_added": "Hinzufügen abgeschlossen: {name}"
 }

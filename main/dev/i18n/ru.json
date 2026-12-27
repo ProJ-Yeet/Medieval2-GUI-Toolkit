@@ -1416,48 +1416,6 @@
   "eng.maphelpers.at_a_port": [
    "port_verb"
   ],
-  "eng.campstrat.fort_line_words_not_read": [
-   "culture"
-  ],
-  "eng.stratobj.fort_faction_ends_the_line": [
-   "faction"
-  ],
-  "eng.mountedit.driver_reads_as": [
-   "model"
-  ],
-  "eng.modeldb.name_past_end": [
-   "character"
-  ],
-  "eng.modeldb.name_runs_off": [
-   "character"
-  ],
-  "eng.modeldb.name_mid_word": [
-   "character"
-  ],
-  "ak.start_poses_title": [
-   "turn"
-  ],
-  "ak.handles_bones_title": [
-   "turn"
-  ],
-  "ak.hint": [
-   "turn"
-  ],
-  "ak.hint_handle": [
-   "turn"
-  ],
-  "ak.hint_ring": [
-   "turn"
-  ],
-  "ak.weapon_fixed": [
-   "turn"
-  ],
-  "ak.hint_look": [
-   "turn"
-  ],
-  "ak.bones_note": [
-   "turn"
-  ],
   "testudo.how": [
    "battle"
   ],
@@ -1487,8 +1445,50 @@
    "battle",
    "entry"
   ],
+  "eng.campstrat.fort_line_words_not_read": [
+   "culture"
+  ],
+  "eng.stratobj.fort_faction_ends_the_line": [
+   "faction"
+  ],
+  "eng.mountedit.driver_reads_as": [
+   "model"
+  ],
+  "eng.modeldb.name_past_end": [
+   "character"
+  ],
+  "eng.modeldb.name_runs_off": [
+   "character"
+  ],
+  "eng.modeldb.name_mid_word": [
+   "character"
+  ],
   "testudo.way_vanilla_note": [
    "wall"
+  ],
+  "ak.start_poses_title": [
+   "turn"
+  ],
+  "ak.handles_bones_title": [
+   "turn"
+  ],
+  "ak.hint": [
+   "turn"
+  ],
+  "ak.hint_handle": [
+   "turn"
+  ],
+  "ak.hint_ring": [
+   "turn"
+  ],
+  "ak.weapon_fixed": [
+   "turn"
+  ],
+  "ak.hint_look": [
+   "turn"
+  ],
+  "ak.bones_note": [
+   "turn"
   ],
   "home.testudo_note": [
    "wall"
@@ -17901,5 +17901,37 @@
  "testudo.copy": "Копировать",
  "testudo.copied": "Скопировано.",
  "testudo.step_second": "Второй элемент на время построения. В нём есть Стена копий для анимаций упора. При нажатии кнопки скрипт переключает отряд на этот элемент и обратно. Нанимать его нельзя.",
- "eng.testudo.no_words": "установленный в этой папке игры M2EX не может прочитать testudo2, testudo3 и testudoside"
+ "eng.testudo.no_words": "установленный в этой папке игры M2EX не может прочитать testudo2, testudo3 и testudoside",
+ "buildings.title_help": "Название всей линейки зданий, как его показывает игра. Записывается как {key} в text/export_buildings.txt.",
+ "buildings.no_title": "У этой линейки зданий нет названия. Введите его: оно сохранится как {key}.",
+ "buildings.tier_add": "＋ Добавить ступень…",
+ "buildings.tier_remove": "Удалить эту ступень…",
+ "buildings.tier_title": "Новая ступень в линейке {line}",
+ "buildings.tier_copy": "Скопировать из",
+ "buildings.tier_empty": "ниоткуда, пустая ступень",
+ "buildings.tier_after": "После",
+ "buildings.tier_first": "ничего нет, это первая ступень",
+ "buildings.tier_link": "Включить в цепочку улучшений",
+ "buildings.tier_copy_note": "Копия сохранит ту же стоимость, требования, набор войск, бонусы, описания и изображения. Измените их здесь после добавления.",
+ "buildings.tier_empty_note": "Пустая ступень пока не даёт бонусов и не позволяет набирать войска. Кто может её строить, определяется по соседней ступени. Для неё будут нарисованы простые карточки.",
+ "buildings.tier_go": "Добавить ступень",
+ "buildings.tier_added": "Добавлено: {name}",
+ "buildings.cap_no_effect": "не влияет",
+ "buildings.cap_no_effect_help": "Игра читает это, но ничего с этим не делает.",
+ "buildings.cap_display_only": "только для отображения",
+ "buildings.cap_display_only_help": "Сам по себе ничего не даёт. Игра лишь выводит для него строку: в этом моде «{label}», {per}% за каждый балл.",
+ "buildings.cap_not_shown": "в игре не отображается",
+ "buildings.cap_not_shown_help": "Это работает, но оригинальная игра не выводит для этого строку. Моды показывают это перефразированной строкой с {keyword}.",
+ "buildings.shown_keep": "Показывать в игре бонусы за строительство",
+ "buildings.shown_keep_help": "Оригинальная игра не выводит строку для бонуса за строительство. Моды показывают его с помощью двух свойств, сами по себе не дающих эффекта: taxable_income_bonus для стоимости и population_loyalty_bonus для срока, по 5% за балл. Если включено, эти строки добавляются, изменяются и удаляются вместе с бонусами. Если бонусы различаются, показывается больший.",
+ "buildings.shown_here_reads": "Сначала перефразируйте эти строки в text/strat.txt, иначе игра выведет другое. В этом моде они выглядят так:",
+ "buildings.shown_out_of_step": "В игре пока неверно:",
+ "buildings.shown_says": "сейчас выводится «{now}», а должно быть «{want}»",
+ "buildings.shown_missing": "нет строки «{want}»",
+ "buildings.shown_fill": "Исправить",
+ "eng.buildings.tier_moves_saves": "В сохранённой кампании здание запоминается по месту в линейке. Поэтому в старых сохранениях ступени после него сдвинутся на одну. Начните новую кампанию.",
+ "eng.buildings.has_no_title": "У {name} нет собственного названия: {key} отсутствует или пуст в text/export_buildings.txt. Откройте здание и введите его вверху.",
+ "buildings.tier_add_help": "Добавить в линейку ещё один уровень: копию одного из её уровней или пустой",
+ "buildings.tier_remove_help": "Убрать выбранный уровень из линейки. Это невозможно, пока на него ссылаются начало кампании, скрипт или другое здание.",
+ "eng.buildings.tier_is_the_last": "{name}: единственный уровень в линейке {line}. Удалите здание целиком."
 }

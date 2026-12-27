@@ -169,6 +169,8 @@ every module in [MODULES.md](MODULES.md).
 - `buildings.py`, `images.py` - **before writing a building's picture.** A level has three per culture:
   small, `_constructed`, and the small one again in `buildings/construction/`, which the game reads from
   there only. `icon_stem(culture, level, "construction")` names it.
+- `buildings.py` - **before changing the order or number of a line's levels.** Other lines count them: a
+  level's `convert_to` in a line that converts into this one is a number from 0 (`_shift_convert_to`).
 - `animview.py` - **before reading or writing where a weapon's bone is.** What its action keys is not
   where the game puts it: `weapon_place` says where, and with `keep` what to key. Its turns are plain.
 - `web/js/akcore.js` - **before reading `AK.pose` into a key.** The pose on the screen has the links and

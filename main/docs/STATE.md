@@ -63,7 +63,7 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 - **Skeleton kits, 2026-12-27** (149m, n), for everyone: a kit fights by its own attacks and defends.
   It kept its base's, so *Relentless, no blocking* (since v2.5.0) closed the original game in the
   first fight; kits made so far are put right by themselves. What a skeleton needs was tried in battles.
-- **Discord, 2026-12-27**: a building's small picture is written to `buildings/construction` too.
+- **Discord, 2026-12-27**, buildings: the picture in `construction`, a line's name, a tier added or removed, the lines shown for construction bonuses.
 
 ## Phase status
 | Phase | Status | Note |

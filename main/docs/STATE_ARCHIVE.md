@@ -15,6 +15,32 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-27: Discord, three for the building editor
+
+All three from hyruleanknight, in the building editor, English and the seven started languages.
+
+*The line's name.* The game takes one key for a whole line, `{<line>_name}`, with no culture forms; it is a
+box at the top of the editor now. Ten lines in Divide and Conquer and three in Big_Map have none: the
+editor says so, and so does the tree check (`tree.no_title`).
+
+*A tier added or removed* (`plan_add_level`, `plan_remove_level`; `test_building_tiers.py`). A copy brings
+the level's block as written, its texts for each culture and faction (`{grand_lodge_turks}` is one) and its
+pictures, all in one Undo. What had to stay in step: the `levels` line, the upgrades of the tier before, and
+the numbers another line's `convert_to` gives, which count this line's tiers from 0 (Big_Map's castles into
+its cities). A tier put in the middle shifts what older saves point at, and the preview says so. Removing is
+refused while a line about buildings names the tier; a level can be called `castle` or `market`, so a bare
+word elsewhere does not count. The search behind this and *Delete building* asks for the plain word first:
+the pattern alone took 4 s on Divide and Conquer.
+
+*Dummy capabilities.* The report was right, and it is the mod's doing: the original game prints no line for any
+`construction_*_bonus_*`. It prints `taxable_income_bonus` (1% a point) and `population_loyalty_bonus` (5% a
+point) and does nothing with them, and Divide and Conquer reworded those two in `text/strat.txt`. So the
+editor marks which are display only and which are not shown, and keeps the two in step with the bonuses:
+by itself where the mod already pairs them (`shown_caps`, `used`), by a tick elsewhere, with what the mod's
+text says now, since in a mod that never reworded them the line would read "Tax income bonus". M2EX prints
+the bonuses by themselves and raises tax by `taxable_income_bonus`, so a mod marked for it gets none of
+this. Not seen in the game: the reporter sees DaC's lines there, and nothing else was tried.
+
 ## 2026-12-27: Discord, the picture in the construction folder; the keyframe editor in beta
 
 hyruleanknight: *Copy art to other cultures* wrote a level's small and constructed pictures and not the

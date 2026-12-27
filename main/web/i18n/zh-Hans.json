@@ -987,6 +987,51 @@
   "campaint.carve_title": [
    "port_verb"
   ],
+  "home.testudo_note": [
+   "wall"
+  ],
+  "testudo.way_vanilla": [
+   "wall"
+  ],
+  "testudo.way_vanilla_note": [
+   "wall"
+  ],
+  "testudo.way_eop_wall": [
+   "wall"
+  ],
+  "testudo.sides_title": [
+   "turn"
+  ],
+  "testudo.num_phalanx_missiles": [
+   "wall"
+  ],
+  "testudo.num_shield_wall_missiles": [
+   "wall"
+  ],
+  "testudo.drag": [
+   "turn"
+  ],
+  "testudo.seen_dwarf": [
+   "bone"
+  ],
+  "eng.testudo.no_battle_txt": [
+   "battle"
+  ],
+  "eng.testudo.other_body": [
+   "bone"
+  ],
+  "testudo.way_eop_new_note": [
+   "turn"
+  ],
+  "testudo.arrows_fixed": [
+   "wall"
+  ],
+  "testudo.arrows_spear": [
+   "wall"
+  ],
+  "testudo.arrows_wall": [
+   "wall"
+  ],
   "eng.campstrat.fort_line_does_not_read_as": [
    "culture"
   ],
@@ -1044,51 +1089,6 @@
   ],
   "ak.bones_note": [
    "turn"
-  ],
-  "home.testudo_note": [
-   "wall"
-  ],
-  "testudo.way_vanilla": [
-   "wall"
-  ],
-  "testudo.way_vanilla_note": [
-   "wall"
-  ],
-  "testudo.way_eop_wall": [
-   "wall"
-  ],
-  "testudo.sides_title": [
-   "turn"
-  ],
-  "testudo.num_phalanx_missiles": [
-   "wall"
-  ],
-  "testudo.num_shield_wall_missiles": [
-   "wall"
-  ],
-  "testudo.drag": [
-   "turn"
-  ],
-  "testudo.seen_dwarf": [
-   "bone"
-  ],
-  "eng.testudo.no_battle_txt": [
-   "battle"
-  ],
-  "eng.testudo.other_body": [
-   "bone"
-  ],
-  "testudo.way_eop_new_note": [
-   "turn"
-  ],
-  "testudo.arrows_fixed": [
-   "wall"
-  ],
-  "testudo.arrows_spear": [
-   "wall"
-  ],
-  "testudo.arrows_wall": [
-   "wall"
   ],
   "testudo.runs_vanilla": [
    "wall"
@@ -16144,5 +16144,37 @@
  "testudo.copy": "复制",
  "testudo.copied": "已复制。",
  "testudo.own_no_title": "该阵型会替代游戏中的长矛墙或盾墙。优点：兵种文件中不需要第二个条目。缺点：没有额外士气、加成或恐惧效果，AI 也不会利用它来抵挡弓箭手的箭矢。",
- "eng.testudo.no_words": "此游戏文件夹中的 M2EX 无法读取 testudo2、testudo3 和 testudoside"
+ "eng.testudo.no_words": "此游戏文件夹中的 M2EX 无法读取 testudo2、testudo3 和 testudoside",
+ "buildings.title_help": "整条建筑线的名称，游戏中也会这样显示。在 text/export_buildings.txt 中写作 {key}。",
+ "buildings.no_title": "这条建筑线没有名称。请输入名称，保存为 {key}。",
+ "buildings.tier_add": "＋ 添加层级…",
+ "buildings.tier_add_help": "在这条建筑线中添加一个等级，可从现有等级复制或留空",
+ "buildings.tier_remove": "移除此层级…",
+ "buildings.tier_remove_help": "从这条建筑线中移除所选等级。如果战役开局、脚本或其他建筑仍引用它，则无法移除。",
+ "buildings.tier_title": "在 {line} 中新增层级",
+ "buildings.tier_copy": "复制自",
+ "buildings.tier_empty": "无，留空层级",
+ "buildings.tier_after": "接在此层级之后",
+ "buildings.tier_first": "无，作为第一个层级",
+ "buildings.tier_link": "将其加入升级链",
+ "buildings.tier_copy_note": "复制的层级会保留相同的费用、需求、招募单位、加成、描述和图片。添加后可在此修改。",
+ "buildings.tier_empty_note": "空层级暂时无法招募单位或提供任何效果。可建造该层级的条件取自相邻层级，并会为其绘制简单的卡片。",
+ "buildings.tier_go": "添加层级",
+ "buildings.tier_added": "已添加 {name}",
+ "buildings.cap_no_effect": "无效果",
+ "buildings.cap_no_effect_help": "游戏会读取此项，但不会产生任何效果。",
+ "buildings.cap_display_only": "仅显示",
+ "buildings.cap_display_only_help": "此项本身没有效果。游戏只会为它显示一行文字，在本模组中为“{label}”，每点 {per}%。",
+ "buildings.cap_not_shown": "游戏中不显示",
+ "buildings.cap_not_shown_help": "此项有效，但原版游戏不会在建筑说明中显示对应文字。模组会用 {keyword} 显示，文字经过改写。",
+ "buildings.shown_keep": "在游戏中显示建造加成",
+ "buildings.shown_keep_help": "原版游戏不会在建筑说明中显示建造加成。模组用两个本身无效果的能力显示它们：taxable_income_bonus 表示费用，population_loyalty_bonus 表示时间，每点 5%。启用后，这些条目会随加成一起添加、修改和移除。加成不同时，显示最大值。",
+ "buildings.shown_here_reads": "请先在 text/strat.txt 中改写这些文字，否则游戏中的显示会不同。本模组中显示为：",
+ "buildings.shown_out_of_step": "游戏中的文字尚未对应：",
+ "buildings.shown_says": "当前显示“{now}”，应为“{want}”",
+ "buildings.shown_missing": "没有一行显示“{want}”",
+ "buildings.shown_fill": "修正这些文字",
+ "eng.buildings.tier_moves_saves": "存档会按建筑在建筑线中的位置记录建筑，因此旧存档中的后续层级位置都会偏一位。请开始新战役。",
+ "eng.buildings.tier_is_the_last": "{name} 是 {line} 中唯一的等级。请改为删除该建筑。",
+ "eng.buildings.has_no_title": "{name} 没有自己的名称：text/export_buildings.txt 中缺少 {key} 或其内容为空。请打开该建筑并在顶部输入名称。"
 }

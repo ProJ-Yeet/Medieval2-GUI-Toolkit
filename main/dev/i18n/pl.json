@@ -1107,6 +1107,24 @@
   "eng.maphelpers.at_a_port": [
    "port_verb"
   ],
+  "testudo.way_eop_new_note": [
+   "turn"
+  ],
+  "testudo.sides_title": [
+   "turn"
+  ],
+  "testudo.drag": [
+   "turn"
+  ],
+  "testudo.seen_dwarf": [
+   "bone"
+  ],
+  "eng.testudo.no_battle_txt": [
+   "battle"
+  ],
+  "eng.testudo.other_body": [
+   "bone"
+  ],
   "eng.campstrat.fort_line_words_not_read": [
    "culture"
   ],
@@ -1124,6 +1142,9 @@
   ],
   "eng.modeldb.name_mid_word": [
    "character"
+  ],
+  "testudo.way_vanilla_note": [
+   "wall"
   ],
   "ak.start_poses_title": [
    "turn"
@@ -1148,27 +1169,6 @@
   ],
   "ak.bones_note": [
    "turn"
-  ],
-  "testudo.way_eop_new_note": [
-   "turn"
-  ],
-  "testudo.sides_title": [
-   "turn"
-  ],
-  "testudo.drag": [
-   "turn"
-  ],
-  "testudo.seen_dwarf": [
-   "bone"
-  ],
-  "eng.testudo.no_battle_txt": [
-   "battle"
-  ],
-  "eng.testudo.other_body": [
-   "bone"
-  ],
-  "testudo.way_vanilla_note": [
-   "wall"
   ],
   "home.testudo_note": [
    "wall"
@@ -17741,5 +17741,37 @@
  "testudo.step_script": "Sam skrypt.",
  "testudo.copy": "Kopiuj",
  "testudo.copied": "Skopiowano.",
- "eng.testudo.no_words": "program M2EX w tym folderze gry nie może odczytać testudo2, testudo3 i testudoside"
+ "eng.testudo.no_words": "program M2EX w tym folderze gry nie może odczytać testudo2, testudo3 i testudoside",
+ "buildings.title_help": "Nazwa całej linii budynków, wyświetlana przez grę. Zapisana jako {key} w text/export_buildings.txt.",
+ "buildings.no_title": "Ta linia budynków nie ma nazwy. Wpisz ją. Zostanie zapisana jako {key}.",
+ "buildings.tier_add": "＋ Dodaj tier…",
+ "buildings.tier_remove": "Usuń ten tier…",
+ "buildings.tier_remove_help": "Usuń wybrany poziom z tej linii. Nie można tego zrobić, gdy wskazuje go początek kampanii, skrypt lub inny budynek.",
+ "buildings.tier_title": "Nowy tier w linii {line}",
+ "buildings.tier_copy": "Kopiuj z",
+ "buildings.tier_empty": "niczego, pusty tier",
+ "buildings.tier_after": "Po",
+ "buildings.tier_first": "niczym, to pierwszy",
+ "buildings.tier_link": "Dołącz do łańcucha ulepszeń",
+ "buildings.tier_copy_note": "Kopia ma ten sam koszt, wymagania, rekrutowane jednostki, premie, opisy i obrazki. Po dodaniu możesz je tutaj zmienić.",
+ "buildings.tier_empty_note": "Pusty tier na razie niczego nie rekrutuje ani nie daje. Wymagania budowy przejmuje z sąsiedniego tieru, a dla niego rysowane są zwykłe karty.",
+ "buildings.tier_go": "Dodaj tier",
+ "buildings.tier_added": "Dodano {name}",
+ "buildings.cap_no_effect": "bez efektu",
+ "buildings.cap_no_effect_help": "Gra odczytuje tę wartość, ale nic z nią nie robi.",
+ "buildings.cap_display_only": "tylko wyświetlanie",
+ "buildings.cap_display_only_help": "Nie ma własnego efektu. Gra wyświetla tylko linię z tą wartością. W tym modzie: „{label}”, {per}% za punkt.",
+ "buildings.cap_not_shown": "niewyświetlane w grze",
+ "buildings.cap_not_shown_help": "Ta wartość działa, ale oryginalna gra nie wyświetla dla niej żadnej linii. Mody pokazują ją pod {keyword}, po zmianie tekstu.",
+ "buildings.shown_keep": "Pokazuj premie do budowy w grze",
+ "buildings.shown_keep_help": "Oryginalna gra nie wyświetla linii dla premii do budowy. Mody pokazują je za pomocą dwóch możliwości, które same nie mają efektu: taxable_income_bonus dla kosztu i population_loyalty_bonus dla czasu, 5% za punkt. Po włączeniu tej opcji te wiersze są dodawane, zmieniane i usuwane razem z premiami. Gdy premie się różnią, wyświetlana jest najwyższa.",
+ "buildings.shown_here_reads": "Najpierw zmień tekst tych linii w text/strat.txt, inaczej gra wyświetli coś innego. W tym modzie brzmią tak:",
+ "buildings.shown_out_of_step": "Jeszcze nie zgadza się w grze:",
+ "buildings.shown_says": "jest „{now}”, a powinno być „{want}”",
+ "buildings.shown_missing": "brak linii „{want}”",
+ "buildings.shown_fill": "Popraw te linie",
+ "eng.buildings.tier_moves_saves": "Zapisana kampania rozpoznaje budynek po jego miejscu w linii, więc w starszych zapisach kolejne tiery przesuwają się o jedno miejsce. Rozpocznij nową kampanię.",
+ "eng.buildings.tier_is_the_last": "{name} to jedyny poziom w linii {line}. Zamiast tego usuń budynek.",
+ "eng.buildings.has_no_title": "{name} nie ma własnej nazwy: w text/export_buildings.txt brakuje {key} albo jego wartość jest pusta. Otwórz budynek i wpisz nazwę na górze.",
+ "buildings.tier_add_help": "Dodaj do tej linii kolejny poziom, skopiowany z jednego z jej poziomów albo pusty"
 }

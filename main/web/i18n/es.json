@@ -1324,48 +1324,6 @@
   "eng.maphelpers.at_a_port": [
    "port_verb"
   ],
-  "eng.campstrat.fort_line_words_not_read": [
-   "culture"
-  ],
-  "eng.stratobj.fort_faction_ends_the_line": [
-   "faction"
-  ],
-  "eng.mountedit.driver_reads_as": [
-   "model"
-  ],
-  "eng.modeldb.name_past_end": [
-   "character"
-  ],
-  "eng.modeldb.name_runs_off": [
-   "character"
-  ],
-  "eng.modeldb.name_mid_word": [
-   "character"
-  ],
-  "ak.start_poses_title": [
-   "turn"
-  ],
-  "ak.handles_bones_title": [
-   "turn"
-  ],
-  "ak.hint": [
-   "turn"
-  ],
-  "ak.hint_handle": [
-   "turn"
-  ],
-  "ak.hint_ring": [
-   "turn"
-  ],
-  "ak.weapon_fixed": [
-   "turn"
-  ],
-  "ak.hint_look": [
-   "turn"
-  ],
-  "ak.bones_note": [
-   "turn"
-  ],
   "testudo.way_vanilla": [
    "wall"
   ],
@@ -1407,6 +1365,48 @@
   ],
   "eng.testudo.other_body": [
    "bone"
+  ],
+  "eng.campstrat.fort_line_words_not_read": [
+   "culture"
+  ],
+  "eng.stratobj.fort_faction_ends_the_line": [
+   "faction"
+  ],
+  "eng.mountedit.driver_reads_as": [
+   "model"
+  ],
+  "eng.modeldb.name_past_end": [
+   "character"
+  ],
+  "eng.modeldb.name_runs_off": [
+   "character"
+  ],
+  "eng.modeldb.name_mid_word": [
+   "character"
+  ],
+  "ak.start_poses_title": [
+   "turn"
+  ],
+  "ak.handles_bones_title": [
+   "turn"
+  ],
+  "ak.hint": [
+   "turn"
+  ],
+  "ak.hint_handle": [
+   "turn"
+  ],
+  "ak.hint_ring": [
+   "turn"
+  ],
+  "ak.weapon_fixed": [
+   "turn"
+  ],
+  "ak.hint_look": [
+   "turn"
+  ],
+  "ak.bones_note": [
+   "turn"
   ],
   "home.testudo_note": [
    "wall"
@@ -17428,5 +17428,37 @@
  "testudo.step_script": "El script en sí.",
  "testudo.copy": "Copiar",
  "testudo.copied": "Copiado.",
- "eng.testudo.no_words": "el M2EX de esta carpeta del juego no puede leer testudo2, testudo3 y testudoside"
+ "eng.testudo.no_words": "el M2EX de esta carpeta del juego no puede leer testudo2, testudo3 y testudoside",
+ "buildings.title_help": "El nombre de toda la línea de edificios, tal como aparece en el juego. Se escribe como {key} en text/export_buildings.txt.",
+ "buildings.no_title": "Esta línea de edificios no tiene nombre. Escribe uno. Se guardará como {key}.",
+ "buildings.tier_add": "＋ Añadir grado…",
+ "buildings.tier_remove": "Quitar este grado…",
+ "buildings.tier_remove_help": "Quita el nivel seleccionado de esta línea. No se puede mientras lo mencione el inicio de campaña, un script u otro edificio.",
+ "buildings.tier_title": "Nuevo grado en {line}",
+ "buildings.tier_copy": "Copiar de",
+ "buildings.tier_empty": "nada, un grado vacío",
+ "buildings.tier_after": "Va después de",
+ "buildings.tier_first": "nada, es el primero",
+ "buildings.tier_link": "Incluirlo en la cadena de mejoras",
+ "buildings.tier_copy_note": "La copia tiene el mismo coste, requisitos, unidades que recluta, bonificaciones, descripciones e imágenes. Cámbialos aquí cuando se añada.",
+ "buildings.tier_empty_note": "Un grado vacío aún no recluta ni concede nada. Quién puede construirlo se toma del grado contiguo y se dibujan cartas sencillas para él.",
+ "buildings.tier_go": "Añadir grado",
+ "buildings.tier_added": "Añadido {name}",
+ "buildings.cap_no_effect": "sin efecto",
+ "buildings.cap_no_effect_help": "El juego lo lee y no hace nada con ello.",
+ "buildings.cap_display_only": "solo visualización",
+ "buildings.cap_display_only_help": "No tiene efecto propio. El juego solo muestra una línea de texto, en este mod «{label}», {per}% por punto.",
+ "buildings.cap_not_shown": "no se muestra en el juego",
+ "buildings.cap_not_shown_help": "Funciona, pero el juego original no muestra ninguna línea de texto para ello. Los mods lo muestran con {keyword}, con otra redacción.",
+ "buildings.shown_keep": "Mostrar en el juego las bonificaciones de construcción",
+ "buildings.shown_keep_help": "El juego original no muestra ninguna línea de texto para una bonificación de construcción. Los mods la muestran con dos capacidades que no tienen efecto propio: taxable_income_bonus para el coste y population_loyalty_bonus para la duración, 5% por punto. Si esta opción está activada, esas líneas se añaden, modifican y eliminan junto con las bonificaciones. Si las bonificaciones difieren, se muestra la mayor.",
+ "buildings.shown_here_reads": "Primero cambia la redacción en text/strat.txt o el juego mostrará otra cosa. En este mod dicen:",
+ "buildings.shown_out_of_step": "Aún no es correcto en el juego:",
+ "buildings.shown_says": "pone «{now}» y debería poner «{want}»",
+ "buildings.shown_missing": "ninguna línea de texto dice «{want}»",
+ "buildings.shown_fill": "Corrige estos textos",
+ "eng.buildings.tier_moves_saves": "Una partida guardada recuerda un edificio por su posición en la línea. Por eso, en las partidas guardadas anteriores, los grados posteriores quedan desplazados una posición. Empieza una campaña nueva.",
+ "eng.buildings.tier_is_the_last": "{name} es el único nivel de {line}. Elimina el edificio en su lugar.",
+ "eng.buildings.has_no_title": "{name} no tiene nombre propio: falta {key} en text/export_buildings.txt o está vacío. Abre el edificio y escribe un nombre arriba.",
+ "buildings.tier_add_help": "Añade otro nivel a esta línea, copiado de uno de sus niveles o vacío"
 }

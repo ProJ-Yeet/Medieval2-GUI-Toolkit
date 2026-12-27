@@ -128,7 +128,7 @@ CAP_HELP: Dict[str, str] = {
     "free_upkeep": "Supports this many militia units free of charge.",
     "happiness_bonus": "Public order through happiness, 5% per point.",
     "law_bonus": "Public order through law, 5% per point.",
-    "population_loyalty_bonus": "Population loyalty, 5% per point.",
+    "population_loyalty_bonus": "No effect of its own - the game prints its line, 5% per point, and does nothing else with it. Mods reword the line to show something else.",
     "recruitment_slots": "Extra recruitment slots in the settlement.",
     "stage_races": "Allows horse races (ceremonial sacrifices in the Americas campaign).",
     "stage_games": "Allows ceremonial dances (Americas campaign).",
@@ -164,7 +164,7 @@ CAP_HELP: Dict[str, str] = {
     "recruits_exp_bonus": "Experience bonus for every unit trained here.",
     "recruits_morale_bonus": "Morale bonus for every unit trained here.",
     "income_bonus": "Flat income bonus for the settlement.",
-    "taxable_income_bonus": "Raises the settlement's taxable income.",
+    "taxable_income_bonus": "The original game prints its line, 1% per point, and does nothing else with it; mods reword the line to show something else. M2EX also raises the settlement's tax by it.",
     "construction_cost_bonus_stone": "Stone buildings cost 1% less per point.",
     "construction_cost_bonus_wooden": "Wooden buildings cost 1% less per point.",
     "construction_time_bonus_defensive": "Defensive buildings are built faster.",
@@ -256,6 +256,19 @@ CAP_META: Dict[str, Tuple[str, str]] = {
     "weapon_naval_gunpowder": ("Weapons", "0-9"),
     "weapon_projectile": ("Weapons", "0-9"),
 }
+
+#: The original game prints no line for any ``construction_*_bonus_*``, so a
+#: building that has them looks like it does nothing. It does print these two,
+#: which have no effect of their own there, and mods reword their text in
+#: ``text/strat.txt`` to say what the construction bonuses do: Divide and
+#: Conquer's read "Building costs reduced by" and "Building times reduced by".
+#: ``per`` is what the game multiplies the value by when it prints it.
+SHOWN_CAPS = (
+    {"keyword": "taxable_income_bonus", "prefix": "construction_cost_bonus_",
+     "per": 1, "tag": "SMT_CAPABILITY_TAXABLE_INCOME_BONUS"},
+    {"keyword": "population_loyalty_bonus", "prefix": "construction_time_bonus_",
+     "per": 5, "tag": "SMT_CAPABILITY_POPULATION_LOYALTY_BONUS"},
+)
 
 #: The order the picker shows the groups in, coarsest first.
 CAP_GROUPS = ("Recruitment", "Unit upgrades", "Weapons", "Defence", "Agents",
@@ -1789,6 +1802,9 @@ class BuildingPlan:
     slots: List[dict] = field(default_factory=list)
     #: 96f: plain building cards drawn for a create, ``(rel under data/, tga bytes)``
     drawn: List[Tuple[str, bytes]] = field(default_factory=list)
+    #: A tier copied from another: its pictures under the new name, ``(rel under
+    #: data/, the file to copy)``
+    copied: List[Tuple[str, Path]] = field(default_factory=list)
     #: For an edit of the hidden_resources line: what each removal would
     #: darken, and the count against the ceiling - see :func:`plan_hidden`.
     impact: Dict = field(default_factory=dict)
@@ -1842,6 +1858,10 @@ def plan_edit(mod, body: dict) -> BuildingPlan:
         return plan_new_tree(mod, body["create"])
     if body.get("delete_line"):
         return plan_delete_tree(mod, str(body["delete_line"]))
+    if body.get("add_level"):
+        return plan_add_level(mod, str(body.get("line") or ""), body["add_level"])
+    if body.get("remove_level"):
+        return plan_remove_level(mod, str(body.get("line") or ""), str(body["remove_level"]))
     if body.get("temples"):
         t = body["temples"]
         return plan_new_tree(mod, temple_spec(mod, str(t.get("religion") or ""),
@@ -2137,12 +2157,18 @@ def tree_references(mod, bl: BuildingLine) -> List[str]:
     EDB outside the block and in every other .txt the mod ships, comments left
     out. ``file:line: text`` each.
     """
-    names = sorted({bl.name} | set(bl.levels), key=len, reverse=True)
-    word = re.compile(r"(?<![A-Za-z0-9_])(?:" + "|".join(map(re.escape, names))
-                      + r")(?![A-Za-z0-9_])", re.I)
+    return _name_hits(mod, {bl.name} | set(bl.levels), range(bl.start, bl.end))
+
+
+def _name_hits(mod, names, skip) -> List[str]:
+    """``file:line: text`` for every line of code naming one of ``names``, but
+    for the EDB's lines in ``skip``."""
+    word = re.compile(r"\b(?:" + "|".join(map(re.escape, sorted(names, key=len, reverse=True)))
+                      + r")\b", re.I | re.A)
+    plain = [n.lower() for n in names]
     hits: List[str] = []
     for i, line in enumerate(mod.edb.lines):
-        if bl.start <= i < bl.end:
+        if i in skip:
             continue
         code = _code(line)
         if code and word.search(code):
@@ -2155,7 +2181,8 @@ def tree_references(mod, bl: BuildingLine) -> List[str]:
             text = f.read_text(encoding="latin-1")
         except OSError:
             continue
-        if not word.search(text):
+        low = text.lower()                  # 20 times quicker than the pattern
+        if not any(n in low for n in plain):
             continue
         for i, line in enumerate(text.splitlines()):
             code = _code(line)
@@ -2204,6 +2231,277 @@ def plan_delete_tree(mod, name: str) -> BuildingPlan:
     return plan
 
 
+# ---------------------------------------------------------------------------
+# one tier of a line, added or taken out (Discord, 2026-12-27)
+
+
+def _levels_line_edit(edb: EdbFile, bl: BuildingLine, names: List[str]) -> LineEdit:
+    """The ``levels a b c`` line with these names, its comment kept."""
+    raw = edb.lines[bl.levels_line]
+    code, comment = _strip_comment(raw)
+    sep = ", " if "," in code else " "
+    return LineEdit(bl.levels_line, bl.levels_line + 1,
+                    _scalar_line(_indent(raw), "levels", sep.join(names), comment.strip()))
+
+
+def _upgrades_edit(lines: List[str], blk: LevelBlock, want: List[str]) -> Optional[LineEdit]:
+    """``blk``'s upgrades block saying ``want``, written in when it has none."""
+    if want == blk.upgrades:
+        return None
+    o, c = blk.upgrades_span
+    if (o, c) != (0, 0) and o < c:
+        ind = _indent(lines[o + 1]) if c > o + 1 else _indent(lines[o]) + "\t"
+        return LineEdit(o + 1, c, "".join(f"{ind}{u}\n" for u in want))
+    if (o, c) != (0, 0):
+        ind = _indent(lines[o])
+    elif blk.scalar_lines:
+        ind = _indent(lines[min(blk.scalar_lines.values())])
+    else:
+        ind = _indent(lines[blk.start]) + "\t"
+    body = f"{ind}{{\n" + "".join(f"{ind}\t{u}\n" for u in want) + f"{ind}}}\n"
+    if (o, c) != (0, 0):                        # `{ }` on one line
+        return LineEdit(o, o + 1, body)
+    return _insert_before(lines, blk.end - 1, f"{ind}upgrades\n" + body)
+
+
+def _shift_convert_to(edb: EdbFile, bl: BuildingLine, at: int, step: int,
+                      plan: BuildingPlan) -> List[LineEdit]:
+    """The lines that convert into ``bl`` name its levels by number, counted from
+    0. A tier put in at ``at`` (``step`` 1) or taken out of it (-1) moves every
+    number behind it."""
+    edits: List[LineEdit] = []
+    for other in edb.buildings:
+        if other.convert_to != bl.name:
+            continue
+        for blk in other.blocks:
+            old = blk.scalars.get("convert_to", "")
+            if not old.isdigit() or int(old) < at:
+                continue
+            new = max(0, int(old) + step)
+            if new == int(old):                 # the first tier went, the next is 0 now
+                continue
+            idx = blk.scalar_lines["convert_to"]
+            _, comment = _strip_comment(edb.lines[idx])
+            edits.append(LineEdit(idx, idx + 1, _scalar_line(
+                _indent(edb.lines[idx]), "convert_to", str(new), comment.strip())))
+            plan.changes.append(f"{other.name}/{blk.name}: convert_to {old} -> {new}")
+    return edits
+
+
+def _tier_plan(mod, name: str, action: str) -> Tuple[BuildingPlan, Optional[BuildingLine]]:
+    plan = BuildingPlan(mod=mod, line=name, log_action=action)
+    bl = mod.edb.get(name)
+    if bl is None:
+        plan.errors.append(_i18n.msg("eng.buildings.has_no_building_line_named", "{name} has no building line named {name2}", name=mod.name, name2=repr(name)))
+    return plan, bl
+
+
+def _finish_tiers(edb: EdbFile, plan: BuildingPlan, edits: List[LineEdit],
+                  names: List[str]) -> bool:
+    """Splice, and hold the result to the order asked for before it is written."""
+    text = splice(edb.lines, edits)
+    new = parse_text(text)
+    bl = new.get(plan.line)
+    if len(new.warnings) > len(edb.warnings) or bl is None or bl.levels != names \
+            or {b.name for b in bl.blocks} != set(names) \
+            or len(new.buildings) != len(edb.buildings):
+        plan.errors.append(_i18n.msg("eng.buildings.the_edit_would_produce_an_edb", "the edit would produce an EDB this tool can no longer read - refusing to write it"))
+        return False
+    plan.edb_text = text
+    return True
+
+
+def _loc_suffixes(mod) -> List[str]:
+    """What may follow a level's name in its text keys: nothing, a culture, or a
+    faction (Divide and Conquer has ``{grand_lodge_turks}``)."""
+    return [""] + list(dict.fromkeys(list(mod.cultures) + list(mod.faction_cultures)))
+
+
+def plan_add_level(mod, line: str, spec: dict) -> BuildingPlan:
+    """A new tier in an existing line, copied from one of its tiers or empty.
+
+    ``spec``::
+
+        name    the new level's code name
+        label   its shown name ('' = the code name spelled out)
+        copy    the level to copy: cost, requirements, recruits, bonuses, texts
+                and pictures ('' = an empty tier)
+        after   the level it follows ('' = first in the line)
+        link    the level before upgrades into it, and it into what that one
+                upgraded into
+
+    An empty tier takes its requirements, material and settlement size from the
+    level it stands beside.
+    """
+    plan, bl = _tier_plan(mod, line, "building-tier-add")
+    if bl is None:
+        return plan
+    edb = mod.edb
+    name = str(spec.get("name") or "").strip()
+    copy, after = str(spec.get("copy") or ""), str(spec.get("after") or "")
+    taken = edb.by_level()
+    if not name:
+        plan.errors.append(_i18n.msg("eng.buildings.every_level_needs_a_name", "every level needs a name"))
+    elif not _NAME_OK.match(name):
+        plan.errors.append(_i18n.msg("eng.buildings.level_letters_digits_and_underscores_only", "level {lname}: letters, digits and underscores only", lname=repr(name)))
+    elif name in taken:
+        plan.errors.append(_i18n.msg("eng.buildings.already_has_a_level_called_in", "{name} already has a level called {lname}, in the {owner} line - a level name is the key its text, its icons and every settlement plan use, so two of them cannot share one", name=mod.name, lname=repr(name), owner=repr(taken[name][0].name)))
+    elif edb.get(name) is not None:
+        plan.errors.append(_i18n.msg("eng.buildings.already_has_a_building_line_called", "{name} already has a building line called {name2}", name=mod.name, name2=repr(name)))
+    for lv in (copy, after):
+        if lv and (bl.level(lv) is None or lv not in bl.levels):
+            plan.errors.append(_i18n.msg("eng.buildings.has_no_level", "{name} has no level {lv}", name=line, lv=repr(lv)))
+    if plan.errors:
+        return plan
+
+    lines = edb.lines
+    at = bl.levels.index(after) + 1 if after else 0
+    names = bl.levels[:at] + [name] + bl.levels[at:]
+    before = bl.level(after) if after else None
+    edits = [_levels_line_edit(edb, bl, names)]
+    upgrades: List[str] = []
+    if spec.get("link"):
+        if before is not None:
+            upgrades = list(before.upgrades)
+            e = _upgrades_edit(lines, before, [name])
+            if e is not None:
+                edits.append(e)
+            plan.changes.append(f"{after}: upgrades {', '.join(before.upgrades) or '(none)'} -> {name}")
+        elif bl.levels:
+            upgrades = [bl.levels[0]]
+
+    src = bl.level(copy) if copy else None
+    if src is not None:
+        own = [LineEdit(src.header, src.header + 1,
+                        re.sub(r"^(\s*)\S+", lambda m: m.group(1) + name, lines[src.header]))]
+        e = _upgrades_edit(lines, src, upgrades)
+        if e is not None:
+            own.append(e)
+        for e in own:
+            e.start -= src.header
+            e.end -= src.header
+        block = splice(lines[src.header:src.end], own)
+        plan.changes.append(f"{line}: new level {name}, a copy of {copy}"
+                            f" ({len(src.recruits)} recruit pool(s))")
+    else:
+        beside = before or (bl.blocks[0] if bl.blocks else None)
+        lv = {"name": name, "requires": beside.requires if beside else "",
+              "settlement": beside.settlement if beside else ""}
+        for key in ("material", "settlement_min"):
+            if beside is not None and beside.scalars.get(key):
+                lv[key] = beside.scalars[key]
+        lv = new_tree_spec(mod, {"levels": [lv]})["levels"][0]
+        block = _level_text(lv, upgrades, _tree_indent(edb))
+        plan.changes.append(f"{line}: new empty level {name}")
+    # in the file it stands where it stands on the levels line
+    if before is not None:
+        edits.append(_insert_before(lines, before.end, block))
+    else:
+        edits.append(_insert_before(lines, bl.level(bl.levels[0]).header, block))
+    edits += _shift_convert_to(edb, bl, at, 1, plan)
+    if not _finish_tiers(edb, plan, edits, names):
+        return plan
+    if len(names) > VANILLA_MAX_LEVELS and not getattr(mod, "m2ex", False):
+        plan.warnings.append(
+            _i18n.msg("eng.buildings.levels_vanilla_stops_at_per_tree", "{levels_n} levels - vanilla stops at {VANILLA_MAX_LEVELS} per tree and crashes past it. M2TWEOP raises the ceiling and mods use that (Third Age 6's core_building is 51 deep), so this only works with EOP.", levels_n=len(names), VANILLA_MAX_LEVELS=VANILLA_MAX_LEVELS))
+    if at < len(bl.levels):
+        plan.warnings.append(_i18n.msg("eng.buildings.tier_moves_saves", "a saved campaign remembers a building by its place in the line, so in saves made before this the tiers behind it are one off. Start a new campaign."))
+
+    label = str(spec.get("label") or "").strip() or name.replace("_", " ").title()
+    text, _ = localization.read_for_edit(mod.data / LOC_REL, mod)
+    if not text.strip():
+        plan.errors.append(
+            _i18n.msg("eng.buildings.has_no_data_so_the_new", "{name} has no data/{LOC_REL}, so the new levels would have no names - and a level with no text key crashes the game. Nothing written.", name=mod.name, LOC_REL=LOC_REL))
+        plan.edb_text = ""
+        return plan
+    # each of the three keys is written even when empty: a level short of one
+    # closes the game
+    writes = {name: label, name + "_desc": "", name + "_desc_short": ""}
+    for suffix in _loc_suffixes(mod) if copy else ():
+        rec = mod.building_loc.get(loc_key(copy, suffix))
+        if rec is not None:
+            key = loc_key(name, suffix)
+            writes.update({key: label, key + "_desc": rec.descr or "",
+                           key + "_desc_short": rec.descr_short or ""})
+    plan.loc_text = stringsbin.upsert_txt(text, writes)
+    plan.changes.append(f"{name}: {len(writes)} text keys written, shown as {label!r}")
+
+    if copy:
+        vanilla = config.get_vanilla_ui_root()
+        for culture in mod.cultures:
+            for kind in ("small", "large"):
+                hit, _where = find_icon(mod, culture, copy, kind, vanilla)
+                # only the culture's own picture, not one borrowed for the screen
+                if hit is None or hit.stem.lower() != icon_stem(culture, copy, kind).lower():
+                    continue
+                pairs = [(kind, hit)]
+                if kind == "small":
+                    pairs.append(("construction", _construction_twin(mod, hit, culture, copy, vanilla)))
+                for k, path in pairs:
+                    ext = path.suffix.lower() if path.suffix.lower() in (".tga", ".dds") else ".tga"
+                    plan.copied.append((f"ui/{culture}/buildings/{icon_stem(culture, name, k)}{ext}", path))
+        if plan.copied:
+            plan.changes.append(f"+ {len(plan.copied)} building pictures copied from {copy}")
+    else:
+        spec1 = {"levels": [{"name": name, "label": label}]}
+        _plan_cards(mod, spec1, plan, [s for s in icon_slots(mod, spec1) if not s["found"]])
+    return plan
+
+
+def plan_remove_level(mod, line: str, name: str) -> BuildingPlan:
+    """Take one tier out of its line; what upgraded into it upgrades into what it
+    did. Refused, with the places listed, while the campaign start, a script or
+    a clause names it. Its texts and pictures stay, as :func:`plan_delete_tree`
+    leaves them."""
+    plan, bl = _tier_plan(mod, line, "building-tier-remove")
+    if bl is None:
+        return plan
+    edb = mod.edb
+    blk = bl.level(name)
+    if blk is None or name not in bl.levels:
+        plan.errors.append(_i18n.msg("eng.buildings.has_no_level", "{name} has no level {lv}", name=line, lv=repr(name)))
+        return plan
+    if len(bl.levels) < 2:
+        plan.errors.append(_i18n.msg("eng.buildings.tier_is_the_last", "{name} is the only level of {line}. Delete the building instead.", name=name, line=line))
+        return plan
+    # the line's own mentions are the ones rewritten below
+    skip = set(range(blk.header, blk.end)) | {bl.levels_line}
+    for b in bl.blocks:
+        skip |= set(range(b.upgrades_span[0], b.upgrades_span[1] + 1)) if b.upgrades_span != (0, 0) else set()
+    # a level may be called `castle` or `market`, words those files use for other
+    # things: only a line about buildings is one that builds or tests this level
+    about = re.compile(r"building|(?<![A-Za-z0-9_])" + re.escape(line) + r"(?![A-Za-z0-9_])", re.I)
+    hits = [h for h in _name_hits(mod, {name}, skip) if about.search(h.split(": ", 1)[1])]
+    if hits:
+        plan.errors.append(_i18n.msg("eng.buildings.delete_still_named", "{name} is still named in {n} place(s) outside its own block. Deleting it now would leave those pointing at a building that is gone, so take them out first", name=name, n=len(hits)))
+        plan.warnings += hits[:_REF_SHOWN]
+        if len(hits) > _REF_SHOWN:
+            plan.warnings.append(_i18n.msg("eng.buildings.delete_and_more", "... and {n} more", n=len(hits) - _REF_SHOWN))
+        return plan
+
+    at = bl.levels.index(name)
+    names = [n for n in bl.levels if n != name]
+    edits = [_levels_line_edit(edb, bl, names), LineEdit(blk.header, blk.end, "")]
+    plan.changes.append(f"{line}: level {name} removed, with {len(blk.recruits)} recruit pool(s)")
+    for b in bl.blocks:
+        if b is blk or name not in [upgrade_name(u) for u in b.upgrades]:
+            continue
+        have = {upgrade_name(u) for u in b.upgrades}
+        want: List[str] = []
+        for u in b.upgrades:
+            want += ([x for x in blk.upgrades if upgrade_name(x) not in have]
+                     if upgrade_name(u) == name else [u])
+        edits.append(_upgrades_edit(edb.lines, b, want))
+        plan.changes.append(f"{b.name}: upgrades {', '.join(b.upgrades)} -> {', '.join(want) or '(none)'}")
+    edits += _shift_convert_to(edb, bl, at, -1, plan)
+    if not _finish_tiers(edb, plan, edits, names):
+        return plan
+    if at < len(names):
+        plan.warnings.append(_i18n.msg("eng.buildings.tier_moves_saves", "a saved campaign remembers a building by its place in the line, so in saves made before this the tiers behind it are one off. Start a new campaign."))
+    plan.warnings.append(_i18n.msg("eng.buildings.delete_leaves_names", "its names in text/export_buildings.txt and its pictures stay; nothing reads them without the block"))
+    return plan
+
+
 def _tree_indent(edb: EdbFile) -> str:
     """One level of indentation, taken from the file being written into.
 
@@ -2220,6 +2518,27 @@ def _tree_indent(edb: EdbFile) -> str:
     return "\t"
 
 
+def _level_text(lv: dict, upgrades: List[str], indent: str) -> str:
+    """One level's block, from a filled-in row of the new-tree form."""
+    i2, i3, i4 = indent * 2, indent * 3, indent * 4
+    head = lv["name"]
+    if str(lv.get("settlement") or "").strip():
+        head += " " + str(lv["settlement"]).strip()
+    if str(lv.get("requires") or "").strip():
+        head += " requires " + str(lv["requires"]).strip()
+    out = [f"{i2}{head}\n{i2}{{\n", f"{i3}capability\n{i3}{{\n"]
+    out += [f"{i4}{str(cap).strip()}\n" for cap in lv.get("capabilities") or []]
+    out.append(f"{i3}}}\n")
+    for key in ("material", "construction", "cost", "settlement_min"):
+        val = str(lv.get(key, "")).strip()
+        if val:
+            out.append(f"{i3}{key} {val}\n")
+    out.append(f"{i3}upgrades\n{i3}{{\n")
+    out += [f"{i4}{u}\n" for u in upgrades]
+    out.append(f"{i3}}}\n{i2}}}\n")
+    return "".join(out)
+
+
 def new_tree_text(spec: dict, indent: str = "\t") -> str:
     """Render a whole ``building … { … }`` block from the new-tree form.
 
@@ -2229,7 +2548,7 @@ def new_tree_text(spec: dict, indent: str = "\t") -> str:
     listed *after* them on the `levels` line, which is what TWCenter's hardcoded
     limits say the engine requires.
     """
-    i1, i2, i3, i4 = indent, indent * 2, indent * 3, indent * 4
+    i1 = indent
     name = str(spec.get("name") or "").strip()
     levels = list(spec.get("levels") or [])
     names = [str(lv.get("name") or "").strip() for lv in levels]
@@ -2242,26 +2561,7 @@ def new_tree_text(spec: dict, indent: str = "\t") -> str:
     out.append(f"{i1}levels {' '.join(names)}\n")
     out.append(f"{i1}{{\n")
     for pos, lv in enumerate(levels):
-        settlement = str(lv.get("settlement") or "").strip()
-        requires = str(lv.get("requires") or "").strip()
-        head = names[pos]
-        if settlement:
-            head += " " + settlement
-        if requires:
-            head += " requires " + requires
-        out.append(f"{i2}{head}\n{i2}{{\n")
-        out.append(f"{i3}capability\n{i3}{{\n")
-        for cap in lv.get("capabilities") or []:
-            out.append(f"{i4}{str(cap).strip()}\n")
-        out.append(f"{i3}}}\n")
-        for key in ("material", "construction", "cost", "settlement_min"):
-            val = str(lv.get(key, "")).strip()
-            if val:
-                out.append(f"{i3}{key} {val}\n")
-        out.append(f"{i3}upgrades\n{i3}{{\n")
-        if pos + 1 < len(names):
-            out.append(f"{i4}{names[pos + 1]}\n")
-        out.append(f"{i3}}}\n{i2}}}\n")
+        out.append(_level_text(dict(lv, name=names[pos]), names[pos + 1:pos + 2], indent))
     out.append(f"{i1}}}\n")
     # every one of the 277 real building lines has one, empty or not
     out.append(f"{i1}plugins\n{i1}{{\n{i1}}}\n")
@@ -3010,7 +3310,11 @@ def _plan_localisation(mod, body: dict, plan: BuildingPlan) -> str:
     """
     edits = [lv for lv in (body.get("levels") or [])
              if "loc" in lv or "loc_cultures" in lv]
-    if not edits:
+    # the line's own title is ONE key, `{<line>_name}`, with no culture forms
+    title = str(body.get("line_label") or "").strip()
+    if title and title == line_title(mod, plan.line):
+        title = ""
+    if not edits and not title:
         return ""
     text, _ = localization.read_for_edit(mod.data / LOC_REL, mod)
     if not text.strip():
@@ -3039,6 +3343,10 @@ def _plan_localisation(mod, body: dict, plan: BuildingPlan) -> str:
                                               descr_suffix="_desc")
             plan.changes.append(f"{key}: name -> {new_name!r}")
             changed = True
+    if title:
+        text = stringsbin.upsert_txt(text, {plan.line + "_name": title})
+        plan.changes.append(f"{plan.line}_name: name -> {title!r}")
+        changed = True
     return text if changed else ""
 
 
@@ -3271,6 +3579,19 @@ def apply_edit(plan: BuildingPlan) -> Dict:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(blob)
         file_op("WRITE", target, f"{len(blob)} bytes, drawn")
+    if plan.copied:
+        from . import images
+    for rel, src in plan.copied:
+        target = mod.data / rel
+        if target.exists():
+            continue
+        manifest["created"].append(rel)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if src.suffix.lower() == target.suffix.lower():
+            shutil.copyfile(src, target)
+        else:
+            target.write_bytes(images.render(src))
+        file_op("WRITE", target, f"copied from {src}")
 
     rec = {
         "id": tid,
@@ -3331,6 +3652,46 @@ def _loc_of(mod, key: str) -> dict:
     return {"name": (e.name or "") if e else "",
             "descr": (e.descr or "") if e else "",
             "descr_short": (e.descr_short or "") if e else ""}
+
+
+def line_title(mod, line: str) -> str:
+    """What the game calls a whole building line, '' when no text names it."""
+    return _loc_of(mod, line + "_name")["name"].strip()
+
+
+def shown_caps(mod) -> List[dict]:
+    """:data:`SHOWN_CAPS` as this mod has them, for the editor.
+
+    ``label`` is the text the game prints before the number. ``used`` says the
+    mod already pairs the two: some level carries a construction bonus and the
+    printed capability under the same condition, at the same figure. Empty for
+    Rome; ``own`` is a mod marked for M2EX, where the construction bonuses print
+    lines of their own.
+    """
+    if rome.is_rome(mod):
+        return []
+    try:
+        text, _ = localization.read_for_edit(mod.data / "text/strat.txt", mod)
+    except (OSError, UnicodeError, stringsbin.StringsBinError):
+        text = ""                       # the game's compiled one has no key names
+    out = []
+    for p in SHOWN_CAPS:
+        m = re.search(r"^\W*\{" + p["tag"] + r"\}(.*)$", text, re.M)
+        out.append({"keyword": p["keyword"], "prefix": p["prefix"], "per": p["per"],
+                    "label": m.group(1).strip() if m else "", "tag": p["tag"],
+                    "own": bool(getattr(mod, "m2ex", False)),
+                    "used": any(_pairs_shown(b, p) for bl in mod.edb.buildings for b in bl.blocks)})
+    return out
+
+
+def _pairs_shown(blk: LevelBlock, pair: dict) -> bool:
+    def rows(want):
+        return {(_norm(c.requires), c.args.split()[-1]) for c in blk.capabilities
+                if want(c.keyword) and c.args.split() and c.args.split()[-1].isdigit()}
+    shown = rows(lambda k: k == pair["keyword"])
+    return bool(shown) and any(
+        (req, str(int(val) // pair["per"])) in shown and int(val) % pair["per"] == 0
+        for req, val in rows(lambda k: k.startswith(pair["prefix"])))
 
 
 def _loc_all(mod, level: str) -> Dict[str, dict]:
@@ -3830,6 +4191,22 @@ def _t_no_factions(tc: TreeCheck):
                 line=b.header + 1, building=bl.name, what=f"{bl.name}|{b.name}")
 
 
+@edb_rule("tree.no_title", "A building line with no name", "warn",
+          "Asked for on Discord; the game reads {<line>_name} for the line's "
+          "title and has nothing to show without it")
+def _t_no_title(tc: TreeCheck):
+    titles = (tc.refs or {}).get("titles")
+    if titles is None:
+        return
+    for bl in tc.by_name.values():
+        if bl.name.lower() in titles:
+            continue
+        yield EdbFinding(
+            "tree.no_title", "warn",
+            _i18n.msg("eng.buildings.has_no_title", "{name} has no name of its own: {key} is missing or empty in text/export_buildings.txt. Open the building and type one at the top.", name=bl.name, key="{" + bl.name + "_name}"),
+            line=bl.start + 1, building=bl.name, what=bl.name)
+
+
 # ---------------------------------------------------------------------------
 # what a requires clause names, against what the mod declares
 
@@ -3848,7 +4225,10 @@ def requires_refs(mod) -> Dict[str, Optional[set]]:
     return {"factions": factions,
             "cultures": low(edbvocab.cultures(mod)) if factions else None,
             "religions": low(edbvocab.religions(mod)),
-            "resources": low(edbvocab.resources(mod))}
+            "resources": low(edbvocab.resources(mod)),
+            # the lines text/export_buildings.txt gives a title
+            "titles": low(k[:-5] for k, e in mod.building_loc.entries.items()
+                          if k.endswith("_name") and (e.name or "").strip())}
 
 
 def _clauses(tc: TreeCheck):
@@ -4398,9 +4778,11 @@ def overview(mod, culture: str = "") -> dict:
         "recruit_limit": RECRUIT_LIMIT,
         "capabilities": [{"keyword": k, "help": v, "bonus": k in BONUS_CAPS,
                           "group": CAP_META.get(k, ("Other", ""))[0],
-                          "range": CAP_META.get(k, ("Other", ""))[1]}
+                          "range": CAP_META.get(k, ("Other", ""))[1],
+                          "no_effect": v.startswith("No effect -")}
                          for k, v in sorted(CAP_HELP.items())],
         "capability_groups": list(CAP_GROUPS),
+        "shown_caps": shown_caps(mod),
         # what a `requires` clause may name, so the editor can offer checklists
         # of real names instead of a free-text box - see :mod:`edbvocab`
         "vocab": mod.edb_vocab,
@@ -4503,6 +4885,7 @@ def detail(mod, name: str, culture: str = "", bl: "BuildingLine" = None) -> dict
         "culture": culture,
         "cultures": list(mod.cultures),
         "label": _label(mod, bl.name + "_name", bl.name, culture),
+        "title": line_title(mod, bl.name),
         "convert_to": bl.convert_to,
         "religion": bl.religion,
         "extras": dict(bl.extras),

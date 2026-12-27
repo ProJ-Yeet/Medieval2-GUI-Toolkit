@@ -904,6 +904,42 @@
   "eng.weaponswap.too_many": [
    "mesh"
   ],
+  "testudo.way_vanilla": [
+   "wall"
+  ],
+  "testudo.way_vanilla_note": [
+   "wall"
+  ],
+  "testudo.way_eop_new_note": [
+   "turn"
+  ],
+  "testudo.way_eop_wall": [
+   "wall"
+  ],
+  "testudo.arrows_fixed": [
+   "wall"
+  ],
+  "testudo.arrows_spear": [
+   "wall"
+  ],
+  "testudo.arrows_wall": [
+   "wall"
+  ],
+  "testudo.num_phalanx_missiles": [
+   "wall"
+  ],
+  "testudo.num_shield_wall_missiles": [
+   "wall"
+  ],
+  "testudo.seen_dwarf": [
+   "bone"
+  ],
+  "eng.testudo.no_battle_txt": [
+   "battle"
+  ],
+  "eng.testudo.other_body": [
+   "bone"
+  ],
   "eng.campstrat.fort_line_does_not_read_as": [
    "culture"
   ],
@@ -945,42 +981,6 @@
   ],
   "ak.bones_note": [
    "turn"
-  ],
-  "testudo.way_vanilla": [
-   "wall"
-  ],
-  "testudo.way_vanilla_note": [
-   "wall"
-  ],
-  "testudo.way_eop_new_note": [
-   "turn"
-  ],
-  "testudo.way_eop_wall": [
-   "wall"
-  ],
-  "testudo.arrows_fixed": [
-   "wall"
-  ],
-  "testudo.arrows_spear": [
-   "wall"
-  ],
-  "testudo.arrows_wall": [
-   "wall"
-  ],
-  "testudo.num_phalanx_missiles": [
-   "wall"
-  ],
-  "testudo.num_shield_wall_missiles": [
-   "wall"
-  ],
-  "testudo.seen_dwarf": [
-   "bone"
-  ],
-  "eng.testudo.no_battle_txt": [
-   "battle"
-  ],
-  "eng.testudo.other_body": [
-   "bone"
   ],
   "home.testudo_note": [
    "wall"
@@ -17038,5 +17038,37 @@
  "testudo.step_script": "Le script lui-même.",
  "testudo.copy": "Copier",
  "testudo.copied": "Copié.",
- "eng.testudo.no_words": "le M2EX dans ce dossier du jeu ne peut pas lire testudo2, testudo3 et testudoside"
+ "eng.testudo.no_words": "le M2EX dans ce dossier du jeu ne peut pas lire testudo2, testudo3 et testudoside",
+ "buildings.title_help": "Nom de toute la ligne de bâtiments, tel que le jeu l'affiche. Écrit sous {key} dans text/export_buildings.txt.",
+ "buildings.no_title": "Cette ligne de bâtiments n'a pas de nom. Saisissez-en un : il sera enregistré sous {key}.",
+ "buildings.tier_add": "＋ Ajouter un palier…",
+ "buildings.tier_remove": "Supprimer ce palier…",
+ "buildings.tier_remove_help": "Retirez le niveau sélectionné de cette ligne. Impossible tant que le début de campagne, un script ou un autre bâtiment le référence.",
+ "buildings.tier_title": "Nouveau palier dans {line}",
+ "buildings.tier_copy": "Copier depuis",
+ "buildings.tier_empty": "rien, un palier vide",
+ "buildings.tier_after": "Vient après",
+ "buildings.tier_first": "rien, c'est le premier",
+ "buildings.tier_link": "L'intégrer à la chaîne d'amélioration",
+ "buildings.tier_copy_note": "La copie reprend le même coût, les mêmes conditions, unités recrutées, bonus, descriptions et images. Modifiez-les ici après l'ajout.",
+ "buildings.tier_empty_note": "Un palier vide ne recrute et ne donne encore rien. Qui peut le construire est repris du palier voisin, et des cartes simples sont dessinées pour lui.",
+ "buildings.tier_go": "Ajouter un palier",
+ "buildings.tier_added": "{name} ajouté",
+ "buildings.cap_no_effect": "sans effet",
+ "buildings.cap_no_effect_help": "Le jeu lit cette valeur sans rien en faire.",
+ "buildings.cap_display_only": "affichage uniquement",
+ "buildings.cap_display_only_help": "N'a pas d'effet propre. Le jeu affiche seulement une ligne pour cette valeur, dans ce mod « {label} », {per} % par point.",
+ "buildings.cap_not_shown": "non affiché dans le jeu",
+ "buildings.cap_not_shown_help": "Cette valeur fonctionne, mais le jeu d'origine n'affiche aucune ligne pour elle. Les mods l'affichent avec {keyword}, reformulé.",
+ "buildings.shown_keep": "Afficher les bonus de construction dans le jeu",
+ "buildings.shown_keep_help": "Le jeu d'origine n'affiche aucune ligne pour un bonus de construction. Les mods les affichent avec deux capacités sans effet propre : taxable_income_bonus pour le coût et population_loyalty_bonus pour la durée, 5 % par point. Si cette option est activée, ces lignes sont ajoutées, modifiées et supprimées avec les bonus. Si les bonus diffèrent, le plus élevé est affiché.",
+ "buildings.shown_here_reads": "Reformulez d'abord ces lignes dans text/strat.txt, sinon le jeu affichera autre chose. Dans ce mod, elles indiquent :",
+ "buildings.shown_out_of_step": "Pas encore correct dans le jeu :",
+ "buildings.shown_says": "le jeu indique « {now} » au lieu de « {want} »",
+ "buildings.shown_missing": "aucune ligne n'indique « {want} »",
+ "buildings.shown_fill": "Corriger ces lignes",
+ "eng.buildings.tier_moves_saves": "Une campagne sauvegardée repère un bâtiment par sa place dans la ligne. Dans les sauvegardes antérieures, les paliers suivants sont donc décalés d'une place. Commencez une nouvelle campagne.",
+ "eng.buildings.tier_is_the_last": "{name} est le seul niveau de {line}. Supprimez plutôt le bâtiment.",
+ "eng.buildings.has_no_title": "{name} n'a pas de nom propre : {key} est absent ou vide dans text/export_buildings.txt. Ouvrez le bâtiment et saisissez un nom en haut.",
+ "buildings.tier_add_help": "Ajouter un autre niveau à cette ligne, copié depuis l'un de ses niveaux ou vide"
 }
