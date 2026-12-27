@@ -97,7 +97,7 @@ class PagesRoutes:
     #: served from disk, so this stays deliberately short.
     WEB_TYPES = {".js": "application/javascript; charset=utf-8",
                  ".css": "text/css; charset=utf-8",
-                 ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".jpg": "image/jpeg",
+                 ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".jpg": "image/jpeg", ".webp": "image/webp",
                  ".json": "application/json; charset=utf-8"}
 
     def _web_asset(self, url_path: str, stamped: bool = False):

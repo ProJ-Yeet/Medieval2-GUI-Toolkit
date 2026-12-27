@@ -27,15 +27,11 @@ and their mods are in your mod list.
   traits, ancillaries, factions, texts and regions. Make a mod from Home
   first; the game's own folders are never written to.
 
-![Rome's campaign map, open in the map editor](https://raw.githubusercontent.com/ProJ-Yeet/Medieval2-GUI-Toolkit/v2.6.0/main/web/whatsnew/img/2.6.0/rome-campaign.jpg)
-
 ## A window of its own - experimental
 
 The new installer puts the toolkit in a window of its own, with an icon in the
 Start menu. No browser tab and no .bat file. It updates itself like the zip
 does.
-
-![The toolkit in its own window](https://raw.githubusercontent.com/ProJ-Yeet/Medieval2-GUI-Toolkit/v2.6.0/main/web/whatsnew/img/2.6.0/window.jpg)
 
 * **This is an experiment. If anything is wrong with it, please tell us**, with
   the Report button in the toolkit or on Discord.
@@ -52,6 +48,8 @@ roof behind. Pick units by their cards, choose 2 or 3 ranks, look at them in
 formation, and press Install. One Undo takes it back.
 
 ![The testudo window: pick units, choose the ranks, look, install](https://raw.githubusercontent.com/ProJ-Yeet/Medieval2-GUI-Toolkit/v2.6.0/main/web/whatsnew/img/2.6.0/testudo-window.jpg)
+
+![The Citadel Guard forms up, turns its side shields out and marches](https://raw.githubusercontent.com/ProJ-Yeet/Medieval2-GUI-Toolkit/v2.6.0/main/web/whatsnew/img/2.6.0/testudo.webp)
 
 * **On M2TWEOP** it is an ability of its own that the AI uses too, or it takes
   the place of Shield Wall or Spear Wall.
@@ -80,6 +78,16 @@ Settings. They are finished enough to use, and we want to hear how they do.*
 
 ## Also new
 
+* **What's new**: these notes open once after an update, with every older release in
+  the list beside them. Click the version at the top to see them again.
+
+![What's new, with every release in the list](https://raw.githubusercontent.com/ProJ-Yeet/Medieval2-GUI-Toolkit/v2.6.0/main/web/whatsnew/img/2.6.0/whats-new.jpg)
+
+* **Mount editor**: everything in `descr_mount.txt`, with the riders' seats as
+  dots you drag on the model.
+
+![An elephant's seats, moved on the model](https://raw.githubusercontent.com/ProJ-Yeet/Medieval2-GUI-Toolkit/v2.6.0/main/web/whatsnew/img/2.6.0/mounts.jpg)
+
 * **Weapon swap** in Armory Studio: give a unit the weapon of another, from any
   mod, with its art, its numbers and its sound. As a new unit or in place.
 * **Packed files.** See what is inside the game's and a mod's `.pack` archives
@@ -88,31 +96,15 @@ Settings. They are finished enough to use, and we want to hear how they do.*
 * **Battle settlements.** Give a faction another culture's towns and castles on
   the battle map. *Widen battle settlements* (beta) makes them up to 1.6 times
   wider for large units.
-
-![England's town, before and after it was given the Middle Eastern ones](https://raw.githubusercontent.com/ProJ-Yeet/Medieval2-GUI-Toolkit/v2.6.0/main/web/whatsnew/img/2.6.0/battle-settlements.jpg)
-
 * **Find and change many units at once.** Filters for attributes, weapon
   attributes and formations, and bulk changes to charge distance, attributes,
   formation, discipline and training.
-
-![Units filtered by a weapon attribute](https://raw.githubusercontent.com/ProJ-Yeet/Medieval2-GUI-Toolkit/v2.6.0/main/web/whatsnew/img/2.6.0/unit-filters.jpg)
-
-* **Mount editor**: everything in `descr_mount.txt`, with the riders' seats as
-  dots you drag on the model.
-
-![An elephant's seats, moved on the model](https://raw.githubusercontent.com/ProJ-Yeet/Medieval2-GUI-Toolkit/v2.6.0/main/web/whatsnew/img/2.6.0/mounts.jpg)
-
 * **Unit library.** Keep a mod's units with everything they need, and delete the
   mod. They stay ready to transfer.
 * **Building editor**: type a line's own name, add a tier or take one out, and see
   which bonuses a level only displays.
-
-![A building line's name and its tiers](https://raw.githubusercontent.com/ProJ-Yeet/Medieval2-GUI-Toolkit/v2.6.0/main/web/whatsnew/img/2.6.0/buildings.jpg)
-
 * **Home** finds out whether a mod runs on M2TWEOP, M2EX or both, shows its logo,
   and keeps the jobs of now and then under *Tools*.
-* **This window.** *What's new* opens once after an update. Click the version at
-  the top to see it again.
 
 ## Units and factions
 
@@ -129,9 +121,6 @@ Settings. They are finished enough to use, and we want to hear how they do.*
 
 * Carve a new province out of others, smooth the coast you are looking at, and
   give land a town cannot reach to one that can.
-
-![A province carved out of its neighbours](https://raw.githubusercontent.com/ProJ-Yeet/Medieval2-GUI-Toolkit/v2.6.0/main/web/whatsnew/img/2.6.0/carve-province.jpg)
-
 * One mercenary pool for each province, out of a shared one.
 * *Typical for its size* fills a settlement with the buildings others like it have.
 * The two radar pictures drawn from the map.

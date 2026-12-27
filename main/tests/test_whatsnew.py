@@ -34,7 +34,7 @@ shipped = {p.relative_to(ROOT / "web").as_posix() for p in (ROOT / "web" / "what
 named = {s for p in pages for s in re.findall(r'src="(whatsnew/[^"]+)"', p["body"])}
 check(f"every picture that ships is shown, and every one shown ships ({len(shipped)}) {sorted(shipped ^ named)[:4]}", shipped == named)
 check(f"and they are small enough to ship: {sum((ROOT / 'web' / s).stat().st_size for s in shipped) / 1e6:.1f} MB",
-      all((ROOT / "web" / s).stat().st_size < 400_000 for s in shipped))
+      all((ROOT / "web" / s).stat().st_size < (3_000_000 if s.endswith(".webp") else 400_000) for s in shipped))
 late = [p for p in whatsnew.NOTES.glob("RELEASE_2_*.md") if [int(x) for x in p.stem.split("_")[1:]] >= [2, 6, 0]]
 check("since 2.6.0 no picture is attached to a release, where it would stand among the downloads",
       not any("/releases/download/" in p.read_text(encoding="utf-8") for p in late))
