@@ -1360,6 +1360,20 @@
    "wall",
    "turn",
    "copy"
+  ],
+  "testudo.as_spear_title": [
+   "wall"
+  ],
+  "testudo.as_shield_title": [
+   "wall"
+  ],
+  "testudo.step_second_shield": [
+   "wall",
+   "recruit"
+  ],
+  "testudo.wall_shield_title": [
+   "wall",
+   "recruit"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Ein Charakter hat pro Typ ein Gefolgsmitglied; das ist also das, was ein neues ersetzt",
@@ -16836,7 +16850,7 @@
  "testudo.own_yes_title": "Vorteile: Die Einheit bleibt eine normale Einheit und erhält eine Schaltfläche, mit der sie in die Formation und wieder heraus wechselt. Die KI setzt sie ein, wenn auf sie geschossen wird. In Formation kann sie mehr Moral, einen Bonus gegen Kavallerie und eine Furchtwirkung haben.\n\nNachteile: Jede Einheit erhält einen zweiten Eintrag in der Einheiten-Datei.",
  "testudo.own_no_title": "Die Formation ersetzt den Speerwall oder Schildwall des Spiels. Vorteile: Kein zweiter Eintrag in der Einheiten-Datei nötig. Nachteile: Keine zusätzliche Moral, kein Bonus und keine Furchtwirkung. Außerdem nutzt die KI die Formation nicht als Schutz vor Pfeilen.",
  "testudo.wall_spear_title": "Vorteile: Kein Skript nötig, funktioniert daher auch mit unverändertem Medieval II.\n\nNachteile: Die Einheit steht von Anfang an darin und hat keine normale Haltung. Für das Dach muss der Wachmodus aktiviert werden.",
- "testudo.wall_shield_title": "Vorteile: Eine Schaltfläche, mit der die Einheit in die Formation und wieder heraus wechselt, bei normaler Haltung.\n\nNachteile: Benötigt das Skript von M2TWEOP und wurde in Schlachten nur teilweise getestet.",
+ "testudo.wall_shield_title": "Vorteile: Eine Schaltfläche, mit der die Einheit in die Formation und wieder heraus wechselt, bei normaler Haltung.\n\nNachteile: Benötigt das Skript von M2TWEOP und wurde in Schlachten nur teilweise getestet. Während die Einheit marschiert, öffnet sich das Dach.",
  "testudo.mixing": "Jede Einheit kann eine andere Variante haben. Die Verteidigung gegen Pfeile gilt für alle: ein Wert für jeden Speerwall in der Mod und einer für jeden Schildwall. Manuell: Das Attribut testudo2 oder testudo3 in der Einheiten-Datei kennzeichnet eine Einheit. Hier ist die passende Variante bereits ausgewählt.",
  "testudo.words_ex": "Jede Einheit hat ihre eigene Variante. Manuell ist dafür nur ein Attribut in der Einheiten-Datei nötig: testudo2 oder testudo3 für die Reihen und testudoside für Seitenschilde.",
  "testudo.taken": "entfernt",
@@ -16931,5 +16945,16 @@
  "eng.boilingoil.rome": "Rome: Total War hat eigenes siedendes Öl, daher ist dies für Mods zu Medieval II gedacht",
  "eng.boilingoil.strength": "das Öl wird wieder in automatisch berechneten Schlachten berücksichtigt; diese Mod hatte den Wert auf 0 gesetzt",
  "eng.boilingoil.summary": "siedendes Öl an den Toren von {mod}",
- "eng.boilingoil.reach": "Verteidiger besetzen diese Torhäuser jetzt aus bis zu {n} statt {was} Metern Entfernung, damit auch eine Einheit hinter einem tiefen Tor zählt"
+ "eng.boilingoil.reach": "Verteidiger besetzen diese Torhäuser jetzt aus bis zu {n} statt {was} Metern Entfernung, damit auch eine Einheit hinter einem tiefen Tor zählt",
+ "testudo.formed_as": "In Formation ist es ein:",
+ "testudo.as_spear_title": "Vorteile: die übliche Methode und die in Schlachten am häufigsten getestete.\n\nNachteile: Der Wert, den du für die Pfeilabwehr festlegst, gilt auch für jeden anderen Speerwall im Mod, etwa für Pikenier-Einheiten.",
+ "testudo.as_shield_title": "Vorteile: Pikenier-Einheiten und andere Speerwälle behalten ihren eigenen Wert gegen Pfeile.\n\nNachteile: Der Wert, den du für die Pfeilabwehr festlegst, gilt auch für jeden anderen Schildwall im Mod.",
+ "testudo.step_second_shield": "Ein zweiter Eintrag für die Zeit, in der die Einheit in Formation steht. Er verwendet den Speerwall für die Abwehranimationen. Das Attribut testudo_shield weist das Skript an, die Einheit in ihrem Schildwall stehen zu lassen. Das Skript setzt die Einheit beim Drücken der Schaltfläche auf diesen Eintrag und wieder zurück. Niemand kann sie rekrutieren.",
+ "testudo.walls_head": "Gegen Pfeile",
+ "testudo.walls_usual": "Wert des Spiels",
+ "testudo.walls_now": "Jetzt in dieser Mod",
+ "testudo.walls_set": "{n}, festgelegt in {file}",
+ "testudo.walls_worked_out": "ermittelt durch {file}",
+ "testudo.walls_same": "{n}, unverändert",
+ "testudo.walls_note": "Mehr geben diese Formationen den Einheitenwerten nicht. M2TWEOP hat für jede der beiden eine Zahl, eine Änderung gilt daher für jede Einheit der Mod, die darin steht."
 }

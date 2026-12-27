@@ -221,6 +221,7 @@ def refused(how, why):
 
 refused("eop_new", "M2TWEOP's script")
 refused("eop_wall", "M2TWEOP's script")
+refused("eop_shield", "M2TWEOP's script")
 (game / "M2EX.exe").write_bytes(b"MZ an engine without")
 refused("ex", "an engine that has one")
 (game / "M2EX_own.exe").write_bytes(b"MZ combat-balancing/testudo/roof-only/top")
@@ -236,15 +237,15 @@ def fields(text, name):
 
 
 before = shas()
-for how, tiers, sides in (("vanilla", 2, False), ("eop_new", 2, False), ("eop_wall", 3, False), ("ex", 2, False), ("ex", 2, True)):
-    who = [man.type, dwarf.type] if how == "eop_new" else [man.type]
+for how, tiers, sides in (("vanilla", 2, False), ("eop_new", 2, False), ("eop_shield", 3, False), ("eop_wall", 3, False), ("ex", 2, False), ("ex", 2, True)):
+    who = [man.type, dwarf.type] if how in testudo.OWN else [man.type]
     mod = Mod(root)
     p = testudo.plan(mod, who, testudo.options_of({"how": how, "tiers": tiers, "sides": sides, "name": "Shell",
                                                    "missiles": {"phalanx_missiles": 7, "shield_wall_missiles": 6, "sides_flank": 15}}))
     label = f"{how}{' with sides' if sides else ''}"
     if not check(f"{label}: planned ({testudo.payload(p)['errors'][:2]}), nothing written", p.ok and shas() == before):
         continue
-    said = [] if how == "ex" else [s["code"] for s in testudo.explained(mod, man.type, testudo.options_of({"how": how, "tiers": tiers}), sides) if s["step"] in ("model", "spear", "wall", "own", "second")]
+    said = [] if how == "ex" else [s["code"] for s in testudo.explained(mod, man.type, testudo.options_of({"how": how, "tiers": tiers}), sides) if s["step"] in ("model", "spear", "wall", "own", "second", "second_shield")]
     done = animkit.apply_kit(p)
     u, form, soldier = fields("", man.type)
     m2 = Mod(root)
@@ -260,6 +261,9 @@ for how, tiers, sides in (("vanilla", 2, False), ("eop_new", 2, False), ("eop_wa
     clip = motion.read_clip(animpack.for_data(data), sk, "kneeling_brace")
     check(f"{label}: the brace actions play its clips", slot("kneeling_brace").path.endswith("/front_stand.cas")
           and slot("intermediate_brace_turn_45_ccw").delta_rot == -8192 and clip.frames == 61)
+    check(f"{label}: the second rank covers the front man, whichever brace its wall gives it",
+          slot("overhead_brace" if how in testudo.SHIELDS else "ready_brace").path.endswith("/cover_stand.cas")
+          and slot("overhead_brace").path.endswith("/cover_stand.cas") == (how in testudo.SHIELDS))
     check(f"{label}: formation {form}", form == ["square", "shield_wall" if how.startswith("eop") else "phalanx"])
     raw = (data / "export_descr_unit.txt").read_bytes()
     check(f"{label}: the unit file's line ends as they were", raw.count(b"\n") == raw.count(b"\r\n") > 0)
@@ -272,18 +276,20 @@ for how, tiers, sides in (("vanilla", 2, False), ("eop_new", 2, False), ("eop_wa
           wide and max(wide.values()) < 1e-6)
     names = [x.type for x in m2.edu.units]
     attrs = set(u.attributes) & {"testudo", "testudo_wall"}
-    check(f"{label}: attribute {attrs or 'none'}", attrs == {"vanilla": set(), "eop_new": {"testudo"}, "eop_wall": {"testudo_wall"}, "ex": {"testudo"}}[how])
-    if how == "eop_new":
+    check(f"{label}: attribute {attrs or 'none'}", attrs == {"vanilla": set(), "eop_new": {"testudo"}, "eop_shield": {"testudo"}, "eop_wall": {"testudo_wall"}, "ex": {"testudo"}}[how])
+    check(f"{label}: the mod is known to have it that way", testudo.used(m2) == ([how] if how != "vanilla" else []))
+    if how in testudo.OWN:
         second = next(x for x in m2.edu.units if x.type == man.type + " Testudo")
-        check("eop_new: a second entry each, a spear wall, for nobody", dwarf.type + " Testudo" in names and second.ownership == ["slave"]
-              and "phalanx" in second.raw and "no_custom" in second.attributes and "testudo" not in second.attributes)
+        check(f"{label}: a second entry each, a spear wall, for nobody", testudo._field(second.raw, "formation").endswith("square, phalanx")
+              and (testudo.STAYS in second.attributes) == (how == "eop_shield") and testudo.STAYS not in u.attributes and dwarf.type + " Testudo" in names and second.ownership == ["slave"]
+              and "no_custom" in second.attributes and "testudo" not in second.attributes)
     else:
         check(f"{label}: no other entry", len(names) == len(few))
     others = [x.raw for x in m2.edu.units if x.type not in who and not x.type.endswith(" Testudo")]
     check(f"{label}: every other unit as it was", others == [x.raw for x in few if x.type not in who and not x.type.endswith(" Testudo")])
     now = testudo.numbers_now(m2).get(how, {})
     check(f"{label}: the next job starts from its numbers {now}", all(now[k] == v for k, v in {
-        "eop_new": {"phalanx_missiles": 7}, "eop_wall": {"shield_wall_missiles": 6}, "ex": {"sides_flank": 15, "roof_top": 12}}.get(how, {}).items()))
+        "eop_new": {"phalanx_missiles": 7}, "eop_shield": {"shield_wall_missiles": 6}, "eop_wall": {"shield_wall_missiles": 6}, "ex": {"sides_flank": 15, "roof_top": 12}}.get(how, {}).items()))
     if how.startswith("eop"):
         text = (scripts / "testudo" / "testudo_settings.lua").read_text(encoding="utf-8")
         want = "phalanx_missiles = 7" if how == "eop_new" else "shield_wall_missiles = 6"
@@ -331,6 +337,14 @@ for how in ("eop_new", "ex"):
         check(f"eop_new: switched to three ranks in place, from its own model {u3.soldier_model}", testudo.now_of(u3)["ranks"] == 3
               and [u.type for u in m3.edu.units].count(man.type + " Testudo") == 1 and len(m3.edu.units) == len(m2.edu.units)
               and "_testudo_testudo" not in u3.soldier_model.lower())
+        transfer.undo(again["id"])
+        again = animkit.apply_kit(testudo.plan(m2, [man.type], testudo.options_of({"how": "eop_shield", "ranks": {man.type: 2}, "rules": {"clone_morale": 4}})))
+        m3 = Mod(root)
+        by = {u.type: u for u in m3.edu.units}
+        check(f"eop_new: one switched to a Shield Wall beside one that is a Spear Wall {testudo.used(m3)}", testudo.used(m3) == ["eop_new", "eop_shield"]
+              and [testudo.STAYS in by[t + " Testudo"].attributes for t in (man.type, dwarf.type)] == [True, False] and len(m3.edu.units) == len(m2.edu.units)
+              and testudo._morale(by[man.type + " Testudo"].raw) == testudo._morale(by[man.type].raw) + 4)
+        check("both numbers are in the script's settings", all(k in (scripts / "testudo" / "testudo_settings.lua").read_text(encoding="utf-8") for k in ("phalanx_missiles", "shield_wall_missiles")))
         transfer.undo(again["id"])
         check("eop_new: Undo of the switch leaves the first one", shas() == half)
     transfer.undo(done["id"])

@@ -13,13 +13,15 @@
    from what the mod runs on. The page works nothing out: unittransfer/testudo.py
    makes the clips and lays them out, and this draws them (tdDraw). What it
    writes is one job in the Log, and Undo here takes the newest one back. */
-let TD = null;   // {mod, r, game, own, wall, picks: Map(unit -> {ranks, sides}), names: Map(unit -> what its button says), shown, body, name, num, rule, adv, act, geo, head, ...}
+let TD = null;   // {mod, r, game, own, as, wall, picks: Map(unit -> {ranks, sides}), names: Map(unit -> what its button says), shown, body, name, num, rule, adv, act, geo, head, ...}
 
 const TD_GAMES = ['eop', 'ex', 'plain'];
 // what else every testudo of a mod shares (testudo.py, RULES): what the men are worth in it, and the AI's use of it
 const TD_RULES = {eop_new: ['clone_morale', 'clone_cavalry', 'clone_fear_foot', 'clone_fear_horse'], ex: ['charge_deaths', 'melee_defence']};
 const TD_AI = {eop_new: ['ai_uses_it', 'hold_light', 'hold_heavy']};
-const TD_NUMS = {eop_new: ['phalanx_missiles'], eop_wall: ['shield_wall_missiles'],
+TD_RULES.eop_shield = TD_RULES.eop_new;
+TD_AI.eop_shield = TD_AI.eop_new;
+const TD_NUMS = {eop_new: ['phalanx_missiles'], eop_shield: ['shield_wall_missiles'], eop_wall: ['shield_wall_missiles'],
                  ex: ['sides_flank', 'sides_top', 'roof_flank', 'roof_top']};
 
 // each ID written out, so the catalogue check can see that the page asks for it
@@ -37,7 +39,7 @@ const tdWord = {
   stand: () => tt('testudo.act_stand'), march: () => tt('testudo.act_march'), form: () => tt('testudo.act_form')};
 
 async function tdOpen(mod){
-  TD = {mod, r: null, game: 'plain', own: true, wall: 'vanilla', picks: new Map(), names: new Map(), shown: '', body: 'auto', name: '', num: {}, rule: {}, act: 'stand',
+  TD = {mod, r: null, game: 'plain', own: true, as: 'eop_new', wall: 'vanilla', picks: new Map(), names: new Map(), shown: '', body: 'auto', name: '', num: {}, rule: {}, act: 'stand',
         adv: false, yaw: 0.75, pitch: 0.28, far: 1, plan: null, busy: '', seq: 0};
   document.getElementById('modal').className = 'modal wide';
   document.getElementById('overlay').classList.add('open');
@@ -47,6 +49,7 @@ async function tdOpen(mod){
   if(TD !== mine) return;
   if(!mine.r.error){
     mine.game = mine.r.game;
+    if(mine.r.used.includes('eop_shield') && !mine.r.used.includes('eop_new')) mine.as = 'eop_shield';
     tdMarked();
   }
   tdRender();
@@ -65,8 +68,8 @@ async function tdLoadMod(){
   for(const way in r.rules) mine.rule[way] = Object.fromEntries(Object.entries(r.rules[way]).map(([k, x]) => [k, x.value]));
 }
 const tdHere = () => !!TD && !!document.getElementById('tdBody');
-// how it is had: by the game, and on M2TWEOP by whether it is an ability of its own or takes the place of a wall
-const tdHow = () => TD.game === 'ex' ? 'ex' : TD.game === 'plain' ? 'vanilla' : TD.own ? 'eop_new' : TD.wall;
+// how it is had: by the game, and on M2TWEOP by whether it is an ability of its own, and which wall it is or takes the place of
+const tdHow = () => TD.game === 'ex' ? 'ex' : TD.game === 'plain' ? 'vanilla' : TD.own ? TD.as : TD.wall;
 const tdWords = () => TD.game === 'ex' && TD.r.ex_words;          // the words of the unit file are all it takes
 const tdCan = () => TD.game === 'plain' ? TD.r.packs : TD.game === 'eop' ? TD.r.eop && TD.r.packs : tdWords() || (!!TD.r.ex_engine && TD.r.packs);
 // on M2TWEOP a unit marked testudo2 or testudo3 by hand still needs its moves: it is picked already
@@ -163,11 +166,20 @@ function tdTop(){
       <span class="count">${tt('testudo.detected_wrong')}</span></div>
     ${!tdCan() ? `<div class="w-warn">${g === 'ex' ? tt('testudo.needs_ex') : g === 'eop' && !TD.r.eop ? tt('testudo.needs_eop') : tt('testudo.no_packs')}</div>` : ''}
     ${g === 'eop' ? `<div>${tt('testudo.own')} <span class="tdkinds">${seg('own', true, TD.own, tt('testudo.yes'), ttA('testudo.own_yes_title'))}${seg('own', false, !TD.own, tt('testudo.no'), ttA('testudo.own_no_title'))}</span>
-      ${TD.own ? '' : `${tt('testudo.place')} <span class="tdkinds">${seg('wall', "'vanilla'", TD.wall === 'vanilla', tt('testudo.wall_spear'), ttA('testudo.wall_spear_title'))}${seg('wall', "'eop_wall'", TD.wall === 'eop_wall', tt('testudo.wall_shield'), ttA('testudo.wall_shield_title'))}</span>`}</div>
+      ${TD.own ? `${tt('testudo.formed_as')} <span class="tdkinds">${seg('as', "'eop_new'", TD.as === 'eop_new', tt('testudo.wall_spear'), ttA('testudo.as_spear_title'))}${seg('as', "'eop_shield'", TD.as === 'eop_shield', tt('testudo.wall_shield'), ttA('testudo.as_shield_title'))}</span>` : `${tt('testudo.place')} <span class="tdkinds">${seg('wall', "'vanilla'", TD.wall === 'vanilla', tt('testudo.wall_spear'), ttA('testudo.wall_spear_title'))}${seg('wall', "'eop_wall'", TD.wall === 'eop_wall', tt('testudo.wall_shield'), ttA('testudo.wall_shield_title'))}</span>`}</div>
       <div class="count">${tt('testudo.mixing')}</div>` : g === 'ex' ? `<div class="count">${tt('testudo.words_ex')}</div>` : `<div class="count">${tt('testudo.runs_vanilla')}</div>`}`;
 }
 
 /* ---- the advanced part: what the formation is worth, the AI, the skeleton ---- */
+// what the game's two walls give against arrows, and what they give in this mod: one number each for every unit in it
+function tdWallsHtml(){
+  if(TD.game !== 'eop') return '';
+  const row = (w, name) => `<tr><td>${name}</td><td>${w.usual}</td><td>${!w.where ? tt('testudo.walls_same', {n: w.now})
+    : w.now === null ? tt('testudo.walls_worked_out', {file: esc(w.where)}) : tt('testudo.walls_set', {n: w.now, file: esc(w.where)})}</td></tr>`;
+  return `<table class="nutab tdwalls"><thead><tr><th>${tt('testudo.walls_head')}</th><th>${tt('testudo.walls_usual')}</th><th>${tt('testudo.walls_now')}</th></tr></thead>
+    <tbody>${row(TD.r.walls.spear, tt('testudo.wall_spear'))}${row(TD.r.walls.shield, tt('testudo.wall_shield'))}</tbody></table>
+    <div class="count" style="margin-bottom:8px">${tt('testudo.walls_note')}</div>`;
+}
 function tdNumHtml(){
   const keys = TD_NUMS[tdHow()];
   if(!keys) return `<div class="count">${tt('testudo.arrows_fixed')}</div>`;
@@ -195,7 +207,7 @@ function tdRule(k, el){
 const tdSaves = () => (TD.r && TD.r.used || []).includes(tdHow()) && tdHow() !== 'vanilla';
 function tdOpts(){
   const ai = tdRuleHtml(TD_AI), worth = tdRuleHtml(TD_RULES);
-  document.getElementById('tdOpts').innerHTML = `<h3>${tt('testudo.stats')}</h3>${tdNumHtml()}${worth}
+  document.getElementById('tdOpts').innerHTML = `<h3>${tt('testudo.stats')}</h3>${tdWallsHtml()}${tdNumHtml()}${worth}
       ${worth ? `<div class="count">${tdHow() === 'ex' ? tt('testudo.rules_ex') : tt('testudo.rules_eop')}</div>` : ''}
     ${ai ? `<h3>${tt('testudo.ai')}</h3>${ai}` : ''}
     ${tdSaves() ? `<div class="barrow" style="margin-top:8px"><button onclick="tdSave()" ${TD.busy ? 'disabled' : ''} title="${ttA('testudo.save_title')}">${tt('testudo.save')}</button></div>` : ''}
@@ -213,7 +225,7 @@ async function tdExplain(){
   try{ r = await api.post('/api/testudo/explained', tdBody()); }catch(e){ r = {error: errText(e)}; }
   if(TD !== mine || mine.asked !== asked || !el.isConnected) return;
   const word = {ex_words: tt('testudo.step_ex_words'), ex_numbers: tt('testudo.step_ex_numbers'), ex_name: tt('testudo.step_ex_name'), moves: tt('testudo.step_moves'), model: tt('testudo.step_model'),
-                spear: tt('testudo.step_spear'), wall: tt('testudo.step_wall'), own: tt('testudo.step_own'), second: tt('testudo.step_second'), start: tt('testudo.step_start'),
+                spear: tt('testudo.step_spear'), wall: tt('testudo.step_wall'), own: tt('testudo.step_own'), second: tt('testudo.step_second'), second_shield: tt('testudo.step_second_shield'), start: tt('testudo.step_start'),
                 settings: tt('testudo.step_settings'), script: tt('testudo.step_script')};
   mine.steps = r.steps || [];
   el.innerHTML = r.error ? `<div class="w-bad">${esc(r.error)}</div>` : `<div class="count">${tt('testudo.explained_note')}</div>${mine.steps.map((s, i) => `<div class="tdstep">

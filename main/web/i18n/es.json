@@ -1472,6 +1472,20 @@
    "wall",
    "turn",
    "copy"
+  ],
+  "testudo.as_spear_title": [
+   "wall"
+  ],
+  "testudo.as_shield_title": [
+   "wall"
+  ],
+  "testudo.step_second_shield": [
+   "wall",
+   "recruit"
+  ],
+  "testudo.wall_shield_title": [
+   "wall",
+   "recruit"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personaje solo puede tener un séquito de cada tipo, así que este es el que sustituiría uno nuevo",
@@ -17405,7 +17419,7 @@
  "testudo.own_yes_title": "Ventajas: la unidad sigue siendo una unidad normal, con un botón para entrar y salir de la formación. La IA la usa cuando recibe disparos. Puede tener más moral, una bonificación contra la caballería y causar miedo mientras está formada.\n\nInconvenientes: cada unidad obtiene una segunda entrada en el archivo de unidades.",
  "testudo.own_no_title": "La formación reemplaza el muro de lanzas o el muro de escudos del juego. Ventajas: no hay una segunda entrada en el archivo de unidades. Inconvenientes: no hay moral extra, bonificación ni miedo, y la IA no la usa como cobertura contra las flechas.",
  "testudo.wall_spear_title": "Ventajas: no necesita un script, así que también funciona en Medieval II estándar.\n\nInconvenientes: la unidad empieza en esa formación y no tiene una postura normal. Hay que activar el modo de guardia para el techo.",
- "testudo.wall_shield_title": "Ventajas: un botón para entrar y salir de la formación, con una postura normal.\n\nInconvenientes: necesita el script de M2TWEOP y solo se ha probado parcialmente en batallas.",
+ "testudo.wall_shield_title": "Ventajas: un botón para entrar y salir de la formación, con una postura normal.\n\nInconvenientes: necesita el script de M2TWEOP, solo se ha probado parcialmente en batallas y el techo se abre mientras la unidad marcha.",
  "testudo.mixing": "Cada unidad puede usar una distinta. La defensa contra las flechas es compartida: un valor para todos los muros de lanzas del mod y otro para todos los muros de escudos. Si lo configuras a mano, el atributo testudo2 o testudo3 del archivo de unidades identifica la unidad, y ya aparece seleccionado aquí.",
  "testudo.words_ex": "Cada unidad tiene el suyo. A mano, es un atributo del archivo de unidades y no hace falta nada más: testudo2 o testudo3 para las filas, y testudoside para los escudos laterales.",
  "testudo.taken": "retirado",
@@ -17500,5 +17514,16 @@
  "eng.boilingoil.rome": "Rome: Total War tiene su propio aceite hirviendo, así que esto es para mods de Medieval II",
  "eng.boilingoil.strength": "el aceite vuelve a contar en las batallas automáticas; este mod lo tenía en 0",
  "eng.boilingoil.summary": "aceite hirviendo en las puertas de {mod}",
- "eng.boilingoil.reach": "los defensores controlan esos edificios de la puerta desde {n} metros en lugar de {was}, para que también cuente una unidad situada detrás de una puerta profunda"
+ "eng.boilingoil.reach": "los defensores controlan esos edificios de la puerta desde {n} metros en lugar de {was}, para que también cuente una unidad situada detrás de una puerta profunda",
+ "testudo.formed_as": "Formación:",
+ "testudo.as_spear_title": "Ventajas: el método habitual y el más probado en batallas.\n\nInconvenientes: el valor que configures para la defensa contra flechas también se aplica a todos los demás Muros de lanzas del mod, como los piqueros.",
+ "testudo.as_shield_title": "Ventajas: los piqueros y otros Muros de lanzas conservan su propio valor de defensa contra flechas.\n\nInconvenientes: el valor que configures para la defensa contra flechas también se aplica a todos los demás Muros de escudos del mod.",
+ "testudo.step_second_shield": "Una segunda entrada para cuando está formada. Tiene el Muro de lanzas para sus animaciones de defensa, y el atributo testudo_shield indica al script que deje a la unidad en su Muro de escudos. El script pasa la unidad a esta entrada al pulsar el botón y la devuelve a la anterior. No se puede reclutar.",
+ "testudo.walls_head": "Defensa contra flechas",
+ "testudo.walls_usual": "Valor del juego",
+ "testudo.walls_now": "En este mod",
+ "testudo.walls_set": "{n}, definido en {file}",
+ "testudo.walls_worked_out": "calculado en {file}",
+ "testudo.walls_same": "{n}, sin cambios",
+ "testudo.walls_note": "Esto es todo lo que cada formación suma a las estadísticas de una unidad. M2TWEOP tiene un número para cada una, así que cambiarlo afecta a todas las unidades del mod que estén en ella."
 }

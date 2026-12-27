@@ -121,6 +121,28 @@ row = {r["type"]: r for r in o["units"]}
 check(f"a row has the unit's shield and a name {row['Shieldmen']['name'], row['Shieldmen']['shield']}", row["Shieldmen"]["shield"] == 6 and row["Shieldmen"]["name"] == "Shieldmen")
 check("arrows: the mod's own number, and 8 for a mod's first testudo", o["missiles"]["eop_new"] == {"phalanx_missiles": 7}
       and testudo.overview(Mod(r_none))["missiles"]["eop_new"] == {"phalanx_missiles": 8})
+print("  what the walls give, and who set it")
+w = testudo.walls_now(Mod(root))
+check(f"the game's own 4 and 0, and the testudo's own setting {w}", w == {
+    "spear": {"usual": 4, "now": 7, "where": "testudo_settings.lua"}, "shield": {"usual": 0, "now": 0, "where": ""}})
+g_w, r_w = small("Walls", edu().replace("Shieldmen Testudo", "Other").replace(", testudo", ""))
+s_w = r_w / "eopData" / "eopScripts"
+s_w.mkdir(parents=True)
+(s_w / "luaPluginScript.lua").write_text("function onPluginLoad()\n    M2TWEOP.setPhalanxMissileDefense( 6 )\n    -- M2TWEOP.setShieldWallMissileDefense(9)\nend\n", encoding="utf-8")
+(s_w / "LuaDocs.lua").write_text("function M2TWEOP.setShieldWallMissileDefense(bonus) end\n", encoding="utf-8")
+o_w = testudo.overview(Mod(r_w))
+check(f"a number another script sets is found, one in a comment and the manual are not {o_w['walls']}", o_w["walls"] == {
+    "spear": {"usual": 4, "now": 6, "where": "luaPluginScript.lua"}, "shield": {"usual": 0, "now": 0, "where": ""}})
+check("and is where the first testudo starts", o_w["missiles"]["eop_new"] == {"phalanx_missiles": 6} and o_w["missiles"]["eop_shield"] == {"shield_wall_missiles": 8})
+(s_w / "other.lua").write_text("local hard = 3\nM2TWEOP.setShieldWallMissileDefense(hard * 2)\nM2TWEOP.setPhalanxMissileDefense(5)\n", encoding="utf-8")
+w = testudo.walls_now(Mod(r_w))
+check(f"one that is worked out, and two that differ, are not given a number {w}", (w["spear"]["now"], w["shield"]["now"]) == (None, None)
+      and w["spear"]["where"] == "luaPluginScript.lua, other.lua" and w["shield"]["where"] == "other.lua")
+(s_w / "testudo").mkdir()
+(s_w / "testudo" / "testudo.lua").write_text("-- an older one", encoding="utf-8")
+(r_w / "data" / "export_descr_unit.txt").write_bytes(edu().replace("Shieldmen Testudo", "Other").replace(", testudo", ", testudo_wall").replace("\n", "\r\n").encode("latin-1"))
+w = testudo.walls_now(Mod(r_w))
+check(f"a Shield Wall testudo with no settings gives what its script takes then {w['shield']}", w["shield"] == {"usual": 0, "now": 8, "where": "testudo.lua"})
 check("a unit with the attribute and no second entry is M2EX's", testudo.overview(Mod(r_all))["used"] == ["ex"])
 
 # ---- 2) M2TWEOP ---------------------------------------------------------------------

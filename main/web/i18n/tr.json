@@ -825,6 +825,20 @@
    "wall",
    "turn",
    "copy"
+  ],
+  "testudo.as_spear_title": [
+   "wall"
+  ],
+  "testudo.as_shield_title": [
+   "wall"
+  ],
+  "testudo.step_second_shield": [
+   "wall",
+   "recruit"
+  ],
+  "testudo.wall_shield_title": [
+   "wall",
+   "recruit"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Bir karakter'de tür başına bir ancillary bulunur; dolayısıyla yenisi bunun yerini alır",
@@ -16301,7 +16315,7 @@
  "testudo.own_yes_title": "Avantajları: birim normal birim olarak kalır ve dizilişe girip çıkmasını sağlayan bir düğmesi olur. Ok atıldığında yapay zekâ bu düğmeyi kullanır. Dizilişteyken daha yüksek moral, süvariye karşı bonus ve korku etkisi kazanabilir.\n\nDezavantajları: birim dosyasına her birim için ikinci bir girdi eklenir.",
  "testudo.own_no_title": "Diziliş, oyundaki Mızrak Duvarı veya Kalkan Duvarı'nın yerini alır. Avantajları: birim dosyasında ikinci bir girdi gerekmez. Dezavantajları: ek moral, bonus veya korku etkisi olmaz ve yapay zekâ bunu oklara karşı siper olarak kullanmaz.",
  "testudo.wall_spear_title": "Avantajları: script gerekmez, bu yüzden modsuz Medieval II'de de çalışır.\n\nDezavantajları: birim en baştan bu diziliştedir ve normal duruşu olmaz. Kalkan çatısı için koruma modu açılmalıdır.",
- "testudo.wall_shield_title": "Avantajları: birim düğmeyle dizilişe girip çıkar ve normal duruşunu korur.\n\nDezavantajları: M2TWEOP script'i gerekir ve savaşlarda yalnızca kısmen test edilmiştir.",
+ "testudo.wall_shield_title": "Avantajları: birim düğmeyle dizilişe girip çıkar ve normal duruşunu korur.\n\nDezavantajları: M2TWEOP script'i gerekir ve savaşlarda yalnızca kısmen test edilmiştir. Birim yürürken üstü açılır.",
  "testudo.mixing": "Her birim için farklı bir seçenek belirlenebilir. Ok savunması ortaktır: moddaki tüm Mızrak Duvarları için tek değer, tüm Kalkan Duvarları için tek değer kullanılır. Elle ayarlarken birim dosyasındaki testudo2 veya testudo3 niteliği birimi işaretler, seçim burada zaten yapılmıştır.",
  "testudo.words_ex": "Her birimin ayarı kendine özgüdür. Elle ayarlamak için birim dosyasına bir nitelik eklemek yeterlidir: sıra sayısı için testudo2 veya testudo3, yan kalkanlar için testudoside.",
  "testudo.taken": "kaldırıldı",
@@ -16396,5 +16410,16 @@
  "eng.boilingoil.rome": "Rome: Total War'ın kendine ait kızgın yağı var, bu yüzden bu özellik Medieval II modları içindir",
  "eng.boilingoil.strength": "kızgın yağ otomatik savaşlarda yeniden hesaba katılıyor; bu modda değeri 0'dı",
  "eng.boilingoil.summary": "{mod} kapılarında kızgın yağ",
- "eng.boilingoil.reach": "savunmacılar bu kapı kulelerini {was} yerine {n} metreye kadar uzaktan tutabiliyor, böylece derin bir kapının arkasında duran birim de sayılıyor"
+ "eng.boilingoil.reach": "savunmacılar bu kapı kulelerini {was} yerine {n} metreye kadar uzaktan tutabiliyor, böylece derin bir kapının arkasında duran birim de sayılıyor",
+ "testudo.formed_as": "Diziliş türü:",
+ "testudo.as_spear_title": "Avantajları: alışılmış yöntemdir ve savaşlarda en çok denenmiş olanıdır.\n\nDezavantajları: Ok savunması için belirlediğiniz değer, moddaki diğer tüm Mızrak Duvarları için de geçerli olur; örneğin mızraklı piyadeler.",
+ "testudo.as_shield_title": "Avantajları: mızraklı piyadeler ve diğer Mızrak Duvarları, ok savunması için kendi değerlerini korur.\n\nDezavantajları: Ok savunması için belirlediğiniz değer, moddaki diğer tüm Kalkan Duvarları için de geçerli olur.",
+ "testudo.step_second_shield": "Dizilişte olduğu süre için birim dosyasında ikinci bir girdi. Mızrak Duvarı dizilişini mızrakları yere dayama animasyonları için kullanır ve testudo_shield niteliği script'e birimi Kalkan Duvarı dizilişinde bırakmasını söyler. Düğmeye basıldığında script birimi bu girdiye geçirir, sonra geri alır. Bu birim devşirilemez.",
+ "testudo.walls_head": "Oklara karşı",
+ "testudo.walls_usual": "Oyunun kendi değeri",
+ "testudo.walls_now": "Modda şu an",
+ "testudo.walls_set": "{n}, {file} dosyasında ayarlı",
+ "testudo.walls_worked_out": "{file} dosyasından hesaplandı",
+ "testudo.walls_same": "{n}, değişmedi",
+ "testudo.walls_note": "Her iki dizilişin de birim istatistiklerine eklediği tek şey budur. M2TWEOP'ta her biri için tek bir sayı vardır, bu yüzden değişiklik moddaki o dizilişte duran her birim için geçerli olur."
 }

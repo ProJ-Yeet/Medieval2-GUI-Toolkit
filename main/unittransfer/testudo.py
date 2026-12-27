@@ -13,7 +13,13 @@ How it is had (``MODES``), by what the game it runs on can do
 ``eop_new``
     M2TWEOP. An ability of its own: the unit keeps a normal stance, and a
     second entry of the unit file, ``<type> Testudo``, is what a script puts
-    it on while formed.
+    it on while formed. Formed, it is a Spear Wall.
+``eop_shield``
+    The same, but formed it stands in its Shield Wall, so what it has against
+    arrows is the Shield Walls' number and the mod's pikemen keep theirs. The
+    second entry has the Spear Wall here too: the game takes the step by what
+    a unit could do, and one that could do a Shield Wall marches with every
+    shield held before it and no roof (seen on M2TWEOP, 2026-12-27).
 ``eop_wall``
     M2TWEOP. No second entry: the unit's Shield Wall is the testudo, and the
     script makes the copy it needs while the game runs.
@@ -25,7 +31,7 @@ What it adds against arrows is the formation's in every engine: men copy
 their armour, skill and shield as a battle loads, so raising those on an entry
 later does nothing for men already on the field. Morale and the bonus against
 cavalry are read from the entry all through a battle, so the second entry of
-``eop_new`` can have its own (``RULES``).
+``eop_new`` and ``eop_shield`` can have its own (``RULES``).
 """
 from __future__ import annotations
 
@@ -43,15 +49,22 @@ from . import (animkit, animloose, animpack, animslot, casanim, config, edu as e
                luascan, mesh, meshwrite, modeldb, modflags, scriptcompat, skelslots, testudomotion as motion)
 from . import i18n as _i18n
 
-MODES = ("vanilla", "eop_new", "eop_wall", "ex")
+MODES = ("vanilla", "eop_new", "eop_shield", "eop_wall", "ex")
+#: an ability of its own, with a second entry; and those that are a Shield Wall while formed
+OWN, SHIELDS = ("eop_new", "eop_shield"), ("eop_shield", "eop_wall")
+#: on the second entry of ``eop_shield``, for the script: it stays in the Shield Wall
+STAYS = "testudo_shield"
 BODIES = ("auto", "man", "dwarf")
 SUFFIX = " Testudo"
 USUAL_NAME = "Testudo"       # on the button, when none is typed in
 ART = Path(__file__).parent / "data" / "testudo"
 #: what a formation adds against missiles where it can be set, and the most it may
-MISSILES = {"eop_new": {"phalanx_missiles": 4}, "eop_wall": {"shield_wall_missiles": 8},
+MISSILES = {"eop_new": {"phalanx_missiles": 4}, "eop_shield": {"shield_wall_missiles": 8}, "eop_wall": {"shield_wall_missiles": 8},
             "ex": {"sides_flank": 12, "sides_top": 9, "roof_flank": 4, "roof_top": 12}}
 MOST = 63
+#: what the game's own walls add against missiles, which is all they add; M2TWEOP's call that changes it for a whole mod;
+#: the testudo's setting that does
+WALLS = {"spear": (4, "setPhalanxMissileDefense", "phalanx_missiles"), "shield": (0, "setShieldWallMissileDefense", "shield_wall_missiles")}
 #: what a mod's first testudo on M2TWEOP is offered against arrows; the game's own number, which every Spear Wall has, is 4
 FIRST_ARROWS = 8
 #: what else every testudo of a mod shares: the usual number, the least and the
@@ -63,6 +76,7 @@ FIRST_ARROWS = 8
 RULES = {"eop_new": {"ai_uses_it": (1, 0, 1), "hold_light": (30, 5, 600), "hold_heavy": (60, 5, 600),
                      "clone_morale": (0, 0, 20), "clone_cavalry": (0, 0, 20), "clone_fear_foot": (0, 0, 1), "clone_fear_horse": (0, 0, 1)},
          "ex": {"charge_deaths": (50, 0, 100), "melee_defence": (10, 0, 63)}}
+RULES["eop_shield"] = RULES["eop_new"]
 #: whom the men frighten while formed, as the unit file says it
 FEARS = {"clone_fear_foot": "frighten_foot", "clone_fear_horse": "frighten_mounted"}
 #: an engine with a testudo of its own reads these from battle_config.xml
@@ -102,6 +116,9 @@ SLOTS = {
 for _w in ("forward", "back", "left", "right"):
     SLOTS.update({f"kneeling_brace_step_{_w}": f"front_step_{_w}", f"overhead_brace_step_{_w}": f"roof_b_step_{_w}",
                   f"intermediate_brace_step_{_w}": f"roof_c_step_{_w}"})
+#: in a Shield Wall the second rank is given the overhead brace, which in a Spear Wall is the third's: his cover goes there
+SHIELD_SLOTS = {"overhead_brace": "cover_stand", "overhead_brace_to_ready": "cover_to_ready", "ready_to_overhead_brace": "ready_to_cover",
+                "overhead_brace_to_intermediate_brace": "cover_to_roof", "intermediate_brace_to_overhead_brace": "roof_to_cover"}
 #: how far a turn turns him, in degrees
 TURNS = {}
 for _w, _s in (("cw", 1), ("ccw", -1)):
@@ -158,7 +175,7 @@ def numbers_now(mod) -> Dict[str, Dict[str, int]]:
     main = plugin(mod)
     for p in (q for q in luascan.eop_scripts(mod) if q.name.lower() == "testudo_settings.lua") if main else ():
         for k, v in re.findall(r"(?m)^\s*(\w+_missiles)\s*=\s*(\d+)", p.read_text(encoding="utf-8", errors="replace")):
-            for mode in ("eop_new", "eop_wall"):
+            for mode in OWN + ("eop_wall",):
                 if k in out[mode]:
                     out[mode][k] = min(int(v), MOST)
     p = Path(mod.data) / "battle_config.xml"
@@ -167,6 +184,32 @@ def numbers_now(mod) -> Dict[str, Dict[str, int]]:
         m = re.search(rf"<testudo>.*?<{tag}>\s*<flank>\s*(\d+)\s*</flank>\s*<top>\s*(\d+)", text, re.S)
         if m:
             out["ex"][a + "_flank"], out["ex"][a + "_top"] = (min(int(x), MOST) for x in m.groups())
+    return out
+
+
+def walls_now(mod) -> Dict[str, dict]:
+    """What a Spear Wall and a Shield Wall give against missiles in this mod:
+    {wall: {usual, now, where}}. ``where`` names the scripts that set it, "" for
+    none; ``now`` is None where a script works it out. The testudo's own setting
+    comes before all others: it is made as each battle starts."""
+    out = {}
+    scripts = [(p, luascan.strip_comments(p.read_text(encoding="utf-8", errors="replace"))) for p in luascan.eop_scripts(mod)
+               if p.name.lower() not in ("testudo.lua", "luadocs.lua")] if plugin(mod) else []
+    ways, own = used(mod), next((p for p in luascan.eop_scripts(mod) if p.name.lower() == "testudo.lua"), None)
+    for wall, (usual, call, key) in WALLS.items():
+        found = {}
+        for p, text in scripts:
+            for arg in re.findall(rf"(?<!function M2TWEOP)[.]\s*{call}\s*\(\s*([^()\n]*?)\s*\)", text):
+                found[p.name] = int(arg) if arg.isdigit() else None
+        if own and any(w in ways for w in (OWN if wall == "spear" else SHIELDS)):
+            if wall == "shield":                             # what the script takes when it is told nothing
+                found = {own.name: MISSILES["eop_shield"][key]}
+            for p, text in scripts:
+                m = re.search(rf"(?m)^\s*{key}\s*=\s*(\d+)", text) if p.name.lower() == "testudo_settings.lua" else None
+                if m:
+                    found = {p.name: int(m.group(1))}
+        numbers = set(found.values())
+        out[wall] = {"usual": usual, "now": usual if not found else numbers.pop() if len(numbers) == 1 else None, "where": ", ".join(sorted(found)[:3])}
     return out
 
 
@@ -183,14 +226,14 @@ def _clones(mod) -> List[tuple]:
 
 def used(mod) -> List[str]:
     """The ways the units of this mod have their testudo by now."""
-    two = {u.type for u, _c in _clones(mod)}
+    two = {u.type: "eop_shield" if STAYS in _attributes(c.raw) else "eop_new" for u, c in _clones(mod)}
     found = set()
     for u in mod.edu.units:
         has = {a.lower() for a in u.attributes}
         if "testudo_wall" in has:
             found.add("eop_wall")
         elif "testudo" in has:
-            found.add("eop_new" if u.type in two else "ex")
+            found.add(two.get(u.type, "ex"))
     return [m for m in MODES if m in found]
 
 
@@ -227,6 +270,7 @@ def rules_now(mod) -> Dict[str, Dict[str, dict]]:
         put("eop_new", "clone_cavalry", dict(_effects(clone)).get("horse", 0) - dict(_effects(own)).get("horse", 0))
         for k, word in FEARS.items():
             put("eop_new", k, word in _attributes(clone) and word not in _attributes(own))
+    out["eop_shield"] = {k: dict(row) for k, row in out["eop_new"].items()}
     reads = _ex(mod)[1]
     out["ex"] = {k: v for k, v in out["ex"].items() if k in reads}
     for k, v in _config_rules(_config_now(mod)).items():
@@ -310,13 +354,17 @@ def overview(mod) -> dict:
     script, numbers, ways = plugin(mod), numbers_now(mod), used(mod)
     if "eop_new" not in ways and numbers["eop_new"] == MISSILES["eop_new"]:
         numbers["eop_new"] = {"phalanx_missiles": FIRST_ARROWS}
+    walls = walls_now(mod)
+    for way, wall in (("eop_new", "spear"), ("eop_shield", "shield"), ("eop_wall", "shield")):
+        if way not in ways and walls[wall]["where"] and walls[wall]["now"] is not None:      # the modder's own number is where the first one starts
+            numbers[way] = {WALLS[wall][2]: min(walls[wall]["now"], MOST)}
     packs = animpack.for_data(mod.data)
     try:
         facs = dict(mod.faction_names)
     except (OSError, ValueError):
         facs = {}
     return {"units": units, "game": "ex" if modflags.is_m2ex(mod) else "eop" if modflags.is_eop(mod) else "plain", "ex_engine": ex, "ex_words": by_word, "eop": script is not None, "packs": bool(packs and packs.anims and packs.skels), "last": last_job(mod), "faction_names": facs, "name_ex": name_ex(mod),
-            "missiles": numbers, "rules": rules_now(mod), "used": ways, "count": len(mod.edu.units), "most_units": educeil.MAX_UNITS}
+            "missiles": numbers, "walls": walls, "rules": rules_now(mod), "used": ways, "count": len(mod.edu.units), "most_units": educeil.MAX_UNITS}
 
 
 def last_job(mod) -> Optional[dict]:
@@ -471,7 +519,7 @@ def _reach(maker: motion.Maker, slot: animpack.Slot, clip: motion.Clip) -> None:
     slot.impact_frame = 0
 
 
-def _skeletons(mod, packs, made: Made, name: str, places: List[str]) -> Tuple[List[tuple], List[animkit.KitRow]]:
+def _skeletons(mod, packs, made: Made, name: str, places: List[str], wall: bool = False) -> Tuple[List[tuple], List[animkit.KitRow]]:
     """The unit's new skeletons, ``(name, base, bytes)``, and their rows."""
     sk = animkit._base(packs, made.base)
     table, scale = sk.bone_table(), sk.scale or 1.0
@@ -498,7 +546,7 @@ def _skeletons(mod, packs, made: Made, name: str, places: List[str]) -> Tuple[Li
             row.slot = i
         rows.append(row)
 
-    for action, clip in SLOTS.items():
+    for action, clip in {**SLOTS, **(SHIELD_SLOTS if wall else {})}.items():
         slots = skelslots.slots_of(action)
         if not slots:
             continue
@@ -590,7 +638,7 @@ def _field(raw: str, key: str) -> str:
 
 def _entry_for(unit, mode: str, names: Dict[str, str], spacing: Tuple[float, float]) -> Tuple[str, List[str], str]:
     """The unit's entry changed, what is lost by it, and its second entry
-    (``eop_new``), or ""."""
+    (:data:`OWN`), or ""."""
     raw, notes = unit.raw, []
     nl = "\r\n" if "\r\n" in raw else "\n"
     s = _numbers(_field(raw, "soldier"))
@@ -608,16 +656,18 @@ def _entry_for(unit, mode: str, names: Dict[str, str], spacing: Tuple[float, flo
     if special:
         notes.append(_i18n.msg("eng.testudo.replaces", "{unit}: takes the place of its {formation}", unit=unit.type,
                                formation=", ".join(special).replace("_", " ")))
-    wall = mode in ("eop_new", "eop_wall")
+    wall = mode in OWN + SHIELDS
     ranks = max(4, int(float(f[4])))
     raw = edu_mod.set_field(raw, "formation", ", ".join(
         [f"{spacing[0]:g}", f"{spacing[1]:g}", f[2], f[3], str(ranks), "square", "shield_wall" if wall else "phalanx"]))
     second = ""
-    if mode == "eop_new":
+    if mode in OWN:
         second = edu_mod.add_attribute(raw, "no_custom")
         second = re.sub(r"(?m)^(type[ \t]+)[^;\r\n]*?([ \t]*(?:;[^\r\n]*)?)(\r?)$",
                         lambda m: m.group(1) + unit.type + SUFFIX + m.group(2) + m.group(3), second, count=1)
         second = second.replace("square, shield_wall", "square, phalanx")
+        if mode == "eop_shield":
+            second = edu_mod.add_attribute(second, STAYS)
         second = edu_mod.set_field(second, "ownership", "slave")
         second = re.sub(r"(?m)^(era [012][ \t]+)[^\r\n]*", r"\1slave", second)
         second = second[re.search(r"(?m)^type[ \t]", second).start():].rstrip("\r\n") + nl
@@ -849,7 +899,7 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
     mode = opt["how"]
     if mode == "ex" and not ex_engine(mod):
         raise TestudoError(_i18n.msg("eng.testudo.needs_ex", "this game folder has no M2EX build with a testudo of its own; the ordinary M2EX.exe does not have one"))
-    if mode in ("eop_new", "eop_wall") and plugin(mod) is None:
+    if mode in OWN + SHIELDS and plugin(mod) is None:
         raise TestudoError(_i18n.msg("eng.testudo.no_plugin", "the mod has no luaPluginScript.lua for M2TWEOP to run the testudo from"))
     picked = [_unit(mod, n, mode != "ex") for n in units]
     gone = {n + SUFFIX for n in units}                       # the second entries of an earlier one
@@ -860,13 +910,13 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
     skels_taken = {e.name.lower() for e in packs.skels.entries} | set(casanim.skeleton_types(mod.data))
     p = animkit.KitPlan(mod=mod)
     new_entries, blocks, seconds, skeletons = [], {}, [], []
-    now = rules_now(mod)["eop_new"] if mode == "eop_new" else {}
+    now = rules_now(mod)[mode] if mode in OWN else {}
     for u in picked:
         made = Made(mod, packs, u, shape_of(opt, u.type)[0], opt["body"], opt["sides"])
         name = _free(f"MTW2_Testudo_{_slug(u.type)}", skels_taken)
         skels_taken.add(name.lower())
         places = (["left", "right"] if opt["sides"] else []) + ["rear", "second"] if mode == "ex" else []
-        got, rows = _skeletons(mod, packs, made, name, places)
+        got, rows = _skeletons(mod, packs, made, name, places, mode in SHIELDS)
         skeletons += got
         p.rows += rows
         renamed: Dict[str, str] = {}
@@ -922,7 +972,7 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
         p.extra_files += _ex_files(mod, opt["missiles"], opt["rules"], opt["name"] or name_ex(mod), p.notes)
     if mode != "vanilla":
         p.outside += _script(mod, mode, {u.type: shape_of(opt, u.type)[1] for u in picked}, opt["missiles"], p.notes, opt["rules"])
-    how = {"vanilla": "in place of Spear Wall", "eop_new": "an ability of its own, M2TWEOP",
+    how = {"vanilla": "in place of Spear Wall", "eop_new": "an ability of its own, M2TWEOP", "eop_shield": "an ability of its own, a Shield Wall while formed, M2TWEOP",
            "eop_wall": "in place of Shield Wall, M2TWEOP", "ex": "M2EX's own" + (", with side shields" if opt["sides"] else "")}[mode]
     p.headline = headline(mod, units, how)
     return p
@@ -992,9 +1042,9 @@ def settings(mod, opt: dict) -> scriptcompat.Plan:
         return p
     for path, blob in _script(mod, mode, {}, numbers, p.notes, opt["rules"]):
         put(path, blob)
-    pairs = _clones(mod) if mode == "eop_new" else []
+    pairs = _clones(mod) if mode in OWN else []
     if pairs:
-        more = _clone_more(opt, rules_now(mod)["eop_new"])
+        more = _clone_more(opt, rules_now(mod)[mode])
         new = {c.type: _clone_stats(c.raw, u.raw, more) for u, c in pairs}
         if any(new[c.type] != c.raw for _u, c in pairs):
             put(Path(mod.edu_path), _edu_bytes(mod, mod.edu.preamble + "".join(new.get(u.type, u.raw) for u in mod.edu.units if not u.is_eop)))
@@ -1036,7 +1086,7 @@ def explained(mod, unit: str, opt: dict, sides: bool) -> List[dict]:
     if how == "vanilla":
         return out
     if second:
-        out.append({"step": "second", "file": edu, "code": lines(second, *(
+        out.append({"step": "second_shield" if how == "eop_shield" else "second", "file": edu, "code": lines(second, *(
             k for k in ("attributes", "formation", "mount_effect", "stat_mental", "ownership") if _field(second, k) != _field(own, k)))})
     show, (here, script), (at, numbers) = scriptcompat.Plan(mod).display, p.outside[0], p.outside[1]
     module = here.relative_to(plugin(mod).parent).with_suffix("").as_posix()
@@ -1076,6 +1126,8 @@ def preview(mod, unit: str, opt: dict) -> Tuple[dict, bytes, mesh.MeshFile]:
     use = {"stand": {"front": "front_stand", "second": "cover_stand", "third": "roof_stand_b", "rest": "roof_stand_c"},
            "march": {"front": "front_advance", "second": "front_advance", "third": "roof_advance", "rest": "roof_advance"},
            "form": {"front": "ready_to_front", "second": "ready_to_cover", "third": "ready_to_roof_b", "rest": "ready_to_roof_c"}}
+    if opt["how"] in SHIELDS:                                # from the third rank on they are all the rest
+        use["stand"]["third"], use["form"]["third"] = use["stand"]["rest"], use["form"]["rest"]
     clips = dict(made.clips)
     if opt["how"] == "ex":
         use["march"]["second"] = "second_advance"

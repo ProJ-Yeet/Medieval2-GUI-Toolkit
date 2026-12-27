@@ -1152,6 +1152,20 @@
    "unit",
    "turn",
    "copy"
+  ],
+  "testudo.as_spear_title": [
+   "wall"
+  ],
+  "testudo.as_shield_title": [
+   "wall"
+  ],
+  "testudo.step_second_shield": [
+   "wall",
+   "recruit"
+  ],
+  "testudo.wall_shield_title": [
+   "wall",
+   "recruit"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "人物每种类型只能持有一个随从，因此此项决定新随从会替换哪个随从",
@@ -16120,7 +16134,7 @@
  "testudo.wall_shield": "盾墙",
  "testudo.own_yes_title": "优点：部队保持为普通部队，并带有一个可进出阵型的按钮。遭到射击时，AI 会使用该能力。进入阵型后可获得额外士气、对抗骑兵的加成和恐惧效果。\n\n缺点：每个部队都要在兵种文件中增加第二个条目。",
  "testudo.wall_spear_title": "优点：不需要脚本，因此原版 Medieval II 也能使用。\n\n缺点：部队从开战起就处于该阵型中，没有普通姿态。必须开启警戒模式才能形成盾牌顶棚。",
- "testudo.wall_shield_title": "优点：有一个可进出阵型的按钮，并且保留普通姿态。\n\n缺点：需要 M2TWEOP 的脚本，而且只在战斗中进行过部分测试。",
+ "testudo.wall_shield_title": "优点：有一个可进出阵型的按钮，并且保留普通姿态。\n\n缺点：需要 M2TWEOP 的脚本，而且只在战斗中进行过部分测试；部队行军时顶棚会打开。",
  "testudo.mixing": "每个部队可以使用不同方案。弓箭防御值是共用的：模组中的所有长矛墙共用一个数值，所有盾墙共用另一个数值。手动设置时，兵种文件中的 testudo2 或 testudo3 属性会标记部队，此处已自动选好。",
  "testudo.words_ex": "每个部队都有自己的设置。手动设置时，只需在兵种文件中添加属性：testudo2 或 testudo3 用于设置排数，testudoside 用于侧面盾牌。",
  "testudo.taken": "已移除",
@@ -16216,5 +16230,16 @@
  "eng.boilingoil.summary": "在 {mod} 的城门处添加滚油",
  "walls.oil_models": "滚油从城门上方的喷口流出。游戏自带的石砌城市和城堡都有喷口。模组制作的定居点模型可能没有喷口，因此不会有滚油流出。要在自定义战斗中测试，请选择大型城市或要塞：在自定义战斗中，更小的定居点只有木质城墙。",
  "eng.boilingoil.no_stone": "{file} 中没有带塔楼的石质城墙，因此没有可供倾泻滚油的城门",
- "eng.boilingoil.reach": "守军控制这些城门楼的距离从 {was} 米增至 {n} 米，这样站在纵深较大的城门后方的部队也算在内"
+ "eng.boilingoil.reach": "守军控制这些城门楼的距离从 {was} 米增至 {n} 米，这样站在纵深较大的城门后方的部队也算在内",
+ "testudo.formed_as": "处于阵型时为：",
+ "testudo.as_spear_title": "优点：常用方式，也是战斗中测试最多的方式。\n\n缺点：你设置的对箭矢防御数值也会应用于模组中的所有其他长矛墙部队，例如长枪兵。",
+ "testudo.as_shield_title": "优点：长枪兵和其他长矛墙部队会保留各自的对箭矢防御数值。\n\n缺点：你设置的对箭矢防御数值也会应用于模组中的所有其他盾墙部队。",
+ "testudo.step_second_shield": "这是部队保持阵型时使用的第二个条目。它采用长矛墙，以使用其架矛动画；testudo_shield 属性会告诉脚本让部队保持盾墙。按下按钮时，脚本会将部队切换到这个条目，再切回来。这个条目对应的部队无法招募。",
+ "testudo.walls_head": "防御箭矢",
+ "testudo.walls_usual": "游戏原值",
+ "testudo.walls_now": "此模组当前值",
+ "testudo.walls_set": "{n}，在 {file} 中设置",
+ "testudo.walls_worked_out": "由 {file} 算出",
+ "testudo.walls_same": "{n}，未更改",
+ "testudo.walls_note": "这就是每种阵型给部队属性增加的全部内容。M2TWEOP 对每种阵型只有一个数值，因此更改会影响模组中处于该阵型的所有部队。"
 }

@@ -1046,6 +1046,20 @@
    "wall",
    "turn",
    "copy"
+  ],
+  "testudo.as_spear_title": [
+   "wall"
+  ],
+  "testudo.as_shield_title": [
+   "wall"
+  ],
+  "testudo.step_second_shield": [
+   "wall",
+   "recruit"
+  ],
+  "testudo.wall_shield_title": [
+   "wall",
+   "recruit"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personnage détient un accessoire par type ; c’est donc celui que remplace un nouvel accessoire",
@@ -17015,7 +17029,7 @@
  "testudo.own_yes_title": "Avantages : l’unité reste une unité normale, avec un bouton pour entrer dans la formation et en sortir. L’IA l’utilise quand l’unité est prise pour cible. En formation, elle peut gagner du moral, un bonus contre la cavalerie et un effet de peur.\n\nInconvénients : chaque unité reçoit une deuxième entrée dans le fichier des unités.",
  "testudo.own_no_title": "La formation remplace le mur de lances ou le mur de boucliers du jeu. Avantages : pas de deuxième entrée dans le fichier des unités. Inconvénients : ni moral supplémentaire, ni bonus, ni effet de peur, et l’IA ne l’utilise pas pour se protéger des flèches.",
  "testudo.wall_spear_title": "Avantages : aucun script requis, cette option fonctionne aussi avec Medieval II de base.\n\nInconvénients : l’unité est en formation dès le début et n’a pas de posture normale. Il faut activer le mode garde pour avoir le toit.",
- "testudo.wall_shield_title": "Avantages : un bouton permet d’entrer dans la formation et d’en sortir, tout en gardant une posture normale.\n\nInconvénients : nécessite le script de M2TWEOP et n’a été que partiellement testé en bataille.",
+ "testudo.wall_shield_title": "Avantages : un bouton permet d’entrer dans la formation et d’en sortir, tout en gardant une posture normale.\n\nInconvénients : nécessite le script de M2TWEOP et n’a été que partiellement testé en bataille. Le toit s’ouvre pendant que l’unité marche.",
  "testudo.mixing": "Chaque unité peut avoir une option différente. La défense contre les flèches est commune : une valeur pour tous les murs de lances du mod et une pour tous les murs de boucliers. Manuellement, l’attribut testudo2 ou testudo3 dans le fichier des unités marque une unité, et l’option est déjà sélectionnée ici.",
  "testudo.words_ex": "Chaque unité a ses propres attributs. Il suffit de les définir dans le fichier des unités : testudo2 ou testudo3 pour les rangs, et testudoside pour les boucliers latéraux.",
  "testudo.taken": "retiré",
@@ -17110,5 +17124,16 @@
  "eng.boilingoil.rome": "Rome: Total War a sa propre huile bouillante, cette fonction s'adresse donc aux mods de Medieval II",
  "eng.boilingoil.strength": "l'huile est de nouveau prise en compte dans les batailles automatiques, ce mod l'avait réglée sur 0",
  "eng.boilingoil.summary": "huile bouillante aux portes de {mod}",
- "eng.boilingoil.reach": "les défenseurs tiennent ces corps de garde jusqu'à {n} mètres au lieu de {was}, pour qu'une unité placée derrière une porte profonde compte aussi"
+ "eng.boilingoil.reach": "les défenseurs tiennent ces corps de garde jusqu'à {n} mètres au lieu de {was}, pour qu'une unité placée derrière une porte profonde compte aussi",
+ "testudo.formed_as": "En formation, c’est :",
+ "testudo.as_spear_title": "Avantages : la méthode habituelle, et celle qui a été le plus testée en bataille.\n\nInconvénients : la valeur définie contre les flèches s’applique aussi à tous les autres Murs de lances du mod, comme les piquiers.",
+ "testudo.as_shield_title": "Avantages : les piquiers et les autres Murs de lances conservent leur propre valeur contre les flèches.\n\nInconvénients : la valeur définie contre les flèches s’applique aussi à tous les autres Murs de boucliers du mod.",
+ "testudo.step_second_shield": "Une deuxième entrée pour la durée pendant laquelle l’unité est en formation. Elle utilise le Mur de lances pour ses animations de mise en garde, et l’attribut testudo_shield indique au script de maintenir l’unité en Mur de boucliers. Le script place l’unité sur cette entrée quand on appuie sur le bouton, puis la remet sur l’entrée d’origine. Personne ne peut la recruter.",
+ "testudo.walls_head": "Contre les flèches",
+ "testudo.walls_usual": "Valeur du jeu",
+ "testudo.walls_now": "Dans ce mod",
+ "testudo.walls_set": "{n}, défini dans {file}",
+ "testudo.walls_worked_out": "calculé dans {file}",
+ "testudo.walls_same": "{n}, inchangé",
+ "testudo.walls_note": "C’est tout ce que chaque formation ajoute aux statistiques d’une unité. M2TWEOP n’a qu’un nombre pour chacune, donc le modifier affecte toutes les unités du mod qui l’adoptent."
 }

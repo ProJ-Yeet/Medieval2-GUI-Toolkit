@@ -5,26 +5,31 @@
 -- written with "square, phalanx": the engine gives a brace pose by rank to every man whose unit type can form a phalanx, and the
 -- testudo is made of those poses. The button puts the unit on the second entry, in that formation and with guard mode held on;
 -- pressed again, back on its own. The button's text says Testudo for these units only.
+-- With the attribute "testudo_shield" on the second entry the unit is left in its shield wall while formed, and only the entry can form a
+-- phalanx: one that could form a shield wall would march with every shield before it and no roof.
 -- A battle gives men the spears that hold those poses as it loads, only if their own entry can form a phalanx: so it can
 -- outside battles, and cannot during one.
 local ATTRIBUTE, SUFFIX = "testudo", " Testudo"
 local WALL = "testudo_wall"                    -- instead of ATTRIBUTE: one entry only, whose shield wall is the testudo
+local STAYS = "testudo_shield"                 -- on a second entry: formed, the unit stays in its shield wall
 local BULWARK = "iron_bulwark"                 -- a second attribute, of units whose testudo goes by the name of Iron Bulwark
 local found, SET = pcall(require, ((...) or "testudo") .. "_settings")
 if not found or type(SET) ~= "table" then SET = {} end
 SET.names = SET.names or {}                    -- by unit type: what its button says
 local SQUARE, PHALANX, SHIELD_WALL = 2, 5, 7   -- formationType
 local CONFLICT, FINISHED = 5, 6                -- battleState: the battle itself; the victory scroll, and all after it
+local LEAVE = "Disable Special Ability: Leave the Testudo"
 local TEXT = {
     ["Special Ability: Shield wall"] = "Special Ability: Testudo",
     ["Special Ability: Spearwall formation"] = "Special Ability: Testudo",
-    ["Disable Special Ability: Remove from shield wall formation"] = "Disable Special Ability: Leave the Testudo",
-    ["Disable Special Ability: Stop spearwall formation"] = "Disable Special Ability: Leave the Testudo",
+    ["Disable Special Ability: Remove from shield wall formation"] = LEAVE,
+    ["Disable Special Ability: Stop spearwall formation"] = LEAVE,
 }
 local single                      -- entries with the attribute WALL, by index
 local COPY = 50000                -- the script's own copy of one of them, whose type can form a phalanx, has its index and this added; its name is another
 local inWall, leaving = {}, {}    -- of those units, by unit ID: formed; on the way out of the phalanx a battle puts them in as it loads
 local formed, own                 -- entries by unit type: own type -> second entry, second type -> own entry
+local stays                       -- by second type: whether it has the attribute STAYS
 local active = false              -- between a battle's start and its end
 local looks, tries = 0, 0         -- since a unit was last put on its second entry
 local fought, settled = 0, false  -- ticks of the battle itself, the first few counted; and whether they are over
@@ -37,16 +42,19 @@ local function load()
     if formed then return true end
     local num = M2TWEOPDU.getEduEntryNum()
     if not num or num == 0 then return false end
-    local f, o, w = {}, {}, {}
+    local f, o, w, s = {}, {}, {}, {}
     for i = 0, num - 1 do
         local entry = M2TWEOPDU.getEduEntry(i)
         if entry and entry:hasAttribute(WALL) then w[entry.index] = entry end
         if entry and entry:hasAttribute(ATTRIBUTE) then
             local second = M2TWEOPDU.getEduEntryByType(entry.eduType .. SUFFIX)
-            if second then f[entry.eduType], o[second.eduType] = second, entry end
+            if second then
+                f[entry.eduType], o[second.eduType] = second, entry
+                if second:hasAttribute(STAYS) then s[second.eduType] = true end
+            end
         end
     end
-    formed, own, single = f, o, w
+    formed, own, single, stays = f, o, w, s
     for index in pairs(w) do
         if not M2TWEOPDU.getEopEduEntryByID(COPY + index) then
             local copy = M2TWEOPDU.addEopEduEntryFromEDUID(index, COPY + index)
@@ -114,7 +122,7 @@ local function start()
     looks, tidied, fought, settled, fresh, inWall, leaving = 0, 0, 0, false, {}, {}, {}
     minds, ticks = {}, 0
     -- what a formation adds against missiles is one number for every unit in that formation
-    if next(single) and M2TWEOP.setShieldWallMissileDefense then M2TWEOP.setShieldWallMissileDefense(SET.shield_wall_missiles or 8) end
+    if (next(single) or next(stays)) and M2TWEOP.setShieldWallMissileDefense then M2TWEOP.setShieldWallMissileDefense(SET.shield_wall_missiles or 8) end
     if next(own) and SET.phalanx_missiles and M2TWEOP.setPhalanxMissileDefense then M2TWEOP.setPhalanxMissileDefense(SET.phalanx_missiles) end
     each(function(un, t)
         local index = oneEntry(un)
@@ -164,11 +172,15 @@ local function form(un)
     say("form", "try " .. tries .. ", formation now " .. un:getFormation())
 end
 
--- A unit with one entry in the unit file. In a shield wall with guard mode on the engine gives the first rank, the second and those behind
+-- A unit whose shield wall is the testudo. In a shield wall with guard mode on the engine gives the first rank, the second and those behind
 -- the poses of a testudo, if the unit's type can form a phalanx. That goes for every unit of a type, so the one that is formed, and no other,
--- is put on the script's copy of its entry, which can.
-local function lookAtWall(un, index, placing, settling)
+-- is put on another entry, which can: its second one, or the script's copy if it has only one in the unit file.
+local function lookAtWall(un, plain, copy, placing, settling)
     local f, id = un:getFormation(), un.ID
+    if f == PHALANX and inWall[id] and own[un.eduEntry.eduType] then      -- its second entry's ability is the phalanx, so the button puts it
+        un:useSpecialAbility(false)                                       -- in one, and that is its way out
+        return
+    end
     if f == PHALANX and leaving[id] then       -- the button did not: it is the cry of the general who leads it
         leaving[id] = nil
         un:changeFormation(SQUARE)
@@ -183,18 +195,17 @@ local function lookAtWall(un, index, placing, settling)
         un:setBattleProperty(unitBattleProperties.guardMode, true)
         if not inWall[id] then
             inWall[id] = true
-            local copy = M2TWEOPDU.getEopEduEntryByID(COPY + index)
             if copy then
                 setPhalanx(copy, true)
                 un.eduEntry = copy
-            else say("wall", "no copy of entry " .. index) end
+            else say("wall", "no copy of " .. plain.eduType) end
             say("wall", "formed, formation " .. f)
             if placing then settle(un) else fresh[id] = 1 end
         elseif settling then settle(un)
         else settleFresh(un) end
     elseif inWall[id] then
         inWall[id], fresh[id] = nil, nil
-        un.eduEntry = single[index]
+        un.eduEntry = plain
         un:setBattleProperty(unitBattleProperties.guardMode, false)
     end
 end
@@ -211,12 +222,14 @@ local function look()
     -- a unit led by a hero or by the general has his ability on the button, so it is told outright to leave the phalanx it was loaded in
     if tidy then
         each(function(un, t)
-            if un:getFormation() == PHALANX and (hasHero(un) or (formed[t] and tidied > 1)) then un:changeFormation(SQUARE) end
+            if un:getFormation() == PHALANX and (hasHero(un) or (formed[t] and not stays[formed[t].eduType] and tidied > 1)) then un:changeFormation(SQUARE) end
         end, true)
     end
     each(function(un, t)
         local index = oneEntry(un)
-        if index then return lookAtWall(un, index, placing, settling) end
+        if index then return lookAtWall(un, single[index], M2TWEOPDU.getEopEduEntryByID(COPY + index), placing, settling) end
+        local second = formed[t] or un.eduEntry
+        if stays[second.eduType] then return lookAtWall(un, own[second.eduType], second, placing, settling) end
         local f = un:getFormation()
         if tidy and formed[t] and f == PHALANX then
             un.eduEntry = formed[t]
@@ -350,7 +363,7 @@ local function decide(un, side, now)
     local busy = (status > MOVING and status ~= BRACING) or un:isEngaged() or un:isOnWalls()
     local running = status == MOVING and un:isMovingFastSet()
     if on then
-        if f == PHALANX and (busy or now - mind.shot > mind.hold or enemyWithin(un, side, BREAK_NEAR)) then
+        if f == (stays[un.eduEntry.eduType] and SHIELD_WALL or PHALANX) and (busy or now - mind.shot > mind.hold or enemyWithin(un, side, BREAK_NEAR)) then
             mind.formed, mind.changed = false, now
             un:useSpecialAbility(false)
             if mind.ran then un:setMovingFastSet(true) end
@@ -421,6 +434,14 @@ end
 
 local function inTestudo(un)
     return own[un.eduEntry.eduType] ~= nil or un:getFormation() == SHIELD_WALL
+end
+
+local function allFormed()
+    local cards = M2TW.uiCardManager
+    for i = 0, cards.selectedUnitCardsCount - 1 do
+        if not inTestudo(cards:getSelectedUnitCard(i)) then return false end
+    end
+    return cards.selectedUnitCardsCount > 0
 end
 
 -- a press of the button by a selection the engine has none for: those that are not in testudo go in, and only if all are do they come out
@@ -506,6 +527,8 @@ function onCreateTooltip(text)
             local i, j = string.find(text, from, 1, true)
             if i then
                 local ok, ours = pcall(selected)
+                -- one left in its shield wall has a phalanx it is not in, so the game calls its button off
+                if ok and ours and string.sub(to, 1, 7) == "Special" and allFormed() then to = LEAVE end
                 if ok and ours then return string.sub(text, 1, i - 1) .. string.gsub(to, "Testudo", ours) .. string.sub(text, j + 1) end
             end
         end

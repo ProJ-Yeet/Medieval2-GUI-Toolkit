@@ -1240,6 +1240,14 @@
    "wall",
    "turn",
    "copy"
+  ],
+  "testudo.wall_shield_title": [
+   "wall",
+   "recruit"
+  ],
+  "testudo.step_second_shield": [
+   "wall",
+   "recruit"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Postać może mieć po jednym akcesorium każdego typu. Nowe akcesorium zastąpi więc właśnie to.",
@@ -17718,7 +17726,7 @@
  "testudo.own_yes_title": "Zalety: jednostka pozostaje zwykłą jednostką, z przyciskiem włączającym i wyłączającym formację. SI używa jej, gdy jednostka jest ostrzeliwana. W formacji może mieć wyższe morale, premię przeciw kawalerii i wywoływać strach.\n\nWady: każda jednostka dostaje drugi wpis w pliku jednostek.",
  "testudo.own_no_title": "Formacja zastępuje w grze mur włóczni lub mur tarcz. Zalety: nie trzeba dodawać drugiego wpisu w pliku jednostek. Wady: brak dodatkowego morale, premii i efektu strachu, a SI nie wykorzystuje formacji jako osłony przed strzałami.",
  "testudo.wall_spear_title": "Zalety: nie wymaga skryptu, więc działa też w podstawowym Medieval II.\n\nWady: jednostka od początku jest w formacji i nie ma zwykłego szyku. Aby utworzyć dach, trzeba włączyć tryb straży.",
- "testudo.wall_shield_title": "Zalety: przycisk włącza i wyłącza formację, a jednostka zachowuje zwykły szyk.\n\nWady: wymaga skryptu M2TWEOP i został przetestowany w bitwach tylko częściowo.",
+ "testudo.wall_shield_title": "Zalety: przycisk włącza i wyłącza formację, a jednostka zachowuje zwykły szyk.\n\nWady: wymaga skryptu M2TWEOP i został przetestowany w bitwach tylko częściowo. Dach otwiera się podczas marszu jednostki.",
  "testudo.mixing": "Każda jednostka może mieć inne ustawienie. Obrona przed strzałami jest wspólna: jedna wartość dla wszystkich murów włóczni w modzie i jedna dla wszystkich murów tarcz. Ręcznie atrybut testudo2 lub testudo3 w pliku jednostek oznacza jednostkę, a tutaj jest już wybrane odpowiednie ustawienie.",
  "testudo.words_ex": "Każda jednostka ma własne ustawienie. Ręcznie wystarczy dodać atrybut do pliku jednostek: testudo2 lub testudo3 określa liczbę szeregów, a testudoside dodaje przycisk osłon bocznych.",
  "testudo.taken": "usunięto",
@@ -17813,5 +17821,16 @@
  "eng.boilingoil.rome": "Rome: Total War ma własny wrzący olej, więc ta funkcja jest przeznaczona dla modów do Medieval II",
  "eng.boilingoil.strength": "olej znów uwzględnia się w bitwach automatycznych; ten mod miał tę wartość ustawioną na 0",
  "eng.boilingoil.summary": "wrzący olej przy bramach moda {mod}",
- "eng.boilingoil.reach": "obrońcy obsadzają te budynki bramne z odległości do {n} metrów zamiast {was}, aby liczyła się też jednostka stojąca za głęboką bramą"
+ "eng.boilingoil.reach": "obrońcy obsadzają te budynki bramne z odległości do {n} metrów zamiast {was}, aby liczyła się też jednostka stojąca za głęboką bramą",
+ "testudo.formed_as": "W szyku testudo jest to:",
+ "testudo.as_spear_title": "Zalety: zwykły sposób i najczęściej sprawdzony w bitwach.\n\nWady: ustawiona wartość obrony przed strzałami dotyczy też każdej innej formacji Mur włóczni w modzie, na przykład pikinierów.",
+ "testudo.as_shield_title": "Zalety: pikinierzy i inne formacje Mur włóczni zachowują własną wartość obrony przed strzałami.\n\nWady: ustawiona wartość obrony przed strzałami dotyczy też każdej innej formacji Mur tarcz w modzie.",
+ "testudo.step_second_shield": "Drugi wpis używany, gdy żołnierze stoją w tej formacji. Ma ustawiony Mur włóczni, by zachować animacje zapierania się, a atrybut testudo_shield informuje skrypt, by pozostawił jednostkę stojącą w Murze tarcz. Po naciśnięciu przycisku skrypt przypisuje jednostce ten wpis, a po kolejnym naciśnięciu przywraca poprzedni. Nie można jej zrekrutować.",
+ "testudo.walls_head": "Obrona przed strzałami",
+ "testudo.walls_usual": "W grze",
+ "testudo.walls_now": "Teraz w tym modzie",
+ "testudo.walls_set": "{n}, ustawiona w {file}",
+ "testudo.walls_worked_out": "wyliczona przez {file}",
+ "testudo.walls_same": "{n}, bez zmian",
+ "testudo.walls_note": "To wszystko, co każda z tych formacji dodaje do statystyk jednostki. M2TWEOP ma dla każdej z nich jedną wartość, więc jej zmiana dotyczy każdej jednostki w modzie, która w niej stoi."
 }
