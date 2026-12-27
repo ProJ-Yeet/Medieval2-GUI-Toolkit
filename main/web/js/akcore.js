@@ -28,7 +28,8 @@
      grip   both hands on the weapon: the left one's keys hold its place on it as
             well (`g`, in the axes of `lead`: the weapon's bone where the right hand
             has one, else that hand), and that is what is filled in
-   A key's `e` is how the motion goes from it to the next.
+   A key's `e` is how the motion goes from it to the next: one of AK_EASES, or a
+   curve of its own, [x1, y1, x2, y2] (see akEaseAt).
    ========================================================================= */
 
 const AK_FPS = 20;
@@ -200,6 +201,29 @@ function akSlope(v0, v1, v2, h0, h1){
   return (w0 + w1) / (w0/d0 + w1/d1);
 }
 
+/* A curve of a key's own: how much of the way is done (y) after how much of the
+   time (x), from 0, 0 to 1, 1 with a handle at each end, as in CSS. The handles'
+   x stay within the time; their y may go past either end, and the motion does too. */
+const akEaseOk = e => AK_EASES.includes(e) || Array.isArray(e) && e.length === 4 && e.every(Number.isFinite) && e[0] >= 0 && e[0] <= 1 && e[2] >= 0 && e[2] <= 1 && Math.abs(e[1]) <= 3 && Math.abs(e[3]) <= 3;
+const akBez = (a, b, t) => 3*(1-t)*(1-t)*t*a + 3*(1-t)*t*t*b + t*t*t;
+function akBezAt(e, u){                    // the curve's own t where its x is u
+  let lo = 0, hi = 1;
+  for(let i = 0; i < 40; i++){ const t = (lo + hi) / 2; if(akBez(e[0], e[2], t) < u) lo = t; else hi = t; }
+  return (lo + hi) / 2;
+}
+/* How much of the way is done `u` of the way through the time; not for 'smooth',
+   which goes by the keys on either side. */
+const akEaseAt = (e, u) => u <= 0 ? 0 : u >= 1 ? 1 : Array.isArray(e) ? akBez(e[1], e[3], akBezAt(e, u)) : e === 'hold' ? 0 : e === 'in' ? u*u : e === 'out' ? 1 - (1-u)*(1-u) : u;
+/* A curve cut in two at `u` of its time, each part a curve of its own. */
+function akEaseCut(e, u){
+  const t = akBezAt(e, u), mix = (a, b) => [a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t], P = [[0, 0], [e[0], e[1]], [e[2], e[3]], [1, 1]];
+  const a = mix(P[0], P[1]), m = mix(P[1], P[2]), d = mix(P[2], P[3]), b = mix(a, m), c = mix(m, d), at = mix(b, c);
+  const in01 = v => Math.max(0, Math.min(1, v)), y = v => Math.max(-3, Math.min(3, v));
+  // a part that ends as high as it starts has no way to go: even
+  const fit = (p, q, r, s) => Math.abs(s[1] - p[1]) < 1e-3 || s[0] - p[0] < 1e-6 ? 'linear' : [in01((q[0]-p[0]) / (s[0]-p[0])), y((q[1]-p[1]) / (s[1]-p[1])), in01((r[0]-p[0]) / (s[0]-p[0])), y((r[1]-p[1]) / (s[1]-p[1]))];
+  return [fit(P[0], a, b, at), fit(at, c, d, P[3])];
+}
+
 /* The keys' value at frame f. `get(key)` gives a list of numbers, a turn when
    `quat`. Before the first key and after the last the value holds, or runs
    round when the clip loops. null: no key has it. */
@@ -221,7 +245,7 @@ function akValue(clip, keys, get, f, quat){
   const b = near(B.v, A.v);
   let out;
   if(e !== 'smooth'){
-    const w = e === 'in' ? u*u : e === 'out' ? 1 - (1-u)*(1-u) : u;
+    const w = akEaseAt(e, u);
     out = quat ? v3aSlerp(A.v, b, w) : A.v.map((x, k) => x + (b[k] - x) * w);
   }else{
     const P = clip.loop || i > 0 ? at(i - 1) : null, N = clip.loop || i + 2 < K ? at(i + 2) : null;
@@ -389,6 +413,49 @@ const akTracks = (clip, kind) => Object.keys(clip.keys).filter(p => akTrackOf(p)
 /* Every row of keys there is: the parts of the body, then the links and the hiding. */
 const akRows = clip => [...AK_ALL, ...akTracks(clip)];
 
+/* The stretches between the keys of a row, for its curve: {f, to, e, at}, `at` how
+   much of the way is done on each frame from f to `to`. For a key that goes
+   smoothly on that is measured: how far the row's bones are from it, of how far
+   they go. `parts` is one row, or all of them, whose keys' frames count together. */
+function akStretches(clip, parts){
+  const rows = parts.filter(p => (clip.keys[p] || []).length && !/^hide/.test(p)), out = [];
+  const at = [...new Set(rows.flatMap(p => clip.keys[p].map(k => k.f)))].sort((a, b) => a - b);
+  if(clip.loop && at.length > 1) at.push(clip.n - 1 + at[0]);
+  const once = {n: clip.n}, gets = rows.flatMap(p => {
+    const K = clip.keys[p], link = /^link/.test(p), on = link ? K.filter(k => k.to >= 0) : K, c = link ? once : clip;
+    if(link) return [[f => akValue(c, on, k => k.q, f, true), true], [f => akValue(c, on, k => k.p, f), false]];
+    return [...new Set(on.flatMap(k => Object.keys(k.b)))].flatMap(i => {
+      const have = on.filter(k => k.b[i]), place = have.filter(k => k.b[i].p);
+      return [[f => akValue(c, have, k => k.b[i].q, f, true), true], ...(place.length ? [[f => akValue(c, place, k => k.b[i].p, f), false]] : [])];
+    });
+  });
+  for(let j = 0; j + 1 < at.length; j++){
+    const f = at[j], to = at[j + 1], n = to - f, keys = rows.map(p => clip.keys[p].find(k => k.f === f)).filter(Boolean), key = keys[0];
+    // unlinked, or linked to another bone next: nothing is filled in
+    if(rows.length === 1 && /^link/.test(rows[0])){ const next = clip.keys[rows[0]].find(k => k.f === to); if(key.to < 0 || !next || next.to !== key.to) continue; }
+    let done = Array.from({length: n + 1}, (_, i) => akEaseAt(key.e, i / n));
+    if(key.e === 'smooth' || !key.e){
+      const wrap = x => clip.loop && x > clip.n - 1 ? x - (clip.n - 1) : x, far = (g, turn, a, b) => turn ? akAngle(a, b) : Math.hypot(...a.map((v, k) => v - b[k]));
+      const all = gets.map(([g, turn]) => { const A = g(f), B = g(wrap(to)); return A && B ? [g, turn, A, far(g, turn, A, B)] : null; }).filter(x => x && x[3] > 1e-4), way = all.reduce((s, x) => s + x[3], 0);
+      done = done.map((v, i) => i === 0 ? 0 : i === n ? 1 : way ? all.reduce((s, [g, turn, A]) => s + far(g, turn, A, g(wrap(f + i))), 0) / way : v*v*(3 - 2*v));
+    }
+    out.push({f, to, e: key.e || 'smooth', at: done});
+  }
+  return out;
+}
+/* A stretch's two handles, for one that has none yet those of the curve it goes by. */
+function akHandles(s){
+  if(Array.isArray(s.e)) return s.e;
+  const n = s.at.length - 1, y = v => Math.max(-.5, Math.min(1.5, v));
+  if(s.e === 'hold') return [1/3, 0, 1, 0];
+  if(s.e === 'in') return [1/3, 0, 2/3, 1/3];
+  if(s.e === 'out') return [1/3, 2/3, 2/3, 1];
+  if(s.e === 'linear' || n < 2) return [1/3, 1/3, 2/3, 2/3];
+  // the slope at an end, out of the first two frames, as if it bent evenly
+  const slope = (a, b) => (4 * a - b) / 2 * n;
+  return [1/3, y(slope(s.at[1], s.at[2]) / 3), 2/3, y(1 - slope(1 - s.at[n-1], 1 - s.at[n-2]) / 3)];
+}
+
 /* The limb a bone is the end of: linked, it takes the whole limb along by IK. */
 const akLimbOf = (clip, i) => AK_LIMBS.find(p => clip.chains[p] && clip.chains[p][2] === i);
 /* Any bone but the hips, which carry all the others, and the inside of a limb,
@@ -533,8 +600,13 @@ function akSetKey(clip, f, pose, parts){
     else{
       if(under && !keys.length)
         for(const at of clip.loop ? [0] : [0, clip.n - 1]) if(at !== f) keys.push({f: at, e: 'smooth', b: JSON.parse(JSON.stringify(none)), ...(g && {g: {p: [0,0,0], q: [0,0,0,1]}})});
-      const before = keys.filter(k => k.f < f).sort((x, y) => y.f - x.f)[0];
-      keys.push({f, e: before && before.e !== 'hold' ? before.e : 'smooth', b, ...(g && {g})});
+      const before = keys.filter(k => k.f < f).sort((x, y) => y.f - x.f)[0], next = keys.filter(k => k.f > f).sort((x, y) => x.f - y.f)[0];
+      let e = before && before.e !== 'hold' ? before.e : 'smooth';
+      if(Array.isArray(e)){                      // a key on a curve: the curve goes on through it
+        const to = next ? next.f : clip.loop ? clip.n - 1 + keys.reduce((m, k) => Math.min(m, k.f), clip.n) : 0;
+        if(to) [before.e, e] = akEaseCut(e, (f - before.f) / (to - before.f)); else e = 'smooth';
+      }
+      keys.push({f, e, b, ...(g && {g})});
     }
     keys.sort((x, y) => x.f - y.f);
   }
@@ -732,7 +804,7 @@ function akProjectOn(clip, file, same){
         if(i > 0 && clip.parts[i] === p && !clip.bones[i].locked) b[i] = v.p ? {q: v.q, p: v.p} : {q: v.q};
       }
       if(k.g && !(num(k.g.p, 3) && num(k.g.q, 4))) return null;
-      if(Object.keys(b).length) keys[p].push({f: k.f, e: AK_EASES.includes(k.e) ? k.e : 'smooth', b, ...(k.g && {g: k.g})});
+      if(Object.keys(b).length) keys[p].push({f: k.f, e: akEaseOk(k.e) ? k.e : 'smooth', b, ...(k.g && {g: k.g})});
     }
     keys[p].sort((x, y) => x.f - y.f);
   }
@@ -745,7 +817,7 @@ function akProjectOn(clip, file, same){
       if(T.kind === 'hide'){ rows.push({f: k.f, e: 'hold', on: !!k.on}); continue; }
       if(!Number.isInteger(k.to) || (k.to < 0 ? !(k.over >= 0 && k.over < 1202) : !num(k.p, 3) || !num(k.q, 4))) return null;
       // linked to a bone that is not here: on its own from there
-      const to = k.to > 0 ? at[k.to] : k.to, e = AK_EASES.includes(k.e) ? k.e : 'smooth';
+      const to = k.to > 0 ? at[k.to] : k.to, e = akEaseOk(k.e) ? k.e : 'smooth';
       rows.push(to === undefined || to < 0 || !akLinkOrder(clip, [{bone: Math.max(1, i), to}]) ? {f: k.f, e, to: -1, over: k.to < 0 ? k.over : 0} : {f: k.f, e, to, p: k.p, q: k.q});
     }
     if(rows.length && (T.kind === 'hide' ? i > 0 && clip.bones[i].weapon : i > 0 && akLinkable(clip, i))) keys[T.kind + ':' + i] = rows.sort((x, y) => x.f - y.f);

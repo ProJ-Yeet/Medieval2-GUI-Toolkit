@@ -209,6 +209,23 @@ console.log('\n4) saving');
   run(`akUndo(false); akSeek(8)`); run("akStart('blank')"); check('one pose from there has it hidden still', world()[wi][1] < -90 && rows() === '');
   run("akStart('over')"); check('the action again: nothing hidden', rows() === '' && run('akSnap() === AK.first'));
 
+  console.log('\n7) the curves');
+  store.clear(); open(); run('akSeek(10)'); pull('handR', [0, .2, 0]); run('akCurveRow("armR")');
+  check('the row picked has its stretches drawn, a dot a frame, the handles on the one the playhead is in', run('AK_CURVES') && (run('akCurveHtml()').match(/class="akgrab"/g) || []).length === 2 && run('akCurveHtml()').includes('data-f="10"') && run('akStretches(AK.clip, ["armR"]).length') === 2 && (run('akCurveHtml()').match(/h\.01/g) || []).length === 22);
+  /* a handle pressed, pulled to a frame and a height, and let go */
+  const grab = (f, i, x, y) => { const on = {}; c.window.addEventListener = (k, g) => { on[k] = g; }; c.window.removeEventListener = () => {};
+    const lane = {dataset: {curve: '1'}, getBoundingClientRect: () => ({left: 0, top: 0, width: 200, height: 170})}, h = i === null ? null : {dataset: {f: String(f), h: String(i)}};
+    c.ev = {button: 0, preventDefault(){}, clientX: f * 10 + 5, clientY: 85, target: {closest: s => s === '.aklane' ? lane : s === '.akgrab' ? h : null}}; run('akTimeDown(ev)'); if(h){ on.pointermove({clientX: x * 10, clientY: (1.35 - y) * 100}); on.pointerup(); } };
+  const steps7 = run('AK.undo.length'), y5 = world()[at.bone_Rhand][1]; grab(0, 0, 8, 0); grab(0, 1, 9, .1);
+  check('its two handles pulled: a curve of its own, a step of Undo each', JSON.stringify(run("AK.clip.keys.armR[0].e").map(v => +v.toFixed(3))) === '[0.8,0,0.9,0.1]' && run('AK.undo.length') === steps7 + 2 && run('AK.selKey.f') === 0);
+  run('akSeek(5)'); const slow = world()[at.bone_Rhand][1]; run('akUndo(false); akUndo(false); akSeek(5)');
+  check('slow to leave, the hand is lower halfway; undone it is not', slow < world()[at.bone_Rhand][1] - .02 && run('AK.clip.keys.armR[0].e') === 'smooth');
+  grab(10, null); check('pressed anywhere else, that stretch is picked', run('AK.selKey.f') === 10);
+  run("akEase('own')"); check('from the list: the curve it goes by, to be pulled', Array.isArray(run('AK.clip.keys.armR[1].e')));
+  run("AK.selKey = {f: 10, part: 'all'}; akEase('in')"); check('and back to a ready-made one', run('AK.clip.keys.armR[1].e') === 'in');
+  c.file = JSON.parse(JSON.stringify(run("(AK.clip.keys.armR[0].e = [.8, 0, .9, .1], akProject())"))); store.clear(); open(); run('akProjectOpen(file)');
+  check('a project keeps them', JSON.stringify(run('AK.clip.keys.armR[0].e')) === '[0.8,0,0.9,0.1]');
+
   store.clear(); c.geo = null; c.data.weapons = []; open();
   /* his mount: made here of the same bones, called its own */
   run(`v3.anim.mount = {on: true, skel: 'Horse', same: true, row: {...rows[1], path: 'horse.cas'}, data: JSON.parse(JSON.stringify(data)), list: {mounts: [{type: 'h', entry: 'e'}]},

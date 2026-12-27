@@ -17307,5 +17307,12 @@
  "ak.show": "Mostrar arma",
  "ak.hide_title": "Una clave en este fotograma: desde aquí se oculta el arma o se vuelve a mostrar. Cuando está oculta, queda 100 m bajo el suelo.",
  "ak.hidden_from": "Oculta desde aquí",
- "ak.shown_from": "Visible desde aquí"
+ "ak.shown_from": "Visible desde aquí",
+ "ak.curves": "Curvas",
+ "ak.curves_title": "Velocidad del movimiento de una clave a la siguiente en la fila seleccionada. Una curva empinada significa rapidez y una plana, lentitud. Si pasa de una línea, el movimiento sobrepasa la pose y vuelve. Cada punto es un fotograma.",
+ "ak.curve_out": "Cómo sale de esta clave: tira de ella",
+ "ak.curve_in": "Cómo llega a la siguiente clave: tira de ella",
+ "ak.curve_none": "Esta fila aún no tiene dos claves entre las que moverse",
+ "ak.curve_row": "Haz clic para mostrar las curvas de esta fila",
+ "ak.ease_own": "Tu propia curva"
 }

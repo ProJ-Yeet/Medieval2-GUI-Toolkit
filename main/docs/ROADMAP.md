@@ -1047,6 +1047,12 @@ hips; the pose is a key at that frame, and the frames between keys are filled in
   skeletons looked at, about one DaC model in twenty), that bone can be pulled and turned too.
   It is saved to the weapon's skeleton, in the man's slot: its `default` is left alone. Else the
   weapon is part of the hand, and the panel says so.
+* **Curves** (149q), asked for by the user on 2026-12-27: "curves that you can edit for how fast slow the
+  interpolation is". *Curves* opens a strip under the timeline, on its frames, for the row picked (its
+  name clicked, or one of its keys): each stretch between two keys from the bottom line to the top one,
+  a dot a frame. The stretch picked has a handle at each end; pulled, its key has a curve of its own
+  (`e: [x1, y1, x2, y2]`, as in CSS), which may overshoot. A smooth stretch is measured and its handles
+  begin on that. A key put on a curve cuts it in two and changes nothing. It can be pulled while it plays.
 * **A bone linked to another for a while** (149p), asked for by the user on 2026-12-27: "temporarily link
   bones to another ... like it is parented to that bone until you unlink it", and "keyframeable". Pick a
   handle, pick the bone (or the ground), *Link*: a key on a row of its own, *Link: Weapon*, and *Unlink*
@@ -1082,6 +1088,7 @@ hips; the pose is a key at that frame, and the frames between keys are filled in
 | 149n | The list of what crashes the game tried in battles on M2TWEOP, a slot at a time and then together, and corrected | seen 2026-12-27 |
 | 149o | *Keyframe editor* and *Swap animations* only with *Opt into beta features* ticked, by the user "for now"; without it the Animations tab has the kit panel it had before | built 2026-12-27 |
 | 149p | A bone linked to another for a while, a weapon hidden for a while, both by keys on the timeline | seen 2026-12-27 in M2EX |
+| 149q | Curves of a key's own, pulled into shape under the timeline | built 2026-12-27 |
 
 **Swapping (149i to k)**, asked for by the user on 2026-12-26: "see like the slots and swap it with
 an animation from another skeleton and it should be able to preview side by side and replace",

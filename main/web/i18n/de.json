@@ -16737,5 +16737,12 @@
  "ak.show": "Waffe einblenden",
  "ak.hide_title": "Ein Key auf diesem Frame: Ab hier wird die Waffe ausgeblendet oder wieder eingeblendet. Ausgeblendet liegt sie 100 m unter dem Boden.",
  "ak.hidden_from": "Ab hier ausgeblendet",
- "ak.shown_from": "Ab hier eingeblendet"
+ "ak.shown_from": "Ab hier eingeblendet",
+ "ak.curves": "Kurven",
+ "ak.curves_title": "Wie schnell die Bewegung von einem Key zum nächsten in der ausgewählten Zeile verläuft. Steil ist schnell, flach ist langsam. Hinter einer Linie geht die Bewegung über die Pose hinaus und kommt zurück. Jeder Punkt ist ein Frame.",
+ "ak.curve_out": "So verlässt die Bewegung diesen Key: Zieh daran",
+ "ak.curve_in": "So kommt die Bewegung beim nächsten Key an: Zieh daran",
+ "ak.curve_none": "Diese Zeile hat noch keine zwei Keys für einen Übergang",
+ "ak.curve_row": "Klick, um die Kurven dieser Zeile anzuzeigen",
+ "ak.ease_own": "Deine eigene Kurve"
 }

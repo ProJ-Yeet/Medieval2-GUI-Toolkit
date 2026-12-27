@@ -16917,5 +16917,12 @@
  "ak.show": "Afficher l'arme",
  "ak.hide_title": "Une image clé à cette frame : l'arme est masquée à partir d'ici, ou affichée à nouveau. Quand elle est masquée, elle se trouve 100 m sous le sol.",
  "ak.hidden_from": "Masquée à partir d'ici",
- "ak.shown_from": "Affichée à partir d'ici"
+ "ak.shown_from": "Affichée à partir d'ici",
+ "ak.curves": "Courbes",
+ "ak.curves_title": "Vitesse du mouvement entre chaque image clé et la suivante, pour la ligne sélectionnée. Une pente forte signifie rapide, une pente faible signifie lent. Si la courbe dépasse la ligne, le mouvement va au-delà de la pose puis revient. Chaque point correspond à une frame.",
+ "ak.curve_out": "Sortie de cette image clé : tirez",
+ "ak.curve_in": "Arrivée à l'image clé suivante : tirez",
+ "ak.curve_none": "Cette ligne n'a pas encore deux images clés pour définir une transition",
+ "ak.curve_row": "Cliquez pour afficher les courbes de cette ligne",
+ "ak.ease_own": "Votre propre courbe"
 }

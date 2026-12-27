@@ -29,6 +29,7 @@ let AK = null;
 let AK_BACK = '';             // the action the Animations tab goes back to
 let AK_LIB = null;            // the kit's rigs and poses, asked for once
 let AK_PROJ = null;           // the projects kept, by name
+let AK_CURVES = false;        // the curves shown under the timeline
 const AK_HOST = 'akV3';
 const AK_COL = {R: '#ff7766', L: '#58aaff', W: '#c99cff', x: '#e8505a', y: '#7cc24a', z: '#4f8fe8'};
 
@@ -511,7 +512,15 @@ function akDelete(){
   AK.selKey = null;
   akChange(c => akDropKey(c, k.f, akKeyParts(k)));
 }
-function akEase(e){ akChange(() => akKeysAt(AK.selKey).forEach(k => { k.e = e; })); }
+function akEase(e){
+  if(e === 'own'){
+    const part = AK.selKey.part, s = akStretches(AK.clip, part === 'all' ? AK_ALL : [part]).find(s => s.f === AK.selKey.f);
+    AK_CURVES = true;
+    if(!s) return akPaint();
+    e = akHandles(s);
+  }
+  akChange(() => akKeysAt(AK.selKey).forEach(k => { k.e = Array.isArray(e) ? e.slice() : e; }));
+}
 /* A pose put on the frame whole: copied, mirrored, the action's own, the kit's. */
 function akPut(pose){
   const was = AK.pose;
@@ -896,7 +905,7 @@ function akSidePaint(){
       <button onclick="akSrcPose()" title="${ttA('ak.src_pose_title')}">${tt('ak.src_pose')}</button></div>${akLibHtml()}</section>
     ${key && key.length ? `<section><h4>${tt('ak.key_at', {part: akPartName(AK.selKey.part), f: AK.selKey.f})}</h4>
       ${row ? `<div class="count">${esc(akRowSays(key[0]))}</div>` : ''}
-      ${row && key[0].to < 0 ? `<div class="akline"><label title="${ttA('ak.link_back_title')}">${tt('ak.link_back')} ${akNum(key[0].over, 'akOver(+this.value)', 1)}</label></div>` : row && row.kind === 'hide' ? '' : `<label class="v3f"><span>${tt('ak.ease')}</span><select onchange="akEase(this.value)">${AK_EASES.map(e => `<option value="${e}" ${key[0].e === e ? 'selected' : ''}>${akEaseName(e)}</option>`).join('')}</select></label>`}
+      ${row && key[0].to < 0 ? `<div class="akline"><label title="${ttA('ak.link_back_title')}">${tt('ak.link_back')} ${akNum(key[0].over, 'akOver(+this.value)', 1)}</label></div>` : row && row.kind === 'hide' ? '' : `<label class="v3f"><span>${tt('ak.ease')}</span><select onchange="akEase(this.value)">${AK_EASES.map(e => `<option value="${e}" ${key[0].e === e ? 'selected' : ''}>${akEaseName(e)}</option>`).join('')}<option value="own" ${Array.isArray(key[0].e) ? 'selected' : ''}>${tt('ak.ease_own')}</option></select></label>`}
       <div class="v3btns"><button onclick="akDelete()">${tt('ak.key_delete')}</button></div></section>` : ''}
     ${akJoinHtml()}${akProjectsHtml()}${akSaveHtml()}`;
   el.scrollTop = at;
@@ -983,7 +992,7 @@ function akTimePaint(){
   const parts = ['all', ...AK_ALL.filter(p => c.parts.some((x, i) => i && x === p && !c.bones[i].locked))];
   const row = p => {
     const T = akTrackOf(p), K = T ? c.keys[p] : [], at = p === 'all' ? akFrames(c) : c.keys[p].map(k => k.f), on = f => AK.selKey && AK.selKey.f === f && (AK.selKey.part === p || AK.selKey.part === 'all');
-    return `<div class="akrow part${p === 'all' ? ' all' : ''}"><span class="aklab" title="${T ? esc(akPartName(p)) : ''}">${esc(akPartName(p))}</span><div class="aklane" data-part="${p}">${
+    return `<div class="akrow part${p === 'all' ? ' all' : ''}"><span class="aklab${AK_CURVES && akCurvePart() === p ? ' on' : ''}" onclick="akCurveRow('${p}')" title="${T ? esc(akPartName(p)) + ': ' : ''}${ttA('ak.curve_row')}">${esc(akPartName(p))}</span><div class="aklane" data-part="${p}">${
       K.map((k, i) => k.to < 0 || k.on === false ? '' : `<b class="akspan ${T.kind}" style="left:${akPct(k.f)};width:${akPct((i + 1 < K.length ? K[i + 1].f : n - 1) - k.f)}"></b>`).join('')}${
       at.map((f, i) => `<i class="akkey${on(f) ? ' on' : ''}${T && (K[i].to < 0 || K[i].on === false) ? ' off' : ''}" data-f="${f}" data-part="${p}" style="left:${akPct(f)}" title="${T ? esc(tt('ak.row_key', {what: akRowSays(K[i]), f})) : ttA('ak.key_title', {f})}"></i>`).join('')}${
       c.loop && at.includes(0) ? `<i class="akkey ghost" style="left:100%"></i>` : ''}</div></div>`;
@@ -991,6 +1000,7 @@ function akTimePaint(){
   el.innerHTML = `<div class="akbar">
       <button onclick="akHop(-1)" title="${ttA('ak.prev_key')}">⏮</button><button class="akplay" onclick="akPlay()">${v3.anim.playing ? tt('v3anim.pause') : tt('v3anim.play')}</button><button onclick="akHop(1)" title="${ttA('ak.next_key')}">⏭</button>
       <button class="primary" onclick="akKeep()" title="${ttA('ak.key_now_title')}">◆ ${tt('ak.key_now')}</button>
+      <button class="${AK_CURVES ? 'on' : ''}" onclick="akCurves()" title="${ttA('ak.curves_title')}">∿ ${tt('ak.curves')}</button>
       <span class="count" id="akClock"></span><span class="akgap"></span>
       <label title="${ttA('ak.loop_title')}"><input type="checkbox" ${c.loop ? 'checked' : ''} onchange="akChange(c => akLoop(c, this.checked))"> ${tt('ak.loop')}</label>
       ${c.mode === 'free' && c.loop ? `<label title="${ttA('ak.ahead_title')}">${tt('ak.ahead')} ${akNum(c.travel[1], 'akChange(c => { c.travel = [c.travel[0], +this.value || 0]; })', .1)}</label>` : ''}
@@ -999,9 +1009,68 @@ function akTimePaint(){
       <select id="akFit" title="${ttA('ak.length_title')}" onchange="AK.crop = this.value === 'crop'"><option value="fit">${tt('ak.length_fit')}</option><option value="crop" ${AK.crop ? 'selected' : ''}>${tt('ak.length_crop')}</option></select>
       <select onchange="v3AnimSpeed(this.value)" title="${ttA('v3anim.playback_speed')}">${[0.25, 0.5, 1, 2].map(s => `<option value="${s}" ${s === v3.anim.speed ? 'selected' : ''}>${s}×</option>`).join('')}</select>
     </div>
-    <div class="akrows"><div class="akrow ruler"><span class="aklab">${tt('ak.frame')}</span><div class="aklane">${ticks}</div></div>${marks ? `<div class="akrow"><span class="aklab">${tt('ak.marks')}</span><div class="aklane">${marks}</div></div>` : ''}${[...parts, ...akTracks(c)].map(row).join('')}
+    <div class="akrows"><div class="akrow ruler"><span class="aklab">${tt('ak.frame')}</span><div class="aklane">${ticks}</div></div>${marks ? `<div class="akrow"><span class="aklab">${tt('ak.marks')}</span><div class="aklane">${marks}</div></div>` : ''}${[...parts, ...akTracks(c)].map(row).join('')}${
+      AK_CURVES ? `<div class="akrow akcurverow"><span class="aklab">∿ ${esc(akPartName(akCurvePart()))}</span><div class="aklane akcurve" id="akCurve" data-curve="1">${akCurveHtml()}</div></div>` : ''}
       <div class="akheadbox"><div class="akhead" id="akHead"></div></div></div>`;
   akHeadPaint();
+}
+/* --- the curves: how fast it goes from each key to the next ------------------------------------------- */
+
+/* Under the timeline, on its frames: the picked row's stretches, each from the
+   bottom line (its key) to the top one (the next). A dot is a frame, so dots far
+   apart are a fast part. The stretch picked, or the one the playhead is in, has a
+   handle at each end; pulled, the stretch has a curve of its own. */
+const AK_TOP = 1.35, AK_TALL = 1.7;               // what is shown: from .35 under the one line to .35 over the other
+const akCurvePart = () => { const p = AK.selKey ? AK.selKey.part : AK.curvePart || 'all'; return p !== 'all' && !/^hide/.test(p) && AK.clip.keys[p] ? p : 'all'; };
+const akCurveKeys = (part, f) => (part === 'all' ? AK_ALL : [part]).map(p => akKeyAt(AK.clip, p, f)).filter(Boolean);
+function akCurves(){ AK_CURVES = !AK_CURVES; akPaint(); }
+function akCurveRow(p){ AK.curvePart = p; AK.selKey = null; AK_CURVES = true; akPaint(); }
+function akCurveHtml(){
+  const c = AK.clip, part = akCurvePart(), S = akStretches(c, part === 'all' ? AK_ALL : [part]);
+  if(!S.length) return `<div class="count akcurvenone">${tt('ak.curve_none')}</div>`;
+  const X = f => f / (c.n - 1) * 1000, Y = v => (AK_TOP - v) / AK_TALL * 100, r = v => v.toFixed(2);
+  const on = S.find(s => AK.selKey ? s.f === AK.selKey.f : AK.f >= s.f && AK.f < s.to);
+  let line = '', dots = '', hot = '', arms = '', grabs = '';
+  for(const s of S){
+    const w = s.to - s.f, own = s.e !== 'smooth' && s.e !== 'hold', N = own ? Math.max(24, w) : w;
+    const at = i => own ? akEaseAt(s.e, i / N) : s.at[i];
+    const d = Array.from({length: N + 1}, (_, i) => s.e === 'hold' && i === N ? `L${r(X(s.to))} ${r(Y(0))}L${r(X(s.to))} ${r(Y(1))}` : `${i ? 'L' : 'M'}${r(X(s.f + i / N * w))} ${r(Y(at(i)))}`).join('');
+    if(s === on) hot = d; else line += d;
+    dots += s.at.map((v, i) => `M${r(X(s.f + i))} ${r(Y(v))}h.01`).join('');
+  }
+  if(on){
+    const H = akHandles(on), x = v => X(on.f + v * (on.to - on.f));
+    arms = `M${r(x(0))} ${r(Y(0))}L${r(x(H[0]))} ${r(Y(H[1]))}M${r(x(1))} ${r(Y(1))}L${r(x(H[2]))} ${r(Y(H[3]))}`;
+    grabs = [0, 1].map(i => `<i class="akgrab" data-h="${i}" data-f="${on.f}" style="left:${r(x(H[i*2]) / 10)}%;top:${r(Y(H[i*2 + 1]))}%" title="${i ? ttA('ak.curve_in') : ttA('ak.curve_out')}"></i>`).join('');
+  }
+  return `<svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path class="base" d="M0 ${r(Y(0))}H1000M0 ${r(Y(1))}H1000"/><path d="${line}"/><path class="hot" d="${hot}"/><path class="arm" d="${arms}"/><path class="dots" d="${dots}"/></svg>${grabs}`;
+}
+function akCurvePaint(){ const el = document.getElementById('akCurve'); if(el) el.innerHTML = akCurveHtml(); }
+/* A handle pulled; anywhere else picks the stretch there. It can be playing meanwhile. */
+function akCurveDown(e, lane){
+  const c = AK.clip, part = akCurvePart(), box = lane.getBoundingClientRect(), at = x => (x.clientX - box.left) / box.width * (c.n - 1), h = e.target.closest('.akgrab');
+  e.preventDefault();
+  const s = akStretches(c, part === 'all' ? AK_ALL : [part]).find(s => h ? s.f === +h.dataset.f : at(e) >= s.f && at(e) <= s.to);
+  if(!s) return;
+  AK.selKey = {f: s.f, part};
+  if(!h){ if(!v3.anim.playing) akSeek(at(e)); return akPaint(); }
+  const i = +h.dataset.h, keys = akCurveKeys(part, s.f), was = keys.map(k => k.e), H = akHandles(s).slice();
+  let moved = false;
+  const move = x => {
+    moved = true;
+    H[i*2] = Math.max(0, Math.min(1, (at(x) - s.f) / (s.to - s.f)));
+    H[i*2 + 1] = Math.max(AK_TOP - AK_TALL, Math.min(AK_TOP, AK_TOP - (x.clientY - box.top) / box.height * AK_TALL));
+    keys.forEach(k => { k.e = H.slice(); });
+    if(c.n <= 240) akBaked();
+    akCurvePaint();
+  };
+  const up = () => {
+    window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+    if(!AK) return;
+    keys.forEach((k, j) => { k.e = was[j]; });
+    if(moved) akChange(() => keys.forEach(k => { k.e = H.slice(); })); else akPaint();
+  };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
 }
 function akHeadPaint(){
   const h = document.getElementById('akHead'), t = document.getElementById('akClock');
@@ -1025,6 +1094,7 @@ function akTimeDown(e){
   const lane = e.target.closest('.aklane');
   if(!lane || e.button || !AK.clip) return;
   if(lane.dataset.duo) return akDuoDown(e, lane);
+  if(lane.dataset.curve) return akCurveDown(e, lane);
   e.preventDefault();
   const box = lane.getBoundingClientRect(), frame = x => Math.max(0, Math.min(AK.clip.n - 1, Math.round((x.clientX - box.left) / box.width * (AK.clip.n - 1))));
   const mark = e.target.closest('.akcue'), dot = e.target.closest('.akkey:not(.ghost)'), sel = dot ? {f: +dot.dataset.f, part: dot.dataset.part} : null;

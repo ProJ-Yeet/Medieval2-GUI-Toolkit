@@ -16211,5 +16211,12 @@
  "ak.show": "Silahı göster",
  "ak.hide_title": "Bu karede bir anahtar kare: silah bu andan itibaren gizlenir ya da yeniden gösterilir. Gizliyken zeminin 100 m altındadır.",
  "ak.hidden_from": "Bu andan itibaren gizli",
- "ak.shown_from": "Bu andan itibaren görünür"
+ "ak.shown_from": "Bu andan itibaren görünür",
+ "ak.curves": "Eğriler",
+ "ak.curves_title": "Seçili satırda her anahtar kareden sonrakine geçiş hızı. Grafik ne kadar dikse hareket o kadar hızlı, ne kadar düzse o kadar yavaştır. Grafik çizgiyi aşarsa hareket pozu geçer ve geri döner. Her nokta bir kareyi gösterir.",
+ "ak.curve_out": "Bu anahtar kareden nasıl çıkar: tutamacı çekin",
+ "ak.curve_in": "Sonraki anahtar kareye nasıl gelir: tutamacı çekin",
+ "ak.curve_none": "Bu satırda henüz geçiş yapacak iki anahtar kare yok",
+ "ak.curve_row": "Bu satırın eğrilerini göstermek için tıklayın",
+ "ak.ease_own": "Kendi eğriniz"
 }

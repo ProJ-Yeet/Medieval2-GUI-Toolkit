@@ -22,7 +22,7 @@ const K = vm.runInContext(`({parts:akPartsOf, chains:akChains, twins:akTwins, re
   frames:akFrames, keeping:akKeeping, fromWorld:akFromWorld, quat:akQuat, mul:akQMul, turn:akTurnQ, turnBone:akTurnBone, angle:akAngle, copy:akCopy,
   closes:akCloses, PARTS:AK_PARTS, world:v3aPoseOf, mat:v3aMat, sample:v3aSampleAt, take:akTake,
   grip:akGrip, rel:akRel, regrip:akRegrip, join:akJoin, framesOf:akFramesOf, squeeze:akSqueeze, project:akProjectOn, ALL:AK_ALL,
-  link:akLinkKey, links:akLinksAt, targets:akTargets, linkable:akLinkable, in:akIn, order:akLinkOrder, hidden:akHidden, plain:akUnlinked, rows:akRows, hideBy:akHideBy})`, c);
+  link:akLinkKey, links:akLinksAt, targets:akTargets, linkable:akLinkable, in:akIn, order:akLinkOrder, hidden:akHidden, plain:akUnlinked, rows:akRows, hideBy:akHideBy, ease:akEaseAt, cut:akEaseCut, okEase:akEaseOk, stretches:akStretches, handles:akHandles, LIMIT:3})`, c);
 let n = 0;
 const check = (label, ok) => { assert.ok(ok, label); n++; console.log('  [OK ] ' + label); };
 const dist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
@@ -315,5 +315,29 @@ console.log('\n6) a bone linked, a weapon hidden');
   check("made into key poses, the link is still there and is no pose's key", pp.keys['link:' + wi].length === 1 && all.every(f => far(pp, f, wi, thigh, first) < .03));
   const j = armed(); K.link(j, wi, 0, thigh, K.at(j, 0)); const was = W(j, 8)[wi].p; K.join(j, K.framesOf(action(31)), 4);
   check('joined to another action, it is part of the motion', K.rows(j).join() === K.ALL.join() && dist(W(j, 8)[wi].p, was) < 1e-6);
+}
+
+console.log('\n7) curves of a key\'s own');
+{
+  const all = [...Array(21).keys()], near = (a, b, d = 1e-4) => Math.abs(a - b) < d, us = Array.from({length: 41}, (_, i) => i / 40);
+  check('two handles on the line are even, and the others are what their presets are', us.every(u => near(K.ease([1/3, 1/3, 2/3, 2/3], u), u) && near(K.ease([1/3, 0, 2/3, 1/3], u), K.ease('in', u)) && near(K.ease([1/3, 2/3, 2/3, 1], u), K.ease('out', u))));
+  check('from the one key to the other whatever the handles, and past it when they are', K.ease([.2, 1.3, .4, 1.3], 0) === 0 && K.ease([.2, 1.3, .4, 1.3], 1) === 1 && Math.max(...us.map(u => K.ease([.2, 1.3, .4, 1.3], u))) > 1.02);
+  const e = [.7, .05, .9, .4], [a, b] = K.cut(e, .6), y = K.ease(e, .6);
+  check('cut in two it is the same curve', us.every(u => near(u <= .6 ? K.ease(a, u / .6) * y : y + K.ease(b, (u - .6) / .4) * (1 - y), K.ease(e, u), 1e-3)));
+  const turned = deg => { const p = K.at(open(), 0); p[id.bone_head].q = bend([1,0,0], deg); return p; }, cl = open(); K.blank(cl, turned(0)); K.key(cl, 20, turned(80), ['head']);
+  const deg = f => K.angle(K.at(cl, f)[id.bone_head].q, bend([1,0,0], 0)) * 180 / Math.PI;
+  cl.keys.head[0].e = e;
+  check('the motion goes by it', all.every(f => near(deg(f), 80 * K.ease(e, f / 20), .02)) && deg(10) < 20);
+  const was = all.map(deg); K.key(cl, 12, K.at(cl, 12), ['head']);
+  check('a key put on it changes nothing, and each part can be changed by itself', cl.keys.head.length === 3 && all.every(f => near(deg(f), was[f], .15)) && Array.isArray(cl.keys.head[0].e) && Array.isArray(cl.keys.head[1].e));
+  let S = K.stretches(cl, ['head']);
+  check('its stretches, frame by frame', S.length === 2 && S[0].f === 0 && S[0].to === 12 && S[1].to === 20 && S[0].at.length === 13 && S.every(s => s.at[0] === 0 && s.at[s.at.length - 1] === 1) && near(S[0].at[6], deg(6) / deg(12), 1e-2));
+  cl.keys.head.forEach(k => { k.e = 'smooth'; }); S = K.stretches(cl, ['head']);
+  check('of a smooth one the way it really goes is measured, and its handles begin there', near(S[0].at[6], (deg(6) - deg(0)) / (deg(12) - deg(0)), 1e-3) && us.every(u => Math.abs(K.ease(K.handles(S[0]), u) - S[0].at[Math.round(u * 12)]) < .12));
+  const loop = open(); loop.loop = true; K.key(loop, 5, turned(30), ['head']); K.key(loop, 15, turned(10), ['head']);
+  S = K.stretches(loop, ['head']); check('in a loop the last one runs on into the first', S[S.length - 1].to === 20 + S[0].f);
+  const wi = id.bone_weapon01, lk = K.open(action(21, .4), [], ['bone_weapon01']), p2 = K.at(lk, 10); K.link(lk, wi, 0, id.bone_LThigh, K.at(lk, 0)); p2[wi].p = [.2, 0, 0]; K.link(lk, wi, 10, id.bone_LThigh, p2); K.link(lk, wi, 15, -1, null, 4);
+  S = K.stretches(lk, ['link:' + wi]); check('a link has one where it moves along on the same bone', S.length === 1 && S[0].f === 0 && S[0].to === 10);
+  check('refused in a project: a handle outside its time, one that is no number', K.okEase(e) && K.okEase('in') && !K.okEase([1.2, 0, 1, 1]) && !K.okEase([0, null, 1, 1]) && !K.okEase([0, 0, 1]) && !K.okEase('x'));
 }
 console.log(`\n${n} checks passed`);

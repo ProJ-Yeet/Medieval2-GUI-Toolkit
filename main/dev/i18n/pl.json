@@ -17621,5 +17621,12 @@
  "ak.show": "Pokaż broń",
  "ak.hide_title": "Klucz w tej klatce: broń zostaje od tej chwili ukryta lub ponownie pokazana. Ukryta znajduje się 100 m pod podłożem.",
  "ak.hidden_from": "Ukryta od tego miejsca",
- "ak.shown_from": "Pokazana od tego miejsca"
+ "ak.shown_from": "Pokazana od tego miejsca",
+ "ak.curves": "Krzywe",
+ "ak.curves_title": "Szybkość ruchu między każdym kluczem a następnym w wybranym wierszu. Strome nachylenie oznacza szybki ruch, płaskie powolny. Gdy krzywa przekracza linię, ruch wykracza poza pozę, a potem wraca. Każdy punkt odpowiada jednej klatce.",
+ "ak.curve_out": "Wyjście z tego klucza: przeciągnij",
+ "ak.curve_in": "Wejście do następnego klucza: przeciągnij",
+ "ak.curve_none": "Ten wiersz nie ma jeszcze dwóch kluczy, między którymi można ustawić przejście",
+ "ak.curve_row": "Kliknij, aby pokazać krzywe tego wiersza",
+ "ak.ease_own": "Własna krzywa"
 }
