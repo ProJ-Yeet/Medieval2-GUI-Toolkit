@@ -28,8 +28,6 @@ def check(label, cond):
 
 RED, BLUE, GREEN, WHITE = (200, 0, 0, 255), (0, 0, 200, 255), (0, 200, 0, 255), (255, 255, 255, 255)
 game = Path(_tmp.mkdtemp(prefix="ut_logo_"))
-steam = game / "steam"
-modlogo._steam = lambda: steam
 
 
 class Mod:
@@ -48,8 +46,8 @@ class Mod:
         return path
 
 
-def is_(mod, colour, app=""):
-    im = modlogo.picture(mod, app)
+def is_(mod, colour, which=""):
+    im = modlogo.picture(mod, which)
     return im is not None and im.convert("RGBA").getpixel((im.width // 2, im.height // 2)) == colour
 
 
@@ -75,15 +73,29 @@ check("one that does not read is passed over", is_(m, RED))
 small = Image.open(io.BytesIO(modlogo.png(m)))
 check(f"made to the card's size {small.size}", small.width <= modlogo.SIZE[0] and small.height <= modlogo.SIZE[1])
 
-for app, colour in ((modlogo.KINGDOMS_APP, RED), (modlogo.MEDIEVAL, BLUE)):
-    (steam / "appcache/librarycache" / app / "0a1b").mkdir(parents=True)
-    Image.new("RGB", (460, 215), colour[:3]).save(steam / "appcache/librarycache" / app / "0a1b" / "logo.png")
-check("a Kingdoms campaign that brings none wears Steam's", is_(Mod("teutonic"), RED))
-check("one that brings its own does not", Mod("crusades").add("data/menu/splash.tga", GREEN) and is_(Mod("crusades"), GREEN))
-check("the game itself", is_(Mod("Medieval II"), BLUE, modlogo.MEDIEVAL))
-check("nobody else gets Steam's", modlogo.picture(Mod("Another")) is None)
-modlogo._steam = lambda: None
-check("without Steam there is none", modlogo.picture(Mod("americas")) is None)
+asked = []
+modlogo.exe_icon = (lambda real: lambda exe, number=0: asked.append((exe.name, number)) or Image.new("RGBA", (48, 48), RED if number else BLUE))(modlogo.exe_icon)
+(game / "kingdoms.exe").write_bytes(b"MZ")
+check("a Kingdoms campaign wears its helmet out of the game's program", is_(Mod("teutonic"), RED) and asked[-1] == ("kingdoms.exe", 111))
+Mod("crusades").add("data/menu/splash.tga", GREEN)
+check("before its first screen", is_(Mod("crusades"), RED) and asked[-1][1] == 110)
+at = Mod("Medieval II")
+at.root = game
+check("the game itself", is_(at, RED, "med2") and asked[-1][1] == 101)
+check("nobody else gets one", modlogo.picture(Mod("Another")) is None)
+(game / "kingdoms.exe").unlink()
+check("without the program there is none", modlogo.picture(Mod("americas")) is None)
+
+import importlib  # noqa: E402
+
+from unittransfer import config  # noqa: E402
+importlib.reload(modlogo)
+real = Path(config.detect_med2_root() or "") / "medieval2.exe"
+if real.is_file():
+    got = [modlogo.exe_icon(real, n) for n in (modlogo.MEDIEVAL, *modlogo.KINGDOMS.values())]
+    check(f"the five helmets are in the installed game {[g and g.size for g in got]}", all(g is not None and g.width >= 48 for g in got))
+else:
+    print("  SKIPPED: the helmets in medieval2.exe (Medieval II is not installed)")
 
 print(f"\n{sum(ok)}/{len(ok)} checks passed")
 sys.exit(0 if all(ok) else 1)

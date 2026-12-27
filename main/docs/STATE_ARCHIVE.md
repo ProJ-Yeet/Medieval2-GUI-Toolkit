@@ -41,8 +41,8 @@ two checkmarks as a mod can have eop, ex or eop+ex".
   the screens in three even columns with symbols of one size, and the jobs of now and then (a new mod from it, keep its
   units, widen settlements, testudo, the two M2EX conversions) folded under *Tools* (`homeToolsHtml`).
 - And the mod's logo at the top right (`modlogo.py`): its own `.ico`, else its loading screen's logo, else its splash;
-  the game and the Kingdoms campaigns that bring none wear the picture Steam keeps for its library, read there and never
-  shipped. `test_modlogo`.
+  the game and the four Kingdoms campaigns wear the helmets that are icons in the game's program (the user asked for
+  those), read there and never shipped. `test_modlogo`.
 - On the installed mods: Divide and Conquer in Steam is M2TWEOP, its copy beside M2EX both, Big_Map and the four
   Kingdoms campaigns there M2EX. Suite: `test_modflags`.
 

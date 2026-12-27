@@ -38,7 +38,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Dict, Iterable, List
+from typing import Dict, Iterable, List, Tuple
 
 from . import config
 from .eop import EOP_DIR_NAMES
@@ -103,7 +103,7 @@ def _key(root) -> str:
         return str(p).replace("\\", "/").casefold()
 
 
-def _names(folder: Path) -> Dict[str, str]:
+def names_in(folder: Path) -> Dict[str, str]:
     """What a folder holds, by lower-cased name; nothing when it is not there."""
     try:
         return {p.name.lower(): p.name for p in folder.iterdir()}
@@ -111,8 +111,8 @@ def _names(folder: Path) -> Dict[str, str]:
         return {}
 
 
-def _starts_m2ex(folder: Path, names: Dict[str, str], mod: str = "") -> str:
-    """The first ``.bat`` here that starts M2EX (with ``mods/<mod>``), or ""."""
+def starts_m2ex(folder: Path, names: Dict[str, str], mod: str = "") -> Tuple[str, str]:
+    """The first ``.bat`` here that starts M2EX (with ``mods/<mod>``) and the program it starts, or two ""."""
     for low, name in sorted(names.items()):
         if low.endswith(".bat"):
             try:
@@ -120,8 +120,8 @@ def _starts_m2ex(folder: Path, names: Dict[str, str], mod: str = "") -> str:
             except OSError:
                 continue
             if _EX_START.search(text) and (not mod or re.search(rf"mods[\\/]{re.escape(mod)}(?![\w-])", text, re.I)):
-                return name
-    return ""
+                return name, _EX_START.search(text).group(0)
+    return "", ""
 
 
 #: root -> (when its three folders last changed, what was found)
@@ -145,10 +145,10 @@ def found(mod) -> Dict[str, str]:
         return was[1]
     out = {f: "" for f in FLAGS}
     if stamp[0]:
-        mine, beside = _names(root), _names(game)
+        mine, beside = names_in(root), names_in(game)
         out["eop"] = next((mine[n] for n in _EOP_FILES + EOP_DIR_NAMES if n in mine), "")
-        out["m2ex"] = next((n for low, n in sorted(_names(data).items()) if _EX_FILE.match(low)), "") \
-            or _starts_m2ex(root, mine) or _starts_m2ex(game, beside, root.name)
+        out["m2ex"] = next((n for low, n in sorted(names_in(data).items()) if _EX_FILE.match(low)), "") \
+            or starts_m2ex(root, mine)[0] or starts_m2ex(game, beside, root.name)[0]
         if not out["m2ex"] and not any(n in beside for n in _ORIGINALS):
             out["m2ex"] = next((n for low, n in sorted(beside.items()) if _EX_START.fullmatch(low)), "")
     _FOUND[str(root)] = (stamp, out)

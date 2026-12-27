@@ -36,7 +36,7 @@ import re
 import struct
 from pathlib import Path
 from typing import Dict, List, Optional
-from . import i18n as _i18n
+from . import i18n as _i18n, modflags
 
 GAME_EXES = ("M2EX.exe", "kingdoms.exe", "medieval2.exe")
 
@@ -187,16 +187,22 @@ def check(mod) -> dict:
             elif tried[0][1] is None:
                 notes.append(_i18n.msg("eng.launchcheck.it_tries_first_which_is_not", "it tries {tried} first, which is not here, and starts {name}", tried=tried[0][0], name=exe_path.name))
         else:
-            exe_path = exes.get("medieval2.exe") or exes.get("kingdoms.exe")
+            exe_path = exes.get("medieval2.exe") or exes.get("kingdoms.exe") or (exes.get("M2EX.exe") if r["kind"] == "cfg" else None)
             if exe_path is None:
                 faults.append("neither medieval2.exe nor kingdoms.exe is in the game folder")
-        laa = large_address_aware(exe_path) if exe_path else None
+        laa = large_address_aware(exe_path) if exe_path and exe_path.name.lower() != "m2ex.exe" else None
         if laa is False:
             warns.append(_i18n.msg("eng.launchcheck.is_not_large_address_aware_so", "{name} is not Large Address Aware, so the game has 2 GB and a big mod runs out of it", name=exe_path.name))
         rows.append({"how": r["how"], "kind": r["kind"], "cfg": r["cfg"],
                      "exe": exe_path.name if exe_path else r["exe"], "laa": laa,
                      "faults": faults, "warnings": warns, "notes": notes,
                      "ok": not faults})
+    # M2EX is started with the mod by a .bat in the game folder, and needs no .cfg for it
+    bat, starts = modflags.starts_m2ex(game, modflags.names_in(game), root.name)
+    if bat:
+        exe_path = _find(game, starts)
+        rows.append({"how": bat, "kind": "bat", "cfg": "", "exe": starts, "laa": None, "warnings": [], "notes": [], "ok": bool(exe_path),
+                     "faults": [] if exe_path else [f"it starts {starts}, and the game folder has no such file"]})
     registry = _registry(root.name)
     verdict = ("none" if not rows else "ready" if any(r["ok"] and not r["warnings"] for r in rows)
                else "warn" if any(r["ok"] for r in rows) else "broken")

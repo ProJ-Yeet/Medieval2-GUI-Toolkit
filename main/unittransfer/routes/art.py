@@ -23,8 +23,7 @@ class ArtRoutes:
         if name not in self.registry.names():
             return self._err(404, "unknown mod")
         mod = self.registry.describe(name)
-        app = modlogo.MEDIEVAL if self.registry.is_base(name) else modlogo.ROME if rome.is_own(mod.root) else ""
-        data = modlogo.png(mod, app)
+        data = modlogo.png(mod, "med2" if self.registry.is_base(name) else "rome" if rome.is_own(mod.root) else "")
         return self._send(200, data, "image/png", {"Cache-Control": "max-age=600"}) if data else self._err(404, "no logo")
 
     @get("/api/cards/audit")

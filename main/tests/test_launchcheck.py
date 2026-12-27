@@ -143,6 +143,14 @@ check("with no .bat and no launcher, a .cfg carrying mod = is what a shortcut wo
 g, m = game("nothing")
 check("a mod with no way to start at all says so", lc.check(FakeMod(m))["verdict"] == "none")
 
+g, m = game("beside")
+(g / "My mod.bat").write_text('start "" "%~dp0M2EX_own.exe" --features.mod=mods/MyMod')
+r = lc.check(FakeMod(m))
+check("a .bat of the game folder that starts M2EX with the mod, and no such M2EX", r["verdict"] == "broken" and "M2EX_own.exe" in r["routes"][0]["faults"][0])
+(g / "M2EX_own.exe").write_bytes(b"MZ")
+r = lc.check(FakeMod(m))
+check("with it there, the mod starts", r["verdict"] == "ready" and r["routes"][0]["how"] == "My mod.bat" and r["routes"][0]["exe"] == "M2EX_own.exe")
+
 # ---- 3) the installed mods ----------------------------------------------------------
 print("\n3) the installed mods")
 for name in ("Divide_and_Conquer_EUR", "ROCSS"):
