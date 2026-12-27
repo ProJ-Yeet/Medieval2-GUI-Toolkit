@@ -19,7 +19,9 @@
             'free': a key is the pose, and src is only looked at for the weapons
      start  the pose of a part with no key in 'free'
      keys   {part: [{f, e, b: {bone index: {q, p?}}, g?}]}, by frame. The part
-            'weapon' is always laid over the action's own, in 'free' too
+            'weapon' is always laid over the action's own, in 'free' too.
+            'link:7' and 'hide:7' are bone 7's own rows, by frame as well: what it
+            is linked to from there, and whether it is hidden (see akLinksAt)
      loop   the end runs into the start: the last frame is the first
      travel [x, z] a 'free' cycle moves ahead, added after everything else
      hold   {part: true}: the limb's end is kept in place between its keys
@@ -336,7 +338,7 @@ function akGripOf(clip, f, pose){
 }
 /* Two hands on one weapon, on or off, the keys there are staying as they look. */
 function akGrip(clip, on){
-  const at = clip.keys.armL.map(k => akPoseAt(clip, k.f));
+  const at = clip.keys.armL.map(k => akPoseAt(clip, k.f, null, true));
   clip.grip = !!on;
   clip.keys.armL.forEach((k, j) => {
     if(akGrips(clip)) k.g = akGripOf(clip, k.f, at[j]);
@@ -345,8 +347,9 @@ function akGrip(clip, on){
   return clip;
 }
 
-/* The clip's pose at one frame. `holds`: akHolds, when many frames are asked for. */
-function akPoseAt(clip, f, holds){
+/* The clip's pose at one frame. `holds`: akHolds, when many frames are asked for.
+   `own`: as it is without any link or hiding. */
+function akPoseAt(clip, f, holds, own){
   const pose = akPlain(clip, f), H = holds || akHolds(clip), g = clip.loop && f === clip.n - 1 ? 0 : f;
   let W0 = null;
   for(const part of Object.keys(H)){
@@ -375,7 +378,121 @@ function akPoseAt(clip, f, holds){
     const u = f / (clip.n - 1);
     pose[clip.hub].p[0] += clip.travel[0] * u; pose[clip.hub].p[2] += clip.travel[1] * u;
   }
-  return pose;
+  return own ? pose : akHidePose(clip, f, akLinkPose(clip, f, pose));
+}
+
+/* --- a bone linked to another for a while, a weapon hidden for a while ---------------- */
+
+const AK_DEEP = 100;               // how far under the ground, in metres
+const akTrackOf = part => { const m = /^(link|hide):(\d+)$/.exec(part); return m && {kind: m[1], bone: +m[2]}; };
+const akTracks = (clip, kind) => Object.keys(clip.keys).filter(p => akTrackOf(p) && (!kind || akTrackOf(p).kind === kind));
+/* Every row of keys there is: the parts of the body, then the links and the hiding. */
+const akRows = clip => [...AK_ALL, ...akTracks(clip)];
+
+/* The limb a bone is the end of: linked, it takes the whole limb along by IK. */
+const akLimbOf = (clip, i) => AK_LIMBS.find(p => clip.chains[p] && clip.chains[p][2] === i);
+/* Any bone but the hips, which carry all the others, and the inside of a limb,
+   which would come apart: its end is what is linked. */
+const akLinkable = (clip, i) => i > 0 && i !== clip.hub && !clip.bones[i].locked && !AK_LIMBS.some(p => clip.chains[p] && clip.chains[p].indexOf(i) >= 0 && clip.chains[p][2] !== i);
+/* A bone and all that hangs on it. */
+function akUnderBone(clip, root){
+  const out = new Set([root]);
+  clip.bones.forEach((b, i) => { if(out.has(b.parent)) out.add(i); });
+  return out;
+}
+/* The links in an order that has each done after those that move what it hangs on
+   or is linked to; null when they go round in a circle. */
+function akLinkOrder(clip, links){
+  const left = links.map(l => { const p = akLimbOf(clip, l.bone), root = p ? clip.chains[p][0] : l.bone; return {l, moves: akUnderBone(clip, root), needs: [l.to, clip.bones[root].parent]}; }), out = [];
+  if(left.some(x => x.moves.has(x.l.to))) return null;
+  while(left.length){
+    const i = left.findIndex(x => !left.some(y => y !== x && x.needs.some(b => y.moves.has(b))));
+    if(i < 0) return null;
+    out.push(left.splice(i, 1)[0].l);
+  }
+  return out;
+}
+
+/* The links there are at a frame. A key of a row 'link:<bone>' is
+     {f, e, to, p, q}  from there on the bone keeps the place p and the turn q in the
+                       axes of bone `to` (0: the ground), as if it hung there; the next
+                       key on the same bone moves it along, filled in like any other
+     {f, to: -1, over} there it lets go, and is back in its own motion `over` frames on
+   Gives {bone, part, to, p, q, w, key}, w from 1, linked, down to 0, on its own. */
+function akLinksAt(clip, f){
+  if(clip.loop && f === clip.n - 1) f = 0;
+  return akTracks(clip, 'link').map(part => {
+    const K = clip.keys[part], i = K.filter(k => k.f <= f).length - 1;
+    let on = i, w = 1;
+    if(i < 0) return null;
+    if(K[i].to < 0){
+      const t = K[i].over > 0 ? (f - K[i].f) / K[i].over : 1;
+      if(!i || t >= 1 || K[i - 1].to < 0) return null;
+      on = i - 1; w = 1 - t * t * (3 - 2 * t);
+    }
+    let a = on, b = on;
+    while(a > 0 && K[a - 1].to === K[on].to) a--;
+    while(b + 1 < K.length && K[b + 1].to === K[on].to) b++;
+    const run = K.slice(a, b + 1), once = {n: clip.n};
+    return {bone: akTrackOf(part).bone, part, to: K[on].to, p: akValue(once, run, k => k.p, f), q: akValue(once, run, k => k.q, f, true), w, key: K[i]};
+  }).filter(Boolean);
+}
+/* Where a bone is and how it is turned in another one's axes. */
+function akIn(clip, pose, bone, to){
+  const W = v3aPoseOf(clip.bones, pose), M = akT(W[to].m);
+  return {p: v3aApply(M, akSub(W[bone].p, W[to].p)), q: akQuat(v3aMul(M, W[bone].m))};
+}
+/* The pose with the links of frame f put on it, but for the bone `skip`. */
+function akLinkPose(clip, f, pose, skip){
+  const on = akLinksAt(clip, f).filter(x => x.bone !== skip);
+  if(!on.length) return pose;
+  // both hands on the weapon: the left one goes where the weapon is taken
+  const left = akGrips(clip) && akUnderBone(clip, clip.chains.armL[0]);
+  const rel = left && !left.has(skip) && !on.some(x => left.has(x.bone) || left.has(x.to)) ? akRel(clip, v3aPoseOf(clip.bones, pose)) : null;
+  for(const x of akLinkOrder(clip, on) || on){
+    const W = v3aPoseOf(clip.bones, pose), T = W[x.to], own = W[x.bone], part = akLimbOf(clip, x.bone);
+    let p = akAdd(T.p, v3aApply(T.m, x.p)), q = v3aQNorm(akQMul(akQuat(T.m), x.q));
+    if(x.w < 1){ p = own.p.map((v, k) => v + (p[k] - v) * x.w); q = v3aSlerp(akQuat(own.m), q, x.w); }
+    if(part){ akReach(clip.bones, pose, clip.chains[part], p, v3aMat(q)); continue; }
+    const P = W[clip.bones[x.bone].parent], M = akT(P.m);
+    pose[x.bone] = {q: akQuat(v3aMul(M, v3aMat(q))), p: v3aApply(M, akSub(p, P.p))};
+  }
+  return rel ? akRegrip(clip, pose, rel) : pose;
+}
+/* A bone linked at frame f, to a bone or let go (to: -1), as `pose` has it. */
+function akLinkKey(clip, bone, f, to, pose, over){
+  if(clip.loop && f === clip.n - 1) f = 0;
+  const part = 'link:' + bone, keys = (clip.keys[part] || []).filter(k => k.f !== f);
+  keys.push(to < 0 ? {f, e: 'smooth', to: -1, over} : {f, e: 'smooth', to, ...akIn(clip, pose, bone, to)});
+  clip.keys[part] = keys.sort((x, y) => x.f - y.f);
+  return clip;
+}
+/* What a bone can be linked to at frame f: 0 is the ground. */
+const akTargets = (clip, bone, f) => { if(!akLinkable(clip, bone)) return []; const on = akLinksAt(clip, f).filter(x => x.bone !== bone); return clip.bones.map((b, i) => i).filter(i => !clip.bones[i].locked && akLinkOrder(clip, [...on, {bone, to: i}])); };
+
+/* Whether a weapon's bone is hidden at a frame. */
+const akHidden = (clip, bone, f) => { const k = (clip.keys['hide:' + bone] || []).filter(k => k.f <= (clip.loop && f === clip.n - 1 ? 0 : f)).pop(); return !!(k && k.on); };
+/* How far each hidden weapon is taken off in a pose, in its hand's axes: straight
+   down in the world, whichever way the hand is turned. */
+function akHideBy(clip, f, pose){
+  const out = [];
+  for(const part of akTracks(clip, 'hide')){
+    const i = akTrackOf(part).bone;
+    if(akHidden(clip, i, f)) out.push([i, v3aApply(akT(v3aPoseOf(clip.bones, pose)[clip.bones[i].parent].m), [0, -AK_DEEP, 0])]);
+  }
+  return out;
+}
+const akShift = (pose, by, k) => { for(const [i, v] of by) pose[i].p = akAdd(pose[i].p, akScl(v, k)); return pose; };
+const akHidePose = (clip, f, pose) => akShift(pose, akHideBy(clip, f, pose), 1);
+
+/* A pose of frame f as a key has it: nothing hidden, and the bones the links move
+   where they would be without; `skip`, a linked bone, left as it is. */
+function akUnlinked(clip, f, pose, skip){
+  const out = akShift(akCopy(pose), akHideBy(clip, f, pose), -1), on = akLinksAt(clip, f).filter(x => x.bone !== skip);
+  if(!on.length) return out;
+  const own = akPoseAt(clip, f, null, true), rel = akGrips(clip) ? akRel(clip, v3aPoseOf(clip.bones, out)) : null, armL = akGrips(clip) && akUnderBone(clip, clip.chains.armL[0]);
+  for(const x of on) for(const i of clip.chains[akLimbOf(clip, x.bone)] || [x.bone]) out[i] = {q: own[i].q.slice(), p: own[i].p.slice()};
+  return rel && !on.some(x => armL.has(x.bone) || armL.has(x.to)) ? akRegrip(clip, out, rel) : out;
 }
 
 /* Every frame, in the form the viewer plays. */
@@ -390,8 +507,8 @@ function akBake(clip){
 
 /* --- keys --------------------------------------------------------------------------- */
 
-const akKeyAt = (clip, part, f) => clip.keys[part].find(k => k.f === f);
-const akFrames = clip => [...new Set(AK_ALL.flatMap(p => clip.keys[p].map(k => k.f)))].sort((a, b) => a - b);
+const akKeyAt = (clip, part, f) => (clip.keys[part] || []).find(k => k.f === f);
+const akFrames = (clip, parts) => [...new Set((parts || akRows(clip)).flatMap(p => clip.keys[p].map(k => k.f)))].sort((a, b) => a - b);
 
 /* Key `pose` at frame f for `parts`. In 'over' a part's first key gets a key of
    no change at each end, so the change comes in and goes out again. */
@@ -424,7 +541,10 @@ function akSetKey(clip, f, pose, parts){
   return clip;
 }
 function akDropKey(clip, f, parts){
-  for(const p of parts) clip.keys[p] = clip.keys[p].filter(k => k.f !== f);
+  for(const p of parts){
+    clip.keys[p] = clip.keys[p].filter(k => k.f !== f);
+    if(akTrackOf(p) && !clip.keys[p].length) delete clip.keys[p];
+  }
 }
 /* The keys of `parts` at one frame moved to another, over any there. */
 function akMoveKey(clip, from, to, parts){
@@ -446,13 +566,14 @@ function akLength(clip, n, stretch){
   if(n === was) return clip;
   const at = x => { const i = Math.floor(x), j = Math.min(i + 1, was - 1); return map[i] + (map[j] - map[i]) * (x - i); };
   clip.map = Array.from({length: n}, (_, i) => at(Math.min(was - 1, stretch ? i / k : i)));
-  for(const p of AK_ALL){
-    const by = new Map();
+  for(const p of akRows(clip)){
+    const by = new Map(), end = !akTrackOf(p) && (clip.mode === 'over' || p === 'weapon');
     for(const key of clip.keys[p]){
-      const f = stretch || key.f === was - 1 && n > was && (clip.mode === 'over' || p === 'weapon') ? Math.round(key.f * k) : key.f;
+      const f = stretch || key.f === was - 1 && n > was && end ? Math.round(key.f * k) : key.f;
       if(f < n && !by.has(f)) by.set(f, {...key, f});
     }
     clip.keys[p] = [...by.values()].sort((a, b) => a.f - b.f);
+    if(akTrackOf(p) && !by.size) delete clip.keys[p];
   }
   clip.n = n;
   return clip;
@@ -477,9 +598,11 @@ function akCloses(clip){
 
 /* --- started from nothing, or from a motion's key poses ------------------------------- */
 
+function akNoKeys(clip){ clip.keys = {}; for(const p of AK_ALL) clip.keys[p] = []; }
+
 function akBlank(clip, pose, n){
   clip.mode = 'free'; clip.start = akCopy(pose); clip.travel = [0, 0];
-  for(const p of AK_ALL) clip.keys[p] = [];
+  akNoKeys(clip);
   if(n) akLength(clip, n, false);
   return akSetKey(clip, 0, pose, AK_PARTS);
 }
@@ -499,11 +622,11 @@ function akKeyPoses(clip, near, most){
   put(clip.loop ? Math.round(last / 2) : last);
   /* how far out frame f is */
   const out = (f, H) => {
-    const P = v3aPoseOf(clip.bones, akPoseAt(clip, f, H));
+    const P = v3aPoseOf(clip.bones, akPoseAt(clip, f, H, true));
     return P.reduce((d, b, i) => i && !akFixed(clip.bones[i]) ? Math.max(d, akLen(akSub(b.p, W[f][i].p))) : d, 0);
   };
   for(;;){
-    const have = new Set(akFrames(clip));
+    const have = new Set(akFrames(clip, AK_PARTS));
     if(have.size >= most) break;
     const H = akHolds(clip);
     const worst = new Map();                  // the first key of a gap: [how far, which frame]
@@ -516,8 +639,8 @@ function akKeyPoses(clip, near, most){
     if(!worst.size) break;
     [...worst.values()].sort((a, b) => b[0] - a[0]).slice(0, most - have.size).forEach(x => put(x[1]));
   }
-  for(const f of akFrames(clip).slice(1, clip.loop ? undefined : -1)){
-    const at = akFrames(clip), k = at.indexOf(f);
+  for(const f of akFrames(clip, AK_PARTS).slice(1, clip.loop ? undefined : -1)){
+    const at = akFrames(clip, AK_PARTS), k = at.indexOf(f);
     if(at.length < 3) break;
     akDropKey(clip, f, AK_PARTS);
     // a key bends the motion as far as the second key either way
@@ -576,7 +699,7 @@ function akJoin(clip, more, blend){
     });
   });
   clip.n = n; clip.map = clip.src.map((_, i) => i); clip.mode = 'over'; clip.start = null; clip.travel = [0, 0]; clip.loop = false; clip.one = undefined;
-  for(const p of AK_ALL) clip.keys[p] = [];
+  akNoKeys(clip);
   return start;
 }
 
@@ -612,6 +735,20 @@ function akProjectOn(clip, file, same){
       if(Object.keys(b).length) keys[p].push({f: k.f, e: AK_EASES.includes(k.e) ? k.e : 'smooth', b, ...(k.g && {g: k.g})});
     }
     keys[p].sort((x, y) => x.f - y.f);
+  }
+  for(const p of Object.keys(s.keys || {})){
+    const T = akTrackOf(p), i = T ? at[T.bone] : -1, rows = [];
+    if(!T) continue;
+    if(!Array.isArray(s.keys[p])) return null;
+    for(const k of s.keys[p]){
+      if(!(k && Number.isInteger(k.f) && k.f >= 0 && k.f < s.n)) return null;
+      if(T.kind === 'hide'){ rows.push({f: k.f, e: 'hold', on: !!k.on}); continue; }
+      if(!Number.isInteger(k.to) || (k.to < 0 ? !(k.over >= 0 && k.over < 1202) : !num(k.p, 3) || !num(k.q, 4))) return null;
+      // linked to a bone that is not here: on its own from there
+      const to = k.to > 0 ? at[k.to] : k.to, e = AK_EASES.includes(k.e) ? k.e : 'smooth';
+      rows.push(to === undefined || to < 0 || !akLinkOrder(clip, [{bone: Math.max(1, i), to}]) ? {f: k.f, e, to: -1, over: k.to < 0 ? k.over : 0} : {f: k.f, e, to, p: k.p, q: k.q});
+    }
+    if(rows.length && (T.kind === 'hide' ? i > 0 && clip.bones[i].weapon : i > 0 && akLinkable(clip, i))) keys[T.kind + ':' + i] = rows.sort((x, y) => x.f - y.f);
   }
   let start = null;
   if(s.mode === 'free'){

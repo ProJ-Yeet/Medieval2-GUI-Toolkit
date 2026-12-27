@@ -58,7 +58,8 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
   blank one says why, with the card and its driver; a report carries both (`gl3d.js`).
 - **The keyframe editor, 2026-12-26** (149), a beta feature by the user's word "for now": in the
   Animations tab, an action posed by hand and the frames between the keys filled in; men, riders,
-  mounts, weapons, sounds, projects. *Swap* beside it: another skeleton's animation put in.
+  mounts, weapons, sounds, projects; since 2026-12-27 a bone linked to another and a weapon hidden for
+  a while, by keys. *Swap* beside it: another skeleton's animation put in.
 - **Skeleton kits, 2026-12-27** (149m, n), for everyone: a kit fights by its own attacks and defends.
   It kept its base's, so *Relentless, no blocking* (since v2.5.0) closed the original game in the
   first fight; kits made so far are put right by themselves. What a skeleton needs was tried in battles.

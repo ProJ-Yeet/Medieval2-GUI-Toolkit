@@ -3,7 +3,8 @@
 
    Pulling each handle and turning each ring moves what it says and keeps what it
    should; letting go is a key of what moved; undo and redo; the draft left in the
-   browser; the three ways to start; what is sent to be saved. */
+   browser; the three ways to start; what is sent to be saved; a bone linked to
+   another and let go, a weapon hidden and shown again. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const js = f => fs.readFileSync(path.join(__dirname, '..', 'web', 'js', f), 'utf8');
@@ -160,6 +161,53 @@ console.log('\n4) saving');
   c.file = {kind: 'x'}; run('akProjectOpen(file)'); check('a file that is none is said to be none, the keys kept', run('AK.bad') && run('AK.clip.mode') === 'free');
   c.file = {...file, action: 'other', clip: {...file.clip, cues: [{slot: 3, i: 0, at: 2}]}}; store.clear(); open(); run('akProjectOpen(file)');
   check("one of another action brings its keys, not its sounds, and this one's go as far through", run('AK.clip.cues') === undefined && run('akCues()[0].at') === 4);
+
+  console.log('\n6) a bone linked for a while, a weapon hidden');
+  /* the mouse: a handle pressed, pulled and let go */
+  const tug = (id, by) => run(`(() => { const x = akCtls().find(x => x.id === '${id}'), from = akCopy(AK.pose), w = x.at(v3aPoseOf(AK.clip.bones, from)); AK.sel = '${id}';
+    AK.pose = akPull(x, from, akAdd(w, ${JSON.stringify(by)})); const seen = v3aPoseOf(AK.clip.bones, AK.pose).map(b => b.p); akShow(); akKeep(from, x); return seen; })()`);
+  const wi = at.bone_weapon01, hip = at.bone_pelvis, on = (b, to) => JSON.parse(run(`JSON.stringify(akIn(AK.clip, AK.pose, ${b}, ${to}))`)), rows = () => run("akTracks(AK.clip).map(p => p + '=' + AK.clip.keys[p].map(k => k.f + ('on' in k ? (k.on ? '+' : '-') : '>' + k.to)).join(' ')).join('|')");
+  store.clear(); armed(); open(); run("akSeek(4); AK.sel = '" + wid + "'; akLinkNow(1)");
+  let sits = on(wi, hip);
+  check('the picked weapon linked to the hips: one key, picked, and nothing moves', rows() === `link:${wi}=4>1` && run('AK.selKey.part') === `link:${wi}` && run('AK.undo.length') === 1);
+  run('akSeek(10)'); let was10 = world(), seen = tug('handR', [.1, .1, .1]);
+  check('the right hand pulled goes, the weapon stays, in the hand of the mouse and after', dist(seen[at.bone_Rhand], was10[at.bone_Rhand]) > .1 && dist(seen[wi], was10[wi]) < 1e-9 && dist(world()[wi], was10[wi]) < 1e-6 && dist(world()[at.bone_Rhand], seen[at.bone_Rhand]) < 1e-4);
+  check('and only the arm is keyed', run('AK_ALL.filter(p => AK.clip.keys[p].length)').join() === 'armR');
+  tug('hips', [.2, 0, 0]);
+  check('it goes along with the hips', dist(on(wi, hip).p, sits.p) < 1e-6 && Math.abs(world()[wi][0] - was10[wi][0] - .2) < 1e-6);
+  seen = tug(wid, [0, .15, 0]);
+  check('pulled itself, that is a key of the link, and it slides there', rows() === `link:${wi}=4>1 10>1` && dist(world()[wi], seen[wi]) < 1e-6 && run('AK.clip.keys.weapon.length') === 0 && (run('akSeek(7)'), dist(on(wi, hip).p, sits.p) > .02) && (run('akSeek(4)'), dist(on(wi, hip).p, sits.p) < 1e-6));
+  run('akSeek(12)'); const before = world()[wi]; run('akLetNow()');
+  check('let go: where it is on that frame, in the hand four on', rows() === `link:${wi}=4>1 10>1 12>-1` && dist(world()[wi], before) < 1e-6 && (run('akSeek(16)'), dist(run('AK.pose')[wi].p, run('akSrc(AK.clip, 16)')[wi].p) < 1e-9));
+  run('akSeek(14)'); seen = tug(wid, [0, .1, 0]);
+  check('taken hold of on its way back it stays where it is put', dist(world()[wi], seen[wi]) < 1e-6 && run(`AK.clip.keys['link:${wi}'][2].over`) === 2 && run('AK.clip.keys.weapon.length') > 0);
+  run('akUndo(false)'); run(`AK.selKey = {f: 12, part: 'link:${wi}'}; akOver(0)`);
+  check('or at once, when asked', (run('akSeek(12)'), dist(run('AK.pose')[wi].p, run('akSrc(AK.clip, 12)')[wi].p) < 1e-9));
+  run('akKeep()'); check('a key of the whole body leaves the link out of it', run(`akPoseAt(AK.clip, 6, null, true)[${wi}].p.every((v, k) => Math.abs(v - akSrc(AK.clip, 6)[${wi}].p[k]) < 1e-9)`));
+  run('akDelete()'); check('its keys go like any other', rows() === `link:${wi}=4>1 10>1`);
+  drag('0', 12); check('and the sounds are dragged as before', run('akCues()[0].at') === 12);
+
+  posts.length = 0; store.clear(); open(); run("akSeek(5); AK.sel = '" + wid + "'; akLinkNow(1)"); await run('akSave()');
+  bodies = posts.filter(p => p.url.endsWith('apply')).map(p => p.body);
+  check("a linked weapon is saved to its own skeleton alone", bodies.map(b => b.skeleton).join() === 'Sword' && bodies[0].edits.baked.bones.bone_weapon01.pos.length === 21);
+  store.clear(); posts.length = 0; open(); run("akSeek(5); AK.sel = 'handL'; akLinkNow(0)"); const stay = world()[at.bone_Lhand]; run('akSeek(11)');
+  check('a hand linked to the ground stays there', dist(world()[at.bone_Lhand], stay) < 1e-3);
+  tug('elbowL', [0, 0, -.2]); check('its elbow can still be swung round, the hand in place', dist(world()[at.bone_Lhand], stay) < 1e-3 && run('AK.clip.keys.armL.length') > 0 && rows() === `link:${at.bone_Lhand}=5>0`);
+  await run('akSave()'); check('and is saved with the man', posts.filter(p => p.url.endsWith('apply')).map(p => p.body.skeleton).join() === 'S');
+  store.clear(); posts.length = 0; open(); run("AK.mode = 'bones'; akSeek(5); AK.sel = 'b" + at.bone_head + "'; akLinkNow(" + at.bone_Rhand + ')'); run('akSeek(9)');
+  await run('akSave()'); check('a head linked to a hand: its places are saved too', posts.some(p => p.url.endsWith('apply') && p.body.edits.baked.bones.bone_head.pos.some(x => Math.hypot(...x) > .01)) && !posts.some(p => p.body.edits.baked.bones.bone_torso && p.body.edits.baked.bones.bone_torso.pos));
+  run("AK.sel = 'b" + at.bone_Lelbow + "'"); check('an elbow is not linked: the hand is', run('akLinkHtml(akCtls().find(x => x.id === AK.sel))').includes('ak.link_end') && (run('akLinkNow(1)'), rows()) === `link:${at.bone_head}=5>${at.bone_Rhand}`);
+
+  store.clear(); posts.length = 0; open(); run(`akSeek(6); akHideNow(${wi})`);
+  check('hidden from a frame on, under the ground', rows() === `hide:${wi}=6+` && world()[wi][1] < -90 && (run('akSeek(5)'), world()[wi][1] > 0) && run('akHideHtml()').includes('ak.hide<'));
+  run('akSeek(10)'); W = world(); seen = tug('handR', [0, .2, 0]);
+  check('the hand moved meanwhile keys the arm alone, and it stays under', run('AK_ALL.filter(p => AK.clip.keys[p].length)').join() === 'armR' && Math.abs(world()[wi][1] - seen[wi][1]) < 1e-6 && world()[wi][1] < -90 && run('akHideHtml()').includes('ak.show<'));
+  run(`akSeek(14); akHideNow(${wi})`); check('shown again: a second key', rows() === `hide:${wi}=6+ 14-` && world()[wi][1] > 0);
+  await run('akSave()'); const sword = posts.filter(p => p.url.endsWith('apply')).map(p => p.body).find(b => b.skeleton === 'Sword').edits.baked.bones.bone_weapon01.pos;
+  check('saved that way, frame by frame', sword.every((p, f) => (Math.hypot(...p) > 90) === (f >= 6 && f < 14)));
+  run(`akSeek(6); akHideNow(${wi})`); check('shown on the key that hid it, it was never hidden', rows() === `hide:${wi}=14-` || rows() === '');
+  run(`akUndo(false); akSeek(8)`); run("akStart('blank')"); check('one pose from there has it hidden still', world()[wi][1] < -90 && rows() === '');
+  run("akStart('over')"); check('the action again: nothing hidden', rows() === '' && run('akSnap() === AK.first'));
 
   store.clear(); c.geo = null; c.data.weapons = []; open();
   /* his mount: made here of the same bones, called its own */

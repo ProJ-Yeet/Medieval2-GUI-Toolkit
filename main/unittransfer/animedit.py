@@ -57,7 +57,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import casanim
+from . import animview, casanim
 from . import i18n as _i18n
 
 REPACK_NOTE = (
@@ -245,7 +245,8 @@ def _baked(a: casanim.Animation, baked: Dict) -> None:
     ``pos`` is the offset from the bone's pivot, as the file keys it, and may be
     left out: the bone then sits at its pivot. A bone not named keeps its first
     key, or with ``keep`` its own motion, on the frames of ``map`` (a weapon's
-    action, whose first bone is the hand it hangs on). ``map``, which frame of the
+    action, whose first bone is the hand it hangs on; its places are given as the
+    game shows them and kept as it wants them, ``animview.weapon_place``). ``map``, which frame of the
     action each one was made from, moves the sounds and the hit (:func:`moments`);
     ``impact`` and ``cues``, the hit and the sounds when they were placed by hand,
     are :mod:`animslot`'s."""
@@ -292,6 +293,10 @@ def _baked(a: casanim.Animation, baked: Dict) -> None:
         for i in range(0, n * 4, 4):
             t.rot.extend(_norm(keys["rot"][i:i + 4]))
         t.pos = array("f", keys["pos"])
+        if baked.get("keep"):
+            bone = next(i for i, x in enumerate(a.tracks) if x is t) - 1
+            t.pos = array("f", [v - q for i in range(0, len(t.pos), 3) for v, q in
+                                zip(animview.weapon_place([p + q for p, q in zip(t.pos[i:i + 3], t.pivot)], bone, keep=True), t.pivot)])
     a.key_times = array("f", [i * 0.05 for i in range(n)])
     a.length = a.key_times[-1]
 

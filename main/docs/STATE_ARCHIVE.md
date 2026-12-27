@@ -30,6 +30,12 @@ The keyframe editor and *Swap animations* are drawn only with *Opt into beta fea
 user "for now". *Swap* had taken the kit panel's place in the Animations tab, and that panel is released:
 it is back there without the beta. Its fixes (149m) are for everyone (`test_beta_gates.py`).
 
+Linking and hiding by keys (149p, in `ROADMAP.md`), asked for by the user the same day, are a layer laid on
+the pose last: rows of `clip.keys` beside the parts, so Undo, drafts, projects, dragging and a new length
+took them with no code of their own. The links are put on in the order of what hangs on what
+(`akLinkOrder`). The battle it was tried in showed that the game turns the places a weapon's action keys
+(*Where the game puts a weapon*, in `ROADMAP.md`); the viewer and the editor know that now.
+
 ## 2026-12-27: what crashes the game, tried in battles
 
 Asked for by the user: the rest of the list of slots a skeleton cannot do without, one at a time and then

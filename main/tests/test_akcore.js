@@ -9,7 +9,8 @@
       changes nothing at the ends; planted feet stay under moving hips; key
       poses follow a motion; a length, a loop, a mirror.
    5. Two hands on one weapon; the weapon's own bone; another action joined on;
-      a project put on the same skeleton, on another order of bones, refused. */
+      a project put on the same skeleton, on another order of bones, refused.
+   6. A bone linked to another for a while, by keys; a weapon hidden for a while. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const c = {console, performance, document: {}, tt: x => x};
@@ -20,7 +21,8 @@ const K = vm.runInContext(`({parts:akPartsOf, chains:akChains, twins:akTwins, re
   key:akSetKey, drop:akDropKey, move:akMoveKey, at:akPoseAt, src:akSrc, length:akLength, loop:akLoop, blank:akBlank, poses:akKeyPoses, mirror:akMirror,
   frames:akFrames, keeping:akKeeping, fromWorld:akFromWorld, quat:akQuat, mul:akQMul, turn:akTurnQ, turnBone:akTurnBone, angle:akAngle, copy:akCopy,
   closes:akCloses, PARTS:AK_PARTS, world:v3aPoseOf, mat:v3aMat, sample:v3aSampleAt, take:akTake,
-  grip:akGrip, rel:akRel, regrip:akRegrip, join:akJoin, framesOf:akFramesOf, squeeze:akSqueeze, project:akProjectOn, ALL:AK_ALL})`, c);
+  grip:akGrip, rel:akRel, regrip:akRegrip, join:akJoin, framesOf:akFramesOf, squeeze:akSqueeze, project:akProjectOn, ALL:AK_ALL,
+  link:akLinkKey, links:akLinksAt, targets:akTargets, linkable:akLinkable, in:akIn, order:akLinkOrder, hidden:akHidden, plain:akUnlinked, rows:akRows, hideBy:akHideBy})`, c);
 let n = 0;
 const check = (label, ok) => { assert.ok(ok, label); n++; console.log('  [OK ] ' + label); };
 const dist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
@@ -246,5 +248,72 @@ console.log('\n5) both hands, the weapon, a join, a project');
   check("not on a horse, nor a horse's on a man", K.project(horse, file(over)) === null && K.project(open(), file(horse)) === null);
   const bad = (what) => { const f = file(over); what(f); return K.project(open(), f) === null; };
   check('refused: nothing, no frames, a number that is none, a frame outside, a map past the end', K.project(open(), null) === null && K.project(open(), {}) === null && bad(f => { f.src = []; }) && bad(f => { f.src[3][5] = 'x'; }) && bad(f => { f.clip.keys.armR[0].f = 99; }) && bad(f => { f.clip.map[2] = 400; }) && bad(f => { f.clip.keys.armR[1].b[10].q = [1, null, 0, 0]; }) && bad(f => { f.clip.n = 1e9; }));
+}
+
+console.log('\n6) a bone linked, a weapon hidden');
+{
+  const wi = id.bone_weapon01, R = id.bone_Rhand, L = id.bone_Lhand, hub = id.bone_pelvis, thigh = id.bone_LThigh;
+  const all = [...Array(21).keys()], armed = () => K.open(action(21, .4), [], ['bone_weapon01']);
+  const W = (cl, f, own) => K.world(cl.bones, K.at(cl, f, null, own)), off = (a, b) => Math.max(dist(a.p, b.p), K.angle(a.q, b.q) / 5);
+  const far = (cl, f, bone, to, want) => off(K.in(cl, K.at(cl, f), bone, to), want);
+
+  const s = armed(), first = K.in(s, K.at(s, 0), wi, thigh);
+  K.link(s, wi, 0, thigh, K.at(s, 0)); K.link(s, wi, 5, -1, K.at(s, 5), 4);
+  check('a sword linked to the thigh stays on it to the frame it lets go', all.slice(0, 6).every(f => far(s, f, wi, thigh, first) < 1e-6));
+  check('and is in the hand again so many frames on', all.slice(9).every(f => dist(W(s, f)[wi].p, W(s, f, true)[wi].p) < 1e-9));
+  check('the man is as he was', all.every(f => s.bones.every((b, i) => i === wi || dist(W(s, f)[i].p, W(s, f, true)[i].p) < 1e-9)));
+  const out = all.map(f => dist(W(s, f)[wi].p, W(s, f, true)[wi].p) / dist(W(s, 5)[wi].p, W(s, 5, true)[wi].p));
+  check(`it goes back over those frames, not at once (${out.slice(5, 10).map(x => x.toFixed(2)).join(' ')})`, out[6] < 1 && out[6] > .6 && out[7] < out[6] && out[8] < out[7] && out[8] > .05 && out[9] < 1e-9);
+  const snap = armed(); K.link(snap, wi, 0, thigh, K.at(snap, 0)); K.link(snap, wi, 10, -1, null, 0);
+  check('over no frames: at once', far(snap, 9, wi, thigh, first) < 1e-6 && dist(W(snap, 10)[wi].p, W(snap, 10, true)[wi].p) < 1e-9 && far(snap, 12, wi, thigh, first) > .01);
+  const g = armed(), stuck = W(g, 5)[wi].p; K.link(g, wi, 5, 0, K.at(g, 5));
+  check('linked to the ground it stays where it was, while he goes on', all.slice(5).every(f => dist(W(g, f)[wi].p, stuck) < 1e-6) && dist(W(g, 20)[hub].p, W(g, 5)[hub].p) > .2);
+  check('and is his own before', dist(W(g, 4)[wi].p, W(g, 4, true)[wi].p) < 1e-9);
+
+  const h = armed(), lp = K.at(h, 6), at = K.in(h, lp, L, thigh); K.link(h, L, 6, thigh, lp);
+  check('a hand linked: the arm goes along, as long as it was', all.slice(6).every(f => { const w = W(h, f), o = W(h, f, true), A = h.chains.armL; return (far(h, f, L, thigh, at) < 1e-3 || dist(w[A[0]].p, w[A[2]].p) > .58) && Math.abs(dist(w[A[0]].p, w[A[1]].p) - dist(o[A[0]].p, o[A[1]].p)) < 1e-6 && dist(w[A[0]].p, o[A[0]].p) < 1e-9; }));
+  const m = armed(), a0 = K.at(m, 0); K.link(m, wi, 0, thigh, a0);
+  const pushed = K.at(m, 10); pushed[wi].p = pushed[wi].p.map((v, k) => v + [.1, 0, 0][k]); const to = K.in(m, pushed, wi, thigh); K.link(m, wi, 10, thigh, pushed);
+  check('a second key on the same bone slides it there, filled in between', far(m, 10, wi, thigh, to) < 1e-6 && far(m, 20, wi, thigh, to) < 1e-6 && far(m, 5, wi, thigh, to) > .02 && far(m, 5, wi, thigh, first) > .02);
+  const sw = armed(); K.link(sw, wi, 0, thigh, K.at(sw, 0)); const seen = K.at(sw, 8); K.link(sw, wi, 8, L, seen);
+  check('handed to another bone without a jump', dist(W(sw, 8)[wi].p, K.world(sw.bones, seen)[wi].p) < 1e-9 && all.slice(8).every(f => far(sw, f, wi, L, K.in(sw, seen, wi, L)) < 1e-6) && far(sw, 7, wi, thigh, first) < 1e-6);
+
+  const two = armed(); K.link(two, L, 0, wi, K.at(two, 0)); const held = K.in(two, K.at(two, 0), L, wi); K.link(two, wi, 0, thigh, K.at(two, 0));
+  check('one link on another, whichever was made first', all.every(f => far(two, f, wi, thigh, first) < 1e-6 && (far(two, f, L, wi, held) < 1e-3 || dist(W(two, f)[two.chains.armL[0]].p, W(two, f)[L].p) > .58)));
+  const T = K.targets(two, wi, 5);
+  check('nothing goes round in a circle: not to itself, not to a hand that hangs on it', !T.includes(wi) && !T.includes(L) && T.includes(0) && T.includes(thigh) && T.includes(R) && !K.targets(armed(), L, 5).includes(id.bone_Lupperarm));
+  check('a hand or the head can be linked, not the hips or an elbow', K.linkable(s, L) && K.linkable(s, id.bone_head) && !K.linkable(s, hub) && !K.linkable(s, id.bone_Lelbow) && !K.linkable(s, 0));
+
+  const gr = armed(); gr.src = gr.src.map(p => { K.reach(gr.bones, p, gr.chains.armR, [.05, 1.15, .35]); K.reach(gr.bones, p, gr.chains.armL, [-.05, 1.25, .35]); return p; }); K.grip(gr, true);
+  const hold = K.rel(gr, K.world(gr.bones, K.src(gr, 12))); K.link(gr, wi, 5, id.bone_torso, K.at(gr, 5)); const body = K.at(gr, 5); K.reach(gr.bones, body, gr.chains.armR, [.3, 1, .2]);
+  K.key(gr, 12, K.plain(gr, 12, body), ['armR']);
+  check('both hands on a weapon that is linked: the left stays on it, the right goes', off(K.rel(gr, W(gr, 12)), hold) < 1e-3 && dist(W(gr, 12)[R].p, W(gr, 5)[R].p) > .1 && far(gr, 12, wi, id.bone_torso, K.in(gr, K.at(gr, 5), wi, id.bone_torso)) < 1e-6);
+
+  const k = armed(); K.link(k, wi, 0, thigh, K.at(k, 0)); const p = K.at(k, 10), un = K.plain(k, 10, p);
+  check('a key is of him without the link', dist(un[wi].p, K.src(k, 10)[wi].p) < 1e-9 && K.angle(un[wi].q, K.src(k, 10)[wi].q) < 1e-6);
+
+  const hid = armed(), hide = (f, on) => { (hid.keys['hide:' + wi] = hid.keys['hide:' + wi] || []).push({f, e: 'hold', on}); };
+  hide(5, true); hide(12, false);
+  check('hidden from one key to the next, 100 m straight down whichever way the hand is turned', all.every(f => { const d = W(hid, f)[wi].p.map((v, i) => v - W(hid, f, true)[wi].p[i]); return f >= 5 && f < 12 ? Math.abs(d[0]) < 1e-9 && Math.abs(d[1] + 100) < 1e-9 && Math.abs(d[2]) < 1e-9 : dist(d, [0,0,0]) < 1e-12; }));
+  check('and a key made meanwhile has it in the hand', dist(K.plain(hid, 8, K.at(hid, 8))[wi].p, K.src(hid, 8)[wi].p) < 1e-9);
+  K.link(hid, wi, 0, thigh, K.at(hid, 0)); const same0 = armed(); K.link(same0, wi, 0, thigh, K.at(same0, 0));
+  check('hidden while it is linked too', Math.abs(W(hid, 8)[wi].p[1] + 100 - K.world(hid.bones, K.at(same0, 8))[wi].p[1]) < 1e-6 && dist(K.plain(hid, 8, K.at(hid, 8))[wi].p, K.src(hid, 8)[wi].p) < 1e-9);
+
+  const file = cl => JSON.parse(JSON.stringify({bones: cl.bones.map(b => b.name), src: K.squeeze(cl.src), clip: {n: cl.n, map: cl.map, mode: cl.mode, start: cl.start, keys: cl.keys, loop: cl.loop, travel: cl.travel, hold: cl.hold}}));
+  const back = (to, f, same) => { const got = K.project(to, f, same); if(!got) return null; to.src = got.src; Object.assign(to, got.state); return to; };
+  const same = back(armed(), file(hid), true);
+  check('a project keeps both', same && all.every(f => dist(W(same, f)[wi].p, W(hid, f)[wi].p) < 1e-3));
+  const none = back(open(21, .4), file(hid));
+  check('on a man whose weapon has no bone to take hold of they are left out', none && K.rows(none).join() === K.ALL.join());
+  const bad = what => { const f = file(s); what(f.clip.keys['link:' + wi]); return K.project(armed(), f) === null; };
+  check('and refused with a number that is none', bad(x => { x[0].p[1] = null; }) && bad(x => { x[0].f = 40; }) && bad(x => { x[1].over = -1; }) && bad(x => { x[0].to = 'x'; }));
+  K.length(s, 41, true);
+  check('a new length takes them along', s.keys['link:' + wi].map(x => x.f).join() === '0,10');
+  K.length(s, 9, false); K.move(s, 0, 3, ['link:' + wi]);
+  check('cut short, moved and taken off like any key', s.keys['link:' + wi].map(x => x.f).join() === '3' && (K.drop(s, 3, ['link:' + wi]), K.rows(s).join() === K.ALL.join()));
+  const pp = armed(); pp.loop = false; K.link(pp, wi, 0, thigh, K.at(pp, 0)); K.poses(pp, .02, 40);
+  check("made into key poses, the link is still there and is no pose's key", pp.keys['link:' + wi].length === 1 && all.every(f => far(pp, f, wi, thigh, first) < .03));
+  const j = armed(); K.link(j, wi, 0, thigh, K.at(j, 0)); const was = W(j, 8)[wi].p; K.join(j, K.framesOf(action(31)), 4);
+  check('joined to another action, it is part of the motion', K.rows(j).join() === K.ALL.join() && dist(W(j, 8)[wi].p, was) < 1e-6);
 }
 console.log(`\n${n} checks passed`);

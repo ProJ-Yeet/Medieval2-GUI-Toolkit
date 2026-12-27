@@ -1047,6 +1047,17 @@ hips; the pose is a key at that frame, and the frames between keys are filled in
   skeletons looked at, about one DaC model in twenty), that bone can be pulled and turned too.
   It is saved to the weapon's skeleton, in the man's slot: its `default` is left alone. Else the
   weapon is part of the hand, and the panel says so.
+* **A bone linked to another for a while** (149p), asked for by the user on 2026-12-27: "temporarily link
+  bones to another ... like it is parented to that bone until you unlink it", and "keyframeable". Pick a
+  handle, pick the bone (or the ground), *Link*: a key on a row of its own, *Link: Weapon*, and *Unlink*
+  is another. Nothing jumps when it is linked; unlinked it goes back to its own motion over 4 frames,
+  or as many as asked, 0 for at once. Pulled while it is linked it gets a key there too, and moves
+  between the two places on the other bone. A hand or a foot takes its arm or leg along by IK; any
+  other bone goes there whole, place and all. The hips and the inside of a limb cannot be linked, and
+  what would go round in a circle is not offered.
+* **A weapon hidden for a while** (149p): *Hide weapon* and *Show weapon*, keys on *Hide: Weapon*. It
+  goes 100 m straight down in the world; the older button in the Animation panel goes down in the
+  hand's own axes, for the whole action. Only a weapon with a bone of its own, like the link.
 * **A rider and his mount** are two clips on one screen, each with its own keys and Undo, saved
   each to its own skeleton.
 * **One implementation.** The page fills the frames in and sends them whole (`edits.baked`);
@@ -1070,6 +1081,7 @@ hips; the pose is a key at that frame, and the frames between keys are filled in
 | 149m | What a skeleton stores about its slots, its speeds and the tables of its attacks and defends, made anew on every change (`skeltables.py`); kits from before are put right when the mod is read | built 2026-12-27 |
 | 149n | The list of what crashes the game tried in battles on M2TWEOP, a slot at a time and then together, and corrected | seen 2026-12-27 |
 | 149o | *Keyframe editor* and *Swap animations* only with *Opt into beta features* ticked, by the user "for now"; without it the Animations tab has the kit panel it had before | built 2026-12-27 |
+| 149p | A bone linked to another for a while, a weapon hidden for a while, both by keys on the timeline | seen 2026-12-27 in M2EX |
 
 **Swapping (149i to k)**, asked for by the user on 2026-12-26: "see like the slots and swap it with
 an animation from another skeleton and it should be able to preview side by side and replace",
@@ -1151,6 +1163,18 @@ back out and run away; about 35 in M2EX.
 * M2EX closes only without `stand_a_idle`, `climb_up` and `climb_down`; the list is the original's.
 * A captain's signals and the cheering are asked for first. No unit of Divide and Conquer or of the
   plain game has war dogs; their skeleton falls under the elephants' rule.
+
+**Where the game puts a weapon** (149p). The first battle with a linked sword had it 74 cm out to the
+man's side in place of down at his hip. The game turns the place a weapon's action keys before it hangs
+the bone on the hand: x and z for the first bone after the hand, y and z for the ones after it, in the
+original and in M2EX alike; turns, and the rest place of a bone with no such keys, it takes as they are.
+The viewer now shows a weapon where the game will, and the editor keys it so that it is there
+(`animview.weapon_place`). No weapon of the plain game keys the first bone's place, which is why it
+never showed; it is also why the swords of 128h sat off the fist. Only the first bone's rule was seen
+in the game: the crossbow is the one weapon with keys on its second, and nothing hangs there.
+
+Seen in a battle in M2EX the same way: a sword that stays at the hip while the hand goes up, hidden for
+a second, and a head that goes along with the left hand. Not on M2TWEOP.
 
 Seen in a battle in M2EX, on a throwaway mod made from the plain game: Highland Nobles with a
 changed idle and a taunt made from one pose in the empty `taunt_3`, Mailed Knights with a raised

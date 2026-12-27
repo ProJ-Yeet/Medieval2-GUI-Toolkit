@@ -17,6 +17,10 @@
    it carries him: `a.root`), and the mount can be posed the same way. The two are
    clips of their own: akSide puts one aside and takes up the other.
 
+   A bone linked to another for a while, and a weapon hidden for a while, are rows
+   of keys of their own, laid over the pose last (akcore.js, akLinksAt). What is on
+   the screen has them in it; what is keyed has not (akUnlinked).
+
    Every change goes through akChange, which keeps the clip as it was for Undo
    and a draft of it in the browser, so a closed window loses nothing.
    ========================================================================= */
@@ -28,12 +32,20 @@ let AK_PROJ = null;           // the projects kept, by name
 const AK_HOST = 'akV3';
 const AK_COL = {R: '#ff7766', L: '#58aaff', W: '#c99cff', x: '#e8505a', y: '#7cc24a', z: '#4f8fe8'};
 
-const akPartName = p => (AK.clip && AK.clip.quad && {armR: tt('ak.part_forer'), armL: tt('ak.part_forel'), legR: tt('ak.part_hindr'), legL: tt('ak.part_hindl')}[p]) || ({all: tt('ak.part_all'), body: tt('ak.part_body'), head: tt('ak.part_head'), armR: tt('ak.part_armr'),
+const akPartName = p => akTrackOf(p) ? (b => akTrackOf(p).kind === 'link' ? tt('ak.row_link', {bone: b}) : tt('ak.row_hide', {bone: b}))(akBoneName(akTrackOf(p).bone)) : (AK.clip && AK.clip.quad && {armR: tt('ak.part_forer'), armL: tt('ak.part_forel'), legR: tt('ak.part_hindr'), legL: tt('ak.part_hindl')}[p]) || ({all: tt('ak.part_all'), body: tt('ak.part_body'), head: tt('ak.part_head'), armR: tt('ak.part_armr'),
   armL: tt('ak.part_arml'), legR: tt('ak.part_legr'), legL: tt('ak.part_legl'), weapon: tt('ak.part_weapon')})[p];
 const akEaseName = e => ({smooth: tt('ak.ease_smooth'), linear: tt('ak.ease_linear'), in: tt('ak.ease_in'), out: tt('ak.ease_out'), hold: tt('ak.ease_hold')})[e];
 const akCtlName = id => ({hips: tt('ak.ctl_hips'), chest: tt('ak.ctl_chest'), head: tt('ak.part_head'), shoulderR: tt('ak.ctl_shoulderr'), shoulderL: tt('ak.ctl_shoulderl'),
   handR: tt('ak.ctl_handr'), handL: tt('ak.ctl_handl'), elbowR: tt('ak.ctl_elbowr'), elbowL: tt('ak.ctl_elbowl'),
   footR: tt('ak.ctl_footr'), footL: tt('ak.ctl_footl'), kneeR: tt('ak.ctl_kneer'), kneeL: tt('ak.ctl_kneel')})[id] || '';
+
+/* A bone by the name people know it by, with the skeleton's own; 0 is the ground. */
+function akBoneName(i, both){
+  const c = AK.clip, raw = c.bones[i].name, part = akLimbOf(c, i);
+  if(!i) return tt('ak.ground');
+  const known = c.bones[i].weapon ? tt('ak.part_weapon') : c.quad ? '' : i === c.hub ? tt('ak.ctl_hips') : /^bone_head$/i.test(raw) ? tt('ak.part_head') : part ? akCtlName((part.startsWith('arm') ? 'hand' : 'foot') + part[3]) : '';
+  return !known ? raw : both || c.bones[i].weapon && c.bones.filter(b => b.weapon).length > 1 ? `${known} · ${raw}` : known;
+}
 
 /* --- opening and closing ------------------------------------------------------ */
 
@@ -417,22 +429,81 @@ function akHop(d){
 
 /* --- keys ----------------------------------------------------------------------------- */
 
-/* The parts of the body the pose in hand moved from `was`. */
-function akMoved(was){
+/* The parts of the body `pose` moved from `was`. */
+function akMoved(was, pose = AK.pose){
   const c = AK.clip, out = new Set();
-  AK.pose.forEach((b, i) => {
+  pose.forEach((b, i) => {
     if(!i || c.bones[i].locked) return;
     if(1 - Math.abs(b.q.reduce((s, v, k) => s + v * was[i].q[k], 0)) > 1e-9 || (i === c.hub || c.bones[i].weapon) && akLen(akSub(b.p, was[i].p)) > 1e-6) out.add(c.parts[i]);
   });
   return [...out];
 }
-/* The pose in hand kept as a key: of what moved, or the whole body. */
-function akKeep(was){
-  const parts = was ? akMoved(was) : AK.clip.keys.weapon.length ? AK_ALL : AK_PARTS, pose = AK.pose;
-  if(!parts.length) return;
-  akChange(c => akSetKey(c, AK.f, pose, AK.whole ? [...new Set([...AK_PARTS, ...parts])] : parts));
+/* The pose in hand kept as a key: of what moved, or the whole body. `ctl`, the
+   handle it was done with: a linked bone's own is a key of the link. */
+function akKeep(was, ctl){
+  const c = AK.clip, f = AK.f, on = ctl && akLinkOn(ctl);
+  if(on && on.w === 1 && on.bone === ctl.bone){
+    const pose = akShift(akCopy(AK.pose), akHideBy(c, f, AK.pose), -1);
+    return akChange(() => akLinkKey(c, on.bone, f, on.to, pose));
+  }
+  const plain = p => akUnlinked(c, f, p, on ? on.bone : undefined), pose = plain(AK.pose);
+  const parts = was ? akMoved(plain(was), pose) : c.keys.weapon.length ? AK_ALL : AK_PARTS;
+  if(!parts.length) return akBaked();
+  akChange(() => {
+    // on its way back it is where it was put from here on
+    if(on && on.w < 1 && on.bone === ctl.bone) on.key.over = f - on.key.f;
+    akSetKey(c, f, pose, AK.whole ? [...new Set([...AK_PARTS, ...parts])] : parts);
+  });
 }
-const akKeyParts = k => k.part === 'all' ? AK_ALL : [k.part];
+/* The link that moves a handle's bone at this frame: its own, or its limb's. */
+const akLinkOn = ctl => akLinksAt(AK.clip, AK.f).find(x => x.bone === ctl.bone || (AK.clip.chains[akLimbOf(AK.clip, x.bone)] || []).includes(ctl.bone));
+
+/* --- linked to another bone, and hidden ------------------------------------------------- */
+
+const akPlainPose = () => akShift(akCopy(AK.pose), akHideBy(AK.clip, AK.f, AK.pose), -1);
+/* The picked bone linked from this frame on, as it is now; or let go after it. */
+function akLinkNow(to){
+  const ctl = akCtls().find(x => x.id === AK.sel), pose = akPlainPose();
+  if(!ctl || !akTargets(AK.clip, ctl.bone, AK.f).includes(to)) return;
+  if(v3.anim.playing) akPlay();
+  akChange(c => akLinkKey(c, ctl.bone, AK.f, to, pose));
+  akPickRow('link:' + ctl.bone);
+}
+function akLetNow(){
+  const ctl = akCtls().find(x => x.id === AK.sel);
+  if(!ctl) return;
+  if(v3.anim.playing) akPlay();
+  akChange(c => akLinkKey(c, ctl.bone, AK.f, -1, null, 4));
+  akPickRow('link:' + ctl.bone);
+}
+const akSpot = () => AK.clip.loop && AK.f === AK.clip.n - 1 ? 0 : AK.f;
+function akPickRow(part){ if(akKeyAt(AK.clip, part, akSpot())){ AK.selKey = {f: akSpot(), part}; akPaint(); } }
+/* A weapon hidden from this frame on, or shown again. */
+function akHideNow(bone){
+  if(v3.anim.playing) akPlay();
+  const part = 'hide:' + bone, on = !akHidden(AK.clip, bone, AK.f), f = akSpot();
+  akChange(c => {
+    const keys = (c.keys[part] || []).filter(k => k.f !== f);
+    // showing it on the key that hid it takes that back
+    if(on || keys.some(k => k.f < f && k.on)) keys.push({f, e: 'hold', on});
+    c.keys[part] = keys.sort((a, b) => a.f - b.f);
+    if(!keys.length) delete c.keys[part];
+  });
+  akPickRow(part);
+}
+function akLinkHtml(ctl){
+  const c = AK.clip;
+  if(ctl.mid || !akLinkable(c, ctl.bone)) return AK.mode === 'bones' && AK_LIMBS.some(p => c.chains[p] && c.chains[p].includes(ctl.bone)) ? `<div class="count">${tt('ak.link_end')}</div>` : '';
+  const on = akLinksAt(c, AK.f).find(x => x.bone === ctl.bone && x.w === 1), at = akTargets(c, ctl.bone, AK.f).filter(i => !on || i !== on.to);
+  if(AK.linkOf !== ctl.bone || !at.includes(AK.linkTo)) AK.linkTo = at.includes(c.hub) ? c.hub : at[0];
+  AK.linkOf = ctl.bone;
+  return `${on ? `<div class="akline"><span class="aklinked">🔗 ${tt('ak.link_on', {bone: esc(akBoneName(on.to))})}</span><button onclick="akLetNow()" title="${ttA('ak.unlink_title')}">${tt('ak.unlink')}</button></div>` : ''}
+    <div class="akline"><select onchange="AK.linkTo = +this.value" aria-label="${ttA('ak.link_to')}">${at.map(i => `<option value="${i}" ${i === AK.linkTo ? 'selected' : ''}>${esc(akBoneName(i, true))}</option>`).join('')}</select>
+      <button onclick="akLinkNow(AK.linkTo)" title="${ttA('ak.link_title')}">🔗 ${tt('ak.link')}</button></div>`;
+}
+const akHideHtml = () => AK.clip.bones.map((b, i, all) => !b.weapon ? '' : `<button onclick="akHideNow(${i})" title="${ttA('ak.hide_title')}">${akHidden(AK.clip, i, AK.f) ? tt('ak.show') : tt('ak.hide')}${all.filter(x => x.weapon).length > 1 ? ' · ' + esc(b.name) : ''}</button>`).join('');
+
+const akKeyParts = k => k.part === 'all' ? akRows(AK.clip) : [k.part];
 const akKeysAt = k => akKeyParts(k).map(p => akKeyAt(AK.clip, p, k.f)).filter(Boolean);
 function akDelete(){
   const k = AK.selKey && akKeysAt(AK.selKey).length ? AK.selKey : {f: AK.f, part: 'all'};
@@ -468,16 +539,21 @@ function akStart(how, near){
     if(how === 'over'){
       c.mode = 'over'; c.start = null; c.src = AK.srcs[0]; c.travel = [0, 0];
       c.n = akOdd(c.src.length); c.map = Array.from({length: c.n}, (_, i) => Math.min(i, c.src.length - 1));
-      for(const p of AK_ALL) c.keys[p] = [];
+      akNoKeys(c);
       c.hit = c.cues = undefined;
       akDefaults();
-    }else if(how === 'blank') akBlank(c, AK.pose);
+    }else if(how === 'blank'){
+      // a weapon that is linked or hidden here stays as it is seen
+      const off = [...akLinksAt(c, AK.f).map(x => x.bone), ...akHideBy(c, AK.f, AK.pose).map(x => x[0])].some(i => c.bones[i].weapon);
+      akBlank(c, AK.pose);
+      if(off){ akSetKey(c, 0, AK.pose, ['weapon']); c.keys.weapon = c.keys.weapon.filter(k => !k.f); }
+    }
     else{
       // of the motion as it is on the screen, whatever was laid over it
       if(c.mode === 'free' || AK_ALL.some(p => c.keys[p].length)){
         const H = akHolds(c);
         const from = akFrom(c);
-        c.src = Object.assign(Array.from({length: c.n}, (_, f) => akPoseAt(c, f, H)), {from});
+        c.src = Object.assign(Array.from({length: c.n}, (_, f) => akPoseAt(c, f, H, true)), {from});      // the links stay links
         AK.srcs.push(c.src);
         c.map = c.src.map((_, i) => i);
       }
@@ -530,11 +606,12 @@ function akCtls(){
 }
 const akHeldLimbs = () => AK_LIMBS.filter(p => AK.clip.hold[p] && AK.clip.chains[p] && !(p === 'armL' && akGrips(AK.clip)));
 /* With both hands on the weapon the left goes where the weapon went, unless it is
-   the left one that was taken hold of. */
+   the left one that was taken hold of; and what is linked goes with its bone. */
 function akWith(ctl, from, pose){
-  const c = AK.clip;
-  if(!akGrips(c) || ctl.id === 'handL' || AK.mode === 'bones' && c.parts[ctl.bone] === 'armL') return pose;
-  return akRegrip(c, pose, akRel(c, v3aPoseOf(c.bones, from)));
+  const c = AK.clip, off = akHideBy(c, AK.f, from);
+  if(off.length){ from = akShift(akCopy(from), off, -1); akShift(pose, off, -1); }
+  if(akGrips(c) && ctl.id !== 'handL' && !(AK.mode === 'bones' && c.parts[ctl.bone] === 'armL')) akRegrip(c, pose, akRel(c, v3aPoseOf(c.bones, from)));
+  return akHidePose(c, AK.f, akLinkPose(c, AK.f, pose, ctl.bone));
 }
 /* Turn a few bones in a row by equal shares of the world turn `d`. */
 function akBendAll(pose, spine, d){
@@ -621,7 +698,7 @@ function akDraw(proj, view){
   }
   if(AK.tab === 'swap') return;
   const W = v3aPoseOf(AK.clip.bones, AK.pose), ctls = akCtls();
-  AK.marks = ctls.map(x => ({ctl: x, w: x.at(W), p: akScreen(x.at(W))}));
+  AK.marks = ctls.filter(x => !akHidden(AK.clip, x.bone, AK.f)).map(x => ({ctl: x, w: x.at(W), p: akScreen(x.at(W))}));
   const line = (p, q, col, wd) => { ctx.strokeStyle = col; ctx.lineWidth = wd * dpr; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); };
   if(AK.ghost) for(const g of akGhosts()){
     // a cycle is shown on the spot: its travel up to that frame is taken out
@@ -720,7 +797,7 @@ function akWire(layer){
     if(h){
       e.stopPropagation();
       AK.held = null; AK.still = true;
-      if(h.moved) akKeep(h.from); else akSidePaint();
+      if(h.moved) akKeep(h.from, h.ctl); else akSidePaint();
     }else if(AK.press){
       const p = AK.view && akMouse(e);
       if(p && Math.hypot(p[0] - AK.press[0], p[1] - AK.press[1]) < 4 * AK.view.dpr && AK.sel){ AK.sel = ''; akSidePaint(); }
@@ -797,7 +874,7 @@ function akSidePaint(){
   }
   const tick = (on, call, label, title) => `<label title="${title || ''}"><input type="checkbox" ${on ? 'checked' : ''} onchange="${call}"> ${label}</label>`;
   const ctl = akCtls().find(x => x.id === AK.sel), bone = ctl && ctl.bone;
-  const key = AK.selKey && akKeysAt(AK.selKey);
+  const key = AK.selKey && akKeysAt(AK.selKey), row = AK.selKey && akTrackOf(AK.selKey.part), gone = ctl && akHidden(c, bone, AK.f);
   const deg = ctl && crToEuler(v3aMat(AK.pose[bone].q)).map(x => x * 180 / Math.PI);
   el.innerHTML = `${tabs}${msg}${akMountHtml()}
     <section><h4>${tt('ak.start')}</h4><div class="akseg">${seg(c.mode === 'over', "akStart('over')", tt('ak.start_over'), ttA('ak.start_over_title'))}${
@@ -809,18 +886,24 @@ function akSidePaint(){
         !c.quad && c.chains.armR && c.chains.armL ? tick(c.grip, 'akChange(c => akGrip(c, this.checked))', tt('ak.grip'), ttA('ak.grip_title')) : ''}</div>` : ''}
       <div class="akticks">${tick(AK.whole, "akSet('whole', this.checked)", tt('ak.whole'), ttA('ak.whole_title'))}${tick(AK.ghost, "akSet('ghost', this.checked)", tt('ak.ghost'), ttA('ak.ghost_title'))}</div>
       ${AK.packable && AK.weps.length && !c.bones.some(b => b.weapon) ? `<div class="count">${tt('ak.weapon_fixed')}</div>` : ''}
+      ${c.bones.some(b => b.weapon) ? `<div class="v3btns">${akHideHtml()}</div>` : ''}
       ${ctl ? `<div class="akbone"><b>${esc(akName(ctl))}</b>
-        ${ctl.mid ? '' : `<div class="aknums"><span>${tt('ak.turned')}</span>${deg.map((v, i) => akNum(v, `akTurnTo(${i}, +this.value)`, 1)).join('')}</div>`}
-        ${bone === c.hub || c.bones[bone].weapon ? `<div class="aknums"><span>${tt('ak.place')}</span>${AK.pose[bone].p.map((v, i) => akNum(v, `akPlaceTo(${i}, +this.value)`, .01)).join('')}</div>` : ''}</div>` : ''}</section>
+        ${ctl.mid || gone ? '' : `<div class="aknums"><span>${tt('ak.turned')}</span>${deg.map((v, i) => akNum(v, `akTurnTo(${i}, +this.value)`, 1)).join('')}</div>`}
+        ${bone === c.hub || c.bones[bone].weapon && !gone ? `<div class="aknums"><span>${tt('ak.place')}</span>${AK.pose[bone].p.map((v, i) => akNum(v, `akPlaceTo(${i}, +this.value)`, .01)).join('')}</div>` : ''}
+        ${akLinkHtml(ctl)}</div>` : ''}</section>
     <section><h4>${tt('ak.pose')}</h4><div class="v3btns"><button onclick="akCopyPose()" title="Ctrl+C">${tt('ak.copy')}</button><button onclick="akPastePose(false)" ${AK.copied ? '' : 'disabled'} title="Ctrl+V">${tt('ak.paste')}</button>
       <button onclick="akPastePose(true)" ${AK.copied ? '' : 'disabled'} title="Ctrl+Shift+V">${tt('ak.paste_mirror')}</button><button onclick="akPut(akMirror(AK.clip, AK.pose))" title="${ttA('ak.mirror_title')}">${tt('ak.mirror')}</button>
       <button onclick="akSrcPose()" title="${ttA('ak.src_pose_title')}">${tt('ak.src_pose')}</button></div>${akLibHtml()}</section>
     ${key && key.length ? `<section><h4>${tt('ak.key_at', {part: akPartName(AK.selKey.part), f: AK.selKey.f})}</h4>
-      <label class="v3f"><span>${tt('ak.ease')}</span><select onchange="akEase(this.value)">${AK_EASES.map(e => `<option value="${e}" ${key[0].e === e ? 'selected' : ''}>${akEaseName(e)}</option>`).join('')}</select></label>
+      ${row ? `<div class="count">${esc(akRowSays(key[0]))}</div>` : ''}
+      ${row && key[0].to < 0 ? `<div class="akline"><label title="${ttA('ak.link_back_title')}">${tt('ak.link_back')} ${akNum(key[0].over, 'akOver(+this.value)', 1)}</label></div>` : row && row.kind === 'hide' ? '' : `<label class="v3f"><span>${tt('ak.ease')}</span><select onchange="akEase(this.value)">${AK_EASES.map(e => `<option value="${e}" ${key[0].e === e ? 'selected' : ''}>${akEaseName(e)}</option>`).join('')}</select></label>`}
       <div class="v3btns"><button onclick="akDelete()">${tt('ak.key_delete')}</button></div></section>` : ''}
     ${akJoinHtml()}${akProjectsHtml()}${akSaveHtml()}`;
   el.scrollTop = at;
 }
+/* What a key of a link or of hiding does from its frame on. */
+const akRowSays = k => 'on' in k ? (k.on ? tt('ak.hidden_from') : tt('ak.shown_from')) : k.to < 0 ? tt('ak.let_go') : tt('ak.link_on', {bone: akBoneName(k.to)});
+function akOver(v){ if(isFinite(v)) akChange(() => akKeysAt(AK.selKey).forEach(k => { k.over = Math.max(0, Math.min(200, Math.round(v))); })); }
 function akHold(which, on){ akChange(c => { for(const p of c.quad ? AK_LIMBS : [which + 'R', which + 'L']) c.hold[p] = !!on; }); }
 /* The picked bone's own angles, typed. */
 function akTurnTo(i, v){
@@ -829,13 +912,13 @@ function akTurnTo(i, v){
   const e = crToEuler(v3aMat(was[ctl.bone].q));
   e[i] = v * Math.PI / 180;
   AK.pose = akWith(ctl, was, akKeeping(c.bones, akCopy(was), c.chains, akHeldLimbs().filter(p => !c.chains[p].includes(ctl.bone)), p => { p[ctl.bone].q = akQuat(crEuler(e)); }));
-  akKeep(was);
+  akKeep(was, ctl);
 }
 function akPlaceTo(i, v){
   const c = AK.clip, was = AK.pose, ctl = akCtls().find(x => x.id === AK.sel);
   if(!ctl || !isFinite(v)) return;
   AK.pose = akWith(ctl, was, akKeeping(c.bones, akCopy(was), c.chains, akHeldLimbs(), p => { p[ctl.bone].p[i] = v; }));
-  akKeep(was);
+  akKeep(was, ctl);
 }
 
 /* --- the kit's poses ---------------------------------------------------------------------------- */
@@ -899,9 +982,10 @@ function akTimePaint(){
     + (akHitShown() ? `<i class="akcue hit" data-mark="hit" style="left:${akPct(akHitAt())}" title="${esc(tt('ak.mark_title', {what: tt('ak.hit'), f: akHitAt()}))}">✹</i>` : '');
   const parts = ['all', ...AK_ALL.filter(p => c.parts.some((x, i) => i && x === p && !c.bones[i].locked))];
   const row = p => {
-    const at = p === 'all' ? akFrames(c) : c.keys[p].map(k => k.f), on = f => AK.selKey && AK.selKey.f === f && (AK.selKey.part === p || AK.selKey.part === 'all');
-    return `<div class="akrow part${p === 'all' ? ' all' : ''}"><span class="aklab">${akPartName(p)}</span><div class="aklane" data-part="${p}">${
-      at.map(f => `<i class="akkey${on(f) ? ' on' : ''}" data-f="${f}" data-part="${p}" style="left:${akPct(f)}" title="${ttA('ak.key_title', {f})}"></i>`).join('')}${
+    const T = akTrackOf(p), K = T ? c.keys[p] : [], at = p === 'all' ? akFrames(c) : c.keys[p].map(k => k.f), on = f => AK.selKey && AK.selKey.f === f && (AK.selKey.part === p || AK.selKey.part === 'all');
+    return `<div class="akrow part${p === 'all' ? ' all' : ''}"><span class="aklab" title="${T ? esc(akPartName(p)) : ''}">${esc(akPartName(p))}</span><div class="aklane" data-part="${p}">${
+      K.map((k, i) => k.to < 0 || k.on === false ? '' : `<b class="akspan ${T.kind}" style="left:${akPct(k.f)};width:${akPct((i + 1 < K.length ? K[i + 1].f : n - 1) - k.f)}"></b>`).join('')}${
+      at.map((f, i) => `<i class="akkey${on(f) ? ' on' : ''}${T && (K[i].to < 0 || K[i].on === false) ? ' off' : ''}" data-f="${f}" data-part="${p}" style="left:${akPct(f)}" title="${T ? esc(tt('ak.row_key', {what: akRowSays(K[i]), f})) : ttA('ak.key_title', {f})}"></i>`).join('')}${
       c.loop && at.includes(0) ? `<i class="akkey ghost" style="left:100%"></i>` : ''}</div></div>`;
   };
   el.innerHTML = `<div class="akbar">
@@ -915,7 +999,7 @@ function akTimePaint(){
       <select id="akFit" title="${ttA('ak.length_title')}" onchange="AK.crop = this.value === 'crop'"><option value="fit">${tt('ak.length_fit')}</option><option value="crop" ${AK.crop ? 'selected' : ''}>${tt('ak.length_crop')}</option></select>
       <select onchange="v3AnimSpeed(this.value)" title="${ttA('v3anim.playback_speed')}">${[0.25, 0.5, 1, 2].map(s => `<option value="${s}" ${s === v3.anim.speed ? 'selected' : ''}>${s}×</option>`).join('')}</select>
     </div>
-    <div class="akrows"><div class="akrow ruler"><span class="aklab">${tt('ak.frame')}</span><div class="aklane">${ticks}</div></div>${marks ? `<div class="akrow"><span class="aklab">${tt('ak.marks')}</span><div class="aklane">${marks}</div></div>` : ''}${parts.map(row).join('')}
+    <div class="akrows"><div class="akrow ruler"><span class="aklab">${tt('ak.frame')}</span><div class="aklane">${ticks}</div></div>${marks ? `<div class="akrow"><span class="aklab">${tt('ak.marks')}</span><div class="aklane">${marks}</div></div>` : ''}${[...parts, ...akTracks(c)].map(row).join('')}
       <div class="akheadbox"><div class="akhead" id="akHead"></div></div></div>`;
   akHeadPaint();
 }
@@ -975,14 +1059,14 @@ function akEdits(B = akBake(AK.clip)){
   B.bones.forEach((b, i) => {
     if(!i || akFixed(c.bones[i])) return;
     bones[b.name] = {rot: b.rot.map(r)};
-    if(i === c.hub || AK.hasPos.has(b.name)) bones[b.name].pos = b.pos.map(r);
+    if(i === c.hub || AK.hasPos.has(b.name) || b.pos.some(p => akLen(p) > 1e-4)) bones[b.name].pos = b.pos.map(r);
   });
   const baked = {frames: c.n, bones, map: akFrom(c).map(x => Math.round(x * 1e3) / 1e3)};
   if(c.hit != null) baked.impact = c.hit;
   if(c.cues) baked.cues = c.cues;
   return {baked};
 }
-const akMine = () => { const c = AK.clip; return AK_PARTS.some(p => c.keys[p].length) || c.n !== akOdd(AK.srcs[0].length) || c.hit != null || !!c.cues || c.src !== AK.srcs[0]; };
+const akMine = () => { const c = AK.clip; return AK_PARTS.some(p => c.keys[p].length) || akTracks(c, 'link').some(p => !c.bones[akTrackOf(p).bone].weapon) || c.n !== akOdd(AK.srcs[0].length) || c.hit != null || !!c.cues || c.src !== AK.srcs[0]; };
 /* The weapons' actions to be saved beside the man's, a {skeleton, slot, edits} each:
    those that would not play here what the screen shows. A weapon that has no action
    of its own for the slot plays its default, which is left alone: it gets one. */
@@ -997,7 +1081,7 @@ function akWeaponEdits(B){
   }).filter(Boolean);
 }
 function akSaveHtml(){
-  const ready = akMine() || AK.clip.keys.weapon.length > 0;
+  const ready = akMine() || AK.clip.keys.weapon.length > 0 || akTracks(AK.clip).length > 0;
   const full = new Map(((AK.sk || {}).actions || []).map(a => [a.slot, a.action])), opt = s => `<option value="${s.slot}" ${String(s.slot) === AK.into ? 'selected' : ''}>${esc(s.label)}</option>`;
   const others = (AK.slots || []).filter(s => s.slot !== AK.row.slot);
   return `<section><h4>${tt('common.save')}</h4>

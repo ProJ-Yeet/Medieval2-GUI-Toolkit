@@ -77,7 +77,13 @@ wa.tracks = [casanim.Track("Scene Root", -1, (0.0, 0.0, 0.0)),
 arm = {"frames": 5, "keep": True, "map": [0, .5, 1, 2, 3], "bones": {"bone_weapon01": {"rot": [[0, s, 0, s]] * 5, "pos": [[0, 0, .1]] * 5}}}
 w = animedit.apply_edits(wa, {"baked": arm})
 check("a weapon's action: its hand moves on by its own keys, on the frames it is made from, round again past its end",
-      [round(v, 3) for v in w.tracks[1].pos[::3]] == [0, .5, 1, 2, 1] and w.tracks[2].rot_keys == 5 and abs(w.tracks[2].pos[2] - .1) < 1e-6)
+      [round(v, 3) for v in w.tracks[1].pos[::3]] == [0, .5, 1, 2, 1] and w.tracks[2].rot_keys == 5)
+from unittransfer import animview  # noqa: E402
+kept = [p + q for p, q in zip(w.tracks[2].pos[:3], w.tracks[2].pivot)]
+check("its place is kept the way the game turns it: x and z for the first bone, y and z for the next",
+      max(abs(x - y) for x, y in zip(kept, (.6, 0, 0))) < 1e-6 and max(abs(x - y) for x, y in zip(animview.weapon_place(kept, 1), (0, 0, .6))) < 1e-6
+      and animview.weapon_place((1, 2, 3), 1) == (-3, 2, 1) and animview.weapon_place((1, 2, 3), 2) == (-1, 3, 2)
+      and all(animview.weapon_place(animview.weapon_place((1, 2, 3), b, keep=True), b) == (1, 2, 3) for b in (1, 2)))
 check("the moment an action ends on is its last key, not its first", casanim.sample_to_end(wa, .1)[1]["pos"][0] > 1.99 and casanim.sample_to_end(wa, 0)[1]["pos"][0] == 0 and abs(casanim.sample_to_end(wa, .05)[1]["pos"][0] - 1) < 1e-5)
 
 real = _realmod.mods(required=False)
@@ -236,12 +242,13 @@ now = animpack.for_data(data).skeleton(ARM)
 got = animpack.for_data(data).animation_for(now.slots[swing].path, now.scale)
 back = casanim.read_packed_bytes(got[0], "x", now.bone_table(), ARM, rescale=got[1])
 check("read back the weapon is where it was put, its hand as in the default, and the default is as it was",
-      len(back.key_times) == frames and abs(back.tracks[2].rot[0] - math.sin(.3)) < 1e-5 and abs(back.tracks[2].pos[2] - .2) < 1e-5
+      len(back.key_times) == frames and abs(back.tracks[2].rot[0] - math.sin(.3)) < 1e-5
+      and max(abs(x - y) for x, y in zip(animview.weapon_place([p + q for p, q in zip(back.tracks[2].pos[:3], back.tracks[2].pivot)], 1), (hung.tracks[2].pivot[0], hung.tracks[2].pivot[1], hung.tracks[2].pivot[2] + .2))) < 1e-5
       and max(abs(x - y) for x, y in zip(back.tracks[1].rot[:4], hung.tracks[1].rot[:4])) < 1e-5 and now.slots[free].path == arms.slots[free].path)
-from unittransfer import animview  # noqa: E402
 shown = played(swing)
 rep = animview.add_weapons(data, shown, [ARM], swing)
-check("and it is what is shown with the man's action now", rep[0]["slot"] == swing and abs(next(t for t in shown.tracks if t.name.lower() == "bone_weapon01").rot[0] - math.sin(.3)) < 1e-5)
+check("and it is what is shown with the man's action now", rep[0]["slot"] == swing and abs(next(t for t in shown.tracks if t.name.lower() == "bone_weapon01").rot[0] - math.sin(.3)) < 1e-5
+      and max(abs(x - y) for x, y in zip(next(t for t in shown.tracks if t.name.lower() == "bone_weapon01").pos[:3], (0, 0, .2))) < 1e-5)
 transfer.undo(r5["id"])
 check("undone, every file is as it was", shas() == before)
 

@@ -167,6 +167,12 @@ every module in [MODULES.md](MODULES.md).
 - `buildings.py`, `images.py` - **before writing a building's picture.** A level has three per culture:
   small, `_constructed`, and the small one again in `buildings/construction/`, which the game reads from
   there only. `icon_stem(culture, level, "construction")` names it.
+- `animview.py` - **before reading or writing where a weapon's bone is.** What its action keys is not
+  where the game puts it: `weapon_place` says where, and with `keep` what to key. Its turns are plain.
+- `web/js/akcore.js` - **before reading `AK.pose` into a key.** The pose on the screen has the links and
+  the hiding in it (rows `link:<bone>`, `hide:<bone>` of `clip.keys`), and a key must not: `akKeep` takes
+  them out with `akUnlinked`. A pose without them is `akPoseAt(clip, f, null, true)`. Loop over `akRows`
+  for every row there is, over `AK_ALL` for the body and the weapon alone.
 - `web/js/akedit.js` - **before keeping something on `AK`.** What belongs to one skeleton's
   action (its clip, keys, name, Undo) goes into `akFresh`, or it is lost or shared when the
   rider and his mount change places (`akSide`). A handle's place is in the pose's own axes;

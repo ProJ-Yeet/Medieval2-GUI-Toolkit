@@ -43,7 +43,7 @@ import math
 import re
 import struct
 from pathlib import Path
-from typing import List, Optional, Sequence
+from typing import List, Optional, Sequence, Tuple
 
 from . import animpack, casanim, skelslots, slotneeds
 from . import i18n as _i18n
@@ -250,6 +250,21 @@ def weapon_slot(ws: animpack.PackedSkeleton, slot: Optional[int]) -> Optional[in
     return filled[0][0] if filled else None
 
 
+def weapon_place(v: Sequence[float], bone: int, keep: bool = False) -> Tuple[float, float, float]:
+    """Where the game puts a weapon's bone that its action keys at ``v``.
+
+    The game turns the place a weapon's action keys before it hangs the bone on
+    the hand: x and z for the first bone after the hand (``bone`` 1), y and z for
+    the ones after it. Turns are taken as they are, and so is the rest place of a
+    bone the action gives none. Seen in a battle on 2026-12-27: a sword keyed to
+    stay at the hip was drawn 74 cm out to the man's side. ``keep`` goes the
+    other way: what to key for a bone to be at ``v``."""
+    x, y, z = v
+    if bone > 1:
+        return (-x, z, y)
+    return (z, y, -x) if keep else (-z, y, x)
+
+
 def add_weapons(data_dir, anim: casanim.Animation, weapons: Sequence[str],
                 slot: Optional[int]) -> List[dict]:
     """Hang each weapon skeleton's bones under the body's, keyed on the body's
@@ -307,7 +322,8 @@ def add_weapons(data_dir, anim: casanim.Animation, weapons: Sequence[str],
             tr = casanim.Track(t.name, into.get(t.parent, into[1]), t.pivot)
             for smp in samples:
                 tr.rot.extend(smp[i]["rot"])
-                tr.pos.extend(p - q for p, q in zip(smp[i]["pos"], t.pivot))
+                at_ = weapon_place(smp[i]["pos"], i - 1) if t.pos_keys else smp[i]["pos"]
+                tr.pos.extend(p - q for p, q in zip(at_, t.pivot))
             into[i] = len(anim.tracks)
             have[t.name.lower()] = len(anim.tracks)
             anim.tracks.append(tr)
