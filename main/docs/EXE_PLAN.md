@@ -1,6 +1,6 @@
 # A proper Windows program: the plan
 
-_Planned 2026-12-25. Phase 144 is built; the window, the installer and the rest are not. The user: "in the future i want to start
+_Planned 2026-12-25. Phases 144 to 146 are built, 145 and 146 as an experiment beside the normal zip. The user: "in the future i want to start
 making our tool a proper exe file rather than html", then "ok go with the free routes and
 write the plan". `ROADMAP.md` holds the phase numbers. This file holds the design, the
 steps, and what each claim rests on. Paths are relative to `main/`._
@@ -113,6 +113,32 @@ What 145 can count on: start `runtime\pythonw.exe app.py --port P --window <own 
 wait for the file to name a process that is not the last one's, and open its port. When the
 server ends: 0 is Quit, 6 is a server already there (the file says where), 7 and 8 mean the
 same file will name the next one, anything else is a fault with its `error` in the file.
+
+## Phases 145 and 146 as built, 2026-12-27
+
+The user: "attach the exe file as well", "mention that the exe is an experimental and lmk if anyone has any issues with
+it". So they came before a release with 144 in it was out, and are laid out so that this is safe:
+
+- **The exe is not in the zip.** `M2-GUI-Kit-Setup-<version>-experimental.exe` is a second file of the release. The
+  updaters of older versions take the zip by its full name (`updater.select_release`) and never see it.
+- **The program sits one folder above the toolkit**, not in `vendor/shell/`: `M2 GUI-Kit.exe` with WebView2's three
+  files, and in `toolkit/` the release as it is in the zip. The updater replaces what is in `toolkit/` and cannot reach
+  a program that is running, and nothing of an antivirus can stop an update. `vendor/shell/` stays free for 145d, the
+  window for portable copies.
+- `shell/M2GuiKit.cs`, 400 lines, C# 5, built by the compiler in Windows (`dev/release/build_installer.py`). The few
+  words it shows are `shell.*` in the catalogues, read by `ui_lang`.
+- The data folder is `%USERPROFILE%\M2 GUI-Kit`; what only the window keeps (WebView2's profile, its size and place)
+  is in `%LOCALAPPDATA%\M2 GUI-Kit`.
+
+Tried by a script over WebView2's debugging port, off screen (`--at`, `--data`): the start (3 s to the window, 9 to 13 s
+to the page), a second start, a unit and a middle click in windows of their own, links to outside, a download,
+fullscreen, Restart, the server killed and started again, the window killed and closed, **an update going in with the
+window open** (49 s on a PC at full load), an install into a folder with an umlaut and a space, one over it, and the
+uninstall, which leaves the user's data. `test_shell` holds the two sides together.
+
+Not tried: Windows 10, a PC without WebView2, SmartScreen and antivirus programs elsewhere, two screens of different
+scaling, folder dialogs. Not built: 145d, taking over a portable copy's data (146b), winget (146d). The exe is not byte
+for byte the same from one build to the next (145e), as this compiler stamps the time.
 
 ## Phase 145 - The window
 

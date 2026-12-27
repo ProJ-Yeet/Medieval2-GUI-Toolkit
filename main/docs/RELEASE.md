@@ -50,9 +50,12 @@ Carry out every step, in order, and report at the end:
    and `README.md` where behaviour changed
 4. run the suite
 5. `python dev/release/build_release.py --version v<x.y.z>`
+   then `python dev/release/build_installer.py --version v<x.y.z>`: the installer of the toolkit's own window, from the
+   folder the first one left. It is experimental, and the notes say so
 6. **verify the zip**: its size (see rule 2)
 7. commit
-8. **upload it** — `gh release create v<x.y.z> <zip> --title … --notes-file …`.
+8. **upload it** — `gh release create v<x.y.z> <zip> <installer> --title … --notes-file …`, and no other file: a
+   picture attached there shows up among the downloads. Pictures are linked, see *What's new* below.
    The release is not done until the artefact is on GitHub.
 9. delete the previous build out of `dist/` — see rule 3
 

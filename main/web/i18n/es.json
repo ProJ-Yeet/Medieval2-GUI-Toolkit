@@ -17464,5 +17464,12 @@
  "home.runs_on_found_by": "Marcada automáticamente porque existe {file}. Cámbiala si eso no es correcto.",
  "settings.runs_on_found": "Las casillas se marcan según lo que haya en la carpeta del mod y en la del juego. Si cambias una manualmente, se queda como la hayas dejado.",
  "home.runs_on": "Funciona con",
- "home.tools": "{open} Herramientas"
+ "home.tools": "{open} Herramientas",
+ "shell.starting": "Iniciando…",
+ "shell.restarting": "Reiniciando…",
+ "shell.updating": "Instalando la actualización. Tardará aproximadamente un minuto.",
+ "shell.stopped": "La herramienta se cerró sola (código de salida {code}). Lo ocurrido está en {log}.",
+ "shell.again": "Iniciar de nuevo",
+ "shell.no_webview": "Esta ventana necesita Microsoft Edge WebView2, que no está instalado en este PC.",
+ "shell.get_webview": "Obtenerlo de Microsoft"
 }

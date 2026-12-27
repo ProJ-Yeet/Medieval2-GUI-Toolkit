@@ -16895,5 +16895,12 @@
  "home.runs_on_found_by": "Wegen {file} automatisch angehakt. Ändern Sie es, falls es nicht stimmt.",
  "settings.runs_on_found": "Die Häkchen richten sich nach den Dateien im Mod- und im Spielordner. Ein Häkchen, das Sie von Hand ändern, bleibt so, wie Sie es gesetzt haben.",
  "home.runs_on": "Läuft auf",
- "home.tools": "{open} Werkzeuge"
+ "home.tools": "{open} Werkzeuge",
+ "shell.starting": "Wird gestartet…",
+ "shell.restarting": "Wird neu gestartet…",
+ "shell.updating": "Das Update wird installiert. Das dauert etwa eine Minute.",
+ "shell.stopped": "Das Toolkit hat sich von selbst beendet (Exitcode {code}). Was passiert ist, steht in {log}.",
+ "shell.again": "Erneut starten",
+ "shell.no_webview": "Dieses Fenster benötigt Microsoft Edge WebView2, das auf diesem PC nicht vorhanden ist.",
+ "shell.get_webview": "Von Microsoft beziehen"
 }

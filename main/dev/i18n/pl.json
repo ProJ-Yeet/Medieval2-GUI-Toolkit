@@ -17777,5 +17777,12 @@
  "home.runs_on_found_by": "Automatycznie zaznaczone z powodu {file}. Zmień to, jeśli to nieprawda.",
  "settings.runs_on_found": "Zaznaczenia są ustawiane na podstawie plików w folderze moda i folderze gry. Zaznaczenie zmienione ręcznie pozostaje w ustawionym stanie.",
  "home.runs_on": "Działa na",
- "home.tools": "{open} Narzędzia"
+ "home.tools": "{open} Narzędzia",
+ "shell.starting": "Uruchamianie…",
+ "shell.restarting": "Ponowne uruchamianie…",
+ "shell.updating": "Instalowanie aktualizacji. To potrwa około minuty.",
+ "shell.stopped": "Toolkit sam się zamknął (kod zakończenia procesu: {code}). Szczegóły znajdziesz w pliku {log}.",
+ "shell.again": "Uruchom ponownie",
+ "shell.no_webview": "To okno wymaga Microsoft Edge WebView2, którego nie ma na tym komputerze.",
+ "shell.get_webview": "Pobierz od firmy Microsoft"
 }

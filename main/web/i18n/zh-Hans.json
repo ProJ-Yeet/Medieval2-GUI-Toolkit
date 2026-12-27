@@ -16180,5 +16180,12 @@
  "home.runs_on_found_by": "因 {file} 而自动勾选。如果不正确，请更改此项。",
  "settings.runs_on_found": "勾选状态由模组文件夹和游戏文件夹中的文件决定。手动更改的勾选状态会保持为你设置的状态。",
  "home.runs_on": "运行于",
- "home.tools": "{open} 工具"
+ "home.tools": "{open} 工具",
+ "shell.starting": "正在启动…",
+ "shell.restarting": "正在重新启动…",
+ "shell.updating": "正在安装更新。这大约需要一分钟。",
+ "shell.stopped": "工具包自行停止了（进程退出代码 {code}）。发生了什么情况，请查看 {log}。",
+ "shell.again": "重新启动",
+ "shell.no_webview": "此窗口需要 Microsoft Edge WebView2，但这台电脑上没有安装。",
+ "shell.get_webview": "从 Microsoft 获取"
 }

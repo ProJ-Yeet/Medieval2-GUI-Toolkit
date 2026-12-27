@@ -16360,5 +16360,12 @@
  "home.runs_on_found_by": "{file} nedeniyle otomatik işaretlendi. Yanlışsa değiştirin.",
  "settings.runs_on_found": "Kutular, mod klasöründeki ve oyun klasöründeki dosyalara göre işaretlenir. Elle değiştirdiğiniz bir kutu, ayarladığınız şekilde kalır.",
  "home.runs_on": "Çalıştığı ortam",
- "home.tools": "{open} Araçlar"
+ "home.tools": "{open} Araçlar",
+ "shell.starting": "Başlatılıyor…",
+ "shell.restarting": "Yeniden başlatılıyor…",
+ "shell.updating": "Güncelleme yükleniyor. Bu işlem yaklaşık bir dakika sürer.",
+ "shell.stopped": "Araç kendi kendine durdu (çıkış kodu {code}). Ne olduğu {log} dosyasında.",
+ "shell.again": "Yeniden başlat",
+ "shell.no_webview": "Bu pencere, bu bilgisayarda bulunmayan Microsoft Edge WebView2 bileşenini gerektiriyor.",
+ "shell.get_webview": "Microsoft'tan edinin"
 }

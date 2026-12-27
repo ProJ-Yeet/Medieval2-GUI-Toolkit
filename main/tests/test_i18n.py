@@ -94,6 +94,9 @@ for f in sorted((ROOT / "unittransfer").rglob("*.py")):
     # msg(id, template) and msgN(id, n, one, other), the catalogue holding {"one", "other"}
     for k, tpl in px.catalogued(f.read_text(encoding="utf-8")).items():
         eng_calls[k] = (tpl, f.name)
+# the toolkit's own window reads its few words out of the same catalogues
+for m in re.finditer(r'T\("([a-z_.]+)", "((?:[^"\\]|\\.)*)"\)', (ROOT / "shell" / "M2GuiKit.cs").read_text(encoding="utf-8")):
+    eng_calls[m.group(1)] = (json.loads(f'"{m.group(2)}"'), "M2GuiKit.cs")
 check(f"every engine message's ID is in en.json ({len(eng_calls)})",
       all(k in cat for k in eng_calls))
 drift = [k for k, (tpl, _f) in eng_calls.items() if cat.get(k) != tpl]

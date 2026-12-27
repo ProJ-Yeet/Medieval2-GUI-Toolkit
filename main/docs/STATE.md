@@ -69,7 +69,7 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
 | Phase | Status | Note |
 |---|---|---|
 | 88, the languages | parked | by the user, 2026-12-09; new strings still go into every started language |
-| 144 to 148, a Windows program | in-progress | 144 is built; 145, the window, needs a release with 144 in it out first |
+| 144 to 148, a Windows program | in-progress | 144 to 146 built; the window and its installer go out as an experiment beside the zip (`EXE_PLAN.md`) |
 | 149, the keyframe editor | done, in beta | all of it, seen in both games; what was not seen in the game is under it in `ROADMAP.md` |
 | 118, 119, 124, 128 | open ends | listed in `ROADMAP.md` under *What else is open* |
 

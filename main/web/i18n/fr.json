@@ -17074,5 +17074,12 @@
  "home.runs_on_found_by": "Cochée automatiquement en raison de {file}. Changez-la si ce n’est pas correct.",
  "settings.runs_on_found": "Les cases sont cochées en fonction de ce qui se trouve dans le dossier du mod et dans celui du jeu. Celle que vous modifiez manuellement reste telle que vous l’avez réglée.",
  "home.runs_on": "Fonctionne avec",
- "home.tools": "{open} Outils"
+ "home.tools": "{open} Outils",
+ "shell.starting": "Démarrage…",
+ "shell.restarting": "Redémarrage…",
+ "shell.updating": "Installation de la mise à jour. Cela prend environ une minute.",
+ "shell.stopped": "Le toolkit s’est arrêté de lui-même (code de sortie {code}). Le détail se trouve dans {log}.",
+ "shell.again": "Relancer",
+ "shell.no_webview": "Cette fenêtre nécessite Microsoft Edge WebView2, qui n’est pas installé sur ce PC.",
+ "shell.get_webview": "L’obtenir auprès de Microsoft"
 }

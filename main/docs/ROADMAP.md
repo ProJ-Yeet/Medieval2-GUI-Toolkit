@@ -462,7 +462,7 @@ and their lettered pieces are commits. Build the majors in this order.
 
 **Major VII planned on 2026-12-25** (the user: "in the future i want to start making our tool a
 proper exe file rather than html", then "ok go with the free routes and write the plan").
-**144 built on 2026-12-26**; 145, the window, is next, once a release with 144 in it is out.
+**144 built on 2026-12-26, 145 and 146 on 2026-12-27**, as an experiment beside the normal zip; what is left of them is in `EXE_PLAN.md`.
 
 **Phase 129 put first on 2026-11-27** (the user: "i want to be able to create presets based on the most common skeletons ... Draft this into the roadmap and start working on it"), ahead of major V. Its write-up is under *What else is open*.
 
