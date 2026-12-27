@@ -959,7 +959,8 @@ function facFindApply(id,q){
 // `beta:true` = offered only with *Opt into beta features* ticked in Settings
 // (see modeOff below). No mode carries it since 2.5: the Campaign Map editor
 // and Armory Studio (with the card generator in Unit cards, which follows it)
-// left beta then. The Guided designer and the Lua tab still check betaOn().
+// left beta then. The Guided designer, the Lua tab and the
+// Animations tab's keyframe editor (the user, 2026-12-27) still check betaOn().
 const MODES=[
   {id:'home',     icon:'⌂', name:tt('core.home'),          hint:tt('core.your_mods_and_what_each_one')},
   {id:'edit',     icon:'✎', name:tt('core.unit_editor'),   hint:tt('core.change_clone_or_delete_one_mods')},

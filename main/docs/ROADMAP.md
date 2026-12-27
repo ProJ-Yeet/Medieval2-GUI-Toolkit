@@ -1069,6 +1069,7 @@ hips; the pose is a key at that frame, and the frames between keys are filled in
 | 149l | A timeline under each of the two, played, stopped and moved together or apart; together the shorter waits for the longer | built 2026-12-26 |
 | 149m | What a skeleton stores about its slots, its speeds and the tables of its attacks and defends, made anew on every change (`skeltables.py`); kits from before are put right when the mod is read | built 2026-12-27 |
 | 149n | The list of what crashes the game tried in battles on M2TWEOP, a slot at a time and then together, and corrected | seen 2026-12-27 |
+| 149o | *Keyframe editor* and *Swap animations* only with *Opt into beta features* ticked, by the user "for now"; without it the Animations tab has the kit panel it had before | built 2026-12-27 |
 
 **Swapping (149i to k)**, asked for by the user on 2026-12-26: "see like the slots and swap it with
 an animation from another skeleton and it should be able to preview side by side and replace",

@@ -299,6 +299,7 @@ function betaSet(on){
   // a screen just switched off is not left open behind the dialog
   if(modeOff(modeDef(state.mode))) setAppMode('home');
   else if(state.mode==='home'&&typeof renderHome==='function') renderHome();
+  else if(state.mode==='animtab'){ renderAnimTab(); if(v3&&v3.anim) v3AnimPanel(); }   // the keyframe editor's buttons
   toast(on?tt('settings.beta_on'):tt('settings.beta_off'));
 }
 /* The base game is read only unless this is ticked; the server lifts its

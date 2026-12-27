@@ -791,7 +791,7 @@ function v3AnimWeaponsOn(on){
    action on a strip under the scrubber, and the editor for a loose file. */
 function v3AnimPlayHtml(){
   const a = v3.anim;
-  return `${v3.host === 'atV3' && a.edit && !a.seqOn && !a.ms3d ? `<button class="primary" onclick="akOpenEditor()" title="${ttA('ak.open_title')}">${tt('ak.open')}</button>` : ''}
+  return `${v3.host === 'atV3' && betaOn() && a.edit && !a.seqOn && !a.ms3d ? `<button class="primary" onclick="akOpenEditor()" title="${ttA('ak.open_title')}">${tt('ak.open')}</button>` : ''}
     <div class="v3btns v3play">
       <button onclick="v3AnimPlay()" class="${a.playing?'on':''}">${a.playing?tt('v3anim.pause'):tt('v3anim.play')}</button>
       <input type="range" id="v3atime" min="0" max="1000" value="${v3AnimFrac()}"
@@ -1917,8 +1917,8 @@ async function v3AnimPortApply(){
 function v3AnimKitHtml(){
   const a = v3.anim, L = a.list, sk = v3AnimSk();
   if(v3.host === 'akV3') return '';                    // akswap.js shows it
-  // 149i: the Animations tab has the whole screen for it
-  if(v3.host === AT_HOST && v3AnimPackable(v3AnimRow(a.key)))
+  // 149i: the Animations tab has the whole screen for it, with the beta features on
+  if(v3.host === AT_HOST && betaOn() && v3AnimPackable(v3AnimRow(a.key)))
     return `<div class="v3btns"><button onclick="akOpenEditor('swap')" title="${ttA('ak.tab_swap_title')}">${tt('ak.open_swap')}</button></div>`;
   if(!L || !L.packs || L.packs === 'vanilla' || v3.cas || !sk || !sk.packed) return '';
   const k = a.kit;
