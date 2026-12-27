@@ -1401,10 +1401,12 @@ function rszModal(){
   const s=rszSizes()[key];
   if(!s||!(s.w>0)||!(s.h>0))return;
   // A size saved on a bigger monitor must not open a dialog wider than the
-  // window it is centred in, so both are clamped to what there is now.
+  // window it is centred in, so both are clamped to what there is now: in the
+  // page's own pixels, of which a larger interface size leaves fewer.
+  const z=uiScaleNow()/100;
   m.style.maxWidth='none'; m.style.maxHeight='none';
-  m.style.width=Math.max(320,Math.min(s.w,window.innerWidth-24))+'px';
-  m.style.height=Math.max(160,Math.min(s.h,window.innerHeight-24))+'px';
+  m.style.width=Math.max(320,Math.min(s.w,window.innerWidth/z-24))+'px';
+  m.style.height=Math.max(160,Math.min(s.h,window.innerHeight/z-24))+'px';
 }
 
 /* The unit drawer slides in from the right and stays pinned there, so the
@@ -1527,10 +1529,10 @@ function rszInit(){
   document.addEventListener('mouseup',()=>{
     const el=rszDragging; rszDragging=null;
     if(!el)return;
-    const r=el.getBoundingClientRect();
+    const r=el.getBoundingClientRect(), z=uiScaleNow()/100;      // measured on the screen, kept in the page's pixels
     if(el.id==='modal')rszSizes()[el.dataset.rszKey||'dlg:modal']=
-      {w:Math.round(r.width),h:Math.round(r.height)};
-    else rszSizes()[rszKey(el)]=Math.round(r.height);
+      {w:Math.round(r.width/z),h:Math.round(r.height/z)};
+    else rszSizes()[rszKey(el)]=Math.round(r.height/z);
     rszSave();
   },true);
 

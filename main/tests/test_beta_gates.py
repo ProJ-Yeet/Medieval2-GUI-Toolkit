@@ -35,8 +35,8 @@ def main():
                   and "betaOn()?`<button title=\"${ttA('editor.normals_title')}" not in editor)
     good &= check("Card gallery: Into the mod behind betaOn()",
                   "if(!j) return n && betaOn() ? `" in cg and "cgGalInstPlan()" in cg)
-    good &= check("Home: Widen battle settlements behind betaOn()",
-                  "${betaOn() ? `<button onclick=\"ssOpen(" in src("home.js"))
+    good &= check("Home: Widen battle settlements and the testudo behind betaOn()",
+                  all(f"betaOn() && `<button onclick=\"{f}(" in src("home.js") and src("home.js").count(f"{f}(") == 1 for f in ("ssOpen", "tdOpen")))
     good &= check("Load animation: picker offers .glb/.dae only in beta",
                   "accept=\"${betaOn() ? '.glb,.dae,.ms3d' : '.ms3d'}\"" in v3)
     good &= check("Load animation: both file paths refuse .glb/.dae outside beta",

@@ -113,5 +113,9 @@ check("the city and castle comparison goes on two lines where one is too long",
       re.search(r"@container page \(max-width:1100px\)\{\s*\.vcrow\{flex-wrap:wrap\}", css) is not None)
 
 print(f"\n{sum(ok)}/{len(ok)} checks passed")
+core = (ROOT / "web" / "js" / "core.js").read_text(encoding="utf-8")
+check("a dialog's remembered size is held to the window at the interface size, and kept without it",
+      "Math.min(s.w,window.innerWidth/z-24)" in core and "Math.min(s.h,window.innerHeight/z-24)" in core and "w:Math.round(r.width/z),h:Math.round(r.height/z)" in core)
+
 print("ALL PASSED" if all(ok) else "SOME FAILED")
 sys.exit(0 if all(ok) else 1)
