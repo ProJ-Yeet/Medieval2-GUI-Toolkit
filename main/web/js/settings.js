@@ -130,6 +130,7 @@ async function openSettings(){
         <div id="updateStatus" role="status" class="count" style="margin:8px 0"></div>
         <button id="updateCheck" onclick="updatesCheck()">${tt('settings.updates_check')}</button>
         <button id="updateRestart" hidden onclick="restartServer()">${tt('settings.updates_restart')}</button>
+        <button onclick="whatsNew()">${tt('whatsnew.title')}</button>
       </fieldset>
       <div id="lookSettings">${lookSettingsHtml()}</div>
       <fieldset><legend>${tt('settings.display')}</legend>

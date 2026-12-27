@@ -1837,8 +1837,8 @@
  "core.battle_banners": "Знамена в битве",
  "core.battle_models": "Модели битв",
  "core.browse_and_edit_export_descr_buildings": "Просмотр и редактирование export_descr_buildings",
- "core.build_tag_tip_2x": "Это сборка {appBuild} набора инструментов.\nНажмите, чтобы посмотреть список авторов.",
- "core.build_tag_tip_beta": "Это сборка инструмента {appBuild}.\nБета-версия включает редактор карты кампании.\nНажмите, чтобы посмотреть авторов.",
+ "core.build_tag_tip_2x": "Это сборка {appBuild} набора инструментов.\nНажмите, чтобы узнать, что нового.",
+ "core.build_tag_tip_beta": "Это сборка инструмента {appBuild}.\nБета-версия включает редактор карты кампании.\nНажмите, чтобы узнать, что нового.",
  "core.built_on_the_work_of_and": "Создано на основе их работ. Благодарим за разрешение использовать их код как образец",
  "core.campaign_constants": "Константы кампании",
  "core.campaign_map": "Карта кампании",
@@ -17944,5 +17944,8 @@
  "shell.stopped": "Инструментарий завершил работу самостоятельно (код завершения процесса: {code}). Подробности находятся в файле {log}.",
  "shell.again": "Запустить снова",
  "shell.no_webview": "Для этого окна требуется Microsoft Edge WebView2, которого нет на этом компьютере.",
- "shell.get_webview": "Скачать у Microsoft"
+ "shell.get_webview": "Скачать у Microsoft",
+ "whatsnew.title": "Что нового",
+ "whatsnew.english": "Примечания к выпуску на английском языке.",
+ "whatsnew.github": "Этот выпуск на GitHub"
 }

@@ -4217,8 +4217,8 @@
  "core.battle_banners": "Bannières de bataille",
  "core.battle_models": "Modèles de bataille",
  "core.browse_and_edit_export_descr_buildings": "Parcourir et modifier export_descr_buildings",
- "core.build_tag_tip_2x": "Voici la version {appBuild} de la boîte à outils.\nCliquez pour afficher les crédits.",
- "core.build_tag_tip_beta": "Version {appBuild} de l’outil.\nLa branche bêta inclut l’éditeur de carte de campagne.\nCliquez pour voir les crédits.",
+ "core.build_tag_tip_2x": "Voici la version {appBuild} de la boîte à outils.\nCliquez pour voir les nouveautés.",
+ "core.build_tag_tip_beta": "Version {appBuild} de l’outil.\nLa branche bêta inclut l’éditeur de carte de campagne.\nCliquez pour voir les nouveautés.",
  "core.built_on_the_work_of_and": "Fondé sur les travaux des personnes suivantes, que nous remercions pour leur autorisation de nous inspirer de leur code",
  "core.campaign_constants": "Constantes de campagne",
  "core.campaign_map": "Carte de campagne",
@@ -17081,5 +17081,8 @@
  "shell.stopped": "Le toolkit s’est arrêté de lui-même (code de sortie {code}). Le détail se trouve dans {log}.",
  "shell.again": "Relancer",
  "shell.no_webview": "Cette fenêtre nécessite Microsoft Edge WebView2, qui n’est pas installé sur ce PC.",
- "shell.get_webview": "L’obtenir auprès de Microsoft"
+ "shell.get_webview": "L’obtenir auprès de Microsoft",
+ "whatsnew.title": "Nouveautés",
+ "whatsnew.english": "Les notes sont en anglais.",
+ "whatsnew.github": "Cette version sur GitHub"
 }

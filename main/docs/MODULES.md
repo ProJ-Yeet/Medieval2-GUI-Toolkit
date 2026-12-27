@@ -475,3 +475,4 @@ Plain scripts sharing one global scope, loaded in the order `web/index.html` lis
 | `viewer3d.js` | the 3D model viewer |
 | `voices.js` | Unit voice listening and name-call uploads |
 | `walls.js` | Walls, gates and towers: descr_walls.txt |
+| `whatsnew.js` | What's new: the notes of every release, with their pictures |

@@ -4049,8 +4049,8 @@
  "core.battle_banners": "战斗旗帜",
  "core.battle_models": "战斗模型",
  "core.browse_and_edit_export_descr_buildings": "浏览和编辑 export_descr_buildings",
- "core.build_tag_tip_2x": "这是该工具包的 {appBuild} 构建版本。\n点击查看鸣谢名单。",
- "core.build_tag_tip_beta": "这是工具的 {appBuild} 版本。\nbeta 系列包含战役地图编辑器。\n点击查看致谢。",
+ "core.build_tag_tip_2x": "这是该工具包的 {appBuild} 构建版本。\n点击查看更新内容。",
+ "core.build_tag_tip_beta": "这是工具的 {appBuild} 版本。\nbeta 系列包含战役地图编辑器。\n点击查看更新内容。",
  "core.built_on_the_work_of_and": "本工具基于以下作品开发，感谢作者允许参考其代码",
  "core.campaign_constants": "战役常量",
  "core.campaign_map": "战役地图",
@@ -16187,5 +16187,8 @@
  "shell.stopped": "工具包自行停止了（进程退出代码 {code}）。发生了什么情况，请查看 {log}。",
  "shell.again": "重新启动",
  "shell.no_webview": "此窗口需要 Microsoft Edge WebView2，但这台电脑上没有安装。",
- "shell.get_webview": "从 Microsoft 获取"
+ "shell.get_webview": "从 Microsoft 获取",
+ "whatsnew.title": "更新内容",
+ "whatsnew.english": "发行说明为英文。",
+ "whatsnew.github": "GitHub 上的此版本"
 }

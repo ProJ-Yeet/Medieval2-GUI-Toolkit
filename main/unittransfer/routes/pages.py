@@ -44,6 +44,11 @@ class PagesRoutes:
         # 2026-11-24: the card maker's experience and unit count overlay
         return self._web_asset(u.path)
 
+    @get(prefix="/whatsnew/")
+    def _get_whatsnew(self, u, q):
+        # What's new: the release notes as pages, and their pictures (dev/release/whatsnew.py)
+        return self._web_asset(u.path)
+
     @get("/lua/guide.html")
     def _get_lua_guide_html(self, u, q):
         # 125: the Lua scripts guide, which also opens on its own from web/lua/
@@ -92,7 +97,7 @@ class PagesRoutes:
     #: served from disk, so this stays deliberately short.
     WEB_TYPES = {".js": "application/javascript; charset=utf-8",
                  ".css": "text/css; charset=utf-8",
-                 ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon",
+                 ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".jpg": "image/jpeg",
                  ".json": "application/json; charset=utf-8"}
 
     def _web_asset(self, url_path: str, stamped: bool = False):

@@ -61,6 +61,17 @@ Carry out every step, in order, and report at the end:
 
 Do not stop after the build and wait to be told to publish.
 
+### What's new
+
+The notes are read in two places: on GitHub, and in the toolkit's *What's new*, which opens once
+after an update. After writing or changing `docs/releases/RELEASE_<x>_<y>_<z>.md` run
+`python dev/release/whatsnew.py` (`tests/test_whatsnew.py` fails until then).
+
+**No picture is attached to a release** (the user, 2026-12-27: people did not know what to download).
+Pictures go to `web/whatsnew/img/<x.y.z>/`, as .jpg under 400 KB, and the notes name them by
+`https://raw.githubusercontent.com/ProJ-Yeet/Medieval2-GUI-Toolkit/v<x.y.z>/main/web/whatsnew/img/<x.y.z>/<name>.jpg`.
+They show on GitHub once the tag is pushed, and in the toolkit without the internet.
+
 ### 2. A release zip is about 33 MB, and carries no `vanilla_ui/`
 
 Until Phase 98f the vanilla building art shipped as `vanilla_ui/` (35 MB), and

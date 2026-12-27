@@ -27,6 +27,7 @@ The page itself: index.html, its scripts, pictures and translations.
 | GET | `/vendor/...` | 125: third-party files the page loads on demand (CodeMirror 5) |
 | GET | `/favicon.ico` | 2026-11-26: Jopero's icon, which a browser asks for on its own |
 | GET | `/img/...` | 2026-11-24: the card maker's experience and unit count overlay |
+| GET | `/whatsnew/...` | What's new: the release notes as pages, and their pictures (dev/release/whatsnew.py) |
 | GET | `/lua/guide.html` | 125: the Lua scripts guide, which also opens on its own from web/lua/ |
 | GET | `/i18n/...` |  |
 | GET | `/api/i18n/words` | 96f: every word of the tool for a translator, as <tag>.json |

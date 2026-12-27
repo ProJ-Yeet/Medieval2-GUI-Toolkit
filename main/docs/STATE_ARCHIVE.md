@@ -15,6 +15,17 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-27: What's new, and pictures out of the downloads
+
+The user: pictures attached to a release stand among its files, "and the users are getting confused what to
+download"; and "a newsletter that shows the changelogs with those images when opening new version".
+
+- `web/js/whatsnew.js`, `web/whatsnew/notes.json` (52 releases, 193 KB), made by `dev/release/whatsnew.py` out of
+  the release notes. Opens once for each version (`kept`, `whatsNewSeen`), from the version at the top, and from
+  Settings > Updates. Somebody who has picked no game yet is not shown it. The notes are in English.
+- A release's pictures ship with it and are linked from the repository (`RELEASE.md`, *What's new*). Those of older
+  releases are still attached to them and load from GitHub when looked at.
+
 ## 2026-12-27: what a mod runs on is found, and has two ticks
 
 The user: "have the tool autodetect if a mod is using eop or m2ex and switch on the toggle also there should be

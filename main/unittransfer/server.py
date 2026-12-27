@@ -55,7 +55,7 @@ class Handler(*ALL, BaseHTTPRequestHandler):
     QUIET_PATHS = frozenset({"/favicon.ico", "/icon", "/api/progress",
                              "/api/heartbeat", "/api/ping", "/api/activity"})
 
-    QUIET_PREFIXES = ("/js/", "/vendor/", "/img/", "/i18n/", "/api/osm/tile/")
+    QUIET_PREFIXES = ("/js/", "/vendor/", "/img/", "/i18n/", "/whatsnew/", "/api/osm/tile/")
 
     #: A model's own texture can be 2048x2048, and the viewer draws it on a
     #: soldier a few hundred pixels tall. Halving the big ones costs nothing to

@@ -3930,8 +3930,8 @@
  "core.battle_banners": "Estandartes de batalla",
  "core.battle_models": "Modelos de batalla",
  "core.browse_and_edit_export_descr_buildings": "Explorar y editar export_descr_buildings",
- "core.build_tag_tip_2x": "Esta es la compilación {appBuild} del kit de herramientas.\nHaz clic para ver los créditos.",
- "core.build_tag_tip_beta": "Esta es la compilación {appBuild} de la herramienta.\nLa línea beta incluye el editor del mapa de campaña.\nHacer clic para ver los créditos.",
+ "core.build_tag_tip_2x": "Esta es la compilación {appBuild} del kit de herramientas.\nHaz clic para ver las novedades.",
+ "core.build_tag_tip_beta": "Esta es la compilación {appBuild} de la herramienta.\nLa línea beta incluye el editor del mapa de campaña.\nHaz clic para ver las novedades.",
  "core.built_on_the_work_of_and": "Basado en el trabajo de estas personas, a las que se agradece el permiso para tomar como referencia su código",
  "core.campaign_constants": "Constantes de campaña",
  "core.campaign_map": "Mapa de campaña",
@@ -17471,5 +17471,8 @@
  "shell.stopped": "La herramienta se cerró sola (código de salida {code}). Lo ocurrido está en {log}.",
  "shell.again": "Iniciar de nuevo",
  "shell.no_webview": "Esta ventana necesita Microsoft Edge WebView2, que no está instalado en este PC.",
- "shell.get_webview": "Obtenerlo de Microsoft"
+ "shell.get_webview": "Obtenerlo de Microsoft",
+ "whatsnew.title": "Novedades",
+ "whatsnew.english": "Las notas están en inglés.",
+ "whatsnew.github": "Esta versión en GitHub"
 }

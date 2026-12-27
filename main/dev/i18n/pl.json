@@ -4583,8 +4583,8 @@
  "core.battle_banners": "Sztandary bitewne",
  "core.battle_models": "Modele bitewne",
  "core.browse_and_edit_export_descr_buildings": "Przeglądaj i edytuj export_descr_buildings",
- "core.build_tag_tip_2x": "To kompilacja {appBuild} zestawu narzędzi.\nKliknij, aby wyświetlić podziękowania.",
- "core.build_tag_tip_beta": "To wydanie narzędzia: {appBuild}.\nLinia beta zawiera edytor Mapy kampanii.\nKliknij, aby zobaczyć podziękowania.",
+ "core.build_tag_tip_2x": "To kompilacja {appBuild} zestawu narzędzi.\nKliknij, aby zobaczyć, co nowego.",
+ "core.build_tag_tip_beta": "To wydanie narzędzia: {appBuild}.\nLinia beta zawiera edytor Mapy kampanii.\nKliknij, aby zobaczyć, co nowego.",
  "core.built_on_the_work_of_and": "Oparte na pracy poniższych autorów. Dziękujemy im za zgodę na korzystanie z ich kodu jako punktu odniesienia",
  "core.campaign_constants": "Stałe kampanii",
  "core.campaign_map": "Mapa kampanii",
@@ -17784,5 +17784,8 @@
  "shell.stopped": "Toolkit sam się zamknął (kod zakończenia procesu: {code}). Szczegóły znajdziesz w pliku {log}.",
  "shell.again": "Uruchom ponownie",
  "shell.no_webview": "To okno wymaga Microsoft Edge WebView2, którego nie ma na tym komputerze.",
- "shell.get_webview": "Pobierz od firmy Microsoft"
+ "shell.get_webview": "Pobierz od firmy Microsoft",
+ "whatsnew.title": "Co nowego",
+ "whatsnew.english": "Informacje o wydaniu są po angielsku.",
+ "whatsnew.github": "To wydanie w serwisie GitHub"
 }

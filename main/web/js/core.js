@@ -631,7 +631,7 @@ function topFold(shut){
 async function init(){
   try{
     startHeartbeat();
-    paintBuildTag();                       // not awaited: a tag, not a dependency
+    const tagged=paintBuildTag();          // not awaited here: a tag, not a dependency
     const [s]=await Promise.all([api.get('/api/settings'),keptLoad()]);state.settings=s;
     uiScaleApply();
     lookApply();
@@ -680,6 +680,7 @@ async function init(){
       if(qJump&&state.bld&&state.bld.line===qBld)bldJumpPool(qJump);
     }
     fetchBarArmed=true;
+    if(state.mode==='home') tagged.then(whatsNewOnce);
   }catch(e){
     // Every line of the startup is inside this try, so the catch used to blame
     // the server for anything that happened in any of them - including a plain
@@ -2345,7 +2346,7 @@ async function paintBuildTag(){
   if(!el||!appBuild)return;
   el.textContent=verLabel(appBuild);
   el.title=tt(/^\d/.test(appBuild)?'core.build_tag_tip_2x':'core.build_tag_tip_beta',{appBuild});
-  el.onclick=()=>openCredits();
+  el.onclick=()=>whatsNew();
   el.hidden=false;
 }
 

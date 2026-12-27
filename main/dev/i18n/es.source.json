@@ -4471,8 +4471,8 @@
  "core.battle_models": "2f5a6639e413",
  "core.blender_toolkit_by_wk_and_projyeet": "37f45706415d",
  "core.browse_and_edit_export_descr_buildings": "554b911f1959",
- "core.build_tag_tip_2x": "4fa0f65837e3",
- "core.build_tag_tip_beta": "6af4db98e849",
+ "core.build_tag_tip_2x": "632b117d2020",
+ "core.build_tag_tip_beta": "7bed51121b07",
  "core.built_on_the_work_of_and": "9c7c2483df08",
  "core.bulk_stats": "950fb868c431",
  "core.campaign_constants": "1ebc43cceb95",
@@ -14027,5 +14027,8 @@
  "walls.wall_level": "10a639e77d8c",
  "walls.wall_level_line": "da9d11e7fe88",
  "walls.with_tower_level_its_tower_needs": "4ff3d87059ee",
- "walls.write_changes_confirm": "861a8af75609"
+ "walls.write_changes_confirm": "861a8af75609",
+ "whatsnew.english": "e03f8b30a298",
+ "whatsnew.github": "413b003f3c1d",
+ "whatsnew.title": "3faf0302ba22"
 }

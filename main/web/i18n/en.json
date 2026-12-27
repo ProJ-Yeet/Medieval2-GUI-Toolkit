@@ -3470,8 +3470,8 @@
 "core.battle_banners": "Battle banners",
 "core.battle_models": "Battle models",
 "core.browse_and_edit_export_descr_buildings": "Browse and edit export_descr_buildings",
-"core.build_tag_tip_2x": "This is the {appBuild} build of the toolkit.\nClick for the credits.",
-"core.build_tag_tip_beta": "This is the {appBuild} build of the toolkit.\nThe beta line carries the Campaign Map editor.\nClick for the credits.",
+"core.build_tag_tip_2x": "This is the {appBuild} build of the toolkit.\nClick to see what is new.",
+"core.build_tag_tip_beta": "This is the {appBuild} build of the toolkit.\nThe beta line carries the Campaign Map editor.\nClick to see what is new.",
 "core.built_on_the_work_of_and": "Built on the work of, and thanking them for permission to take reference from their code",
 "core.campaign_constants": "Campaign constants",
 "core.campaign_map": "Campaign Map",
@@ -15271,5 +15271,8 @@
 "buildings.shown_fill": "Put these right",
 "eng.buildings.tier_moves_saves": "a saved campaign remembers a building by its place in the line, so in saves made before this the tiers behind it are one off. Start a new campaign.",
 "eng.buildings.tier_is_the_last": "{name} is the only level of {line}. Delete the building instead.",
-"eng.buildings.has_no_title": "{name} has no name of its own: {key} is missing or empty in text/export_buildings.txt. Open the building and type one at the top."
+"eng.buildings.has_no_title": "{name} has no name of its own: {key} is missing or empty in text/export_buildings.txt. Open the building and type one at the top.",
+"whatsnew.title": "What's new",
+"whatsnew.english": "The notes are in English.",
+"whatsnew.github": "This release on GitHub"
 }

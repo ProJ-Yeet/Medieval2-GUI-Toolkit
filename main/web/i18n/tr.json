@@ -3873,8 +3873,8 @@
  "core.battle_banners": "Savaş sancakları",
  "core.battle_models": "Savaş modelleri",
  "core.browse_and_edit_export_descr_buildings": "export_descr_buildings dosyasını görüntüleyin ve düzenleyin",
- "core.build_tag_tip_2x": "Bu, araç setinin {appBuild} derlemesidir.\nKatkıda bulunanları görmek için tıklayın.",
- "core.build_tag_tip_beta": "Aracın {appBuild} sürümünü kullanıyorsunuz.\nBeta serisi Kampanya Haritası düzenleyicisini içerir.\nKatkıda bulunanlar için tıklayın.",
+ "core.build_tag_tip_2x": "Bu, araç setinin {appBuild} derlemesidir.\nYenilikleri görmek için tıklayın.",
+ "core.build_tag_tip_beta": "Aracın {appBuild} sürümünü kullanıyorsunuz.\nBeta serisi Kampanya Haritası düzenleyicisini içerir.\nYenilikleri görmek için tıklayın.",
  "core.built_on_the_work_of_and": "Çalışmalarından yararlanılmıştır; kodlarını referans alma izni verdikleri için teşekkür ederiz",
  "core.campaign_constants": "Kampanya sabitleri",
  "core.campaign_map": "Kampanya Haritası",
@@ -16367,5 +16367,8 @@
  "shell.stopped": "Araç kendi kendine durdu (çıkış kodu {code}). Ne olduğu {log} dosyasında.",
  "shell.again": "Yeniden başlat",
  "shell.no_webview": "Bu pencere, bu bilgisayarda bulunmayan Microsoft Edge WebView2 bileşenini gerektiriyor.",
- "shell.get_webview": "Microsoft'tan edinin"
+ "shell.get_webview": "Microsoft'tan edinin",
+ "whatsnew.title": "Yenilikler",
+ "whatsnew.english": "Sürüm notları İngilizcedir.",
+ "whatsnew.github": "GitHub'da bu sürüm"
 }
