@@ -118,8 +118,9 @@ bld = images.locate(mod, f"/building_icon?mod={mod.name}&culture=northern_europe
                          "&level=town_hall&kind=small")
 check("a building icon the mod owns is found",
       bld["ok"] and bld["source"] == "mod" and bld["current"]["height"] == 62)
-check("its target is the mod's own path",
-      bld["targets"] == ["ui/northern_european/buildings/#northern_european_town_hall.tga"])
+check("its targets are the mod's own path and the construction folder's",
+      bld["targets"] == ["ui/northern_european/buildings/#northern_european_town_hall.tga",
+                         "ui/northern_european/buildings/construction/#northern_european_town_hall.tga"])
 none = images.locate(mod, f"/building_icon?mod={mod.name}&culture=northern_european"
                           "&level=no_such_level&kind=small")
 check("a building icon nothing ships still plans one in the mod",

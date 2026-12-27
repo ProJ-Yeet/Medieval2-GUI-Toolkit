@@ -75,7 +75,7 @@ else:
     p = B.plan_edit(mod, {"temples": {"religion": "valar", "factions": ["sicily"]}})
     cult = B.faction_cultures(mod).get("sicily")
     check(f"plain cards drawn for the picked faction's culture only ({cult}, {len(p.drawn)})",
-          len(p.drawn) == 6 and all(f"/{cult}/" in r for r, _ in p.drawn))
+          len(p.drawn) == 9 and all(f"/{cult}/" in r for r, _ in p.drawn))
 
     print("\n4) written and undone, on a temp mod built from DaC's files")
     root = Path(_tmp.mkdtemp(prefix="ut_temple_")) / "TempleMod"

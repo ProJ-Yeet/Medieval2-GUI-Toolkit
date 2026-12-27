@@ -742,7 +742,9 @@ def _parse_plugins(lines: List[str], open_idx: int, close_idx: int) -> List[Plug
 
 #: Building icons live per culture: ``data/ui/<culture>/buildings/#<culture>_<level>.tga``
 #: is the small (build-browser) icon and ``…_constructed.tga`` the big one shown
-#: once it stands. ``.dds`` is accepted too - some mods ship that instead, and
+#: once it stands. A third, ``construction/#<culture>_<level>.tga``, is the small
+#: one again for the list of what can be built: the game reads it from there only,
+#: and shows a plain stand-in without it. ``.dds`` is accepted too - some mods ship that instead, and
 #: ``.webp`` is what the packed vanilla fallback stores.
 ICON_EXTS = (".tga", ".dds", ".png", ".webp")
 
@@ -752,7 +754,10 @@ PACK_ART_DIR = "art"
 
 
 def icon_stem(culture: str, level: str, kind: str = "small") -> str:
-    """``#<culture>_<level>`` (+ ``_constructed`` for the big icon)."""
+    """``#<culture>_<level>`` (+ ``_constructed`` for the big icon; in the folder
+    ``construction/`` for the one shown while it can be built)."""
+    if kind == "construction":
+        return f"construction/#{culture}_{level}"
     suffix = "_constructed" if kind in ("large", "big", "constructed") else ""
     return f"#{culture}_{level}{suffix}"
 
@@ -811,7 +816,8 @@ def _read_index(folder: Path, key: str) -> Dict[str, Path]:
 
 def _lookup(folder: Path, stem: str) -> Optional[Path]:
     """Find ``<stem>.<tga|dds|png>`` in ``folder``, case-insensitively."""
-    return _index(folder).get(stem.lower())
+    sub, _, name = stem.rpartition("/")
+    return _index(folder / sub if sub else folder).get(name.lower())
 
 
 class VanillaUi:
@@ -908,10 +914,12 @@ class GameUi:
         for pack in packs:
             for name in pack.entries:
                 parts = name.split("/")
-                if (len(parts) == 5 and parts[1] == "ui" and parts[3] == "buildings"
-                        and "." in parts[4]
-                        and "." + parts[4].rsplit(".", 1)[1] in ICON_EXTS):
-                    self.packed.setdefault(f"{parts[2]}/{parts[4].rsplit('.', 1)[0]}", name)
+                if (parts[1:2] == ["ui"] and parts[3:4] == ["buildings"]
+                        and (len(parts) == 5 or len(parts) == 6 and parts[4] == "construction")
+                        and "." in parts[-1]
+                        and "." + parts[-1].rsplit(".", 1)[1] in ICON_EXTS):
+                    stem = "/".join(parts[4:]).rsplit(".", 1)[0]
+                    self.packed.setdefault(f"{parts[2]}/{stem}", name)
         cultures = {k.split("/", 1)[0] for k in self.packed}
         try:
             cultures |= {p.name.lower() for p in self.loose.iterdir()
@@ -2503,22 +2511,25 @@ def plan_new_tree(mod, spec: dict) -> BuildingPlan:
 
 
 def card_sizes(mod) -> Dict[str, Tuple[int, int]]:
-    """The size most of this mod's loose building cards are, small and large;
-    vanilla's 78x62 and 300x245 when it has none."""
+    """The size most of this mod's loose building cards are, small, large and in the
+    construction folder; vanilla's 78x62, 300x245 and 64x51 when it has none."""
     from collections import Counter
-    sizes = {"small": Counter(), "large": Counter()}
+    sizes = {"small": Counter(), "large": Counter(), "construction": Counter()}
     try:
         from PIL import Image
-        files = sorted(Path(mod.data, "ui").glob("*/buildings/#*.tga"))[:400]
+        ui = Path(mod.data, "ui")
+        files = (sorted(ui.glob("*/buildings/#*.tga"))[:400]
+                 + sorted(ui.glob("*/buildings/construction/#*.tga"))[:200])
         for f in files:
             try:
                 with Image.open(f) as im:
-                    sizes["large" if f.stem.endswith("_constructed") else "small"][im.size] += 1
+                    sizes["construction" if f.parent.name.lower() == "construction" else
+                          "large" if f.stem.endswith("_constructed") else "small"][im.size] += 1
             except (OSError, ValueError):
                 continue
     except ImportError:
         pass
-    out = {"small": (78, 62), "large": (300, 245)}
+    out = {"small": (78, 62), "large": (300, 245), "construction": (64, 51)}
     for k, c in sizes.items():
         if c:
             out[k] = c.most_common(1)[0][0]
@@ -2637,6 +2648,20 @@ def _art_source(mod, src: dict, kind: str, registry=None, vanilla_root=None):
     return hit, _i18n.msg("eng.buildings.art_mods_own", "{mod}'s {stem}", mod=other.name, stem=stem)
 
 
+def _construction_twin(mod, small: Path, culture: str, level: str, vanilla_root=None) -> Path:
+    """The construction folder's picture that goes with a small one, or the small one
+    itself where there is none. Both from the same place: a mod that redrew only
+    the small one is not paired with the game's old one."""
+    stem = icon_stem(culture, level, "construction")
+    hit = _lookup(small.parent, stem)
+    if hit is None:
+        for van in (game_ui(mod), vanilla_ui(vanilla_root)):
+            if van is not None and van.lookup(culture, icon_stem(culture, level)) == small:
+                hit = van.lookup(culture, stem)
+                break
+    return hit or small
+
+
 def art_sources(mod, registry=None, other: str = "", vanilla_root=None) -> dict:
     """What the art copy dialog can pick from: the other mods, the cultures the
     game's own building art covers (loose and packed), and with ``other`` that
@@ -2664,7 +2689,8 @@ def plan_art_copy(mod, body: dict, registry=None, vanilla_root=None) -> dict:
 
         level    the level the pictures are FOR in this mod
         to       cultures to write
-        kinds    any of small, large
+        kinds    any of small, large; small is also written to the construction
+                 folder, where the game looks for it while the level can be built
         from     {where: mod|other|game, mod, culture, level} - the picture to
                  copy; a level may borrow another level's art
         fit      cut each picture to the size this mod's cards are
@@ -2696,11 +2722,16 @@ def plan_art_copy(mod, body: dict, registry=None, vanilla_root=None) -> dict:
     frame = constructed_frame(mod, vanilla_root) if body.get("frame") else None
     if body.get("frame") and frame is None:
         out["warnings"].append(_i18n.msg("eng.buildings.art_no_frame", "no vanilla building art was found to take the frame from"))
+    found = []
     for kind in kinds:
         path, says = _art_source(mod, src, kind, registry, vanilla_root)
         if path is None:
             out["warnings"].append(says)
             continue
+        found.append((kind, path, says))
+        if kind == "small":
+            found.append(("construction", _construction_twin(mod, path, src["culture"], src["level"], vanilla_root), says))
+    for kind, path, says in found:
         pick_frame = frame if kind == "large" else None
         size = sizes.get(kind)
         native = path.suffix.lower() in images.NATIVE_EXTS
@@ -2789,6 +2820,9 @@ def _plan_cards(mod, spec: dict, plan: BuildingPlan, missing: List[dict]) -> Non
                     continue
                 rel = s[kind][5:] if s[kind].lower().startswith("data/") else s[kind]
                 plan.drawn.append((rel, draw_card(labels.get(s["level"], s["level"]), sizes[kind])))
+                if kind == "small":
+                    rel = f"ui/{s['culture']}/buildings/{icon_stem(s['culture'], s['level'], 'construction')}.tga"
+                    plan.drawn.append((rel, draw_card(labels.get(s["level"], s["level"]), sizes["construction"])))
             s["drawn"] = True
     except ImportError:
         plan.warnings.append(_i18n.msg("eng.buildings.drawing_cards_needs_pillow", "drawing building cards needs Pillow, which this Python lacks"))

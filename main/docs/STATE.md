@@ -56,21 +56,20 @@ Write-ups are in `ROADMAP_ARCHIVE.md` (phases) and `STATE_ARCHIVE.md` (the rest)
   own DXT5 encoder in place of NVIDIA's files, a leaner Python in the release.
 - **3D views, 2026-12-26**: Set, Trim and Speed on a loose animation no longer stop one, and a
   blank one says why, with the card and its driver; a report carries both (`gl3d.js`).
-- **The keyframe editor, 2026-12-26** (149; asked for by the user): *Keyframe editor* in the
-  Animations tab poses an action by hand and fills in the frames between the keys; men, riders,
-  mounts, weapons, hit and sounds, projects. *Swap* beside it: every slot by category, another
-  skeleton's animation played side by side and put in, bones of other names paired by themselves.
-- **Skeleton kits, 2026-12-27** (149m, n): a kit fights by its own attacks and defends. Until now it
-  kept its base's tables, so *Relentless, no blocking* (since v2.5.0) closed the original game in the
-  first fight; the kits made so far are put right by themselves. The list of slots a skeleton cannot
-  do without was tried in about 80 battles on M2TWEOP and corrected.
+- **The keyframe editor, 2026-12-26** (149), a beta feature by the user's word "for now": in the
+  Animations tab, an action posed by hand and the frames between the keys filled in; men, riders,
+  mounts, weapons, sounds, projects. *Swap* beside it: another skeleton's animation put in.
+- **Skeleton kits, 2026-12-27** (149m, n), for everyone: a kit fights by its own attacks and defends.
+  It kept its base's, so *Relentless, no blocking* (since v2.5.0) closed the original game in the
+  first fight; kits made so far are put right by themselves. What a skeleton needs was tried in battles.
+- **Discord, 2026-12-27**: a building's small picture is written to `buildings/construction` too.
 
 ## Phase status
 | Phase | Status | Note |
 |---|---|---|
 | 88, the languages | parked | by the user, 2026-12-09; new strings still go into every started language |
 | 144 to 148, a Windows program | in-progress | 144 is built; 145, the window, needs a release with 144 in it out first |
-| 149, the keyframe editor | done | all fourteen pieces, seen in both games; what was not seen in the game is under it in `ROADMAP.md` |
+| 149, the keyframe editor | done, in beta | all of it, seen in both games; what was not seen in the game is under it in `ROADMAP.md` |
 | 118, 119, 124, 128 | open ends | listed in `ROADMAP.md` under *What else is open* |
 
 ## In-progress detail
@@ -79,7 +78,7 @@ Clean.
 ## Releases
 One line, v2.x, `--latest`. A mode still being tested is `beta:true` in `web/js/core.js`,
 offered once *Opt into beta features* is ticked in Settings; now that is the Guided
-designer and the Lua tab. How a release is cut is in `RELEASE.md` and nowhere else.
+designer, the Lua tab and the keyframe editor with *Swap animations*. How a release is cut is in `RELEASE.md` and nowhere else.
 
 ## Read first
 - `ARCHITECTURE.md`, then `MODULE_NOTES.md` for the module you are about to change.

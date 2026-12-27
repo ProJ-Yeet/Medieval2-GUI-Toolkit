@@ -164,6 +164,9 @@ every module in [MODULES.md](MODULES.md).
   solved for (`akPoseAt`): the key is the pose as it was left, and solving it again
   would undo a leg turned by hand. A clip opened and not touched has to pack back to
   what the pack plays; `tests/test_akbake.py` holds that.
+- `buildings.py`, `images.py` - **before writing a building's picture.** A level has three per culture:
+  small, `_constructed`, and the small one again in `buildings/construction/`, which the game reads from
+  there only. `icon_stem(culture, level, "construction")` names it.
 - `web/js/akedit.js` - **before keeping something on `AK`.** What belongs to one skeleton's
   action (its clip, keys, name, Undo) goes into `akFresh`, or it is lost or shared when the
   rider and his mount change places (`akSide`). A handle's place is in the pose's own axes;

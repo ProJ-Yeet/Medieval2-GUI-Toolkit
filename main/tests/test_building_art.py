@@ -17,9 +17,13 @@ What is pinned here:
   * a ``.dds`` already answering to a target's name is removed, and Undo puts
     the mod back as it was
   * the picture-replace dialog's plan and apply take ``fit`` and ``frame`` too
+  * the small picture goes into ``buildings/construction`` as well, the file the
+    game shows while the level can be built (Discord, 2026-12-27): the source's
+    own one, or its small picture where it has none
 
     python -m tests.test_building_art
 """
+import io
 import sys
 from pathlib import Path
 
@@ -139,9 +143,11 @@ body = {"level": "town_watch", "to": ["northern_european", "southern_european", 
         "from": {"where": "mod", "culture": "northern_european"}}
 p = buildings.plan_art_copy(mod, body, reg, van)
 rels = sorted(r["rel"] for r in p["rows"])
-check("plans both pictures for the two other cultures, not the source itself",
+check("plans the pictures for the two other cultures, not the source itself",
       p["ok"] and rels == sorted([
           "ui/southern_european/buildings/#southern_european_town_watch.tga",
+          "ui/southern_european/buildings/construction/#southern_european_town_watch.tga",
+          "ui/nordic/buildings/construction/#nordic_town_watch.tga",
           "ui/southern_european/buildings/#southern_european_town_watch_constructed.tga",
           "ui/nordic/buildings/#nordic_town_watch.tga",
           "ui/nordic/buildings/#nordic_town_watch_constructed.tga"]))
@@ -155,12 +161,41 @@ nordic = ui / "nordic" / "buildings" / "#nordic_town_watch.tga"
 check("the copy lands", r["ok"] and nordic.is_file())
 check("byte for byte when nothing had to change",
       nordic.read_bytes() == (NE / "#northern_european_town_watch.tga").read_bytes())
+queue = ui / "nordic" / "buildings" / "construction" / "#nordic_town_watch.tga"
+check("the construction folder gets the small picture too",
+      queue.is_file() and queue.read_bytes() == nordic.read_bytes())
 check("the .dds is gone",
       not (ui / "southern_european" / "buildings" / "#southern_european_town_watch.dds").exists())
 undo(r["id"])
 after = {p.relative_to(root).as_posix(): p.read_bytes()
          for p in root.rglob("*") if p.is_file()}
 check("Undo puts the mod back as it was", after == before)
+
+print("\n1b) the picture in the construction folder")
+own = paint(NE / "construction" / "#northern_european_town_watch.tga", 64, 51, (7, 7, 7, 255))
+old = paint(ui / "nordic" / "buildings" / "construction" / "#nordic_town_watch.dds", 64, 51, (1, 1, 1, 255), "DDS")
+r = buildings.apply_art_copy(mod, dict(body, to=["nordic"]), reg, van)
+check("the source's own one is copied where it has one",
+      queue.read_bytes() == own.read_bytes() and nordic.read_bytes() != own.read_bytes())
+check("a .dds there with the same name is removed", not old.exists())
+undo(r["id"])
+check("Undo takes it back out", old.is_file() and not queue.exists())
+p = buildings.plan_art_copy(mod, dict(body, to=["nordic"], kinds=["large"]), reg, van)
+check("the big picture alone leaves it alone",
+      [r["rel"] for r in p["rows"]] == ["ui/nordic/buildings/#nordic_town_watch_constructed.tga"])
+paint(van / "northern_european" / "buildings" / "construction" / "#northern_european_town_hall.tga",
+      64, 51, (3, 3, 3, 255))
+p = buildings.plan_art_copy(mod, {"level": "town_watch", "to": ["nordic"], "kinds": ["small"],
+                                  "from": {"where": "mod", "culture": "northern_european", "level": "town_hall"}}, reg, van)
+check("a mod's own small picture is not paired with the game's old one",
+      [Path(r["src"]) for r in p["rows"]] == [small, small])
+paint(van / "greek" / "buildings" / "#greek_inn.tga", 78, 62, (5, 5, 5, 255))
+paint(van / "greek" / "buildings" / "construction" / "#greek_inn.tga", 64, 51, (6, 6, 6, 255))
+p = buildings.plan_art_copy(mod, {"level": "town_watch", "to": ["nordic"], "kinds": ["small"],
+                                  "from": {"where": "game", "culture": "greek", "level": "inn"}}, reg, van)
+check("from the game, both of the game's",
+      [Path(r["src"]).parent.name for r in p["rows"]] == ["buildings", "construction"])
+own.unlink(); old.unlink()
 
 print("\n2) another level's picture, another mod, the game, fit and frame")
 body = {"level": "militia_barracks", "to": ["nordic"], "kinds": ["small"],
@@ -212,11 +247,24 @@ check("…and says the picture is cut to it", any("78x62" in w for w in p["warni
 r = images.apply(mod, url, str(src), van, fit=True)
 with Image.open(small) as im:
     check("apply writes the fitted 78x62", im.size == (78, 62))
+queue = NE / "construction" / "#northern_european_town_hall.tga"
+check("the construction folder gets the new small picture too",
+      queue.is_file() and queue.read_bytes() == small.read_bytes())
 url = "/building_icon?mod=Here&culture=northern_european&level=town_watch&kind=large"
 check("a big building picture can take the frame",
       images.plan(mod, url, str(src), van)["can_frame"])
 check("a small one cannot",
       not images.plan(mod, url.replace("large", "small"), str(src), van)["can_frame"])
+
+print("\n4) the plain cards drawn for a new building")
+plan = buildings.BuildingPlan(mod=mod, line="x", created=True)
+buildings._plan_cards(mod, {"levels": [{"name": "keep"}]}, plan,
+                      [{"level": "keep", "culture": "nordic", "small": "data/ui/nordic/buildings/#nordic_keep.tga",
+                        "large": "data/ui/nordic/buildings/#nordic_keep_constructed.tga"}])
+drawn = dict(plan.drawn)
+with Image.open(io.BytesIO(drawn["ui/nordic/buildings/construction/#nordic_keep.tga"])) as im:
+    check("one goes into the construction folder, the size of those there",
+          len(drawn) == 3 and im.size == buildings.card_sizes(mod)["construction"])
 
 print(f"\n{sum(ok)}/{len(ok)} checks - " + ("ALL PASSED" if all(ok) else "SOME FAILED"))
 sys.exit(0 if all(ok) else 1)

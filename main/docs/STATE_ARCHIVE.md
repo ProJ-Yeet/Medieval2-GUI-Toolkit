@@ -15,6 +15,21 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-27: Discord, the picture in the construction folder; the keyframe editor in beta
+
+hyruleanknight: *Copy art to other cultures* wrote a level's small and constructed pictures and not the
+one in `ui/<culture>/buildings/construction`. The toolkit did not know that file. The game reads the
+picture of a building that can still be built from there only, and shows a plain stand-in without it, the
+small one there or not. In Divide and Conquer 1,938 of 2,228 are the small picture byte for byte; the
+game's own are 64x51 where the small ones are 78x62. Now `icon_stem` has a third kind, `construction`, and
+all three that write building pictures write it: the copy (the source's own one, or its small picture
+where it has none; `_construction_twin`), a small picture replaced from the picture dialog, and the plain
+cards drawn for a new building. No new tick: the small picture is both files. `test_building_art.py`.
+
+The keyframe editor and *Swap animations* are drawn only with *Opt into beta features* ticked, by the
+user "for now". *Swap* had taken the kit panel's place in the Animations tab, and that panel is released:
+it is back there without the beta. Its fixes (149m) are for everyone (`test_beta_gates.py`).
+
 ## 2026-12-27: what crashes the game, tried in battles
 
 Asked for by the user: the rest of the list of slots a skeleton cannot do without, one at a time and then

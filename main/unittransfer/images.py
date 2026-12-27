@@ -276,6 +276,9 @@ def locate(mod, url: str, vanilla_root=None) -> Dict:
         elif source:
             out["note"] = ("this mod has no icon of its own here - it is showing "
                            "the game's, and saving writes the mod's first copy")
+        if size == "small":           # the game reads it from a second folder too
+            out["targets"].append(f"ui/{culture}/buildings/"
+                                  f"{buildings.icon_stem(culture, level, 'construction')}.tga")
         out["current"] = probe(src)
         out["ok"] = bool(out["targets"][0])
         return out
