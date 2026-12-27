@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .. import (
     ancillaries, artbrowse, artrecolour, bannermaker, banners, cards, config, emblem,
-    factions, folderimport, images, menusheets)
+    factions, folderimport, images, menusheets, modlogo, rome)
 from ..logutil import log
 from ..payloads import _cards_payload, _log_summary
 from ..webstate import _NO_ART_LOGGED, _progress_sink
@@ -15,6 +15,17 @@ from .table import get, post
 
 class ArtRoutes:
     """Pictures: unit cards, building art, symbols, banners and flags."""
+
+    @get("/api/mod_logo")
+    def _get_mod_logo(self, u, q):
+        # the picture on a mod's Home card (modlogo.py); 404 where it has none
+        name = (q.get("mod") or [""])[0]
+        if name not in self.registry.names():
+            return self._err(404, "unknown mod")
+        mod = self.registry.describe(name)
+        app = modlogo.MEDIEVAL if self.registry.is_base(name) else modlogo.ROME if rome.is_own(mod.root) else ""
+        data = modlogo.png(mod, app)
+        return self._send(200, data, "image/png", {"Cache-Control": "max-age=600"}) if data else self._err(404, "no logo")
 
     @get("/api/cards/audit")
     def _get_cards_audit(self, u, q):

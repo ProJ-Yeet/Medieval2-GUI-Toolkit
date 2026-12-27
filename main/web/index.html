@@ -3361,6 +3361,9 @@ body.rome label:has([data-bpb]),body.rome [data-turns]{display:none!important}
   /* min-width:0 or the path below refuses to shrink and runs past the card */
   .hchead>div:first-child{flex:1 1 auto;min-width:0}
   .hchead .nm{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+  .hcright{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+  /* the mod's own logo (modlogo.py), as high as the three lines beside it */
+  .hclogo{display:block;max-width:120px;max-height:68px;border-radius:5px}
   /* a mod path is 90 characters and the card is 340 wide, so it wraps rather
      than ellipsising - the tail is the half that identifies the mod */
   .hchead .sub{color:var(--dim);font-size:11px;font-family:ui-monospace,Consolas,monospace;
@@ -3411,10 +3414,12 @@ body.rome label:has([data-bpb]),body.rome [data-turns]{display:none!important}
   .ovr:has(.hcm2ex){align-items:center;gap:14px} .ovr:has(.hcm2ex) code{flex:1;overflow-wrap:anywhere}
   .hctools{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin:4px 0 10px 14px}
   .hctools button{font-size:12px;padding:5px 9px;text-align:left} .hctools .count{align-self:center}
-  /* three to a row and of one width; a language with longer names gets two where they need it */
+  /* three to a row and of one width, two on a narrow card; a language with longer names gets two where they need it */
   .hcmods{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 10px}
   .hcmods .hcmod{position:relative;display:flex;flex:1 1 calc((100% - 10px)/3);gap:5px;align-items:center;box-sizing:border-box;padding:6px 3px 6px 6px;line-height:16px;font-size:12px;white-space:nowrap}
   /* the same box for every symbol, and all of them in colour: some are thin outlines without the emoji font */
+  .homecard{container-type:inline-size}
+  @container (max-width:350px){.hcmods .hcmod{flex-basis:calc((100% - 5px)/2)}}
   .hcmod .ic{font:13px/16px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-variant-emoji:emoji;flex:none;width:17px;height:16px;display:flex;justify-content:center;overflow:hidden}
   .hcmod.off{opacity:.5}
   .hcmod .dot{position:absolute;top:1px;right:4px;font-size:8px} .hcmod .dot.bad{color:var(--bad)} .hcmod .dot.warn{color:var(--warn)}

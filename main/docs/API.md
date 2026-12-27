@@ -233,6 +233,7 @@ Pictures: unit cards, building art, symbols, banners and flags.
 
 | | Address | |
 |---|---|---|
+| GET | `/api/mod_logo` | the picture on a mod's Home card (modlogo.py) |
 | GET | `/api/cards/audit` | Every unit card and info card in the mod, grouped by the dictionary they belong to - see :mod:`unittransfer.cards` |
 | GET | `/api/artbrowse`<br>`/api/artbrowse/files` | 96f: every picture in the mod, kind by kind |
 | GET | `/api/menusheets`<br>`/api/menusheets/page` | 96f: the menus' sprite sheets, page by page and culture by culture |

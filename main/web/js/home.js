@@ -211,13 +211,17 @@ function homeCardHtml(m){
       <div>
         <div class="nm">${esc(m.name)}</div>
         <div class="sub" title="${esc(m.root)}">${esc(m.root)}</div>
+        ${m.game === 'rome' || m.library || m.base ? '' : `<div class="hcruns"><span class="count">${tt('home.runs_on')}</span> ${runsOnHtml(m,'eop')}${runsOnHtml(m,'m2ex')}</div>`}
       </div>
+      <div class="hcright">
       ${m.game==='rome'?`<span class="badge">${esc(m.game_title)}</span>`:m.base?`<span class="badge">${tt(m.pack?'home.base_game':'home.base_game_editable')}</span>`:m.library?`<span class="badge">${tt('unitlib.badge')}</span>`:m.pack?`<span class="badge">${tt('home.mounted_pack')}</span>`:''}
+        <img class="hclogo" src="/api/mod_logo?mod=${enc(m.name)}" alt="" onerror="this.remove()">
+      </div>
     </div>
     ${m.game === 'rome' ? `<div class="count" style="margin:6px 0">${tt(m.pack ? 'home.rome_note' : 'home.rome_mod_note')}</div>
       <div class="hcfork"><button onclick="homeFork('${q1(esc(m.name))}')" title="${ttA('home.rome_fork_title')}">${tt('home.fork')}</button></div>` : m.library ? ulCardHtml(m) : m.base ? `<div class="count" style="margin:6px 0">${tt(m.pack?'home.base_game_note':'home.base_game_editable_note')}</div>
       <div class="hcfork"><button onclick="homeFork('', true)" title="${ttA('home.fork_game_title')}">${tt('home.fork_game')}</button></div>`
-      : `<div class="hcruns"><span class="count">${tt('home.runs_on')}</span> ${runsOnHtml(m,'eop')}${runsOnHtml(m,'m2ex')}</div>`}
+      : ''}
     <div class="hcmods">${homeModulesHtml(m, r)}</div>
     <div class="hcfiles">${m.game === 'rome' ? '' : (m.base || m.library ? '' : homeToolsHtml(m)) + homeLaunchHtml(m, r) + homePacksHtml(m)}${homeFilesHtml(m, r)}</div>
   </section>`;
