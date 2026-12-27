@@ -53,6 +53,15 @@ On first run, open Settings and point it at your Medieval II install folder (the
 one containing `mods`).
 For mods of [Rome: Total War](#rome-total-war) give it that folder too.
 
+**Experimental: a window of its own.** From v2.6.0 a release also has
+`M2-GUI-Kit-Setup-<version>-experimental.exe`. It installs the same toolkit for your user,
+without administrator rights, with an icon in the Start menu, and opens it in its own window
+instead of a browser tab. It updates itself as the zip does. Settings and undo history are in
+`M2 GUI-Kit` in your user folder and stay when it is uninstalled. It is not signed, so Windows
+may warn about it. You need the zip or the installer, not both. Please report what goes wrong.
+
+*What's new* opens once after an update; the version in the top bar opens it again.
+
 Portable builds with an update manifest automatically check official GitHub releases
 and download verified newer versions while the toolkit is running. Updates install
 on the next launch or restart, preserving `config/` (settings, sessions and backups).

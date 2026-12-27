@@ -15,6 +15,12 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-27: the weapon swap in a battle
+
+Phase 138 was only ever written into a test mod. Two of Divide and Conquer's units on a throwaway copy in M2EX:
+swordsmen given the spear hold it right and killed 7 Iron Guards in a melee; spearmen given the bow draw and
+shoot in volleys (7 of 82 in 25 seconds at 65 m). No crash. Not tried: a gun, a mounted man, M2TWEOP.
+
 ## 2026-12-27: What's new, and pictures out of the downloads
 
 The user: pictures attached to a release stand among its files, "and the users are getting confused what to
