@@ -244,9 +244,15 @@ for how, tiers, sides in (("vanilla", 2, False), ("eop_new", 2, False), ("eop_wa
     label = f"{how}{' with sides' if sides else ''}"
     if not check(f"{label}: planned ({testudo.payload(p)['errors'][:2]}), nothing written", p.ok and shas() == before):
         continue
+    said = [] if how == "ex" else [s["code"] for s in testudo.explained(mod, man.type, testudo.options_of({"how": how, "tiers": tiers}), sides) if s["step"] in ("model", "spear", "wall", "own", "second")]
     done = animkit.apply_kit(p)
     u, form, soldier = fields("", man.type)
     m2 = Mod(root)
+    if said:
+        wrote = {x.type: x.raw for x in m2.edu.units}
+        lines = [(re.search(r"(?m)^type +(.+)$", s).group(1), *line.split(None, 1)) for s in said[1:] for line in s.splitlines()]
+        off = [(t, k, v, testudo._field(wrote.get(t, ""), k)) for t, k, v in lines if testudo._field(wrote.get(t, ""), k) != v]
+        check(f"{label}: explained as it is written, {len(lines)} lines {off[:2]}", not off and {"soldier", "formation"} <= {k for _t, k, _v in lines} and said[0].split("\n")[0] == soldier[0])
     e = m2.modeldb.by_name()[soldier[0]]
     sk = animpack.for_data(data).skeleton(e.skeletons()[0])
     check(f"{label}: the unit has a model of its own on the new skeleton", soldier[0].endswith("_testudo") and sk is not None)
@@ -296,9 +302,9 @@ for how, tiers, sides in (("vanilla", 2, False), ("eop_new", 2, False), ("eop_wa
         check(f"{label}: a shield for the other hand {'there' if sides else 'not needed'}", ("ShieldMirrored0" in parts) == sides)
     try:
         testudo.plan(m2, [man.type], testudo.options_of({"how": how}))
-        check(f"{label}: not given twice", how == "vanilla" and False)
+        check(f"{label}: may be given another in its place", how != "ex")
     except testudo.TestudoError as e2:
-        check(f"{label}: not given twice: {e2}", True)
+        check(f"{label}: not given twice: {e2}", how == "ex")
     transfer.undo(done["id"])
     after = shas()
     check(f"{label}: Undo puts every file back {[k for k in set(after) ^ set(before)][:3]}", after == before)
@@ -315,6 +321,18 @@ for how in ("eop_new", "ex"):
         check("ex: one name for all, and a later job keeps it when none is typed in", testudo.name_ex(m2) == "Shell"
               and testudo.overview(m2)["name_ex"] == "Shell" and testudo.shape_of(testudo.options_of({"how": "ex"}), man.type) == (2, "Testudo"))
     check(f"{how}: one job for both", testudo.last_job(m2)["id"] == done["id"])
+    if how == "eop_new":
+        check(f"eop_new: the unit file says how many ranks {[testudo.now_of(u) for u in m2.edu.units if u.type in ranks]}",
+              {u.type: testudo.now_of(u)["ranks"] for u in m2.edu.units if u.type in ranks} == ranks)
+        half = shas()
+        again = animkit.apply_kit(testudo.plan(m2, [man.type], testudo.options_of({"how": how, "ranks": {man.type: 3}})))
+        m3 = Mod(root)
+        u3 = next(u for u in m3.edu.units if u.type == man.type)
+        check(f"eop_new: switched to three ranks in place, from its own model {u3.soldier_model}", testudo.now_of(u3)["ranks"] == 3
+              and [u.type for u in m3.edu.units].count(man.type + " Testudo") == 1 and len(m3.edu.units) == len(m2.edu.units)
+              and "_testudo_testudo" not in u3.soldier_model.lower())
+        transfer.undo(again["id"])
+        check("eop_new: Undo of the switch leaves the first one", shas() == half)
     transfer.undo(done["id"])
     check(f"{how}: one Undo puts both back", shas() == before)
 shapes = [testudo.shape_of(testudo.options_of({"how": "eop_new", "ranks": ranks, "names": called, "tiers": 2}), k) for k in (man.type, dwarf.type, "Another")]

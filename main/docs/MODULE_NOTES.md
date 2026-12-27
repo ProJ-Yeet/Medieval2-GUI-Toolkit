@@ -35,6 +35,8 @@ every module in [MODULES.md](MODULES.md).
 - `testudo.RULES` - **an M2EX build is offered only the numbers its exe names**, and `_ex_config` keeps one the file
   has already. The `<testudo>` part is written whole, so a number left out of it there is lost. The second entry's
   morale and bonus against cavalry are the unit's own and so much more, worked out from the unit's own each time.
+- `testudo.WORDS` - **`testudo2`, `testudo3` and `testudoside` make a testudo on M2EX and only mark a unit on
+  M2TWEOP.** `now_of` reads them all, and the older `testudo` counts as two ranks with side shields.
 - `unittransfer/spawns.py` - **before reading a campaign script for anything.**
   Reading one is allowed and writing one is not, which is 19b's refusal and the
   reason this module exists. Two traps are banked in it: a `character` line

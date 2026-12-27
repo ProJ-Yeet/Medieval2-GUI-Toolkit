@@ -67,6 +67,11 @@ RULES = {"eop_new": {"ai_uses_it": (1, 0, 1), "hold_light": (30, 5, 600), "hold_
 FEARS = {"clone_fear_foot": "frighten_foot", "clone_fear_horse": "frighten_mounted"}
 #: an engine with a testudo of its own reads these from battle_config.xml
 EX_MARK = b"roof-only"
+#: the words of the unit file that are all it takes on an M2EX that reads them: how many ranks of shields stand in front of
+#: the roof, and whether the men at its sides may turn theirs outwards. M2TWEOP cannot make a testudo of a word, as each
+#: unit needs moves of its own there: they mark the units the window is to finish
+WORDS = ("testudo2", "testudo3", "testudoside")
+OLD_WORDS = ("testudo", "testudo_wall")
 
 #: the action a clip is played for
 SLOTS = {
@@ -118,20 +123,27 @@ def ex_engine(mod) -> str:
     return _ex(mod)[0]
 
 
-def _ex(mod) -> Tuple[str, List[str]]:
-    """:func:`ex_engine`, and which of ``RULES`` it reads."""
+def reads_words(mod) -> bool:
+    return _ex(mod)[2]
+
+
+def _ex_exes(mod) -> List[Path]:
     try:
-        exes = [p for p in scriptcompat.game_root(mod).glob("*.exe") if "m2ex" in p.name.lower()]
+        return [p for p in scriptcompat.game_root(mod).glob("*.exe") if "m2ex" in p.name.lower()]
     except OSError:
-        return "", []
-    for p in sorted(exes, key=lambda q: "testudo" not in q.name.lower()):
+        return []
+
+
+def _ex(mod) -> Tuple[str, List[str], bool]:
+    """:func:`ex_engine`, which of ``RULES`` it reads, and whether :data:`WORDS`."""
+    for p in sorted(_ex_exes(mod), key=lambda q: "testudo" not in q.name.lower()):
         try:
             blob = p.read_bytes()
         except OSError:
             continue
         if EX_MARK in blob:
-            return p.name, [k for k in RULES["ex"] if k.replace("_", "-").encode() in blob]
-    return "", []
+            return p.name, [k for k in RULES["ex"] if k.replace("_", "-").encode() in blob], WORDS[-1].encode() in blob
+    return "", [], False
 
 
 def plugin(mod) -> Optional[Path]:
@@ -256,6 +268,15 @@ def _brace_ready(unit) -> str:
     return "" if _shield(unit) > 0 else _i18n.msg("eng.testudo.no_shield", "carries no shield")
 
 
+def now_of(unit) -> Optional[dict]:
+    """The testudo a unit has by now: {ranks, sides}, or None. The older words
+    say nothing of the ranks: two, but for one that goes by Iron Bulwark."""
+    a = set(_attributes(unit.raw))
+    if not (a & set(WORDS) or _has(unit)):
+        return None
+    return {"ranks": 3 if a & {"testudo3", "iron_bulwark"} else 2, "sides": "testudoside" in a or ("testudo" in a and not a & set(WORDS))}
+
+
 def _has(unit) -> bool:
     return bool({"testudo", "testudo_wall"} & {a.lower() for a in unit.attributes}) or \
         (unit.soldier_model or "").lower().endswith("_testudo")
@@ -270,6 +291,7 @@ def overview(mod) -> dict:
         models = mod.modeldb.by_name()
     except (OSError, ValueError):
         models = None
+    ex, _reads, by_word = _ex(mod)
     try:
         words = mod.loc
     except (OSError, ValueError):
@@ -277,14 +299,15 @@ def overview(mod) -> dict:
     for u in mod.edu.units:
         if u.type.endswith(SUFFIX) and u.type[:-len(SUFFIX)] in taken:
             continue
-        why = _brace_ready(u)
+        why, a = _brace_ready(u), _attributes(u.raw)
+        now = now_of(u) if _has(u) or by_word else None
         gone = next((m for m in [u.soldier_model] + list(u.armour_ug_models) if m and m.lower() not in models), "") if models and not why else ""
         if gone:
             why = _i18n.msg("eng.testudo.model_gone", "its model {model} is not in the mod", model=gone)
         said = words.get(u.dictionary)
         units.append({"type": u.type, "category": u.category, "class": u.class_type, "soldier": u.soldier_model,
-                      "factions": u.ownership, "why": why, "has": _has(u), "shield": _shield(u), "name": getattr(said, "name", "") or u.type})
-    ex, script, numbers, ways = ex_engine(mod), plugin(mod), numbers_now(mod), used(mod)
+                      "factions": u.ownership, "why": why, "has": now is not None, "now": now, "marked": 0 if now or not set(a) & set(WORDS) else 3 if "testudo3" in a else 2, "shield": _shield(u), "name": getattr(said, "name", "") or u.type})
+    script, numbers, ways = plugin(mod), numbers_now(mod), used(mod)
     if "eop_new" not in ways and numbers["eop_new"] == MISSILES["eop_new"]:
         numbers["eop_new"] = {"phalanx_missiles": FIRST_ARROWS}
     packs = animpack.for_data(mod.data)
@@ -292,7 +315,7 @@ def overview(mod) -> dict:
         facs = dict(mod.faction_names)
     except (OSError, ValueError):
         facs = {}
-    return {"units": units, "ex_engine": ex, "eop": script is not None, "packs": bool(packs and packs.anims and packs.skels), "last": last_job(mod), "faction_names": facs, "name_ex": name_ex(mod),
+    return {"units": units, "game": "ex" if _ex_exes(mod) else "eop" if script else "plain", "ex_engine": ex, "ex_words": by_word, "eop": script is not None, "packs": bool(packs and packs.anims and packs.skels), "last": last_job(mod), "faction_names": facs, "name_ex": name_ex(mod),
             "missiles": numbers, "rules": rules_now(mod), "used": ways, "count": len(mod.edu.units), "most_units": educeil.MAX_UNITS}
 
 
@@ -315,15 +338,35 @@ def last_job(mod) -> Optional[dict]:
 
 
 # ------------------------------------------------------------------- one unit
-def _unit(mod, name: str):
+def _as_new(mod, u):
+    """A unit that has a testudo, or a word for one, as it was before it: its
+    own models, where the mod still has them, and no such word. For another
+    testudo in the place of the first."""
+    if not (_has(u) or set(_attributes(u.raw)) & set(WORDS)):
+        return u
+    there = mod.modeldb.by_name()
+
+    def old(model: str) -> str:
+        m = re.match(r"(?i)(.+?)_testudo\d*$", model)
+        return m.group(1) if m and m.group(1).lower() in there else model
+    s = _numbers(_field(u.raw, "soldier"))
+    raw = edu_mod.set_field(u.raw, "soldier", ", ".join([old(s[0])] + s[1:]))
+    if u.armour_ug_models:
+        raw = edu_mod.set_field(raw, "armour_ug_models", ", ".join(old(m) for m in u.armour_ug_models))
+    return edu_mod._parse_block(edu_mod.set_field(raw, "attributes", ", ".join(
+        a for a in (x.strip() for x in _field(raw, "attributes").split(",")) if a and a.lower() not in WORDS + OLD_WORDS)))
+
+
+def _unit(mod, name: str, again: bool = False):
+    """The unit; ``again``: it may have a testudo already, and gets another."""
     u = next((u for u in mod.edu.units if u.type == name), None)
     if u is None:
         raise TestudoError(_i18n.msg("eng.testudo.no_unit", "{mod} has no unit {name}", mod=mod.name, name=name))
-    why = _i18n.msg("eng.testudo.has_already", "has a testudo already; undo that job in the Log to change it") if _has(u) \
+    why = _i18n.msg("eng.testudo.has_already", "has a testudo already; undo that job in the Log to change it") if _has(u) and not again \
         else _brace_ready(u)
     if why:
         raise TestudoError(f"{name}: {why}")
-    return u
+    return _as_new(mod, u) if again else u
 
 
 def _mesh_of(mod, rel: str) -> mesh.MeshFile:
@@ -793,6 +836,11 @@ def name_ex(mod) -> str:
     return m.group(1).strip() if m else USUAL_NAME
 
 
+def headline(mod, units: List[str], how: str) -> str:
+    """What the log says of the job; :func:`last_job` finds it by its start."""
+    return f"testudo in {mod.name} for {', '.join(units[:4])}{f' and {len(units) - 4} more' if len(units) > 4 else ''} ({how})"
+
+
 def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
     """Everything one job writes for ``units``. Writes nothing."""
     units = list(dict.fromkeys(units))
@@ -803,7 +851,8 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
         raise TestudoError(_i18n.msg("eng.testudo.needs_ex", "this game folder has no M2EX build with a testudo of its own; the ordinary M2EX.exe does not have one"))
     if mode in ("eop_new", "eop_wall") and plugin(mod) is None:
         raise TestudoError(_i18n.msg("eng.testudo.no_plugin", "the mod has no luaPluginScript.lua for M2TWEOP to run the testudo from"))
-    picked = [_unit(mod, n) for n in units]
+    picked = [_unit(mod, n, mode != "ex") for n in units]
+    gone = {n + SUFFIX for n in units}                       # the second entries of an earlier one
     packs = animslot._own(mod.data)
     db = mod.modeldb
     by_name = db.by_name()
@@ -843,19 +892,21 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
         block, notes, second = _entry_for(u, mode, renamed, made.spacing)
         if second:
             second = _clone_stats(second, block, _clone_more(opt, now))
+        if mode != "ex":                                     # how many ranks, for whoever reads the unit file next
+            block = edu_mod.add_attribute(block, f"testudo{shape_of(opt, u.type)[0]}")
         blocks[u.type] = block
         if second:
             seconds.append(second)
         p.notes += notes
         if made.base != made.own:
             p.notes.append(_i18n.msg("eng.testudo.other_body", "{unit}: on {base}'s bones in place of {own}'s", unit=u.type, base=made.base, own=made.own))
-    count = len(mod.edu.units) + len(seconds)
+    count = sum(u.type not in gone for u in mod.edu.units) + len(seconds)
     if len(mod.edu.units) <= educeil.MAX_UNITS < count:
         p.notes.append(_i18n.msg("eng.testudo.too_many_units", "the unit file will have {n} units, over the {most} plain Medieval II reads; M2TWEOP and M2EX take more", n=count, most=educeil.MAX_UNITS))
     p.name, p.base, p.skeleton_bytes = skeletons[0]
     p.others = [(n, b, x) for n, b, x in skeletons[1:]]
     p.stamp = animpack._stamp(packs.dir)
-    text = mod.edu.preamble + "".join(blocks.get(u.type, u.raw) for u in mod.edu.units if not u.is_eop)
+    text = mod.edu.preamble + "".join(blocks.get(u.type, u.raw) for u in mod.edu.units if not u.is_eop and u.type not in gone)
     if seconds:
         nl = "\r\n" if "\r\n" in text else "\n"
         text = text.rstrip("\r\n") + nl + "".join(seconds)
@@ -873,7 +924,44 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
         p.outside += _script(mod, mode, {u.type: shape_of(opt, u.type)[1] for u in picked}, opt["missiles"], p.notes, opt["rules"])
     how = {"vanilla": "in place of Spear Wall", "eop_new": "an ability of its own, M2TWEOP",
            "eop_wall": "in place of Shield Wall, M2TWEOP", "ex": "M2EX's own" + (", with side shields" if opt["sides"] else "")}[mode]
-    p.headline = f"testudo in {mod.name} for {', '.join(units[:4])}{f' and {len(units) - 4} more' if len(units) > 4 else ''} ({how})"
+    p.headline = headline(mod, units, how)
+    return p
+
+
+def assign(mod, picks: Dict[str, dict], opt: dict) -> scriptcompat.Plan:
+    """M2EX, an engine that reads :data:`WORDS`: they are all it takes, so this
+    writes them, what the formation is worth and its name, and no animation.
+    ``picks``: {unit: {ranks: 2, 3 or 0 to take it away, sides}}."""
+    if not _ex(mod)[2]:
+        raise TestudoError(_i18n.msg("eng.testudo.no_words", "the M2EX in this game folder does not read testudo2, testudo3 and testudoside"))
+    by, new = {u.type: u for u in mod.edu.units}, {}
+    for name, pick in picks.items():
+        u, ranks = by.get(name), pick.get("ranks")
+        if u is None:
+            raise TestudoError(_i18n.msg("eng.testudo.no_unit", "{mod} has no unit {name}", mod=mod.name, name=name))
+        why = _brace_ready(u) if ranks else ""
+        if why:
+            raise TestudoError(f"{name}: {why}")
+        raw, was = u.raw, [a.strip() for a in _field(u.raw, "attributes").split(",") if a.strip()]
+        keep = [a for a in was if a.lower() not in WORDS + OLD_WORDS]
+        raw = edu_mod.set_field(raw, "attributes", ", ".join(keep + ([f"testudo{ranks}"] + (["testudoside"] if pick.get("sides") else []) if ranks else [])))
+        if "testudo" in (a.lower() for a in was):       # the older word needed the Spear Wall beside it, these do not
+            f = [x for x in _numbers(_field(raw, "formation")) if x.lower() != "phalanx"]
+            raw = edu_mod.set_field(raw, "formation", ", ".join(f))
+        new[name] = raw
+    if not new:
+        raise TestudoError(_i18n.msg("eng.testudo.pick_units", "pick at least one unit"))
+    p = scriptcompat.Plan(mod)
+
+    def put(path, blob):
+        if p.stored(path) != blob:
+            p.binary(path, blob)
+    if any(new[n] != by[n].raw for n in new):
+        put(Path(mod.edu_path), _edu_bytes(mod, mod.edu.preamble + "".join(new.get(u.type, u.raw) for u in mod.edu.units if not u.is_eop)))
+    for rel, blob in _ex_files(mod, {**numbers_now(mod)["ex"], **opt["given"]}, opt["rules"], opt["name"] or name_ex(mod), p.notes):
+        put(Path(mod.data) / rel, blob)
+    for path, blob in _script(mod, "ex", {}, {}, p.notes):
+        put(path, blob)
     return p
 
 
@@ -913,6 +1001,50 @@ def settings(mod, opt: dict) -> scriptcompat.Plan:
     return p
 
 
+def explained(mod, unit: str, opt: dict, sides: bool) -> List[dict]:
+    """How a testudo is done that way, for whoever wants to know or to do it by
+    hand: [{step, file, code}]. On M2TWEOP and plain Medieval II the lines are
+    those of the plan itself, so they are what Install would write."""
+    u = next((u for u in mod.edu.units if u.type == unit), None)
+    if u is None:
+        u = next((u for u in mod.edu.units if now_of(u)), None) or next((u for u in mod.edu.units if not _brace_ready(u)), None)
+    if u is None:
+        return []
+    edu, how, (ranks, call) = "data/export_descr_unit.txt", opt["how"], shape_of(opt, u.type)
+
+    def lines(raw: str, *keys: str) -> str:
+        return "\n".join(f"{k:<17}{_field(raw, k)}" for k in ("type",) + keys if _field(raw, k))
+    if how == "ex":
+        text = _config_now(mod)
+        m = re.search(r"[ \t]*<testudo>.*?</testudo>", text, re.S)
+        n = numbers_now(mod)["ex"]
+        was = [a for a in (x.strip() for x in _field(u.raw, "attributes").split(",")) if a and a.lower() not in WORDS + OLD_WORDS]
+        words = was + [f"testudo{ranks}"] + (["testudoside"] if sides else [])
+        return [{"step": "ex_words", "file": edu, "code": lines(edu_mod.set_field(u.raw, "attributes", ", ".join(words)), "attributes")},
+                {"step": "ex_numbers", "file": "data/battle_config.xml", "code": m.group().replace("\r\n", "\n") if m else
+                 "\n".join(["<testudo>", "    <side-shields>", f"        <flank>{n['sides_flank']}</flank>", f"        <top>{n['sides_top']}</top>", "    </side-shields>",
+                            "    <roof-only>", f"        <flank>{n['roof_flank']}</flank>", f"        <top>{n['roof_top']}</top>", "    </roof-only>", "</testudo>"])},
+                {"step": "ex_name", "file": "data/text/battle.txt", "code": f"{{BMT_TURTLE}}Special Ability: {call}\n{{BMT_TURTLE_OFF}}Disable Special Ability: Leave the {call}"}]
+    p = plan(mod, [u.type], opt)
+    after = {x.type: x.raw for x in edu_mod.parse_text(p.extra_files[0][1].decode(edu_mod.ENCODING)).units}
+    own, second = after[u.type], after.get(u.type + SUFFIX, "")
+    models = dict.fromkeys(_numbers(_field(own, "soldier"))[:1] + [m for m in _numbers(_field(own, "armour_ug_models")) if m])
+    out = [{"step": "moves", "file": "data/animations", "code": p.name},
+           {"step": "model", "file": "data/unit_models/battle_models.modeldb", "code": "\n".join(models)},
+           {"step": {"vanilla": "spear", "eop_wall": "wall"}.get(how, "own"), "file": edu,
+            "code": lines(own, "soldier", "attributes", "formation", "armour_ug_models")}]
+    if how == "vanilla":
+        return out
+    if second:
+        out.append({"step": "second", "file": edu, "code": lines(second, *(
+            k for k in ("attributes", "formation", "mount_effect", "stat_mental", "ownership") if _field(second, k) != _field(own, k)))})
+    show, (here, script), (at, numbers) = scriptcompat.Plan(mod).display, p.outside[0], p.outside[1]
+    module = here.relative_to(plugin(mod).parent).with_suffix("").as_posix()
+    return out + [{"step": "start", "file": show(plugin(mod)), "code": f'require("{module}")'},
+                  {"step": "settings", "file": show(at), "code": numbers.decode("utf-8").rstrip()},
+                  {"step": "script", "file": show(here), "code": script.decode("utf-8").replace("\r\n", "\n").rstrip()}]
+
+
 def payload(p: animkit.KitPlan) -> dict:
     """What the window shows of a plan."""
     return {"ok": p.ok, "summary": p.headline, "notes": p.notes, "errors": p.payload()["errors"],
@@ -938,7 +1070,7 @@ def preview(mod, unit: str, opt: dict) -> Tuple[dict, bytes, mesh.MeshFile]:
     which clip each man plays, then every clip as bone matrices (12 floats a
     bone, row by row, from the model's rest pose) one after the other, and the
     model."""
-    u = _unit(mod, unit)
+    u = _unit(mod, unit, True)
     made = Made(mod, animslot._own(mod.data), u, shape_of(opt, unit)[0], opt["body"], opt["sides"])
     b = made.maker.body
     use = {"stand": {"front": "front_stand", "second": "cover_stand", "third": "roof_stand_b", "rest": "roof_stand_c"},

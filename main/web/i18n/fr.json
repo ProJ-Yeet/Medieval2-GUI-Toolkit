@@ -904,42 +904,6 @@
   "eng.weaponswap.too_many": [
    "mesh"
   ],
-  "testudo.way_vanilla": [
-   "wall"
-  ],
-  "testudo.way_vanilla_note": [
-   "wall"
-  ],
-  "testudo.way_eop_new_note": [
-   "turn"
-  ],
-  "testudo.way_eop_wall": [
-   "wall"
-  ],
-  "testudo.arrows_fixed": [
-   "wall"
-  ],
-  "testudo.arrows_spear": [
-   "wall"
-  ],
-  "testudo.arrows_wall": [
-   "wall"
-  ],
-  "testudo.num_phalanx_missiles": [
-   "wall"
-  ],
-  "testudo.num_shield_wall_missiles": [
-   "wall"
-  ],
-  "testudo.seen_dwarf": [
-   "bone"
-  ],
-  "eng.testudo.no_battle_txt": [
-   "battle"
-  ],
-  "eng.testudo.other_body": [
-   "bone"
-  ],
   "eng.campstrat.fort_line_does_not_read_as": [
    "culture"
   ],
@@ -982,6 +946,42 @@
   "ak.bones_note": [
    "turn"
   ],
+  "testudo.way_vanilla": [
+   "wall"
+  ],
+  "testudo.way_vanilla_note": [
+   "wall"
+  ],
+  "testudo.way_eop_new_note": [
+   "turn"
+  ],
+  "testudo.way_eop_wall": [
+   "wall"
+  ],
+  "testudo.arrows_fixed": [
+   "wall"
+  ],
+  "testudo.arrows_spear": [
+   "wall"
+  ],
+  "testudo.arrows_wall": [
+   "wall"
+  ],
+  "testudo.num_phalanx_missiles": [
+   "wall"
+  ],
+  "testudo.num_shield_wall_missiles": [
+   "wall"
+  ],
+  "testudo.seen_dwarf": [
+   "bone"
+  ],
+  "eng.testudo.no_battle_txt": [
+   "battle"
+  ],
+  "eng.testudo.other_body": [
+   "bone"
+  ],
   "home.testudo_note": [
    "wall"
   ],
@@ -996,6 +996,56 @@
   ],
   "testudo.ranks_2_note": [
    "wall"
+  ],
+  "testudo.wall_spear": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.wall_shield": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.own_no_title": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.mixing": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_model": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_spear": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_wall": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_own": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_second": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.copy": [
+   "wall",
+   "turn",
+   "copy"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personnage détient un accessoire par type ; c’est donc celui que remplace un nouvel accessoire",
@@ -16953,5 +17003,40 @@
  "testudo.ranks_2_note": "Le rang de devant forme une muraille de boucliers, les rangs derrière forment un toit",
  "testudo.ranks_3": "3 rangs",
  "testudo.ranks_3_note": "Le rang de devant s’agenouille, les boucliers du deuxième rang s’appuient sur les leurs, les rangs derrière forment un toit",
- "testudo.name_all": "Nom du bouton, identique pour tout le mod"
+ "testudo.name_all": "Nom du bouton, identique pour tout le mod",
+ "testudo.detected": "Détecté : {game}",
+ "testudo.detected_wrong": "Choisissez-en un autre si ce n’est pas le bon.",
+ "testudo.game_eop": "M2TWEOP",
+ "testudo.game_ex": "M2EX",
+ "testudo.game_plain": "Medieval II de base",
+ "testudo.own": "Capacité propre :",
+ "testudo.yes": "Oui",
+ "testudo.no": "Non",
+ "testudo.place": "À la place de :",
+ "testudo.wall_spear": "Mur de lances",
+ "testudo.wall_shield": "Mur de boucliers",
+ "testudo.own_yes_title": "Avantages : l’unité reste une unité normale, avec un bouton pour entrer dans la formation et en sortir. L’IA l’utilise quand l’unité est prise pour cible. En formation, elle peut gagner du moral, un bonus contre la cavalerie et un effet de peur.\n\nInconvénients : chaque unité reçoit une deuxième entrée dans le fichier des unités.",
+ "testudo.own_no_title": "La formation remplace le mur de lances ou le mur de boucliers du jeu. Avantages : pas de deuxième entrée dans le fichier des unités. Inconvénients : ni moral supplémentaire, ni bonus, ni effet de peur, et l’IA ne l’utilise pas pour se protéger des flèches.",
+ "testudo.wall_spear_title": "Avantages : aucun script requis, cette option fonctionne aussi avec Medieval II de base.\n\nInconvénients : l’unité est en formation dès le début et n’a pas de posture normale. Il faut activer le mode garde pour avoir le toit.",
+ "testudo.wall_shield_title": "Avantages : un bouton permet d’entrer dans la formation et d’en sortir, tout en gardant une posture normale.\n\nInconvénients : nécessite le script de M2TWEOP et n’a été que partiellement testé en bataille.",
+ "testudo.mixing": "Chaque unité peut avoir une option différente. La défense contre les flèches est commune : une valeur pour tous les murs de lances du mod et une pour tous les murs de boucliers. Manuellement, l’attribut testudo2 ou testudo3 dans le fichier des unités marque une unité, et l’option est déjà sélectionnée ici.",
+ "testudo.words_ex": "Chaque unité a ses propres attributs. Il suffit de les définir dans le fichier des unités : testudo2 ou testudo3 pour les rangs, et testudoside pour les boucliers latéraux.",
+ "testudo.taken": "retiré",
+ "testudo.explained": "Comment c’est fait, avec le code",
+ "testudo.explained_note": "Voici ce que le bouton Installer écrit pour l’unité affichée, étape par étape, pour pouvoir le lire ou le faire manuellement.",
+ "testudo.step_ex_words": "Les attributs du fichier des unités suffisent à M2EX. La posture est déterminée à partir du bouclier, du casque et de l’arme de l’unité. testudo2 ou testudo3 indique le nombre de rangs, testudoside ajoute le bouton des boucliers latéraux.",
+ "testudo.step_ex_numbers": "Valeur de la formation, identique dans tout le mod. Chaque point équivaut à un point d’armure.",
+ "testudo.step_ex_name": "Nom du bouton, identique dans tout le mod.",
+ "testudo.step_moves": "De nouvelles animations sont créées à partir de celles de l’unité, puis ajoutées aux packs d’animations du mod avec leur propre squelette.",
+ "testudo.step_model": "Le modèle de l’unité reçoit une copie qui utilise ce squelette.",
+ "testudo.step_spear": "L’unité reçoit la copie et le mur de lances. En mode garde, le jeu attribue à chaque rang du mur de lances sa propre animation de préparation, ce sont les nouvelles animations.",
+ "testudo.step_wall": "L’unité reçoit la copie et le mur de boucliers. L’attribut testudo_wall indique au script que son mur de boucliers correspond à un Testudo.",
+ "testudo.step_own": "L’unité reçoit la copie et le mur de boucliers, dont le bouton sert à activer la formation. L’attribut testudo le signale au script.",
+ "testudo.step_second": "Une deuxième entrée pour la formation. Elle comporte le mur de lances et ses animations de préparation. Quand le bouton est pressé, le script place l’unité sur cette entrée, puis la remet sur son entrée d’origine. Personne ne peut la recruter.",
+ "testudo.step_start": "Cette ligne lance le script. Elle doit être placée en dernier.",
+ "testudo.step_settings": "Paramètres du script : défense contre les flèches, IA et noms des boutons.",
+ "testudo.step_script": "Le script lui-même.",
+ "testudo.copy": "Copier",
+ "testudo.copied": "Copié.",
+ "eng.testudo.no_words": "le M2EX dans ce dossier du jeu ne peut pas lire testudo2, testudo3 et testudoside"
 }

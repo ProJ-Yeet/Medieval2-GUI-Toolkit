@@ -680,6 +680,42 @@
   "eng.maphelpers.at_a_port": [
    "port_verb"
   ],
+  "eng.campstrat.fort_line_does_not_read_as": [
+   "culture"
+  ],
+  "eng.campstrat.fort_line_words_not_read": [
+   "culture"
+  ],
+  "eng.stratobj.fort_faction_ends_the_line": [
+   "faction"
+  ],
+  "eng.mountedit.driver_reads_as": [
+   "model"
+  ],
+  "ak.start_poses_title": [
+   "turn"
+  ],
+  "ak.handles_bones_title": [
+   "turn"
+  ],
+  "ak.hint": [
+   "turn"
+  ],
+  "ak.hint_handle": [
+   "turn"
+  ],
+  "ak.hint_ring": [
+   "turn"
+  ],
+  "ak.weapon_fixed": [
+   "turn"
+  ],
+  "ak.hint_look": [
+   "turn"
+  ],
+  "ak.bones_note": [
+   "turn"
+  ],
   "home.testudo": [
    "unit"
   ],
@@ -728,42 +764,6 @@
   "eng.testudo.other_body": [
    "bone"
   ],
-  "eng.campstrat.fort_line_does_not_read_as": [
-   "culture"
-  ],
-  "eng.campstrat.fort_line_words_not_read": [
-   "culture"
-  ],
-  "eng.stratobj.fort_faction_ends_the_line": [
-   "faction"
-  ],
-  "eng.mountedit.driver_reads_as": [
-   "model"
-  ],
-  "ak.start_poses_title": [
-   "turn"
-  ],
-  "ak.handles_bones_title": [
-   "turn"
-  ],
-  "ak.hint": [
-   "turn"
-  ],
-  "ak.hint_handle": [
-   "turn"
-  ],
-  "ak.hint_ring": [
-   "turn"
-  ],
-  "ak.weapon_fixed": [
-   "turn"
-  ],
-  "ak.hint_look": [
-   "turn"
-  ],
-  "ak.bones_note": [
-   "turn"
-  ],
   "testudo.runs_vanilla": [
    "wall"
   ],
@@ -775,6 +775,56 @@
   ],
   "testudo.ranks_2_note": [
    "wall"
+  ],
+  "testudo.wall_spear": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.wall_shield": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.own_no_title": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.mixing": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_model": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_spear": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_wall": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_own": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_second": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.copy": [
+   "wall",
+   "turn",
+   "copy"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Bir karakter'de tür başına bir ancillary bulunur; dolayısıyla yenisi bunun yerini alır",
@@ -16239,5 +16289,40 @@
  "testudo.ranks_2_note": "Ön saftaki askerler kalkanlardan bir duvar oluşturur, arkadaki saflar çatı tutar",
  "testudo.ranks_3": "3 sıra",
  "testudo.ranks_3_note": "Ön saftaki askerler diz çöker, ikinci saftakiler kalkanlarını onların kalkanlarına dayar, arkadaki saflar çatı tutar",
- "testudo.name_all": "Düğmedeki ad, modun tamamı için geçerli"
+ "testudo.name_all": "Düğmedeki ad, modun tamamı için geçerli",
+ "testudo.detected": "Algılandı: {game}",
+ "testudo.detected_wrong": "Yanlışsa başka bir oyun seçin.",
+ "testudo.game_eop": "M2TWEOP",
+ "testudo.game_ex": "M2EX",
+ "testudo.game_plain": "Modsuz Medieval II",
+ "testudo.own": "Kendine özgü yetenek:",
+ "testudo.yes": "Evet",
+ "testudo.no": "Hayır",
+ "testudo.place": "Yerine:",
+ "testudo.wall_spear": "Mızrak Duvarı",
+ "testudo.wall_shield": "Kalkan Duvarı",
+ "testudo.own_yes_title": "Avantajları: birim normal birim olarak kalır ve dizilişe girip çıkmasını sağlayan bir düğmesi olur. Ok atıldığında yapay zekâ bu düğmeyi kullanır. Dizilişteyken daha yüksek moral, süvariye karşı bonus ve korku etkisi kazanabilir.\n\nDezavantajları: birim dosyasına her birim için ikinci bir girdi eklenir.",
+ "testudo.own_no_title": "Diziliş, oyundaki Mızrak Duvarı veya Kalkan Duvarı'nın yerini alır. Avantajları: birim dosyasında ikinci bir girdi gerekmez. Dezavantajları: ek moral, bonus veya korku etkisi olmaz ve yapay zekâ bunu oklara karşı siper olarak kullanmaz.",
+ "testudo.wall_spear_title": "Avantajları: script gerekmez, bu yüzden modsuz Medieval II'de de çalışır.\n\nDezavantajları: birim en baştan bu diziliştedir ve normal duruşu olmaz. Kalkan çatısı için koruma modu açılmalıdır.",
+ "testudo.wall_shield_title": "Avantajları: birim düğmeyle dizilişe girip çıkar ve normal duruşunu korur.\n\nDezavantajları: M2TWEOP script'i gerekir ve savaşlarda yalnızca kısmen test edilmiştir.",
+ "testudo.mixing": "Her birim için farklı bir seçenek belirlenebilir. Ok savunması ortaktır: moddaki tüm Mızrak Duvarları için tek değer, tüm Kalkan Duvarları için tek değer kullanılır. Elle ayarlarken birim dosyasındaki testudo2 veya testudo3 niteliği birimi işaretler, seçim burada zaten yapılmıştır.",
+ "testudo.words_ex": "Her birimin ayarı kendine özgüdür. Elle ayarlamak için birim dosyasına bir nitelik eklemek yeterlidir: sıra sayısı için testudo2 veya testudo3, yan kalkanlar için testudoside.",
+ "testudo.taken": "kaldırıldı",
+ "testudo.explained": "Nasıl yapılıyor, koduyla birlikte",
+ "testudo.explained_note": "Kur düğmesinin seçili birim için yazdığı kodu adım adım gösterir, okuyabilir veya elle uygulayabilirsiniz.",
+ "testudo.step_ex_words": "Birim dosyasındaki nitelikler M2EX için yeterlidir. Duruşu birimin kendi kalkanına, miğferine ve silahına göre belirler. testudo2 veya testudo3 sıra sayısını belirler, testudoside yan kalkanlar için düğme ekler.",
+ "testudo.step_ex_numbers": "Düzenin sağladığı değer, tüm mod için tek ayardır. Her puan bir zırh puanına karşılık gelir.",
+ "testudo.step_ex_name": "Düğme adı, tüm mod için tektir.",
+ "testudo.step_moves": "Birim animasyonları temel alınarak yeni animasyonlar oluşturulur ve modun animasyon paketlerine ayrı bir iskeletle eklenir.",
+ "testudo.step_model": "Birime bu iskeleti kullanan bir model kopyası eklenir.",
+ "testudo.step_spear": "Birim, kopyayı ve Mızrak Duvarı'nı alır. Koruma modunda oyun, Mızrak Duvarı'nın her sırası için ayrı bir mızrak dayama animasyonu kullanır, yeni animasyonlar bunlardır.",
+ "testudo.step_wall": "Birim, kopyayı ve Kalkan Duvarı'nı alır. testudo_wall niteliği script'e Kalkan Duvarı'nın Testudo olduğunu bildirir.",
+ "testudo.step_own": "Birim, kopyayı ve düğmesi kullanılacak Kalkan Duvarı'nı alır. testudo niteliği script'e bunu bildirir.",
+ "testudo.step_second": "Diziliş durumuna ait ikinci bir girdi eklenir. Mızrak dayama animasyonları için bu girdide Mızrak Duvarı bulunur. Düğmeye basılınca script birimi bu girdiye geçirir, tekrar basılınca önceki girdisine döndürür. Bu birim devşirilemez.",
+ "testudo.step_start": "Bu satır script'i başlatır. En sonda olmalıdır.",
+ "testudo.step_settings": "Script ayarları: oklara karşı savunma, yapay zekâ ve düğme adları.",
+ "testudo.step_script": "Script'in kendisi.",
+ "testudo.copy": "Kopyala",
+ "testudo.copied": "Kopyalandı.",
+ "eng.testudo.no_words": "bu oyun klasöründeki M2EX testudo2, testudo3 ve testudoside özelliklerini okuyamıyor"
 }

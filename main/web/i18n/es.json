@@ -1324,48 +1324,6 @@
   "eng.maphelpers.at_a_port": [
    "port_verb"
   ],
-  "testudo.way_vanilla": [
-   "wall"
-  ],
-  "testudo.way_vanilla_note": [
-   "wall"
-  ],
-  "testudo.way_eop_new_note": [
-   "turn"
-  ],
-  "testudo.way_eop_wall": [
-   "wall"
-  ],
-  "testudo.sides_title": [
-   "turn"
-  ],
-  "testudo.arrows_fixed": [
-   "wall"
-  ],
-  "testudo.arrows_spear": [
-   "wall"
-  ],
-  "testudo.arrows_wall": [
-   "wall"
-  ],
-  "testudo.num_phalanx_missiles": [
-   "wall"
-  ],
-  "testudo.num_shield_wall_missiles": [
-   "wall"
-  ],
-  "testudo.drag": [
-   "turn"
-  ],
-  "testudo.seen_dwarf": [
-   "bone"
-  ],
-  "eng.testudo.no_battle_txt": [
-   "battle"
-  ],
-  "eng.testudo.other_body": [
-   "bone"
-  ],
   "eng.campstrat.fort_line_words_not_read": [
    "culture"
   ],
@@ -1408,6 +1366,48 @@
   "ak.bones_note": [
    "turn"
   ],
+  "testudo.way_vanilla": [
+   "wall"
+  ],
+  "testudo.way_vanilla_note": [
+   "wall"
+  ],
+  "testudo.way_eop_new_note": [
+   "turn"
+  ],
+  "testudo.way_eop_wall": [
+   "wall"
+  ],
+  "testudo.sides_title": [
+   "turn"
+  ],
+  "testudo.arrows_fixed": [
+   "wall"
+  ],
+  "testudo.arrows_spear": [
+   "wall"
+  ],
+  "testudo.arrows_wall": [
+   "wall"
+  ],
+  "testudo.num_phalanx_missiles": [
+   "wall"
+  ],
+  "testudo.num_shield_wall_missiles": [
+   "wall"
+  ],
+  "testudo.drag": [
+   "turn"
+  ],
+  "testudo.seen_dwarf": [
+   "bone"
+  ],
+  "eng.testudo.no_battle_txt": [
+   "battle"
+  ],
+  "eng.testudo.other_body": [
+   "bone"
+  ],
   "home.testudo_note": [
    "wall"
   ],
@@ -1422,6 +1422,56 @@
   ],
   "testudo.ranks_2_note": [
    "wall"
+  ],
+  "testudo.wall_spear": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.wall_shield": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.own_no_title": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.mixing": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_model": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_spear": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_wall": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_own": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_second": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.copy": [
+   "wall",
+   "turn",
+   "copy"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Un personaje solo puede tener un séquito de cada tipo, así que este es el que sustituiría uno nuevo",
@@ -17343,5 +17393,40 @@
  "testudo.ranks_2_note": "La primera fila forma una línea de escudos y las filas de atrás forman un techo",
  "testudo.ranks_3": "3 filas",
  "testudo.ranks_3_note": "La primera fila se arrodilla, la segunda apoya sus escudos sobre los de la primera y las filas de atrás forman un techo",
- "testudo.name_all": "Nombre del botón, uno para todo el mod"
+ "testudo.name_all": "Nombre del botón, uno para todo el mod",
+ "testudo.detected": "Detectado: {game}",
+ "testudo.detected_wrong": "Elige otro si no es correcto.",
+ "testudo.game_eop": "M2TWEOP",
+ "testudo.game_ex": "M2EX",
+ "testudo.game_plain": "Medieval II estándar",
+ "testudo.own": "Habilidad propia:",
+ "testudo.yes": "Sí",
+ "testudo.no": "No",
+ "testudo.place": "En lugar de:",
+ "testudo.wall_spear": "Muro de lanzas",
+ "testudo.wall_shield": "Muro de escudos",
+ "testudo.own_yes_title": "Ventajas: la unidad sigue siendo una unidad normal, con un botón para entrar y salir de la formación. La IA la usa cuando recibe disparos. Puede tener más moral, una bonificación contra la caballería y causar miedo mientras está formada.\n\nInconvenientes: cada unidad obtiene una segunda entrada en el archivo de unidades.",
+ "testudo.own_no_title": "La formación reemplaza el muro de lanzas o el muro de escudos del juego. Ventajas: no hay una segunda entrada en el archivo de unidades. Inconvenientes: no hay moral extra, bonificación ni miedo, y la IA no la usa como cobertura contra las flechas.",
+ "testudo.wall_spear_title": "Ventajas: no necesita un script, así que también funciona en Medieval II estándar.\n\nInconvenientes: la unidad empieza en esa formación y no tiene una postura normal. Hay que activar el modo de guardia para el techo.",
+ "testudo.wall_shield_title": "Ventajas: un botón para entrar y salir de la formación, con una postura normal.\n\nInconvenientes: necesita el script de M2TWEOP y solo se ha probado parcialmente en batallas.",
+ "testudo.mixing": "Cada unidad puede usar una distinta. La defensa contra las flechas es compartida: un valor para todos los muros de lanzas del mod y otro para todos los muros de escudos. Si lo configuras a mano, el atributo testudo2 o testudo3 del archivo de unidades identifica la unidad, y ya aparece seleccionado aquí.",
+ "testudo.words_ex": "Cada unidad tiene el suyo. A mano, es un atributo del archivo de unidades y no hace falta nada más: testudo2 o testudo3 para las filas, y testudoside para los escudos laterales.",
+ "testudo.taken": "retirado",
+ "testudo.explained": "Cómo se hace, con el código",
+ "testudo.explained_note": "Lo que Instalar escribe para la unidad mostrada, paso a paso, para que puedas leerlo o hacerlo a mano.",
+ "testudo.step_ex_words": "Los atributos del archivo de unidades son todo lo que necesita M2EX. Calcula la postura a partir del escudo, el casco y el arma de la unidad. testudo2 o testudo3 indican el número de filas; testudoside le da el botón de escudos laterales.",
+ "testudo.step_ex_numbers": "Valor de la formación, único para todo el mod. Cada punto equivale a un punto de armadura.",
+ "testudo.step_ex_name": "Texto del botón, único para todo el mod.",
+ "testudo.step_moves": "Se crean animaciones nuevas a partir de las de la unidad y se añaden a los paquetes de animaciones del mod, con un esqueleto propio.",
+ "testudo.step_model": "El modelo de la unidad recibe una copia que usa ese esqueleto.",
+ "testudo.step_spear": "La unidad recibe la copia y el muro de lanzas. En modo de guardia, el juego asigna a cada fila del muro de lanzas su propia animación de preparación, y esas son las nuevas.",
+ "testudo.step_wall": "La unidad recibe la copia y el muro de escudos. El atributo testudo_wall le indica al script que su muro de escudos es una formación Testudo.",
+ "testudo.step_own": "La unidad recibe la copia y el muro de escudos, cuyo botón se usa. El atributo testudo se lo indica al script.",
+ "testudo.step_second": "Una segunda entrada para cuando está formada. Tiene el muro de lanzas para sus animaciones de preparación. El script pone la unidad en esta entrada al pulsar el botón y luego la devuelve a la anterior. No se puede reclutar.",
+ "testudo.step_start": "Esta línea inicia el script. Tiene que ir al final.",
+ "testudo.step_settings": "Configuración del script: defensa contra las flechas, IA y nombres de los botones.",
+ "testudo.step_script": "El script en sí.",
+ "testudo.copy": "Copiar",
+ "testudo.copied": "Copiado.",
+ "eng.testudo.no_words": "el M2EX de esta carpeta del juego no puede leer testudo2, testudo3 y testudoside"
 }

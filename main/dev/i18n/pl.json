@@ -1107,24 +1107,6 @@
   "eng.maphelpers.at_a_port": [
    "port_verb"
   ],
-  "testudo.way_eop_new_note": [
-   "turn"
-  ],
-  "testudo.sides_title": [
-   "turn"
-  ],
-  "testudo.drag": [
-   "turn"
-  ],
-  "testudo.seen_dwarf": [
-   "bone"
-  ],
-  "eng.testudo.no_battle_txt": [
-   "battle"
-  ],
-  "eng.testudo.other_body": [
-   "bone"
-  ],
   "eng.campstrat.fort_line_words_not_read": [
    "culture"
   ],
@@ -1142,9 +1124,6 @@
   ],
   "eng.modeldb.name_mid_word": [
    "character"
-  ],
-  "testudo.way_vanilla_note": [
-   "wall"
   ],
   "ak.start_poses_title": [
    "turn"
@@ -1170,6 +1149,27 @@
   "ak.bones_note": [
    "turn"
   ],
+  "testudo.way_eop_new_note": [
+   "turn"
+  ],
+  "testudo.sides_title": [
+   "turn"
+  ],
+  "testudo.drag": [
+   "turn"
+  ],
+  "testudo.seen_dwarf": [
+   "bone"
+  ],
+  "eng.testudo.no_battle_txt": [
+   "battle"
+  ],
+  "eng.testudo.other_body": [
+   "bone"
+  ],
+  "testudo.way_vanilla_note": [
+   "wall"
+  ],
   "home.testudo_note": [
    "wall"
   ],
@@ -1190,6 +1190,56 @@
   ],
   "testudo.ranks_2_note": [
    "wall"
+  ],
+  "testudo.wall_spear": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.wall_shield": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.own_no_title": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.mixing": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_model": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_spear": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_wall": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_own": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_second": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.copy": [
+   "wall",
+   "turn",
+   "copy"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Postać może mieć po jednym akcesorium każdego typu. Nowe akcesorium zastąpi więc właśnie to.",
@@ -17656,5 +17706,40 @@
  "testudo.ranks_2_note": "Przedni szereg tworzy mur z tarcz, a szeregi za nim trzymają nad głowami dach",
  "testudo.ranks_3": "3 szeregi",
  "testudo.ranks_3_note": "Przedni szereg klęka, tarcze drugiego opierają się na ich tarczach, a dalsze szeregi trzymają nad głowami dach",
- "testudo.name_all": "Nazwa na przycisku, wspólna dla całego moda"
+ "testudo.name_all": "Nazwa na przycisku, wspólna dla całego moda",
+ "testudo.detected": "Wykryto: {game}",
+ "testudo.detected_wrong": "Jeśli to nie ta gra, wybierz inną.",
+ "testudo.game_eop": "M2TWEOP",
+ "testudo.game_ex": "M2EX",
+ "testudo.game_plain": "Podstawowe Medieval II",
+ "testudo.own": "Osobna umiejętność:",
+ "testudo.yes": "Tak",
+ "testudo.no": "Nie",
+ "testudo.place": "Zamiast:",
+ "testudo.wall_spear": "Mur włóczni",
+ "testudo.wall_shield": "Mur tarcz",
+ "testudo.own_yes_title": "Zalety: jednostka pozostaje zwykłą jednostką, z przyciskiem włączającym i wyłączającym formację. SI używa jej, gdy jednostka jest ostrzeliwana. W formacji może mieć wyższe morale, premię przeciw kawalerii i wywoływać strach.\n\nWady: każda jednostka dostaje drugi wpis w pliku jednostek.",
+ "testudo.own_no_title": "Formacja zastępuje w grze mur włóczni lub mur tarcz. Zalety: nie trzeba dodawać drugiego wpisu w pliku jednostek. Wady: brak dodatkowego morale, premii i efektu strachu, a SI nie wykorzystuje formacji jako osłony przed strzałami.",
+ "testudo.wall_spear_title": "Zalety: nie wymaga skryptu, więc działa też w podstawowym Medieval II.\n\nWady: jednostka od początku jest w formacji i nie ma zwykłego szyku. Aby utworzyć dach, trzeba włączyć tryb straży.",
+ "testudo.wall_shield_title": "Zalety: przycisk włącza i wyłącza formację, a jednostka zachowuje zwykły szyk.\n\nWady: wymaga skryptu M2TWEOP i został przetestowany w bitwach tylko częściowo.",
+ "testudo.mixing": "Każda jednostka może mieć inne ustawienie. Obrona przed strzałami jest wspólna: jedna wartość dla wszystkich murów włóczni w modzie i jedna dla wszystkich murów tarcz. Ręcznie atrybut testudo2 lub testudo3 w pliku jednostek oznacza jednostkę, a tutaj jest już wybrane odpowiednie ustawienie.",
+ "testudo.words_ex": "Każda jednostka ma własne ustawienie. Ręcznie wystarczy dodać atrybut do pliku jednostek: testudo2 lub testudo3 określa liczbę szeregów, a testudoside dodaje przycisk osłon bocznych.",
+ "testudo.taken": "usunięto",
+ "testudo.explained": "Jak to działa, z kodem",
+ "testudo.explained_note": "Co zapisuje przycisk „Zainstaluj” dla wybranej jednostki, krok po kroku, do odczytu lub ręcznego wykonania.",
+ "testudo.step_ex_words": "Atrybuty w pliku jednostek to wszystko, czego potrzebuje M2EX. Pozy jednostki są ustalane na podstawie jej tarczy, hełmu i broni. testudo2 lub testudo3 określa liczbę szeregów, a testudoside dodaje przycisk osłon bocznych.",
+ "testudo.step_ex_numbers": "Wartość formacji, jeden zestaw dla całego moda. Każdy punkt daje jeden punkt pancerza.",
+ "testudo.step_ex_name": "Nazwa na przycisku, wspólna dla całego moda.",
+ "testudo.step_moves": "Na podstawie animacji jednostki powstają nowe animacje, które trafiają do pakietów animacji moda z własnym szkieletem.",
+ "testudo.step_model": "Model jednostki otrzymuje kopię korzystającą z tego szkieletu.",
+ "testudo.step_spear": "Jednostka otrzymuje kopię modelu i mur włóczni. W trybie straży gra przypisuje każdemu szeregowi muru włóczni własną animację przygotowania do starcia. To właśnie te nowe animacje.",
+ "testudo.step_wall": "Jednostka otrzymuje kopię modelu i mur tarcz. Atrybut testudo_wall informuje skrypt, że mur tarcz jest formacją Testudo.",
+ "testudo.step_own": "Jednostka otrzymuje kopię modelu i mur tarcz, którego przycisk służy do przełączania formacji. Atrybut testudo informuje o tym skrypt.",
+ "testudo.step_second": "Drugi wpis na czas formacji. Zawiera mur włóczni, który udostępnia animacje przygotowania do starcia. Po naciśnięciu przycisku skrypt przenosi jednostkę do tego wpisu, a potem z powrotem. Nie można jej rekrutować.",
+ "testudo.step_start": "Ta linia uruchamia skrypt. Musi znaleźć się na końcu.",
+ "testudo.step_settings": "Ustawienia skryptu: obrona przed strzałami, SI i nazwy przycisków.",
+ "testudo.step_script": "Sam skrypt.",
+ "testudo.copy": "Kopiuj",
+ "testudo.copied": "Skopiowano.",
+ "eng.testudo.no_words": "program M2EX w tym folderze gry nie może odczytać testudo2, testudo3 i testudoside"
 }

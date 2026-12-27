@@ -987,51 +987,6 @@
   "campaint.carve_title": [
    "port_verb"
   ],
-  "home.testudo_note": [
-   "wall"
-  ],
-  "testudo.way_vanilla": [
-   "wall"
-  ],
-  "testudo.way_vanilla_note": [
-   "wall"
-  ],
-  "testudo.way_eop_wall": [
-   "wall"
-  ],
-  "testudo.sides_title": [
-   "turn"
-  ],
-  "testudo.num_phalanx_missiles": [
-   "wall"
-  ],
-  "testudo.num_shield_wall_missiles": [
-   "wall"
-  ],
-  "testudo.drag": [
-   "turn"
-  ],
-  "testudo.seen_dwarf": [
-   "bone"
-  ],
-  "eng.testudo.no_battle_txt": [
-   "battle"
-  ],
-  "eng.testudo.other_body": [
-   "bone"
-  ],
-  "testudo.way_eop_new_note": [
-   "turn"
-  ],
-  "testudo.arrows_fixed": [
-   "wall"
-  ],
-  "testudo.arrows_spear": [
-   "wall"
-  ],
-  "testudo.arrows_wall": [
-   "wall"
-  ],
   "eng.campstrat.fort_line_does_not_read_as": [
    "culture"
   ],
@@ -1090,6 +1045,51 @@
   "ak.bones_note": [
    "turn"
   ],
+  "home.testudo_note": [
+   "wall"
+  ],
+  "testudo.way_vanilla": [
+   "wall"
+  ],
+  "testudo.way_vanilla_note": [
+   "wall"
+  ],
+  "testudo.way_eop_wall": [
+   "wall"
+  ],
+  "testudo.sides_title": [
+   "turn"
+  ],
+  "testudo.num_phalanx_missiles": [
+   "wall"
+  ],
+  "testudo.num_shield_wall_missiles": [
+   "wall"
+  ],
+  "testudo.drag": [
+   "turn"
+  ],
+  "testudo.seen_dwarf": [
+   "bone"
+  ],
+  "eng.testudo.no_battle_txt": [
+   "battle"
+  ],
+  "eng.testudo.other_body": [
+   "bone"
+  ],
+  "testudo.way_eop_new_note": [
+   "turn"
+  ],
+  "testudo.arrows_fixed": [
+   "wall"
+  ],
+  "testudo.arrows_spear": [
+   "wall"
+  ],
+  "testudo.arrows_wall": [
+   "wall"
+  ],
   "testudo.runs_vanilla": [
    "wall"
   ],
@@ -1101,6 +1101,57 @@
   ],
   "testudo.ranks_2_note": [
    "wall"
+  ],
+  "testudo.wall_spear": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.wall_shield": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.mixing": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_model": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_spear": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_wall": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_own": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_second": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.copy": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.own_no_title": [
+   "wall",
+   "unit",
+   "turn",
+   "copy"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "人物每种类型只能持有一个随从，因此此项决定新随从会替换哪个随从",
@@ -16058,5 +16109,40 @@
  "testudo.ranks_2_note": "前排举盾组成盾墙，后排举盾形成顶棚",
  "testudo.ranks_3": "3排",
  "testudo.ranks_3_note": "前排跪下，第二排将盾牌架在前排盾牌上，后排举盾形成顶棚",
- "testudo.name_all": "按钮名称，整个模组共用"
+ "testudo.name_all": "按钮名称，整个模组共用",
+ "testudo.detected": "已检测到：{game}",
+ "testudo.detected_wrong": "如果不正确，请选择其他游戏。",
+ "testudo.game_eop": "M2TWEOP",
+ "testudo.game_ex": "M2EX",
+ "testudo.game_plain": "原版 Medieval II",
+ "testudo.own": "独立能力：",
+ "testudo.yes": "是",
+ "testudo.no": "否",
+ "testudo.place": "替代：",
+ "testudo.wall_spear": "长矛墙",
+ "testudo.wall_shield": "盾墙",
+ "testudo.own_yes_title": "优点：部队保持为普通部队，并带有一个可进出阵型的按钮。遭到射击时，AI 会使用该能力。进入阵型后可获得额外士气、对抗骑兵的加成和恐惧效果。\n\n缺点：每个部队都要在兵种文件中增加第二个条目。",
+ "testudo.wall_spear_title": "优点：不需要脚本，因此原版 Medieval II 也能使用。\n\n缺点：部队从开战起就处于该阵型中，没有普通姿态。必须开启警戒模式才能形成盾牌顶棚。",
+ "testudo.wall_shield_title": "优点：有一个可进出阵型的按钮，并且保留普通姿态。\n\n缺点：需要 M2TWEOP 的脚本，而且只在战斗中进行过部分测试。",
+ "testudo.mixing": "每个部队可以使用不同方案。弓箭防御值是共用的：模组中的所有长矛墙共用一个数值，所有盾墙共用另一个数值。手动设置时，兵种文件中的 testudo2 或 testudo3 属性会标记部队，此处已自动选好。",
+ "testudo.words_ex": "每个部队都有自己的设置。手动设置时，只需在兵种文件中添加属性：testudo2 或 testudo3 用于设置排数，testudoside 用于侧面盾牌。",
+ "testudo.taken": "已移除",
+ "testudo.explained": "实现方式与代码",
+ "testudo.explained_note": "逐步显示 Install 为当前部队写入的内容，方便查看或手动操作。",
+ "testudo.step_ex_words": "M2EX 只需要兵种文件中的属性。它会根据部队自身的盾牌、头盔和武器确定姿势。testudo2 或 testudo3 表示排数，testudoside 会为侧面盾牌添加按钮。",
+ "testudo.step_ex_numbers": "阵型的防御数值，整个模组共用一套。每点相当于 1 点盔甲值。",
+ "testudo.step_ex_name": "按钮上的名称，整个模组共用一个。",
+ "testudo.step_moves": "根据部队自身的动画制作新动画，使用独立骨架，并添加到模组的动画包中。",
+ "testudo.step_model": "部队的模型会获得一个使用该骨架的副本。",
+ "testudo.step_spear": "部队会使用该模型副本和长矛墙。开启警戒模式后，游戏会为长矛墙的每一排分配各自的架矛动画，这些就是新动画。",
+ "testudo.step_wall": "部队会使用该模型副本和盾墙。testudo_wall 属性会告知脚本该盾墙属于 Testudo 阵型。",
+ "testudo.step_own": "部队会使用该模型副本和盾墙，并使用盾墙的按钮。testudo 属性会告知脚本该阵型的信息。",
+ "testudo.step_second": "部队进入阵型时使用的第二个条目，包含长矛墙及其架矛动画。按下按钮时，脚本会将部队切换到此条目，之后再切回原条目。该部队无法招募。",
+ "testudo.step_start": "此行用于启动脚本，必须放在最后。",
+ "testudo.step_settings": "脚本设置：弓箭防御、AI 行为和按钮名称。",
+ "testudo.step_script": "脚本本身。",
+ "testudo.copy": "复制",
+ "testudo.copied": "已复制。",
+ "testudo.own_no_title": "该阵型会替代游戏中的长矛墙或盾墙。优点：兵种文件中不需要第二个条目。缺点：没有额外士气、加成或恐惧效果，AI 也不会利用它来抵挡弓箭手的箭矢。",
+ "eng.testudo.no_words": "此游戏文件夹中的 M2EX 无法读取 testudo2、testudo3 和 testudoside"
 }

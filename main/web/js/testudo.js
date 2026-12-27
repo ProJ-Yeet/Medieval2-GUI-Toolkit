@@ -13,9 +13,9 @@
    from what the mod runs on. The page works nothing out: unittransfer/testudo.py
    makes the clips and lays them out, and this draws them (tdDraw). What it
    writes is one job in the Log, and Undo here takes the newest one back. */
-let TD = null;   // {mod, r, ranks: Map(unit -> 2 or 3), names: Map(unit -> what its button says), shown, how, body, sides, name, num, rule, adv, act, geo, head, ...}
+let TD = null;   // {mod, r, game, own, wall, picks: Map(unit -> {ranks, sides}), names: Map(unit -> what its button says), shown, body, name, num, rule, adv, act, geo, head, ...}
 
-const TD_WAYS = ['vanilla', 'eop_new', 'eop_wall', 'ex'];
+const TD_GAMES = ['eop', 'ex', 'plain'];
 // what else every testudo of a mod shares (testudo.py, RULES): what the men are worth in it, and the AI's use of it
 const TD_RULES = {eop_new: ['clone_morale', 'clone_cavalry', 'clone_fear_foot', 'clone_fear_horse'], ex: ['charge_deaths', 'melee_defence']};
 const TD_AI = {eop_new: ['ai_uses_it', 'hold_light', 'hold_heavy']};
@@ -25,8 +25,7 @@ const TD_NUMS = {eop_new: ['phalanx_missiles'], eop_wall: ['shield_wall_missiles
 // each ID written out, so the catalogue check can see that the page asks for it
 const tdWord = {
   2: () => [tt('testudo.ranks_2'), ttA('testudo.ranks_2_note')], 3: () => [tt('testudo.ranks_3'), ttA('testudo.ranks_3_note')],
-  vanilla: () => [tt('testudo.way_vanilla'), tt('testudo.way_vanilla_note'), tt('testudo.runs_vanilla')], eop_new: () => [tt('testudo.way_eop_new'), tt('testudo.way_eop_new_note'), tt('testudo.runs_eop_new')],
-  eop_wall: () => [tt('testudo.way_eop_wall'), tt('testudo.way_eop_wall_note'), tt('testudo.runs_eop_wall')], ex: () => [tt('testudo.way_ex'), tt('testudo.way_ex_note'), tt('testudo.runs_ex')],
+  eop: () => tt('testudo.game_eop'), ex: () => tt('testudo.game_ex'), plain: () => tt('testudo.game_plain'),
   phalanx_missiles: () => tt('testudo.num_phalanx_missiles'), shield_wall_missiles: () => tt('testudo.num_shield_wall_missiles'),
   sides_flank: () => tt('testudo.num_sides_flank'), sides_top: () => tt('testudo.num_sides_top'),
   roof_flank: () => tt('testudo.num_roof_flank'), roof_top: () => tt('testudo.num_roof_top'),
@@ -38,7 +37,7 @@ const tdWord = {
   stand: () => tt('testudo.act_stand'), march: () => tt('testudo.act_march'), form: () => tt('testudo.act_form')};
 
 async function tdOpen(mod){
-  TD = {mod, r: null, ranks: new Map(), names: new Map(), shown: '', how: 'vanilla', body: 'auto', sides: false, name: '', num: {}, rule: {}, act: 'stand',
+  TD = {mod, r: null, game: 'plain', own: true, wall: 'vanilla', picks: new Map(), names: new Map(), shown: '', body: 'auto', name: '', num: {}, rule: {}, act: 'stand',
         adv: false, yaw: 0.75, pitch: 0.28, far: 1, plan: null, busy: '', seq: 0};
   document.getElementById('modal').className = 'modal wide';
   document.getElementById('overlay').classList.add('open');
@@ -47,8 +46,8 @@ async function tdOpen(mod){
   await tdLoadMod();
   if(TD !== mine) return;
   if(!mine.r.error){
-    mine.how = mine.r.ex_engine ? 'ex' : mine.r.eop ? 'eop_new' : 'vanilla';
-    mine.sides = mine.how === 'ex';
+    mine.game = mine.r.game;
+    tdMarked();
   }
   tdRender();
 }
@@ -60,13 +59,23 @@ async function tdLoadMod(){
   catch(e){ r = {error: errText(e)}; }
   mine.r = r;
   if(r.error) return;
-  const at = u => u.has ? 0 : u.why ? 2 : 1;
-  r.units.sort((a, b) => at(a) - at(b));         // those that have one, those that can, the rest
+  const at = u => u.has ? 0 : u.marked && !u.why ? 1 : u.why ? 3 : 2;
+  r.units.sort((a, b) => at(a) - at(b));         // those that have one, those marked for one, those that can, the rest
   for(const k in r.missiles) mine.num[k] = {...r.missiles[k]};
   for(const way in r.rules) mine.rule[way] = Object.fromEntries(Object.entries(r.rules[way]).map(([k, x]) => [k, x.value]));
 }
 const tdHere = () => !!TD && !!document.getElementById('tdBody');
-const tdCan = how => how === 'vanilla' || (how === 'ex' ? !!TD.r.ex_engine : !!TD.r.eop);
+// how it is had: by the game, and on M2TWEOP by whether it is an ability of its own or takes the place of a wall
+const tdHow = () => TD.game === 'ex' ? 'ex' : TD.game === 'plain' ? 'vanilla' : TD.own ? 'eop_new' : TD.wall;
+const tdWords = () => TD.game === 'ex' && TD.r.ex_words;          // the words of the unit file are all it takes
+const tdCan = () => TD.game === 'plain' ? TD.r.packs : TD.game === 'eop' ? TD.r.eop && TD.r.packs : tdWords() || (!!TD.r.ex_engine && TD.r.packs);
+// on M2TWEOP a unit marked testudo2 or testudo3 by hand still needs its moves: it is picked already
+function tdMarked(){
+  TD.picks.clear();
+  if(TD.game === 'eop') for(const u of TD.r.units) if(u.marked && !u.why) TD.picks.set(u.type, {ranks: u.marked, sides: false});
+}
+const tdWas = u => u.now ? {ranks: u.now.ranks, sides: u.now.sides && tdWords()} : {ranks: 0, sides: false};
+const tdHas = u => TD.picks.get(u.type) || tdWas(u);
 const tdUnit = type => TD.r.units.find(u => u.type === type) || {type, name: type};
 
 /* ---- the window ---- */
@@ -75,20 +84,22 @@ function tdRender(){
   const r = TD.r;
   document.getElementById('modal').innerHTML = `<h2>${tt('testudo.title', {mod: esc(TD.mod)})}</h2>
     <div class="mbody" id="tdBody">${!r ? `<div class="count">${tt('common.reading')}</div>`
-      : r.error ? `<div class="w-bad">${esc(r.error)}</div>` : !r.packs ? `<div class="w-warn">${tt('testudo.no_packs')}</div>` : `
+      : r.error ? `<div class="w-bad">${esc(r.error)}</div>` : `
+      <div class="tdtop" id="tdTop"></div>
       <div class="tdgrid">
         <div>${upkHtml('testudo', r.units, {oneKind: true, mod: TD.mod, current: TD.shown, onPick: tdShow, name: u => u.name, sub: tdSub, end: tdEnd,
-            off: u => u.has || u.why, facName: f => facTwoNames(f, r.faction_names[f]), hide: u => !u.has && u.why, hideLabel: tt('testudo.show_all')})}</div>
+            off: u => !u.has && u.why, facName: f => facTwoNames(f, r.faction_names[f]), hide: u => !u.has && u.why, hideLabel: tt('testudo.show_all')})}</div>
         <div>
           <div class="tdstage"><canvas id="tdCanvas"></canvas><div class="tdmsg" id="tdMsg"></div></div>
           <div class="barrow" id="tdActs" style="margin-top:7px"></div>
-          <div class="tdbox"><h3>${tt('testudo.chosen')}</h3><div class="tdchips" id="tdChips"></div><div class="count" id="tdRuns"></div></div>
+          <div class="tdbox"><h3>${tt('testudo.chosen')}</h3><div class="tdchips" id="tdChips"></div></div>
           <details class="tdbox" ${TD.adv ? 'open' : ''} ontoggle="TD.adv=this.open"><summary>${tt('testudo.advanced')}</summary><div id="tdOpts"></div></details>
+          <details class="tdbox" ${TD.how ? 'open' : ''} ontoggle="TD.how=this.open;tdExplain()"><summary>${tt('testudo.explained')}</summary><div id="tdHowTo"></div></details>
         </div>
       </div>`}</div>
     <div class="foot" id="tdFoot"></div>`;
-  if(r && !r.error && r.packs){ tdChips(); tdOpts(); tdActs(); tdStage(); }
-  tdFoot();
+  if(r && !r.error){ tdTop(); tdChips(); tdOpts(); tdActs(); tdStage(); }
+  tdFoot(); tdExplain();
 }
 function tdSub(u){
   const all = (u.factions || []).filter(f => f !== 'slave').map(f => TD.r.faction_names[f] || f), facs = all.slice(0, 3).map(esc).join(', ');
@@ -96,110 +107,139 @@ function tdSub(u){
           u.shield ? tt('testudo.shield', {n: u.shield}) : ''].filter(Boolean).join(' · ');
 }
 function tdEnd(u){
-  if(u.has) return `<span class="w-good">${tt('testudo.has')}</span>`;
-  if(u.why) return `<span class="count">${esc(u.why)}</span>`;
-  return `<div class="tdkinds">${[2, 3].map(k => `<button class="${TD.ranks.get(u.type) === k ? 'on' : ''}" title="${tdWord[k]()[1]}"
-    onclick="event.stopPropagation();tdPick('${q1(esc(u.type))}',${k})">${tdWord[k]()[0]}</button>`).join('')}</div>`;
+  if(!u.has && u.why) return `<span class="count">${esc(u.why)}</span>`;
+  const now = tdHas(u), q = q1(esc(u.type));
+  return `<div class="tdkinds">${[2, 3].map(k => `<button class="${now.ranks === k ? 'on' : ''}" title="${tdWord[k]()[1]}"
+    onclick="event.stopPropagation();tdPick('${q}',${k})">${tdWord[k]()[0]}</button>`).join('')}</div>${tdWords()
+    ? `<button class="tdside${now.sides && now.ranks ? ' on' : ''}" title="${ttA('testudo.sides_title')}" onclick="event.stopPropagation();tdPick('${q}',0)">${tt('testudo.sides')}</button>` : ''}`;
 }
 // the rows stay where they are: only what is marked in them changes
 function tdMark(){
   const o = UPK.get('testudo');
   if(o) o.opts.current = TD.shown;
   document.querySelectorAll('#upk_testudo .upkrow').forEach(el => {
+    const now = tdHas(tdUnit(el.dataset.u)), side = el.querySelector('.tdside');
     el.classList.toggle('sel', el.dataset.u === TD.shown);
-    el.querySelectorAll('.tdkinds button').forEach((b, i) => b.classList.toggle('on', TD.ranks.get(el.dataset.u) === i + 2));
+    el.querySelectorAll('.tdkinds button').forEach((b, i) => b.classList.toggle('on', now.ranks === i + 2));
+    if(side) side.classList.toggle('on', !!(now.sides && now.ranks));
   });
 }
-function tdShow(type){ TD.shown = type; tdMark(); tdLook(); }
+function tdShow(type){ TD.shown = type; tdMark(); tdLook(); tdExplain(); }
+/* A press of 2 or 3 ranks, or of the side shields (0). The one that is lit is
+   let go again: a new unit is off the list then, and one that has a testudo
+   loses it on M2EX, where that is a word less in the unit file. */
 function tdPick(type, ranks){
   if(TD.busy) return;
-  if(TD.ranks.get(type) === ranks) TD.ranks.delete(type); else TD.ranks.set(type, ranks);
+  const u = tdUnit(type), was = tdWas(u), now = {...tdHas(u)};
+  if(!ranks){ now.sides = !(now.sides && now.ranks); now.ranks = now.ranks || 2; }
+  else if(now.ranks !== ranks) now.ranks = ranks;
+  else if(tdWords() || !u.now) now.ranks = 0;
+  if(!now.ranks) now.sides = false;
+  if(now.ranks === was.ranks && now.sides === was.sides) TD.picks.delete(type); else TD.picks.set(type, now);
   TD.plan = null; TD.done = TD.fail = '';
   tdChips(); tdFoot(); tdShow(type);
 }
+function tdDrop(type){ TD.picks.delete(type); TD.plan = null; tdChips(); tdFoot(); tdMark(); }
 function tdChips(){
   // a name for each on M2TWEOP; M2EX has one for all of them; Spear Wall keeps the game's
-  const name = (v, unit) => `<input data-u="${esc(unit)}" value="${esc(v || '')}" maxlength="40" placeholder="${TD.how === 'ex' ? esc(TD.r.name_ex) : ttA('testudo.default_name')}" oninput="tdName(this)">`;
-  const each = TD.how.startsWith('eop'), n = TD.ranks.size;
-  document.getElementById('tdChips').innerHTML = n ? [...TD.ranks].map(([t, k]) => `<div class="tdchip"><b>${esc(tdUnit(t).name)}</b> ${tdWord[k]()[0]}
-      ${each ? `<label>${tt('testudo.name')} ${name(TD.names.get(t), t)}</label>` : ''}
-      <button title="${ttA('testudo.take_off')}" onclick="tdPick('${q1(esc(t))}',${k})">×</button></div>`).join('')
-      + (TD.how === 'ex' ? `<label class="tdname">${tt('testudo.name_all')} ${name(TD.name, '')}</label>` : '')
-    : `<span class="count">${tt('testudo.none_picked')}</span>`;
-  document.getElementById('tdRuns').innerHTML = tdWord[TD.how]()[2];
+  const how = tdHow(), n = TD.picks.size;
+  const name = (v, unit) => `<input data-u="${esc(unit)}" value="${esc(v || '')}" maxlength="40" placeholder="${how === 'ex' ? esc(TD.r.name_ex) : ttA('testudo.default_name')}" oninput="tdName(this)">`;
+  const chips = [...TD.picks].map(([t, k]) => `<div class="tdchip"><b>${esc(tdUnit(t).name)}</b> ${[k.ranks ? tdWord[k.ranks]()[0] : tt('testudo.taken'), k.sides && tt('testudo.sides')].filter(Boolean).join(' · ')}
+      ${how.startsWith('eop') ? `<label>${tt('testudo.name')} ${name(TD.names.get(t), t)}</label>` : ''}
+      <button title="${ttA('testudo.take_off')}" onclick="tdDrop('${q1(esc(t))}')">×</button></div>`);
+  if(how === 'ex') chips.push(`<label class="tdname">${tt('testudo.name_all')} ${name(TD.name, '')}</label>`);
+  document.getElementById('tdChips').innerHTML = n ? chips.join('') : `<span class="count">${tt('testudo.none_picked')}</span>`;
 }
-
 function tdName(el){
   if(el.dataset.u) TD.names.set(el.dataset.u, el.value); else TD.name = el.value;
   TD.plan = null;
 }
 
-/* ---- the advanced part: what the formation is worth, the AI, how it is had ---- */
-function tdNeeds(how){
-  const ok = tdCan(how);
-  const what = how === 'vanilla' ? tt('testudo.needs_none') : how === 'ex'
-    ? (ok ? tt('testudo.needs_ex_found', {name: esc(TD.r.ex_engine)}) : tt('testudo.needs_ex'))
-    : (ok ? tt('testudo.needs_eop_found') : tt('testudo.needs_eop'));
-  return `<span class="needs ${ok ? 'w-good' : 'w-warn'}">${what}</span>`;
+/* ---- the top: what the mod runs on, and M2TWEOP's two choices ---- */
+function tdTop(){
+  const g = TD.game, seg = (k, v, on, label, title) => `<button class="${on ? 'on' : ''}" title="${title}" onclick="tdSet('${k}',${v})">${label} ⓘ</button>`;
+  document.getElementById('tdTop').innerHTML = `<div>${tt('testudo.detected', {game: `<b>${tdWord[TD.r.game]()}</b>`})}
+      <select onchange="tdSet('game',this.value)">${TD_GAMES.map(x => `<option value="${x}" ${x === g ? 'selected' : ''}>${tdWord[x]()}</option>`).join('')}</select>
+      <span class="count">${tt('testudo.detected_wrong')}</span></div>
+    ${!tdCan() ? `<div class="w-warn">${g === 'ex' ? tt('testudo.needs_ex') : g === 'eop' && !TD.r.eop ? tt('testudo.needs_eop') : tt('testudo.no_packs')}</div>` : ''}
+    ${g === 'eop' ? `<div>${tt('testudo.own')} <span class="tdkinds">${seg('own', true, TD.own, tt('testudo.yes'), ttA('testudo.own_yes_title'))}${seg('own', false, !TD.own, tt('testudo.no'), ttA('testudo.own_no_title'))}</span>
+      ${TD.own ? '' : `${tt('testudo.place')} <span class="tdkinds">${seg('wall', "'vanilla'", TD.wall === 'vanilla', tt('testudo.wall_spear'), ttA('testudo.wall_spear_title'))}${seg('wall', "'eop_wall'", TD.wall === 'eop_wall', tt('testudo.wall_shield'), ttA('testudo.wall_shield_title'))}</span>`}</div>
+      <div class="count">${tt('testudo.mixing')}</div>` : g === 'ex' ? `<div class="count">${tt('testudo.words_ex')}</div>` : `<div class="count">${tt('testudo.runs_vanilla')}</div>`}`;
 }
+
+/* ---- the advanced part: what the formation is worth, the AI, the skeleton ---- */
 function tdNumHtml(){
-  const keys = TD_NUMS[TD.how];
+  const keys = TD_NUMS[tdHow()];
   if(!keys) return `<div class="count">${tt('testudo.arrows_fixed')}</div>`;
-  const n = TD.num[TD.how] || {};
-  return `<div class="tdnums">${keys.filter(k => TD.sides || !k.startsWith('sides_')).map(k =>
+  const n = TD.num[tdHow()] || {};
+  return `<div class="tdnums">${keys.map(k =>
       `<label><span>${tdWord[k]()}</span><input type="number" min="0" max="63" value="${n[k]}" onchange="tdNum('${k}',this)"></label>`).join('')}</div>
-    <div class="count">${TD.how === 'ex' ? tt('testudo.arrows_ex') : TD.how === 'eop_new' ? tt('testudo.arrows_spear') : tt('testudo.arrows_wall')}</div>`;
+    <div class="count">${tdHow() === 'ex' ? tt('testudo.arrows_ex') : tdHow() === 'eop_new' ? tt('testudo.arrows_spear') : tt('testudo.arrows_wall')}</div>`;
 }
 /* Only what this game can do, so an M2EX build that reads one number of the
    two is shown one. A rule from 0 to 1 is a tick. */
 function tdRuleHtml(list){
-  const has = TD.r.rules[TD.how] || {}, v = TD.rule[TD.how] || {}, keys = (list[TD.how] || []).filter(k => has[k]);
+  const has = TD.r.rules[tdHow()] || {}, v = TD.rule[tdHow()] || {}, keys = (list[tdHow()] || []).filter(k => has[k]);
   return keys.map(k => has[k].most === 1
     ? `<label class="chk"><input type="checkbox" ${v[k] ? 'checked' : ''} onchange="tdRule('${k}',this)"> ${tdWord[k]()}</label>`
     : `<div class="tdnums"><label><span>${tdWord[k]()}</span><input type="number" min="${has[k].least}" max="${has[k].most}" value="${v[k]}"
         ${k.startsWith('hold_') && !v.ai_uses_it ? 'disabled' : ''} onchange="tdRule('${k}',this)"></label></div>`).join('');
 }
 function tdRule(k, el){
-  const has = TD.r.rules[TD.how][k];
-  if(el.type === 'checkbox'){ TD.rule[TD.how][k] = el.checked ? 1 : 0; tdOpts(); }
-  else{ const v = Math.max(has.least, Math.min(has.most, Math.round(+el.value || 0))); el.value = v; TD.rule[TD.how][k] = v; }
+  const has = TD.r.rules[tdHow()][k];
+  if(el.type === 'checkbox'){ TD.rule[tdHow()][k] = el.checked ? 1 : 0; tdOpts(); }
+  else{ const v = Math.max(has.least, Math.min(has.most, Math.round(+el.value || 0))); el.value = v; TD.rule[tdHow()][k] = v; }
   TD.plan = null; tdFoot();
 }
 // the mod has a testudo that way already, so the numbers can be written with no unit picked
-const tdSaves = () => (TD.r && TD.r.used || []).includes(TD.how) && TD.how !== 'vanilla';
+const tdSaves = () => (TD.r && TD.r.used || []).includes(tdHow()) && tdHow() !== 'vanilla';
 function tdOpts(){
   const ai = tdRuleHtml(TD_AI), worth = tdRuleHtml(TD_RULES);
   document.getElementById('tdOpts').innerHTML = `<h3>${tt('testudo.stats')}</h3>${tdNumHtml()}${worth}
-      ${worth ? `<div class="count">${TD.how === 'ex' ? tt('testudo.rules_ex') : tt('testudo.rules_eop')}</div>` : ''}
+      ${worth ? `<div class="count">${tdHow() === 'ex' ? tt('testudo.rules_ex') : tt('testudo.rules_eop')}</div>` : ''}
     ${ai ? `<h3>${tt('testudo.ai')}</h3>${ai}` : ''}
     ${tdSaves() ? `<div class="barrow" style="margin-top:8px"><button onclick="tdSave()" ${TD.busy ? 'disabled' : ''} title="${ttA('testudo.save_title')}">${tt('testudo.save')}</button></div>` : ''}
-    <h3>${tt('testudo.how')}</h3>
-    ${TD_WAYS.map(w => `<label class="tdway${TD.how === w ? ' on' : ''}${tdCan(w) ? '' : ' off'}">
-      <input type="radio" name="td_how" ${TD.how === w ? 'checked' : ''} ${tdCan(w) ? '' : 'disabled'} onchange="tdSet('how','${w}')">
-      <b>${tdWord[w]()[0]}</b> <span class="count">${tdWord[w]()[1]}</span>${tdNeeds(w)}</label>`).join('')}
-    ${TD.how === 'ex' ? `<label class="chk" title="${ttA('testudo.sides_title')}"><input type="checkbox" ${TD.sides ? 'checked' : ''}
-      onchange="tdSet('sides',this.checked)"> ${tt('testudo.sides')} <span class="count">${tt('testudo.sides_note')}</span></label>` : ''}
-    <h3>${tt('testudo.body')}</h3>
-    <div class="barrow">${['auto', 'man', 'dwarf'].map(b => `<label class="chk"><input type="radio" name="td_body" ${TD.body === b ? 'checked' : ''} onchange="tdSet('body','${b}')"> ${tdWord[b]()}</label>`).join(' ')}</div>
-    <div class="barrow" style="margin-top:12px"><button onclick="tdPlan(false)" ${TD.ranks.size && !TD.busy ? '' : 'disabled'}>${tt('testudo.check')}</button></div>`;
+    ${tdWords() ? '' : `<h3>${tt('testudo.body')}</h3>
+    <div class="barrow">${['auto', 'man', 'dwarf'].map(b => `<label class="chk"><input type="radio" name="td_body" ${TD.body === b ? 'checked' : ''} onchange="tdSet('body','${b}')"> ${tdWord[b]()}</label>`).join(' ')}</div>`}
+    <div class="barrow" style="margin-top:12px"><button onclick="tdPlan(false)" ${TD.picks.size && !TD.busy && tdCan() ? '' : 'disabled'}>${tt('testudo.check')}</button></div>`;
+}
+/* ---- how it is done: every step with its file and its lines, for the unit shown ---- */
+async function tdExplain(){
+  const el = document.getElementById('tdHowTo'), mine = TD;
+  if(!el || !TD.how) return;
+  let r;
+  const asked = mine.asked = {};
+  el.innerHTML = `<div class="count">${tt('common.working')}</div>`;
+  try{ r = await api.post('/api/testudo/explained', tdBody()); }catch(e){ r = {error: errText(e)}; }
+  if(TD !== mine || mine.asked !== asked || !el.isConnected) return;
+  const word = {ex_words: tt('testudo.step_ex_words'), ex_numbers: tt('testudo.step_ex_numbers'), ex_name: tt('testudo.step_ex_name'), moves: tt('testudo.step_moves'), model: tt('testudo.step_model'),
+                spear: tt('testudo.step_spear'), wall: tt('testudo.step_wall'), own: tt('testudo.step_own'), second: tt('testudo.step_second'), start: tt('testudo.step_start'),
+                settings: tt('testudo.step_settings'), script: tt('testudo.step_script')};
+  mine.steps = r.steps || [];
+  el.innerHTML = r.error ? `<div class="w-bad">${esc(r.error)}</div>` : `<div class="count">${tt('testudo.explained_note')}</div>${mine.steps.map((s, i) => `<div class="tdstep">
+      <div><b>${i + 1}.</b> ${word[s.step]}</div><div class="tdfile"><code>${esc(s.file)}</code> <button onclick="tdCopy(${i})">${tt('testudo.copy')}</button></div><pre>${esc(s.code)}</pre></div>`).join('')}`;
+}
+async function tdCopy(i){
+  try{ await navigator.clipboard.writeText(TD.steps[i].code); toast(tt('testudo.copied')); }catch(e){ toast(errText(e)); }
 }
 function tdSet(k, v){
   TD[k] = v;
-  if(k === 'how') TD.sides = v === 'ex';
   TD.plan = null;
-  tdChips(); tdOpts(); tdFoot(); tdLook();
+  if(k === 'game'){ tdMarked(); TD.names.clear(); return tdRender(); }
+  tdTop(); tdChips(); tdOpts(); tdFoot(); tdLook(); tdExplain();
 }
 function tdNum(k, el){
   const v = Math.max(0, Math.min(63, Math.round(+el.value || 0)));
-  el.value = v; TD.num[TD.how][k] = v; TD.plan = null; tdFoot();
+  el.value = v; TD.num[tdHow()][k] = v; TD.plan = null; tdFoot();
 }
 function tdActs(){
   document.getElementById('tdActs').innerHTML = ['stand', 'march', 'form'].map(a =>
     `<button class="${TD.act === a ? 'primary' : ''}" onclick="TD.act='${a}';TD.t0=performance.now();tdActs()">${tdWord[a]()}</button>`).join('')
     + `<span class="count" style="margin-left:8px">${tt('testudo.drag')}</span>`;
 }
-const tdBody = extra => ({mod: TD.mod, units: [...TD.ranks.keys()], ranks: Object.fromEntries(TD.ranks), names: Object.fromEntries(TD.names), unit: TD.shown, how: TD.how, body: TD.body, sides: TD.sides,
-                          name: TD.name, missiles: TD.num[TD.how] || {}, rules: TD.rule[TD.how] || {}, ...extra});
+const tdBody = extra => ({mod: TD.mod, units: [...TD.picks.keys()], picks: Object.fromEntries(TD.picks), names: Object.fromEntries(TD.names), unit: TD.shown,
+                          ranks: Object.fromEntries([...TD.picks].map(([u, k]) => [u, k.ranks]).concat(TD.shown ? [[TD.shown, tdHas(tdUnit(TD.shown)).ranks || 2]] : [])), how: tdHow(), body: TD.body, sides: tdHow() === 'ex' && (!tdWords() || tdHas(tdUnit(TD.shown)).sides),
+                          name: TD.name, missiles: TD.num[tdHow()] || {}, rules: TD.rule[tdHow()] || {}, ...extra});
 
 /* ---- Install and Undo ---- */
 function tdFoot(){
@@ -207,12 +247,12 @@ function tdFoot(){
   if(!f) return;
   const p = TD.plan, d = TD.done, r = TD.r || {}, last = r.last, lost = last ? last.changed : [];
   f.innerHTML = `<div style="flex:1" class="count">${TD.busy ? esc(TD.busy) : TD.fail ? `<span class="w-bad">${esc(TD.fail)}</span>`
-      : d ? `<span class="w-good">${esc(d)}</span>` : p ? `${ttN('testudo.plan_line', TD.ranks.size, {clips: p.clips, size: homeSize(p.bytes)})}
+      : d ? `<span class="w-good">${esc(d)}</span>` : p ? `${ttN('testudo.plan_line', TD.picks.size, {clips: p.clips, size: homeSize(p.bytes)})}
         ${p.notes.map(n => `<div>${esc(n)}</div>`).join('')}<div title="${esc(p.files.join('\n'))}">${tt('testudo.plan_files', {files: esc(p.files.slice(0, 3).join(', '))})}</div>`
       : lost.length ? tt('testudo.undo_changed', {files: esc(lost.join(', '))}) : ''}</div>
     <button onclick="closeModal()">${tt('common.close')}</button>
     <button onclick="tdUndo()" ${last && !lost.length && !TD.busy ? '' : 'disabled'} title="${last ? ttA('testudo.undo_title', {when: last.when}) : ''}">${tt('testudo.undo')}</button>
-    <button class="primary" onclick="tdPlan(true)" ${TD.ranks.size && !TD.busy ? '' : 'disabled'}>${tt('testudo.write')}</button>`;
+    <button class="primary" onclick="tdPlan(true)" ${TD.picks.size && !TD.busy && tdCan() ? '' : 'disabled'}>${tt('testudo.write')}</button>`;
 }
 // one thing asked of the server: said while it runs, then what came of it. ``after`` gives the words for it when the mod was
 // changed and read again: then the window is drawn anew
@@ -237,10 +277,10 @@ function tdPlan(write){
   if(!write) return tdAsk(tt('testudo.making'), '/api/testudo/plan', tdBody(), r => { mine.plan = r.plan; });
   return tdAsk(tt('testudo.writing'), '/api/testudo/apply', tdBody(), async () => {
     Object.assign(mine, {plan: null, shown: ''});
-    mine.ranks.clear();
+    mine.picks.clear();
     mine.names.clear();
     await tdLoadMod();
-    return mine.how === 'vanilla' ? tt('testudo.done_vanilla') : tt('testudo.done');
+    return tdHow() === 'vanilla' ? tt('testudo.done_vanilla') : tt('testudo.done');
   });
 }
 

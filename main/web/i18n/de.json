@@ -1215,42 +1215,6 @@
   "eng.maphelpers.at_a_port": [
    "port_verb"
   ],
-  "testudo.way_vanilla": [
-   "wall"
-  ],
-  "testudo.way_vanilla_note": [
-   "wall"
-  ],
-  "testudo.way_eop_new_note": [
-   "turn"
-  ],
-  "testudo.way_eop_wall": [
-   "wall"
-  ],
-  "testudo.sides_title": [
-   "turn"
-  ],
-  "testudo.arrows_fixed": [
-   "wall"
-  ],
-  "testudo.arrows_spear": [
-   "wall"
-  ],
-  "testudo.arrows_wall": [
-   "wall"
-  ],
-  "testudo.num_phalanx_missiles": [
-   "wall"
-  ],
-  "testudo.num_shield_wall_missiles": [
-   "wall"
-  ],
-  "testudo.drag": [
-   "turn"
-  ],
-  "eng.testudo.no_battle_txt": [
-   "battle"
-  ],
   "eng.campstrat.fort_line_words_not_read": [
    "culture"
   ],
@@ -1296,6 +1260,42 @@
   "ak.bones_note": [
    "turn"
   ],
+  "testudo.way_vanilla": [
+   "wall"
+  ],
+  "testudo.way_vanilla_note": [
+   "wall"
+  ],
+  "testudo.way_eop_new_note": [
+   "turn"
+  ],
+  "testudo.way_eop_wall": [
+   "wall"
+  ],
+  "testudo.sides_title": [
+   "turn"
+  ],
+  "testudo.arrows_fixed": [
+   "wall"
+  ],
+  "testudo.arrows_spear": [
+   "wall"
+  ],
+  "testudo.arrows_wall": [
+   "wall"
+  ],
+  "testudo.num_phalanx_missiles": [
+   "wall"
+  ],
+  "testudo.num_shield_wall_missiles": [
+   "wall"
+  ],
+  "testudo.drag": [
+   "turn"
+  ],
+  "eng.testudo.no_battle_txt": [
+   "battle"
+  ],
   "home.testudo_note": [
    "wall"
   ],
@@ -1310,6 +1310,56 @@
   ],
   "testudo.ranks_2_note": [
    "wall"
+  ],
+  "testudo.wall_spear": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.wall_shield": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.own_no_title": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.mixing": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_model": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_spear": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_wall": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_own": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_second": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.copy": [
+   "wall",
+   "turn",
+   "copy"
   ]
  },
  "ancillaries.a_character_holds_one_ancillary_per": "Ein Charakter hat pro Typ ein Gefolgsmitglied; das ist also das, was ein neues ersetzt",
@@ -16774,5 +16824,40 @@
  "testudo.ranks_2_note": "Die vordere Reihe bildet eine Schildmauer, die Reihen dahinter halten ein Dach",
  "testudo.ranks_3": "3 Reihen",
  "testudo.ranks_3_note": "Die vordere Reihe kniet, die Schilde der zweiten Reihe stehen auf ihren Schilden, die hinteren Reihen halten ein Dach",
- "testudo.name_all": "Name auf der Schaltfläche, einer für die ganze Mod"
+ "testudo.name_all": "Name auf der Schaltfläche, einer für die ganze Mod",
+ "testudo.detected": "Erkannt: {game}",
+ "testudo.detected_wrong": "Wähle ein anderes Spiel, falls das nicht stimmt.",
+ "testudo.game_eop": "M2TWEOP",
+ "testudo.game_ex": "M2EX",
+ "testudo.game_plain": "Unverändertes Medieval II",
+ "testudo.own": "Eigene Fähigkeit:",
+ "testudo.yes": "Ja",
+ "testudo.no": "Nein",
+ "testudo.place": "Anstelle von:",
+ "testudo.wall_spear": "Speerwall",
+ "testudo.wall_shield": "Schildwall",
+ "testudo.own_yes_title": "Vorteile: Die Einheit bleibt eine normale Einheit und erhält eine Schaltfläche, mit der sie in die Formation und wieder heraus wechselt. Die KI setzt sie ein, wenn auf sie geschossen wird. In Formation kann sie mehr Moral, einen Bonus gegen Kavallerie und eine Furchtwirkung haben.\n\nNachteile: Jede Einheit erhält einen zweiten Eintrag in der Einheiten-Datei.",
+ "testudo.own_no_title": "Die Formation ersetzt den Speerwall oder Schildwall des Spiels. Vorteile: Kein zweiter Eintrag in der Einheiten-Datei nötig. Nachteile: Keine zusätzliche Moral, kein Bonus und keine Furchtwirkung. Außerdem nutzt die KI die Formation nicht als Schutz vor Pfeilen.",
+ "testudo.wall_spear_title": "Vorteile: Kein Skript nötig, funktioniert daher auch mit unverändertem Medieval II.\n\nNachteile: Die Einheit steht von Anfang an darin und hat keine normale Haltung. Für das Dach muss der Wachmodus aktiviert werden.",
+ "testudo.wall_shield_title": "Vorteile: Eine Schaltfläche, mit der die Einheit in die Formation und wieder heraus wechselt, bei normaler Haltung.\n\nNachteile: Benötigt das Skript von M2TWEOP und wurde in Schlachten nur teilweise getestet.",
+ "testudo.mixing": "Jede Einheit kann eine andere Variante haben. Die Verteidigung gegen Pfeile gilt für alle: ein Wert für jeden Speerwall in der Mod und einer für jeden Schildwall. Manuell: Das Attribut testudo2 oder testudo3 in der Einheiten-Datei kennzeichnet eine Einheit. Hier ist die passende Variante bereits ausgewählt.",
+ "testudo.words_ex": "Jede Einheit hat ihre eigene Variante. Manuell ist dafür nur ein Attribut in der Einheiten-Datei nötig: testudo2 oder testudo3 für die Reihen und testudoside für Seitenschilde.",
+ "testudo.taken": "entfernt",
+ "testudo.explained": "So wird es gemacht, mit dem Code",
+ "testudo.explained_note": "Was für die angezeigte Einheit Schritt für Schritt geschrieben wird, damit du es nachlesen oder manuell umsetzen kannst.",
+ "testudo.step_ex_words": "Die Attribute in der Einheiten-Datei sind alles, was M2EX braucht. Die Haltung wird anhand des Schilds, Helms und der Waffe der Einheit bestimmt. testudo2 oder testudo3 gibt die Anzahl der Reihen an, testudoside fügt die Schaltfläche für Seitenschilde hinzu.",
+ "testudo.step_ex_numbers": "Wert der Formation, ein Satz für die ganze Mod. Jeder Punkt entspricht einem Rüstungspunkt.",
+ "testudo.step_ex_name": "Beschriftung der Schaltfläche, einheitlich für die ganze Mod.",
+ "testudo.step_moves": "Neue Animationen werden aus den Animationen der Einheit erstellt und den Animationspaketen der Mod mit einem eigenen Skelett hinzugefügt.",
+ "testudo.step_model": "Das Modell der Einheit erhält eine Kopie, die dieses Skelett verwendet.",
+ "testudo.step_spear": "Die Einheit erhält die Kopie und den Speerwall. Im Wachmodus weist das Spiel jeder Reihe im Speerwall eine eigene Abwehranimation zu. Das sind die neuen Animationen.",
+ "testudo.step_wall": "Die Einheit erhält die Kopie und den Schildwall. Das Attribut testudo_wall teilt dem Skript mit, dass ihr Schildwall als testudo gilt.",
+ "testudo.step_own": "Die Einheit erhält die Kopie und den Schildwall, dessen Schaltfläche verwendet wird. Das Attribut testudo weist das Skript darauf hin.",
+ "testudo.step_second": "Ein zweiter Eintrag für die Formation. Er enthält den Speerwall für dessen Abwehranimationen. Beim Drücken der Schaltfläche verschiebt das Skript die Einheit zu diesem Eintrag und anschließend zurück. Diese Einheit kann niemand rekrutieren.",
+ "testudo.step_start": "Diese Zeile startet das Skript. Sie muss ganz am Ende stehen.",
+ "testudo.step_settings": "Einstellungen des Skripts: Verteidigung gegen Pfeile, KI-Verhalten und Schaltflächenbeschriftungen.",
+ "testudo.step_script": "Das Skript selbst.",
+ "testudo.copy": "Kopieren",
+ "testudo.copied": "Kopiert.",
+ "eng.testudo.no_words": "das M2EX in diesem Spielordner kann testudo2, testudo3 und testudoside nicht lesen"
 }

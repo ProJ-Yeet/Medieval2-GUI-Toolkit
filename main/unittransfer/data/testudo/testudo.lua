@@ -90,7 +90,7 @@ local function hasHero(un)
     return ability ~= nil and ability ~= ""
 end
 
-local function each(func)
+local function each(func, heroes)
     local battle = M2TW.battle
     for s = 1, battle.sidesNum do
         local side = battle.sides[s]
@@ -100,7 +100,7 @@ local function each(func)
             if army then
                 for u = 0, army.numOfUnits - 1 do
                     local un = army:getUnit(u)
-                    if isTestudoUnit(un) and not hasHero(un) then func(un, un.eduEntry.eduType) end
+                    if isTestudoUnit(un) and (heroes or not hasHero(un)) then func(un, un.eduEntry.eduType) end
                 end
             end
         end
@@ -169,6 +169,11 @@ end
 -- is put on the script's copy of its entry, which can.
 local function lookAtWall(un, index, placing, settling)
     local f, id = un:getFormation(), un.ID
+    if f == PHALANX and leaving[id] then       -- the button did not: it is the cry of the general who leads it
+        leaving[id] = nil
+        un:changeFormation(SQUARE)
+        return
+    end
     if f == PHALANX or (f == SHIELD_WALL and leaving[id]) then
         leaving[id] = f == PHALANX or nil      -- its button puts it in the wall, and once more out of it
         un:useSpecialAbility(false)
@@ -203,6 +208,12 @@ local function look()
     if not placing and fought < 15 then fought = fought + 1 end
     local settling = not placing and not settled and (fought == 1 or fought == 15)
     if fought == 15 then settled = true end
+    -- a unit led by a hero or by the general has his ability on the button, so it is told outright to leave the phalanx it was loaded in
+    if tidy then
+        each(function(un, t)
+            if un:getFormation() == PHALANX and (hasHero(un) or (formed[t] and tidied > 1)) then un:changeFormation(SQUARE) end
+        end, true)
+    end
     each(function(un, t)
         local index = oneEntry(un)
         if index then return lookAtWall(un, index, placing, settling) end

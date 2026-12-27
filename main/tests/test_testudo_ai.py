@@ -171,5 +171,14 @@ check("with a unit whose shield wall is the testudo", lambda: world(before=WALL)
     sel={a}; click(); sel={a,b}; click(); is("testudo",a,b); assert(shown=="on"); click(); is("normal",a,b)
     sel={b}; click(); sel={a,b}; click(); is("testudo",a,b); click(); is("normal",a,b)"""))
 
+print("\n5) led by the general or a hero")
+LED = """for _,u in ipairs{a,h,b} do u.changeFormation=function(s,f) s.f=f; s.told=(s.told or 0)+1 end end; a.useSpecialAbility=function(s) s.cries=(s.cries or 0)+1 end
+"""
+check("the button is his cry: out of the formation the battle loads it in all the same", lambda: world().execute(LED + """
+    begin(); second(4); assert(a.f==2,"the general's is in formation "..a.f); assert(h.f==2 and h.presses==0,"the hero's is in formation "..h.f)
+    assert(b.f==2 and not b.told,"another needs no telling"); local n=a.cries; second(20); assert(a.cries==n and a.told==1,"and he is left alone after")"""))
+check("the same where the shield wall is the testudo", lambda: world(before=WALL).execute(LED + """
+    a.eduEntry=w; begin(); second(4); assert(a.f==2,"in formation "..a.f); assert(a.cries<=2,"cried "..a.cries.." times"); local n=a.cries; second(20); assert(a.cries==n)"""))
+
 print(f"\n{sum(ok)}/{len(ok)} passed")
 sys.exit(0 if all(ok) else 1)

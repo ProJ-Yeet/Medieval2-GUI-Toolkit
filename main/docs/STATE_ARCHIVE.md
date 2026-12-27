@@ -94,6 +94,28 @@ commit before (`a9340688`, compared in a copy): `test_campfiles`, `test_namekeys
 test mods in Steam's `mods/`, `test_akbake` refuses one bad name less than it should. The first four
 should make the file they read, `test_akbake` is not looked into. `test_meshwrite` ran past its 900 s.
 
+## 2026-12-27: the testudo window asks less, and M2EX takes it by hand
+
+The user: detect whether the mod runs on M2TWEOP or M2EX and say so; two choices on the one, side shields on
+the other; assignable in the unit file by hand; units that have one stay changeable; how it is done, with the code.
+
+- `testudo.overview` gives `game` (`ex`, `eop`, `plain`), shown with a drop-down to correct it.
+- **M2TWEOP**: an ability of its own, Yes or No, and with No, Spear Wall or Shield Wall. The three go together in
+  one army (seen in a battle: all three formed side by side, and the AI's own units too). Shared are the numbers
+  against arrows, one for every Spear Wall and one for every Shield Wall of the mod.
+- **M2EX** whose engine knows them (`reads_words`): the attributes `testudo2` or `testudo3`, and `testudoside` for
+  side shields, are all a unit needs; `testudo.assign` writes only those. Typed in by hand for five units with
+  ordinary spacing, all formed, marched and fought (seen in M2EX). The button for side shields works only on the
+  units that have the word. The plain `testudo` of before still means two ranks with side shields.
+- On M2TWEOP a word cannot make one, as the unit needs animations of its own: `testudo2` and `testudo3` only mark
+  the unit, and the window opens with it chosen.
+- A unit that has one can be given another in its place (`_as_new`): made from its own models again.
+- **How it is done, with the code**, folded at the bottom: `testudo.explained`. For M2TWEOP it reads the plan, so
+  the lines are those Install writes; `test_testudo` holds the two together.
+- The script on M2TWEOP: a unit led by the general or a hero has his ability on the button, so nothing got it out
+  of the formation a battle loads it in. It is told by `changeFormation` now (seen; `test_testudo_ai`).
+- Suite: `test_testudo_words` (no game needed). Not seen: Spear Wall's in plain Medieval II with this version.
+
 ## 2026-12-27: the testudo window made simple
 
 The user: "i want the process to be as simple as possible so any one can add it into any mod".

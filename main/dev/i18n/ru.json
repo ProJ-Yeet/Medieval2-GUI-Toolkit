@@ -1416,6 +1416,48 @@
   "eng.maphelpers.at_a_port": [
    "port_verb"
   ],
+  "eng.campstrat.fort_line_words_not_read": [
+   "culture"
+  ],
+  "eng.stratobj.fort_faction_ends_the_line": [
+   "faction"
+  ],
+  "eng.mountedit.driver_reads_as": [
+   "model"
+  ],
+  "eng.modeldb.name_past_end": [
+   "character"
+  ],
+  "eng.modeldb.name_runs_off": [
+   "character"
+  ],
+  "eng.modeldb.name_mid_word": [
+   "character"
+  ],
+  "ak.start_poses_title": [
+   "turn"
+  ],
+  "ak.handles_bones_title": [
+   "turn"
+  ],
+  "ak.hint": [
+   "turn"
+  ],
+  "ak.hint_handle": [
+   "turn"
+  ],
+  "ak.hint_ring": [
+   "turn"
+  ],
+  "ak.weapon_fixed": [
+   "turn"
+  ],
+  "ak.hint_look": [
+   "turn"
+  ],
+  "ak.bones_note": [
+   "turn"
+  ],
   "testudo.how": [
    "battle"
   ],
@@ -1445,50 +1487,8 @@
    "battle",
    "entry"
   ],
-  "eng.campstrat.fort_line_words_not_read": [
-   "culture"
-  ],
-  "eng.stratobj.fort_faction_ends_the_line": [
-   "faction"
-  ],
-  "eng.mountedit.driver_reads_as": [
-   "model"
-  ],
-  "eng.modeldb.name_past_end": [
-   "character"
-  ],
-  "eng.modeldb.name_runs_off": [
-   "character"
-  ],
-  "eng.modeldb.name_mid_word": [
-   "character"
-  ],
   "testudo.way_vanilla_note": [
    "wall"
-  ],
-  "ak.start_poses_title": [
-   "turn"
-  ],
-  "ak.handles_bones_title": [
-   "turn"
-  ],
-  "ak.hint": [
-   "turn"
-  ],
-  "ak.hint_handle": [
-   "turn"
-  ],
-  "ak.hint_ring": [
-   "turn"
-  ],
-  "ak.weapon_fixed": [
-   "turn"
-  ],
-  "ak.hint_look": [
-   "turn"
-  ],
-  "ak.bones_note": [
-   "turn"
   ],
   "home.testudo_note": [
    "wall"
@@ -1510,6 +1510,57 @@
   ],
   "testudo.ranks_2_note": [
    "wall"
+  ],
+  "testudo.wall_spear": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.wall_shield": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.own_no_title": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.mixing": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_model": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_spear": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_wall": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_own": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.copy": [
+   "wall",
+   "turn",
+   "copy"
+  ],
+  "testudo.step_second": [
+   "wall",
+   "turn",
+   "recruit",
+   "copy"
   ]
  },
  "home.all_present": " · все на месте",
@@ -17815,5 +17866,40 @@
  "testudo.ranks_2_note": "Передняя шеренга держит стену из щитов, шеренги позади держат крышу",
  "testudo.ranks_3": "3 шеренги",
  "testudo.ranks_3_note": "Передняя шеренга стоит на коленях, щиты второй шеренги опираются на её щиты, шеренги позади держат крышу",
- "testudo.name_all": "Название кнопки, одно для всего мода"
+ "testudo.name_all": "Название кнопки, одно для всего мода",
+ "testudo.detected": "Обнаружено: {game}",
+ "testudo.detected_wrong": "Если это неверно, выберите другую игру.",
+ "testudo.game_eop": "M2TWEOP",
+ "testudo.game_ex": "M2EX",
+ "testudo.game_plain": "Обычная Medieval II",
+ "testudo.own": "Собственная способность:",
+ "testudo.yes": "Да",
+ "testudo.no": "Нет",
+ "testudo.place": "Вместо:",
+ "testudo.wall_spear": "Стена копий",
+ "testudo.wall_shield": "Стена щитов",
+ "testudo.own_yes_title": "Преимущества: отряд остаётся обычным, с кнопкой для входа в строй и выхода из него. ИИ использует строй, когда по отряду стреляют. В строю у него может быть выше боевой дух, бонус против кавалерии и устрашающий эффект.\n\nНедостатки: у каждого отряда появляется второй элемент в файле отрядов.",
+ "testudo.own_no_title": "Строй заменяет игровую Стену копий или Стену щитов. Преимущества: второй элемент в файле отрядов не нужен. Недостатки: нет прибавки к боевому духу, бонуса или устрашающего эффекта, а ИИ не использует строй как защиту от стрел.",
+ "testudo.wall_spear_title": "Преимущества: скрипт не нужен, поэтому работает и в обычной Medieval II.\n\nНедостатки: отряд с самого начала находится в этом строю и не может перейти в обычное построение. Чтобы появился щитовой навес, нужно включить режим охраны.",
+ "testudo.wall_shield_title": "Преимущества: есть кнопка для входа в строй и выхода из него, можно использовать обычное построение.\n\nНедостатки: нужен скрипт M2TWEOP, в битвах проверено лишь частично.",
+ "testudo.mixing": "У каждого отряда может быть свой вариант. Защита от стрел общая: одно значение для всех Стен копий мода и одно для всех Стен щитов. Вручную: атрибут testudo2 или testudo3 в файле отрядов помечает отряд, и здесь уже выбран нужный вариант.",
+ "testudo.words_ex": "У каждого отряда свой вариант. Вручную достаточно добавить атрибут в файл отрядов: testudo2 или testudo3 для рядов, testudoside для боковых щитов.",
+ "testudo.taken": "убрано",
+ "testudo.explained": "Как это устроено, с кодом",
+ "testudo.explained_note": "Что кнопка «Установить» запишет для выбранного отряда, по шагам, чтобы это можно было прочитать или сделать вручную.",
+ "testudo.step_ex_words": "Для M2EX достаточно атрибутов в файле отрядов. Поза рассчитывается по щиту, шлему и оружию самого отряда. testudo2 или testudo3 задаёт число рядов, testudoside добавляет кнопку боковых щитов.",
+ "testudo.step_ex_numbers": "Значение строя, общее для всего мода. Каждое очко даёт одно очко брони.",
+ "testudo.step_ex_name": "Название кнопки, общее для всего мода.",
+ "testudo.step_moves": "Новые анимации создаются на основе анимаций самого отряда и добавляются в пакеты анимаций мода с отдельным скелетом.",
+ "testudo.step_model": "Для модели отряда создаётся копия, использующая этот скелет.",
+ "testudo.step_spear": "Отряд получает копию модели и Стену копий. В режиме охраны игра назначает каждому ряду Стены копий свою анимацию упора копья, это и есть новые анимации.",
+ "testudo.step_wall": "Отряд получает копию модели и Стену щитов. Атрибут testudo_wall сообщает скрипту, что эта Стена щитов используется для Testudo.",
+ "testudo.step_own": "Отряд получает копию модели и Стену щитов, кнопка которой используется для переключения строя. Атрибут testudo сообщает об этом скрипту.",
+ "testudo.step_start": "Эта строка запускает скрипт. Она должна быть последней.",
+ "testudo.step_settings": "Настройки скрипта: защита от стрел, ИИ и названия кнопок.",
+ "testudo.step_script": "Сам скрипт.",
+ "testudo.copy": "Копировать",
+ "testudo.copied": "Скопировано.",
+ "testudo.step_second": "Второй элемент на время построения. В нём есть Стена копий для анимаций упора. При нажатии кнопки скрипт переключает отряд на этот элемент и обратно. Нанимать его нельзя.",
+ "eng.testudo.no_words": "установленный в этой папке игры M2EX не может прочитать testudo2, testudo3 и testudoside"
 }

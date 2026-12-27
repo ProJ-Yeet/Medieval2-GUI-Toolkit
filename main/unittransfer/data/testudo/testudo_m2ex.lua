@@ -2,7 +2,14 @@
 -- Put here by the Medieval 2 GUI Toolkit.
 -- This only draws the pictures of its two buttons, over those the engine gives them; the windows take no clicks.
 local PHALANX = 5                              -- formationType
+-- the attributes that give a unit a testudo, and those of them that let its sides turn their shields outwards
+local WORDS, SIDES = {"testudo2", "testudo3", "testudoside", "testudo"}, {"testudoside", "testudo"}
 local pictures = {}
+
+local function has(entry, words)
+    for _, word in ipairs(words) do if entry:hasAttribute(word) then return true end end
+    return false
+end
 
 local function picture(name)
     if pictures[name] == nil then
@@ -30,18 +37,20 @@ end
 local function buttons()
     local state = M2TW.battle.battleState
     if state == 0 or state >= 6 then return end
-    local cards, formed, sides = M2TW.uiCardManager, true, true
+    local cards, formed, sides, can = M2TW.uiCardManager, true, true, true
     if cards.selectedUnitCardsCount == 0 then return end
     for i = 0, cards.selectedUnitCardsCount - 1 do
         local un = cards:getSelectedUnitCard(i)
-        if not un or not un.eduEntry or not un.eduEntry:hasAttribute("testudo") then return end
+        local entry = un and un.eduEntry
+        if not entry or not has(entry, WORDS) then return end
         local ability = un.character and un.character.ability
         if ability ~= nil and ability ~= "" then return end      -- the button is his hero's
         formed = formed and un:getFormation() == PHALANX
         sides = sides and un:hasBattleProperty(unitBattleProperties.fireAtWill)
+        can = can and has(entry, SIDES)
     end
     over("toggle_special_ability", formed and "testudo_on" or "testudo_off")
-    if formed then over("toggle_fire_at_will", sides and "sides_on" or "sides_off") end      -- there is none out of it
+    if formed and can then over("toggle_fire_at_will", sides and "sides_on" or "sides_off") end      -- there is none out of it
 end
 
 local old, told = draw, false

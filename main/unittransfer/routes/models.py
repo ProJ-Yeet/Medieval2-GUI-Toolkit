@@ -423,6 +423,14 @@ class ModelsRoutes:
             if u.path.endswith("/preview"):
                 return self._send(200, testudo.preview_payload(mod, str(body.get("unit") or ""), opt),
                                   "application/octet-stream")
+            if opt["how"] == "ex" and testudo.reads_words(mod):
+                picks = body.get("picks") or {}
+                p = testudo.assign(mod, picks, opt)
+                if u.path.endswith("/plan"):
+                    return self._json({"plan": {"ok": True, "notes": p.notes, "files": [p.display(f) for f in p.writes], "clips": 0, "bytes": 0}})
+                rec = p.run("testudo", "ex", testudo.headline(mod, list(picks), "M2EX's own"))
+                self.registry.invalidate(name)
+                return self._json({"id": rec["id"], "summary": rec["summary"], "notes": p.notes})
             plan = testudo.plan(mod, [str(x) for x in body.get("units") or []], opt)
             out = {"plan": testudo.payload(plan)}
             if u.path.endswith("/apply"):
@@ -432,6 +440,19 @@ class ModelsRoutes:
         except (testudo.TestudoError, animkit.KitError, animslot.SlotError, animpack.PackError,
                 mesh.MeshError, casanim.AnimError, OSError, ValueError) as e:
             return self._err(400, str(e))
+
+    @post("/api/testudo/explained")
+    def _post_testudo_explained(self, u, body):
+        # how it is done that way, with the lines and the script, to read or to do by hand
+        from .. import testudo
+        name = body.get("mod") or ""
+        if name not in self.registry.names():
+            return self._err(404, "unknown mod")
+        try:
+            steps = testudo.explained(self.registry.get(name), str(body.get("unit") or ""), testudo.options_of(body), bool(body.get("sides")))
+        except (testudo.TestudoError, animkit.KitError, animslot.SlotError, animpack.PackError, mesh.MeshError, casanim.AnimError, OSError, ValueError) as e:
+            return self._err(400, str(e))
+        return self._json({"steps": steps})
 
     @post("/api/testudo/settings")
     def _post_testudo_settings(self, u, body):
