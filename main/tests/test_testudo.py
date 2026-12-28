@@ -424,9 +424,10 @@ for how, want in (("vanilla", (tight, None)), ("ex", (tight, None)), ("eop_wall"
     raw, _notes, second = testudo._entry_for(man, how, names, (0.7, 0.62))
     got = (apart(raw), apart(second) if second else None)
     check(f"{how}: apart {got}, his own {his}", [float(x) for x in his] != [0.7, 0.62] and got == want)
-old = edu_mod.parse_text(re.sub(r"(?m)^(formation[ \t]+)[^\r\n]*", r"\g<1>0.8, 0.62, 2.6, 2.4, 5, square, shield_wall", edu_mod.add_attribute(man.raw, "testudo"))).units[0]
-got = apart(testudo._entry_for(old, "eop_new", {**names, old.soldier_model.lower(): old.soldier_model}, (0.7, 0.62))[0])
-check(f"one with an older testudo: half his loose ranks {got}", got == ["1.3", "1.2"])
+for loose, want in (("2.6, 2.4", ["1.3", "1.2"]), ("2, 2", ["1", "1"]), ("1.2, 1.2", ["1", "1"]), ("0.9, 0.9", ["0.9", "0.9"])):
+    old = edu_mod.parse_text(re.sub(r"(?m)^(formation[ \t]+)[^\r\n]*", rf"\g<1>0.8, 0.62, {loose}, 5, square, shield_wall", edu_mod.add_attribute(man.raw, "testudo"))).units[0]
+    got = apart(testudo._entry_for(old, "eop_new", {**names, old.soldier_model.lower(): old.soldier_model}, (0.7, 0.62))[0])
+    check(f"one with an older testudo, loose ranks {loose}: half of them, and a metre at least {got}", got == want)
 
 (data / "export_descr_unit.txt").write_bytes(small_edu.encode("latin-1"))
 bare = dict(testudo.plan(Mod(root), [man.type], testudo.options_of({"how": "eop_new"})).extra_files)["export_descr_unit.txt"]

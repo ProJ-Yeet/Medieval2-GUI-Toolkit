@@ -661,8 +661,8 @@ def _entry_for(unit, mode: str, names: Dict[str, str], spacing: Tuple[float, flo
     tight = [f"{spacing[0]:g}", f"{spacing[1]:g}"]
     apart = f[:2]                       # his own, until he is formed: a Shield Wall has its own ranks, 0.6 apart
     if _has(unit) and 0 < float(f[1]) <= 0.62:
-        # given a testudo when that closed his ranks for good: half the loose ones, as nearly every unit has it
-        apart = [f"{float(x) / 2:g}" for x in f[2:4]]
+        # given a testudo when that closed his ranks for good: half the loose ones, as nearly every unit has it, and a metre at least
+        apart = [f"{min(float(x), max(1, float(x) / 2)):g}" for x in f[2:4]]
     raw = edu_mod.set_field(raw, "formation", ", ".join((apart if wall else tight) + tail + ["shield_wall" if wall else "phalanx"]))
     second = ""
     if mode in OWN:
