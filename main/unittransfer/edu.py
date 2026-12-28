@@ -1033,15 +1033,16 @@ DISMOUNT_KEYS = ("dismount_skeleton", "dismount_model", "dismount_as",
                  "dismount_stat_pri", "dismount_stat_pri_attr",
                  "dismount_stat_sec", "dismount_stat_sec_attr",
                  "mount_health", "mount_armour", "mount_speed", "mount_charge")
+TESTUDO_KEYS = ("testudo_spacing",)     # and of these only one that closes a testudo's ranks as it forms
 SPACING_KEYS = ("spacing_factor", "status_spacing", "fatigue_spacing", "morale_spacing")
 TIER_ART_KEYS = ("armour_ug_info", "armour_ug_card")
-M2EX_KEYS = DISMOUNT_KEYS + SPACING_KEYS + TIER_ART_KEYS
+M2EX_KEYS = DISMOUNT_KEYS + TESTUDO_KEYS + SPACING_KEYS + TIER_ART_KEYS
 
 CANONICAL_ORDER = [
     "type", "dictionary", "category", "class", "voice_type", "accent",
     "banner faction", "banner holy", "soldier", "soldiers", "officer", "ship", "engine",
     "mounted_engine", "animal", "mount", "mount_effect", "attributes",
-    "move_speed_mod", *DISMOUNT_KEYS, "formation", "stat_health", "stat_pri", "stat_pri_ex",
+    "move_speed_mod", *DISMOUNT_KEYS, "formation", *TESTUDO_KEYS, "stat_health", "stat_pri", "stat_pri_ex",
     "stat_pri_attr", "stat_sec", "stat_sec_ex", "stat_sec_attr", "stat_ter",
     "stat_ter_ex", "stat_ter_attr", "stat_pri_armour", "stat_armour_ex",
     "stat_sec_armour", "stat_heat", "stat_ground", "stat_mental", *SPACING_KEYS,
@@ -1062,10 +1063,11 @@ ROME_FIELDS = [
 
 def known_fields(m2ex: bool, rome: bool = False) -> List[str]:
     """The lines an editor offers to add. A ``soldiers`` block is not one: it
-    takes the soldier line's place (:func:`set_soldier_pools`)."""
+    takes the soldier line's place (:func:`set_soldier_pools`), and a testudo's
+    distances are the testudo window's to write, for the engines that read them."""
     if rome:
         return list(ROME_FIELDS)
-    return [k for k in CANONICAL_ORDER if k != "soldiers" and (m2ex or k not in M2EX_KEYS)]
+    return [k for k in CANONICAL_ORDER if k != "soldiers" and k not in TESTUDO_KEYS and (m2ex or k not in M2EX_KEYS)]
 
 
 #: what a ``soldiers`` block stands in for: the game reads none of these beside it

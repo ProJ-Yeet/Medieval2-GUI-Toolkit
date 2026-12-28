@@ -48,6 +48,10 @@ every module in [MODULES.md](MODULES.md).
   always 0.6: so the own entry keeps the unit's spacing, and `opening` passes it through one on its way out.
 - `testudo.WORDS` - **`testudo2`, `testudo3` and `testudoside` make a testudo on M2EX and only mark a unit on
   M2TWEOP.** `now_of` reads them all, and the older `testudo` counts as two ranks with side shields.
+- `testudo.CLOSE_LINE` - **`testudo_spacing` is for an M2EX whose exe names it (`closes_ranks`); any other stops at the line.**
+  There the formation line keeps the unit's own distances and this one holds the close ones; on an older engine the close
+  ones take the formation line's place. That is why `edu.known_fields` does not offer it. A unit told by a word alone needs
+  none, as the engine has its own distances for it.
 - `unittransfer/spawns.py` - **before reading a campaign script for anything.**
   Reading one is allowed and writing one is not, which is 19b's refusal and the
   reason this module exists. Two traps are banked in it: a `character` line

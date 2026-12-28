@@ -285,7 +285,12 @@ refused("eop_shield", "M2TWEOP's script")
 (game / "M2EX.exe").write_bytes(b"MZ an engine without")
 refused("ex", "an engine that has one")
 (game / "M2EX_own.exe").write_bytes(b"MZ combat-balancing/testudo/roof-only/top")
-check("the engine with a testudo is found by what it reads", testudo.ex_engine(Mod(root)) == "M2EX_own.exe")
+check("the engine with a testudo is found by what it reads", testudo.ex_engine(Mod(root)) == "M2EX_own.exe" and not testudo.closes_ranks(Mod(root)))
+(game / "M2EX_own.exe").write_bytes(b"MZ combat-balancing/testudo/roof-only/top testudo_spacing")
+check("and so is one that closes the ranks only while formed", testudo.closes_ranks(Mod(root)))
+plan = dict(testudo.plan(Mod(root), [man.type], testudo.options_of({"how": "ex"})).extra_files)["export_descr_unit.txt"].decode("latin-1")
+check("which the whole job then writes for", plan.count("testudo_spacing") == 1)
+(game / "M2EX_own.exe").write_bytes(b"MZ combat-balancing/testudo/roof-only/top")
 scripts = root / "eopData" / "eopScripts"
 scripts.mkdir(parents=True)
 (scripts / "luaPluginScript.lua").write_bytes(b"function draw(device)\r\nend\r\n")
@@ -424,6 +429,14 @@ for how, want in (("vanilla", (tight, None)), ("ex", (tight, None)), ("eop_wall"
     raw, _notes, second = testudo._entry_for(man, how, names, (0.7, 0.62))
     got = (apart(raw), apart(second) if second else None)
     check(f"{how}: apart {got}, his own {his}", [float(x) for x in his] != [0.7, 0.62] and got == want)
+raw, _notes, _second = testudo._entry_for(man, "ex", names, (0.7, 0.62), True)
+check(f"ex, on an engine that closes them only while formed: his own {apart(raw)}, and {testudo._field(raw, 'testudo_spacing')} for the testudo",
+      apart(raw) == his and testudo._field(raw, "testudo_spacing") == "0.7, 0.62" and testudo._field(raw, "soldier") == testudo._field(testudo._entry_for(man, "ex", names, (0.7, 0.62))[0], "soldier"))
+again = edu_mod.parse_text(raw).units[0]
+again_names = {**names, again.soldier_model.lower(): again.soldier_model}
+for how, closes, want in (("ex", True, (his, "0.7, 0.62")), ("ex", False, (tight, "")), ("eop_wall", False, (his, ""))):
+    r = testudo._entry_for(again, how, again_names, (0.7, 0.62), closes)[0]
+    check(f"given one again, {how}{', closing' if closes else ''}: {apart(r)} {testudo._field(r, 'testudo_spacing') or 'no line'}", (apart(r), testudo._field(r, "testudo_spacing")) == want)
 for loose, want in (("2.6, 2.4", ["1.3", "1.2"]), ("2, 2", ["1", "1"]), ("1.2, 1.2", ["1", "1"]), ("0.9, 0.9", ["0.9", "0.9"])):
     old = edu_mod.parse_text(re.sub(r"(?m)^(formation[ \t]+)[^\r\n]*", rf"\g<1>0.8, 0.62, {loose}, 5, square, shield_wall", edu_mod.add_attribute(man.raw, "testudo"))).units[0]
     got = apart(testudo._entry_for(old, "eop_new", {**names, old.soldier_model.lower(): old.soldier_model}, (0.7, 0.62))[0])

@@ -73,7 +73,7 @@ VALUES = {"dismount_skeleton": "fs_a, fs_b", "dismount_model": "foot_knight", "d
           "dismount_stat_pri": "9, 3, no, 0, 0, melee, melee_blade, slashing, sword, 25, 1",
           "dismount_stat_pri_attr": "no",
           "dismount_stat_sec": "5, 1, no, 0, 0, melee, melee_blade, slashing, sword, 25, 1",
-          "dismount_stat_sec_attr": "no", "mount_health": "2", "mount_armour": "3, 1",
+          "dismount_stat_sec_attr": "no", "testudo_spacing": "0.87, 0.62", "mount_health": "2", "mount_armour": "3, 1",
           "mount_speed": "1.2", "mount_charge": "4", "spacing_factor": "0.8",
           "status_spacing": "1, 1, 1, 1, 1, 1, 1, 1", "fatigue_spacing": "1, 1, 1.05, 1.1, 1.15, 1.15",
           "morale_spacing": "0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.35",
@@ -99,8 +99,9 @@ check("they are read back", u.armour_ug_card == ["Knights", "Knights_ug1"]
 check("the model of the man on foot is one of the unit's", "foot_knight" in u.model_names())
 check("and follows a rename", "foot_x" in edu.parse_text(edu.rewrite_block(
     full, model_map={"foot_knight": "foot_x"})).units[0].model_names())
-check("offered on M2EX and not on the original game",
-      set(VALUES) <= set(edu.known_fields(True)) and not set(VALUES) & set(edu.known_fields(False))
+check("a testudo's distances are right under the formation's", k[k.index("formation") + 1] == "testudo_spacing")
+check("offered on M2EX and not on the original game, but for the one line not every M2EX reads",
+      set(VALUES) - {"testudo_spacing"} == set(VALUES) & set(edu.known_fields(True)) and not set(VALUES) & set(edu.known_fields(False))
       and "soldiers" not in edu.known_fields(True))
 
 # ---- 2) several models ----------------------------------------------------------------

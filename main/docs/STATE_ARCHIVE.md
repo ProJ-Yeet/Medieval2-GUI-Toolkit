@@ -26,8 +26,12 @@ Two reports of Leo on Discord, both true of v2.6.0; tried in battles on a copy o
 - That step first made units on the march stand still. Now the script waits until a unit has been quiet: 22 of 24 marches
   given with the press came through, all units left. Units that take no order at all from the start of a test battle were
   seen without the script too, cavalry among them: not the testudo's doing.
-- A unit given its testudo by v2.6.0 gets half its loose spacing when it is given one again. M2EX closes the ranks of the
-  whole type still; that is in the engine.
+- A unit given its testudo by v2.6.0 gets half its loose spacing when it is given one again, and a metre at least: half
+  alone put DaC's Citadel Guard (1.2 loose) at 0.6, where its own is 1.0.
+- M2EX, the same evening: an engine that closes the ranks only as the testudo forms reads the close distances from
+  `testudo_spacing`, right under `formation`. `closes_ranks` looks for that word in the exe, `_entry_for` and `assign` write
+  the line only then, and one whose ranks an older testudo closed for good gets his own back. Taking the testudo away takes
+  the line too, and a unit copied to a mod not on M2EX leaves it behind (`edu.M2EX_KEYS`).
 
 ## 2026-12-28: four suggestions for the building editor
 

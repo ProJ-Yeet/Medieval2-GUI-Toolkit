@@ -19,6 +19,8 @@ this file under 100 lines.
   preview says so quietly. Not seen in the game.
 - Testudo on M2TWEOP, two reports of Leo on Discord: a unit leaves it also when an order follows the press at once, and it
   stands as far apart as its own entry says until it is formed. A mod that has one gets both by giving it to the unit again.
+- Testudo on M2EX: with an engine that closes the ranks only while formed, a unit keeps its own spacing and the close one is
+  written beside it (`testudo_spacing`). No released M2EX reads that yet; with the others nothing changes.
 - Keyframe editor: *Paste only: Right arm* (149r). The copied pose is kept when another action is opened.
 - The server's log says why a request was refused, not only its number.
 - Building editor, four suggestions by hyruleanknight: a recruit rate typed as turns, a price typed as it is after a

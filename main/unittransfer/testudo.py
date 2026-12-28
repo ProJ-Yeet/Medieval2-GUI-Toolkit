@@ -26,6 +26,8 @@ How it is had (``MODES``), by what the game it runs on can do
 ``ex``
     An M2EX build with a testudo of its own (:func:`ex_engine` looks for
     one). Side shields, with a button of their own, are only to be had here.
+    One that closes the ranks only while formed is told how close by a line of
+    its own (``CLOSE_LINE``), and the unit keeps its own distances until then.
 
 What it adds against arrows is the formation's in every engine: men copy
 their armour, skill and shield as a battle loads, so raising those on an entry
@@ -86,6 +88,8 @@ EX_MARK = b"roof-only"
 #: unit needs moves of its own there: they mark the units the window is to finish
 WORDS = ("testudo2", "testudo3", "testudoside")
 OLD_WORDS = ("testudo", "testudo_wall")
+#: the line for how close the men stand while formed, on an M2EX that closes the ranks only then; an older one stops at it
+CLOSE_LINE = "testudo_spacing"
 
 #: the action a clip is played for
 SLOTS = {
@@ -144,6 +148,11 @@ def reads_words(mod) -> bool:
     return _ex(mod)[2]
 
 
+def closes_ranks(mod) -> bool:
+    """Whether the M2EX beside this mod reads :data:`CLOSE_LINE`."""
+    return _ex(mod)[3]
+
+
 def _ex_exes(mod) -> List[Path]:
     try:
         return [p for p in scriptcompat.game_root(mod).glob("*.exe") if "m2ex" in p.name.lower()]
@@ -151,16 +160,16 @@ def _ex_exes(mod) -> List[Path]:
         return []
 
 
-def _ex(mod) -> Tuple[str, List[str], bool]:
-    """:func:`ex_engine`, which of ``RULES`` it reads, and whether :data:`WORDS`."""
+def _ex(mod) -> Tuple[str, List[str], bool, bool]:
+    """:func:`ex_engine`, which of ``RULES`` it reads, and whether :data:`WORDS` and :data:`CLOSE_LINE`."""
     for p in sorted(_ex_exes(mod), key=lambda q: "testudo" not in q.name.lower()):
         try:
             blob = p.read_bytes()
         except OSError:
             continue
         if EX_MARK in blob:
-            return p.name, [k for k in RULES["ex"] if k.replace("_", "-").encode() in blob], WORDS[-1].encode() in blob
-    return "", [], False
+            return p.name, [k for k in RULES["ex"] if k.replace("_", "-").encode() in blob], WORDS[-1].encode() in blob, CLOSE_LINE.encode() in blob
+    return "", [], False, False
 
 
 def plugin(mod) -> Optional[Path]:
@@ -335,7 +344,7 @@ def overview(mod) -> dict:
         models = mod.modeldb.by_name()
     except (OSError, ValueError):
         models = None
-    ex, _reads, by_word = _ex(mod)
+    ex, _reads, by_word, _closes = _ex(mod)
     try:
         words = mod.loc
     except (OSError, ValueError):
@@ -636,10 +645,20 @@ def _field(raw: str, key: str) -> str:
     return m.group(1).strip() if m else ""
 
 
-def _entry_for(unit, mode: str, names: Dict[str, str], spacing: Tuple[float, float]) -> Tuple[str, List[str], str]:
+def _apart(unit) -> List[str]:
+    """How far apart his men stand until they form: as the unit file has it. One
+    given a testudo when that closed his ranks for good gets half the loose
+    ones, as nearly every unit has it, and a metre at least."""
+    f = _numbers(_field(unit.raw, "formation"))
+    if _has(unit) and 0 < float(f[1]) <= 0.62 and not _field(unit.raw, CLOSE_LINE):
+        return [f"{min(float(x), max(1, float(x) / 2)):g}" for x in f[2:4]]
+    return f[:2]
+
+
+def _entry_for(unit, mode: str, names: Dict[str, str], spacing: Tuple[float, float], closes: bool = False) -> Tuple[str, List[str], str]:
     """The unit's entry changed, what is lost by it, and its second entry
-    (:data:`OWN`), or ""."""
-    raw, notes = unit.raw, []
+    (:data:`OWN`), or "". ``closes``: M2EX, and :func:`closes_ranks`."""
+    raw, notes = edu_mod.remove_field(unit.raw, CLOSE_LINE), []
     nl = "\r\n" if "\r\n" in raw else "\n"
     s = _numbers(_field(raw, "soldier"))
     s[0] = names[s[0].lower()]
@@ -659,11 +678,10 @@ def _entry_for(unit, mode: str, names: Dict[str, str], spacing: Tuple[float, flo
     wall = mode in OWN + SHIELDS
     tail = f[2:4] + [str(max(4, int(float(f[4])))), "square"]
     tight = [f"{spacing[0]:g}", f"{spacing[1]:g}"]
-    apart = f[:2]                       # his own, until he is formed: a Shield Wall has its own ranks, 0.6 apart
-    if _has(unit) and 0 < float(f[1]) <= 0.62:
-        # given a testudo when that closed his ranks for good: half the loose ones, as nearly every unit has it, and a metre at least
-        apart = [f"{min(float(x), max(1, float(x) / 2)):g}" for x in f[2:4]]
-    raw = edu_mod.set_field(raw, "formation", ", ".join((apart if wall else tight) + tail + ["shield_wall" if wall else "phalanx"]))
+    apart = _apart(unit)                # his own, until he is formed: a Shield Wall has its own ranks, 0.6 apart
+    raw = edu_mod.set_field(raw, "formation", ", ".join((apart if wall or closes else tight) + tail + ["shield_wall" if wall else "phalanx"]))
+    if closes:
+        raw = edu_mod.add_field(raw, CLOSE_LINE, ", ".join(tight))
     second = ""
     if mode in OWN:
         second = edu_mod.add_attribute(raw, "no_custom")
@@ -916,6 +934,7 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
     p = animkit.KitPlan(mod=mod)
     new_entries, blocks, seconds, skeletons = [], {}, [], []
     now = rules_now(mod)[mode] if mode in OWN else {}
+    closes = mode == "ex" and closes_ranks(mod)
     for u in picked:
         made = Made(mod, packs, u, shape_of(opt, u.type)[0], opt["body"], opt["sides"])
         name = _free(f"MTW2_Testudo_{_slug(u.type)}", skels_taken)
@@ -944,7 +963,7 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
                 raw = modeldb.rewrite_entry_paths(raw, {rel: to}, pad=e.first_entry_pad)
                 p.extra_files.append((to.replace("\\", "/"), blob))
             new_entries.append(modeldb.parse_entry_text(raw))
-        block, notes, second = _entry_for(u, mode, renamed, made.spacing)
+        block, notes, second = _entry_for(u, mode, renamed, made.spacing, closes)
         if second:
             second = _clone_stats(second, block, _clone_more(opt, now))
         if mode != "ex":                                     # how many ranks, for whoever reads the unit file next
@@ -990,6 +1009,7 @@ def assign(mod, picks: Dict[str, dict], opt: dict) -> scriptcompat.Plan:
     if not _ex(mod)[2]:
         raise TestudoError(_i18n.msg("eng.testudo.no_words", "the M2EX in this game folder does not read testudo2, testudo3 and testudoside"))
     by, new = {u.type: u for u in mod.edu.units}, {}
+    closes = closes_ranks(mod)
     for name, pick in picks.items():
         u, ranks = by.get(name), pick.get("ranks")
         if u is None:
@@ -1003,7 +1023,7 @@ def assign(mod, picks: Dict[str, dict], opt: dict) -> scriptcompat.Plan:
         if "testudo" in (a.lower() for a in was):       # the older word needed the Spear Wall beside it, these do not
             f = [x for x in _numbers(_field(raw, "formation")) if x.lower() != "phalanx"]
             raw = edu_mod.set_field(raw, "formation", ", ".join(f))
-        new[name] = raw
+        new[name] = _ranks(raw, u, bool(ranks), closes)
     if not new:
         raise TestudoError(_i18n.msg("eng.testudo.pick_units", "pick at least one unit"))
     p = scriptcompat.Plan(mod)
@@ -1018,6 +1038,23 @@ def assign(mod, picks: Dict[str, dict], opt: dict) -> scriptcompat.Plan:
     for path, blob in _script(mod, "ex", {}, {}, p.notes):
         put(path, blob)
     return p
+
+
+def _ranks(raw: str, unit, formed: bool, closes: bool) -> str:
+    """``raw`` with the distances of a ``unit`` whose close ones the file holds,
+    from :data:`CLOSE_LINE` or an older testudo: beside his own where the engine
+    tells the two apart, in their place where it does not, and gone with the
+    testudo. One with none stays as he is: the engine has its own for him."""
+    f, own, line = _numbers(_field(raw, "formation")), _apart(unit), _field(unit.raw, CLOSE_LINE)
+    close = _numbers(line) if line else f[:2]
+    if not line and own == close:
+        return raw
+    if not (formed and closes):
+        raw = edu_mod.remove_field(raw, CLOSE_LINE)
+    elif not line:
+        raw = edu_mod.add_field(raw, CLOSE_LINE, ", ".join(close))
+    want = close if formed and not closes else own
+    return raw if f[:2] == want else edu_mod.set_field(raw, "formation", ", ".join(want + f[2:]))
 
 
 def _edu_bytes(mod, text: str) -> bytes:

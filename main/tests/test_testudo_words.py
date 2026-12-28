@@ -9,7 +9,11 @@ A made-up mod, no game needed.
 2. A unit with the older "testudo": read as two ranks with side shields, and
    its Spear Wall goes with it when it is taken away.
 3. M2TWEOP cannot make one of the words alone: they mark a unit for the window.
-4. What the mod runs on.
+4. An engine that closes the ranks only while formed (its exe has the word
+   testudo_spacing): one whose ranks an older testudo closed for good gets his
+   own back and keeps the close ones beside them; an older engine is never
+   given that line, as it would stop at it.
+5. What the mod runs on.
 """
 import hashlib
 import sys
@@ -130,7 +134,40 @@ o = testudo.overview(Mod(eop))
 row = {r["type"]: r for r in o["units"]}
 check(f"marked {row['Hand']['marked']}, and it has none yet", row["Hand"]["marked"] == 3 and row["Hand"]["now"] is None and not row["Hand"]["has"] and not row["Plain"]["marked"])
 
-print("\n4) what the mod runs on")
+print("\n4) close only while formed")
+
+
+def far(raw):
+    return testudo._field(raw, "formation").split(", ")[:2], testudo._field(raw, "testudo_spacing")
+
+
+def closed(engine):
+    """Three with ranks closed for good, and Hand as he is."""
+    _g, r = small(engine)
+    p = r / "data" / "export_descr_unit.txt"
+    t = p.read_bytes().decode("latin-1")
+    p.write_bytes((t + unit("Shut", ", testudo", ", phalanx").replace("1.2, 1.2, 2, 2", "0.87, 0.62, 2, 2").replace("\n", "\r\n")
+                   + unit("Known", ", testudo2").replace("4, square\n", "4, square\ntestudo_spacing  0.8, 0.5\n").replace("\n", "\r\n")).encode("latin-1"))
+    return r
+
+
+root = closed(READS + b" testudo_spacing")
+was = raws(root)
+write(root, {"Shut": {"ranks": 3, "sides": False}, "Known": {"ranks": 3, "sides": True}, "Plain": {"ranks": 2, "sides": False}})
+now = raws(root)
+check(f"his own ranks again, the close ones beside them {far(now['Shut'])}", far(now["Shut"]) == (["1", "1"], "0.87, 0.62"))
+check("the line stands right under the formation", "square\r\ntestudo_spacing" in (root / "data" / "export_descr_unit.txt").read_bytes().decode("latin-1"))
+check(f"one who has it keeps it {far(now['Known'])}", far(now["Known"]) == (["1.2", "1.2"], "0.8, 0.5") and now["Known"] == was["Known"].replace("testudo2", "testudo3, testudoside"))
+check("one never closed needs none", far(now["Plain"]) == (["1.2", "1.2"], "") and now["Plain"].replace(", testudo2", "") == was["Plain"])
+write(root, {n: {"ranks": 0, "sides": False} for n in ("Shut", "Known")})
+now = raws(root)
+check(f"taken away: his own ranks, and no line {far(now['Shut'])}, {far(now['Known'])}", far(now["Shut"]) == (["1", "1"], "") and far(now["Known"]) == (["1.2", "1.2"], ""))
+root = closed(READS)
+write(root, {"Shut": {"ranks": 3, "sides": False}, "Known": {"ranks": 3, "sides": False}})
+now = raws(root)
+check(f"an older engine: closed for good, and never the line {far(now['Shut'])}, {far(now['Known'])}", far(now["Shut"]) == (["0.87", "0.62"], "") and far(now["Known"]) == (["0.8", "0.5"], ""))
+
+print("\n5) what the mod runs on")
 _g, bare = small()
 _g, older = small(b"MZ combat-balancing/testudo/roof-only/top")
 _g, stock = small(b"MZ an ordinary M2EX")
