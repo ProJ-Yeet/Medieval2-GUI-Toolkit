@@ -427,8 +427,7 @@ function edRecAddRender(){
           <label>${qm(POOL_HELP.initial,POOL_LABEL.initial)}${POOL_LABEL.initial}${
             numBox('data-ern="initial"',p.nums.initial,'pool')}</label>
           <label>${qm(POOL_HELP.per_turn,POOL_LABEL.per_turn)}${POOL_LABEL.per_turn}${
-            numBox('data-ern="per_turn"',p.nums.per_turn,'turns',
-              `<span class="turns">= ${esc(poolTurns(p.nums.per_turn))}</span>`)}</label>
+            numBox('data-ern="per_turn"',p.nums.per_turn,'turns')}</label>
           <label>${qm(POOL_HELP.maximum,POOL_LABEL.maximum)}${POOL_LABEL.maximum}${
             numBox('data-ern="maximum"',p.nums.maximum,'pool')}</label>
           <label>${qm(POOL_HELP.experience,POOL_LABEL.experience)}${POOL_SHORT.experience}${

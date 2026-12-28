@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 
-from .. import buildings, cleaner, config, edbimport, i18n as _i18n
+from .. import bldreach, buildings, cleaner, config, edbimport, i18n as _i18n
 from ..logutil import log
 from ..mod import ModDataError
 from ..payloads import _building_payload, _log_summary
@@ -15,7 +15,8 @@ class BuildingsRoutes:
 
     @get(
         "/api/buildings", "/api/building", "/api/buildings/checks",
-        "/api/buildings/unit", "/api/buildings/variants")
+        "/api/buildings/unit", "/api/buildings/variants",
+        "/api/buildings/affected", "/api/buildings/discounts")
     def _get_buildings(self, u, q):
         name = (q.get("mod") or [None])[0]
         if not name or name not in self.registry.names():
@@ -28,6 +29,20 @@ class BuildingsRoutes:
         if u.path == "/api/buildings/checks":
             try:
                 return self._json(buildings.checks(mod, (q.get("line") or [""])[0]))
+            except KeyError as e:
+                return self._err(404, f"no building line {e}")
+        if u.path == "/api/buildings/affected":
+            # the units a bonus goes to, and why the others get nothing
+            try:
+                value = int(float((q.get("value") or ["1"])[0] or 0))
+                return self._json(bldreach.affected(mod, (q.get("cap") or [""])[0], culture, value))
+            except ValueError as e:
+                return self._err(400, str(e))
+        if u.path == "/api/buildings/discounts":
+            # what every building of the mod takes off a price or a build time
+            try:
+                return self._json(bldreach.discounts(mod, (q.get("line") or [""])[0],
+                                                     lambda n: buildings._label(mod, n, "", culture)))
             except KeyError as e:
                 return self._err(404, f"no building line {e}")
         if u.path == "/api/buildings/unit":

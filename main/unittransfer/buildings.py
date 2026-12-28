@@ -70,7 +70,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from . import (rome, config, edbvocab, edu as edu_mod, eop, localization,
+from . import (bldreach, rome, config, edbvocab, edu as edu_mod, eop, localization,
                minorfiles, modeldb as modeldb_mod, stringsbin)
 from .logutil import counted, file_op, fingerprint, log
 from . import i18n as _i18n
@@ -3773,6 +3773,7 @@ def _units_index(mod) -> Dict[str, dict]:
             "kind": u.kind(),
             "class": u.class_type,
             "category": u.category,
+            "cost": bldreach.cost_of(u),
             "ownership": list(u.ownership),
             "mercenary": u.mercenary_unit,
             "eop": u.is_eop,
@@ -4779,6 +4780,7 @@ def overview(mod, culture: str = "") -> dict:
         "capabilities": [{"keyword": k, "help": v, "bonus": k in BONUS_CAPS,
                           "group": CAP_META.get(k, ("Other", ""))[0],
                           "range": CAP_META.get(k, ("Other", ""))[1],
+                          "units": k in bldreach.CAPS,
                           "no_effect": v.startswith("No effect -")}
                          for k, v in sorted(CAP_HELP.items())],
         "capability_groups": list(CAP_GROUPS),

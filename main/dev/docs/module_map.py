@@ -34,7 +34,7 @@ AREAS = {
     "Pictures": "icons images cards cardart cardpreset artbrowse artrecolour bannermaker banners emblem menusheets",
     "Factions": "factions factionaudit factionbring factionclone factionsites characters charmodels culturechange "
         "heroabilities radar",
-    "Buildings and settlements": "buildings edbimport edbvocab walls boilingoil settlemech settlemodel settlestretch stretchjob",
+    "Buildings and settlements": "buildings bldreach edbimport edbvocab walls boilingoil settlemech settlemodel settlestretch stretchjob",
     "Traits, guilds, sounds and rules": "traits ancillaries guilds triggers winconds areaeffects vegtext voices "
         "sounds soundbanks soundscripts rebelpools mercpools",
     "Campaign map": "campmap campaint mapbundle mapcheck mapdraw mapfe mapgen maphelpers mapnew mapnewreal "

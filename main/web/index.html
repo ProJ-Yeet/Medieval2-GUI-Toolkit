@@ -2803,6 +2803,13 @@ body.rome label:has([data-bpb]),body.rome [data-turns]{display:none!important}
   /* "= 15 turns": what a recruit rate of 0.066667 actually means */
   .turns{flex:0 0 auto;font-size:10.5px;color:var(--dim);white-space:nowrap;
     text-transform:none;letter-spacing:0}
+  .numwrap .turns .turnsin{width:38px;padding:2px 4px;font-size:11px;text-align:right;flex:none}
+  .boff{flex-wrap:wrap} .boff select{flex:1 1 200px} .boff label{display:flex;align-items:center;gap:5px;font-size:12px}
+  .boff .numwrap{flex:0 0 auto} .boff .numwrap>input{flex:none;width:64px}
+  .bldside{padding:12px 6px 0 0;min-width:0;position:sticky;top:0;align-self:start;max-height:calc(64vh / var(--uiz));overflow:auto} .bldside .viewtoggle{flex-wrap:wrap;margin:6px 0}
+  .cvsplit:not(.off) .poolrow .prtop{flex-wrap:wrap}
+  .bldreach{display:flex;gap:8px;align-items:center;padding:5px 2px;border-bottom:1px solid var(--edge)}
+  .bldreach img{width:34px;height:44px;object-fit:contain;flex:none} .bldreach .who{flex:1;min-width:0} .bldreach .ut{font-size:11px;color:var(--dim)}
   /* stat + capability rows */
   .brow{display:flex;gap:8px;align-items:center;margin:5px 0}
   .brow>.k{flex:0 0 128px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--dim);text-align:right}
@@ -4668,6 +4675,7 @@ body.look-editing :is(button,label,legend,h1,h2,h3,.trsechead,.mftab):hover{outl
 <script src="js/mixedunit.js"></script>
 <script src="js/buildings.js"></script>
 <script src="js/edrecruit.js"></script>
+<script src="js/bldreach.js"></script>
 <script src="js/traits.js"></script>
 <script src="js/ancillaries.js"></script>
 <script src="js/guilds.js"></script>

@@ -400,7 +400,7 @@ The building editor and importing buildings from another mod.
 
 | | Address | |
 |---|---|---|
-| GET | `/api/buildings`<br>`/api/building`<br>`/api/buildings/checks`<br>`/api/buildings/unit`<br>`/api/buildings/variants` |  |
+| GET | `/api/buildings`<br>`/api/building`<br>`/api/buildings/checks`<br>`/api/buildings/unit`<br>`/api/buildings/variants`<br>`/api/buildings/affected`<br>`/api/buildings/discounts` |  |
 | GET | `/api/edbimport/lines` | 76 |
 | POST | `/api/edbimport/plan`<br>`/api/edbimport/apply` |  |
 | POST | `/api/buildings/plan` |  |

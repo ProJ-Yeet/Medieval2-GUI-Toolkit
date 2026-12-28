@@ -15,6 +15,19 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-28: four suggestions for the building editor
+
+By hyruleanknight on Discord, all in `bldreach.py` and `bldreach.js`:
+
+- **Recruit time in turns**: a box beside every replenish rate (`turnsBox` in `numBox`), 15 for 0.066667.
+- **A price after a discount**: a level of the mod that gives one is picked, or the percentages typed, and then what the player is to
+  pay and wait. A discount is by material and by class, added up; the cost is rounded down and so are the turns taken off, so the way
+  back is the lowest cost and the longest time that come to the figure typed. Percentages 0 to 99 are tried both ways in the tests.
+- **Another building beside this one**: to read, with this one's figures where they differ, and *Edit this one* to change places. It
+  takes the text pane's column, so one closes the other.
+- **Units affected**: which units of the culture a unit bonus goes to, and for the rest the reason. The bonus is the
+  settlement's, whichever building trains the unit. The rebels are left out: they share a culture and own nearly every unit.
+
 ## 2026-12-28: AGO's shields, and one arm pasted
 
 Report #26 ("Can't detect shield stat in AGO") was the testudo's preview refusing men who carry a shield: "the unit's model has

@@ -19,6 +19,8 @@ this file under 100 lines.
   preview says so quietly. Not seen in the game.
 - Keyframe editor: *Paste only: Right arm* (149r). The copied pose is kept when another action is opened.
 - The server's log says why a request was refused, not only its number.
+- Building editor, four suggestions by hyruleanknight: a recruit rate typed as turns, a price typed as it is after a
+  discount, another building read beside this one, and the units a bonus goes to with why the others get nothing.
 
 ## Phase status
 | Phase | Status | Note |

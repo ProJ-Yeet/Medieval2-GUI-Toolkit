@@ -229,6 +229,7 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 | Module | |
 |---|---|
 | `buildings.py` | Parser + surgical editor for `data/export_descr_buildings.txt` (the EDB) |
+| `bldreach.py` | What a building's bonuses reach: the units a unit bonus goes to, and what a construction discount takes off a building (hyruleanknight, Discord, 2026-12-28) |
 | `edbimport.py` | A building tree brought in from another mod (Phase 76) |
 | `edbvocab.py` | What a `requires` clause in the EDB is allowed to name |
 | `walls.py` | `descr_walls.txt` - a settlement's walls, gates and towers in battle (Phase 68) |
@@ -360,6 +361,7 @@ Plain scripts sharing one global scope, loaded in the order `web/index.html` lis
 | `armview.js` | Armory Studio, the viewport - Phase 95g (armory.js draws, armobj.js picks) |
 | `artbrowse.js` | 96f: every picture in the mod, kind by kind |
 | `battleflags.js` | Battle banners: descr_banners_new.xml |
+| `bldreach.js` | the building editor's helpers around one line (hyruleanknight, Discord, 2026-12-28): a price typed as it is after a discount, the units a bonus goes to, and another ... |
 | `bmdb.js` | BMDB + Sprites Editor mode: the whole battle_models.modeldb as a list |
 | `boot.js` | start the app |
 | `builder.js` | Guided, draft-only designer using the Phase 103 calculator |

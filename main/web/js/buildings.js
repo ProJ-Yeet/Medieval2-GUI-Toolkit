@@ -43,12 +43,17 @@ const POOL_HELP={
    there gives 1/14 = 0.071429, still "the number goes up". */
 const numFmt=n=>String(+(+n).toFixed(6));
 function numBox(attrs,value,step,after){
+  if(step==='turns')after=turnsBox(value);
   return `<span class="numwrap"><input ${attrs} data-step="${esc(step)}"
       value="${esc(value)}" inputmode="decimal">
     <span class="spin"><button type="button" tabindex="-1" data-bump="1" title="${ttA('buildings.increase')}">▲</button
       ><button type="button" tabindex="-1" data-bump="-1" title="${ttA('buildings.decrease')}">▼</button></span>
     ${after||''}</span>`;
 }
+/* A recruit rate as the turns one unit takes, to be typed: 15 in this box is
+   0.066667 in the one beside it (hyruleanknight, Discord, 2026-12-28). */
+const turnsOf=v=>{ const n=parseFloat(v); return isFinite(n)&&n>0?numFmt((1/n).toFixed(1)):''; };
+const turnsBox=v=>`<span class="turns">= ${tt('buildings.turns_box',{box:`<input class="turnsin" data-turnsin value="${turnsOf(v)}" inputmode="decimal" title="${ttA('buildings.turns_box_title')}">`})}</span>`;
 // Turns per unit, for a recruit pool's points-per-turn. 0 or nonsense = never.
 function poolTurns(v){
   const n=parseFloat(v);
@@ -81,12 +86,12 @@ function numBump(inp,dir){
   inp.value=numFmt(next);
   inp.dispatchEvent(new Event('input',{bubbles:true}));
 }
-// Wire every ▲▼ under `root`, and keep any "= 15 turns" readout beside a rate
-// box in step with what is typed into it.
+// Wire every ▲▼ under `root`, and keep a rate box and the turns beside it in
+// step, whichever of the two is typed into.
 function wireNumBoxes(root){
   root.querySelectorAll('.numwrap').forEach(w=>{
     const inp=w.querySelector('input'); if(!inp)return;
-    const turns=w.querySelector('.turns');
+    const turns=w.querySelector('[data-turnsin]');
     w.querySelectorAll('[data-bump]').forEach(btn=>{
       btn.onclick=e=>{e.preventDefault();numBump(inp,+btn.dataset.bump);};
     });
@@ -97,7 +102,13 @@ function wireNumBoxes(root){
       if(!dir)return;
       e.preventDefault(); numBump(inp,dir);
     });
-    if(turns)inp.addEventListener('input',()=>{turns.textContent='= '+poolTurns(inp.value);});
+    if(turns){
+      inp.addEventListener('input',()=>{ if(turns!==document.activeElement)turns.value=turnsOf(inp.value); });
+      turns.oninput=()=>{
+        const t=parseFloat(turns.value); if(!(t>0))return;
+        inp.value=numFmt(1/Math.max(1,t)); inp.dispatchEvent(new Event('input',{bubbles:true}));
+      };
+    }
   });
 }
 
@@ -532,7 +543,7 @@ function bldCvToggleHtml(){
    owns the text is only put away (`cvKept`), saves keep going through it, and
    showing the pane again brings the same one back, redrawn from the boxes. */
 async function bldCvToggle(){
-  const b=state.bld;
+  const b=state.bld; b.side=null;       // one column beside the boxes, the text or a building
   if(b.cv){
     if(b.cv.owns)b.cvKept=b.cv; else cvDrop(b.cv);
     b.cv=null; state.settings.code_view=false;
@@ -687,6 +698,7 @@ function renderBuildingEditor(){
           >${tt('buildings.no_title',{key:esc(`{${d.name}_name}`)})}</div>
         <div class="count"><code>${esc(d.name)}</code> ${ttN('buildings.settlement_levels',d.levels.length,{settlement:romeMod()?'':esc(BLD_SETTLE_LABEL[d.settlement]||d.settlement),convert_to:d.convert_to?` ${tt('buildings.converts_to_name',{name:esc(d.convert_to)})}`:'',religion:d.religion?` ${tt('buildings.religion_name',{name:esc(d.religion)})}`:''}).replace('·  ·','·')}</div>
         <div class="count">${tt('buildings.defined_in_data_export_descr_buildings',{plugins:d.plugins.length?tt('buildings.plugin_s',{plugins_n:d.plugins.length,x:esc(d.plugins.map(p=>p.name).join(', '))}):''})}</div></div>
+      <button class="vcbtn ${b.side?'on':''}" onclick="bldSideOpen()" title="${ttA('bldreach.side_title')}">${b.side?tt('bldreach.side_close'):tt('bldreach.side')}</button>
       <span id="bldVarBtn">${bldVarBtnHtml()}</span>
     </div>
     <div class="lvstrip">${d.levels.map((l,i)=>`
@@ -699,9 +711,9 @@ function renderBuildingEditor(){
         <button onclick="bldTierOpen()" title="${ttA('buildings.tier_add_help')}">${tt('buildings.tier_add')}</button>
         <button class="danger" onclick="bldTierDropOpen()" ${d.levels.length<2?'disabled':''}
           title="${ttA('buildings.tier_remove_help')}">${tt('buildings.tier_remove')}</button></div></div>
-    <div class="cvsplit${b.cv?'':' off'}" style="padding:0 14px">
+    <div class="cvsplit${b.cv||b.side?'':' off'}" style="padding:0 14px">
       <div id="bldGui"><div class="mbody" id="bldBody" style="padding:0"></div></div>
-      ${b.cv?`<div id="bldCodeCol" style="padding-top:12px">${cvHtml(b.cv)}</div>`:''}
+      ${b.cv?`<div id="bldCodeCol" style="padding-top:12px">${cvHtml(b.cv)}</div>`:b.side?bldSideHtml():''}
     </div>
     <div class="foot">
       <span class="count" id="bldDirtyNote"></span>
@@ -752,7 +764,7 @@ function bldPickLevel(i){
 function bldClose(){
   if(bldDirty()&&!confirm(tt('buildings.close_without_saving_your_building_changes')))return;
   cvDrop(state.bld.cv); state.bld.cv=null; cvDrop(state.bld.cvKept); state.bld.cvKept=null;
-  state.bld.line=null; state.bld.d=null; state.bld.work=null;
+  state.bld.line=null; state.bld.d=null; state.bld.work=null; state.bld.side=null;
   closeModal();
 }
 function bldRenderBody(lv,orig){
@@ -811,6 +823,7 @@ function bldRenderBody(lv,orig){
 
     <div class="bsec"><h4>${tt('buildings.stats')}</h4>
       <div class="brow">${tt('buildings.cost_turns_to_build',{x:qm(tt('buildings.what_the_settlement_pays_to_put'),tt('common.cost')),x2:numBox('data-scalar="cost"',lv.scalars.cost||'','100'),x3:qm(tt('buildings.how_many_turns_construction_takes_once'),tt('buildings.turns_to_build')),x4:numBox('data-scalar="construction"',lv.scalars.construction||'','1')})}</div>
+      <div class="brow boff" id="bldOff">${bldOffHtml(lv)}</div>
       <div class="brow">${tt('buildings.material_convert_to',{qm:qm(tt('buildings.which_building_model_the_settlement_shows'),tt('buildings.material')),x:sel('material',ov.materials,lv.scalars.material||'','(unset)'),qm2:qm(tt('buildings.index_0_based_of_the_level'),tt('buildings.convert_to')),x2:numBox('data-scalar="convert_to"',lv.scalars.convert_to||'','1')})}</div>
       <div class="brow">${tt('buildings.settlement_min_max',{qm:qm(tt('buildings.the_smallest_settlement_size_that_may'),tt('buildings.settlement_min')),x:sel('settlement_min',ov.settlement_levels,lv.scalars.settlement_min||'','(unset)'),qm2:qm(tt('buildings.the_largest_settlement_size_that_may'),tt('buildings.settlement_max')),x2:sel('settlement_max',ov.settlement_levels,lv.scalars.settlement_max||'','(none)')})}</div>
       <div class="brow"><span class="k">${tt('buildings.buildable_in',{qm:qm(tt('buildings.whether_this_level_belongs_to_cities'),tt('buildings.buildable_in_2'))})}</span>
@@ -1178,13 +1191,12 @@ function bldPoolRow(c){
       ${bldPickBox(c,i)}
       <img loading="lazy" onerror="iconRetry(this)" src="${iconUrl(state.src,c.pool.unit)}" alt="">
       <div class="who"><div class="un" title="${esc(c.pool.unit)}">${esc(info&&!missing?info.name:c.pool.unit)}</div>
-        <div class="ut">${missing?`<span class="w-bad">${tt('buildings.not_in_this_mods_edu')}</span>`:esc(c.pool.unit)}</div></div>
+        <div class="ut">${missing?`<span class="w-bad">${tt('buildings.not_in_this_mods_edu')}</span>`:esc(c.pool.unit)+(info.cost?` · ${tt('bldreach.unit_cost',{n:info.cost})}`:'')}</div></div>
       <div class="nums">
         <label>${qm(POOL_HELP.initial,POOL_LABEL.initial)}${POOL_LABEL.initial}${
           numBox('data-pool="initial"',c.pool.initial,'pool')}</label>
         <label>${qm(POOL_HELP.per_turn,POOL_LABEL.per_turn)}${POOL_LABEL.per_turn}${
-          numBox('data-pool="per_turn"',c.pool.per_turn,'turns',
-          `<span class="turns">= ${esc(poolTurns(c.pool.per_turn))}</span>`)}</label>
+          numBox('data-pool="per_turn"',c.pool.per_turn,'turns')}</label>
         <label>${qm(POOL_HELP.maximum,POOL_LABEL.maximum)}${POOL_LABEL.maximum}${
           numBox('data-pool="maximum"',c.pool.maximum,'pool')}</label>
         <label>${qm(POOL_HELP.experience,POOL_LABEL.experience)}${POOL_SHORT.experience}${
@@ -1237,7 +1249,6 @@ function bldPoolCard(c){
       <label>${qm(POOL_HELP.experience,POOL_LABEL.experience)}${POOL_SHORT.experience}${
         numBox('data-pool="experience"',c.pool.experience,'1')}</label>
     </div>
-    <div class="turns" data-turns style="text-align:center">${tt('buildings.a_unit',{x:esc(poolTurns(c.pool.per_turn))})}</div>
     <div class="clausebar"><div class="sum">${bldClauseSummary(c.conds)}</div>${bldCopyBtn(i)}</div>
     <div class="acts">
       <button onclick="bldEditClause('cap',${i})">${tt('buildings.requires_3')}</button>
@@ -1679,6 +1690,7 @@ function bldCapRow(c){
     </div>
     ${(m=>m?`<span class="badge" title="${esc(m.help)}">${esc(m.text)}</span>`:'')(bldCapMark(c.keyword))}
     ${c.faction?`<span class="badge">${tt('common.faction_2')}</span>`:''}
+    ${bldReachBtn(c,i)}
     <button class="x" title="${ttA('buildings.add_a_capability_directly_under_this')}" onclick="bldInsertBelow(${i})">＋</button>
     <button class="x ${c.del?'':'danger'}" onclick="bldToggleDel(${i})">${c.del?'↺':'🗑'}</button>
     </div>`;
@@ -1910,7 +1922,7 @@ function bldWire(){
     el.oninput=el.onchange=()=>{
       const v=el.value.trim();
       if(v)lv.scalars[key]=v; else delete lv.scalars[key];
-      mark(el,v!==(orig.scalars[key]||'')); bldDirtyNote();};
+      mark(el,v!==(orig.scalars[key]||'')); bldOffSync(); bldDirtyNote();};
   });
   const st=body.querySelector('[data-settlement]');
   mark(st,st.value!==orig.settlement);
@@ -1945,9 +1957,6 @@ function bldWire(){
       const diff=()=>!was||el.value.trim()!==orig();
       mark(el,diff());
       el.oninput=()=>{c.pool[k]=el.value.trim();
-        // the grid card keeps its "a unit every N turns" line under the boxes
-        if(k==='per_turn')row.querySelectorAll('[data-turns]')
-          .forEach(t=>{t.textContent=tt('buildings.a_unit',{x:poolTurns(el.value)});});
         mark(el,diff()); rowMark(); bldDirtyNote();};});
     const kw=row.querySelector('[data-kw]');
     if(kw){ mark(kw,!was||kw.value!==was.keyword);
@@ -1962,7 +1971,7 @@ function bldWire(){
       val.oninput=()=>{bldCapEdit(()=>{c.value=val.value.trim();},true);mark(val,diff());rowMark();bldDirtyNote();}; }
     rowMark();
   });
-  wireNumBoxes(body);
+  wireNumBoxes(body); bldOffWire(); bldOffLoad();
   bldWireOrder();
 }
 function bldDirtyNote(){
@@ -1978,6 +1987,7 @@ function bldDirtyNote(){
     if(chip)chip.classList.toggle('dirty',bldLevelDirty(lvl));
   },120);
   bldCvFollow();
+  if(b.side)bldSidePaint();
 }
 /* Keep the text pane in step with the boxes.
 
@@ -2708,8 +2718,7 @@ function bldAddPoolDialog(){
           <label>${qm(POOL_HELP.initial,POOL_LABEL.initial)}${POOL_LABEL.initial}${
             numBox('data-bp="initial"',b.pick.nums.initial,'pool')}</label>
           <label>${qm(POOL_HELP.per_turn,POOL_LABEL.per_turn)}${POOL_LABEL.per_turn}${
-            numBox('data-bp="per_turn"',b.pick.nums.per_turn,'turns',
-              `<span class="turns">= ${esc(poolTurns(b.pick.nums.per_turn))}</span>`)}</label>
+            numBox('data-bp="per_turn"',b.pick.nums.per_turn,'turns')}</label>
           <label>${qm(POOL_HELP.maximum,POOL_LABEL.maximum)}${POOL_LABEL.maximum}${
             numBox('data-bp="maximum"',b.pick.nums.maximum,'pool')}</label>
           <label>${qm(POOL_HELP.experience,POOL_LABEL.experience)}${POOL_SHORT.experience}${
