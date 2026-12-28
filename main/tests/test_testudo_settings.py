@@ -168,6 +168,15 @@ check("written again: not on top of the last", "stat_mental      15," in unit(ro
 write(root, how="eop_new", missiles={"phalanx_missiles": 9}, rules={**rules, "clone_morale": 0, "clone_cavalry": 0, "clone_fear_foot": 0})
 check("0 takes them out again", testudo._field(unit(root, "Shieldmen Testudo"), "stat_mental") == "9, disciplined, trained"
       and "mount_effect" not in unit(root, "Shieldmen Testudo") and "frighten" not in unit(root, "Shieldmen Testudo"))
+print("  both walls' numbers are the mod's, whichever way is picked")
+opt = testudo.options_of({"how": "eop_new", "missiles": {"phalanx_missiles": 3, "shield_wall_missiles": 12, "sides_top": 5}})
+check(f"the other wall's goes with it when given, M2EX's never {opt['given']}", opt["given"] == {"phalanx_missiles": 3, "shield_wall_missiles": 12})
+check("and is not made up when it is not", testudo.options_of({"how": "eop_new", "missiles": {}})["missiles"] == {"phalanx_missiles": 4})
+m = Mod(root)
+new = testudo._shared_clones(m, ["Archers"], testudo.options_of({"how": "eop_new", "rules": {"clone_morale": 5}}))
+check(f"another unit given one with more morale: those that have one get it too {sorted(new)}", sorted(new) == ["Shieldmen Testudo"] and "stat_mental      14," in new["Shieldmen Testudo"])
+check("not the ones being written anyway, and none when nothing changes", testudo._shared_clones(m, ["Shieldmen"], testudo.options_of({"how": "eop_new", "rules": {"clone_morale": 5}})) == {}
+      and testudo._shared_clones(m, ["Archers"], testudo.options_of({"how": "eop_new"})) == {})
 for r in reversed(config.load_log()):
     transfer.undo(r["id"])
 check("Undo puts every file back", shas(game) == before)

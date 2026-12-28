@@ -728,6 +728,16 @@ def _clone_more(opt: dict, now: Dict[str, dict]) -> Dict[str, int]:
     return {k: opt["rules"].get(k, row["value"]) for k, row in now.items() if k.startswith("clone_")}
 
 
+def _shared_clones(mod, units: List[str], opt: dict) -> Dict[str, str]:
+    """The second entries of the units that have one already, but for ``units``,
+    with what every testudo of the mod shares: {entry: its block}, those that change."""
+    if opt["how"] not in OWN:
+        return {}
+    more = _clone_more(opt, rules_now(mod)[opt["how"]])
+    new = {c.type: (_clone_stats(c.raw, u.raw, more), c.raw) for u, c in _clones(mod) if u.type not in units}
+    return {name: block for name, (block, was) in new.items() if block != was}
+
+
 def _settings_lua(old: str, names: Dict[str, str], numbers: Dict[str, int], rules: Optional[Dict[str, int]] = None) -> str:
     """testudo_settings.lua with these units and numbers added to what it had."""
     have = {a.replace('\\"', '"'): b.replace('\\"', '"')
@@ -867,7 +877,8 @@ def options_of(body: dict) -> dict:
     skeleton = skeleton if skeleton in BODIES else "auto"
     numbers = dict(MISSILES.get(mode, {}))
     given = body.get("missiles") if isinstance(body.get("missiles"), dict) else {}
-    for k in numbers:
+    # a mod can have both walls in use, and each number is the mod's: the other wall's goes along when given
+    for k in [*numbers, *(w[2] for w in WALLS.values() if mode in OWN + SHIELDS and w[2] not in numbers)]:
         if given.get(k) in (None, ""):
             continue
         try:
@@ -974,6 +985,7 @@ def plan(mod, units: List[str], opt: dict) -> animkit.KitPlan:
         p.notes += notes
         if made.base != made.own:
             p.notes.append(_i18n.msg("eng.testudo.other_body", "{unit}: on {base}'s bones in place of {own}'s", unit=u.type, base=made.base, own=made.own))
+    blocks.update(_shared_clones(mod, units, opt))
     count = sum(u.type not in gone for u in mod.edu.units) + len(seconds)
     if len(mod.edu.units) <= educeil.MAX_UNITS < count:
         p.notes.append(_i18n.msg("eng.testudo.too_many_units", "the unit file will have {n} units, over the {most} plain Medieval II reads; M2TWEOP and M2EX take more", n=count, most=educeil.MAX_UNITS))
@@ -1084,12 +1096,9 @@ def settings(mod, opt: dict) -> scriptcompat.Plan:
         return p
     for path, blob in _script(mod, mode, {}, numbers, p.notes, opt["rules"]):
         put(path, blob)
-    pairs = _clones(mod) if mode in OWN else []
-    if pairs:
-        more = _clone_more(opt, rules_now(mod)[mode])
-        new = {c.type: _clone_stats(c.raw, u.raw, more) for u, c in pairs}
-        if any(new[c.type] != c.raw for _u, c in pairs):
-            put(Path(mod.edu_path), _edu_bytes(mod, mod.edu.preamble + "".join(new.get(u.type, u.raw) for u in mod.edu.units if not u.is_eop)))
+    new = _shared_clones(mod, [], opt)
+    if new:
+        put(Path(mod.edu_path), _edu_bytes(mod, mod.edu.preamble + "".join(new.get(u.type, u.raw) for u in mod.edu.units if not u.is_eop)))
     return p
 
 

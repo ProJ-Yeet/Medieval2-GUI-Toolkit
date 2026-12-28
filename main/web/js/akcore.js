@@ -722,6 +722,27 @@ function akKeyPoses(clip, near, most){
   return clip;
 }
 
+/* The frames a part's own motion changes at: a file has a pose on every frame, so its
+   keys are the fewest frames with the rest in a straight line between them, but for
+   .35 radians of a turn or 10 cm. The ends always are. 'all' is every part of the body. */
+function akOwnFrames(clip, src, part){
+  const bones = clip.bones.map((b, i) => i).filter(i => i && !clip.bones[i].locked && (part === 'all' ? !clip.bones[i].weapon : clip.parts[i] === part));
+  const out = new Set(), todo = [[0, src.length - 1]];
+  if(!bones.length || src.length < 2) return [];
+  while(todo.length){
+    const [a, b] = todo.pop();
+    let far = 1, at = 0;
+    out.add(a); out.add(b);
+    for(let f = a + 1; f < b; f++) for(const i of bones){
+      const A = src[a][i], B = src[b][i], x = src[f][i], u = (f - a) / (b - a);
+      const d = Math.max(akAngle(v3aSlerp(A.q, B.q, u), x.q) / .35, akLen(akSub(x.p, A.p.map((v, c) => v + (B.p[c] - v) * u))) / .1);
+      if(d > far){ far = d; at = f; }
+    }
+    if(at) todo.push([a, at], [at, b]);
+  }
+  return [...out].sort((x, y) => x - y);
+}
+
 /* --- whole poses ------------------------------------------------------------------------ */
 
 /* Left for right, across the middle. */

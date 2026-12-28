@@ -21,7 +21,10 @@ this file under 100 lines.
   stands as far apart as its own entry says until it is formed. A mod that has one gets both by giving it to the unit again.
 - Testudo on M2EX: with an engine that closes the ranks only while formed, a unit keeps its own spacing and the close one is
   written beside it (`testudo_spacing`). No released M2EX reads that yet; with the others nothing changes.
+- Testudo: what it is worth and the AI's use of it are set in a box *For the whole mod*, over the units, with both walls'
+  numbers in it (Siu, Discord). Extra morale, the bonus and the fear now go to every testudo of the mod on Install too.
 - Keyframe editor: *Paste only: Right arm* (149r). The copied pose is kept when another action is opened.
+- Keyframe editor: *Original keys* (149s), the action's own keys as hollow marks on the timeline.
 - The server's log says why a request was refused, not only its number.
 - Building editor, four suggestions by hyruleanknight: a recruit rate typed as turns, a price typed as it is after a
   discount, another building read beside this one, and the units a bonus goes to with why the others get nothing.

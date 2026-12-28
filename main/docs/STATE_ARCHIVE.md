@@ -15,6 +15,17 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-28: the testudo's stats are the mod's, and an action's own keys
+
+- **Siu, Discord: "I'll set a unit with 20 arrow resist and then another with 10".** M2TWEOP has one number for each wall and
+  `testudo_settings.lua` held one all along; the window showed it beside the unit picked. It is in a box of its own now
+  (`tdWide`), with the number of each wall in use and what a change does to the units standing in it.
+- The clone's morale, bonus and fear said "for every testudo in the mod" and Install gave them to the units picked alone;
+  `_shared_clones` gives them to the others as well, for Install and Save alike.
+- **Original keys** (149s): a file has a pose on every frame, so `akOwnFrames` finds the fewest frames the rest lie in a
+  straight line between, but for .35 radians or 10 cm. Tighter than that a fast attack is marked on nearly every frame
+  (28 of 33 at .12 radians, 17 now).
+
 ## 2026-12-28: the testudo on M2TWEOP can be left, and stands apart until it is formed
 
 Two reports of Leo on Discord, both true of v2.6.0; tried in battles on a copy of DaC, then in `testudo.lua` and `_entry_for`:

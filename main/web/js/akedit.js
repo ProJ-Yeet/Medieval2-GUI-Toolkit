@@ -31,6 +31,8 @@ let AK_LIB = null;            // the kit's rigs and poses, asked for once
 let AK_PROJ = null;           // the projects kept, by name
 let AK_COPY = null;           // the pose copied, for this action or another one
 let AK_CURVES = false;        // the curves shown under the timeline
+let AK_OWN = true;            // the action's own keys shown on the timeline, behind those made here
+const AK_OWNS = new WeakMap(); // of an action as it was opened: each part's own keys, worked out once
 const AK_HOST = 'akV3';
 const AK_COL = {R: '#ff7766', L: '#58aaff', W: '#c99cff', x: '#e8505a', y: '#7cc24a', z: '#4f8fe8'};
 
@@ -1004,6 +1006,15 @@ const akHitAt = () => AK.clip.hit != null ? AK.clip.hit : akScaled(AK.row.impact
    frame. The action's own go with its frames until one is moved by hand. */
 const akCues = () => AK.clip.cues || (AK.row.events || []).map((e, i) => ({slot: AK.row.slot, i, at: Math.min(AK.clip.n - 1, akScaled(e.start))}));
 const akCueOf = x => (((AK.sk || {}).actions || []).find(r => r.slot === x.slot) || {events: []}).events[x.i];
+/* The opened action's own keys in a row, on the frames of the clip made from theirs;
+   those cut off with the rest of it are left out. */
+function akOwnKeys(part){
+  const src = AK.srcs[0], from = akFrom(AK.clip);
+  if(!AK_OWNS.has(src)) AK_OWNS.set(src, {});
+  const at = AK_OWNS.get(src);
+  at[part] = at[part] || akOwnFrames(AK.clip, src, part);
+  return [...new Set(at[part].map(f => from.findIndex(x => x >= f - 1e-3)).filter(f => f >= 0))];
+}
 function akTimePaint(){
   const el = document.getElementById('akTime'), c = AK.clip;
   if(!el || !c) return;
@@ -1018,6 +1029,7 @@ function akTimePaint(){
     const T = akTrackOf(p), K = T ? c.keys[p] : [], at = p === 'all' ? akFrames(c) : c.keys[p].map(k => k.f), on = f => AK.selKey && AK.selKey.f === f && (AK.selKey.part === p || AK.selKey.part === 'all');
     return `<div class="akrow part${p === 'all' ? ' all' : ''}"><span class="aklab${AK_CURVES && akCurvePart() === p ? ' on' : ''}" onclick="akCurveRow('${p}')" title="${T ? esc(akPartName(p)) + ': ' : ''}${ttA('ak.curve_row')}">${esc(akPartName(p))}</span><div class="aklane" data-part="${p}">${
       K.map((k, i) => k.to < 0 || k.on === false ? '' : `<b class="akspan ${T.kind}" style="left:${akPct(k.f)};width:${akPct((i + 1 < K.length ? K[i + 1].f : n - 1) - k.f)}"></b>`).join('')}${
+      !AK_OWN || T ? '' : akOwnKeys(p).filter(f => !at.includes(f)).map(f => `<i class="akown" data-own="${f}" style="left:${akPct(f)}" title="${ttA('ak.own_key', {f})}"></i>`).join('')}${
       at.map((f, i) => `<i class="akkey${on(f) ? ' on' : ''}${T && (K[i].to < 0 || K[i].on === false) ? ' off' : ''}" data-f="${f}" data-part="${p}" style="left:${akPct(f)}" title="${T ? esc(tt('ak.row_key', {what: akRowSays(K[i]), f})) : ttA('ak.key_title', {f})}"></i>`).join('')}${
       c.loop && at.includes(0) ? `<i class="akkey ghost" style="left:100%"></i>` : ''}</div></div>`;
   };
@@ -1025,6 +1037,7 @@ function akTimePaint(){
       <button onclick="akHop(-1)" title="${ttA('ak.prev_key')}">⏮</button><button class="akplay" onclick="akPlay()">${v3.anim.playing ? tt('v3anim.pause') : tt('v3anim.play')}</button><button onclick="akHop(1)" title="${ttA('ak.next_key')}">⏭</button>
       <button class="primary" onclick="akKeep()" title="${ttA('ak.key_now_title')}">◆ ${tt('ak.key_now')}</button>
       <button class="${AK_CURVES ? 'on' : ''}" onclick="akCurves()" title="${ttA('ak.curves_title')}">∿ ${tt('ak.curves')}</button>
+      <button class="${AK_OWN ? 'on' : ''}" onclick="AK_OWN = !AK_OWN; akTimePaint()" title="${ttA('ak.own_keys_title')}">◇ ${tt('ak.own_keys')}</button>
       <span class="count" id="akClock"></span><span class="akgap"></span>
       <label title="${ttA('ak.loop_title')}"><input type="checkbox" ${c.loop ? 'checked' : ''} onchange="akChange(c => akLoop(c, this.checked))"> ${tt('ak.loop')}</label>
       ${c.mode === 'free' && c.loop ? `<label title="${ttA('ak.ahead_title')}">${tt('ak.ahead')} ${akNum(c.travel[1], 'akChange(c => { c.travel = [c.travel[0], +this.value || 0]; })', .1)}</label>` : ''}
@@ -1121,10 +1134,10 @@ function akTimeDown(e){
   if(lane.dataset.curve) return akCurveDown(e, lane);
   e.preventDefault();
   const box = lane.getBoundingClientRect(), frame = x => Math.max(0, Math.min(AK.clip.n - 1, Math.round((x.clientX - box.left) / box.width * (AK.clip.n - 1))));
-  const mark = e.target.closest('.akcue'), dot = e.target.closest('.akkey:not(.ghost)'), sel = dot ? {f: +dot.dataset.f, part: dot.dataset.part} : null;
+  const mark = e.target.closest('.akcue'), dot = e.target.closest('.akkey:not(.ghost)'), own = e.target.closest('.akown'), sel = dot ? {f: +dot.dataset.f, part: dot.dataset.part} : null;
   if(v3.anim.playing) akPlay();
   if(sel) AK.selKey = sel;
-  akSeek(sel ? sel.f : frame(e));
+  akSeek(sel ? sel.f : own ? +own.dataset.own : frame(e));
   let to = sel && sel.f, put = null;
   const move = x => {
     if(mark){ put = frame(x); mark.style.left = akPct(put); return akSeek(put); }
