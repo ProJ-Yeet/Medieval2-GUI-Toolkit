@@ -41,6 +41,11 @@ every module in [MODULES.md](MODULES.md).
   `gear.held` is what the model calls it. With none, `gear.bare`: the pose is made for an ordinary shield that is in
   `gear.points` and never in the model. M2EX's side shields still need a part called `Shield0` (`other_hand`), which the
   engine shows and hides by that name.
+- `data/testudo/testudo.lua` - **before giving a unit an order from the script.** One that stands takes about 0.3 s to act
+  on it, and the next order wipes it, the player's too; one that comes just after it has set off makes it forget where to.
+  So nothing is asked of a unit until it has been `quiet` for half a second, and the player's press is noted (`want`) and
+  made again until it is done. The distance between the men is read from the entry only as a unit leaves a Shield Wall, which itself is
+  always 0.6: so the own entry keeps the unit's spacing, and `opening` passes it through one on its way out.
 - `testudo.WORDS` - **`testudo2`, `testudo3` and `testudoside` make a testudo on M2EX and only mark a unit on
   M2TWEOP.** `now_of` reads them all, and the older `testudo` counts as two ranks with side shields.
 - `unittransfer/spawns.py` - **before reading a campaign script for anything.**

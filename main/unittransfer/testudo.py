@@ -657,15 +657,20 @@ def _entry_for(unit, mode: str, names: Dict[str, str], spacing: Tuple[float, flo
         notes.append(_i18n.msg("eng.testudo.replaces", "{unit}: takes the place of its {formation}", unit=unit.type,
                                formation=", ".join(special).replace("_", " ")))
     wall = mode in OWN + SHIELDS
-    ranks = max(4, int(float(f[4])))
-    raw = edu_mod.set_field(raw, "formation", ", ".join(
-        [f"{spacing[0]:g}", f"{spacing[1]:g}", f[2], f[3], str(ranks), "square", "shield_wall" if wall else "phalanx"]))
+    tail = f[2:4] + [str(max(4, int(float(f[4])))), "square"]
+    tight = [f"{spacing[0]:g}", f"{spacing[1]:g}"]
+    apart = f[:2]                       # his own, until he is formed: a Shield Wall has its own ranks, 0.6 apart
+    if _has(unit) and 0 < float(f[1]) <= 0.62:
+        # given a testudo when that closed his ranks for good: half the loose ones, as nearly every unit has it
+        apart = [f"{float(x) / 2:g}" for x in f[2:4]]
+    raw = edu_mod.set_field(raw, "formation", ", ".join((apart if wall else tight) + tail + ["shield_wall" if wall else "phalanx"]))
     second = ""
     if mode in OWN:
         second = edu_mod.add_attribute(raw, "no_custom")
         second = re.sub(r"(?m)^(type[ \t]+)[^;\r\n]*?([ \t]*(?:;[^\r\n]*)?)(\r?)$",
                         lambda m: m.group(1) + unit.type + SUFFIX + m.group(2) + m.group(3), second, count=1)
-        second = second.replace("square, shield_wall", "square, phalanx")
+        # leaving the Shield Wall he takes this entry's ranks, so only one that is formed as a Spear Wall is written with close ones
+        second = edu_mod.set_field(second, "formation", ", ".join((tight if mode == "eop_new" else apart) + tail + ["phalanx"]))
         if mode == "eop_shield":
             second = edu_mod.add_attribute(second, STAYS)
         second = edu_mod.set_field(second, "ownership", "slave")

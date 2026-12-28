@@ -34,6 +34,8 @@ local active = false              -- between a battle's start and its end
 local looks, tries = 0, 0         -- since a unit was last put on its second entry
 local fought, settled = 0, false  -- ticks of the battle itself, the first few counted; and whether they are over
 local fresh = {}                  -- by unit ID: ticks since the button put a unit in testudo during the battle
+local want = {}                   -- by unit ID: what the player's last press asked for, until it is so
+local opening = {}                -- by unit ID: ticks since a unit left the testudo and has to open its ranks again
 local tidied = 0                  -- times units were taken out of the phalanx a battle puts them in as it loads
 
 local minds, ticks = {}, 0        -- the AI's units, by unit ID: what think() remembers of each; and ticks of the battle itself
@@ -119,7 +121,7 @@ local function start()
     if active or not load() then return end
     active = true
     canForm(true)
-    looks, tidied, fought, settled, fresh, inWall, leaving = 0, 0, 0, false, {}, {}, {}
+    looks, tidied, fought, settled, fresh, inWall, leaving, opening, want = 0, 0, 0, false, {}, {}, {}, {}, {}
     minds, ticks = {}, 0
     -- what a formation adds against missiles is one number for every unit in that formation
     if (next(single) or next(stays)) and M2TWEOP.setShieldWallMissileDefense then M2TWEOP.setShieldWallMissileDefense(SET.shield_wall_missiles or 8) end
@@ -150,17 +152,29 @@ end
 local function free(un)
     return un:getActionStatusInt() < MOVING
 end
+-- A unit that stands takes about 0.3 s to act on an order, and another one given in that time, by the player or from here, wipes it. The
+-- game says so by calling the unit halted for that long. One that comes just after it has set off makes it forget where to. So nothing is
+-- asked of a unit here until it has been quiet for half a second.
+local QUIET = 8
+local calm = {}                   -- by unit ID: ticks since it last had an order waiting
+local function waiting(un)
+    local at = un.unitPositionData
+    return at ~= nil and at.isHalted == true
+end
+local function quiet(un)
+    return not waiting(un) and (calm[un.ID] or QUIET) >= QUIET
+end
 local function settle(un)
-    if free(un) then un:halt() end
+    if free(un) and not waiting(un) then un:halt() end
 end
 
 -- The same can happen in the battle, most of all when the button is pressed again soon after: the men stand about "reforming" until halted.
 -- So a unit is halted a second after the button and twice more, unless it has had another order by then.
 local function settleFresh(un)
     local n = fresh[un.ID]
-    if not n then return end
+    if not n or want[un.ID] then return end
     n = n + 1
-    if n > 90 or not free(un) then n = nil elseif n == 15 or n == 45 or n == 90 then un:halt() end
+    if n > 90 or not free(un) then n = nil elseif n == 15 or n == 45 or n == 90 then settle(un) end
     fresh[un.ID] = n
 end
 
@@ -172,25 +186,34 @@ local function form(un)
     say("form", "try " .. tries .. ", formation now " .. un:getFormation())
 end
 
+local function inTestudo(un)
+    return own[un.eduEntry.eduType] ~= nil or (un:getFormation() == SHIELD_WALL and not opening[un.ID])
+end
+
+-- An order given right after the button (a march, a halt, all those given while the game is paused) wipes the press: the unit stayed in
+-- testudo, or out of it. So the press is noted, and made again until it is done.
+local function insist(un)
+    local w = want[un.ID]
+    if not w or leaving[un.ID] then return end     -- on its way out already
+    if inTestudo(un) == w.on or w.tries > 8 then want[un.ID] = nil return end
+    w.n = w.n + 1
+    if w.n < QUIET or not quiet(un) then return end
+    w.n, w.tries = 0, w.tries + 1
+    un:useSpecialAbility(false)
+end
+
 -- A unit whose shield wall is the testudo. In a shield wall with guard mode on the engine gives the first rank, the second and those behind
 -- the poses of a testudo, if the unit's type can form a phalanx. That goes for every unit of a type, so the one that is formed, and no other,
 -- is put on another entry, which can: its second one, or the script's copy if it has only one in the unit file.
 local function lookAtWall(un, plain, copy, placing, settling)
     local f, id = un:getFormation(), un.ID
-    if f == PHALANX and inWall[id] and own[un.eduEntry.eduType] then      -- its second entry's ability is the phalanx, so the button puts it
-        un:useSpecialAbility(false)                                       -- in one, and that is its way out
+    if f == PHALANX then                       -- a battle loads it in one, and the button of a second entry puts it in one: told to leave it.
+        local n = leaving[id] or 0             -- not at every tick, as each order wipes the one before
+        if n % 8 == 0 and not waiting(un) then un:changeFormation(SQUARE) end
+        leaving[id] = n + 1
         return
     end
-    if f == PHALANX and leaving[id] then       -- the button did not: it is the cry of the general who leads it
-        leaving[id] = nil
-        un:changeFormation(SQUARE)
-        return
-    end
-    if f == PHALANX or (f == SHIELD_WALL and leaving[id]) then
-        leaving[id] = f == PHALANX or nil      -- its button puts it in the wall, and once more out of it
-        un:useSpecialAbility(false)
-        return
-    end
+    leaving[id] = nil
     if f == SHIELD_WALL then
         un:setBattleProperty(unitBattleProperties.guardMode, true)
         if not inWall[id] then
@@ -226,6 +249,24 @@ local function look()
         end, true)
     end
     each(function(un, t)
+        -- The engine takes the distance between the men from the unit file only as a unit leaves a shield wall, so one that has left the
+        -- testudo is put in one for a moment: back on its own entry, it comes out of it as far apart as that says.
+        calm[un.ID] = waiting(un) and 0 or (calm[un.ID] or QUIET) + 1
+        local n = opening[un.ID]
+        if n and want[un.ID] and want[un.ID].on then n, opening[un.ID] = nil, nil end      -- it is to form again
+        if n and (placing or quiet(un)) then
+            if un:getFormation() == SHIELD_WALL then
+                n = math.min(n, 0) - 1         -- below nothing: ticks in it, and done as soon as it is out
+                if placing or n % QUIET == 0 then un:changeFormation(SQUARE) end
+            elseif n < 0 or n > 60 then n = nil
+            else
+                n = n + 1
+                if placing or n % QUIET == 0 then un:changeFormation(SHIELD_WALL) end
+            end
+            opening[un.ID] = n
+        end
+        if opening[un.ID] then return end
+        insist(un)
         local index = oneEntry(un)
         if index then return lookAtWall(un, single[index], M2TWEOPDU.getEopEduEntryByID(COPY + index), placing, settling) end
         local second = formed[t] or un.eduEntry
@@ -247,10 +288,11 @@ local function look()
             un.eduEntry = own[t]
             un:setBattleProperty(unitBattleProperties.guardMode, false)
             fresh[un.ID] = nil
+            opening[un.ID] = 1
         elseif own[t] then
             un:setBattleProperty(unitBattleProperties.guardMode, true)
             if settling then settle(un) else settleFresh(un) end
-            if f == SHIELD_WALL and looks % 10 == 0 and tries < 5 then form(un) end
+            if f == SHIELD_WALL and looks % 10 == 0 and tries < 5 and not want[un.ID] and not waiting(un) then form(un) end
         end
     end)
 end
@@ -432,10 +474,6 @@ local function selected()
     return name
 end
 
-local function inTestudo(un)
-    return own[un.eduEntry.eduType] ~= nil or un:getFormation() == SHIELD_WALL
-end
-
 local function allFormed()
     local cards = M2TW.uiCardManager
     for i = 0, cards.selectedUnitCardsCount - 1 do
@@ -449,7 +487,10 @@ local function press(all)
     local cards = M2TW.uiCardManager
     for i = 0, cards.selectedUnitCardsCount - 1 do
         local un = cards:getSelectedUnitCard(i)
-        if all or not inTestudo(un) then un:useSpecialAbility(false) end
+        if all or not inTestudo(un) then
+            un:useSpecialAbility(false)
+            want[un.ID] = {on = not all, n = 0, tries = 0}
+        end
     end
 end
 
@@ -512,6 +553,19 @@ end
 
 after("onBattleDeploymentPhaseCommenced", start)
 after("onBattleConflictPhaseCommenced", start)
+-- the player's press of the button or of its key: all formed, they are to leave; else the rest is to form
+local function pressed(event)
+    if not active or event.resourceDescription ~= BUTTON or not selected() then return end
+    local cards, on = M2TW.uiCardManager, not allFormed()
+    for i = 0, cards.selectedUnitCardsCount - 1 do want[cards:getSelectedUnitCard(i).ID] = {on = on, n = 0, tries = 0} end
+end
+local oldPressed = onButtonPressed
+function onButtonPressed(event)
+    local ok, err = pcall(pressed, event)
+    if not ok then say("pressed", err) end
+    if oldPressed then return oldPressed(event) end
+end
+
 after("onBattleTick", look)
 after("onBattleTick", think)
 after("onBattleFinished", function() finish(true) end)

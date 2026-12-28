@@ -17,6 +17,8 @@ this file under 100 lines.
 - Testudo: a shield whose part the mod calls something else (`handatt1`, `cloak`, `kite`), or that is one part with the axe or
   the body, is found by where it hangs and its shape. With none found the unit may have a testudo all the same, and the
   preview says so quietly. Not seen in the game.
+- Testudo on M2TWEOP, two reports of Leo on Discord: a unit leaves it also when an order follows the press at once, and it
+  stands as far apart as its own entry says until it is formed. A mod that has one gets both by giving it to the unit again.
 - Keyframe editor: *Paste only: Right arm* (149r). The copied pose is kept when another action is opened.
 - The server's log says why a request was refused, not only its number.
 - Building editor, four suggestions by hyruleanknight: a recruit rate typed as turns, a price typed as it is after a

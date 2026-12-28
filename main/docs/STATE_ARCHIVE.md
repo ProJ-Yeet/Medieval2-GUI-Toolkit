@@ -15,6 +15,20 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-28: the testudo on M2TWEOP can be left, and stands apart until it is formed
+
+Two reports of Leo on Discord, both true of v2.6.0; tried in battles on a copy of DaC, then in `testudo.lua` and `_entry_for`:
+
+- **"Some times disabling the testudo wont disable it at all"**: any order within 0.3 s of the press wipes it, a march, a halt,
+  all those given while paused, and the script's own halts after forming. The press is noted and made again (`insist`).
+- **"The men are close even when not in testudo"**: the own entry keeps the unit's spacing, only a second entry formed as a
+  Spear Wall is written close. After leaving, `opening` passes the unit through a Shield Wall, or it would stay packed.
+- That step first made units on the march stand still. Now the script waits until a unit has been quiet: 22 of 24 marches
+  given with the press came through, all units left. Units that take no order at all from the start of a test battle were
+  seen without the script too, cavalry among them: not the testudo's doing.
+- A unit given its testudo by v2.6.0 gets half its loose spacing when it is given one again. M2EX closes the ranks of the
+  whole type still; that is in the engine.
+
 ## 2026-12-28: four suggestions for the building editor
 
 By hyruleanknight on Discord, all in `bldreach.py` and `bldreach.js`:

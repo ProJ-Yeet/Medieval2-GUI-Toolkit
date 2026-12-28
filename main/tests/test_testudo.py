@@ -38,6 +38,7 @@ import numpy as np  # noqa: E402
 
 from tests import _realmod, _tmp  # noqa: E402
 from unittransfer import animkit, animpack, animslot, config, mesh, skelslots, testudo, transfer  # noqa: E402
+from unittransfer import edu as edu_mod  # noqa: E402
 from unittransfer import testudomotion as motion  # noqa: E402
 from unittransfer.mod import Mod  # noqa: E402
 
@@ -415,6 +416,17 @@ names = {m.lower(): m for m in [man.soldier_model] + man.armour_ug_models}
 for ranks, want in (((0.7, 0.62), 0.21), ((0.7, 0.45), 0.12), ((0.5, 0.62), 0.15)):
     thick = {float(testudo._field(x, "soldier").split(",")[4]) for x in testudo._entry_for(man, "eop_new", names, ranks)[::2]}
     check(f"ranks {ranks} apart: a man counts {thick} wide, as the game lets none closer than twice that and 0.2", thick == {want})
+
+# he stands as far apart as he did until he is formed (Discord, 2026-12-28); one whose ranks an older testudo closed gets them back
+apart = lambda raw: testudo._field(raw, "formation").split(", ")[:2]  # noqa: E731
+his, tight = apart(man.raw), ["0.7", "0.62"]
+for how, want in (("vanilla", (tight, None)), ("ex", (tight, None)), ("eop_wall", (his, None)), ("eop_shield", (his, his)), ("eop_new", (his, tight))):
+    raw, _notes, second = testudo._entry_for(man, how, names, (0.7, 0.62))
+    got = (apart(raw), apart(second) if second else None)
+    check(f"{how}: apart {got}, his own {his}", [float(x) for x in his] != [0.7, 0.62] and got == want)
+old = edu_mod.parse_text(re.sub(r"(?m)^(formation[ \t]+)[^\r\n]*", r"\g<1>0.8, 0.62, 2.6, 2.4, 5, square, shield_wall", edu_mod.add_attribute(man.raw, "testudo"))).units[0]
+got = apart(testudo._entry_for(old, "eop_new", {**names, old.soldier_model.lower(): old.soldier_model}, (0.7, 0.62))[0])
+check(f"one with an older testudo: half his loose ranks {got}", got == ["1.3", "1.2"])
 
 (data / "export_descr_unit.txt").write_bytes(small_edu.encode("latin-1"))
 bare = dict(testudo.plan(Mod(root), [man.type], testudo.options_of({"how": "eop_new"})).extra_files)["export_descr_unit.txt"]

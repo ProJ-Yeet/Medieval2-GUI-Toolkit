@@ -11,6 +11,10 @@
    not get it out again.
 4. The button with some of the selected units formed and some not: the engine
    switches its own off then, and one press still forms the rest.
+6. A unit that stands takes a moment to act on an order, and the next one wipes
+   it: a press followed at once by a march, one in the moment the script halts
+   the unit, one still in the formation a battle loads it in. It leaves all the
+   same, and stands as far apart as its own entry says.
 """
 import sys
 from pathlib import Path
@@ -47,7 +51,7 @@ ids=0; function nextId() ids=ids+1; return ids end; log={}; M2TWEOP={logGame=fun
 function E(t,can,wall,attr) return {eduType=t,canPhalanx=can,wall=wall,hasAttribute=function(_,x) return attr and (x=="testudo" or x==attr) or false end} end
 cg,tw,pike,lego=E("Shieldmen",0,true,true),E("Shieldmen Testudo",1,false),E("Pikemen",1,false),E("Spearmen",0,true); edu={cg,pike,lego,tw}
 M2TWEOPDU={getEduEntryNum=function() return #edu end,getEduEntry=function(i) return edu[i+1] end,getEduEntryByType=function(t) for _,e in ipairs(edu) do if e.eduType==t then return e end end end}
-function U(e) return {eduEntry=e,f=2,g=false,halts=0,status=0,ID=nextId(),getActionStatusInt=function(s) return s.status end,halt=function(s) assert(s.status<6,"halted while busy"); s.halts=s.halts+1 end,getFormation=function(s) return s.f end,changeFormation=function() end,useSpecialAbility=function(s,h) assert(h==false); assert(not s.character or (s.character.ability or "")=="","set off the hero's ability"); asked=asked+1; if deaf>0 then deaf=deaf-1 else press(s) end end,setBattleProperty=function(s,p,v) assert(p==1); s.g=v end} end
+function U(e) return {eduEntry=e,f=2,g=false,halts=0,status=0,ID=nextId(),getActionStatusInt=function(s) return s.status end,halt=function(s) assert(s.status<6,"halted while busy"); s.halts=s.halts+1 end,getFormation=function(s) return s.f end,changeFormation=function(s,f) s.f=f end,useSpecialAbility=function(s,h) assert(h==false); assert(not s.character or (s.character.ability or "")=="","set off the hero's ability"); asked=asked+1; if deaf>0 then deaf=deaf-1 else press(s) end end,setBattleProperty=function(s,p,v) assert(p==1); s.g=v end} end
 function A(...) local u={...}; return {army={numOfUnits=#u,getUnit=function(_,n) return u[n+1] end}} end
 function side(x) return {battleArmyNum=1,getBattleArmy=function(_,i) return x end} end
 asked,deaf=0,0; a,b,k,l,ai=U(cg),U(cg),U(pike),U(lego),U(cg); h=U(cg); h.character={ability="Rallying Cry"}; a.character={ability=""}; b.character={}; sel={}
@@ -110,7 +114,7 @@ M2TWEOP.getModPath=function() return "mod" end; M2TWEOP.loadTexture=function(p) 
 ImGui={GetIO=function() return {DisplaySize={x=1024,y=768}} end,SetNextWindowPos=none,SetNextWindowSize=none,PushStyleVar=none,PopStyleVar=none,End=none,SetTooltip=none,
 Begin=function(_,_,f) shut=f%8>=4 end,Image=function(i) shown=i end,IsItemHovered=function() return not shut end,IsItemClicked=function() return clicked and not shut end}
 function click() local k,same,all=nil,true,true; for _,u in ipairs(sel) do local x=kind(u); same=same and x~=nil and (k==nil or k==x); k=x; all=all and lit(u) end
-if same then for _,u in ipairs(sel) do if lit(u)==all then press(u) end end end; clicked=true; draw(); clicked=false; step(5) end
+if same then if onButtonPressed then onButtonPressed({resourceDescription="toggle_special_ability"}) end; for _,u in ipairs(sel) do if lit(u)==all then press(u) end end end; clicked=true; draw(); clicked=false; step(25) end
 function is(want,...) for i,u in ipairs{...} do assert(pose(u)==want,want.." wanted of unit "..i..", it is "..pose(u)); assert(want=="normal" and u.f==2 or lit(u),"unit "..i.." is in formation "..u.f) end; step(1) end
 '''
 MIXED = r'''
@@ -178,7 +182,42 @@ check("the button is his cry: out of the formation the battle loads it in all th
     begin(); second(4); assert(a.f==2,"the general's is in formation "..a.f); assert(h.f==2 and h.presses==0,"the hero's is in formation "..h.f)
     assert(b.f==2 and not b.told,"another needs no telling"); local n=a.cries; second(20); assert(a.cries==n and a.told==1,"and he is left alone after")"""))
 check("the same where the shield wall is the testudo", lambda: world(before=WALL).execute(LED + """
-    a.eduEntry=w; begin(); second(4); assert(a.f==2,"in formation "..a.f); assert(a.cries<=2,"cried "..a.cries.." times"); local n=a.cries; second(20); assert(a.cries==n)"""))
+    a.eduEntry=w; begin(); second(4); assert(a.f==2,"in formation "..a.f); second(20); assert(not a.cries,"told outright, without a cry")"""))
+
+print("\n6) orders that take a moment, and wipe each other")
+# in the battle itself an order is carried out DELAY ticks after it was given, unless another came; and the engine takes the distance between
+# the men from the unit's entry only as it leaves a shield wall, which has its own
+SLOW = r"""
+DELAY=4; now=0; cg.apart,tw.apart=1.4,0.8; local every={a,b}
+local function stand(u,f) if f==7 then u.apart=0.6 elseif u.f==7 then u.apart=u.eduEntry.apart end; u.f=f end
+local function order(u,f) if M2TW.battle.battleState<5 then stand(u,f) else u.order={f=f,at=now+DELAY} end end
+function press(u) local f=assert(kind(u),"no button"); order(u,(u.f==f) and 2 or f) end
+for _,u in ipairs(every) do u.apart=u.eduEntry.apart or 1.4; u.changeFormation=order; local halt=u.halt; u.halt=function(s) halt(s); s.order=nil end end
+local tick=step; function step(n) for _=1,(n or 1) do now=now+1; for _,u in ipairs(every) do local o=u.order; if o and now>=o.at then u.order=nil; stand(u,o.f) end end; tick(1) end end
+function march(u) u.order=nil end
+function push() if onButtonPressed then onButtonPressed({resourceDescription="toggle_special_ability"}) end; for _,u in ipairs(sel) do press(u) end end
+function out(u,why) assert(u.f==2 and u.eduEntry.index~=50009 and u.eduEntry~=tw and not u.g,why..": in formation "..u.f) end
+"""
+FORMED = 'sel={a}; push(); second(2); assert(pose(a)=="testudo" and lit(a),"not formed: "..a.f); '
+ONE = WALL + "; w.apart,copy.apart=1.4,1.4"
+for label, before, unit in (("a second entry", "", ""), ("the shield wall is the testudo", ONE, "a.eduEntry=w; ")):
+    check(f"{label}: leave, and a march at once", lambda: world(before=before).execute(BUTTON + SLOW + unit + "begin(); " + FORMED + """
+        push(); march(a); second(3); out(a,"the march wiped it"); push(); march(a); second(3); assert(pose(a)=="testudo","the same going in")"""))
+    check(f"{label}: leave at any moment after forming", lambda: world(before=before).execute(BUTTON + SLOW + unit + """begin(); sel={a}
+        for n=8,110 do push(); step(n); push(); second(2); out(a,"pressed "..n.." ticks after") end"""))
+    check(f"{label}: pressed again while its ranks open, it forms", lambda: world(before=before).execute(BUTTON + SLOW + unit + """begin(); sel={a}
+        for n=5,40 do push(); second(3); assert(pose(a)=="testudo" and lit(a),"formed "..n); push(); step(n); push(); second(3)
+          assert(pose(a)=="testudo" and lit(a),"pressed "..n.." ticks after leaving: in formation "..a.f); push(); second(3); out(a,"left "..n) end"""))
+    check(f"{label}: a march given at any moment after the press is not wiped", lambda: world(before=before).execute(BUTTON + SLOW + unit + """begin(); sel={a}
+        a.unitPositionData=setmetatable({},{__index=function(_,k) return k=="isHalted" and a.order~=nil end})
+        for n=1,60 do push(); second(3); push(); step(n); a.order={f=a.f,at=now+DELAY,march=true}; local mine=a.order; a.took=nil
+          for _=1,DELAY-1 do step(1); assert(a.order==mine,n.." ticks after the press") end; step(1)
+          for i=1,5 do step(1); assert(a.order==nil,"asked for something "..i.." ticks after it set off, "..n.." after the press") end; second(5); out(a,"marched "..n.." ticks after") end"""))
+    check(f"{label}: as far apart as before once it has left", lambda: world(before=before).execute(BUTTON + SLOW + unit + "begin(); " + FORMED + """
+        assert(a.apart<=0.8,"formed "..a.apart); push(); second(3); out(a,"left"); assert(a.apart==1.4,"left, and stands "..a.apart.." apart")
+        M2TW.battle.battleState=3; push(); second(1); push(); second(1); out(a,"before the battle"); assert(a.apart==1.4)"""))
+check("one still in the formation a battle loads it in as it begins gets out", lambda: world(before=ONE).execute(BUTTON + SLOW + """
+    a.eduEntry=w; begin(); a.f=5; second(3); out(a,"stuck"); a.f=5; a.order=nil; second(3); out(a,"stuck")"""))
 
 print(f"\n{sum(ok)}/{len(ok)} passed")
 sys.exit(0 if all(ok) else 1)
