@@ -35,6 +35,12 @@ every module in [MODULES.md](MODULES.md).
 - `testudo.RULES` - **an M2EX build is offered only the numbers its exe names**, and `_ex_config` keeps one the file
   has already. The `<testudo>` part is written whole, so a number left out of it there is lost. The second entry's
   morale and bonus against cavalry are the unit's own and so much more, worked out from the unit's own each time.
+- `testudomotion.Gear` - **before asking a model for its shield by name.** The engine does not care what a shield's part is
+  called, and eleven of DaC's units call it something else or have it in one part with the axe. With no `shield...` part it is
+  what hangs all on the left forearm or hand, wider than a strap and flat: a part, else a piece of one (`_take_out_shield`);
+  `gear.held` is what the model calls it. With none, `gear.bare`: the pose is made for an ordinary shield that is in
+  `gear.points` and never in the model. M2EX's side shields still need a part called `Shield0` (`other_hand`), which the
+  engine shows and hides by that name.
 - `testudo.WORDS` - **`testudo2`, `testudo3` and `testudoside` make a testudo on M2EX and only mark a unit on
   M2TWEOP.** `now_of` reads them all, and the older `testudo` counts as two ranks with side shields.
 - `unittransfer/spawns.py` - **before reading a campaign script for anything.**
@@ -181,6 +187,7 @@ every module in [MODULES.md](MODULES.md).
   action (its clip, keys, name, Undo) goes into `akFresh`, or it is lost or shared when the
   rider and his mount change places (`akSide`). A handle's place is in the pose's own axes;
   `akDrawn` takes it to where the viewer draws it, which for a rider is where his mount carries him.
+  The copied pose is the one thing kept past the action, in `AK_COPY` with its bones' names: read it through `akCopied`.
 - `web/js/akswap.js` - **before touching the kit.** It is `v3.anim.kit`, the Animation panel's
   own, with its functions; in the keyframe editor `v3AnimPanel` repaints through `akSwapPaint`.
 - `slotneeds.py` - **before adding or dropping a rule.** A rule a shipped skeleton breaks is a wrong

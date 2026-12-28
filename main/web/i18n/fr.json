@@ -16184,7 +16184,6 @@
  "eng.testudo.man": "humain",
  "eng.testudomotion.not_a_man": "ce squelette ne contient pas les os d'un homme : {names} manquants",
  "eng.testudomotion.no_skin": "le modèle ne contient pas d'os permettant de le déplacer",
- "eng.testudomotion.no_shield": "le modèle de l'unité ne contient pas de partie bouclier",
  "eng.testudomotion.no_action": "son squelette ne contient pas {actions}, nécessaires à la création de Testudo",
  "eng.testudomotion.small_shield": "le bouclier est trop petit pour couvrir la tête du soldat",
  "testudo.default_name": "Testudo",
@@ -17135,5 +17134,9 @@
  "testudo.walls_set": "{n}, défini dans {file}",
  "testudo.walls_worked_out": "calculé dans {file}",
  "testudo.walls_same": "{n}, inchangé",
- "testudo.walls_note": "C’est tout ce que chaque formation ajoute aux statistiques d’une unité. M2TWEOP n’a qu’un nombre pour chacune, donc le modifier affecte toutes les unités du mod qui l’adoptent."
+ "testudo.walls_note": "C’est tout ce que chaque formation ajoute aux statistiques d’une unité. M2TWEOP n’a qu’un nombre pour chacune, donc le modifier affecte toutes les unités du mod qui l’adoptent.",
+ "ak.paste_only": "Coller uniquement : {part}",
+ "ak.paste_only_title": "Colle cette partie de la pose copiée sur la frame et laisse le reste du corps tel quel. Avec Os activé, seul l'os sélectionné est collé.",
+ "ak.paste_pick": "Sélectionnez une poignée pour ne coller que cette partie. La copie est conservée lorsque vous ouvrez une autre action.",
+ "testudo.seen_bare": "Aucun bouclier n'a été trouvé dans ce modèle. Les soldats lèvent peut-être une main vide."
 }

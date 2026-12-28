@@ -134,6 +134,7 @@ class Handler(*ALL, BaseHTTPRequestHandler):
         self._send(code, json.dumps(obj).encode("utf-8"), "application/json")
 
     def _err(self, code, msg, **extra):
+        log.debug("HTTP %s because: %s", code, msg)      # the request's own line has the number and not the reason
         self._json({"error": msg, **extra}, code)
 
     def _not_found(self, e: KeyError):

@@ -1,18 +1,24 @@
 # STATE - Medieval 2 GUI Toolkit
-_Updated: 2026-12-27 - v2.6.0 is the current release (2026-12-27)._
+_Updated: 2026-12-28 - v2.6.0 is the current release (2026-12-27)._
 
 Where the work stands now, and nothing else. It is rewritten, never appended to: a
 session's write-up goes to the top of `STATE_ARCHIVE.md`. `tests/test_docs.py` holds
 this file under 100 lines.
 
 ## Next up
-- Reports #23, #24 and #25 are fixed in v2.6.0: their answers are drafts for the user to pass.
+- Reports #23, #24 and #25 are fixed in v2.6.0 and answered; the reporters have not said yet.
+- Report #26 (AGO's shields) is mended on master from the same fault in DaC's own units; AGO is not installed here, so its
+  men are to be tried by the reporter once it is out.
 - What people say of the experimental installer and of the testudo.
 - The testudo in M2EX waits for its pull request to be merged; when a build has it, say so in the notes and on Discord.
 - Two people with blank 3D views (*Blank 3D views*, `ROADMAP.md`).
 
 ## Uncut since v2.6.0
-Nothing.
+- Testudo: a shield whose part the mod calls something else (`handatt1`, `cloak`, `kite`), or that is one part with the axe or
+  the body, is found by where it hangs and its shape. With none found the unit may have a testudo all the same, and the
+  preview says so quietly. Not seen in the game.
+- Keyframe editor: *Paste only: Right arm* (149r). The copied pose is kept when another action is opened.
+- The server's log says why a request was refused, not only its number.
 
 ## Phase status
 | Phase | Status | Note |

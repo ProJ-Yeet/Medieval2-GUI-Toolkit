@@ -16567,7 +16567,6 @@
  "eng.testudo.man": "humano",
  "eng.testudomotion.not_a_man": "este esqueleto no tiene los huesos de un hombre: faltan {names}",
  "eng.testudomotion.no_skin": "el modelo no tiene huesos que permitan moverlo",
- "eng.testudomotion.no_shield": "el modelo de la unidad no tiene una parte de escudo",
  "eng.testudomotion.no_action": "a su esqueleto le falta {actions}, a partir de lo cual se crea Testudo",
  "eng.testudomotion.small_shield": "el escudo es demasiado pequeño para sostenerlo sobre la cabeza del soldado",
  "testudo.default_name": "Testudo",
@@ -17525,5 +17524,9 @@
  "testudo.walls_set": "{n}, definido en {file}",
  "testudo.walls_worked_out": "calculado en {file}",
  "testudo.walls_same": "{n}, sin cambios",
- "testudo.walls_note": "Esto es todo lo que cada formación suma a las estadísticas de una unidad. M2TWEOP tiene un número para cada una, así que cambiarlo afecta a todas las unidades del mod que estén en ella."
+ "testudo.walls_note": "Esto es todo lo que cada formación suma a las estadísticas de una unidad. M2TWEOP tiene un número para cada una, así que cambiarlo afecta a todas las unidades del mod que estén en ella.",
+ "ak.paste_only": "Pegar solo: {part}",
+ "ak.paste_only_title": "Pega esta parte de la pose copiada en el fotograma y deja el resto del cuerpo como está. Con Huesos activado, pega solo el hueso seleccionado.",
+ "ak.paste_pick": "Selecciona un control para pegar solo esa parte. La copia se conserva al abrir otra acción.",
+ "testudo.seen_bare": "No se encontró ningún escudo en este modelo, así que puede que los soldados levanten una mano vacía."
 }

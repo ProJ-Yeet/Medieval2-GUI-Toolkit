@@ -1089,6 +1089,7 @@ hips; the pose is a key at that frame, and the frames between keys are filled in
 | 149o | *Keyframe editor* and *Swap animations* only with *Opt into beta features* ticked, by the user "for now"; without it the Animations tab has the kit panel it had before | built 2026-12-27 |
 | 149p | A bone linked to another for a while, a weapon hidden for a while, both by keys on the timeline | seen 2026-12-27 in M2EX |
 | 149q | Curves of a key's own, pulled into shape under the timeline | built 2026-12-27 |
+| 149r | A copied pose kept when another action is opened, and only the picked part or bone of it pasted (skorpio10, Discord) | built 2026-12-28 |
 
 **Swapping (149i to k)**, asked for by the user on 2026-12-26: "see like the slots and swap it with
 an animation from another skeleton and it should be able to preview side by side and replace",

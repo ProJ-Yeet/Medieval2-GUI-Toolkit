@@ -1149,7 +1149,7 @@ def preview(mod, unit: str, opt: dict) -> Tuple[dict, bytes, mesh.MeshFile]:
              else b.i["rhand"] if "weapon" in x.lower() else 0 for x in made.mesh.bones]
     head = {"unit": unit, "entry": made.worn.name, "clips": out, "use": use, "bones": motion.BONES, "table": table,
             "spacing": made.spacing, "ranks": 5, "files": 7, "tall": made.maker.k,
-            "dwarf": made.maker.k < 0.85, "base": made.base, "long": made.maker.gear.long}
+            "dwarf": made.maker.k < 0.85, "base": made.base, "long": made.maker.gear.long, "held": sorted(made.maker.gear.held), "bare": made.maker.gear.bare}
     model = made.mesh
     if opt["sides"]:
         model = mesh.read_mesh_bytes(other_hand(model), "preview", layout=True)

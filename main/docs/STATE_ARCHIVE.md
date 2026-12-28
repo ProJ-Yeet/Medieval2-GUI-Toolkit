@@ -15,6 +15,28 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-28: AGO's shields, and one arm pasted
+
+Report #26 ("Can't detect shield stat in AGO") was the testudo's preview refusing men who carry a shield: "the unit's model has
+no shield part". It asked for a part whose type starts with `shield`. AGO is not installed here and DaC's own Khazad Sentries
+have such a part, but eleven other models of `Divide_and_Conquer_EUR` failed the same way: Lorien Warders and Sentries
+(`handatt1`), Liadan Spearmen (`Oval`), Cardolan Men-at-Arms and Tharbad Tollkeepers (`cloak`), the Watchmen (`kite`), Angmar
+Sword Host and Wretches (`orcshield`), and two whose shield is one part with something else, the Mithril Bodyguard's with his
+axe and the Armoured Half-Trolls' with the body. Measured over the 371 models of DaC and Big_Map: every such shield hangs wholly on the
+left forearm or hand and is at least .29 of the man's height wide, and the widest strap or trimming there is .21. So the line is .25, or
+.16 for a part with "shield" in its name (the smallest buckler), and no thicker than .20 (a troll's scythe is .27).
+
+"Just give it a subtle warning but make it so that users can add testudo if they want" (the user, the same day): a model with no
+shield at all, ten in DaC, trolls and ents nearly all, is posed as if it held the ordinary one of 277 measured, .46 by .60 of a
+man whose head is a metre up. The first wording said the model has none, and the picture of the Mithril Bodyguard under it showed
+shields: that is how the merged ones were found, and why the note says none was *found*. Not tried in the game.
+
+The log had only "400" for each refusal, so the report could not say which; `Handler._err` writes the reason now.
+
+skorpio10 on Discord asked to copy one bone's key, "like right arm", to another action. Copy took the whole pose and forgot it
+with the action. Now it is kept (`AK_COPY`), also for another skeleton of the same kind of body, and with a handle picked there
+is *Paste only: Right arm*; with *Bones* on, the one bone.
+
 ## 2026-12-27: v2.6.0 cut
 
 On the user's word ("for now lets publish"), with M2EX's modders told to wait for the engine's own testudo, a

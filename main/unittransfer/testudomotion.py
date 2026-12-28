@@ -263,6 +263,36 @@ def read_clip(packs: animpack.Packs, skeleton: animpack.PackedSkeleton, action: 
 
 
 # -------------------------------------------------------------------- the model
+#: a part, or a piece of one, that hangs on the shield arm by this much, and is this wide of the man's height and no
+#: thicker, is a shield whatever the mod calls it; one with "shield" in its name may be a buckler. In two mods the
+#: narrowest such shield is .29 and the widest strap or trimming on that arm .21; a troll's scythe there is .27 thick
+ON_ARM, WIDE, NAMED, THICK = 0.97, 0.25, 0.16, 0.20
+#: the ordinary shield, across and high, and its middle from the elbow (out from the body, up off the arm, along it),
+#: for a man whose head is a metre over his feet: the middle one of 277 models in DaC
+USUAL, USUAL_AT = (0.46, 0.60), (-0.17, 0.03, -0.01)
+
+
+def is_shield(kind: str) -> bool:
+    k = kind.lower()
+    return k.startswith("shield") and "strap" not in k and "belt" not in k
+
+
+def _pieces(points: np.ndarray, tri: np.ndarray) -> List[np.ndarray]:
+    """The triangles by what hangs together, points in one place taken as one."""
+    if not len(tri):
+        return []
+    _at, of = np.unique(np.round(points[tri.ravel()], 4), axis=0, return_inverse=True)
+    of = of.reshape(-1, 3)
+    mark = np.arange(of.max() + 1)
+    while True:
+        new = mark.copy()
+        np.minimum.at(new, of.ravel(), np.repeat(mark[of].min(1), 3))
+        new = new[new]
+        if (new == mark).all():
+            return [np.flatnonzero(mark[of[:, 0]] == k) for k in np.unique(mark[of[:, 0]])]
+        mark = new
+
+
 class Gear:
     """The man's model on his bones: the shield on his left arm, his helmet
     and his weapon, as points, triangles and measures."""
@@ -285,13 +315,25 @@ class Gear:
         table = np.array([bone(n) for n in model.bones] or [0])
         self.bone = table[np.minimum(ids[:, [2, 1]], len(table) - 1)]
         parts: Dict[str, List[np.ndarray]] = {}
+        named = any(is_shield(g.name) for g in model.groups)
+        #: what the model calls its shields' parts, in small letters
+        self.held = set()
         for g in model.groups:
-            parts.setdefault(g.name.lower(), []).append(np.array(g.indices, int).reshape(-1, 3))
+            kind, tri = g.name.lower(), np.array(g.indices, int).reshape(-1, 3)
+            if is_shield(kind) if named else not kind.startswith(("primary", "secondary")) and self._on_shield_arm(
+                    tri, NAMED if "shield" in (g.name + g.texture_group).lower() else WIDE):
+                self.held.add(kind)
+                kind = kind if named else "shield0"
+            parts.setdefault(kind, []).append(tri)
+        if not named and not self.held:
+            self._take_out_shield(parts)
         self.parts = parts
-        shields = [t for n, ts in parts.items() if n.startswith("shield") and "strap" not in n and "belt" not in n for t in ts]
-        if not shields:
-            raise MotionError(_i18n.msg("eng.testudomotion.no_shield", "the unit's model has no shield part"))
-        self.shield = max(shields, key=lambda t: float(np.sort(np.ptp(p[t.ravel()], axis=0))[1:].prod()))
+        shields = [t for n, ts in parts.items() if is_shield(n) for t in ts]
+        #: the model has none: he is posed as if he held the ordinary one, which is only thought of here
+        self.bare = not shields
+        if self.bare:
+            shields = [self._usual_shield()]
+        self.shield = max(shields, key=lambda t: float(np.sort(np.ptp(self.points[t.ravel()], axis=0))[1:].prod()))
         first = [ts for n, ts in sorted(parts.items()) if n.startswith("primaryactive")]
         self.weapon = first[0][0] if first else np.zeros((0, 3), int)
         head = body.i["head"]
@@ -303,6 +345,46 @@ class Gear:
         self._crown()
         self._shield_frame()
         self._weapon_size()
+
+    def _arm_share(self) -> np.ndarray:
+        """How much of each point hangs on the left forearm and hand."""
+        return (np.isin(self.bone, (self.body.i["lelbow"], self.body.i["lhand"])) * self.weights).sum(1)
+
+    def _on_shield_arm(self, tri: np.ndarray, least: float) -> bool:
+        """Whether what no one calls a shield is one: all of it on the left
+        forearm or hand, too wide for a strap and flat."""
+        v = np.unique(tri)
+        if not len(v) or self._arm_share()[v].mean() < ON_ARM:
+            return False
+        thick, wide, _long = np.sort(np.ptp(self.points[v], axis=0)) / np.ptp(self.points[:, 1])
+        return bool(wide >= least and thick <= THICK)
+
+    def _take_out_shield(self, parts: Dict[str, List[np.ndarray]]) -> None:
+        """A shield made one part with the axe or the body, put in a part of its
+        own: a piece that hangs together and would be a shield alone."""
+        on, found = self._arm_share() >= ON_ARM, []
+        for kind, variants in parts.items():
+            if kind.startswith("secondary"):
+                continue
+            for n, tri in enumerate(variants):
+                own = np.flatnonzero(on[tri].all(1))
+                shield = [own[x] for x in _pieces(self.points, tri[own]) if self._on_shield_arm(tri[own[x]], WIDE)]
+                if shield:
+                    self.held.add(kind)
+                    found += [tri[x] for x in shield]
+                    variants[n] = np.delete(tri, np.concatenate(shield), axis=0)
+        if found:
+            parts["shield0"] = found
+
+    def _usual_shield(self) -> np.ndarray:
+        at, i, n = self.body.rest, self.body.i, len(self.points)
+        k = float(at[i["head"]][1] - min(at[i["lfoot"]][1], at[i["rfoot"]][1]))
+        across, high = USUAL[0] / 2, USUAL[1] / 2
+        plate = np.array([[-across, 0, -high], [across, 0, -high], [across, 0, high], [-across, 0, high]])
+        self.points = np.concatenate([self.points, at[i["lelbow"]] + k * (plate + USUAL_AT)])
+        self.weights = np.concatenate([self.weights, np.tile([1.0, 0.0], (4, 1))])
+        self.bone = np.concatenate([self.bone, np.full((4, 2), i["lelbow"])])
+        return np.array([[0, 1, 2], [0, 2, 3]]) + n
 
     def _crown(self) -> None:
         """The top of his head or helmet. A crest or a plume does not count:

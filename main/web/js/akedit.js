@@ -29,6 +29,7 @@ let AK = null;
 let AK_BACK = '';             // the action the Animations tab goes back to
 let AK_LIB = null;            // the kit's rigs and poses, asked for once
 let AK_PROJ = null;           // the projects kept, by name
+let AK_COPY = null;           // the pose copied, for this action or another one
 let AK_CURVES = false;        // the curves shown under the timeline
 const AK_HOST = 'akV3';
 const AK_COL = {R: '#ff7766', L: '#58aaff', W: '#c99cff', x: '#e8505a', y: '#7cc24a', z: '#4f8fe8'};
@@ -74,7 +75,7 @@ function akOpenEditor(tab){
 function akFresh(skel, sk, row, packable){
   const stem = (packable ? (row.path || 'action').replace(/^.*[\\/]/, '') : row.rel || '').replace(/\.cas$/i, '') + '_edited';
   return {skel, sk, row, key: v3AnimKey(row), rel: row.rel || '', packable, name: packable ? stem : stem + '.cas', into: '', empty: null, clip: null, pose: null, srcs: [], first: '', undo: [], redo: [],
-          sel: '', selKey: null, copied: null, whole: false, posed: '', near: 0, crop: false, goes: false, joins: '', weps: [], reach: {}, hasPos: new Set()};
+          sel: '', selKey: null, whole: false, posed: '', near: 0, crop: false, goes: false, joins: '', weps: [], reach: {}, hasPos: new Set()};
 }
 /* The clip of an action as it was read, with last time's keys back on it. */
 function akBegin(data){
@@ -528,12 +529,32 @@ function akPut(pose){
   if(v3.anim.playing) akPlay();
   akKeep(was);
 }
-function akCopyPose(){ AK.copied = akCopy(AK.pose); akSidePaint(); }
-/* A copied pose goes where the man is now, not where he was on the frame it came from. */
-function akPastePose(mirror){
-  const c = AK.clip, from = mirror ? akMirror(c, AK.copied) : akCopy(AK.copied), hub = c.hub;
+const akLegs = c => c.chains.legR ? c.chains.legR.slice(1).reduce((s, i) => s + akLen(c.bones[i].pivot), 0) : 1;
+function akCopyPose(){
+  const c = AK.clip;
+  AK_COPY = {skel: AK.skel, names: c.bones.map(b => b.name.toLowerCase()), quad: !!c.quad, legs: akLegs(c), pose: akCopy(AK.pose)};
+  akSidePaint();
+}
+/* The copied pose on the bones here, found by name; null when there is none, or
+   it is of another kind of body. On another skeleton the bones stay as long as
+   they are, and the hips go as low as its legs are to these. */
+function akCopied(){
+  const c = AK.clip, k = AK_COPY, same = k && k.skel === AK.skel;
+  if(!k || k.quad !== !!c.quad) return null;
+  const at = c.bones.map(b => k.names.indexOf(b.name.toLowerCase()));
+  if([c.hub, ...Object.values(c.chains).flat()].some(i => at[i] < 0)) return null;
+  const out = AK.pose.map((b, i) => at[i] < 0 ? {q: b.q.slice(), p: b.p.slice()} : {q: k.pose[at[i]].q.slice(), p: (same ? k.pose[at[i]] : b).p.slice()});
+  if(!same) out[c.hub].p = akScl(k.pose[at[c.hub]].p, akLegs(c) / k.legs);
+  return out;
+}
+/* A copied pose goes where the man is now, not where he was on the frame it came
+   from. `only`: just the part picked, or with Bones on the one bone. */
+function akPastePose(mirror, only){
+  const c = AK.clip, got = akCopied(), ctl = only && akCtls().find(x => x.id === AK.sel), hub = c.hub;
+  if(!got || only && !ctl) return;
+  const from = mirror ? akMirror(c, got) : got;
   from[hub].p = [AK.pose[hub].p[0], from[hub].p[1], AK.pose[hub].p[2]];
-  akPut(akTake(c, AK.pose, from, AK_PARTS));
+  akPut(ctl && AK.mode === 'bones' ? AK.pose.map((b, i) => i === ctl.bone ? from[i] : b) : akTake(c, AK.pose, from, ctl ? [c.parts[ctl.bone]] : AK_PARTS));
 }
 function akSrcPose(){
   const c = AK.clip, sel = akCtls().find(x => x.id === AK.sel);
@@ -831,7 +852,7 @@ function akKeyDown(e){
   if(!AK || !AK.clip || document.getElementById('overlay').classList.contains('open')) return;
   const t = e.target, k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
   if(t && (t.isContentEditable || /^(TEXTAREA|SELECT)$/.test(t.tagName) || t.tagName === 'INPUT' && !/^(checkbox|range)$/.test(t.type))) return;
-  const act = ctrl ? {z: () => akUndo(e.shiftKey), y: () => akUndo(true), c: akCopyPose, v: () => AK.copied && akPastePose(e.shiftKey)}[k]
+  const act = ctrl ? {z: () => akUndo(e.shiftKey), y: () => akUndo(true), c: akCopyPose, v: () => akPastePose(e.shiftKey)}[k]
     : {' ': akPlay, arrowleft: () => akStep(-1), arrowright: () => akStep(1), home: () => akStep(-AK.f), end: () => akStep(AK.clip.n - 1 - AK.f),
        ',': () => akHop(-1), '.': () => akHop(1), k: () => akKeep(), delete: akDelete, b: () => akMode(AK.mode === 'ik' ? 'bones' : 'ik'), escape: () => { if(AK.held) akLetGo(); else{ AK.sel = ''; akSidePaint(); } }}[k];
   if(!act || AK.held && k !== 'escape' || AK.tab === 'swap' && (ctrl || /^[kb]$|^delete$/.test(k))) return;
@@ -884,6 +905,7 @@ function akSidePaint(){
   const tick = (on, call, label, title) => `<label title="${title || ''}"><input type="checkbox" ${on ? 'checked' : ''} onchange="${call}"> ${label}</label>`;
   const ctl = akCtls().find(x => x.id === AK.sel), bone = ctl && ctl.bone;
   const key = AK.selKey && akKeysAt(AK.selKey), row = AK.selKey && akTrackOf(AK.selKey.part), gone = ctl && akHidden(c, bone, AK.f);
+  const copied = akCopied();
   const deg = ctl && crToEuler(v3aMat(AK.pose[bone].q)).map(x => x * 180 / Math.PI);
   el.innerHTML = `${tabs}${msg}${akMountHtml()}
     <section><h4>${tt('ak.start')}</h4><div class="akseg">${seg(c.mode === 'over', "akStart('over')", tt('ak.start_over'), ttA('ak.start_over_title'))}${
@@ -900,9 +922,11 @@ function akSidePaint(){
         ${ctl.mid || gone ? '' : `<div class="aknums"><span>${tt('ak.turned')}</span>${deg.map((v, i) => akNum(v, `akTurnTo(${i}, +this.value)`, 1)).join('')}</div>`}
         ${bone === c.hub || c.bones[bone].weapon && !gone ? `<div class="aknums"><span>${tt('ak.place')}</span>${AK.pose[bone].p.map((v, i) => akNum(v, `akPlaceTo(${i}, +this.value)`, .01)).join('')}</div>` : ''}
         ${akLinkHtml(ctl)}</div>` : ''}</section>
-    <section><h4>${tt('ak.pose')}</h4><div class="v3btns"><button onclick="akCopyPose()" title="Ctrl+C">${tt('ak.copy')}</button><button onclick="akPastePose(false)" ${AK.copied ? '' : 'disabled'} title="Ctrl+V">${tt('ak.paste')}</button>
-      <button onclick="akPastePose(true)" ${AK.copied ? '' : 'disabled'} title="Ctrl+Shift+V">${tt('ak.paste_mirror')}</button><button onclick="akPut(akMirror(AK.clip, AK.pose))" title="${ttA('ak.mirror_title')}">${tt('ak.mirror')}</button>
-      <button onclick="akSrcPose()" title="${ttA('ak.src_pose_title')}">${tt('ak.src_pose')}</button></div>${akLibHtml()}</section>
+    <section><h4>${tt('ak.pose')}</h4><div class="v3btns"><button onclick="akCopyPose()" title="Ctrl+C">${tt('ak.copy')}</button><button onclick="akPastePose(false)" ${copied ? '' : 'disabled'} title="Ctrl+V">${tt('ak.paste')}</button>
+      <button onclick="akPastePose(true)" ${copied ? '' : 'disabled'} title="Ctrl+Shift+V">${tt('ak.paste_mirror')}</button><button onclick="akPut(akMirror(AK.clip, AK.pose))" title="${ttA('ak.mirror_title')}">${tt('ak.mirror')}</button>
+      <button onclick="akSrcPose()" title="${ttA('ak.src_pose_title')}">${tt('ak.src_pose')}</button></div>
+      ${!copied ? '' : ctl && !c.bones[bone].weapon ? `<div class="v3btns"><button onclick="akPastePose(false, true)" title="${ttA('ak.paste_only_title')}">${tt('ak.paste_only', {part: AK.mode === 'bones' ? esc(c.bones[bone].name) : akPartName(c.parts[bone])})}</button></div>`
+        : `<div class="count">${tt('ak.paste_pick')}</div>`}${akLibHtml()}</section>
     ${key && key.length ? `<section><h4>${tt('ak.key_at', {part: akPartName(AK.selKey.part), f: AK.selKey.f})}</h4>
       ${row ? `<div class="count">${esc(akRowSays(key[0]))}</div>` : ''}
       ${row && key[0].to < 0 ? `<div class="akline"><label title="${ttA('ak.link_back_title')}">${tt('ak.link_back')} ${akNum(key[0].over, 'akOver(+this.value)', 1)}</label></div>` : row && row.kind === 'hide' ? '' : `<label class="v3f"><span>${tt('ak.ease')}</span><select onchange="akEase(this.value)">${AK_EASES.map(e => `<option value="${e}" ${key[0].e === e ? 'selected' : ''}>${akEaseName(e)}</option>`).join('')}<option value="own" ${Array.isArray(key[0].e) ? 'selected' : ''}>${tt('ak.ease_own')}</option></select></label>`}

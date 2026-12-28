@@ -16864,7 +16864,6 @@
  "eng.testudo.man": "człowiek",
  "eng.testudomotion.not_a_man": "ten szkielet nie ma ludzkich kości: brakuje {names}",
  "eng.testudomotion.no_skin": "model nie ma kości, którymi można go poruszać",
- "eng.testudomotion.no_shield": "model jednostki nie ma części tarczy",
  "eng.testudomotion.no_action": "jej szkielet nie ma animacji {actions}, z których powstaje formacja Testudo",
  "eng.testudomotion.small_shield": "tarcza jest zbyt mała, by trzymać ją nad głową żołnierza",
  "testudo.default_name": "Testudo",
@@ -17832,5 +17831,9 @@
  "testudo.walls_set": "{n}, ustawiona w {file}",
  "testudo.walls_worked_out": "wyliczona przez {file}",
  "testudo.walls_same": "{n}, bez zmian",
- "testudo.walls_note": "To wszystko, co każda z tych formacji dodaje do statystyk jednostki. M2TWEOP ma dla każdej z nich jedną wartość, więc jej zmiana dotyczy każdej jednostki w modzie, która w niej stoi."
+ "testudo.walls_note": "To wszystko, co każda z tych formacji dodaje do statystyk jednostki. M2TWEOP ma dla każdej z nich jedną wartość, więc jej zmiana dotyczy każdej jednostki w modzie, która w niej stoi.",
+ "ak.paste_only": "Wklej tylko: {part}",
+ "ak.paste_only_title": "Wkleja tę część skopiowanej pozy na klatkę i pozostawia resztę ciała bez zmian. Przy włączonych Kościach wkleja tylko zaznaczoną kość.",
+ "ak.paste_pick": "Wybierz uchwyt, aby wkleić tylko tę część. Kopia zostaje zachowana po otwarciu innej akcji.",
+ "testudo.seen_bare": "W tym modelu nie znaleziono tarczy, więc żołnierze mogą unosić pustą dłoń."
 }

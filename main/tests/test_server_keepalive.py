@@ -13,6 +13,7 @@ refused. Kept open, a browser asks hundreds of things over a handful.
 """
 import http.client
 import json
+import logging
 import sys
 import threading
 from pathlib import Path
@@ -20,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tests import _tmp  # noqa: E402
+from unittransfer import server  # noqa: E402
 from unittransfer.server import Handler, Registry, _Server  # noqa: E402
 
 ok = []
@@ -55,6 +57,19 @@ check(f"answered as HTTP/1.1 ({r.version}), connection kept ({r.getheader('Conne
 c.request("POST", "/api/heartbeat", body=json.dumps({"x": 1}), headers={"Content-Type": "application/json"})
 r = c.getresponse(); r.read()
 check(f"a POST on the same connection ({r.status})", r.status == 200)
+
+# report 26, 2026-12-27: its log had "400" for each refusal and no reason
+said = []
+hear = logging.Handler()
+hear.emit = lambda rec: said.append(rec.getMessage())
+server.log.addHandler(hear)
+was = server.log.level
+server.log.setLevel(logging.DEBUG)
+c.request("POST", "/api/testudo/preview", body=json.dumps({"mod": "none"}), headers={"Content-Type": "application/json"})
+r = c.getresponse(); why = json.loads(r.read())["error"]
+server.log.removeHandler(hear)
+server.log.setLevel(was)
+check(f"a refused request's reason is in the log ({r.status}, {why})", r.status == 404 and any(why in x for x in said))
 
 c.request("POST", "/api/bye", body="x" * 5000, headers={"Content-Type": "text/plain"})
 r = c.getresponse(); r.read()

@@ -15489,7 +15489,6 @@
  "eng.testudo.man": "insan",
  "eng.testudomotion.not_a_man": "bu iskelette insan kemikleri yok: {names} eksik",
  "eng.testudomotion.no_skin": "modeli hareket ettirecek kemikler yok",
- "eng.testudomotion.no_shield": "birimin modelinde kalkan parçası yok",
  "eng.testudomotion.no_action": "iskeletinde testudonun yapıldığı {actions} yok",
  "eng.testudomotion.small_shield": "kalkan, adamın başının üzerinde tutulamayacak kadar küçük",
  "testudo.default_name": "Testudo",
@@ -16421,5 +16420,9 @@
  "testudo.walls_set": "{n}, {file} dosyasında ayarlı",
  "testudo.walls_worked_out": "{file} dosyasından hesaplandı",
  "testudo.walls_same": "{n}, değişmedi",
- "testudo.walls_note": "Her iki dizilişin de birim istatistiklerine eklediği tek şey budur. M2TWEOP'ta her biri için tek bir sayı vardır, bu yüzden değişiklik moddaki o dizilişte duran her birim için geçerli olur."
+ "testudo.walls_note": "Her iki dizilişin de birim istatistiklerine eklediği tek şey budur. M2TWEOP'ta her biri için tek bir sayı vardır, bu yüzden değişiklik moddaki o dizilişte duran her birim için geçerli olur.",
+ "ak.paste_only": "Yalnızca şunu yapıştır: {part}",
+ "ak.paste_only_title": "Kopyalanan pozun bu kısmını kareye yapıştırır ve vücudun geri kalanını olduğu gibi bırakır. Kemikler açıkken yalnızca seçilen kemik yapıştırılır.",
+ "ak.paste_pick": "Yalnızca o kısmı yapıştırmak için bir tutacak seçin. Başka bir animasyon açtığınızda kopya korunur.",
+ "testudo.seen_bare": "Bu modelde kalkan bulunamadı, bu yüzden askerler ellerinde hiçbir şey olmadan el kaldırıyor olabilir."
 }

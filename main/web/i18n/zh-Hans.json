@@ -15331,7 +15331,6 @@
  "eng.testudo.man": "人类",
  "eng.testudomotion.not_a_man": "此骨架缺少人类骨骼：缺少 {names}",
  "eng.testudomotion.no_skin": "模型没有可用于移动的骨骼",
- "eng.testudomotion.no_shield": "部队模型没有盾牌部件",
  "eng.testudomotion.no_action": "其骨架没有 {actions} 动画，无法以此生成 Testudo",
  "eng.testudomotion.small_shield": "盾牌太小，无法举在士兵头顶",
  "testudo.default_name": "Testudo",
@@ -16241,5 +16240,9 @@
  "testudo.walls_set": "{n}，在 {file} 中设置",
  "testudo.walls_worked_out": "由 {file} 算出",
  "testudo.walls_same": "{n}，未更改",
- "testudo.walls_note": "这就是每种阵型给部队属性增加的全部内容。M2TWEOP 对每种阵型只有一个数值，因此更改会影响模组中处于该阵型的所有部队。"
+ "testudo.walls_note": "这就是每种阵型给部队属性增加的全部内容。M2TWEOP 对每种阵型只有一个数值，因此更改会影响模组中处于该阵型的所有部队。",
+ "ak.paste_only": "仅粘贴：{part}",
+ "ak.paste_only_title": "将复制姿势中的这部分粘贴到当前帧，身体其他部分保持不变。启用“骨骼”后，仅粘贴选中的骨骼。",
+ "ak.paste_pick": "选择一个控制点，仅粘贴对应部分。切换到其他动作时，复制内容仍会保留。",
+ "testudo.seen_bare": "模型中未找到盾牌，因此士兵可能会举起空手。"
 }

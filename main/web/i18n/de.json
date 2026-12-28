@@ -16028,7 +16028,6 @@
  "eng.testudo.man": "Mensch",
  "eng.testudomotion.not_a_man": "dieses Skelett hat keine Menschenknochen: {names} fehlen",
  "eng.testudomotion.no_skin": "das Modell hat keine Knochen, mit denen es bewegt werden kann",
- "eng.testudomotion.no_shield": "das Modell der Einheit hat keinen Schildteil",
  "eng.testudomotion.no_action": "dem Skelett fehlt {actions}, aus denen das Testudo erstellt wird",
  "eng.testudomotion.small_shield": "der Schild ist zu klein, um ihn über dem Kopf des Mannes zu halten",
  "testudo.default_name": "Testudo",
@@ -16956,5 +16955,9 @@
  "testudo.walls_set": "{n}, festgelegt in {file}",
  "testudo.walls_worked_out": "ermittelt durch {file}",
  "testudo.walls_same": "{n}, unverändert",
- "testudo.walls_note": "Mehr geben diese Formationen den Einheitenwerten nicht. M2TWEOP hat für jede der beiden eine Zahl, eine Änderung gilt daher für jede Einheit der Mod, die darin steht."
+ "testudo.walls_note": "Mehr geben diese Formationen den Einheitenwerten nicht. M2TWEOP hat für jede der beiden eine Zahl, eine Änderung gilt daher für jede Einheit der Mod, die darin steht.",
+ "ak.paste_only": "Nur einfügen: {part}",
+ "ak.paste_only_title": "Fügt diesen Teil der kopierten Pose in den Frame ein und lässt den Rest des Körpers, wie er ist. Mit Knochen nur den ausgewählten Knochen.",
+ "ak.paste_pick": "Wähle einen Griff aus, um nur diesen Teil einzufügen. Die Kopie bleibt erhalten, wenn du eine andere Aktion öffnest.",
+ "testudo.seen_bare": "In diesem Modell wurde kein Schild gefunden, daher könnten die Männer eine leere Hand heben."
 }

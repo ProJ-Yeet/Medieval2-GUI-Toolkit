@@ -12,7 +12,9 @@ The mod is small: DaC's text files, the packs of three of its skeletons
    as the unit has it when it is ready to fight, through nobody; a long spear
    let down under the roof.
 2. Who may have one: refused with the reason for an archer, a rider, a man
-   with no shield, a unit that has one.
+   with no shield, a unit that has one. A shield filed under another part's
+   name is found by where it hangs and how wide it is; a strap is none. A man
+   whose model has no shield may have one, posed as if he held an ordinary one.
 3. Each way to have it, written and undone byte for byte: Spear Wall's place;
    an ability with a second entry; Shield Wall's place; M2EX's own, with and
    without side shields. What each needs, refused when it is not there. The
@@ -206,6 +208,63 @@ for what, u in (("a rider", next(u for u in real.edu.units if u.category == "cav
         check(f"{what} is refused", False)
     except testudo.TestudoError as e:
         check(f"{what} is refused: {e}", rows[u.type]["why"] and u.type in str(e))
+
+# reported 2026-12-27 of ago_beta: "the unit's model has no shield part" of men who carry one
+def worn(mod, u):
+    names = [n.lower() for n in u.armour_ug_models[:1] + [u.soldier_model]]
+    return testudo._mesh_of(mod, next(by[n] for n in names if n in by).lods[0][0])
+
+
+def gear_of(body, model):
+    g = motion.Gear(body, model)
+    return None if g.bare else g
+
+
+bodies = {u.type: testudo.Made(Mod(root), own, u, 2, "auto", False).maker.body for u in (man, dwarf)}
+for u in (man, dwarf):
+    plain = gear_of(bodies[u.type], worn(real, u))
+    for kind, part in (("handatt1", "shield1"), ("cloak", "shield_1"), ("Oval", "oval_01"), ("orcshield", "x")):
+        m = worn(real, u)
+        for g in m.groups:
+            if motion.is_shield(g.name):
+                g.name, g.texture_group = kind, part
+        got = gear_of(bodies[u.type], m)
+        check(f"{u.type}: his shield is found as {kind} / {part}", got is not None and len(got.shield) == len(plain.shield) and got.held == {kind.lower()})
+    m = worn(real, u)
+    m.groups = [g for g in m.groups if not motion.is_shield(g.name)]
+    check(f"{u.type}: without it nothing else he wears is taken for one", gear_of(bodies[u.type], m) is None)
+    m = worn(real, u)
+    arms = next(g for g in m.groups if g.name.lower() == "primaryactive0")
+    for g in m.groups:
+        if motion.is_shield(g.name):
+            arms.indices = arms.indices + g.indices
+    m.groups = [g for g in m.groups if not motion.is_shield(g.name)]
+    got = gear_of(bodies[u.type], m)
+    check(f"{u.type}: one part with his weapon it is found too, and is no longer the weapon", got is not None and got.held == {"primaryactive0"}
+          and abs(got.width - plain.width) < 0.02 and abs(got.reach - plain.reach) < 0.02)
+for name, kind in (("Lorien Warders", "handatt1"), ("Liadan Spearmen", "oval"), ("Cardolan Men-at-Arms", "cloak"), ("Angmar Wretches", "orcshield"),
+                   ("Watchmen Axeguard", "kite"), ("Mithril Bodyguard", "primaryactive0"), ("Armoured Half-Trolls", "bodies")):
+    u = next((u for u in real.edu.units if u.type == name), None)
+    if u is not None:
+        got = gear_of(bodies[man.type], worn(real, u))
+        check(f"{name}: the shield its model calls {kind}", got is not None and got.held == {kind})
+for name in ("Mordor Trolls", "Savage Half-Trolls", "Troll Avengers"):
+    u = next((u for u in real.edu.units if u.type == name), None)
+    if u is not None:
+        check(f"{name}: a shield in the stats and none in the model", gear_of(bodies[man.type], worn(real, u)) is None)
+# the user, 2026-12-28: "make it so that users can add testudo if they want"
+for u in (man, dwarf):
+    m = testudo.Made(Mod(root), own, u, 2, "auto", False)
+    bare = worn(real, u)
+    bare.groups = [g for g in bare.groups if not motion.is_shield(g.name)]
+    maker = motion.Maker(own, m.skeleton, bare, 2)
+    clips, b = maker.clips(), maker.body
+    hand = {n: float(places(b, clips[n], 0)[b.i["lhand"]][1]) for n in ("front_stand", "roof_stand_c")}
+    his = {n: float(places(b, m.clips[n], 0)[b.i["lhand"]][1]) for n in hand}
+    head = float(places(b, clips["roof_stand_c"], 0)[b.i["head"]][1])
+    check(f"{u.type}: with no shield in the model he forms up as if he had one (hands {hand}, with his own {his})",
+          maker.gear.bare and set(clips) == set(m.clips) and hand["roof_stand_c"] > head and all(abs(hand[n] - his[n]) < 0.25 * maker.k for n in hand))
+    check(f"{u.type}: whole turns, and nothing put on the model", all(np.isfinite(c.rot).all() for c in clips.values()) and len(bare.positions) == 3 * bare.vertices)
 
 # ---- 3) each way, written and undone -----------------------------------------------
 print("\n3) each way, written and undone")

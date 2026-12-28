@@ -105,6 +105,34 @@ check('pasted mirrored on another frame', Math.abs(world()[at.bone_Rhand][1] - m
 run("AK.selKey = {f: 30, part: 'all'}; akEase('hold')"); check('how a key goes on is kept on it', run("AK.clip.keys.body.find(k => k.f === 30).e") === 'hold');
 run('akDelete()'); check('a key deleted', run('akFrames(AK.clip)').join() === '0,20');
 
+console.log('\n3b) one part of a copied pose, on another action');
+{
+  const kept = [...store], left = run('[AK, v3]');
+  const bare = () => { store.clear(); open(); }, angles = () => run('AK.pose.map(b => b.q)'), same = (a, b) => 1 - Math.abs(a.reduce((s, v, k) => s + v * b[k], 0)) < 1e-6;
+  const ARM_R = ['bone_Rclavical', 'bone_Rupperarm', 'bone_Relbow', 'bone_Rhand'].map(b => at[b]);
+  bare(); run('AK_COPY = null'); run('akSeek(6)'); pull('handR', [-.1, .2, .1]); pull('handL', [.1, .2, .1]); run('akCopyPose()');
+  const took = angles();
+  bare(); run("AK.row = rows[1]; AK.key = '9'"); run('akSeek(12)');
+  const was = angles();
+  check('the copy is still there on another action', run('!!akCopied()'));
+  run("AK.sel = 'handR'"); run('akPastePose(false, true)');
+  let now = angles();
+  check('only the right arm is pasted', ARM_R.every(i => same(now[i], took[i])) && !ARM_R.every(i => same(was[i], took[i])) && now.every((q, i) => ARM_R.includes(i) || same(q, was[i])));
+  check('as a key of that arm alone', keyed() === 'armR' && run('AK.clip.keys.armR.some(k => k.f === 12)'));
+  run('akUndo(false)'); check('one Undo takes it off', keyed() === '');
+  run('akSeek(12)'); run("akMode('bones')"); run(`AK.sel = 'b${at.bone_Rupperarm}'`); run('akPastePose(false, true)'); now = angles();
+  check('with the bones to pick, that bone alone', same(now[at.bone_Rupperarm], took[at.bone_Rupperarm]) && now.every((q, i) => i === at.bone_Rupperarm || same(q, was[i])));
+  bare(); run('akSeek(12)'); run('AK.sel = ""'); run('akPastePose(false, true)');
+  check('nothing picked, nothing pasted', keyed() === '');
+  run('akPastePose(false)'); now = angles(); check('and the whole pose as before', ARM_R.every(i => same(now[i], took[i])) && same(now[at.bone_Lupperarm], took[at.bone_Lupperarm]));
+  // a body half as tall: its own bones' places are kept, the hips at half the height
+  bare(); run('akSeek(12)'); run("AK.skel = 'Dwarf'; AK.clip.bones.forEach(b => { b.pivot = b.pivot.map(x => x / 2); }); AK_COPY.pose[AK.clip.hub].p[1] = .8");
+  const own = run('AK.pose.map(b => b.p)'); run('akPastePose(false)');
+  check('on a shorter body the hips are as low as it is', Math.abs(run('AK.pose[AK.clip.hub].p[1]') - .4) < 1e-6 && dist(run('AK.pose')[at.bone_Rhand].p, own[at.bone_Rhand]) < 1e-9);
+  run('AK_COPY.names = AK_COPY.names.map(n => "horse_" + n)'); check('a pose of another kind of body is not offered', run('akCopied()') === null);
+  c.left = left; run('AK_COPY = null; [AK, v3] = left'); store.clear(); kept.forEach(([k, v]) => store.set(k, v));
+}
+
 console.log('\n4) saving');
 (async () => {
   run("AK.into = '7'; AK.clip.hit = 12"); await run('akSave()');

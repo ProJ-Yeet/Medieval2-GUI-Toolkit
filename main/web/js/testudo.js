@@ -297,9 +297,9 @@ function tdPlan(write){
 }
 
 /* ---- the preview ---- */
-function tdMsg(t, bad){
+function tdMsg(t, bad, note){
   const m = document.getElementById('tdMsg');
-  if(m) m.innerHTML = t ? `<span class="${bad ? 'w-bad' : ''}">${esc(t)}</span>` : '';
+  if(m) m.innerHTML = t ? `<span class="${bad ? 'w-bad' : ''}">${esc(t)}</span>${note ? `<div class="tdnote">${esc(note)}</div>` : ''}` : '';
 }
 async function tdLook(){
   if(!TD.shown){ TD.head = null; tdMsg(tt('testudo.pick_to_see')); tdDraw(); return; }
@@ -316,7 +316,7 @@ async function tdLook(){
     TD.head = head; TD.t0 = performance.now();
     tdLoad(geo, head);
     const seen = {unit: TD.shown, x: head.spacing[0], z: head.spacing[1]};
-    tdMsg(head.dwarf ? tt('testudo.seen_dwarf', seen) : tt('testudo.seen_man', seen));
+    tdMsg(head.dwarf ? tt('testudo.seen_dwarf', seen) : tt('testudo.seen_man', seen), false, head.bare && tt('testudo.seen_bare'));
     tdSkins(head.entry, want);
   }catch(e){
     if(TD !== mine || want !== TD.seq) return;
@@ -409,7 +409,7 @@ function tdLoad(geo, head){
       if(v3SlotHidden(k) || k.startsWith('primarypassive')) return;
       const other = k === 'shieldmirrored0' || k === 'primarymirrored0', his = k === 'shield0' || k === 'primaryactive0';
       if(right ? his && parts.has('shieldmirrored0') : other) return;
-      if(list.every(g => g.optional) && !k.startsWith('helmet') && !k.startsWith('shield') && chance() < 0.4) return;
+      if(list.every(g => g.optional) && !k.startsWith('helmet') && !k.startsWith('shield') && !head.held.includes(k) && chance() < 0.4) return;
       const g = list[Math.floor(chance() * list.length)];
       out.push(geo.indices.subarray(g.start, g.start + g.count));
     });
