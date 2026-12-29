@@ -308,6 +308,9 @@ class MeshFile:
     #: the streams the viewer does not decode (normals as written, tangents,
     #: binormals, a building's colour channels), raw, by stream type
     extra_streams: Dict[int, bytes] = field(default_factory=dict)
+    #: a strat model's own place for each bone, which its positions were moved
+    #: to: the viewer takes them off it again to pose it (cas.as_mesh)
+    bind: List[Tuple[float, float, float]] = field(default_factory=list)
     #: what writing the model back needs, from ``read_mesh(..., layout=True)``
     layout: Optional[object] = None
 
@@ -1058,6 +1061,8 @@ def geometry_payload(m: MeshFile) -> bytes:
         "notes": m.notes,
         "source": Path(m.source).name,
     }
+    if skinned and m.bind:
+        header["bind"] = [list(p) for p in m.bind]
     raw = json.dumps(header).encode("utf-8")
     raw += b" " * (-len(raw) % 4)        # keep the float arrays 4-byte aligned
     out = [PAYLOAD_MAGIC, struct.pack("<I", len(raw)), raw,

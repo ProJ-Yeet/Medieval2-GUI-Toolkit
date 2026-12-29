@@ -194,7 +194,14 @@ function v3aCarried(anim){
    names it put on the pelvis. */
 const V3A_HOLDERS = [[/shield/, ['bone_lelbow', 'bone_lhand']],
   [/bow|string/, ['bone_lhand', 'bone_lelbow']], [/weapon|sling/, ['bone_rhand', 'bone_relbow']]];
-function v3aBoneMap(meshBones, anim){
+function v3aBoneMap(meshBones, anim, bind){
+  // a strat model's bones go by number, as the game takes them: its nodes and
+  // the skeleton's tracks both start with the Scene Root, and a vertex on that,
+  // or on a node the skeleton has not got, goes with the first bone
+  if(bind){
+    const n = anim.bones.length;
+    return {map: (meshBones || []).map((_, i) => i > 0 && i < n ? i : Math.min(1, n - 1)), missing: []};
+  }
   const byName = new Map(anim.bones.map((b, i) => [b.name.toLowerCase(), i]));
   // the pelvis is the root's first child: the Scene Root itself never moves
   let hub = anim.bones.findIndex(b => b.parent === 0);
@@ -211,7 +218,22 @@ function v3aBoneMap(meshBones, anim){
   return {map, missing};
 }
 
-/* Skin the model into `outPos` / `outNrm` for one pose. `shift` is added to
+/* What a strat model's pose is multiplied by, so that the model can stay at the
+   size it was made. The game draws pose(bone) * (stored vertex * the entry's
+   scale), the pose at the skeleton's scale; this is that over the entry's
+   scale. A loose action's places are still at full size: the game scales them
+   to the skeleton as it reads the file. 1 for a battle model, whose set has none. */
+function v3aFit(set, row){
+  if(!set || !(set.scale > 0)) return 1;
+  return (row && row.rel ? set.skel_scale || 1 : 1) / set.scale;
+}
+function v3aScaled(pose, k){
+  return k === 1 ? pose : pose.map(b => ({m: b.m, p: b.p.map(v => v * k)}));
+}
+
+/* Skin the model into `outPos` / `outNrm` for one pose. A strat model brings
+   its own `bind` (cas.as_mesh), the places its vertices were moved to from
+   around their bones; they come off that, never off the skeleton's. `shift` is added to
    every vertex: the lift that stands the pose where the model stood (the
    fourth fact at the top of this file), and a cycle's travel taken out. */
 function v3aSkin(geo, pose, bind, map, outPos, outNrm, shift){
@@ -221,7 +243,7 @@ function v3aSkin(geo, pose, bind, map, outPos, outNrm, shift){
   // vertex to its posed place, v' = M (v - bind) + p = M v + (p - M bind)
   const M = new Float32Array(nb * 9), T = new Float32Array(nb * 3);
   for(let b = 0; b < nb; b++){
-    const k = map[b], m = pose[k].m, j = bind[k];
+    const k = map[b], m = pose[k].m, j = geo.bind ? geo.bind[b] : bind[k];
     const mj = v3aApply(m, j);
     for(let e = 0; e < 9; e++) M[b*9+e] = m[e];
     T[b*3]   = pose[k].p[0] - mj[0] + shift[0];
@@ -1019,7 +1041,7 @@ function v3AnimStep(){
   if(a.buf !== v3.bPos){ a.buf = v3.bPos; a.dirty = true; }
   if(a.geo !== g){
     // a new LOD is a new bone table and new buffers to write into
-    const bm = v3aBoneMap(g.bones, a.data);
+    const bm = v3aBoneMap(g.bones, a.data, g.bind);
     // only a missing bone something hangs off is worth saying: every soldier
     // carries weapon and shield bones that no vertex is weighted to
     const used = new Set();
@@ -1034,15 +1056,16 @@ function v3AnimStep(){
   if(!a.dirty) return;
   a.dirty = false;
   let pose, shift;
+  const fit = v3.cas ? v3aFit(((a.list || {}).sets || [])[a.set], a.seqOn ? a.seq[0] : v3AnimRow(a.key)) : 1;
   if(a.seqOn && a.seqData){
-    pose = v3aPoseOf(a.data.bones, v3aSeqSample(a.seqData, a.t, a.overlap ? V3A_BLEND : 0));
+    pose = v3aScaled(v3aPoseOf(a.data.bones, v3aSeqSample(a.seqData, a.t, a.overlap ? V3A_BLEND : 0)), fit);
     shift = [0, a.carried ? 0 : g.min[1], 0];
   }else{
     // a cycle walks in place: its travel so far this loop is taken back out
     const len = v3AnimLength(), f = len > 0 ? ((a.t % len) + len) % len / len : 0;
     const tr = a.travel || [0, 0];
-    pose = v3aPose(a.data, a.t);
-    shift = [-tr[0] * f, a.carried ? 0 : g.min[1], -tr[1] * f];
+    pose = v3aScaled(v3aPose(a.data, a.t), fit);
+    shift = [-tr[0] * f * fit, a.carried ? 0 : g.min[1], -tr[1] * f * fit];
   }
   // on his mount: the mount is posed and skinned first, and carries the rider
   const root = a.root = v3AnimMountStep(g.min[1]);
@@ -1442,7 +1465,7 @@ function v3AnimTwinStep(g){
   const a = v3.anim, t = a.twin;
   if(!t || !t.data || a.seqOn || (a.mount && a.mount.on)) return;
   if(t.geo !== g){
-    t.map = v3aBoneMap(g.bones, t.data).map;
+    t.map = v3aBoneMap(g.bones, t.data, g.bind).map;
     t.x = {geo: g, shared: true, world: t.x ? t.x.world : [0, 0, 0],
            pos: new Float32Array(g.vertices * 3), nrm: g.normals ? new Float32Array(g.vertices * 3) : null};
     t.geo = g;
@@ -1451,8 +1474,9 @@ function v3AnimTwinStep(g){
   const d = t.data.times || [], len = d.length ? d[d.length - 1] : 0;
   const f = len > 0 ? ((a.t % len) + len) % len / len : 0;
   const tr = t.travel || [0, 0];
-  v3aSkin(g, v3aPose(t.data, a.t), t.bind, t.map, t.x.pos, t.x.nrm,
-          [-tr[0] * f, t.carried ? 0 : g.min[1], -tr[1] * f]);
+  const fit = v3.cas ? v3aFit((a.list.sets || [])[a.set], null) : 1;
+  v3aSkin(g, v3aScaled(v3aPose(t.data, a.t), fit), t.bind, t.map, t.x.pos, t.x.nrm,
+          [-tr[0] * f * fit, t.carried ? 0 : g.min[1], -tr[1] * f * fit]);
   v3ExtraUpload(t.x);
 }
 

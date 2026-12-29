@@ -165,7 +165,7 @@ check("one load per mesh, however many tiles name it",
 check("drawn through the Strat models tab's own routes",
       "/api/map/model/geometry?" in js and "/api/map/model?" in js)
 check("a figure is stood by the viewer's own skinning, not a copy of it",
-      "v3aSkin(geo, v3aPose(anim, 0)" in js and "function v3aSkin" not in js)
+      "v3aSkin(geo, v3aScaled(v3aPose(anim, 0)" in js and "function v3aSkin" not in js)
 check("a model too small to see is skipped", "CM3_THING_MIN_PX" in js)
 check("a castle's level is the castle's model, not the city's",
       "CM3_CASTLE_LEVEL" in js and "'moot_and_bailey'" in js)

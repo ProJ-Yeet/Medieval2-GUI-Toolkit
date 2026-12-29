@@ -12,7 +12,7 @@ this file under 100 lines.
 - Two people with blank 3D views (*Blank 3D views*, `ROADMAP.md`).
 
 ## Uncut since v2.6.0
-Nothing.
+- Strat models in the 3D viewer and on the 3D map are posed as the game does it: the entry's `scale`, the model's own bone places, bones by number (`tests/test_v3anim_strat.js`). Hands were stretched before.
 
 ## Phase status
 | Phase | Status | Note |

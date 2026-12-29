@@ -1086,7 +1086,7 @@ async function cm3Stand(geo, q){
     const an = await api.get(`/api/map/model/anims?${q}`);
     const set = an && an.sets && an.sets[0];
     const skel = set && set.primary;
-    const sk = skel && an.skeletons && an.skeletons[skel];
+    const sk = skel && an.skeletons && an.skeletons[skel.toLowerCase()];
     if(!sk) return;
     const acts = sk.actions || [];
     const row = acts.find(r => r.playable && r.family === 'stand') || acts.find(r => r.playable);
@@ -1102,7 +1102,7 @@ async function cm3Stand(geo, q){
     if(!anim || anim.error || !anim.bones) return;
     const pos = new Float32Array(geo.vertices * 3);
     const nrm = geo.normals ? new Float32Array(geo.vertices * 3) : null;
-    v3aSkin(geo, v3aPose(anim, 0), v3aBind(anim), v3aBoneMap(geo.bones, anim).map,
+    v3aSkin(geo, v3aScaled(v3aPose(anim, 0), v3aFit(set, row)), v3aBind(anim), v3aBoneMap(geo.bones, anim, geo.bind).map,
             pos, nrm, [0, 0, 0]);
     let lo = Infinity, hi = -Infinity;
     for(let i = 1; i < pos.length; i += 3){ if(pos[i] < lo) lo = pos[i]; if(pos[i] > hi) hi = pos[i]; }

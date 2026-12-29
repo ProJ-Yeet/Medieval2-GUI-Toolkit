@@ -406,7 +406,18 @@ def _norm(p: str) -> str:
 def cas_view(mod, rel: str) -> dict:
     """The picker for a strat ``.cas``: the skeleton each descr_model_strat.txt
     entry that draws it names, one set each. With none, every ``strat_``
-    skeleton in the pack is offered, and the view says it is a guess."""
+    skeleton in the pack is offered, and the view says it is a guess.
+
+    A set carries the entry's ``scale``, which the game multiplies the model's
+    vertices by, and the skeleton's own (``skel_scale``), which its bones' places
+    are at already. A guess is taken at the skeleton's scale."""
+    from .stratscene import _scale
+    packs, _whose = packs_for(mod.data)
+
+    def skel_scale(name: str) -> float:
+        sk = packs.skeleton(name) if packs else None
+        return sk.scale if sk is not None and sk.scale > 0 else 1.0
+
     key = _norm(rel)
     sets, seen = [], set()
     try:
@@ -414,16 +425,20 @@ def cas_view(mod, rel: str) -> dict:
     except Exception:           # a mod with no descr_model_strat.txt, or one that will not parse
         entries = []
     for e in entries:
-        if e.skeleton and e.skeleton.lower() not in seen and any(_norm(p) == key for p in e.models):
-            seen.add(e.skeleton.lower())
+        if not e.skeleton or not any(_norm(p) == key for p in e.models):
+            continue
+        scale = _scale(e)
+        if (e.skeleton.lower(), scale) not in seen:
+            seen.add((e.skeleton.lower(), scale))
             sets.append({"mount": "none", "primary": e.skeleton, "secondary": "",
-                         "primary_weapons": [], "secondary_weapons": [], "entry": e.name})
+                         "primary_weapons": [], "secondary_weapons": [], "entry": e.name,
+                         "scale": scale, "skel_scale": skel_scale(e.skeleton)})
     guessed = False
     if not sets:
-        packs, _whose = packs_for(mod.data)
         names = [n for n in (packs.skeleton_names() if packs else []) if n.lower().startswith("strat_")]
         sets = [{"mount": "none", "primary": n, "secondary": "", "primary_weapons": [],
-                 "secondary_weapons": [], "entry": ""} for n in names]
+                 "secondary_weapons": [], "entry": "",
+                 "scale": skel_scale(n), "skel_scale": skel_scale(n)} for n in names]
         guessed = bool(sets)
     out = sets_view(mod.data, sets)
     out["guessed"] = guessed
