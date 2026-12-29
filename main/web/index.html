@@ -644,6 +644,12 @@ body.rome label:has([data-bpb]),body.rome [data-turns]{display:none!important}
   .v3gl{position:relative;flex:1 1 0;min-width:0}
   .v3stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
   .v3stage canvas:active{cursor:grabbing}
+  /* the viewer's background: the sky, a few plain colours, any other */
+  .v3bgrow{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:12px;color:var(--dim)}
+  .v3bgrow .v3sw{width:20px;height:20px;min-width:0;padding:0;border:1px solid var(--edge);border-radius:4px;cursor:pointer}
+  .v3bgrow .v3sw.sky{background:linear-gradient(#5c739e,#c7c9cc 50%,#3d3833)}
+  .v3bgrow input{width:30px;height:22px;padding:0;border:1px solid var(--edge);border-radius:4px;background:none;cursor:pointer}
+  .v3bgrow .on{outline:2px solid var(--accent);outline-offset:1px}
   .v3hint{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--dim);
     pointer-events:none;text-shadow:0 1px 2px #000}
   .glwhy{margin:6px 0;padding:8px 10px;background:var(--panel);border:1px solid var(--edge);border-radius:8px;

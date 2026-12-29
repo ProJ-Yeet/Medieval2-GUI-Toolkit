@@ -593,6 +593,7 @@ function v3Render(){
             title="${ttA('viewer3d.draw_the_texture_at_the_size')}">${tt('viewer3d.hd_textures')}</button>
           <button onclick="v3Frame()">${tt('viewer3d.recentre')}</button>
         </div>
+        <div class="v3bgrow" id="v3bgrow">${v3BgHtml()}</div>
         <div id="v3uvkey"></div>
         <div class="v3anim" id="v3anim"></div>${v3.cas ? '' : '<div class="v3anim" id="v3export"></div>'}
         <div class="v3parts" id="v3parts"></div>
@@ -966,6 +967,27 @@ function v3ToggleHd(){
   const b = document.getElementById('v3hd');
   if(b) b.classList.toggle('on', on);
   v3LoadSkin(++v3Gen);
+}
+/* What is behind the model: the painted sky and ground, or one plain colour,
+   picked from the palette and remembered. The light on the model is the same
+   either way. The setting is '#rrggbb', and anything else is the sky. */
+const V3_BGS = ['#0e1013', '#000000', '#4a4f57', '#ffffff', '#d8c9a3', '#2f4a36', '#00b140'];
+const v3BgColour = () => /^#[0-9a-f]{6}$/i.test(state.settings.viewer_backdrop || '')
+  ? state.settings.viewer_backdrop.toLowerCase() : '';
+const v3BgRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+function v3BgHtml(){
+  const cur = v3BgColour(), own = cur && !V3_BGS.includes(cur);
+  return `<span>${tt('viewer3d.backdrop')}</span>
+    <button class="v3sw sky ${cur ? '' : 'on'}" onclick="v3SetBg('')" title="${ttA('viewer3d.backdrop_sky')}" aria-label="${ttA('viewer3d.backdrop_sky')}"></button>${
+    V3_BGS.map(c => `<button class="v3sw ${c === cur ? 'on' : ''}" style="background:${c}" onclick="v3SetBg('${c}')" title="${c}" aria-label="${c}"></button>`).join('')}
+    <input type="color" class="${own ? 'on' : ''}" value="${cur || V3_BGS[0]}" title="${ttA('viewer3d.backdrop_own')}" aria-label="${ttA('viewer3d.backdrop_own')}"
+      oninput="state.settings.viewer_backdrop=this.value" onchange="v3SetBg(this.value)">`;
+}
+function v3SetBg(c){
+  state.settings.viewer_backdrop = c;
+  api.post('/api/settings', {viewer_backdrop: c});
+  const row = document.getElementById('v3bgrow');
+  if(row) row.innerHTML = v3BgHtml();
 }
 const v3TexUrl = rel =>
   `/model_texture?mod=${enc(v3.mod)}&rel=${enc(rel)}${v3HdOn()?'&hd=1':''}`;
@@ -1917,6 +1939,8 @@ function v3Draw(){
     c.width = Math.round(w*dpr); c.height = Math.round(h*dpr);
   }
   gl.viewport(0, 0, c.width, c.height);
+  const plain = v3BgColour();
+  if(plain) gl.clearColor(...v3BgRgb(plain), 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
   // M2TW models stand up the Y axis. Measured, not assumed: across six DaC
@@ -1934,7 +1958,7 @@ function v3Draw(){
 
   // the environment behind the model, before anything else and behind
   // everything else: depth writes off, so the model still sorts normally
-  if(v3.bg){
+  if(v3.bg && !plain){
     gl.useProgram(v3.bg);
     gl.bindBuffer(gl.ARRAY_BUFFER, v3.bQuad);
     gl.enableVertexAttribArray(v3.bgLoc.aQuad);

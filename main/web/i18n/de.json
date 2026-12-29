@@ -16956,5 +16956,8 @@
  "testudo.walls_set": "{n}, festgelegt in {file}",
  "testudo.walls_worked_out": "ermittelt durch {file}",
  "testudo.walls_same": "{n}, unverändert",
- "testudo.walls_note": "Mehr geben diese Formationen den Einheitenwerten nicht. M2TWEOP hat für jede der beiden eine Zahl, eine Änderung gilt daher für jede Einheit der Mod, die darin steht."
+ "testudo.walls_note": "Mehr geben diese Formationen den Einheitenwerten nicht. M2TWEOP hat für jede der beiden eine Zahl, eine Änderung gilt daher für jede Einheit der Mod, die darin steht.",
+ "viewer3d.backdrop": "Hintergrund",
+ "viewer3d.backdrop_sky": "Himmel und Boden",
+ "viewer3d.backdrop_own": "Eine andere Farbe"
 }

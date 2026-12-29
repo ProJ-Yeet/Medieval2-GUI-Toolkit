@@ -17832,5 +17832,8 @@
  "testudo.walls_set": "{n}, ustawiona w {file}",
  "testudo.walls_worked_out": "wyliczona przez {file}",
  "testudo.walls_same": "{n}, bez zmian",
- "testudo.walls_note": "To wszystko, co każda z tych formacji dodaje do statystyk jednostki. M2TWEOP ma dla każdej z nich jedną wartość, więc jej zmiana dotyczy każdej jednostki w modzie, która w niej stoi."
+ "testudo.walls_note": "To wszystko, co każda z tych formacji dodaje do statystyk jednostki. M2TWEOP ma dla każdej z nich jedną wartość, więc jej zmiana dotyczy każdej jednostki w modzie, która w niej stoi.",
+ "viewer3d.backdrop": "Tło",
+ "viewer3d.backdrop_sky": "Niebo i ziemia",
+ "viewer3d.backdrop_own": "Dowolny inny kolor"
 }

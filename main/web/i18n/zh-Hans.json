@@ -16241,5 +16241,8 @@
  "testudo.walls_set": "{n}，在 {file} 中设置",
  "testudo.walls_worked_out": "由 {file} 算出",
  "testudo.walls_same": "{n}，未更改",
- "testudo.walls_note": "这就是每种阵型给部队属性增加的全部内容。M2TWEOP 对每种阵型只有一个数值，因此更改会影响模组中处于该阵型的所有部队。"
+ "testudo.walls_note": "这就是每种阵型给部队属性增加的全部内容。M2TWEOP 对每种阵型只有一个数值，因此更改会影响模组中处于该阵型的所有部队。",
+ "viewer3d.backdrop": "背景",
+ "viewer3d.backdrop_sky": "天空和地面",
+ "viewer3d.backdrop_own": "其他颜色"
 }

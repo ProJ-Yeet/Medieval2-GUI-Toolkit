@@ -16421,5 +16421,8 @@
  "testudo.walls_set": "{n}, {file} dosyasında ayarlı",
  "testudo.walls_worked_out": "{file} dosyasından hesaplandı",
  "testudo.walls_same": "{n}, değişmedi",
- "testudo.walls_note": "Her iki dizilişin de birim istatistiklerine eklediği tek şey budur. M2TWEOP'ta her biri için tek bir sayı vardır, bu yüzden değişiklik moddaki o dizilişte duran her birim için geçerli olur."
+ "testudo.walls_note": "Her iki dizilişin de birim istatistiklerine eklediği tek şey budur. M2TWEOP'ta her biri için tek bir sayı vardır, bu yüzden değişiklik moddaki o dizilişte duran her birim için geçerli olur.",
+ "viewer3d.backdrop": "Arka plan",
+ "viewer3d.backdrop_sky": "Gökyüzü ve zemin",
+ "viewer3d.backdrop_own": "Başka bir renk"
 }

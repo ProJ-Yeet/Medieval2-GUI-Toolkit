@@ -17525,5 +17525,8 @@
  "testudo.walls_set": "{n}, definido en {file}",
  "testudo.walls_worked_out": "calculado en {file}",
  "testudo.walls_same": "{n}, sin cambios",
- "testudo.walls_note": "Esto es todo lo que cada formación suma a las estadísticas de una unidad. M2TWEOP tiene un número para cada una, así que cambiarlo afecta a todas las unidades del mod que estén en ella."
+ "testudo.walls_note": "Esto es todo lo que cada formación suma a las estadísticas de una unidad. M2TWEOP tiene un número para cada una, así que cambiarlo afecta a todas las unidades del mod que estén en ella.",
+ "viewer3d.backdrop": "Fondo",
+ "viewer3d.backdrop_sky": "Cielo y suelo",
+ "viewer3d.backdrop_own": "Cualquier otro color"
 }

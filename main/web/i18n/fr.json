@@ -17135,5 +17135,8 @@
  "testudo.walls_set": "{n}, défini dans {file}",
  "testudo.walls_worked_out": "calculé dans {file}",
  "testudo.walls_same": "{n}, inchangé",
- "testudo.walls_note": "C’est tout ce que chaque formation ajoute aux statistiques d’une unité. M2TWEOP n’a qu’un nombre pour chacune, donc le modifier affecte toutes les unités du mod qui l’adoptent."
+ "testudo.walls_note": "C’est tout ce que chaque formation ajoute aux statistiques d’une unité. M2TWEOP n’a qu’un nombre pour chacune, donc le modifier affecte toutes les unités du mod qui l’adoptent.",
+ "viewer3d.backdrop": "Arrière-plan",
+ "viewer3d.backdrop_sky": "Ciel et sol",
+ "viewer3d.backdrop_own": "Une autre couleur"
 }
