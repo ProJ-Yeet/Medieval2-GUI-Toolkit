@@ -63,7 +63,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
 
-from . import campevents, campmap, campstrat, factions, mapsnap, stratchar
+from . import campevents, campmap, campstrat, factions, mapsnap, mapvocab, stratchar
 from . import keyblock as kb
 from .stratcamp import last_content
 from .stratchar import Army, Spec
@@ -316,6 +316,7 @@ def free_tiles(cm, sf, province: str, count: int,
         if any(n.kind in ("fort", "watchtower") for n in nodes):
             held.add(xy)
     centre = region.settlement or region.anchor
+    feats, under = cm.tiles("features").convert("RGB"), cm.tiles("ground_types").convert("RGB")
 
     def ok(ix: int, iy: int) -> bool:
         i = iy * w + ix
@@ -324,6 +325,11 @@ def free_tiles(cm, sf, province: str, count: int,
         if (names[labels[i]] or "").lower() != want:
             return False
         if (ix, iy) in ov.markers:
+            return False
+        # nobody starts in a river or on a mountain: the game says the tile is
+        # not one to stand on, and moves him (M2EX's log, 2026-12-30)
+        if feats.getpixel((ix, iy)) != (0, 0, 0) or (
+                mapvocab.ground_at(under.getpixel((ix, iy))) or {}).get("code", "").startswith("mountains"):
             return False
         return cm.game_xy(ix, iy) not in held
 

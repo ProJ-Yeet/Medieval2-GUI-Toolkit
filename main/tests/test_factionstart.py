@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tests import _realmod, _tmp  # noqa: E402
 from unittransfer import (campmap, campstrat, config, factions, factionstart as fs, modflags,  # noqa: E402
-                          hordestart, mapquery, stratchar, stratedit, transfer)
+                          hordestart, mapquery, mapvocab, stratchar, stratedit, transfer)
 from unittransfer.mod import Mod  # noqa: E402
 
 SRC = _realmod.MODS / "Divide_and_Conquer_EUR"
@@ -96,6 +96,12 @@ check("it holds the town and nothing else", me and [fs._region(n) for n in strat
 check(f"its leader stands in the town and its heir beside it ({', '.join(n.name for n in folk)})",
       len(folk) == 2 and (int(folk[0].get("x")), int(folk[0].get("y"))) == tiles[town["region"].lower()]
       and stratchar.leader_of(sf, me) == folk[0].name and stratchar.heir_of(sf, me) == folk[1].name)
+_cm = campmap.map_of(F, CAMP)
+_h = _cm.terrain.height
+_at = (int(folk[1].get("x")), int(folk[1].get("y")))
+_im = next((x, y) for x in [_at[0]] for y in range(_h) if tuple(_cm.game_xy(x, y)) == _at)
+check("the heir stands on no river and no mountain", _cm.tiles("features").convert("RGB").getpixel(_im) == (0, 0, 0)
+      and not (mapvocab.ground_at(_cm.tiles("ground_types").convert("RGB").getpixel(_im)) or {}).get("code", "").startswith("mountains"))
 check(f"each leads an army of several regiments ({len(p.used['army'])})", len(p.used["army"]) > 1 and all(sf.children_of(n) for n in folk))
 cat = {u.type: u.category for u in mod.edu.units}
 check("and none of them drags an engine along", all((cat.get(u) or "").lower() not in ("siege", "ship") for u in p.used["army"]))
