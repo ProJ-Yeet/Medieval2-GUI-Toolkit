@@ -97,6 +97,8 @@ check(f"its leader stands in the town and its heir beside it ({', '.join(n.name 
       len(folk) == 2 and (int(folk[0].get("x")), int(folk[0].get("y"))) == tiles[town["region"].lower()]
       and stratchar.leader_of(sf, me) == folk[0].name and stratchar.heir_of(sf, me) == folk[1].name)
 check(f"each leads an army of several regiments ({len(p.used['army'])})", len(p.used["army"]) > 1 and all(sf.children_of(n) for n in folk))
+cat = {u.type: u.category for u in mod.edu.units}
+check("and none of them drags an engine along", all((cat.get(u) or "").lower() not in ("siege", "ship") for u in p.used["army"]))
 check(f"the {garrison} rebel(s) in the town are gone, and nobody else",
       len(sf.of_kind("character")) == len(sf0.of_kind("character")) - garrison + 2)
 check("and nobody else's block moved", not fs._guard(sf0, sf, NEW, town["region"], "slave", garrison, 2))

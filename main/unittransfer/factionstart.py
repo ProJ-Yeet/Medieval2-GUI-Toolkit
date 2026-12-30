@@ -108,7 +108,8 @@ def plan(mod, facts, body: dict) -> "hordestart.HordePlan":
     # 3) its people, the leader in the town
     beside, note = hordestart.free_tiles(cm, two, region, 1)
     voc = stratchar.Vocabulary(facts, two)
-    owned = hordestart.owned_units(mod, new)
+    # a town's garrison is men: engines are for taking one
+    owned = [u for u in hordestart.owned_units(mod, new) if u.get("category") != "siege"]
     lines = hordestart._plan_start(
         p, two, two.faction(new), facts,
         {"count": 1 + len(beside), "province": region, "positions": [tile, *beside]},
