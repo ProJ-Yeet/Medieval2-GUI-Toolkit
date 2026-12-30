@@ -119,6 +119,18 @@ else:
               all(all(b.name for b in packs.skeleton(s).bones) for s in played))
         filled = {i for _e, sk in animpack.iter_skeletons(packs) for i, _s in sk.filled()}
         check(f"and so has every action ({len(filled)} slots)", all(skelslots.names(i, True) for i in filled))
+        # the model's size is its entry's own scale line, not its skeleton's (2026-12-30)
+        apart = [e for e in entries if (sk := rome.skeleton_of(mod, e)) is not None and abs(sk.scale - e.scale) > 1e-3]
+        check(f"{mod.name}: the models whose size is not their skeleton's: {[e.name for e in apart]}",
+              [e.name for e in apart] == ([] if mod.name.lower() == "bi" else ["barb_berserker"]))
+        for e in apart:
+            src, sk = factions.read_path(mod, e.mesh_files()[0]), rome.skeleton_of(mod, e)
+            scene = cas.read_cas(src)
+            bones = [(n, b.parent, b.pos) for n, b in zip(scene.nodes[1:], sk.bones)]
+            m = rome.read_model(mod, e, src)
+            check(f"  {e.name} is drawn at his own {e.scale:g}, on bones at {sk.scale:g}",
+                  list(m.positions) == list(rome.battle_mesh(scene, bones, e.scale).positions)
+                  and list(m.positions) != list(rome.battle_mesh(scene, bones, sk.scale).positions))
         drawn = [(e, rome.read_model(mod, e, factions.read_path(mod, e.mesh_files()[-1]))) for e in entries[::7]]
         check(f"{len(drawn)} of them drawn, each vertex on bones the skeleton has",
               all(max(x.bone_ids) < len(x.bones) and all(abs(a + b - 1) < 1e-5 for a, b in zip(x.weights[::2], x.weights[1::2]))

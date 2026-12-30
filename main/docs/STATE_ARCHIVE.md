@@ -15,6 +15,12 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-30: a Rome model's own size
+
+`rome.read_model` sized a battle model by its skeleton's scale, and Rome does it by the `scale` line of the model's entry. They are the
+same on every entry of Rome and Barbarian Invasion but one: `barb_berserker` is 1.2 on a skeleton at 1.1. A Rome unit brought into
+Medieval II is sized to the skeleton that plays it there, as before.
+
 ## 2026-12-30: an added faction starts the campaign, and the third weapon's ammunition
 
 Espartan added Jerusalem with Add a Faction, and another editor told him it was in the mod and in no campaign. Ours had said so in a

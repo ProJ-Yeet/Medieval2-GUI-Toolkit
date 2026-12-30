@@ -210,8 +210,9 @@ def battle_mesh(scene: cas.CasScene, bones: Optional[Bones] = None, scale: float
 
     ``bones`` is the skeleton it is to be played by, Rome's or Medieval II's; without one the
     model's own. A bone of the model's that it has not got (Rome's cloak bones on Medieval
-    II's) gives its vertices to its parent, where they are. ``scale`` is the skeleton's: Rome
-    draws a horse at 0.875 of its model and the giant elephant at 4 times his."""
+    II's) gives its vertices to its parent, where they are. ``scale`` is what the model is
+    multiplied by, its entry's: Rome draws a horse at 0.875 of its model and the giant elephant
+    at 4 times his. The skeleton's own is in its bones already, and is mostly the same."""
     if not bones:
         bones = [(n, p - 1, scene.pivots[3 * i + 3:3 * i + 6])
                  for i, (n, p) in enumerate(zip(scene.nodes[1:], scene.parents[1:]))]
@@ -270,14 +271,15 @@ def skeleton_of(mod, entry):
 
 
 def read_model(mod, entry, path) -> mesh.MeshFile:
-    """One model file of ``entry``: a ``.mesh``, or one of Rome's on its own skeleton."""
+    """One model file of ``entry``: a ``.mesh``, or one of Rome's on its own skeleton, at the
+    size its ``scale`` line gives it (the berserker's is 1.2, on a skeleton at 1.1)."""
     if Path(path).suffix.lower() != ".cas":
         return mesh.read_mesh(path)
     sk = skeleton_of(mod, entry)
     try:
         scene = cas.read_cas(path)
         named = sk is not None and len(sk.bones) == len(scene.nodes) - 1
-        return battle_mesh(scene, [(n, b.parent, b.pos) for n, b in zip(scene.nodes[1:], sk.bones)], sk.scale) \
+        return battle_mesh(scene, [(n, b.parent, b.pos) for n, b in zip(scene.nodes[1:], sk.bones)], entry.scale) \
             if named else battle_mesh(scene)
     except cas.CasError as e:
         raise mesh.MeshError(str(e)) from e

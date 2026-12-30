@@ -37,6 +37,7 @@ this file under 100 lines.
   army each. Without one the dialog says it is in custom battles only (Espartan's Jerusalem).
 - Unit Transfer: a unit's third weapon (`stat_ter`) brings its ammunition along. Crusades' bombard left `grape_shot` behind, and a
   mod that had it did not start. A mod that already took one needs the unit brought again, or the projectile.
+- Rome: a battle model is drawn at the size its own `scale` line gives it. Only `barb_berserker` differs from his skeleton.
 
 ## Phase status
 | Phase | Status | Note |
