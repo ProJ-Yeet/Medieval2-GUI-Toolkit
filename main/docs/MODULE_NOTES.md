@@ -35,6 +35,10 @@ every module in [MODULES.md](MODULES.md).
 - `testudo.RULES` - **an M2EX build is offered only the numbers its exe names**, and `_ex_config` keeps one the file
   has already. The `<testudo>` part is written whole, so a number left out of it there is lost. The second entry's
   morale and bonus against cavalry are the unit's own and so much more, worked out from the unit's own each time.
+- `testudo._shared_clones` - **before writing a stat to the units picked.** Nothing a testudo is worth belongs to one unit:
+  M2TWEOP has one number against arrows for each wall, and the second entries' morale, bonus and fear are kept the same by
+  this for every unit that has one, on Install and on Save. The page has them in a box of its own (`tdWide`), not beside
+  the unit shown, and sends only the numbers of the walls in use and of the one picked (`tdKeys`).
 - `testudomotion.Gear` - **before asking a model for its shield by name.** The engine does not care what a shield's part is
   called, and eleven of DaC's units call it something else or have it in one part with the axe. With no `shield...` part it is
   what hangs all on the left forearm or hand, wider than a strap and flat: a part, else a piece of one (`_take_out_shield`);
@@ -188,6 +192,9 @@ every module in [MODULES.md](MODULES.md).
   level's `convert_to` in a line that converts into this one is a number from 0 (`_shift_convert_to`).
 - `animview.py` - **before reading or writing where a weapon's bone is.** What its action keys is not
   where the game puts it: `weapon_place` says where, and with `keep` what to key. Its turns are plain.
+- `web/js/akcore.js` - **before looking for an action's own keys.** A file has a pose on every frame and says nothing of
+  keys, so `akOwnFrames` works them out: the fewest frames the rest lie in a straight line between, but for .35 radians
+  or 10 cm. They are of the action as it was opened (`AK.srcs[0]`), and `akOwnKeys` puts them on the clip's frames.
 - `web/js/akcore.js` - **before reading `AK.pose` into a key.** The pose on the screen has the links and
   the hiding in it (rows `link:<bone>`, `hide:<bone>` of `clip.keys`), and a key must not: `akKeep` takes
   them out with `akUnlinked`. A pose without them is `akPoseAt(clip, f, null, true)`. Loop over `akRows`
