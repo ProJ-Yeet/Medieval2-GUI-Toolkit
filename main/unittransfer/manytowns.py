@@ -195,7 +195,7 @@ def plan_towns(mod, facts, body: dict) -> stratedit.StratPlan:
     was, now = start.counts(), sf.counts()
     for kind_ in sorted(set(was) | set(now)):
         want = was.get(kind_, 0) + {"settlement": made, "character": gens}.get(kind_, 0)
-        if kind_ in ("unit", "army", "building"):
+        if kind_ in ("unit", "army", "building", "garrison"):
             continue                                   # the garrisons' own lines
         if now.get(kind_, 0) != want:
             p.errors.append(_i18n.msg("eng.stratedit.adding_one_settlement_would_leave_record", "adding one settlement would leave {now} {kind_} record(s) where there should be {want}", now=now.get(kind_, 0), kind_=kind_, want=want))

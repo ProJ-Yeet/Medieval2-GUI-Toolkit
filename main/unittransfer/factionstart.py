@@ -11,7 +11,9 @@ offered where the faction is made.
 its garrison goes with it, since an army of the old owner inside the town would
 be an enemy behind the new walls. Another faction's may when it is not its
 capital, which is the first in its block, and nobody stands in it: a governor is
-in a family tree, and this does not take people out of those.
+in a family tree, and this does not take people out of those. A garrison written
+in the town's own block (``garrisoned_army``) goes either way: its regiments are
+the old owner's units, and the new faction has no skin on them.
 
 The leader stands in the town, which is its garrison, and the heir on the
 nearest free tile. The town goes first in the new block, so it is the capital.
@@ -45,6 +47,13 @@ def _standing(sf) -> Dict[Tuple[int, int], list]:
         if is_int(n.get("x")) and is_int(n.get("y")):
             out.setdefault((int(str(n.get("x"))), int(str(n.get("y")))), []).append(n)
     return out
+
+
+def _garrison(sf, node) -> List[int]:
+    """The lines of a town's own ``garrisoned_army``: the word and its regiments."""
+    head = [i for i in range(node.start, node.end + 1)
+            if sf.lines[i].split(";", 1)[0].strip().lower() == "garrisoned_army"]
+    return head + [u.start for u in sf.children_of(node, "garrison")]
 
 
 def _region(node) -> str:
@@ -98,11 +107,13 @@ def plan(mod, facts, body: dict) -> "hordestart.HordePlan":
         p.errors += made.errors
         return p
 
-    # 2) the rebels out of the town
+    # 2) the rebels out of the town, and the garrison in its own block
     cm = campmap.map_of(facts, campaign)
     tile = _tiles(cm)[region.lower()]
     gone = _standing(one).get(tile, [])
-    drop = {i for n in gone for i in range(n.start, n.end + 1)}
+    town = stratedit.find_settlement(one, region)
+    garrison = len(one.children_of(town, "garrison"))
+    drop = {i for n in gone for i in range(n.start, n.end + 1)} | set(_garrison(one, town))
     two = _parsed(one, [ln for i, ln in enumerate(one.lines) if i not in drop])
 
     # 3) its people, the leader in the town
@@ -141,6 +152,8 @@ def plan(mod, facts, body: dict) -> "hordestart.HordePlan":
     if gone:
         p.changes.append(f"{len(gone)} of {owner.name}'s in the town taken out: "
                          + ", ".join(n.name for n in gone))
+    if garrison:
+        p.changes.append(f"{garrison} regiments of {owner.name}'s garrison in the town taken out")
     p.texts[hordestart._rel(mod, sf.path)] = serialise(done, done.lines)
     return p
 

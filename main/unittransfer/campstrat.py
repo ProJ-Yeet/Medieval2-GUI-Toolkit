@@ -466,6 +466,10 @@ def _line_inside_braces(p: _Parser, i: int, s: str, word: str) -> None:
     if word == "building" and node.kind == "settlement":
         p.open("building", i)
         return
+    if word == "unit" and node.kind == "settlement":
+        # a `garrisoned_army`: its own kind, since these come and go with the town
+        _unit(p, i, s, "garrison")
+        return
     if s == "{":
         return
     if s.startswith("}"):
@@ -710,7 +714,7 @@ _UNIT = re.compile(r"^unit\s+(?P<name>.+?)\s+exp\s+(?P<exp>-?\d+)\s+"
                    r"(?P<weapon_key>\w+)(?:\s+(?P<weapon>-?\d+))?\s*$", re.I)
 
 
-def _unit(p: _Parser, i: int, s: str) -> None:
+def _unit(p: _Parser, i: int, s: str, kind: str = "unit") -> None:
     """``unit <name> exp N armour N weapon_lvl N``, spelled loosely.
 
     The three keywords are matched as words rather than as literals, so DaC's
@@ -719,7 +723,7 @@ def _unit(p: _Parser, i: int, s: str) -> None:
     what is wrong with them. The alternative is losing four regiments out of an
     army because somebody's finger slipped.
     """
-    node = p.record("unit", i)
+    node = p.record(kind, i)
     m = _UNIT.match(s)
     if not m:
         node.problems.append(_i18n.msg("eng.campstrat.unit_line_does_not_read_as", "unit line does not read as `unit <name> exp N armour N weapon_lvl N`: {s}", s=repr(s)))

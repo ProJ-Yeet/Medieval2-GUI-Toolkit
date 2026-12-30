@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tests import _realmod, _tmp  # noqa: E402
 from unittransfer import (campmap, campstrat, config, factions, factionstart as fs, modflags,  # noqa: E402
-                          hordestart, mapquery, mapvocab, stratchar, stratedit, transfer)
+                          hordestart, mapquery, mapvocab, ownarmies, stratchar, stratedit, transfer)
 from unittransfer.mod import Mod  # noqa: E402
 
 SRC = _realmod.MODS / "Divide_and_Conquer_EUR"
@@ -85,6 +85,16 @@ check("none of a faction's with somebody in it",
 print("\n2) a rebel town")
 town = next((r for r in rows if r["owner"] == "slave" and people.get(tiles[r["region"].lower()])), rows[0])
 garrison = len(people.get(tiles[town["region"].lower()], []))
+# a garrison in the town's own block, as Espartan's Novgorod had (2026-12-30); DaC writes none
+theirs = next(u.type for u in mod.edu.units if u.category == "infantry" and "slave" in u.ownership and NEW not in u.ownership)
+node = stratedit.find_settlement(sf0, town["region"])
+at = node.field_lines["region"] + 1
+strat.write_bytes(sf0.newline.join(
+    sf0.lines[:at] + ["\tgarrisoned_army"] + [f"\tunit\t{theirs}\t\texp 0 armour 0 weapon_lvl 0"] * 2 + sf0.lines[at:]
+    + ([""] if sf0.trailing_newline else [])).encode("cp1252"))
+before, sf0 = strat.read_bytes(), campstrat.read_strat(mod, CAMP)
+check("the garrison in the town's block is read",
+      [n.name for n in sf0.children_of(stratedit.find_settlement(sf0, town["region"]), "garrison")] == [theirs] * 2)
 p = fs.plan(mod, F, {"faction": NEW, "donor": DONOR, "region": town["region"]})
 check(f"{town['town']} plans with nothing against it {p.errors[:2]}", not p.errors and strat.read_bytes() == before)
 res = hordestart.apply(p) if not p.errors else {}
@@ -107,11 +117,34 @@ cat = {u.type: u.category for u in mod.edu.units}
 check("and none of them drags an engine along", all((cat.get(u) or "").lower() not in ("siege", "ship") for u in p.used["army"]))
 check(f"the {garrison} rebel(s) in the town are gone, and nobody else",
       len(sf.of_kind("character")) == len(sf0.of_kind("character")) - garrison + 2)
+mine = sf.lines[me.start:me.end + 1] if me else []
+check("the town's own garrison is gone with them", me and theirs not in {n.name for n in sf.descendants_of(me, "garrison")}
+      and not any("garrisoned_army" in ln for ln in mine))
 check("and nobody else's block moved", not fs._guard(sf0, sf, NEW, town["region"], "slave", garrison, 2))
 again = fs.plan(mod, facts(), {"faction": NEW, "donor": DONOR, "region": rows[-1]["region"]})
 check("a faction already there is refused", bool(again.errors))
 transfer.undo(res["id"]) if res else None
 check("one Undo puts the file back byte for byte", strat.read_bytes() == before)
+
+print("\n2b) a town with a garrison is edited like any other")
+F, reg = facts(), {"region": town["region"], "campaign": CAMP}
+block = sf0.lines[node.start:stratedit.find_settlement(sf0, town["region"]).end + 1]
+fewer = [ln for i, ln in enumerate(block) if i != next(j for j, x in enumerate(block) if theirs in x)]
+q = stratedit.plan_settlement(mod, F, {**reg, "raw_block": "\n".join(fewer)})
+check(f"its text saves with a regiment fewer {q.errors[:1]}", not q.errors and q.text.count(theirs) == before.decode("cp1252").count(theirs) - 1)
+q = stratedit.plan_delete_settlement(mod, F, dict(reg))
+check(f"it can be taken out {q.errors[:1]}", not q.errors and q.text)
+q = stratedit.plan_settlement(mod, F, {**reg, "owner": DONOR})
+check(f"it can be given away {q.errors[:1]}", not q.errors and q.text)
+units = mod.edu.by_type()
+own = next(u.type for u in ownarmies.own_units(mod, DONOR) if ownarmies._role(u) == "land")
+alien = next(u.type for u in mod.edu.units if u.category == "infantry" and not ownarmies.owns(mod, u, DONOR)
+             and ownarmies._role(u) == "land")
+strat.write_bytes(q.text.replace(theirs + "\t\texp", alien + "\t\texp").encode("cp1252"))
+check("the new owner is told of the regiments it does not own", ownarmies.foreign(mod, campstrat.read_strat(mod, CAMP))[DONOR.lower()]["units"][alien] >= 2)
+q = ownarmies.plan(mod, {"campaign": CAMP, "faction": DONOR, "swaps": {alien: own}})
+check(f"and can change them for its own {q.errors[:1]}", not q.errors and q.count >= 2 and f"unit\t{own}\t\texp" in q.text)
+strat.write_bytes(before)
 
 print("\n3) another faction's town, and the refusals")
 other = next((r for r in rows if r["owner"] not in ("slave", DONOR)), None)

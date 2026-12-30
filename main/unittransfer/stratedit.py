@@ -1063,7 +1063,7 @@ def _guard(before: StratFile, after: StratFile, region: str) -> List[str]:
     out: List[str] = []
     was, now = before.counts(), after.counts()
     for kind in sorted(set(was) | set(now)):
-        if kind == "building":                 # the one this phase may change
+        if kind in ("building", "garrison"):   # the two this phase may change
             continue
         if was.get(kind, 0) != now.get(kind, 0):
             out.append(f"this would leave {now.get(kind, 0)} {kind} record(s) "
@@ -1422,8 +1422,8 @@ def _read_back(before: StratFile, text: str, gone: str = "", added: str = "") ->
     was, now = before.counts(), done.counts()
     delta = (1 if added else 0) - (1 if gone else 0)
     for kind_ in sorted(set(was) | set(now)):
-        if kind_ == "building":
-            continue                    # a settlement's buildings come and go with it
+        if kind_ in ("building", "garrison"):
+            continue                    # a settlement's buildings and garrison go with it
         want = was.get(kind_, 0) + (delta if kind_ == "settlement" else 0)
         if now.get(kind_, 0) != want:
             errors.append(_i18n.msg("eng.stratedit.this_would_leave_record_s_where", "this would leave {now} {kind_} record(s) where there should be {want}", now=now.get(kind_, 0), kind_=kind_, want=want))

@@ -600,7 +600,7 @@ def _guard_strat(p: DeletePlan, before, text: str, rel: str) -> None:
         p.errors.append(_i18n.msg("eng.regiondel.the_edited_file_no_longer_reads", "{rel}: the edited file no longer reads ({exc})", rel=rel, exc=exc))
         return
     was, now = before.counts(), after.counts()
-    moved = ("settlement", "building", "unit", "character", "character_record",
+    moved = ("settlement", "building", "garrison", "unit", "character", "character_record",
              "relative", "fort", "watchtower", "region")
     for kind in sorted(set(was) | set(now)):
         if kind in moved:

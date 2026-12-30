@@ -15,6 +15,22 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-30: a town's own garrison
+
+A test of the whole path on Espartan's Big Map: Novgorod brought from Teutonic into a copy, 29 units, none refused, its town, leader,
+heir and armies given, the campaign opened in M2EX.
+
+- **Ten regiments in Novgorod were the rebels' own**, and so were two each in Antioch and Jerusalem, added the same day. His map writes
+  garrisons as a `garrisoned_army` in the town's block, 3,000 regiments of them, and `campstrat` skipped `unit` lines there. DaC writes
+  none, so no test had one.
+- The reader takes them as the settlement's `garrison` nodes now, so *Starting armies* in the faction audit counts them and its swap
+  changes them. `factionstart` takes the garrison out with whoever else stood in the town: the leader's army is the new one.
+  A kind of their own and not `unit`: the guards that count records let a town's buildings and garrison come and go with it, and
+  as `unit` a town with a garrison could not be deleted, brought or edited by hand.
+- Left as it was: a whole campaign brought from another mod (`campimport`) checks the armies' units against the mod, not a garrison's.
+- Looked like faults and are not: no win conditions (his file is empty for everybody) and one distant sprite (Teutonic has none of
+  Russia's EE Bodyguard either).
+
 ## 2026-12-30: a Rome model's own size
 
 `rome.read_model` sized a battle model by its skeleton's scale, and Rome does it by the `scale` line of the model's entry. They are the

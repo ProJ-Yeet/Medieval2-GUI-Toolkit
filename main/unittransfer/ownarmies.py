@@ -42,6 +42,11 @@ def own_units(mod, slot: str) -> list:
     return [u for u in mod.edu.units if owns(mod, u, slot)]
 
 
+def _regiments(sf, node) -> list:
+    """The faction's regiments: its armies' and those garrisoned in its towns' own blocks."""
+    return sf.descendants_of(node, "unit") + sf.descendants_of(node, "garrison")
+
+
 def foreign(mod, sf) -> Dict[str, dict]:
     """``{faction: {"total": its regiments, "units": Counter of those it does not own}}``.
 
@@ -49,7 +54,7 @@ def foreign(mod, sf) -> Dict[str, dict]:
     units, out = mod.edu.by_type(), {}
     for node in sf.of_kind("faction"):
         slot = node.name.lower()
-        names = Counter(n.name for n in sf.descendants_of(node, "unit"))
+        names = Counter(n.name for n in _regiments(sf, node))
         row = out.setdefault(slot, {"total": 0, "units": Counter()})
         row["total"] += sum(names.values())
         if slot not in ANYBODY:
@@ -125,7 +130,7 @@ def plan(mod, body: dict) -> ArmyPlan:
         return p
     lines: List[str] = list(sf.lines)
     done: Counter = Counter()
-    for n in sf.descendants_of(node, "unit"):
+    for n in _regiments(sf, node):
         now = swaps.get(n.name)
         if not now or owns(mod, units[n.name], slot):
             continue

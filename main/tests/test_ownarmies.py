@@ -71,6 +71,10 @@ check("four units, five regiments, are not Novgorod's",
 check("its culture's and everybody's units count as its own", "Traders" not in found["novgorod"]["units"]
       and "Anyone" not in found["novgorod"]["units"])
 check("Russia's are all its own, and rebels field anybody's", not found["russia"]["units"] and not found["slave"]["units"])
+held = campstrat.parse_strat(STRAT.replace("denari\t5000\ncharacter\tOleg", "denari\t5000\nsettlement\n{\n\tlevel town\n\tregion Ladoga\n"
+                                           "\tgarrisoned_army\n\tunit\tArchers\t\texp 0 armour 0 weapon_lvl 0\n}\ncharacter\tOleg"))
+check("a regiment in a town's own garrison counts too", ownarmies.foreign(mod, held)["novgorod"]["units"]["Archers"] == 3
+      and ownarmies.foreign(mod, held)["novgorod"]["total"] == 8 and held.of_kind("settlement")[0].get("region") == "Ladoga")
 v = ownarmies.view(mod, "", "novgorod")
 to = {r["unit"]: r["to"] for r in v["rows"]}
 check("the same unit of its own comes first", to["Archers"] == "Archers (novgorod)" and to["Guard"] == "Guard (novgorod)")
