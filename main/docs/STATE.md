@@ -12,7 +12,8 @@ this file under 100 lines.
 - What people say of the experimental installer and of the testudo.
 - The testudo in M2EX waits for its pull request to be merged; when a build has it, say so in the notes and on Discord.
 - The shield wall (Siu, Discord, 2026-12-30): wants its men not to be pushed about. No file of a mod sets that; what to
-  offer instead is the user's to say. Report #27 (a crash in Espartan's Big Map) says nothing of when, and its log ends without one.
+  offer instead is the user's to say. Report #27 (a crash in Espartan's Big Map) says nothing of when, and the log
+  sent with it is of another mod's run (`totalvanillab`), so it shows nothing; ask for one, and see why ours took that one.
 - Two people with blank 3D views (*Blank 3D views*, `ROADMAP.md`).
 
 ## Uncut since v2.6.0
