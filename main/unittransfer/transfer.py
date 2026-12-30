@@ -2202,7 +2202,7 @@ def _resolve_sound(plan: "TransferPlan", dest: Mod) -> None:
 
 
 def _projectiles_from_stat(value: str) -> List[str]:
-    """The projectile named by a ``stat_pri`` or ``stat_sec`` field value."""
+    """The projectile named by a stat line's field value."""
     parts = [p.strip() for p in value.split(",")]
     if len(parts) > 2 and parts[2] and parts[2].lower() != "no":
         return [parts[2]]
@@ -2218,7 +2218,7 @@ def _effective_projectiles(unit, opts: TransferOptions, has_base: bool) -> List[
     definition and leaves the edited EDU line dangling.
     """
     out: List[str] = []
-    for key in ("stat_pri", "stat_sec"):
+    for key in ("stat_pri", "stat_sec", "stat_ter"):
         if key in opts.field_overrides:
             out.extend(_projectiles_from_stat(opts.field_overrides[key]))
             continue
@@ -3231,7 +3231,7 @@ def plan_transfer(source: Mod, unit_type: str, dest: Mod,
         _resolve_engines(plan, source, dest, unit, opts, seen_assets)
 
     # ---- projectile definitions (descr_projectile.txt) ----
-    # A missile unit's stat_pri/stat_sec name a projectile defined in
+    # A missile unit's stat lines name a projectile defined in
     # descr_projectile.txt. When a base unit supplies the stats, the projectile is
     # the base's (already in the destination), so we only port projectiles when the
     # unit keeps its own stats. An engine's projectiles come along regardless: the

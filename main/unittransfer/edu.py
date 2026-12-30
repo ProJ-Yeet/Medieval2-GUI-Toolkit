@@ -222,6 +222,7 @@ class Unit:
     mercenary_unit: bool = False
     stat_pri: List[str] = field(default_factory=list)   # CSV values of stat_pri
     stat_sec: List[str] = field(default_factory=list)   # CSV values of stat_sec
+    stat_ter: List[str] = field(default_factory=list)   # CSV values of stat_ter
     tier: str = ""                       # tool metadata, not a game field (see MARKER)
     variant: str = ""                    # tool metadata, not a game field (see MARKER)
     #: ``general`` / ``hero`` / ``none`` … - the roster classification the EDU
@@ -296,13 +297,14 @@ class Unit:
         return out
 
     def projectiles(self) -> List[str]:
-        """Projectile names this unit fires (3rd CSV slot of stat_pri/stat_sec).
+        """Projectile names this unit fires (3rd CSV slot of its stat lines).
 
         A melee weapon has ``no`` in that slot; only real projectile names are
-        returned, deduped and in pri-then-sec order.
+        returned, deduped and in pri, sec, ter order. The third is a cannon's
+        other shot, and the game will not start without it.
         """
         out: List[str] = []
-        for stat in (self.stat_pri, self.stat_sec):
+        for stat in (self.stat_pri, self.stat_sec, self.stat_ter):
             if len(stat) > 2:
                 p = stat[2].strip()
                 if p and p.lower() != "no":
@@ -521,6 +523,8 @@ def _read_block(raw: str) -> Unit:
             u.stat_pri = vals
         elif key == "stat_sec":
             u.stat_sec = vals
+        elif key == "stat_ter":
+            u.stat_ter = vals
         elif key in ("stat_pri_attr", "stat_sec_attr"):
             setattr(u, key, [x for x in vals if x and x != "no"])
         elif key == "formation":
@@ -981,7 +985,7 @@ def set_field_before(block: str, key: str, value: str, anchor_keys: tuple) -> st
 
 
 def rewrite_stat_projectile(block: str, name_map: dict) -> str:
-    """Rewrite the projectile token (3rd CSV value) of stat_pri / stat_sec lines.
+    """Rewrite the projectile token (3rd CSV value) of the three stat lines.
 
     ``name_map`` maps lowercased old projectile name -> new name. Only the 3rd
     comma-separated value is touched; all other spacing, values and the trailing
@@ -990,7 +994,7 @@ def rewrite_stat_projectile(block: str, name_map: dict) -> str:
     name_map = {k.lower(): v for k, v in name_map.items()}
     out: List[str] = []
     for line in block.splitlines(keepends=True):
-        if line_key(line) not in ("stat_pri", "stat_sec"):
+        if line_key(line) not in ("stat_pri", "stat_sec", "stat_ter"):
             out.append(line)
             continue
         body = line.rstrip("\r\n")
