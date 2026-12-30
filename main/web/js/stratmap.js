@@ -235,7 +235,7 @@ async function stmPrevMount(){
     host.innerHTML = `<div class="empty">${tt('stratmap.press_on_any_entry_or_pick')}</div>`;
     return;
   }
-  await v3MountCas(STM_PREV_HOST, state.src, stmPrevRel);
+  await v3MountCas(STM_PREV_HOST, state.src, stmPrevRel, stmPrevWhat);
 }
 function stmPrevFull(){
   const el = stmPrevNode;

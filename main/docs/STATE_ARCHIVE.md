@@ -15,6 +15,18 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-30: a strat model wears its entry's sheet
+
+"whats wrong with the textures here lol": DaC's dale_general, half black in the viewer.
+
+- His `.cas` still names `late_general_england_strat.tga`, the general he was made from; the game takes the `texture` lines of the
+  `descr_model_strat.txt` entry. 102 of the 199 DaC entries compared name another sheet than their entry's. The 3D map had it right.
+- `stratscene.skins` gives the viewer a row a sheet, its factions together: the mod's file, else the base game's, else marked as
+  not there. A shadow is not dressed; a settlement has no entry and wears what its `.cas` names.
+- `v3CasSheet` is the one place the page asks which sheet a mesh wears. The faction picker shows when there are two rows or more,
+  with the entry's name where entries share a mesh, and a model opened from an entry's row opens in that entry's sheet.
+- Armory Studio still opens a strat `.cas` in the sheet the file names.
+
 ## 2026-12-30: a strat model and its skeleton are scaled apart
 
 Makanyane asked on Discord whether we had a way round "short fat generals": a strat `.cas` put on the pack's skeleton as it is.

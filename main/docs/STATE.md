@@ -31,6 +31,8 @@ this file under 100 lines.
   discount, another building read beside this one, and the units a bonus goes to with why the others get nothing.
 - Strat models: a character playing an animation, in the viewer and on the 3D map, has its joints where the game has them.
   The arms stood off the body before and the feet were under the ground (Makanyane's question on Discord).
+- Strat models: the viewer paints a character in the sheet its `descr_model_strat.txt` entry gives it, with a picker where its
+  factions differ. It took the name in the `.cas` before, which half of DaC's figures have from the model they were made of.
 
 ## Phase status
 | Phase | Status | Note |

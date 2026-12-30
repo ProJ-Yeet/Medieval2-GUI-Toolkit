@@ -1211,6 +1211,7 @@ class MapsRoutes:
                 view["notes"] = list(view["notes"]) + [how]
             for row, mat in zip(view["materials"], scene.materials):
                 row["rel"] = cas.texture_rel(mod, rel, src, mat.texture)
+            view["skins"] = stratscene.skins(mod, rel)
             return self._json(view)
         try:
             geometry = cas.as_mesh(scene, skeleton)

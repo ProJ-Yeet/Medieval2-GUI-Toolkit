@@ -19,7 +19,7 @@ uses, and draws it on every tile that names it.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 from . import settlemodel, stratmap
 
@@ -63,6 +63,34 @@ def _scale(entry) -> float:
     return 1.0
 
 
+def _texture_lines(entry) -> List[Tuple[str, str]]:
+    """``(faction, path under data/)`` for each ``texture <faction>, <path>`` line."""
+    out = []
+    for line in stratmap._strip_comments(entry.raw).splitlines():
+        parts = line.split(None, 1)
+        if len(parts) < 2 or parts[0].lower() not in ("texture", "texture_no_move"):
+            continue
+        fields = [f.strip() for f in parts[1].split(",")]
+        if len(fields) >= 2 and fields[0] and fields[1]:
+            out.append((fields[0].lower(), stratmap.norm(fields[1])))
+    return out
+
+
+def _on_disk(data: Path, rel: str, folders: Dict[str, Dict[str, str]]) -> str:
+    """A texture line's path as the file really is under ``data/``, or ``""``."""
+    folder, _, name = rel.rpartition("/")
+    if folder not in folders:
+        try:
+            folders[folder] = {p.name.lower(): p.name for p in (data / folder).iterdir()}
+        except OSError:
+            folders[folder] = {}
+    have = folders[folder]
+    for cand in (name.lower() + ".dds", name.lower()):
+        if cand in have:
+            return f"{folder}/{have[cand]}" if folder else have[cand]
+    return ""
+
+
 def _textures(mod, entry, folders: Dict[str, Dict[str, str]]) -> Dict[str, str]:
     """``faction -> texture`` from the block's ``texture <faction>, <path>`` lines.
 
@@ -75,28 +103,47 @@ def _textures(mod, entry, folders: Dict[str, Dict[str, str]]) -> Dict[str, str]:
     way. A texture the mod does not ship is left out, and the figure wears
     the sheet its mesh names instead.
     """
-    data = Path(mod.data)
     out: Dict[str, str] = {}
-    for line in stratmap._strip_comments(entry.raw).splitlines():
-        parts = line.split(None, 1)
-        if len(parts) < 2 or parts[0].lower() not in ("texture", "texture_no_move"):
+    for faction, rel in _texture_lines(entry):
+        found = _on_disk(Path(mod.data), rel, folders)
+        if found:
+            out.setdefault(faction, found)
+    return out
+
+
+def skins(mod, model_rel: str) -> List[dict]:
+    """The sheets the game puts on a strat model, a row a sheet, for the viewer.
+
+    They are its entry's texture lines. The name in the ``.cas`` is often the
+    model it was made from: half of DaC's figures name another's sheet, and in
+    that they are drawn in patches of black. A sheet the mod has not got is
+    looked for in the base game, and one that is nowhere is still a row, marked
+    as not there. Entries that share a mesh give their rows one after the
+    other. A shadow is not dressed, and a model of no entry has no rows.
+    """
+    from . import gamepack
+    key = stratmap.norm(model_rel)
+    try:
+        entries = mod.strat_models.entries
+    except Exception:           # as animview.cas_view: no such file, or one that will not parse
+        return []
+    folders: Dict[str, Dict[str, str]] = {}
+    out: List[dict] = []
+    for e in entries:
+        if not any(k.startswith("model_") and stratmap.norm(p) == key for k, p in e.files):
             continue
-        fields = [f.strip() for f in parts[1].split(",")]
-        if len(fields) < 2 or not fields[0] or not fields[1]:
-            continue
-        rel = stratmap.norm(fields[1])
-        folder, _, name = rel.rpartition("/")
-        if folder not in folders:
-            try:
-                folders[folder] = {p.name.lower(): p.name for p in (data / folder).iterdir()}
-            except OSError:
-                folders[folder] = {}
-        have = folders[folder]
-        for cand in (name.lower() + ".dds", name.lower()):
-            if cand in have:
-                out.setdefault(fields[0].lower(),
-                               f"{folder}/{have[cand]}" if folder else have[cand])
-                break
+        rows: Dict[str, dict] = {}
+        seen = set()
+        for faction, rel in _texture_lines(e):
+            if faction in seen:
+                continue
+            seen.add(faction)
+            found = _on_disk(Path(mod.data), rel, folders) or next(
+                (c for c in (rel + ".dds", rel) if gamepack.exists(c, mod)), "")
+            row = rows.setdefault((found or rel).lower(), {
+                "entry": e.name, "rel": found or rel, "factions": [], "exists": bool(found)})
+            row["factions"].append(faction)
+        out += rows.values()
     return out
 
 

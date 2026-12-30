@@ -1298,8 +1298,9 @@ def scene_view(scene: CasScene) -> dict:
         # The viewer's picker is shaped for a modeldb entry - a list of LODs and
         # a list of skins - and a .cas has neither: one model at one detail,
         # naming its own textures. The two lists are here and empty so the panel
-        # that reads them draws nothing rather than throwing, and the strat
-        # branch of v3Render hides both selects.
+        # that reads them draws nothing rather than throwing. A character's
+        # sheets are its descr_model_strat.txt entry's: the route puts them in
+        # `skins` (stratscene.skins).
         "lods": [],
         "skins": [],
         "version": round(scene.version, 3),

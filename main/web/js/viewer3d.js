@@ -352,8 +352,9 @@ function v3Unmount(){
    scene's meshes into one vertex pool and hands back the same MeshFile; what
    is different is everything ABOVE the geometry, and all of it is here:
 
-     * there are no LODs and no skins. A .cas is one model at one detail, and
-       it names its own textures instead of getting them from a modeldb entry;
+     * there are no LODs. A .cas is one model at one detail, and it names its
+       own textures. A character is dressed by its descr_model_strat.txt entry
+       all the same, a sheet a faction, whatever the .cas says (v3CasSheet);
      * it can want SEVERAL textures at once. A settlement is walls, buildings
        and a faction banner with a material each, so the draw loop binds per
        group rather than once for the model;
@@ -380,14 +381,23 @@ async function v3OpenCas(mod, rel){
 }
 
 /* The same, docked into a panel the page owns - see v3Mount. */
-async function v3MountCas(hostId, mod, rel){
-  if(v3 && v3.host === hostId && v3.cas === rel && v3.mod === mod) return;
+async function v3MountCas(hostId, mod, rel, entry){
+  if(v3 && v3.host === hostId && v3.cas === rel && v3.mod === mod){
+    // the same mesh from another entry's row: that entry's sheet
+    if(entry && entry !== v3.animEntry && v3.info){
+      v3.animEntry = entry;
+      const sel = document.getElementById('v3skinsel'), at = v3CasSkinAt(v3.info.skins, entry);
+      if(sel) sel.value = at;
+      if(at !== v3.skin) v3SetSkin(at);
+    }
+    return;
+  }
   v3Stop();
   v3Back = null; v3 = null;
   const host = document.getElementById(hostId);
   if(!host) return;
   host.innerHTML = `<div class="empty">${tt('viewer3d.reading_3',{x:esc(rel.split('/').pop())})}</div>`;
-  await v3Begin(mod, rel.split('/').pop(), hostId, rel);
+  await v3Begin(mod, rel.split('/').pop(), hostId, rel, '', entry);
 }
 
 // which v3Begin is the latest: two models clicked in quick succession are two
@@ -413,7 +423,8 @@ async function v3Begin(mod, entry, host, cas, loose, animEntry, factions){
   // `skin` indexes info.skins, because a skin is a PAIR of files now - the
   // main sheet and the attachment sheet a faction uses together - and a pair
   // has no one path to name it by
-  const skin0 = factions && factions.length ? Math.max(0, v3SkinFor(info.skins, factions)) : 0;
+  const skin0 = cas ? v3CasSkinAt(info.skins, animEntry)
+              : factions && factions.length ? Math.max(0, v3SkinFor(info.skins, factions)) : 0;
   v3 = {mod, entry, info, cas: cas || '', loose: loose || '', host: host || '', lod: 0, skin: skin0, animEntry: animEntry || '', factions: factions || [],
         geo: null, tex: null, texAtt: null, hidden: {}, variant: {},
         wire: false, spin: false, uv: false,
@@ -574,7 +585,7 @@ function v3Render(){
         ondblclick="v3GripReset()"
         title="${ttA('viewer3d.drag_to_give_the_model_more')}"></div>` : ''}
       <aside class="v3side">
-        ${v3.cas ? '' : `<button class="v3roll" onclick="v3Randomize()" title="${ttA('viewer3d.pick_a_variant_for_every_part')}">${tt('viewer3d.randomize_variations')}</button>
+        ${v3.cas ? v3CasSkinHtml() : `<button class="v3roll" onclick="v3Randomize()" title="${ttA('viewer3d.pick_a_variant_for_every_part')}">${tt('viewer3d.randomize_variations')}</button>
         <label class="v3f"><span>${tt('viewer3d.level_of_detail')}</span>
           <select onchange="v3SetLod(this.value)">${lods}</select></label>
         <label class="v3f"><span>${tt('viewer3d.skin')}</span>
@@ -2163,8 +2174,35 @@ function v3Wire(canvas){
 }
 
 
+/* --- what a strat model wears ------------------------------------------------
+   `info.skins` is its descr_model_strat.txt entry's texture lines, a row a
+   sheet (stratscene.skins). The game puts that one sheet on every mesh of the
+   figure and never looks at the name in the .cas, which is often the model it
+   was made from. A settlement has no entry and wears what its .cas names. */
+function v3CasSheet(tex){
+  const s = v3Skin();
+  return s && s.exists ? s.rel : (v3.casRel && v3.casRel.get(tex)) || '';
+}
+
+/* The sheet to open on: the first of `entry`'s that is there, else of any. */
+function v3CasSkinAt(skins, entry){
+  const want = (entry || '').toLowerCase(), there = (skins || []).filter(s => s.exists);
+  return Math.max(0, (skins || []).indexOf(there.find(s => s.entry.toLowerCase() === want) || there[0]));
+}
+
+/* The faction picker, when its factions do not all wear the same. */
+function v3CasSkinHtml(){
+  const skins = v3.info.skins || [], shared = new Set(skins.map(s => s.entry)).size > 1;
+  if(skins.length < 2) return '';
+  return `<label class="v3f"><span>${tt('viewer3d.skin')}</span>
+    <select id="v3skinsel" onchange="v3SetSkin(this.value)">${skins.map((s, n) =>
+      `<option value="${n}" ${n === v3.skin ? 'selected' : ''} ${s.exists ? '' : 'disabled'}>${
+        esc(v3SkinLabel(s))}${shared ? ' · ' + esc(s.entry) : ''}${s.exists ? '' : ` - ${tt('viewer3d.not_in_this_mod')}`}</option>`).join('')
+    }</select></label>`;
+}
+
 /* --- the strat model's own three panels, 16k --------------------------------
-   A .cas has no LODs, no skins and no part variants, so the three surfaces a
+   A .cas has no LODs and no part variants, so the three surfaces a
    .mesh fills with those say something else here: which meshes the scene holds
    and what each is painted with, and what the decoder could not read. */
 
@@ -2179,7 +2217,8 @@ function v3LoadCasSkins(want){
   const rels = new Map();
   (v3.geo ? v3.geo.groups : []).forEach(grp => {
     const tex = grp.texture || '';
-    if(tex && v3.casRel && v3.casRel.get(tex)) rels.set(tex, v3.casRel.get(tex));
+    const rel = v3CasSheet(tex);
+    if(rel) rels.set(tex, rel);
   });
   if(!rels.size){ v3Apply(); return; }
   rels.forEach((rel, tex) => {
@@ -2237,13 +2276,13 @@ function v3CasParts(host){
     + ` ${tt('viewer3d.in_this_scene')}</span></div>`
     + groups.map((grp, n) => {
     const key = 'm' + n;
-    const rel = grp.texture ? (v3.casRel && v3.casRel.get(grp.texture)) : '';
+    const rel = v3CasSheet(grp.texture || '');
     // "not in this mod" and "in this mod and unreadable" are different things
     // and used to look the same on this row - the second one is a fault and
     // says so, which is the whole of Phase 29 in one label.
     const bad = rel && v3.texFault && v3.texFault.get(rel);
-    const leaf = grp.texture ? esc(grp.texture.split(/[\\/]/).pop()) : '';
-    const paint = !grp.texture ? `<span class="v3tag">${tt('viewer3d.no_material')}</span>`
+    const leaf = esc((rel || grp.texture || '').split(/[\\/]/).pop());
+    const paint = !rel && !grp.texture ? `<span class="v3tag">${tt('viewer3d.no_material')}</span>`
       : bad ? `<span class="w-bad">${tt('viewer3d.will_not_load',{leaf})}</span>`
       : rel ? `<span class="count">${leaf}</span>`
             : `<span class="v3tag">${tt('viewer3d.not_in_this_mod_2',{leaf})}</span>`;
@@ -2257,7 +2296,7 @@ function v3CasParts(host){
 function v3CasFacts(host, g){
   const i = v3.info;
   const size = [0,1,2].map(k => (g.max[k]-g.min[k]).toFixed(2));
-  const missing = (i.materials||[]).filter(m => m.texture && !m.rel);
+  const missing = (i.materials||[]).filter(m => m.texture && !v3CasSheet(m.texture));
   host.innerHTML = docPoints(tt('viewer3d.this_model'), [
     tt('viewer3d.vertices_and_triangles',{vertices:g.vertices.toLocaleString(),triangles:g.triangles.toLocaleString()}),
     ttN('viewer3d.meshes_own_vertices',g.groups.length),
