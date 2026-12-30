@@ -33,6 +33,10 @@ this file under 100 lines.
   The arms stood off the body before and the feet were under the ground (Makanyane's question on Discord).
 - Strat models: the viewer paints a character in the sheet its `descr_model_strat.txt` entry gives it, with a picker where its
   factions differ. It took the name in the `.cas` before, which half of DaC's figures have from the model they were made of.
+- Add a Faction puts the faction in the campaign too: a town, picked in the dialog, with its leader in it, an heir beside it and an
+  army each. Without one the dialog says it is in custom battles only (Espartan's Jerusalem).
+- Unit Transfer: a unit's third weapon (`stat_ter`) brings its ammunition along. Crusades' bombard left `grape_shot` behind, and a
+  mod that had it did not start. A mod that already took one needs the unit brought again, or the projectile.
 
 ## Phase status
 | Phase | Status | Note |

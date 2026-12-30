@@ -15,6 +15,20 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-30: an added faction starts the campaign, and the third weapon's ammunition
+
+Espartan added Jerusalem with Add a Faction, and another editor told him it was in the mod and in no campaign. Ours had said so in a
+note, and had every piece: New faction's block (16j-2), a town's change of hands (16h), a leader and an heir (72).
+
+- `factionstart.plan` is the three in one, written by `hordestart.apply` with one Undo. The dialog's *Starts the campaign in* lists the
+  towns that may be given: the rebels' all, whose garrison goes, and another faction's when it is neither its capital nor has
+  anybody in it. The start is written after the faction's units, so the armies are its own, engines left out; one that cannot be
+  written leaves the faction in and says why. Several factions added at once get no town, as before.
+- Tried on his Big Map: Jerusalem brought from Crusades with 28 units, and it and Antioch given their own cities, the Turks'.
+- **Loaded in M2EX, the mod stopped at `NE Bombard (antioch)`**, a unit the toolkit had brought from Crusades: `stat_ter` names
+  `grape_shot`, and only `stat_pri` and `stat_sec` were ever read for projectiles. `Unit.projectiles`, `_effective_projectiles` and
+  `rewrite_stat_projectile` read all three now (`test_third_weapon`).
+
 ## 2026-12-30: a strat model wears its entry's sheet
 
 "whats wrong with the textures here lol": DaC's dale_general, half black in the viewer.
