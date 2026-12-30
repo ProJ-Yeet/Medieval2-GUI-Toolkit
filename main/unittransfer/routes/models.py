@@ -405,7 +405,7 @@ class ModelsRoutes:
         try:
             if u.path.endswith("/view"):
                 return self._json(settlefaction.view(mod))
-            p = settlefaction.plan(mod, body.get("changes") or {})
+            p = settlefaction.plan(mod, body.get("changes") or {}, body.get("looks") is not False)
             return self._json(settlefaction.apply(p) if u.path.endswith("/apply") else p.payload())
         except (settlefaction.LookError, OSError) as e:
             return self._err(400, str(e))

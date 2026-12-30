@@ -16197,8 +16197,8 @@
  "factowns.open_title": "Her fraksiyonun savaş haritasında hangi kasaba ve kalelerde savaştığını görün ve ona başka bir fraksiyonun ya da kültürün yerleşim setini verin",
  "factowns.title": "{mod} içindeki savaş alanı yerleşimleri",
  "factowns.reading": "Yerleşim yerleri okunuyor…",
- "factowns.intro": "Oyunda Doğu Avrupa veya Yunan yerleşim yerleri yoktur. Bu kültürler Kuzey ve Güney Avrupa yerleşim yerlerinde savaşır. Bir modda, bir fraksiyon için yapılmış başka yerleşimler olabilir. Burada bir fraksiyona, bu modda veya oyunda bulunan herhangi bir set verilir. Modeller kopyalanmaz; her yerleşim yeri için yalnızca küçük bir dosya yazılır ve diğer fraksiyonların yerleşimleri değişmez.",
- "factowns.builder": "Oyun, yerleşim yerinin sahibine değil, mevcut seviyesini inşa eden fraksiyona bakar: descr_strat.txt içindeki faction_creator. Hisarlar ve surların içindeki binalar olduğu gibi kalır.",
+ "factowns.intro": "Oyunda Doğu Avrupa veya Yunan yerleşim yerleri yoktur: bu kültürler, Kuzey ve Güney Avrupa yerleşim yerlerinde savaşır. Bir modda, bir fraksiyon için oluşturulmuş başka yerleşim yerleri bulunabilir. Burada bir fraksiyona, bu modda veya oyunda bulunan herhangi bir set atanır. Kasabalar kopyalanmaz; her yerleşim yeri için yalnızca küçük bir dosya yazılır ve diğer fraksiyonların yerleşim yerleri değişmez.",
+ "factowns.builder": "Oyun, yerleşim yerinin sahibine değil, mevcut seviyesini inşa eden fraksiyona bakar: descr_strat.txt dosyasındaki faction_creator. Hisarlar ve surların içindeki binalar modellerini korur.",
  "factowns.find": "Fraksiyon veya kültür bul",
  "factowns.faction": "Fraksiyon",
  "factowns.culture": "Kültür",
@@ -16475,5 +16475,33 @@
  "factions.start_nowhere": "hiçbir yer: modda var, ancak kampanyada yok",
  "factions.start_none_what": "Yerleşimi olmayan fraksiyon yalnızca özel savaşlarda görünür ve kampanya düzenleyicileri onu kampanyada bulamaz.",
  "factions.start_done": "{name}, yerleşimi, lideri ve varisiyle kampanyada",
- "factions.start_failed": "{name} eklendi, ancak kampanyaya eklenemedi: {why}"
+ "factions.start_failed": "{name} eklendi, ancak kampanyaya eklenemedi: {why}",
+ "bldreach.tie_title": {
+  "one": "Bunu üst kademeye de ekle",
+  "other": "Bunu üstteki {count} kademeye de ekle"
+ },
+ "bldreach.tie_on_title": {
+  "one": "Üst kademe ile bağlantılı: bonusu veya gereksinimlerini değiştirmek ya da bonusu kaldırmak, üst kademede de aynı değişikliği yapar. Değeri kendine ait kalır. Bağlantıyı kaldırmak için tıklayın.",
+  "other": "Üstteki {count} kademe ile bağlantılı: bonusu veya gereksinimlerini değiştirmek ya da bonusu kaldırmak, bu kademelerde de aynı değişikliği yapar. Her kademenin değeri kendine ait kalır. Bağlantıyı kaldırmak için tıklayın."
+ },
+ "bldreach.tie_added": {
+  "one": "{cap} bir üst kademeye eklendi ve bağlantı kuruldu. Değerini değiştirmek için o kademeyi açın.",
+  "other": "{cap} üstteki {count} kademeye eklendi ve bağlantı kuruldu. Değerini değiştirmek için kademelerden birini açın."
+ },
+ "bldreach.tie_there": "Üst kademelerde zaten {cap} var. Artık bağlantılılar.",
+ "bldreach.tie_off": "{cap} bağlantısı kaldırıldı. Üst kademelerde olduğu gibi kalır.",
+ "bldreach.tie_new": "Yeni bonusları üst kademelere de ekle",
+ "bldreach.tie_new_title": "Buraya eklediğiniz bir bonus, üstteki tüm kademelere de eklenir ve onlarla bağlantı kurulur",
+ "factowns.looks": "Sur dokuları ve kampanya haritası modelleri de",
+ "factowns.looks_title": "Bir modda, yalnızca bir fraksiyonun kullandığı savaş için sur ve ev dokuları ile kampanya haritası için yerleşim yeri modelleri bulunabilir. İşaretlendiğinde, seti alan fraksiyon için kopyalanırlar. Önceden başka bir fraksiyondan aldığı kopyalar kaldırılır.",
+ "factowns.gets_looks": "Sur ve ev dokuları: {walls}. Kampanya haritası modelleri: {map}.",
+ "factowns.looks_files": {
+  "one": "Bir doku veya kampanya haritası modeli kopyalanır.",
+  "other": "{count} doku ve kampanya haritası modeli kopyalanır."
+ },
+ "factowns.looks_dropped": {
+  "one": "Önceki setinden bir kopya kaldırılır.",
+  "other": "Önceki setinden {count} kopya kaldırılır."
+ },
+ "eng.settlefaction.own_look": "{faction}, bu sette karşılığı olmayan kendi sur dokularından veya kampanya haritası modellerinden {n} tanesini koruyor: {files}"
 }

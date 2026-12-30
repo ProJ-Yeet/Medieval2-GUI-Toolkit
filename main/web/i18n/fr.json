@@ -16908,8 +16908,8 @@
  "factowns.open_title": "Les villes et châteaux où chaque faction combat sur la carte de bataille, et lui en attribuer d'une autre faction ou culture",
  "factowns.title": "Colonies de bataille dans {mod}",
  "factowns.reading": "Lecture des colonies…",
- "factowns.intro": "Le jeu n'a pas de colonies d'Europe orientale ni grecques : ces cultures combattent dans celles d'Europe du Nord et du Sud. Un mod peut en avoir d'autres, créées pour une faction. Ici, une faction reçoit n'importe quel ensemble que ce mod ou le jeu possède. Les modèles ne sont pas copiés ; seul un petit fichier par colonie est écrit, et les colonies des autres factions ne changent pas.",
- "factowns.builder": "Le jeu se base sur la faction qui a construit le niveau actuel d'une colonie, pas sur son propriétaire : faction_creator dans descr_strat.txt. Les forts et les bâtiments à l'intérieur des murailles restent tels quels.",
+ "factowns.intro": "Le jeu ne contient pas de colonies d'Europe orientale ni grecques : ces cultures combattent dans les colonies d'Europe du Nord et du Sud. Un mod peut en avoir d'autres, créées pour une faction. Ici, une faction reçoit n'importe quel ensemble disponible dans ce mod ou dans le jeu. Les colonies elles-mêmes ne sont pas copiées : seul un petit fichier par colonie est écrit, et les colonies des autres factions ne changent pas.",
+ "factowns.builder": "Le jeu se base sur la faction qui a construit le niveau actuel d'une colonie, pas sur son propriétaire : faction_creator dans descr_strat.txt. Les forts et les bâtiments à l'intérieur des murailles gardent leurs modèles.",
  "factowns.find": "Chercher une faction ou une culture",
  "factowns.faction": "Faction",
  "factowns.culture": "Culture",
@@ -17189,5 +17189,38 @@
  "factions.start_done": "{name} est dans la campagne, avec sa ville, son chef et son héritier",
  "factions.start_failed": "{name} a été ajoutée, mais pas à la campagne : {why}",
  "eng.factionstart.already_in": "{faction} est déjà dans {campaign}",
- "eng.factionstart.not_a_town_to_give": "Impossible de donner {region} à {faction} : c’est une capitale, son gouverneur s’y trouve ou ce n’est pas une ville de {campaign}"
+ "eng.factionstart.not_a_town_to_give": "Impossible de donner {region} à {faction} : c’est une capitale, son gouverneur s’y trouve ou ce n’est pas une ville de {campaign}",
+ "bldreach.tie_title": {
+  "one": "Ajouter aussi au palier supérieur",
+  "many": "Ajouter aussi aux {count} paliers supérieurs",
+  "other": "Ajouter aussi aux {count} paliers supérieurs"
+ },
+ "bldreach.tie_on_title": {
+  "one": "Lié au palier supérieur : toute modification ou suppression de la capacité, ou de ses prérequis, s'y applique aussi. Sa valeur lui reste propre. Cliquez pour délier.",
+  "many": "Lié aux {count} paliers supérieurs : toute modification ou suppression de la capacité, ou de ses prérequis, s'y applique aussi. Chaque palier garde sa propre valeur. Cliquez pour délier.",
+  "other": "Lié aux {count} paliers supérieurs : toute modification ou suppression de la capacité, ou de ses prérequis, s'y applique aussi. Chaque palier garde sa propre valeur. Cliquez pour délier."
+ },
+ "bldreach.tie_added": {
+  "one": "{cap} ajoutée au palier supérieur et liée. Ouvrez ce palier pour modifier sa valeur.",
+  "many": "{cap} ajoutée à {count} paliers supérieurs et liée. Ouvrez un palier pour modifier sa valeur.",
+  "other": "{cap} ajoutée à {count} paliers supérieurs et liée. Ouvrez un palier pour modifier sa valeur."
+ },
+ "bldreach.tie_there": "Les paliers supérieurs ont déjà {cap}. Ils sont maintenant liés.",
+ "bldreach.tie_off": "{cap} n'est plus liée. Les paliers supérieurs la conservent telle quelle.",
+ "bldreach.tie_new": "Nouvelles capacités aussi aux paliers supérieurs",
+ "bldreach.tie_new_title": "Toute capacité ajoutée ici est aussi ajoutée à chaque palier supérieur et y est liée",
+ "factowns.looks": "Leurs textures de murailles et modèles de carte de campagne aussi",
+ "factowns.looks_title": "Un mod peut avoir des textures de murailles et de maisons pour les batailles, ainsi que des modèles de colonie pour la carte de campagne, utilisés par une seule faction. Si cette option est cochée, ces fichiers sont copiés pour la faction qui reçoit l'ensemble. Ceux qu'elle avait d'une autre faction sont retirés.",
+ "factowns.gets_looks": "Textures des murailles et des maisons : {walls}. Modèles de carte de campagne : {map}.",
+ "factowns.looks_files": {
+  "one": "Une texture ou un modèle de carte de campagne est copié.",
+  "many": "{count} textures et modèles de carte de campagne sont copiés.",
+  "other": "{count} textures et modèles de carte de campagne sont copiés."
+ },
+ "factowns.looks_dropped": {
+  "one": "Une copie de l'ensemble précédent est retirée.",
+  "many": "{count} copies de l'ensemble précédent sont retirées.",
+  "other": "{count} copies de l'ensemble précédent sont retirées."
+ },
+ "eng.settlefaction.own_look": "{faction} conserve {n} textures de murailles ou modèles de carte de campagne qui lui sont propres et pour lesquels cet ensemble n'en propose pas d'autres : {files}"
 }

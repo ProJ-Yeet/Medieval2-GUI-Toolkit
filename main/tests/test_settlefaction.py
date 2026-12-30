@@ -8,7 +8,9 @@
 3. a faction with files of its own keeps them, pointed at other towns; one that
    lived off those files is given its own that keep what it had
 4. what is refused or left out, and Undo
-5. the installed game's and mods' own files, when they are here (read only)
+5. the wall textures and campaign map models that go by a faction's name come along,
+   under the names its own culture asks for, and go again with another set
+6. the installed game's and mods' own files, when they are here (read only)
 """
 import hashlib
 import struct
@@ -140,7 +142,68 @@ mod.m2ex = True
 (data / "descr_cultures.txt").write_text("culture\t\teastern_european\npackage_mapping\torcs\n{\n}\n", encoding="utf-8")
 check("on M2EX a culture's package_mapping is followed", {f["faction"]: f["asked"] for f in sf.view(mod)["factions"]}["tver"] == "orcs")
 
-print("5. the files installed here")
+print("5. its wall textures and campaign map models")
+mod.m2ex = False
+WALLS, MAPS = data / sf.WALLS, data / sf.MAPS
+RES = "data/models_strat/residences"
+(data / "descr_cultures.txt").write_text("".join(
+    f"culture\t\t{c}\n{{\n" + "".join(f"\t{k}\n\t{{\n\t\tnormal\t\t{RES}/{pre}_{k}.CAS,\t\tplan\n\t}}\n" for k in ("city", "castle")) + "}\n"
+    for c, pre in ((EE, "ee"), (NE, "ne"), ("orcs", "orc"))), encoding="utf-8")
+
+
+def art(base, files):
+    for rel, raw_ in files.items():
+        f = base / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(raw_)
+
+
+def under(base, faction):
+    return {f.relative_to(base / faction).as_posix(): f.read_bytes() for f in (base / faction).rglob("*") if f.is_file()}
+
+
+RUS_WALLS = {"ambient_tudor.texture": b"rus tudor", "winter/ambient_tudor.texture": b"rus snow"}
+RUS_MAP = {"ee_city.cas": b"rus city", "ee_castle.cas": b"rus castle", "textures/kremlin.tga.dds": b"red"}
+art(WALLS / "russia", RUS_WALLS); art(MAPS / "russia", dict(RUS_MAP, **{"notes - Kremlin.txt": b"a note"}))
+art(MAPS / "england", {"ne_city.cas": b"london"})
+start = state()
+give = lambda who, faction, culture=NE, **kw: sf.plan(mod, {who: {"culture": culture, "faction": faction}}, **kw)
+p = give("tver", "russia")
+check("looking still writes nothing", state() == start)
+check("the row says how many", (p.rows[0]["walls"], p.rows[0]["map"]) == (2, 2) and p.payload()["looks"] == 5)
+r = sf.apply(p)
+check("tver has Russia's wall textures, winter's too", under(WALLS, "tver") == RUS_WALLS)
+check("and Russia's campaign map models with their textures, not the notes", under(MAPS, "tver") == RUS_MAP)
+check("the same again is nothing to write", refused(lambda: sf.apply(give("tver", "russia"))))
+(MAPS / "tver" / "ee_city.cas").unlink()
+check("a set given before gets what it lacks", [rel for rel, _ in give("tver", "russia").copies] == [f"{sf.MAPS}/tver/ee_city.cas"])
+(MAPS / "tver" / "ee_city.cas").write_bytes(b"rus city")
+mid = state()
+r2 = sf.apply(give("tver", ""))
+check("back to the shared towns: the copies go, another faction's files stay",
+      not under(WALLS, "tver") and not under(MAPS, "tver") and under(MAPS, "russia")["ee_city.cas"] == b"rus city")
+transfer.undo(r2["id"])
+check("Undo brings the taken away files back", state() == mid)
+transfer.undo(r["id"])
+check("and Undo of the first leaves nothing behind", state() == start)
+r = sf.apply(give("gundabad", "russia"))
+check("another culture asks for other names: the models get those", under(MAPS, "gundabad")["orc_city.cas"] == b"rus city"
+      and under(MAPS, "gundabad")["orc_castle.cas"] == b"rus castle")
+transfer.undo(r["id"])
+r = sf.apply(give("england", "russia")); own = under(MAPS, "england")
+check("England's own city model is replaced, under the northern name", own["ne_city.cas"] == b"rus city" and own["ne_castle.cas"] == b"rus castle")
+transfer.undo(r["id"])
+check("and Undo gives London back", under(MAPS, "england") == {"ne_city.cas": b"london"} and state() == start)
+p = give("england", "", "orcs") if (("orcs", "") in sf._sets(sf.descs(mod))) else give("england", "gundabad", "orcs")
+check("a model nobody else has is kept, and named", p.rows[0]["map"] == 0 and not p.drops and any("england" in w for w in p.warnings))
+art(MAPS / "england", {"textures/kremlin.tga.dds": b"red"})
+p = give("england", "", "orcs") if (("orcs", "") in sf._sets(sf.descs(mod))) else give("england", "gundabad", "orcs")
+check("nor is a texture taken from under it because another faction has the same one", not p.drops and "2 " in p.warnings[-1])
+(MAPS / "england" / "textures" / "kremlin.tga.dds").unlink(); (MAPS / "england" / "textures").rmdir()
+p = give("tver", "russia", looks=False)
+check("left out when it is not wanted", not p.copies and not p.drops and p.writes)
+
+print("6. the files installed here")
 if real_game is None:
     print("  SKIPPED: the base game is not on this machine")
 else:

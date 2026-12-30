@@ -21,9 +21,16 @@ How the game picks, which :func:`_pick` follows:
 
 Forts are left alone: they are asked for by a variant too, and the base game's
 name none, so a faction's own would be handed to every other faction.
+
+Two more things go by the faction that built the level, each a folder with its
+name (napoleon6978, Discord, 2026-12-30): the textures of its walls and houses
+in battle (:data:`WALLS`), and the settlement's models on the campaign map
+(:data:`MAPS`), whose files are called like the model ``descr_cultures.txt``
+gives the faction's culture for that level. They come along with a faction's set.
 """
 from __future__ import annotations
 
+import filecmp
 import re
 import struct
 import time
@@ -40,6 +47,8 @@ from .settlestretch import _Writer
 FOLDER = "settlements/zz_by_faction"
 LIST_FILE = "packagedb.txt"
 EXT = ".worldpkgdesc"
+WALLS, MAPS = "blockset/textures/faction_variations", "models_strat/residences/faction_variants"
+_LOOK_EXT = (".texture", ".dds", ".tga", ".cas")
 #: the kinds a faction can have its own of, the small ones first
 KINDS = ("village", "small_town", "large_town", "city", "large_city", "huge_city",
          "wooden_castle", "stone_keep", "castle", "large_castle", "fortress")
@@ -186,6 +195,34 @@ def _stem(world: str) -> str:
     return world.replace("\\", "/").rsplit("/", 1)[-1].rsplit(".", 1)[0]
 
 
+def _looks(mod) -> Dict[str, set]:
+    """``{faction: its files in WALLS and MAPS}``, under ``data/`` and lower case."""
+    game, prefix = gamepack.game_root_of(mod), gamepack.own_prefix(mod)
+    names = set()
+    if game and Path(game) != Path(mod.root):
+        names |= gamepack.names_under(game, (WALLS, MAPS))
+    if prefix:
+        names |= gamepack.names_under(mod.root, (WALLS, MAPS), prefix)
+    for head in (WALLS, MAPS):
+        root = Path(mod.data) / head
+        names |= {f.relative_to(mod.data).as_posix().lower() for f in (root.rglob("*") if root.is_dir() else ()) if f.is_file()}
+    out: Dict[str, set] = {}
+    for n in names:
+        faction, _, rest = n[len(WALLS if n.startswith(WALLS) else MAPS) + 1:].partition("/")
+        if rest and n.endswith(_LOOK_EXT):
+            out.setdefault(faction, set()).add(n)
+    return out
+
+
+def _map_models(mod) -> Dict[str, Dict[str, str]]:
+    """``{culture: {level: the file name of its model on the campaign map}}``."""
+    path = gamepack.file_for(minorfiles.CULTURES_REL, mod)
+    if not path.is_file():
+        return {}
+    return {c.name.lower(): {lv.name: lv.model.replace("\\", "/").rsplit("/", 1)[-1].lower() for lv in c.levels if lv.model}
+            for c in minorfiles.parse_cultures(kb.read_text(path, minorfiles.ENCODING)).cultures}
+
+
 def view(mod) -> dict:
     """What every faction fights in now, and the sets there are to give it."""
     rows, facs = descs(mod), _factions(mod)
@@ -207,21 +244,67 @@ class LookPlan:
     mod: object
     rows: List[dict] = field(default_factory=list)
     writes: List[Tuple[str, bytes]] = field(default_factory=list)
+    copies: List[Tuple[str, Path]] = field(default_factory=list)   # wall textures and map models, and where from
+    drops: List[str] = field(default_factory=list)     # copies an earlier set brought, which this one has not
     kept: List[str] = field(default_factory=list)      # other factions given files that keep their towns
     warnings: List[str] = field(default_factory=list)
 
     def payload(self) -> dict:
         return {"mod": self.mod.name, "rows": self.rows, "files": [r for r, _ in self.writes],
-                "kept": self.kept, "warnings": self.warnings}
+                "looks": len(self.copies), "dropped": len(self.drops), "kept": self.kept, "warnings": self.warnings}
 
 
-def plan(mod, changes: Dict[str, dict]) -> LookPlan:
+def _has_all(mod, names: List[str], files: List[str]) -> bool:
+    """Whether each of the mod's ``files`` is, byte for byte, one of ``names``."""
+    if len(names) < len(files):
+        return False
+    theirs = [f for f in (gamepack.lookup(n, mod)[0] for n in names) if f]
+    return all(any(o.stat().st_size == f.stat().st_size and filecmp.cmp(o, f, shallow=False) for o in theirs)
+               for f in (Path(mod.data) / n for n in files))
+
+
+def _plan_looks(p: LookPlan, row: dict, looks: Dict[str, set], models: Dict[str, Dict[str, str]],
+                cultures: Tuple[str, str]) -> None:
+    """The wall textures and map models of the faction a set was made for."""
+    mod, faction, source = p.mod, row["faction"], row["from"]
+    have, mine = looks.get(source, set()) if source else set(), looks.get(faction, set())
+    want = {n.replace(f"/{source}/", f"/{faction}/", 1): n for n in have}
+    # each culture calls a level's model by a name of its own
+    theirs, ours = (models.get(c, {}) for c in cultures)
+    for level, name in theirs.items():
+        if f"{MAPS}/{source}/{name}" in have and level in ours:
+            want[f"{MAPS}/{faction}/{ours[level]}"] = f"{MAPS}/{source}/{name}"
+    row["walls"] = sum(1 for n in want if n.startswith(WALLS))
+    row["map"] = sum(1 for n in want if n.endswith(".cas"))
+    for rel, n in sorted(want.items()):
+        src, now = gamepack.lookup(n, mod)[0], Path(mod.data) / rel
+        if src and not (now.is_file() and filecmp.cmp(src, now, shallow=False)):
+            p.copies.append((rel, src))
+    # What is left of another set is taken away: a folder's files that one other faction has
+    # every one of. Less than all is no copy: a mod's factions share textures, and a model
+    # only this one has needs them.
+    kept = []
+    for head in (WALLS, MAPS):
+        left = [n for n in sorted(mine - set(want)) if n.startswith(head) and (Path(mod.data) / n).is_file()]
+        if left and any(_has_all(mod, [n for n in names if n.startswith(head)], left)
+                        for who, names in looks.items() if who != faction):
+            p.drops += left
+        else:
+            kept += left
+    if kept:
+        p.warnings.append(_i18n.msg("eng.settlefaction.own_look", "{faction} keeps {n} wall textures or campaign map models of its own, which this set has no others for: {files}",
+                                    faction=faction, n=len(kept), files=", ".join(kept[:3]) + (" ..." if len(kept) > 3 else "")))
+
+
+def plan(mod, changes: Dict[str, dict], looks: bool = True) -> LookPlan:
     """Give each faction in ``changes`` the set ``{"culture", "faction"}`` names
-    (``faction`` "" for the towns that culture shares)."""
+    (``faction`` "" for the towns that culture shares), and with ``looks`` the wall
+    textures and campaign map models of the faction it was made for."""
     p = LookPlan(mod)
     before, facs = descs(mod), _factions(mod)
     sets, now = _sets(before), list(before)
     todo: Dict[str, Desc] = {}
+    art, models = (_looks(mod), _map_models(mod)) if looks else ({}, {})
 
     def put(d: Desc) -> None:
         todo[d.rel] = d
@@ -271,6 +354,8 @@ def plan(mod, changes: Dict[str, dict]) -> LookPlan:
                 if env not in has:
                     put(own_file(faction, culture, kind, env, d))
         p.rows.append({"faction": faction, "culture": key[0], "from": key[1], "given": given, "missing": missing})
+        if looks:
+            _plan_looks(p, p.rows[-1], art, models, (facs.get(key[1], ("", ""))[0], facs[faction][0]))
 
     # nobody else's towns may change: pin the ones that would
     changed = {f.lower() for f in changes}
@@ -302,14 +387,18 @@ def plan(mod, changes: Dict[str, dict]) -> LookPlan:
 def apply(p: LookPlan) -> dict:
     """The files written as one job, with one Undo."""
     mod = p.mod
-    if not p.writes:
+    if not (p.writes or p.copies or p.drops):
         raise LookError(_i18n.msg("eng.settlefaction.nothing", "these factions fight in those settlements already"))
     tid = config.new_transfer_id()
     w = _Writer(mod, tid)
     try:
-        for rel, raw in p.writes:
+        # read first: one faction's folder may be both given away and written over
+        for rel, raw in p.writes + [(rel, src.read_bytes()) for rel, src in p.copies]:
             w.write(rel, raw)
             file_op("WRITE", Path(mod.data) / rel, f"{len(raw)} bytes")
+        for rel in p.drops:
+            w.drop(rel)
+            file_op("DELETE", Path(mod.data) / rel)
     except BaseException:
         transfer._put_back(w.data, w.root, w.manifest)
         raise
@@ -320,6 +409,6 @@ def apply(p: LookPlan) -> dict:
         "source": mod.name, "source_root": str(mod.root), "dest": mod.name, "dest_root": str(mod.root),
         "unit_type": names, "resolved_type": "", "options": {}, "applied": True, "undone": False, "note": "",
         "summary": summary, "warnings": p.warnings, "manifest": w.manifest, "backup_root": str(w.root)})
-    log.info("BATTLE SETTLEMENTS %s: %s, %d file(s), %d other faction(s) pinned, id=%s",
-             mod.name, names, len(p.writes), len(p.kept), tid)
+    log.info("BATTLE SETTLEMENTS %s: %s, %d file(s), %d texture(s) and model(s), %d taken away, %d other faction(s) pinned, id=%s",
+             mod.name, names, len(p.writes), len(p.copies), len(p.drops), len(p.kept), tid)
     return dict(p.payload(), ok=True, id=tid, summary=summary)

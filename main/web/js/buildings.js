@@ -862,7 +862,8 @@ function bldRenderBody(lv,orig){
              +'</span></div>'}</div>`}</div>
 
     <div class="bsec ${foldCls('bld.caps')}" data-fold="bld.caps"><h4>${tt('buildings.other_capabilities')} <span class="n">${plain.filter(c=>!c.del).length}</span>
-        <button onclick="bldAddCap()">${tt('buildings.add_capability')}</button></h4>
+        ${bldTieNewHtml()}
+        <button style="margin-left:${bldTieAbove().length?0:'auto'}" onclick="bldAddCap()">${tt('buildings.add_capability')}</button></h4>
       <div class="caplist" id="bldCaps">${plain.length?plain.map(bldCapRow).join('')
         :`<div class="caprow"><span class="count">${tt('common.none_3')}</span></div>`}</div>
       <div id="bldShown">${bldShownHtml(lv)}</div>
@@ -1690,7 +1691,7 @@ function bldCapRow(c){
     </div>
     ${(m=>m?`<span class="badge" title="${esc(m.help)}">${esc(m.text)}</span>`:'')(bldCapMark(c.keyword))}
     ${c.faction?`<span class="badge">${tt('common.faction_2')}</span>`:''}
-    ${bldReachBtn(c,i)}
+    ${bldReachBtn(c,i)}${bldTieBtn(c,i)}
     <button class="x" title="${ttA('buildings.add_a_capability_directly_under_this')}" onclick="bldInsertBelow(${i})">＋</button>
     <button class="x ${c.del?'':'danger'}" onclick="bldToggleDel(${i})">${c.del?'↺':'🗑'}</button>
     </div>`;
@@ -1752,19 +1753,21 @@ function bldShownSet(g,typing){
   if(el){ el.value=want; el.dispatchEvent(new Event('input')); }
 }
 // Make a change to the capability rows, and give the lines the game prints the new figures.
+// A linked row's change goes to the tiers above as well (bldreach.js), so they are kept in step too.
 function bldCapEdit(change,typing){
-  const lv=state.bld.work.levels[state.bld.lvl];
-  if(!bldShownOn())change();
-  else{
-    const was=bldCapGroups(lv); change(); const now=bldCapGroups(lv);
+  const levels=state.bld.work.levels.slice(state.bld.lvl),on=bldShownOn();
+  const before=on?levels.map(bldCapGroups):[],tied=bldTieSnap();
+  change(); bldTieFollow(tied);
+  if(on)levels.forEach((lv,k)=>{
+    const was=before[k],now=bldCapGroups(lv);
     for(const id of Object.keys(now))if((was[id]||{}).max!==now[id].max)bldShownSet(now[id],typing);
     if(!typing)for(const id of Object.keys(was))if(!now[id]){
       const row=bldShownRow(was[id]); if(!row)continue;
       if(row.line==null)was[id].arr.splice(was[id].arr.indexOf(row),1); else row.del=true;
     }
-  }
+  });
   const box=typing&&document.getElementById('bldShown');
-  if(box)box.innerHTML=bldShownHtml(lv);
+  if(box)box.innerHTML=bldShownHtml(levels[0]);
 }
 const bldShownStale=lv=>Object.values(bldCapGroups(lv)).filter(g=>{
   const row=bldShownRow(g); return !row||row.del||row.value!==bldShownWant(g);});
@@ -1837,6 +1840,7 @@ function bldInsertBelow(i){
   const arr=bldArrOf(c);
   arr.splice(arr.indexOf(c)+1,0,{line:null,keyword:'law_bonus',args:'',requires:'',
     bonus:true,value:'1',pool:null,comment:'',faction:c.faction,del:false});
+  bldTieAdded(arr[arr.indexOf(c)+1]);
   bldTouched();
 }
 // Drag, bound by delegation on the two lists: they are rebuilt on every edit.
@@ -1963,7 +1967,7 @@ function bldWire(){
       kw.onchange=()=>{bldCapEdit(()=>{c.keyword=kw.value;});bldTouched();}; }
     const bo=row.querySelector('[data-bonus]');
     if(bo){ mark(bo,!was||bo.checked!==!!was.bonus);
-      bo.onchange=()=>{c.bonus=bo.checked;mark(bo,!was||bo.checked!==!!was.bonus);
+      bo.onchange=()=>{bldCapEdit(()=>{c.bonus=bo.checked;});mark(bo,!was||bo.checked!==!!was.bonus);
         rowMark();bldDirtyNote();}; }
     const val=row.querySelector('[data-val]');
     if(val){ const diff=()=>!was||val.value.trim()!==String(was.value==null?'':was.value);
@@ -2010,6 +2014,7 @@ function bldAddCap(){
   const lv=state.bld.work.levels[state.bld.lvl];
   lv.caps.push({line:null,keyword:'law_bonus',args:'',requires:'',bonus:true,value:'1',
                 pool:null,comment:'',faction:false,del:false});
+  bldTieAdded(lv.caps[lv.caps.length-1]);
   if(!foldIsOpen('bld.caps'))foldSet('bld.caps',true);
   bldTouched();
 }

@@ -40,9 +40,17 @@ const ok = (cond, what) => { assert(cond, what); n++; };
   answer = () => plan;
   await c.ftWant('tver', 'northern_european|russia');
   ok(JSON.stringify(calls.at(-1)) === JSON.stringify(['/api/battle_settlements/plan',
-    {mod: 'M', changes: {tver: {culture: 'northern_european', faction: 'russia'}}}]), 'the choice is planned');
+    {mod: 'M', looks: true, changes: {tver: {culture: 'northern_european', faction: 'russia'}}}]), 'the choice is planned');
   ok(el('ftRows').innerHTML.includes('small town') && el('ftFoot').innerHTML.includes('MORIA'), 'what it lacks, and who is kept as is');
   ok(!/disabled/.test(el('ftFoot').innerHTML), 'now it can be written');
+
+  answer = () => ({rows: [{faction: 'tver', given: ['city'], missing: [], walls: 8, map: 4}], files: [], looks: 14, dropped: 0, kept: [], warnings: []});
+  await c.ftWant('tver', 'northern_european|russia');
+  ok(el('ftRows').innerHTML.includes('factowns.gets_looks{"walls":8,"map":4}') && el('ftFoot').innerHTML.includes('factowns.looks_files14')
+    && !el('ftFoot').innerHTML.includes('factowns.nothing') && !/disabled/.test(el('ftFoot').innerHTML), 'textures and map models alone are worth writing');
+  c.FT.looks = false; await c.ftReplan();
+  ok(calls.at(-1)[1].looks === false, 'unticked, they are not asked for');
+  c.FT.looks = true;
 
   // two choices, the first one's answer coming last
   let late;

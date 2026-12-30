@@ -16732,8 +16732,8 @@
  "factowns.open_title": "In welchen Städten und Burgen jede Fraktion auf der Schlachtkarte kämpft und ihr die Städte und Burgen einer anderen Fraktion oder Kultur zuweisen",
  "factowns.title": "Schlachtsiedlungen in {mod}",
  "factowns.reading": "Siedlungen werden gelesen…",
- "factowns.intro": "Das Spiel hat keine eigenen osteuropäischen oder griechischen Siedlungen: Diese Kulturen kämpfen in den nord- und südeuropäischen Siedlungen. Ein Mod kann weitere Siedlungen für eine Fraktion enthalten. Hier kann einer Fraktion jedes Set zugewiesen werden, das dieser Mod oder das Spiel hat. Die Modelle werden nicht kopiert. Es wird nur eine kleine Datei pro Siedlung geschrieben, und die Siedlungen anderer Fraktionen bleiben unverändert.",
- "factowns.builder": "Das Spiel richtet sich nach der Fraktion, die die aktuelle Stufe einer Siedlung gebaut hat, nicht nach ihrem Besitzer: faction_creator in descr_strat.txt. Forts und die Gebäude innerhalb der Mauern bleiben unverändert.",
+ "factowns.intro": "Das Spiel hat keine eigenen osteuropäischen oder griechischen Siedlungen: Diese Kulturen kämpfen in den nord- und südeuropäischen Siedlungen. Ein Mod kann weitere Siedlungen für eine Fraktion enthalten. Hier wird einer Fraktion ein beliebiges Set zugewiesen, das dieser Mod oder das Spiel hat. Die Siedlungen selbst werden nicht kopiert. Es wird nur eine kleine Datei pro Siedlung geschrieben, und die Siedlungen anderer Fraktionen bleiben unverändert.",
+ "factowns.builder": "Das Spiel richtet sich nach der Fraktion, die die aktuelle Stufe einer Siedlung gebaut hat, nicht nach ihrem Besitzer: faction_creator in descr_strat.txt. Forts und die Gebäude innerhalb der Mauern behalten ihre Modelle.",
  "factowns.find": "Fraktion oder Kultur suchen",
  "factowns.faction": "Fraktion",
  "factowns.culture": "Kultur",
@@ -17010,5 +17010,33 @@
  "eng.factionstart.already_in": "{faction} ist bereits in {campaign}",
  "eng.factionstart.not_a_town_to_give": "{region} kann {faction} nicht gegeben werden: Es ist eine Hauptstadt, der Statthalter ist darin oder es ist keine Siedlung in {campaign}",
  "factions.start_what": "Diese Siedlung wird ihre Hauptstadt. Ihr Anführer steht darin, ihr Erbe daneben, beide mit einer Armee. Sie übernimmt die Diplomatie der Fraktion, auf der sie basiert. Rebellen in der Siedlung werden entfernt. Dafür gibt es einen eigenen Rückgängig-Eintrag im Protokoll.",
- "factions.start_done": "{name} ist mit Siedlung, Anführer und Erbe in der Kampagne"
+ "factions.start_done": "{name} ist mit Siedlung, Anführer und Erbe in der Kampagne",
+ "bldreach.tie_title": {
+  "one": "Auch auf die darüberliegende Ausbaustufe anwenden",
+  "other": "Auch auf alle {count} darüberliegenden Ausbaustufen anwenden"
+ },
+ "bldreach.tie_on_title": {
+  "one": "Mit der Ausbaustufe darüber verknüpft: Änderst du die Fähigkeit oder ihre Voraussetzung oder entfernst du sie, geschieht dort dasselbe. Ihr Wert bleibt eigenständig. Zum Aufheben der Verknüpfung anklicken.",
+  "other": "Mit den {count} Ausbaustufen darüber verknüpft: Änderst du die Fähigkeit oder ihre Voraussetzung oder entfernst du sie, geschieht dort dasselbe. Jede Ausbaustufe behält ihren eigenen Wert. Zum Aufheben der Verknüpfung anklicken."
+ },
+ "bldreach.tie_added": {
+  "one": "{cap} wurde einer höheren Ausbaustufe hinzugefügt und verknüpft. Öffne diese Ausbaustufe, um ihren Wert zu ändern.",
+  "other": "{cap} wurde {count} höheren Ausbaustufen hinzugefügt und verknüpft. Öffne eine Ausbaustufe, um ihren Wert zu ändern."
+ },
+ "bldreach.tie_there": "Die höheren Ausbaustufen haben {cap} bereits. Sie sind jetzt verknüpft.",
+ "bldreach.tie_off": "{cap} ist nicht mehr verknüpft. Die höheren Ausbaustufen behalten sie unverändert.",
+ "bldreach.tie_new": "Neue auch auf den höheren Ausbaustufen",
+ "bldreach.tie_new_title": "Eine hier hinzugefügte Fähigkeit wird auch jeder höheren Ausbaustufe hinzugefügt und mit ihr verknüpft",
+ "factowns.looks": "Auch ihre Mauertexturen und Kampagnenkartenmodelle",
+ "factowns.looks_title": "Ein Mod kann Mauer- und Haustexturen für Schlachten sowie Siedlungsmodelle für die Kampagnenkarte enthalten, die nur eine Fraktion verwendet. Ist das angekreuzt, werden sie für die Fraktion kopiert, die das Set bekommt. Was sie vorher von einer anderen Fraktion hatte, wird entfernt.",
+ "factowns.gets_looks": "Texturen für Mauern und Häuser: {walls}. Modelle für die Kampagnenkarte: {map}.",
+ "factowns.looks_files": {
+  "one": "Eine Textur oder ein Kampagnenkartenmodell wird kopiert.",
+  "other": "{count} Texturen und Kampagnenkartenmodelle werden kopiert."
+ },
+ "factowns.looks_dropped": {
+  "one": "Eine Kopie aus dem vorherigen Set wird entfernt.",
+  "other": "{count} Kopien aus dem vorherigen Set werden entfernt."
+ },
+ "eng.settlefaction.own_look": "{faction} behält {n} eigene Mauertexturen oder Kampagnenkartenmodelle, für die dieses Set keine anderen hat: {files}"
 }

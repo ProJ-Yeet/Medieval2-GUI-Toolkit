@@ -15,6 +15,24 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-30: a capability on the higher tiers, and a set's textures and map models
+
+Two suggestions from Discord.
+
+- **⇅ on a capability** (hyruleanknight, `bldreach.js`). Each tier above gets the row, or the one it has that says the same is taken;
+  then they are linked. The link is a `WeakMap` over the working copy's rows and not a field on them: a field would count as an unsaved
+  change, and it has no place in the file. Every change to a row goes through `bldCapEdit`, which now compares the linked rows before
+  and after, takes the change up, and keeps the printed construction lines in step on each tier it reached.
+- **A row not saved yet never changes a line of the file.** It starts as `law_bonus` until something is picked, and with the tick on it
+  is on every tier by then. Where a tier has a `law_bonus` of its own the two were linked, and picking `income_bonus` would have
+  rewritten that line, or removing the row deleted it. Such a row lets go of the line and gets a copy of its own.
+- **Battle settlements** (napoleon6978, `settlefaction.py`). Two folders go by the name of the faction that built the level:
+  `blockset/textures/faction_variations/<faction>` and `models_strat/residences/faction_variants/<faction>`. The first is
+  not `faction_variants`, as his post has it. The map models are called like the model `descr_cultures.txt` gives the culture for that
+  level, so for a faction of another culture they are copied under its culture's names.
+- What an earlier set brought is taken away only where one other faction has every file that is left. The first rule, file by file,
+  would have taken 43 textures from under DaC's Ireland, whose own models use them: its factions share many.
+
 ## 2026-12-30: a town's own garrison
 
 A test of the whole path on Espartan's Big Map: Novgorod brought from Teutonic into a copy, 29 units, none refused, its town, leader,

@@ -308,6 +308,9 @@ class _Writer:
         tmp.write_bytes(raw)
         config.replace(tmp, out)
 
+    def drop(self, rel: str) -> None:
+        self._ready(rel).unlink()
+
 
 def _swing(raw: bytes, s: float) -> bytes:
     if str(VENDOR) not in sys.path:

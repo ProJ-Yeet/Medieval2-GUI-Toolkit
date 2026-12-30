@@ -16020,8 +16020,8 @@
  "factowns.open_title": "查看各派系在战斗地图上会在哪些城镇和城堡中作战，并为其指定其他派系或文化的定居点集合",
  "factowns.title": "{mod}中的战斗定居点",
  "factowns.reading": "正在读取定居点…",
- "factowns.intro": "游戏没有东欧或希腊文化的定居点，这些文化会在北欧和南欧的定居点中作战。模组可以包含其他为特定派系制作的定居点。在这里，你可以为一个派系指定本模组或游戏中的任意定居点集合。不会复制模型，每个定居点只写入一个小文件，其他派系的定居点不会改变。",
- "factowns.builder": "游戏会根据建造定居点当前等级的派系来判定，而不是其所有者：descr_strat.txt 中的 faction_creator。要塞和城墙内的建筑保持不变。",
+ "factowns.intro": "游戏本身没有东欧或希腊文化的定居点：这些文化会在北欧和南欧定居点中作战。模组可以包含其他为特定派系制作的定居点。在这里，你可以为派系指定本模组或游戏中的任意定居点集合。不会复制定居点本身，只会为每个定居点写入一个小文件，也不会更改其他派系的定居点。",
+ "factowns.builder": "游戏依据建造定居点当前等级的派系来判断，而不是依据其所有者：即 descr_strat.txt 中的 faction_creator。要塞和城墙内的建筑会保留原有模型。",
  "factowns.find": "查找派系或文化",
  "factowns.faction": "派系",
  "factowns.culture": "文化",
@@ -16295,5 +16295,28 @@
  "factions.start_done": "{name}已加入战役，拥有自己的聚落、派系领袖和继承人",
  "factions.start_failed": "已添加{name}，但未加入战役：{why}",
  "eng.factionstart.already_in": "{faction}已在{campaign}中",
- "eng.factionstart.not_a_town_to_give": "无法将{region}交给{faction}：它是首都、总督就在其中，或它不是{campaign}中的聚落"
+ "eng.factionstart.not_a_town_to_give": "无法将{region}交给{faction}：它是首都、总督就在其中，或它不是{campaign}中的聚落",
+ "bldreach.tie_title": {
+  "other": "也将此项添加到上方全部 {count} 个层级"
+ },
+ "bldreach.tie_on_title": {
+  "other": "已与上方 {count} 个层级联动：更改此项能力或其要求，或将其移除，上方层级也会同样更改。每个层级保留自己的数值。点击以取消联动。"
+ },
+ "bldreach.tie_added": {
+  "other": "已将 {cap} 添加到上方 {count} 个层级并设为联动。打开某个层级可更改其数值。"
+ },
+ "bldreach.tie_there": "上方层级已拥有 {cap}。现在已将它们设为联动。",
+ "bldreach.tie_off": "{cap} 已取消联动。上方层级会保留现有设置。",
+ "bldreach.tie_new": "新添加的也加到上方层级",
+ "bldreach.tie_new_title": "在此添加的能力也会添加到上方每个层级，并与之联动",
+ "factowns.looks": "连同其城墙贴图和战役地图模型",
+ "factowns.looks_title": "模组可以包含仅由一个派系使用的战斗用城墙和房屋贴图，以及战役地图上的定居点模型。勾选后，这些文件会复制给获得该集合的派系。该派系此前从其他派系获得的文件会被移除。",
+ "factowns.gets_looks": "城墙和房屋贴图：{walls}。战役地图模型：{map}。",
+ "factowns.looks_files": {
+  "other": "将复制 {count} 个贴图和战役地图模型。"
+ },
+ "factowns.looks_dropped": {
+  "other": "将移除此前集合留下的 {count} 个副本。"
+ },
+ "eng.settlefaction.own_look": "{faction} 保留了 {n} 个自有城墙贴图或战役地图模型，而此集合中没有对应资源：{files}"
 }

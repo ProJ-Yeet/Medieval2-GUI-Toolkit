@@ -17298,8 +17298,8 @@
  "factowns.open_title": "En qué ciudades y castillos lucha cada facción en el mapa de batalla y asignarle los de otra facción o cultura",
  "factowns.title": "Asentamientos de batalla en {mod}",
  "factowns.reading": "Leyendo los asentamientos…",
- "factowns.intro": "El juego no tiene asentamientos propios de Europa oriental ni griegos: esas culturas luchan en los asentamientos del norte y el sur de Europa. Un mod puede tener otros, creados para una facción. Aquí se puede asignar a una facción cualquier conjunto que tenga este mod o el juego. Los modelos no se copian. Solo se escribe un archivo pequeño por asentamiento y los asentamientos de otras facciones no cambian.",
- "factowns.builder": "El juego tiene en cuenta la facción que construyó el nivel actual de un asentamiento, no a su propietario: faction_creator en descr_strat.txt. Los fuertes y los edificios dentro de las murallas quedan igual.",
+ "factowns.intro": "El juego no tiene asentamientos propios de Europa oriental ni griegos: esas culturas luchan en los asentamientos del norte y el sur de Europa. Un mod puede incluir otros asentamientos creados para una facción. Aquí se puede asignar a una facción cualquier conjunto de asentamientos que tenga este mod o el juego. Los asentamientos en sí no se copian; solo se escribe un archivo pequeño por asentamiento, y los asentamientos de otras facciones no cambian.",
+ "factowns.builder": "El juego tiene en cuenta la facción que construyó el nivel actual de un asentamiento, no a su propietario: faction_creator en descr_strat.txt. Los fuertes y los edificios dentro de las murallas conservan sus modelos.",
  "factowns.find": "Buscar una facción o cultura",
  "factowns.faction": "Facción",
  "factowns.culture": "Cultura",
@@ -17579,5 +17579,38 @@
  "factions.start_done": "{name} está en la campaña, con su asentamiento, su líder y su heredero",
  "factions.start_failed": "Se añadió {name}, pero no a la campaña: {why}",
  "eng.factionstart.already_in": "{faction} ya está en {campaign}",
- "eng.factionstart.not_a_town_to_give": "No se puede dar {region} a {faction}: es una capital, su gobernador está allí o no es un asentamiento de {campaign}"
+ "eng.factionstart.not_a_town_to_give": "No se puede dar {region} a {faction}: es una capital, su gobernador está allí o no es un asentamiento de {campaign}",
+ "bldreach.tie_title": {
+  "one": "Aplicar también al grado superior",
+  "many": "Aplicar también a los {count} grados superiores",
+  "other": "Aplicar también a los {count} grados superiores"
+ },
+ "bldreach.tie_on_title": {
+  "one": "Vinculado al grado superior: si cambias la capacidad o sus requisitos, o la eliminas, también cambia allí. El valor se mantiene independiente. Haz clic para desvincular.",
+  "many": "Vinculado a los {count} grados superiores: si cambias la capacidad o sus requisitos, o la eliminas, también cambia allí. Cada grado mantiene su propio valor. Haz clic para desvincular.",
+  "other": "Vinculado a los {count} grados superiores: si cambias la capacidad o sus requisitos, o la eliminas, también cambia allí. Cada grado mantiene su propio valor. Haz clic para desvincular."
+ },
+ "bldreach.tie_added": {
+  "one": "{cap} se ha añadido y vinculado a un grado superior. Abre ese grado para cambiar su valor.",
+  "many": "{cap} se ha añadido y vinculado a {count} grados superiores. Abre un grado para cambiar su valor.",
+  "other": "{cap} se ha añadido y vinculado a {count} grados superiores. Abre un grado para cambiar su valor."
+ },
+ "bldreach.tie_there": "Los grados superiores ya tienen {cap}. Ahora están vinculados.",
+ "bldreach.tie_off": "{cap} ya no está vinculada. Los grados superiores la conservan tal como está.",
+ "bldreach.tie_new": "Las nuevas, también en los grados superiores",
+ "bldreach.tie_new_title": "Toda capacidad que añadas aquí se añade también a todos los grados superiores y queda vinculada con ellos",
+ "factowns.looks": "También sus texturas de muralla y modelos del mapa de campaña",
+ "factowns.looks_title": "Un mod puede incluir texturas de murallas y casas para las batallas, y modelos de asentamientos para el mapa de campaña, que solo utiliza una facción. Al marcar esta opción, se copian para la facción a la que se asigna el conjunto. Se eliminan los archivos que tuviera de otra facción.",
+ "factowns.gets_looks": "Texturas de murallas y casas: {walls}. Modelos del mapa de campaña: {map}.",
+ "factowns.looks_files": {
+  "one": "Se copia una textura o un modelo del mapa de campaña.",
+  "many": "Se copian {count} texturas y modelos del mapa de campaña.",
+  "other": "Se copian {count} texturas y modelos del mapa de campaña."
+ },
+ "factowns.looks_dropped": {
+  "one": "Se elimina una copia del conjunto que tenía antes.",
+  "many": "Se eliminan {count} copias del conjunto que tenía antes.",
+  "other": "Se eliminan {count} copias del conjunto que tenía antes."
+ },
+ "eng.settlefaction.own_look": "{faction} conserva {n} texturas de muralla o modelos del mapa de campaña propios, para los que este conjunto no tiene otros: {files}"
 }

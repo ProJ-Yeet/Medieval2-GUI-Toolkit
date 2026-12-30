@@ -362,7 +362,7 @@ Plain scripts sharing one global scope, loaded in the order `web/index.html` lis
 | `armview.js` | Armory Studio, the viewport - Phase 95g (armory.js draws, armobj.js picks) |
 | `artbrowse.js` | 96f: every picture in the mod, kind by kind |
 | `battleflags.js` | Battle banners: descr_banners_new.xml |
-| `bldreach.js` | the building editor's helpers around one line (hyruleanknight, Discord, 2026-12-28): a price typed as it is after a discount, the units a bonus goes to, and another ... |
+| `bldreach.js` | the building editor's helpers around one line (hyruleanknight, Discord, 2026-12-28): a price typed as it is after a discount, the units a bonus goes to, a capability on ... |
 | `bmdb.js` | BMDB + Sprites Editor mode: the whole battle_models.modeldb as a list |
 | `boot.js` | start the app |
 | `builder.js` | Guided, draft-only designer using the Phase 103 calculator |

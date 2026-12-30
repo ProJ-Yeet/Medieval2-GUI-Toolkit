@@ -17602,8 +17602,8 @@
  "factowns.open_title": "W jakich miastach i zamkach na mapie bitwy walczy każda frakcja i jak przydzielić jej osady innej frakcji lub kultury",
  "factowns.title": "Osady bitewne w {mod}",
  "factowns.reading": "Wczytywanie osad…",
- "factowns.intro": "Gra nie ma własnych osad wschodnioeuropejskich ani greckich. Frakcje tych kultur walczą w osadach północno- i południowoeuropejskich. Mod może zawierać inne osady, stworzone dla danej frakcji. Tutaj frakcja otrzymuje dowolny zestaw osad dostępny w tym modzie lub grze. Modele nie są kopiowane. Dla każdej osady zapisywany jest tylko mały plik, a osady innych frakcji pozostają bez zmian.",
- "factowns.builder": "Gra kieruje się frakcją, która zbudowała obecny poziom osady, a nie jej właścicielem: faction_creator w descr_strat.txt. Forty i budynki wewnątrz murów pozostają bez zmian.",
+ "factowns.intro": "Gra nie ma własnych osad wschodnioeuropejskich ani greckich: kultury te walczą w osadach północno- i południowoeuropejskich. Mod może zawierać inne osady, stworzone dla konkretnej frakcji. Tutaj frakcja otrzymuje dowolny zestaw dostępny w tym modzie lub w grze. Same osady nie są kopiowane. Zapisywany jest tylko mały plik dla każdej osady, a osady innych frakcji pozostają bez zmian.",
+ "factowns.builder": "Gra bierze pod uwagę frakcję, która zbudowała obecny poziom osady, a nie jej właściciela: faction_creator w descr_strat.txt. Forty i budynki wewnątrz murów zachowują swoje modele.",
  "factowns.find": "Znajdź frakcję lub kulturę",
  "factowns.faction": "Frakcja",
  "factowns.culture": "Kultura",
@@ -17886,5 +17886,43 @@
  "factions.start_failed": "Dodano {name}, ale nie do kampanii: {why}",
  "eng.factionstart.already_in": "{faction} jest już w {campaign}",
  "eng.factionstart.not_a_town_to_give": "Nie można przekazać {region} frakcji {faction}: to stolica, jej zarządca się tam znajduje albo nie jest to osada w {campaign}",
- "factions.start_what": "Ta osada staje się jej stolicą. Przywódca frakcji trafia do niej, a następca obok niej, każdy z armią. Frakcja przejmuje dyplomację frakcji, na której bazuje. Każdy rebeliant w osadzie zostaje usunięty. Ma własną opcję cofania w Dzienniku."
+ "factions.start_what": "Ta osada staje się jej stolicą. Przywódca frakcji trafia do niej, a następca obok niej, każdy z armią. Frakcja przejmuje dyplomację frakcji, na której bazuje. Każdy rebeliant w osadzie zostaje usunięty. Ma własną opcję cofania w Dzienniku.",
+ "bldreach.tie_title": {
+  "one": "Dodaj to także do wyższego tieru",
+  "few": "Dodaj to także do {count} wyższych tierów",
+  "many": "Dodaj to także do {count} wyższych tierów",
+  "other": "Dodaj to także do {count} wyższego tieru"
+ },
+ "bldreach.tie_on_title": {
+  "one": "Połączono z wyższym tierem: zmiana lub usunięcie premii albo jej wymagań zmienia także tamten tier. Jego wartość pozostaje własna. Kliknij, aby rozłączyć.",
+  "few": "Połączono z {count} wyższymi tierami: zmiana lub usunięcie premii albo jej wymagań zmienia także te tiery. Każdy tier zachowuje własną wartość. Kliknij, aby rozłączyć.",
+  "many": "Połączono z {count} wyższymi tierami: zmiana lub usunięcie premii albo jej wymagań zmienia także te tiery. Każdy tier zachowuje własną wartość. Kliknij, aby rozłączyć.",
+  "other": "Połączono z {count} wyższego tieru: zmiana lub usunięcie premii albo jej wymagań zmienia także tamten tier. Jego wartość pozostaje własna. Kliknij, aby rozłączyć."
+ },
+ "bldreach.tie_added": {
+  "one": "Premia {cap} została dodana do wyższego tieru i połączona. Otwórz ten tier, aby zmienić jej wartość.",
+  "few": "Premia {cap} została dodana do {count} wyższych tierów i połączona. Otwórz jeden z tych tierów, aby zmienić jej wartość.",
+  "many": "Premia {cap} została dodana do {count} wyższych tierów i połączona. Otwórz jeden z tych tierów, aby zmienić jej wartość.",
+  "other": "Premia {cap} została dodana do {count} wyższego tieru i połączona. Otwórz ten tier, aby zmienić jej wartość."
+ },
+ "bldreach.tie_there": "Wyższe tiery mają już premię {cap}. Teraz są połączone.",
+ "bldreach.tie_off": "Premia {cap} nie jest już połączona. Wyższe tiery zachowują ją bez zmian.",
+ "bldreach.tie_new": "Nowe premie także w wyższych tierach",
+ "bldreach.tie_new_title": "Każda premia dodana tutaj zostanie dodana także do wszystkich wyższych tierów i z nimi połączona",
+ "factowns.looks": "Także ich tekstury murów i modele na mapie kampanii",
+ "factowns.looks_title": "Mod może zawierać tekstury murów i domów na potrzeby bitew oraz modele osad na mapie kampanii, używane tylko przez jedną frakcję. Po zaznaczeniu tej opcji zostaną skopiowane dla frakcji, która otrzymuje zestaw. Wcześniejsze pliki tej frakcji, pochodzące od innej frakcji, zostaną usunięte.",
+ "factowns.gets_looks": "Tekstury murów i domów: {walls}. Modele na mapie kampanii: {map}.",
+ "factowns.looks_files": {
+  "one": "Zostanie skopiowana jedna tekstura lub jeden model na mapę kampanii.",
+  "few": "Zostaną skopiowane {count} tekstury i modele na mapę kampanii.",
+  "many": "Zostanie skopiowanych {count} tekstur i modeli na mapę kampanii.",
+  "other": "Zostanie skopiowane {count} tekstury i modelu na mapę kampanii."
+ },
+ "factowns.looks_dropped": {
+  "one": "Zostanie usunięta jedna kopia z poprzedniego zestawu.",
+  "few": "Zostaną usunięte {count} kopie z poprzedniego zestawu.",
+  "many": "Zostanie usuniętych {count} kopii z poprzedniego zestawu.",
+  "other": "Zostanie usunięte {count} kopii z poprzedniego zestawu."
+ },
+ "eng.settlefaction.own_look": "{faction} zachowuje {n} własnych tekstur murów lub modeli na mapie kampanii, dla których ten zestaw nie zawiera zamienników: {files}"
 }

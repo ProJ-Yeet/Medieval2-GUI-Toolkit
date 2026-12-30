@@ -11,6 +11,8 @@ this file under 100 lines.
   men are to be tried by the reporter once it is out.
 - What people say of the experimental installer and of the testudo.
 - The testudo in M2EX waits for its pull request to be merged; when a build has it, say so in the notes and on Discord.
+- The shield wall (Siu, Discord, 2026-12-30): wants its men not to be pushed about. No file of a mod sets that; what to
+  offer instead is the user's to say. Report #27 (a crash in Espartan's Big Map) says nothing of when, and its log ends without one.
 - Two people with blank 3D views (*Blank 3D views*, `ROADMAP.md`).
 
 ## Uncut since v2.6.0
@@ -40,6 +42,10 @@ this file under 100 lines.
   A campaign brought from another mod has its garrisons' units checked like its armies'.
 - Unit Transfer: a unit's third weapon (`stat_ter`) brings its ammunition along. Crusades' bombard left `grape_shot` behind, and a
   mod that had it did not start. A mod that already took one needs the unit brought again, or the projectile.
+- Building editor: *⇅* puts a capability on the tiers above and links it, *New ones on the higher tiers too* does it for each
+  one added (hyruleanknight, Discord).
+- Battle settlements: a faction given another's towns gets its wall textures and campaign map models too (napoleon6978, Discord).
+  Not seen in the game here; he had done the same by hand in M2EX.
 - Rome: a battle model is drawn at the size its own `scale` line gives it. Only `barb_berserker` differs from his skeleton.
 
 ## Phase status

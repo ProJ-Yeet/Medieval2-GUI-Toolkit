@@ -1,8 +1,98 @@
 /* bldreach.js - the building editor's helpers around one line (hyruleanknight,
    Discord, 2026-12-28): a price typed as it is after a discount, the units a
-   bonus goes to, and another building read beside this one. The state is on
-   `state.bld`: `off` the discount in hand, `disc` what the mod's buildings take
-   off, `reach` the units on show, `side` the building beside. */
+   bonus goes to, a capability on the higher tiers too, and another building read
+   beside this one. The state is on `state.bld`: `off` the discount in hand, `disc`
+   what the mod's buildings take off, `reach` the units on show, `side` the
+   building beside. */
+
+/* ---- a capability on the higher tiers too (2026-12-30) ----
+   ⇅ puts a capability on every tier above and links the rows: which one it is,
+   what it requires, its bonus tick and its removal then follow upwards, never
+   down. The figure is each tier's own; an added one follows this row's until the
+   tier is given another. The link lasts until the building is saved and is in no
+   file: pressed again another day, ⇅ finds the rows by what they say.
+
+   A row that is not saved yet is still being picked, so it never changes or
+   removes a line the file has: it lets go of that line and has a row of its own. */
+const bldTies=new WeakMap();
+const bldTieSays=c=>[c.keyword,bldClauseText(c.conds)].join('|');
+// the row of one tier that is linked to c
+function bldTiePeer(lv,c){ const t=bldTies.get(c); return t&&lv.caps.find(x=>x!==c&&bldTies.get(x)===t); }
+const bldTieAbove=()=>state.bld.work.levels.slice(state.bld.lvl+1);
+const bldTieOn=c=>bldTieAbove().some(lv=>bldTiePeer(lv,c));
+const bldTieDrop=(lv,x)=>{ bldTies.delete(x); if(x.line==null)lv.caps.splice(lv.caps.indexOf(x),1); };
+// c on one tier: the row that says it there already, or a copy. True when it is a copy.
+function bldTiePut(lv,c){
+  let x=bldTiePeer(lv,c);
+  if(x&&x.line!=null&&bldTieSays(x)!==bldTieSays(c)){ bldTieDrop(lv,x); x=null; }
+  if(x&&x.line!=null)return false;
+  const has=lv.caps.find(y=>y!==x&&!y.pool&&!y.del&&(y.line!=null||!x)&&bldTieSays(y)===bldTieSays(c));
+  if(has){ if(x)bldTieDrop(lv,x); bldTies.set(has,bldTies.get(c)); return false; }
+  const says={keyword:c.keyword,bonus:c.bonus,conds:JSON.parse(JSON.stringify(c.conds||[])),condEdited:c.condEdited,requires:c.requires};
+  if(x){ Object.assign(x,says); return false; }
+  x=Object.assign({},c,says,{line:null,comment:''});
+  lv.caps.push(x); bldTies.set(x,bldTies.get(c));
+  return true;
+}
+// → on how many tiers it was added
+function bldTieUp(c){
+  let n=0;
+  bldTies.set(c,{});
+  bldCapEdit(()=>{ n=bldTieAbove().filter(lv=>bldTiePut(lv,c)).length; });
+  return n;
+}
+// What the linked rows of this tier say, before a change and after it.
+function bldTieSnap(){
+  const lv=state.bld.work.levels[state.bld.lvl];
+  return lv.caps.filter(c=>bldTies.has(c)).map(c=>({c,was:Object.assign({},c,{says:bldTieSays(c)})}));
+}
+function bldTieFollow(tied){
+  const lv=state.bld.work.levels[state.bld.lvl];
+  let moved=false;
+  for(const {c,was} of tied){
+    const gone=!lv.caps.includes(c),says=bldTieSays(c)!==was.says;
+    if(!gone&&!says&&c.del===was.del&&c.bonus===was.bonus&&c.value===was.value)continue;
+    for(const up of bldTieAbove()){
+      const x=bldTiePeer(up,c); if(!x)continue;
+      moved=true;
+      if(gone)bldTieDrop(up,x);
+      else if(c.line==null&&(says||c.bonus!==was.bonus&&x.line==null))bldTiePut(up,c);
+      else if(c.line!=null){
+        if(says)Object.assign(x,{keyword:c.keyword,requires:c.requires,conds:JSON.parse(JSON.stringify(c.conds||[])),condEdited:c.condEdited});
+        if(c.bonus!==was.bonus)x.bonus=c.bonus;
+        if(c.del!==was.del)x.del=c.del;
+      }else if(x.line==null&&x.value===was.value)x.value=c.value;
+    }
+  }
+  if(moved)bldTieChips();
+}
+const bldTieChips=()=>document.querySelectorAll('.lvchip').forEach((chip,i)=>chip.classList.toggle('dirty',bldLevelDirty(i)));
+// `faction_capability` is a block most levels have not got, so its rows have no ⇅
+function bldTieBtn(c,i){
+  const n=bldTieAbove().length;
+  if(!n||c.faction||c.del)return '';
+  const on=bldTieOn(c);
+  return `<button class="x ${on?'on':''}" aria-pressed="${on}" title="${esc(ttN(on?'bldreach.tie_on_title':'bldreach.tie_title',n))}" onclick="bldTieToggle(${i})">⇅</button>`;
+}
+function bldTieToggle(i){
+  const c=bldCapList()[i]; if(!c)return;
+  let said;
+  if(bldTieOn(c)){
+    bldTieAbove().forEach(lv=>{ const x=bldTiePeer(lv,c); if(x)bldTies.delete(x); });
+    said=tt('bldreach.tie_off',{cap:c.keyword});
+  }else{
+    const n=bldTieUp(c);
+    said=n?ttN('bldreach.tie_added',n,{cap:c.keyword}):tt('bldreach.tie_there',{cap:c.keyword});
+  }
+  bldTouched(); bldTieChips(); toast(said,5000);
+}
+// New capabilities go up by themselves while this is ticked; remembered between visits.
+const bldTieNew=()=>keptGet('bld_tie_new')==='1';
+function bldTieNewHtml(){
+  return bldTieAbove().length?`<label class="chk" style="margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400" title="${ttA('bldreach.tie_new_title')}"><input type="checkbox" ${bldTieNew()?'checked':''}
+    onchange="keptSet('bld_tie_new',this.checked?'1':null)"> ${tt('bldreach.tie_new')}</label>`:'';
+}
+function bldTieAdded(c){ if(bldTieNew()&&!c.faction&&bldTieAbove().length){ bldTieUp(c); bldTieChips(); } }
 
 /* ---- a price after a discount ----
    The game rounds the reduced cost down and the turns taken off down, and never
