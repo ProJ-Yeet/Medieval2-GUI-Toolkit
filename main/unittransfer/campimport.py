@@ -562,7 +562,8 @@ def _plan_strat(p: ImportPlan, sf, d: Destination, fmap: Dict[str, str],
     # the units: which exist, which are substituted, which are left out
     asked = {str(k).lower(): str(v).strip() for k, v in (body.get("units") or {}).items()}
     uses: Counter = Counter()
-    for u in sf.of_kind("unit"):
+    regiments = sf.of_kind("unit") + sf.of_kind("garrison")
+    for u in regiments:
         uses[u.name] += 1
     unit_to: Dict[str, str] = {}
     if d.units:
@@ -581,7 +582,7 @@ def _plan_strat(p: ImportPlan, sf, d: Destination, fmap: Dict[str, str],
                 if want:
                     p.warnings.append(_i18n.msg("eng.campimport.is_not_a_unit_has_so", "{want} is not a unit {name} has, so {name2} is left out", want=want, name=p.dst.name, name2=name))
             p.units.append({"unit": name, "count": count, "to": unit_to[name], "how": how})
-    for u in sf.of_kind("unit"):
+    for u in regiments:
         to = unit_to.get(u.name, u.name)
         if not to:
             drop.add(u.start)
@@ -609,7 +610,7 @@ def _plan_strat(p: ImportPlan, sf, d: Destination, fmap: Dict[str, str],
             else:
                 drop.add(at)
                 labels.append(f"{node.name} {label} left out")
-        # settlements: the creator, and each building
+        # settlements: the creator, a garrison with nobody left, and each building
         for s in sf.children_of(node, "settlement"):
             at = s.field_lines.get("faction_creator")
             creator = str(s.get("faction_creator") or "")
@@ -619,6 +620,9 @@ def _plan_strat(p: ImportPlan, sf, d: Destination, fmap: Dict[str, str],
                 if to != creator:
                     lines[at] = re.sub(r"(faction_creator[\t ]+)\S+",
                                        lambda m: m.group(1) + to, lines[at], count=1)
+            held = sf.children_of(s, "garrison")
+            if held and all(u.start in drop for u in held):
+                drop.update(campstrat.garrison_lines(sf, s))
             for b in sf.descendants_of(s, "building"):
                 level = str(b.get("level") or "")
                 chain = d.levels.get(level.lower())

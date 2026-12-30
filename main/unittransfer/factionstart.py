@@ -49,13 +49,6 @@ def _standing(sf) -> Dict[Tuple[int, int], list]:
     return out
 
 
-def _garrison(sf, node) -> List[int]:
-    """The lines of a town's own ``garrisoned_army``: the word and its regiments."""
-    head = [i for i in range(node.start, node.end + 1)
-            if sf.lines[i].split(";", 1)[0].strip().lower() == "garrisoned_army"]
-    return head + [u.start for u in sf.children_of(node, "garrison")]
-
-
 def _region(node) -> str:
     return str(node.get("region") or "").strip()
 
@@ -113,7 +106,7 @@ def plan(mod, facts, body: dict) -> "hordestart.HordePlan":
     gone = _standing(one).get(tile, [])
     town = stratedit.find_settlement(one, region)
     garrison = len(one.children_of(town, "garrison"))
-    drop = {i for n in gone for i in range(n.start, n.end + 1)} | set(_garrison(one, town))
+    drop = {i for n in gone for i in range(n.start, n.end + 1)} | set(campstrat.garrison_lines(one, town))
     two = _parsed(one, [ln for i, ln in enumerate(one.lines) if i not in drop])
 
     # 3) its people, the leader in the town

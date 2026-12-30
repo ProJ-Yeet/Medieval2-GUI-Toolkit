@@ -37,6 +37,7 @@ this file under 100 lines.
   army each. Without one the dialog says it is in custom battles only (Espartan's Jerusalem).
 - A garrison written in a town's own block (`garrisoned_army`) is read: Add a Faction takes the old owner's out, and the faction
   audit's *Starting armies* counts it and swaps it. Before, an added faction kept regiments it does not own (Novgorod, a test).
+  A campaign brought from another mod has its garrisons' units checked like its armies'.
 - Unit Transfer: a unit's third weapon (`stat_ter`) brings its ammunition along. Crusades' bombard left `grape_shot` behind, and a
   mod that had it did not start. A mod that already took one needs the unit brought again, or the projectile.
 - Rome: a battle model is drawn at the size its own `scale` line gives it. Only `barb_berserker` differs from his skeleton.

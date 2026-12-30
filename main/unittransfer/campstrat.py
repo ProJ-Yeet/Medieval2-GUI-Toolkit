@@ -1115,6 +1115,13 @@ def _army_size(sf: StratFile, node: Node) -> int:
     return n
 
 
+def garrison_lines(sf: StratFile, town: Node) -> List[int]:
+    """The lines of a town's own ``garrisoned_army``: the word and its regiments."""
+    head = [i for i in range(town.start, town.end + 1)
+            if sf.lines[i].split(";", 1)[0].strip().lower() == "garrisoned_army"]
+    return head + [u.start for u in sf.children_of(town, "garrison")]
+
+
 def markers(sf: StratFile) -> List[dict]:
     """Everything in ``descr_strat.txt`` that stands on a tile.
 

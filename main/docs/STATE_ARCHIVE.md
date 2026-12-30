@@ -27,7 +27,9 @@ heir and armies given, the campaign opened in M2EX.
   changes them. `factionstart` takes the garrison out with whoever else stood in the town: the leader's army is the new one.
   A kind of their own and not `unit`: the guards that count records let a town's buildings and garrison come and go with it, and
   as `unit` a town with a garrison could not be deleted, brought or edited by hand.
-- Left as it was: a whole campaign brought from another mod (`campimport`) checks the armies' units against the mod, not a garrison's.
+- A whole campaign brought from another mod (`campimport`) checks a garrison's units as it does an army's: left out or changed for the
+  one asked, and a garrison with nobody left loses its keyword. His campaign planned into DaC has 3,068 such regiments, none of them
+  DaC's, and wrote them all before (`test_campimport_garrison`, on a made-up campaign; `test_campimport` needs ROCSS).
 - Looked like faults and are not: no win conditions (his file is empty for everybody) and one distant sprite (Teutonic has none of
   Russia's EE Bodyguard either).
 
