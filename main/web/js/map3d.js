@@ -1098,11 +1098,13 @@ async function cm3Stand(geo, q){
       me.anims[key] = api.get(`/api/model/anim?mod=${enc(c.mod)}&${src}&skel=${enc(skel)}`
                               + (row.slot != null ? `&slot=${row.slot}` : ''));
     }
-    const anim = await me.anims[key];
+    // the figure is drawn at its entry's scale, so the action is brought to the
+    // model's size here; a copy, since models of other scales share the action
+    const anim = Object.assign({}, await me.anims[key], {grow: v3aGrow(set, sk, !!row.rel)});
     if(!anim || anim.error || !anim.bones) return;
     const pos = new Float32Array(geo.vertices * 3);
     const nrm = geo.normals ? new Float32Array(geo.vertices * 3) : null;
-    v3aSkin(geo, v3aPose(anim, 0), v3aBind(anim), v3aBoneMap(geo.bones, anim).map,
+    v3aSkin(geo, v3aPose(anim, 0), v3aSkinBind(geo, anim), v3aBoneMap(geo.bones, anim).map,
             pos, nrm, [0, 0, 0]);
     let lo = Infinity, hi = -Infinity;
     for(let i = 1; i < pos.length; i += 3){ if(pos[i] < lo) lo = pos[i]; if(pos[i] > hi) hi = pos[i]; }

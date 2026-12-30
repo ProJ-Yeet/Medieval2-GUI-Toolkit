@@ -39,6 +39,10 @@
        the model's own lowest point, and the ground stays where the still model
        had its feet.
 
+   A strat .cas adds a fifth: it is full size, while its packed skeleton and
+   actions are already scaled (0.7 on every human one) and the game scales the
+   model by its entry instead. v3aGrow brings the action to the model's size.
+
    80b assembles the unit as the game does. The server hangs each WEAPON
    skeleton's bones (bone_weapon01, bone_shield) under the body's hand for the
    action's slot, so a mesh weighted to them - 1 066 of ROCSS's 1 800 soldier
@@ -75,6 +79,7 @@ function v3aSample(anim, t){
       }
     }
   }
+  const grow = anim.grow || 1;
   return anim.bones.map(b => {
     const rk = b.rot.length, pk = b.pos.length;
     const at = (arr, k) => arr[Math.max(0, Math.min(k, arr.length-1))];
@@ -86,7 +91,7 @@ function v3aSample(anim, t){
       const a = at(b.pos, i), c = at(b.pos, i+1);
       off = [0,1,2].map(k => a[k] + (c[k]-a[k]) * f);
     }else if(pk) off = b.pos[0];
-    return {q, p: [0,1,2].map(k => b.pivot[k] + off[k])};
+    return {q, p: [0,1,2].map(k => (b.pivot[k] + off[k]) * grow)};
   });
 }
 
@@ -145,10 +150,33 @@ function v3aPose(anim, t){
 
 /* The bind pose: identity rotations, pivots chained from the root. */
 function v3aBind(anim){
-  const out = [];
+  const out = [], grow = anim.grow || 1;
   anim.bones.forEach((b, i) => {
     const par = b.parent >= 0 && b.parent < i ? out[b.parent] : [0,0,0];
-    out.push([par[0]+b.pivot[0], par[1]+b.pivot[1], par[2]+b.pivot[2]]);
+    out.push([par[0]+b.pivot[0]*grow, par[1]+b.pivot[1]*grow, par[2]+b.pivot[2]*grow]);
+  });
+  return out;
+}
+
+/* What an action's lengths are multiplied by to fit a strat model drawn at
+   its file's size. The game draws the model at its entry's scale (`set`) on
+   the skeleton at the skeleton's (`sk`): a packed action has the skeleton's in
+   it already, a loose one is given it by the game. 1 for a battle model, whose
+   set names no scale. */
+function v3aGrow(set, sk, loose){
+  if(!set || !set.scale) return 1;
+  return (loose ? (sk && sk.scale) || 1 : 1) / set.scale;
+}
+
+/* The bind pose the model was made on: its own bones where it says where they
+   stand (a strat .cas, which need not be its skeleton's), else the skeleton's. */
+function v3aSkinBind(geo, anim){
+  const out = v3aBind(anim);
+  if(!geo.bind) return out;
+  const at = new Map(anim.bones.map((b, i) => [b.name.toLowerCase(), i]));
+  geo.bones.forEach((n, i) => {
+    const k = at.get((n || '').toLowerCase());
+    if(k !== undefined && geo.bind[i]) out[k] = geo.bind[i];
   });
   return out;
 }
@@ -169,8 +197,8 @@ function v3aTravel(anim){
   }
   const p = anim.bones[hub].pos;
   if(p.length < 2) return [0, 0];
-  const a = p[0], z = p[p.length-1];
-  return [z[0] - a[0], z[2] - a[2]];
+  const a = p[0], z = p[p.length-1], grow = anim.grow || 1;
+  return [(z[0] - a[0]) * grow, (z[2] - a[2]) * grow];
 }
 
 /* A rider's action: its pelvis never leaves the origin, because a rider (the
@@ -737,7 +765,7 @@ async function v3AnimMs3dFile(f){
   if(data.error){ a.err = data.error; return v3AnimPanel(); }
   a.err = '';
   a.ms3d = ms3d;
-  a.data = a.orig = data;
+  a.data = a.orig = v3AnimSized(data);
   a.edit = v3AnimEditNew(data, row);
   a.edit.packName = f.name.replace(/\.(glb|dae|ms3d)$/i, '');
   a.edit.open = true;
@@ -866,8 +894,16 @@ async function v3AnimFetch(row, mod, skel, weapons){
   const q = row.rel ? `rel=${enc(row.rel)}` : `pack=${enc(row.path)}`;
   const w = weapons !== undefined ? weapons : v3AnimWeapons();
   const extra = (row.slot != null ? `&slot=${row.slot}` : '') + (w.length ? `&weapons=${enc(w.join(','))}` : '');
-  try{ return await api.get(`/api/model/anim?mod=${enc(mod || v3AnimMod())}&${q}&skel=${enc(skel || v3.anim.skel)}${extra}`); }
+  try{ return v3AnimSized(await api.get(`/api/model/anim?mod=${enc(mod || v3AnimMod())}&${q}&skel=${enc(skel || v3.anim.skel)}${extra}`), row.rel); }
   catch(e){ return {error: '' + e}; }
+}
+
+/* The action, told what fits it to a strat model on screen (v3aGrow); its keys
+   stay as the file has them, so an edit saves what it says. */
+function v3AnimSized(data, loose){
+  const a = v3 && v3.anim, L = a && a.list;
+  if(v3 && v3.cas && L && data) data.grow = v3aGrow((L.sets || [])[a.set], v3AnimSk(), !!loose);
+  return data;
 }
 
 async function v3AnimPick(key){
@@ -1026,6 +1062,7 @@ function v3AnimStep(){
     for(let v = 0; v < g.vertices * 2; v++) if(g.weights[v] > 0) used.add(g.joints[v]);
     a.map = bm.map;
     a.missing = bm.missing.filter(n => used.has(g.bones.indexOf(n)));
+    a.bind = v3aSkinBind(g, a.data);
     a.pos = new Float32Array(g.vertices * 3);
     a.nrm = g.normals ? new Float32Array(g.vertices * 3) : null;
     a.geo = g; a.dirty = true;
@@ -1443,6 +1480,7 @@ function v3AnimTwinStep(g){
   if(!t || !t.data || a.seqOn || (a.mount && a.mount.on)) return;
   if(t.geo !== g){
     t.map = v3aBoneMap(g.bones, t.data).map;
+    t.bind = v3aSkinBind(g, t.data);
     t.x = {geo: g, shared: true, world: t.x ? t.x.world : [0, 0, 0],
            pos: new Float32Array(g.vertices * 3), nrm: g.normals ? new Float32Array(g.vertices * 3) : null};
     t.geo = g;
@@ -1713,7 +1751,7 @@ async function v3AnimEditPreview(){
   if(v3 !== mine || v3.anim !== a) return;
   e.busy = false;
   if(data.error){ e.msg = data.error; e.bad = true; return v3AnimPanel(); }
-  a.data = data;
+  a.data = v3AnimSized(data, a.rel);
   a.travel = v3aTravel(data);
   a.dirty = true;
   v3AnimPanel();

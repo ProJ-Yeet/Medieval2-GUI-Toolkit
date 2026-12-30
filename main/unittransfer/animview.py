@@ -125,7 +125,7 @@ def skeleton_view(data_dir, name: str, packs: Optional[animpack.Packs],
                 row["rel"] = hit.relative_to(root).as_posix()
             row["playable"] = entry is not None or "rel" in row
             rows.append(row)
-    return {"skeleton": name, "packed": True, "bones": len(sk.bones),
+    return {"skeleton": name, "packed": True, "bones": len(sk.bones), "scale": round(sk.scale, 6),
             "speeds": [round(v, 3) for v in sk.speeds], "actions": rows,
             "needs": None if sk.rome else slotneeds.view(i for i, _s in sk.filled()),
             "playable": sum(1 for r in rows if r["playable"])}
@@ -199,7 +199,7 @@ def sets_view(data_dir, sets: List[dict]) -> dict:
         old = {s["skeleton"].lower(): s for s in casanim.actions_view(data_dir, missing)["skeletons"]}
         for n in missing:
             o = old.get(n.lower(), {})
-            skels[n.lower()].update(text_only=True, found=o.get("found", False),
+            skels[n.lower()].update(text_only=True, found=o.get("found", False), scale=o.get("scale", 1.0),
                                     actions=[{"action": x["action"], "file": x["file"],
                                               "rel": x["rel"], "playable": bool(x["rel"]),
                                               "family": skelslots.family(x["action"])}
@@ -406,7 +406,12 @@ def _norm(p: str) -> str:
 def cas_view(mod, rel: str) -> dict:
     """The picker for a strat ``.cas``: the skeleton each descr_model_strat.txt
     entry that draws it names, one set each. With none, every ``strat_``
-    skeleton in the pack is offered, and the view says it is a guess."""
+    skeleton in the pack is offered, and the view says it is a guess.
+
+    Each set's ``scale`` is what the game multiplies the model by: the entry's
+    own, which is not always its skeleton's (vanilla's cardinal is 1.6 on a
+    skeleton at 0.7). A guess takes the skeleton's."""
+    from .stratscene import _scale
     key = _norm(rel)
     sets, seen = [], set()
     try:
@@ -417,7 +422,8 @@ def cas_view(mod, rel: str) -> dict:
         if e.skeleton and e.skeleton.lower() not in seen and any(_norm(p) == key for p in e.models):
             seen.add(e.skeleton.lower())
             sets.append({"mount": "none", "primary": e.skeleton, "secondary": "",
-                         "primary_weapons": [], "secondary_weapons": [], "entry": e.name})
+                         "primary_weapons": [], "secondary_weapons": [], "entry": e.name,
+                         "scale": _scale(e)})
     guessed = False
     if not sets:
         packs, _whose = packs_for(mod.data)
@@ -426,6 +432,8 @@ def cas_view(mod, rel: str) -> dict:
                  "secondary_weapons": [], "entry": ""} for n in names]
         guessed = bool(sets)
     out = sets_view(mod.data, sets)
+    for st in sets if guessed else ():
+        st["scale"] = out["skeletons"][st["primary"].lower()].get("scale", 1.0)
     out["guessed"] = guessed
     return out
 

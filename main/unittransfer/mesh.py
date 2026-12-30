@@ -302,6 +302,9 @@ class MeshFile:
     #: (Phase 55b). Empty on a model with no skeleton.
     weights: array = field(default_factory=lambda: array("f"))
     bone_ids: bytes = b""
+    #: where each of :attr:`bones` stands in the model's own space, for a
+    #: skinned ``.cas``. Empty for a ``.mesh``, whose bones are its skeleton's.
+    bind: List[Tuple[float, float, float]] = field(default_factory=list)
     #: the bone table's second number per bone, which is not its position
     #: (95d); see :mod:`unittransfer.meshwrite`
     bone_links: List[int] = field(default_factory=list)
@@ -1058,6 +1061,8 @@ def geometry_payload(m: MeshFile) -> bytes:
         "notes": m.notes,
         "source": Path(m.source).name,
     }
+    if skinned and m.bind:
+        header["bind"] = [[round(v, 6) for v in p] for p in m.bind]
     raw = json.dumps(header).encode("utf-8")
     raw += b" " * (-len(raw) % 4)        # keep the float arrays 4-byte aligned
     out = [PAYLOAD_MAGIC, struct.pack("<I", len(raw)), raw,

@@ -15,6 +15,22 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-30: a strat model and its skeleton are scaled apart
+
+Makanyane asked on Discord whether we had a way round "short fat generals": a strat `.cas` put on the pack's skeleton as it is.
+
+- **Two scales.** The `.cas` is full size and the game multiplies it by the `scale` of its `descr_model_strat.txt` entry. The packed
+  skeleton and its actions already carry `descr_skeleton.txt`'s, 0.7 on every human `strat_` one in vanilla and DaC. A loose
+  action has none in it (DaC ships 25, all of `strat_diplomat_fast`). The two scales are mostly the same but not always:
+  vanilla's princess is 0.6, its merchant and priest 0.8, its bishop 1.2 and its cardinal 1.6, all on skeletons at 0.7.
+- Ours was wrong another way: the vertices were turned about the small skeleton's joints, so the arms stood off the body, and
+  the feet sank by a third of a leg. Every strat model that played, in the viewer and standing on the 3D map.
+- `v3aGrow` brings the action to the model's size, on the copy played only: its keys stay the file's, so an edit saves what it
+  says. `v3aSkinBind` turns the vertices about the model's **own** bones, which the geometry sends as `bind`; five of DaC's
+  models have others than their skeleton's.
+- `test_stratscale` holds the page to the game's placing, vertex by vertex, in each of those cases. Not compared with the game
+  on screen.
+
 ## 2026-12-28: the testudo's stats are the mod's, and an action's own keys
 
 - **Siu, Discord: "I'll set a unit with 20 arrow resist and then another with 10".** M2TWEOP has one number for each wall and

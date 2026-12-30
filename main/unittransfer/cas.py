@@ -1127,6 +1127,7 @@ def as_mesh(scene: CasScene, skeleton: Optional[CasScene] = None,
         base += obj.vertices
     if skin:
         out.bone_ids = bytes(ids)
+        out.bind = world
     if base > 0xFFFF:
         raise CasError(_i18n.msg("eng.cas.its_meshes_come_to_base_vertices", "{name}: its {objects_n} meshes come to {base:,} vertices, past what 16-bit indices can name", name=Path(scene.source).name, objects_n=len(scene.objects), base=base))
     return out

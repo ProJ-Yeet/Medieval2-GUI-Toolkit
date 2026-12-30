@@ -1,5 +1,5 @@
 # STATE - Medieval 2 GUI Toolkit
-_Updated: 2026-12-28 - v2.6.0 is the current release (2026-12-27)._
+_Updated: 2026-12-30 - v2.6.0 is the current release (2026-12-27)._
 
 Where the work stands now, and nothing else. It is rewritten, never appended to: a
 session's write-up goes to the top of `STATE_ARCHIVE.md`. `tests/test_docs.py` holds
@@ -29,6 +29,8 @@ this file under 100 lines.
 - The server's log says why a request was refused, not only its number.
 - Building editor, four suggestions by hyruleanknight: a recruit rate typed as turns, a price typed as it is after a
   discount, another building read beside this one, and the units a bonus goes to with why the others get nothing.
+- Strat models: a character playing an animation, in the viewer and on the 3D map, has its joints where the game has them.
+  The arms stood off the body before and the feet were under the ground (Makanyane's question on Discord).
 
 ## Phase status
 | Phase | Status | Note |

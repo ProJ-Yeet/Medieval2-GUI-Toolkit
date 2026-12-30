@@ -190,6 +190,9 @@ every module in [MODULES.md](MODULES.md).
   there only. `icon_stem(culture, level, "construction")` names it.
 - `buildings.py` - **before changing the order or number of a line's levels.** Other lines count them: a
   level's `convert_to` in a line that converts into this one is a number from 0 (`_shift_convert_to`).
+- `animview.py`, `v3anim.js` - **before playing anything on a strat `.cas`.** The model is full size and takes its entry's
+  `scale`; a packed action already has its skeleton's in it, a loose one has none. `v3aGrow` is the one place that
+  reckons with it, and `v3aSkinBind` takes the model's own bones over the skeleton's (2026-12-30).
 - `animview.py` - **before reading or writing where a weapon's bone is.** What its action keys is not
   where the game puts it: `weapon_place` says where, and with `keep` what to key. Its turns are plain.
 - `web/js/akcore.js` - **before looking for an action's own keys.** A file has a pose on every frame and says nothing of
