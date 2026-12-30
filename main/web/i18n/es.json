@@ -17571,5 +17571,13 @@
  "testudo.wide_change": "{wall}: contra flechas, de {was} a {n}, para cada unidad del mod que use esta formación, al guardar o instalar.",
  "testudo.walls_new": "Establecer en",
  "testudo.wide_now": "(contra flechas: {walls})",
- "ak.own_keys_title": "Muestra las claves propias de la acción como marcas huecas detrás de las tuyas. El archivo tiene una pose en cada fotograma, así que estas marcas son los fotogramas en los que cambia el movimiento de cada parte. Haz clic en una para ir a ella."
+ "ak.own_keys_title": "Muestra las claves propias de la acción como marcas huecas detrás de las tuyas. El archivo tiene una pose en cada fotograma, así que estas marcas son los fotogramas en los que cambia el movimiento de cada parte. Haz clic en una para ir a ella.",
+ "factions.start_in": "Empieza la campaña en",
+ "factions.start_nowhere": "en ninguna parte: en el mod, pero no en la campaña",
+ "factions.start_none_what": "Sin un asentamiento, la facción solo aparece en batallas personalizadas y el editor de campañas no la encontrará en la campaña.",
+ "factions.start_what": "Este asentamiento pasa a ser su capital. Su líder está dentro y su heredero al lado, cada uno con un ejército. Hereda la diplomacia de la facción en la que se basa. Se eliminan los soldados rebeldes que estén en el asentamiento. Tiene su propia acción para deshacer en el Registro.",
+ "factions.start_done": "{name} está en la campaña, con su asentamiento, su líder y su heredero",
+ "factions.start_failed": "Se añadió {name}, pero no a la campaña: {why}",
+ "eng.factionstart.already_in": "{faction} ya está en {campaign}",
+ "eng.factionstart.not_a_town_to_give": "No se puede dar {region} a {faction}: es una capital, su gobernador está allí o no es un asentamiento de {campaign}"
 }

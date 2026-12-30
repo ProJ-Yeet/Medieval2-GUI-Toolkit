@@ -260,6 +260,7 @@ Factions: the roster, adding and auditing one, families, hero abilities.
 | GET | `/api/family`<br>`/api/portraits` | 96e3: a faction's family tree |
 | GET | `/api/factions/export_zip` | 56, M12: every faction file, and the art of the slots asked for |
 | GET | `/api/factions/bring_list` | 96f: what another mod has to bring, and what each is made on here |
+| GET | `/api/factions/start_towns` | the towns Add a Faction may start its faction in (factionstart.towns) |
 | GET | `/api/radar`<br>`/api/radar/png` |  |
 | GET | `/api/factions/culture_preview` | 96f: the units gained and lost, and the buildings in its towns no longer buildable, if this faction's culture changes |
 | GET | `/api/factions/audit` |  |

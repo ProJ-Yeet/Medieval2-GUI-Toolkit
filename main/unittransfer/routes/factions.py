@@ -5,8 +5,8 @@ from base64 import b64decode as _b64decode
 
 from .. import (
     areaeffects, campmap, campstrat, charmodels, culturechange, factionaudit,
-    factionbring, factionclone, factions, factionsites, heroabilities, ownarmies,
-    stratfamily)
+    factionbring, factionclone, factions, factionsites, factionstart, heroabilities,
+    hordestart, ownarmies, stratfamily)
 from .table import get, post
 
 
@@ -57,6 +57,40 @@ class FactionsRoutes:
         for r in rows:
             r["frame"] = factionbring.frame_for(mod, r["culture"])
         return self._json({"factions": rows})
+
+    @get("/api/factions/start_towns")
+    def _get_factions_start_towns(self, u, q):
+        # the towns Add a Faction may start its faction in (factionstart.towns)
+        name = (q.get("mod") or [None])[0]
+        if not name or name not in self.registry.names():
+            return self._err(404, "unknown mod")
+        try:
+            facts = self.registry.map_facts(name, "")
+            return self._json({"campaign": facts.campaign,
+                               "towns": factionstart.towns(self.registry.get(name), facts)})
+        except (OSError, ValueError) as e:       # no campaign of its own, or a map that will not read
+            return self._json({"campaign": "", "towns": [], "why": str(e)})
+
+    def _faction_start(self, body, out, donor):
+        """The town picked in Add a Faction: written once the faction is in the
+        mod, its own names and units with it. A start that cannot be written
+        does not take the faction back out; it is said beside it."""
+        region = str(body.get("start_region") or "")
+        if not region:
+            return
+        name = body["mod"]
+        try:
+            p = factionstart.plan(self.registry.get(name), self.registry.map_facts(name, ""),
+                                  {"faction": out["faction"], "donor": donor, "region": region})
+            if p.errors:
+                out["start_error"] = "; ".join(p.errors)
+                return
+            out["start"] = hordestart.apply(p)
+            out["start"]["changes"] = p.changes
+        except (OSError, ValueError) as e:
+            out["start_error"] = str(e)
+        finally:
+            self.registry.invalidate(name)
 
     @get("/api/radar", "/api/radar/png")
     def _get_radar(self, u, q):
@@ -305,6 +339,8 @@ class FactionsRoutes:
             plan = factionclone.plan(mod, body)
         except (KeyError, OSError) as e:
             return {"error": str(e)}
+        if body.get("start_region"):
+            plan.notes = [n for n in plan.notes if n != factionclone.STRAT_NOTE]
         out = {"plan": plan.payload()}
         if action == "clone_plan" or plan.errors:
             if plan.errors:
@@ -317,6 +353,7 @@ class FactionsRoutes:
         # thirteen files and a folder of art changed: everything cached about this
         # mod is now stale, the faction roster most of all
         self.registry.invalidate(body["mod"])
+        self._faction_start(body, out, plan.source)
         return out
 
     def _faction_bring(self, action, mod, body):
@@ -337,6 +374,7 @@ class FactionsRoutes:
             return self.registry.get(name)
         out.update(factionbring.apply(bp, reload))
         self.registry.invalidate(name)
+        self._faction_start(body, out, bp.frame)
         return out
 
     def _faction_repair(self, action, body):

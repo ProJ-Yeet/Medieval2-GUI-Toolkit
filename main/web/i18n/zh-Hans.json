@@ -16287,5 +16287,13 @@
  "testudo.wide_change": "阵型 {wall}：防箭值由 {was} 改为 {n}，保存或安装时应用于模组中所有使用该阵型的部队。",
  "testudo.walls_new": "设为",
  "testudo.wide_now": "（防箭：{walls}）",
- "ak.own_keys_title": "在你的标记后方用空心标记显示动作自身的关键帧。文件中每帧都有一个姿势，因此标出的是各部位动作发生转折的帧。点击可跳转到该帧。"
+ "ak.own_keys_title": "在你的标记后方用空心标记显示动作自身的关键帧。文件中每帧都有一个姿势，因此标出的是各部位动作发生转折的帧。点击可跳转到该帧。",
+ "factions.start_in": "在此处开始战役",
+ "factions.start_nowhere": "不在任何地点：存在于模组中，但不在战役中",
+ "factions.start_none_what": "没有聚落时，该派系只能用于自定义战斗，战役编辑器也无法在战役中找到它。",
+ "factions.start_what": "此聚落将成为该派系的首都。派系领袖驻守其中，继承人在旁边，两人各有一支军队。该派系会继承其创建所依据派系的外交关系。聚落中的叛军士兵会被移除。日志中有专属的撤销操作。",
+ "factions.start_done": "{name}已加入战役，拥有自己的聚落、派系领袖和继承人",
+ "factions.start_failed": "已添加{name}，但未加入战役：{why}",
+ "eng.factionstart.already_in": "{faction}已在{campaign}中",
+ "eng.factionstart.not_a_town_to_give": "无法将{region}交给{faction}：它是首都、总督就在其中，或它不是{campaign}中的聚落"
 }

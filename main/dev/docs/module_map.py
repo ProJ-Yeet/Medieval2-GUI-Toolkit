@@ -32,7 +32,7 @@ AREAS = {
     "Armory Studio": "armory armbake armengine armlib armlit armpbr armreskin armtargets armunit cycleslook keyforce "
         "flagbearer folderimport",
     "Pictures": "icons images cards cardart cardpreset artbrowse artrecolour bannermaker banners emblem menusheets",
-    "Factions": "factions factionaudit factionbring factionclone factionsites characters charmodels culturechange "
+    "Factions": "factions factionaudit factionbring factionclone factionsites factionstart characters charmodels culturechange "
         "heroabilities radar",
     "Buildings and settlements": "buildings bldreach edbimport edbvocab walls boilingoil settlemech settlemodel settlestretch stretchjob",
     "Traits, guilds, sounds and rules": "traits ancillaries guilds triggers winconds areaeffects vegtext voices "

@@ -218,6 +218,7 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md), the traps of single modules i
 | `factionbring.py` | Bringing a whole faction over from another installed mod |
 | `factionclone.py` | Adding a faction by cloning one that already works |
 | `factionsites.py` | `descr_lbc_db.txt` and `descr_offmap_models.txt` - who walks a faction's streets, and what its fleets and settlements look like off the map (Phase 63) |
+| `factionstart.py` | An added faction's place in the campaign: a town, a leader, an heir, armies |
 | `characters.py` | `descr_character.txt` - what each agent is, and what it looks like (Phase 69) |
 | `charmodels.py` | Read-only joins for the Models Editor's faction and character cards |
 | `culturechange.py` | what a faction's culture change costs it, said before it is saved |

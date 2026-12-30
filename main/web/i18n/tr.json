@@ -16467,5 +16467,13 @@
  "testudo.wide_change": "{wall}: o dizilişi kullanan moddaki her birim için oklara karşı {was} değerinden {n} değerine; kaydettiğinizde veya kurduğunuzda.",
  "testudo.walls_new": "Şuna ayarla",
  "testudo.wide_now": "(oklara karşı: {walls})",
- "ak.own_keys_title": "Eylemin kendi anahtar karelerini, sizinkilerin arkasında içi boş işaretler olarak gösterir. Dosyada her kare için bir poz bulunur; bu yüzden işaretler her parçanın hareketinin değiştiği karelerdir. Gitmek için birine tıklayın."
+ "ak.own_keys_title": "Eylemin kendi anahtar karelerini, sizinkilerin arkasında içi boş işaretler olarak gösterir. Dosyada her kare için bir poz bulunur; bu yüzden işaretler her parçanın hareketinin değiştiği karelerdir. Gitmek için birine tıklayın.",
+ "factions.start_what": "Bu yerleşim başkenti olur. Fraksiyon lideri içinde, varisi yanında bulunur ve ikisinin de ordusu olur. Kurulduğu fraksiyonun diplomasisini devralır. Yerleşimdeki isyancı askerler kaldırılır. Günlükte kendine ait bir geri alma işlemi bulunur.",
+ "eng.factionstart.already_in": "{faction} zaten {campaign} içinde",
+ "eng.factionstart.not_a_town_to_give": "{region}, {faction} fraksiyonuna verilemiyor: burası başkent, valisi içinde ya da {campaign} içinde bir yerleşim değil",
+ "factions.start_in": "Kampanyaya başladığı yer",
+ "factions.start_nowhere": "hiçbir yer: modda var, ancak kampanyada yok",
+ "factions.start_none_what": "Yerleşimi olmayan fraksiyon yalnızca özel savaşlarda görünür ve kampanya düzenleyicileri onu kampanyada bulamaz.",
+ "factions.start_done": "{name}, yerleşimi, lideri ve varisiyle kampanyada",
+ "factions.start_failed": "{name} eklendi, ancak kampanyaya eklenemedi: {why}"
 }

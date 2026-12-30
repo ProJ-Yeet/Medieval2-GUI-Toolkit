@@ -1007,9 +1007,46 @@ function facCloneOpen(source){
   f.clone = {source: fcSlotOf(donor), rows: [fcRowNew()], art: true, rename: true,
              plan: null, batch: null, busy: false, err: '',
              // 96f: `from` is another mod to bring a faction from, '' for a clone here
-             from: '', bring: null, faction: '', units: true, frameUnits: false};
+             from: '', bring: null, faction: '', units: true, frameUnits: false,
+             // the town it starts the campaign in, '' for none; null until the list is here
+             towns: null, start: ''};
   facCloneRender();
   overlay.classList.add('open');
+  facCloneTowns();
+}
+
+/* The towns a new faction can be given (factionstart.py): without one it is in
+   the mod and in no campaign, which used to be found out in another editor. */
+async function facCloneTowns(){
+  const c = state.fac.clone;
+  let r;
+  try{ r = await api.get(`/api/factions/start_towns?mod=${enc(state.src)}`); }catch(e){ r = {}; }
+  if(!state.fac || state.fac.clone !== c) return;
+  c.towns = r.towns || [];
+  const el = document.getElementById('fcStart');
+  if(el) el.innerHTML = facCloneStartHtml();
+}
+function facCloneStartHtml(){
+  const c = state.fac.clone;
+  if(c.rows.length > 1 || (c.towns && !c.towns.length)) return '';
+  const by = new Map();
+  (c.towns || []).forEach(t => by.set(t.owner, (by.get(t.owner) || []).concat(t)));
+  return `<label class="v3f"><span>${tt('factions.start_in')}</span>
+    <select onchange="facCloneStart(this.value)"${c.towns ? '' : ' disabled'}>
+      <option value="">${tt('factions.start_nowhere')}</option>${[...by].map(([owner, list]) =>
+        `<optgroup label="${q1(esc(facLabel(owner)))}">${list.map(t => `<option value="${q1(esc(t.region))}"${
+          t.region === c.start ? ' selected' : ''}>${esc(t.town)}</option>`).join('')}</optgroup>`).join('')}
+    </select></label>
+    <div class="count fcintro">${c.start ? tt('factions.start_what') : tt('factions.start_none_what')}</div>`;
+}
+function facCloneStart(region){
+  state.fac.clone.start = region;
+  document.getElementById('fcStart').innerHTML = facCloneStartHtml();
+}
+/* What came of the town, said after the faction's own toast. */
+function facCloneStartSaid(res, name, wait){
+  if(res.start) setTimeout(() => toast(tt('factions.start_done',{name}), 6000), wait);
+  if(res.start_error) setTimeout(() => toast(`✗ ${tt('factions.start_failed',{name, why:res.start_error})}`, 12000), wait);
 }
 
 function fcRowNew(){ return {name: '', label: '', titles: {}, open: false}; }
@@ -1121,6 +1158,7 @@ function facCloneRender(){
         <span>${tt('factions.bring_frame_units')}</span></label>` : `<label class="fcart"><input type="checkbox"${c.rename ? ' checked' : ''}
         onchange="facCloneSet('rename', this.checked)">
         <span>${tt('factions.where_the_donors_shown_name_stands')}</span></label>`}
+      <div id="fcStart">${facCloneStartHtml()}</div>
       <div id="fcPlan">${facClonePlanHtml()}</div>
     </div>
     <div class="foot">
@@ -1273,14 +1311,14 @@ function facCloneBody(){
     const r = c.rows[0];
     return {mod: state.src, from_mod: c.from, faction: c.faction, source: c.source,
             new: r.name, label: r.label, titles: titles(r), art: !!c.art,
-            units: !!c.units, frame_units: !!c.frameUnits};
+            units: !!c.units, frame_units: !!c.frameUnits, start_region: c.start};
   }
   if(c.rows.length > 1)
     return {mod: state.src, source: c.source, art: !!c.art, rename: !!c.rename,
             rows: c.rows.map(r => ({new: r.name, label: r.label, titles: titles(r)}))};
   const r = c.rows[0];
   return {mod: state.src, source: c.source, new: r.name, label: r.label,
-          titles: titles(r), art: !!c.art, rename: !!c.rename};
+          titles: titles(r), art: !!c.art, rename: !!c.rename, start_region: c.start};
 }
 
 async function facCloneApply(){
@@ -1316,6 +1354,7 @@ async function facCloneApply(){
   f.clone = null;
   closeModal();
   toast(tt('factions.added_one_toast',{keep,files_n:res.files.length,asset_files:res.asset_files}), 5000);
+  facCloneStartSaid(res, keep, 5200);
   if(typeof fauStale === 'function') fauStale();
   // 21: the audit offers this dialog from the campaign map's faction screen too,
   // and there `main` is the map - only the mode may redraw the page (17f's rule)
@@ -1401,6 +1440,7 @@ async function facBringApply(){
   // a unit that did not come is its own message, long enough to read the reasons
   if(failed.length) setTimeout(() => toast(tt('factions.bring_failed',{n:failed.length,
     list:failed.map(x => `${x.unit}: ${x.error}`).join('; ')}), 12000), 6200);
+  facCloneStartSaid(res, name, failed.length ? 18400 : 6200);
   if(typeof fauStale === 'function') fauStale();
   if(state.mode === 'factions'){ await loadFactions(); facOpen(name); }
   else{ try{ await facFetch(f.mod); }catch(e){} }

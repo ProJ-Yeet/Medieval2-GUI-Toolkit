@@ -17181,5 +17181,13 @@
  "testudo.wide_change": "{wall} : de {was} à {n} contre les flèches, pour chaque unité du mod qui l'utilise, à l'enregistrement ou à l'installation.",
  "testudo.walls_new": "Définir sur",
  "testudo.wide_now": "(contre les flèches : {walls})",
- "ak.own_keys_title": "Affiche les images clés de l'action sous forme de repères creux derrière les vôtres. Le fichier contient une pose à chaque frame : ces repères indiquent quand le mouvement de chaque partie change. Cliquez sur un repère pour y aller."
+ "ak.own_keys_title": "Affiche les images clés de l'action sous forme de repères creux derrière les vôtres. Le fichier contient une pose à chaque frame : ces repères indiquent quand le mouvement de chaque partie change. Cliquez sur un repère pour y aller.",
+ "factions.start_in": "Commence la campagne dans",
+ "factions.start_nowhere": "nulle part : dans le mod, mais pas dans la campagne",
+ "factions.start_none_what": "Sans ville, la faction n’apparaît que dans les batailles personnalisées, et un éditeur de campagne ne la trouvera pas dans la campagne.",
+ "factions.start_what": "Cette ville devient sa capitale. Son chef est à l’intérieur et son héritier à côté, chacun avec une armée. Elle reprend la diplomatie de la faction dont elle est issue. Les soldats rebelles présents dans la ville sont retirés. Elle a sa propre action Annuler dans le Journal.",
+ "factions.start_done": "{name} est dans la campagne, avec sa ville, son chef et son héritier",
+ "factions.start_failed": "{name} a été ajoutée, mais pas à la campagne : {why}",
+ "eng.factionstart.already_in": "{faction} est déjà dans {campaign}",
+ "eng.factionstart.not_a_town_to_give": "Impossible de donner {region} à {faction} : c’est une capitale, son gouverneur s’y trouve ou ce n’est pas une ville de {campaign}"
 }

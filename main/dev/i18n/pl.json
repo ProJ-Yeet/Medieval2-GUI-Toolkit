@@ -17878,5 +17878,13 @@
  "testudo.wide_note": "Te ustawienia są wspólne dla całego moda. Nie można ich ustawić dla jednej jednostki: ostatnio zapisana wartość obowiązuje wszystkie.",
  "testudo.wide_change": "{wall}: z {was} na {n} przeciw strzałom, dla każdej jednostki w modzie, która go używa, przy zapisie lub instalacji.",
  "testudo.walls_new": "Ustaw na",
- "ak.own_keys_title": "Pokazuje klucze samej akcji jako puste znaczniki za twoimi. Plik zawiera pozę w każdej klatce, więc zaznaczone są klatki, w których zmienia się ruch danej części. Kliknij znacznik, aby do niego przejść."
+ "ak.own_keys_title": "Pokazuje klucze samej akcji jako puste znaczniki za twoimi. Plik zawiera pozę w każdej klatce, więc zaznaczone są klatki, w których zmienia się ruch danej części. Kliknij znacznik, aby do niego przejść.",
+ "factions.start_in": "Rozpoczyna kampanię w",
+ "factions.start_nowhere": "nigdzie: w modzie, ale nie w kampanii",
+ "factions.start_none_what": "Bez osady frakcja występuje tylko w bitwach własnych, a edytor kampanii nie znajdzie jej w kampanii.",
+ "factions.start_done": "{name} jest w kampanii wraz ze swoją osadą, przywódcą frakcji i następcą",
+ "factions.start_failed": "Dodano {name}, ale nie do kampanii: {why}",
+ "eng.factionstart.already_in": "{faction} jest już w {campaign}",
+ "eng.factionstart.not_a_town_to_give": "Nie można przekazać {region} frakcji {faction}: to stolica, jej zarządca się tam znajduje albo nie jest to osada w {campaign}",
+ "factions.start_what": "Ta osada staje się jej stolicą. Przywódca frakcji trafia do niej, a następca obok niej, każdy z armią. Frakcja przejmuje dyplomację frakcji, na której bazuje. Każdy rebeliant w osadzie zostaje usunięty. Ma własną opcję cofania w Dzienniku."
 }
