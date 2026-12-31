@@ -1807,6 +1807,16 @@ def _engine_asset(plan: "TransferPlan", source: Mod, dest: Mod, rel: str,
         plan.engine_dest_overrides.append(rel)
 
 
+def _engine_mesh_textures(source: Mod, rel: str) -> Optional[List[str]]:
+    """The textures baked into the engine mesh ``rel`` where it is the source's own,
+    loose or in its packs; None for a mesh it leaves to the base game."""
+    from . import gamepack
+    path, where = gamepack.lookup(rel, source)
+    if path is None or where not in (gamepack.MOD, gamepack.MODPACK):
+        return None
+    return engines_mod.mesh_textures(path)
+
+
 def _resolve_engine_skeletons(plan: "TransferPlan", source: Mod, dest: Mod,
                               names: List[str], seen_assets: set,
                               allow_rename: bool = True) -> Dict[str, str]:
@@ -1936,6 +1946,13 @@ def _resolve_engines(plan: "TransferPlan", source: Mod, dest: Mod, unit,
                     if not gamepack.exists(rel, dest):
                         _engine_asset(plan, source, dest, rel, seen_assets,
                                       f"referenced by engine '{name}'")
+                # 2026-12-31: and a mesh that is there may still lack its
+                # textures: kirsi's mangonel had none, and stood there black
+                for rel in b.mesh_refs():
+                    for t in _engine_mesh_textures(source, rel) or ():
+                        if not gamepack.exists(t, dest):
+                            _engine_asset(plan, source, dest, t, seen_assets,
+                                          f"texture baked into '{rel}'")
             continue
 
         final_name = name
@@ -1978,10 +1995,9 @@ def _resolve_engines(plan: "TransferPlan", source: Mod, dest: Mod, unit,
             # files names these, so without reading the mesh the engine transfers
             # untextured (or silently wearing the destination's skins).
             for rel in b.mesh_refs():
-                mesh_abs = source.data / rel
-                if not mesh_abs.exists():
+                texs = _engine_mesh_textures(source, rel)
+                if texs is None:
                     continue
-                texs = engines_mod.mesh_textures(mesh_abs)
                 if not texs:
                     plan.warnings.append(
                         _i18n.msg("eng.transfer.no_texture_paths_could_be_read", "no texture paths could be read out of '{rel}' - check the engine's textures manually (convert it with IWTE / open it in Blender or Milkshape).", rel=rel))
@@ -2500,23 +2516,34 @@ def _sprite_sheets(source: Mod, rel: str) -> List[Tuple[Path, str]]:
     return out
 
 
-def _sprite_set_matches(source: Mod, rel: str, dest: Mod, dest_rel: str) -> bool:
-    """Is ``dest_rel`` in the destination the same sprite as ``rel`` in the source?
+def _planned_sheets(plan: "TransferPlan", source: Mod, rel: str) -> List[Tuple[Path, str]]:
+    """The sheets the plan copies along with the ``.spr`` at ``rel``, as (abs,
+    data-relative) pairs. Out of the plan and not the source's folder: a source
+    that keeps its sprites in its packs has no folder to look in."""
+    prefix, ext = rel.replace("\\", "/")[:-4].lower() + "_", _sheet_ext(source)
+    out = []
+    for src_abs, r in plan.asset_files:
+        low = r.replace("\\", "/").lower()
+        if low.startswith(prefix) and low.endswith(ext) and low[len(prefix):-len(ext)].isdigit():
+            out.append((src_abs, r))
+    return out
 
-    The same means the ``.spr`` and every sheet it has, byte for byte, under the
-    destination's name. Extra sheets the destination has do not count: the
-    ``.spr`` header carries the sheet count, so two identical ``.spr`` files read
-    the same number of sheets.
+
+def _sprite_set_matches(src_spr: Path, rel: str, sheets: List[Tuple[Path, str]], dest: Mod, dest_rel: str) -> bool:
+    """Is ``dest_rel`` in the destination the same sprite as the source's ``rel``?
+
+    The same means the ``.spr`` (read at ``src_spr``) and every one of its
+    ``sheets``, byte for byte, under the destination's name. Extra sheets the
+    destination has do not count: the ``.spr`` header carries the sheet count, so
+    two identical ``.spr`` files read the same number of sheets.
     """
-    src_spr, dst_spr = source.data / rel, dest.data / dest_rel
-    if not (src_spr.is_file() and dst_spr.is_file()):
-        return False
-    if (src_spr.stat().st_size != dst_spr.stat().st_size
-            or not filecmp.cmp(src_spr, dst_spr, shallow=False)):
+    dst_spr = dest.data / dest_rel
+    if not (Path(src_spr).is_file() and dst_spr.is_file()
+            and filecmp.cmp(src_spr, dst_spr, shallow=False)):
         return False
     old_stem, new_stem = Path(rel).stem, Path(dest_rel).stem
-    for sheet_abs, _sheet_rel in _sprite_sheets(source, rel):
-        other = dst_spr.parent / (new_stem + sheet_abs.name[len(old_stem):])
+    for sheet_abs, sheet_rel in sheets:
+        other = dst_spr.parent / (new_stem + Path(sheet_rel).name[len(old_stem):])
         if not (other.is_file() and filecmp.cmp(sheet_abs, other, shallow=False)):
             return False
     return True
@@ -2543,10 +2570,12 @@ def _rename_colliding_sprites(plan: "TransferPlan", source: Mod, dest: Mod) -> N
     """
     tag = _tag(source)
     renames: Dict[str, str] = {}
-    for _src_abs, rel in plan.asset_files:
-        if not rel.lower().endswith(".spr") or rel in renames:
+    moved: Dict[str, str] = {}
+    for src_abs, rel in plan.asset_files:
+        if not rel.lower().endswith(".spr") or rel in renames or not (dest.data / rel).exists():
             continue
-        if not (dest.data / rel).exists() or _sprite_set_matches(source, rel, dest, rel):
+        sheets = _planned_sheets(plan, source, rel)
+        if _sprite_set_matches(src_abs, rel, sheets, dest, rel):
             continue
         p = Path(rel.replace("\\", "/"))
         stem = p.stem
@@ -2557,19 +2586,15 @@ def _rename_colliding_sprites(plan: "TransferPlan", source: Mod, dest: Mod) -> N
             new_rel = (p.parent / f"{core}_{tag}{'' if n == 1 else f'_{n}'}{tail}{p.suffix}").as_posix()
             if new_rel.lower() not in {v.lower() for v in renames.values()} and (
                     not (dest.data / new_rel).exists()
-                    or _sprite_set_matches(source, rel, dest, new_rel)):
+                    or _sprite_set_matches(src_abs, rel, sheets, dest, new_rel)):
                 break
             n += 1
-        renames[rel] = new_rel
+        renames[rel] = moved[rel] = new_rel
+        for _sheet_abs, sheet_rel in sheets:
+            moved[sheet_rel] = (Path(new_rel).parent
+                                / (Path(new_rel).stem + Path(sheet_rel).name[len(stem):])).as_posix()
     if not renames:
         return
-    moved: Dict[str, str] = {}
-    for rel, new_rel in renames.items():
-        moved[rel] = new_rel
-        old_stem, new_stem = Path(rel).stem, Path(new_rel).stem
-        for sheet_abs, sheet_rel in _sprite_sheets(source, rel):
-            moved[sheet_rel] = (Path(new_rel).parent
-                                / (new_stem + sheet_abs.name[len(old_stem):])).as_posix()
     plan.asset_files = [(a, moved.get(r, r)) for a, r in plan.asset_files]
     plan.sprite_renames.update(renames)
     # i18n-ok: more is an ellipsis for the other renames, not a plural

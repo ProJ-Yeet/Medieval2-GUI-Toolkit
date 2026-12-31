@@ -1,5 +1,5 @@
 # STATE - Medieval 2 GUI Toolkit
-_Updated: 2026-12-30 - v2.6.0 is the current release (2026-12-27)._
+_Updated: 2026-12-31 - v2.6.0 is the current release (2026-12-27)._
 
 Where the work stands now, and nothing else. It is rewritten, never appended to: a
 session's write-up goes to the top of `STATE_ARCHIVE.md`. `tests/test_docs.py` holds
@@ -43,6 +43,10 @@ this file under 100 lines.
   A campaign brought from another mod has its garrisons' units checked like its armies'.
 - Unit Transfer: a unit's third weapon (`stat_ter`) brings its ammunition along. Crusades' bombard left `grape_shot` behind, and a
   mod that had it did not start. A mod that already took one needs the unit brought again, or the projectile.
+- Unit Transfer, out of a mod that keeps its files packed (the Kingdoms campaigns): a siege engine brings the textures baked into its
+  mesh, and a sprite that has to take a new name brings its sheets. The engine stood there black and the unit was not drawn from far
+  away (Espartan's Jerusalem). An engine the mod already has gets the textures it lacks when a unit with it is brought again; a sprite
+  an earlier transfer left without sheets does not.
 - Building editor: *⇅* puts a capability on the tiers above and links it, *New ones on the higher tiers too* does it for each
   one added (hyruleanknight, Discord).
 - Battle settlements: a faction given another's towns gets its wall textures and campaign map models too (napoleon6978, Discord).

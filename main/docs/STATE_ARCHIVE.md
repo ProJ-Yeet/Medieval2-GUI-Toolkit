@@ -15,6 +15,26 @@ log, then the decisions that had built up in `STATE.md`'s append-only list.
 
 # The session log
 
+## 2026-12-31: what a packed source left behind
+
+Espartan's mod was played by script before it was sent back to him: ten turns as Jerusalem, and two battles with every land unit of
+Antioch and Jerusalem, all brought out of Crusades by Unit Transfer. The mangonel stood there black, and the game's log named the sheets
+of dozens of sprites. Crusades keeps its files in `packs/`; two places in `transfer.py` looked only in `data/`.
+
+- **Textures baked into an engine's mesh.** The mesh came out of the pack, and was then read at `data/<mesh>`, where it is not, and the
+  mesh was skipped without a word. `_engine_mesh_textures` reads it where the source keeps it. An engine whose block the destination
+  already has was a "reuse" that looked at the files the block names and never at the textures, loose source or not; it brings the ones
+  neither the destination nor the base game has.
+- **Sheets of a renamed sprite.** `_rename_colliding_sprites` listed the sheets from the source's folder. With none there the `.spr` took
+  its new name and the sheets kept the old one, so one landed on the destination's own sprite's sheet. `_planned_sheets` takes them out of
+  the plan, where they are whichever way they were found.
+- The same look into the folder made the comparison fail, so a sprite the destination already had was never recognised: each unit that
+  shares a crew or a horse got one more copy (`_crus`, `_crus_2` to `_crus_5` in his mod).
+- Held against the real Crusades, five units into an empty mod with every sprite's place taken: ten engine textures and thirteen sheets
+  missing before, none after, and the other sprites untouched.
+- Not the tool's: a faction given a town of 14,000 people of another religion loses it on turn 2 whatever the player does. His Jerusalem
+  has 5,000 now.
+
 ## 2026-12-30: a capability on the higher tiers, and a set's textures and map models
 
 Two suggestions from Discord.
